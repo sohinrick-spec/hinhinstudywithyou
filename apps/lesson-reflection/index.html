@@ -1,1577 +1,217 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1, viewport-fit=cover"
-  />
-  <meta name="theme-color" content="#f8fafc" />
-
-  <title>課堂學習心得</title>
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            primary: {
-              50: "#eef8ff",
-              100: "#d9efff",
-              200: "#bce3ff",
-              300: "#8ed3ff",
-              400: "#59b8ff",
-              500: "#3297fc",
-              600: "#1d78f1",
-              700: "#1761de",
-              800: "#194fb4",
-              900: "#1a458e"
-            }
-          },
-          boxShadow: {
-            soft: "0 16px 45px rgba(15, 23, 42, 0.08)"
-          }
-        }
-      }
-    };
-  </script>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f7ff">
+  <title>課後小回饋｜HinHin Study With You</title>
   <style>
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .modal-backdrop {
-      backdrop-filter: blur(6px);
-    }
-
-    .toast-enter {
-      animation: toastEnter 0.25s ease-out;
-    }
-
-    @keyframes toastEnter {
-      from {
-        opacity: 0;
-        transform: translateY(-10px) scale(0.98);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .spinner {
-      width: 1.1rem;
-      height: 1.1rem;
-      border: 2px solid rgba(255, 255, 255, 0.4);
-      border-top-color: white;
-      border-radius: 9999px;
-      animation: spin 0.7s linear infinite;
-    }
-
-    .spinner-dark {
-      border-color: rgba(30, 41, 59, 0.2);
-      border-top-color: #1d78f1;
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
+    :root{color-scheme:light;--ink:#172554;--muted:#64748b;--blue:#3764d8;--blue-dark:#254db6;--line:#dce5f5;--paper:#fff;--bg:#f3f7ff;--mint:#dff6eb}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 8% 0%,#e1ecff 0,transparent 38%),radial-gradient(ellipse at 100% 35%,#e1f7ee 0,transparent 32%),var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;-webkit-tap-highlight-color:transparent}
+    button,input,textarea{font:inherit}
+    .top{max-width:900px;margin:auto;padding:20px 20px 8px;display:flex;align-items:center;gap:12px}
+    .brand{width:46px;height:46px;display:grid;place-items:center;border-radius:16px;background:var(--blue);color:#fff;font-size:23px;box-shadow:0 8px 18px #3764d833}
+    .brand-title{font-size:15px;font-weight:800;letter-spacing:.02em}.brand-sub{font-size:12px;color:var(--muted)}
+    main{max-width:760px;margin:0 auto;padding:24px 18px 48px}
+    .hero{padding:24px 4px 21px}
+    .eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+    h1{font-size:clamp(27px,6vw,38px);line-height:1.2;letter-spacing:-.03em;margin:8px 0 10px}
+    .hero p{margin:0;color:var(--muted);max-width:560px}
+    .card{background:var(--paper);border:1px solid #fff;border-radius:26px;box-shadow:0 18px 48px #1b366413;padding:clamp(20px,5vw,36px)}
+    .section-title{font-size:17px;font-weight:800;margin:0 0 5px}
+    .section-hint{font-size:13px;color:var(--muted);margin:0 0 20px}
+    .grid{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}
+    label,.field-label{display:block;font-size:13px;font-weight:750;color:#334155;margin-bottom:7px}
+    input,textarea{width:100%;border:1px solid var(--line);border-radius:14px;background:#fbfdff;color:var(--ink);padding:13px 14px;outline:none;transition:border-color .15s,box-shadow .15s}
+    input:focus,textarea:focus{border-color:#7394ee;box-shadow:0 0 0 4px #3764d81a;background:#fff}
+    input[readonly]{background:#f3f6fc;color:#42516d}
+    .field{margin-top:17px}
+    textarea{min-height:112px;resize:vertical;line-height:1.6}
+    .small{font-size:12px;color:var(--muted);margin:7px 0 0}
+    .confidence{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:10px}
+    .confidence label{margin:0;position:relative}
+    .confidence input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+    .confidence span{display:flex;min-height:54px;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:14px;background:#fbfdff;color:#51617b;font-weight:800;cursor:pointer;transition:.15s}
+    .confidence input:checked+span{border-color:var(--blue);background:#edf2ff;color:var(--blue);box-shadow:0 0 0 3px #3764d814}
+    .confidence input:focus-visible+span{outline:3px solid #3764d866}
+    .conf-note{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:7px}
+    .submit{width:100%;border:0;border-radius:16px;background:var(--blue);color:#fff;font-weight:850;padding:16px 20px;margin-top:23px;box-shadow:0 9px 20px #3764d833;cursor:pointer;transition:background .15s,transform .15s}
+    .submit:hover{background:var(--blue-dark);transform:translateY(-1px)}.submit:disabled{opacity:.65;cursor:wait;transform:none}
+    .privacy{font-size:12px;color:var(--muted);text-align:center;margin:14px 0 0}
+    .message{display:none;margin:17px 0 0;padding:13px 15px;border-radius:14px;font-size:14px;font-weight:700}
+    .message.show{display:block}.message.success{background:#e9f8ef;color:#17663c}.message.error{background:#fff0ef;color:#a42b26}
+    .done{display:none;text-align:center;padding:28px 10px 10px}.done.show{display:block}.done-icon{width:62px;height:62px;margin:0 auto 14px;border-radius:22px;display:grid;place-items:center;background:var(--mint);font-size:31px}.done h2{margin:0 0 7px}.done p{margin:0;color:var(--muted)}
+    .reset{border:1px solid var(--line);border-radius:12px;background:#fff;padding:11px 16px;margin-top:18px;font-weight:750;color:var(--blue);cursor:pointer}
+    footer{max-width:760px;margin:auto;padding:0 18px 30px;text-align:center;color:#8190a8;font-size:12px}
+    @media(max-width:560px){.top{padding:15px 16px 0}main{padding:12px 14px 32px}.hero{padding:20px 3px 18px}.grid{grid-template-columns:1fr;gap:0}.card{border-radius:22px}.confidence{gap:6px}.confidence span{min-height:50px;font-size:14px}}
   </style>
 </head>
-
-<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
-
-  <!--
-    請將此網址替換為已部署的 Google Apps Script Web App 網址。
-    例如：
-    const GAS_API_URL = "https://script.google.com/macros/s/XXXXXXXX/exec";
-  -->
-  <script>
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwyLSaaz7ftz4pT5XQ0pL_1172X8slUtLbVR4uI2clZW6tW0EoJLxPRouh4xZ8M1ZwHIQ/exec";
-
-    const STORAGE_KEY = "lessonReflectionStudentProfile";
-  </script>
-
-  <!-- 背景裝飾 -->
-  <div class="pointer-events-none fixed inset-0 overflow-hidden">
-    <div
-      class="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-primary-100/70 blur-3xl"
-    ></div>
-    <div
-      class="absolute -right-24 top-52 h-80 w-80 rounded-full bg-emerald-100/60 blur-3xl"
-    ></div>
-  </div>
-
-  <div class="relative min-h-screen">
-    <!-- 頁首 -->
-    <header class="border-b border-slate-200/80 bg-white/80 backdrop-blur-xl">
-      <div
-        class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6"
-      >
-        <div class="flex min-w-0 items-center gap-3">
-          <div
-            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary-600 text-xl text-white shadow-lg shadow-primary-200"
-          >
-            ✏️
+<body>
+  <header class="top">
+    <div class="brand" aria-hidden="true">✦</div>
+    <div><div class="brand-title">HinHin Study With You</div><div class="brand-sub">課堂結束小回饋</div></div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">End-of-lesson check-in</div>
+      <h1>下課前，整理一下今天的學習</h1>
+      <p>用一兩分鐘記下你的收穫、理解程度和仍想了解的問題。老師會在課後閱讀你的回覆。</p>
+    </section>
+    <section class="card" aria-labelledby="formHeading">
+      <form id="replyForm">
+        <h2 class="section-title" id="formHeading">這是哪一節課？</h2>
+        <p class="section-hint">每次回覆都會連同課堂資料和你的登入名稱儲存。</p>
+        <div class="grid">
+          <div>
+            <label for="lessonDate">上課日期</label>
+            <input id="lessonDate" name="lessonDate" type="date" required>
           </div>
-
-          <div class="min-w-0">
-            <h1 class="truncate text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
-              課堂學習心得
-            </h1>
-            <p class="hidden text-sm text-slate-500 sm:block">
-              記錄今天的學習與成長
-            </p>
+          <div>
+            <label for="subject">科目（可留空）</label>
+            <input id="subject" name="subject" maxlength="80" placeholder="例如：生物">
           </div>
         </div>
-
-        <button
-          id="openAdminButton"
-          type="button"
-          class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:border-primary-200 hover:bg-primary-50 hover:text-primary-700 focus:outline-none focus:ring-4 focus:ring-primary-100"
-        >
-          <span aria-hidden="true">🔒</span>
-          <span>教師後台</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- 主要內容 -->
-    <main class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-      <section class="overflow-hidden rounded-3xl border border-white bg-white shadow-soft">
-        <div class="border-b border-slate-100 px-5 py-6 sm:px-8">
-          <div class="flex items-start gap-4">
-            <div
-              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-2xl"
-            >
-              🌱
-            </div>
-
-            <div>
-              <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">
-                今天學到了什麼？
-              </h2>
-              <p class="mt-1 text-sm leading-6 text-slate-500 sm:text-base">
-                寫下你的發現、收穫、疑問，或最有印象的課堂內容。
-              </p>
-            </div>
-          </div>
+        <div class="field">
+          <label for="lessonTitle">課堂主題</label>
+          <input id="lessonTitle" name="lessonTitle" maxlength="160" required placeholder="例如：細胞膜的運輸">
         </div>
-
-        <div class="px-5 py-6 sm:px-8 sm:py-8">
-          <!-- 載入名單 -->
-          <div
-            id="rosterLoading"
-            class="flex items-center justify-center gap-3 rounded-2xl bg-slate-50 px-4 py-8 text-slate-500"
-          >
-            <div class="spinner spinner-dark"></div>
-            <span>正在載入學生名單……</span>
-          </div>
-
-          <!-- 名單錯誤 -->
-          <div
-            id="rosterError"
-            class="hidden rounded-2xl border border-rose-200 bg-rose-50 p-4"
-          >
-            <div class="flex items-start gap-3">
-              <span class="text-xl">⚠️</span>
-
-              <div class="min-w-0 flex-1">
-                <p class="font-semibold text-rose-800">學生名單載入失敗</p>
-                <p id="rosterErrorMessage" class="mt-1 break-words text-sm text-rose-700"></p>
-
-                <button
-                  id="retryRosterButton"
-                  type="button"
-                  class="mt-3 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700 focus:outline-none focus:ring-4 focus:ring-rose-100"
-                >
-                  重新載入
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 選擇身份 -->
-          <div id="profileSelector" class="hidden">
-            <div class="mb-5">
-              <h3 class="font-bold text-slate-900">請先選擇你的身份</h3>
-              <p class="mt-1 text-sm text-slate-500">
-                系統會將身份儲存在此瀏覽器，下次不必重新選擇。
-              </p>
-            </div>
-
-            <div class="grid gap-5 sm:grid-cols-2">
-              <label class="block">
-                <span class="mb-2 block text-sm font-semibold text-slate-700">
-                  班級
-                </span>
-
-                <select
-                  id="classSelect"
-                  class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-base text-slate-800 outline-none transition focus:border-primary-400 focus:ring-4 focus:ring-primary-100 disabled:cursor-not-allowed disabled:bg-slate-100"
-                >
-                  <option value="">請選擇班級</option>
-                </select>
-              </label>
-
-              <label class="block">
-                <span class="mb-2 block text-sm font-semibold text-slate-700">
-                  姓名／班號
-                </span>
-
-                <select
-                  id="studentSelect"
-                  disabled
-                  class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-base text-slate-800 outline-none transition focus:border-primary-400 focus:ring-4 focus:ring-primary-100 disabled:cursor-not-allowed disabled:bg-slate-100"
-                >
-                  <option value="">請先選擇班級</option>
-                </select>
-              </label>
-            </div>
-          </div>
-
-          <!-- 已選身份 -->
-          <div
-            id="savedProfilePanel"
-            class="hidden rounded-2xl border border-primary-100 bg-primary-50 p-4 sm:p-5"
-          >
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div class="flex min-w-0 items-center gap-3">
-                <div
-                  class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-xl shadow-sm"
-                >
-                  👋
-                </div>
-
-                <div class="min-w-0">
-                  <p id="welcomeMessage" class="font-bold text-primary-900"></p>
-                  <p class="mt-0.5 text-sm text-primary-700">
-                    準備好記錄今天的學習收穫了嗎？
-                  </p>
-                </div>
-              </div>
-
-              <button
-                id="changeProfileButton"
-                type="button"
-                class="shrink-0 rounded-xl border border-primary-200 bg-white px-3 py-2 text-sm font-semibold text-primary-700 transition hover:bg-primary-100 focus:outline-none focus:ring-4 focus:ring-primary-100"
-              >
-                切換身份
-              </button>
-            </div>
-          </div>
-
-          <!-- 心得表單 -->
-          <form id="reflectionForm" class="mt-6 hidden">
-            <label for="reflectionContent" class="block">
-              <span class="mb-2 block font-bold text-slate-900">
-                這節課我學到了什麼？
-              </span>
-
-              <textarea
-                id="reflectionContent"
-                rows="8"
-                maxlength="2000"
-                required
-                placeholder="例如：今天我學會了……我覺得最有趣的是……我還想知道……"
-                class="w-full resize-y rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base leading-7 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-primary-400 focus:bg-white focus:ring-4 focus:ring-primary-100"
-              ></textarea>
-            </label>
-
-            <div class="mt-2 flex items-center justify-between gap-4">
-              <p class="text-xs text-slate-400">
-                請寫下你的真實想法與學習收穫。
-              </p>
-
-              <p id="characterCount" class="shrink-0 text-xs text-slate-400">
-                0／2000
-              </p>
-            </div>
-
-            <button
-              id="submitButton"
-              type="submit"
-              class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary-600 px-5 py-4 text-base font-bold text-white shadow-lg shadow-primary-200 transition hover:bg-primary-700 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-primary-200 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <span id="submitButtonIcon">🚀</span>
-              <span id="submitButtonText">提交學習心得</span>
-            </button>
-          </form>
+        <div class="field">
+          <label for="studentName">你的 Google 登入名稱</label>
+          <input id="studentName" name="studentName" maxlength="120" required autocomplete="name" placeholder="會自動使用主頁登入名稱">
+          <p class="small" id="identityHint">從主頁登入後，這裡會自動填入你的名稱。</p>
         </div>
-      </section>
-
-      <p class="mt-6 text-center text-xs leading-5 text-slate-400">
-        每一次反思，都是讓自己進步的機會。
-      </p>
-    </main>
-  </div>
-
-  <!-- 管理員密碼視窗 -->
-  <div
-    id="adminLoginModal"
-    class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/40 p-4"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="adminLoginTitle"
-  >
-    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
-      <div class="flex items-start justify-between gap-4">
-        <div>
-          <h2 id="adminLoginTitle" class="text-xl font-bold text-slate-900">
-            教師後台
-          </h2>
-          <p class="mt-1 text-sm text-slate-500">
-            請輸入管理員密碼以查看今日提交狀況。
-          </p>
+        <div class="field">
+          <label for="learned">今天你學會了什麼？哪一點最值得記住？</label>
+          <textarea id="learned" name="learned" maxlength="2000" required placeholder="寫下概念、方法，或一個你現在能解釋清楚的重點……"></textarea>
         </div>
-
-        <button
-          id="closeAdminLoginButton"
-          type="button"
-          aria-label="關閉"
-          class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800"
-        >
-          ✕
-        </button>
-      </div>
-
-      <form id="adminLoginForm" class="mt-6">
-        <label class="block">
-          <span class="mb-2 block text-sm font-semibold text-slate-700">
-            管理員密碼
-          </span>
-
-          <input
-            id="adminPassword"
-            type="password"
-            autocomplete="current-password"
-            required
-            placeholder="請輸入密碼"
-            class="w-full rounded-2xl border border-slate-200 px-4 py-3.5 text-base outline-none transition focus:border-primary-400 focus:ring-4 focus:ring-primary-100"
-          />
-        </label>
-
-        <p id="adminLoginError" class="mt-3 hidden text-sm font-medium text-rose-600"></p>
-
-        <button
-          id="adminLoginButton"
-          type="submit"
-          class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-3.5 font-bold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <span id="adminLoginButtonIcon">🔓</span>
-          <span id="adminLoginButtonText">進入教師後台</span>
-        </button>
+        <div class="field">
+          <span class="field-label">你現在對今天的內容有多大把握？</span>
+          <div class="confidence" role="radiogroup" aria-label="理解程度">
+            <label><input type="radio" name="confidence" value="1" required><span>1</span></label>
+            <label><input type="radio" name="confidence" value="2"><span>2</span></label>
+            <label><input type="radio" name="confidence" value="3"><span>3</span></label>
+            <label><input type="radio" name="confidence" value="4"><span>4</span></label>
+            <label><input type="radio" name="confidence" value="5"><span>5</span></label>
+          </div>
+          <div class="conf-note"><span>還不太明白</span><span>可以教別人</span></div>
+        </div>
+        <div class="field">
+          <label for="question">還有什麼疑問，或哪裡想再練習？（可留空）</label>
+          <textarea id="question" name="question" maxlength="1200" rows="3" placeholder="可以寫一個問題，也可以寫「暫時沒有」……"></textarea>
+        </div>
+        <div class="field">
+          <label for="nextStep">下一步你會做什麼，讓自己學得更好？（可留空）</label>
+          <textarea id="nextStep" name="nextStep" maxlength="1200" rows="3" placeholder="例如：重做一道題、看一次筆記，或問老師……"></textarea>
+        </div>
+        <button class="submit" id="submitButton" type="submit">提交課後回覆　→</button>
+        <div class="message" id="message" role="status" aria-live="polite"></div>
       </form>
-    </div>
-  </div>
-
-  <!-- 教師後台 -->
-  <div
-    id="adminDashboard"
-    class="fixed inset-0 z-40 hidden overflow-y-auto bg-slate-50"
-  >
-    <header class="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur-xl">
-      <div
-        class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6"
-      >
-        <div>
-          <h2 class="text-lg font-bold text-slate-900 sm:text-xl">
-            教師後台
-          </h2>
-          <p class="text-xs text-slate-500 sm:text-sm">
-            今日課堂學習心得提交狀況
-          </p>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button
-            id="refreshDashboardButton"
-            type="button"
-            class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 focus:outline-none focus:ring-4 focus:ring-slate-100"
-          >
-            重新整理
-          </button>
-
-          <button
-            id="closeDashboardButton"
-            type="button"
-            class="rounded-xl bg-slate-900 px-3 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-200"
-          >
-            返回學生頁面
-          </button>
-        </div>
+      <div class="done" id="donePanel" role="status">
+        <div class="done-icon" aria-hidden="true">✓</div>
+        <h2>回覆已記錄</h2>
+        <p>謝謝你認真整理今天的學習。</p>
+        <button class="reset" id="anotherReply" type="button">填寫另一節課</button>
       </div>
-    </header>
-
-    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-      <!-- 後台載入狀態 -->
-      <div
-        id="dashboardLoading"
-        class="flex items-center justify-center gap-3 rounded-3xl border border-slate-200 bg-white px-5 py-16 text-slate-500 shadow-sm"
-      >
-        <div class="spinner spinner-dark"></div>
-        <span>正在取得今日提交狀況……</span>
-      </div>
-
-      <!-- 後台錯誤 -->
-      <div
-        id="dashboardError"
-        class="hidden rounded-3xl border border-rose-200 bg-rose-50 p-6"
-      >
-        <p class="font-bold text-rose-800">無法載入教師後台</p>
-        <p id="dashboardErrorMessage" class="mt-2 text-sm text-rose-700"></p>
-      </div>
-
-      <!-- 後台內容 -->
-      <div id="dashboardContent" class="hidden">
-        <!-- 統計摘要 -->
-        <section class="grid gap-4 sm:grid-cols-3">
-          <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div class="flex items-center justify-between">
-              <p class="text-sm font-semibold text-slate-500">今日日期</p>
-              <span class="text-2xl">📅</span>
-            </div>
-            <p id="summaryDate" class="mt-5 text-xl font-bold text-slate-900"></p>
-          </article>
-
-          <article class="rounded-3xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm">
-            <div class="flex items-center justify-between">
-              <p class="text-sm font-semibold text-emerald-700">已提交人數</p>
-              <span class="text-2xl">✅</span>
-            </div>
-            <p
-              id="summarySubmitted"
-              class="mt-5 text-3xl font-black text-emerald-800"
-            ></p>
-          </article>
-
-          <article class="rounded-3xl border border-amber-200 bg-amber-50 p-5 shadow-sm">
-            <div class="flex items-center justify-between">
-              <p class="text-sm font-semibold text-amber-700">未提交人數</p>
-              <span class="text-2xl">⏳</span>
-            </div>
-            <p
-              id="summaryUnsubmitted"
-              class="mt-5 text-3xl font-black text-amber-800"
-            ></p>
-          </article>
-        </section>
-
-        <!-- 分頁按鈕 -->
-        <nav
-          class="mt-7 flex gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm"
-          aria-label="後台內容切換"
-        >
-          <button
-            id="unsubmittedTabButton"
-            type="button"
-            class="whitespace-nowrap rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition"
-          >
-            未提交學生
-          </button>
-
-          <button
-            id="submissionsTabButton"
-            type="button"
-            class="whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold text-slate-500 transition hover:bg-slate-100"
-          >
-            今日提交內容
-          </button>
-        </nav>
-
-        <!-- 未提交名單 -->
-        <section id="unsubmittedSection" class="mt-5">
-          <div
-            class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-          >
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h3 class="text-lg font-bold text-slate-900">未提交學生名單</h3>
-                <p class="mt-1 text-sm text-slate-500">
-                  名單依班級分類顯示。
-                </p>
-              </div>
-
-              <button
-                id="copyUnsubmittedButton"
-                type="button"
-                class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-4 focus:ring-primary-100 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <span>📋</span>
-                <span>一鍵複製未交名單</span>
-              </button>
-            </div>
-
-            <div id="unsubmittedList" class="mt-6 space-y-4"></div>
-          </div>
-        </section>
-
-        <!-- 今日提交內容 -->
-        <section id="submissionsSection" class="mt-5 hidden">
-          <div class="mb-4">
-            <h3 class="text-lg font-bold text-slate-900">今日提交內容</h3>
-            <p class="mt-1 text-sm text-slate-500">
-              顯示學生今日送出的學習心得。
-            </p>
-          </div>
-
-          <div id="submissionsList" class="space-y-4"></div>
-        </section>
-      </div>
-    </main>
-  </div>
-
-  <!-- 通知訊息 -->
-  <div
-    id="toastContainer"
-    class="pointer-events-none fixed left-1/2 top-5 z-[100] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 flex-col gap-3"
-    aria-live="polite"
-  ></div>
-
+    </section>
+  </main>
+  <footer>你的回覆會儲存在老師私人 Google 試算表，供課堂教學跟進使用。</footer>
   <script>
-    const state = {
-      roster: [],
-      selectedProfile: null,
-      adminPassword: "",
-      dashboardData: null,
-      isSubmitting: false
-    };
+    // Set this to the Web App URL after deploying apps/lesson-reflection/Code.gs.
+    const API_URL = "https://script.google.com/macros/s/AKfycbzW6wxJZn2yL6vBCR-hbni8wJoqKkRgFphAsYcCKyGeWSdxbTqjG9zF8OfVHij0wLlQrw/exec";
+    const form = document.getElementById("replyForm");
+    const message = document.getElementById("message");
+    const submitButton = document.getElementById("submitButton");
+    const donePanel = document.getElementById("donePanel");
+    const nameInput = document.getElementById("studentName");
 
-    const elements = {
-      rosterLoading: document.getElementById("rosterLoading"),
-      rosterError: document.getElementById("rosterError"),
-      rosterErrorMessage: document.getElementById("rosterErrorMessage"),
-      retryRosterButton: document.getElementById("retryRosterButton"),
-
-      profileSelector: document.getElementById("profileSelector"),
-      classSelect: document.getElementById("classSelect"),
-      studentSelect: document.getElementById("studentSelect"),
-      savedProfilePanel: document.getElementById("savedProfilePanel"),
-      welcomeMessage: document.getElementById("welcomeMessage"),
-      changeProfileButton: document.getElementById("changeProfileButton"),
-
-      reflectionForm: document.getElementById("reflectionForm"),
-      reflectionContent: document.getElementById("reflectionContent"),
-      characterCount: document.getElementById("characterCount"),
-      submitButton: document.getElementById("submitButton"),
-      submitButtonIcon: document.getElementById("submitButtonIcon"),
-      submitButtonText: document.getElementById("submitButtonText"),
-
-      openAdminButton: document.getElementById("openAdminButton"),
-      adminLoginModal: document.getElementById("adminLoginModal"),
-      closeAdminLoginButton: document.getElementById("closeAdminLoginButton"),
-      adminLoginForm: document.getElementById("adminLoginForm"),
-      adminPassword: document.getElementById("adminPassword"),
-      adminLoginError: document.getElementById("adminLoginError"),
-      adminLoginButton: document.getElementById("adminLoginButton"),
-      adminLoginButtonIcon: document.getElementById("adminLoginButtonIcon"),
-      adminLoginButtonText: document.getElementById("adminLoginButtonText"),
-
-      adminDashboard: document.getElementById("adminDashboard"),
-      closeDashboardButton: document.getElementById("closeDashboardButton"),
-      refreshDashboardButton: document.getElementById("refreshDashboardButton"),
-      dashboardLoading: document.getElementById("dashboardLoading"),
-      dashboardError: document.getElementById("dashboardError"),
-      dashboardErrorMessage: document.getElementById("dashboardErrorMessage"),
-      dashboardContent: document.getElementById("dashboardContent"),
-
-      summaryDate: document.getElementById("summaryDate"),
-      summarySubmitted: document.getElementById("summarySubmitted"),
-      summaryUnsubmitted: document.getElementById("summaryUnsubmitted"),
-
-      unsubmittedTabButton: document.getElementById("unsubmittedTabButton"),
-      submissionsTabButton: document.getElementById("submissionsTabButton"),
-      unsubmittedSection: document.getElementById("unsubmittedSection"),
-      submissionsSection: document.getElementById("submissionsSection"),
-
-      copyUnsubmittedButton: document.getElementById("copyUnsubmittedButton"),
-      unsubmittedList: document.getElementById("unsubmittedList"),
-      submissionsList: document.getElementById("submissionsList"),
-
-      toastContainer: document.getElementById("toastContainer")
-    };
-
-    function validateApiUrl() {
-      return (
-        GAS_API_URL &&
-        GAS_API_URL.startsWith("https://script.google.com/macros/s/") &&
-        GAS_API_URL.endsWith("/exec")
-      );
+    function hkDate() {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(new Date());
+      const part = (type) => parts.find((item) => item.type === type)?.value || "";
+      return part("year") + "-" + part("month") + "-" + part("day");
     }
 
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
+    function showMessage(text, type) {
+      message.textContent = text;
+      message.className = "message show " + type;
     }
 
-    function showToast(message, type = "success") {
-      const colors = {
-        success: "border-emerald-200 bg-emerald-50 text-emerald-800",
-        error: "border-rose-200 bg-rose-50 text-rose-800",
-        info: "border-primary-200 bg-primary-50 text-primary-800"
-      };
-
-      const icons = {
-        success: "✅",
-        error: "⚠️",
-        info: "ℹ️"
-      };
-
-      const toast = document.createElement("div");
-      toast.className =
-        "toast-enter pointer-events-auto flex items-start gap-3 rounded-2xl border px-4 py-3 shadow-lg " +
-        colors[type];
-
-      toast.innerHTML = `
-        <span class="text-lg">${icons[type]}</span>
-        <p class="min-w-0 flex-1 text-sm font-semibold leading-6">
-          ${escapeHtml(message)}
-        </p>
-        <button
-          type="button"
-          class="rounded-lg px-1 text-current opacity-60 transition hover:opacity-100"
-          aria-label="關閉通知"
-        >
-          ✕
-        </button>
-      `;
-
-      const closeButton = toast.querySelector("button");
-      closeButton.addEventListener("click", () => toast.remove());
-
-      elements.toastContainer.appendChild(toast);
-
-      window.setTimeout(() => {
-        toast.remove();
-      }, 4500);
+    const loginName = (() => {
+      try { return String(localStorage.getItem("bio_revise_username") || "").trim(); }
+      catch { return ""; }
+    })();
+    if (loginName && loginName !== "訪客 (未登入)") {
+      nameInput.value = loginName;
+      nameInput.readOnly = true;
+      document.getElementById("identityHint").textContent = "已使用主頁的 Google 登入名稱。";
     }
 
-    async function fetchJson(url, options = {}) {
-      const response = await fetch(url, options);
-      const responseText = await response.text();
+    document.getElementById("lessonDate").value = hkDate();
 
-      let data;
-
-      try {
-        data = JSON.parse(responseText);
-      } catch (error) {
-        throw new Error("伺服器回傳的資料格式不正確。");
-      }
-
-      if (!response.ok) {
-        throw new Error(data.message || `伺服器錯誤：${response.status}`);
-      }
-
-      if (data.success === false) {
-        throw new Error(data.message || "操作失敗，請稍後再試。");
-      }
-
-      return data;
+    // Optional query parameters make the same form reusable for a named class session.
+    const params = new URLSearchParams(location.search);
+    if (params.get("subject")) document.getElementById("subject").value = params.get("subject").slice(0, 80);
+    if (params.get("lesson")) document.getElementById("lessonTitle").value = params.get("lesson").slice(0, 160);
+    if (params.get("date") && /^\d{4}-\d{2}-\d{2}$/.test(params.get("date"))) {
+      document.getElementById("lessonDate").value = params.get("date");
     }
 
-    function getSavedProfile() {
-      try {
-        const value = localStorage.getItem(STORAGE_KEY);
-        return value ? JSON.parse(value) : null;
-      } catch (error) {
-        localStorage.removeItem(STORAGE_KEY);
-        return null;
-      }
-    }
-
-    function saveProfile(profile) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
-      state.selectedProfile = profile;
-    }
-
-    function clearSavedProfile() {
-      localStorage.removeItem(STORAGE_KEY);
-      state.selectedProfile = null;
-    }
-
-    function normalizeRoster(rawData) {
-      const roster = Array.isArray(rawData)
-        ? rawData
-        : rawData.roster || rawData.data || [];
-
-      return roster
-        .map((student) => ({
-          className: String(
-            student.className ??
-            student.class ??
-            student["班級"] ??
-            ""
-          ).trim(),
-
-          rollNumber: String(
-            student.rollNumber ??
-            student.rollNo ??
-            student.number ??
-            student["班號"] ??
-            ""
-          ).trim(),
-
-          studentName: String(
-            student.studentName ??
-            student.name ??
-            student["姓名"] ??
-            ""
-          ).trim()
-        }))
-        .filter(
-          (student) =>
-            student.className &&
-            student.rollNumber &&
-            student.studentName
-        )
-        .sort((a, b) => {
-          const classCompare = a.className.localeCompare(
-            b.className,
-            "zh-Hant",
-            { numeric: true }
-          );
-
-          if (classCompare !== 0) {
-            return classCompare;
-          }
-
-          return a.rollNumber.localeCompare(
-            b.rollNumber,
-            "zh-Hant",
-            { numeric: true }
-          );
-        });
-    }
-
-    async function loadRoster() {
-      elements.rosterLoading.classList.remove("hidden");
-      elements.rosterError.classList.add("hidden");
-      elements.profileSelector.classList.add("hidden");
-      elements.savedProfilePanel.classList.add("hidden");
-      elements.reflectionForm.classList.add("hidden");
-
-      if (!validateApiUrl()) {
-        elements.rosterLoading.classList.add("hidden");
-        elements.rosterError.classList.remove("hidden");
-        elements.rosterErrorMessage.textContent =
-          "尚未設定 GAS_API_URL，請先在程式碼上方填入 Google Apps Script Web App 網址。";
-        return;
-      }
-
-      try {
-        const url = new URL(GAS_API_URL);
-        url.searchParams.set("action", "getRoster");
-        url.searchParams.set("_", Date.now().toString());
-
-        const result = await fetchJson(url.toString(), {
-          method: "GET",
-          cache: "no-store"
-        });
-
-        state.roster = normalizeRoster(result);
-
-        if (!state.roster.length) {
-          throw new Error("學生名單是空的，請確認試算表是否已有學生資料。");
-        }
-
-        populateClassOptions();
-        restoreSavedProfile();
-
-        elements.rosterLoading.classList.add("hidden");
-      } catch (error) {
-        console.error(error);
-
-        elements.rosterLoading.classList.add("hidden");
-        elements.rosterError.classList.remove("hidden");
-        elements.rosterErrorMessage.textContent =
-          error.message || "請檢查網路連線後再試一次。";
-      }
-    }
-
-    function populateClassOptions() {
-      const classNames = [
-        ...new Set(state.roster.map((student) => student.className))
-      ];
-
-      elements.classSelect.innerHTML =
-        '<option value="">請選擇班級</option>';
-
-      classNames.forEach((className) => {
-        const option = document.createElement("option");
-        option.value = className;
-        option.textContent = className;
-        elements.classSelect.appendChild(option);
-      });
-    }
-
-    function populateStudentOptions(className) {
-      const students = state.roster.filter(
-        (student) => student.className === className
-      );
-
-      elements.studentSelect.innerHTML = "";
-
-      if (!className) {
-        elements.studentSelect.disabled = true;
-        elements.studentSelect.innerHTML =
-          '<option value="">請先選擇班級</option>';
-        return;
-      }
-
-      elements.studentSelect.disabled = false;
-      elements.studentSelect.innerHTML =
-        '<option value="">請選擇姓名／班號</option>';
-
-      students.forEach((student) => {
-        const option = document.createElement("option");
-        option.value = `${student.className}|||${student.rollNumber}|||${student.studentName}`;
-        option.textContent = `${student.rollNumber} 號｜${student.studentName}`;
-        elements.studentSelect.appendChild(option);
-      });
-    }
-
-    function getMainLoginName() {
-      try {
-        return String(localStorage.getItem("bio_revise_username") || "").trim();
-      } catch (error) {
-        return "";
-      }
-    }
-
-    function normalizeLoginName(name) {
-      return String(name || "")
-        .normalize("NFKC")
-        .toLocaleLowerCase("zh-Hant")
-        .replace(/[\s.,，、'’\-]+/g, "");
-    }
-
-    function restoreSavedProfile() {
-      const savedProfile = getSavedProfile();
-      const mainLoginName = getMainLoginName();
-
-      if (mainLoginName && mainLoginName !== "訪客 (未登入)") {
-        // Use the main app's Google display name directly. The roster may still
-        // support teacher reports, but it is not needed to identify a student.
-        saveProfile({
-          className: "",
-          rollNumber: "",
-          studentName: mainLoginName
-        });
-        showSavedProfile();
-        return;
-      }
-
-      if (!savedProfile) {
-        showProfileSelector();
-        return;
-      }
-
-      const matchedStudent = state.roster.find(
-        (student) =>
-          student.className === String(savedProfile.className) &&
-          student.rollNumber === String(savedProfile.rollNumber) &&
-          student.studentName === String(savedProfile.studentName)
-      );
-
-      if (!matchedStudent) {
-        clearSavedProfile();
-        showProfileSelector();
-        showToast("原本儲存的身份已不在學生名單中，請重新選擇。", "info");
-        return;
-      }
-
-      state.selectedProfile = matchedStudent;
-      showSavedProfile();
-    }
-
-    function showProfileSelector() {
-      elements.profileSelector.classList.remove("hidden");
-      elements.savedProfilePanel.classList.add("hidden");
-      elements.reflectionForm.classList.add("hidden");
-
-      elements.classSelect.value = "";
-      populateStudentOptions("");
-    }
-
-    function showSavedProfile() {
-      if (!state.selectedProfile) return;
-
-      const { className, rollNumber, studentName } = state.selectedProfile;
-
-      elements.welcomeMessage.textContent =
-        className
-          ? `歡迎回來，${className} ${studentName}！`
-          : `歡迎回來，${studentName}！`;
-
-      elements.profileSelector.classList.add("hidden");
-      elements.savedProfilePanel.classList.remove("hidden");
-      elements.reflectionForm.classList.remove("hidden");
-
-      elements.reflectionContent.focus();
-    }
-
-    function handleStudentSelection() {
-      const value = elements.studentSelect.value;
-
-      if (!value) return;
-
-      const [className, rollNumber, studentName] = value.split("|||");
-
-      const profile = {
-        className,
-        rollNumber,
-        studentName
-      };
-
-      saveProfile(profile);
-      showSavedProfile();
-      showToast(`身份已儲存：${className} ${rollNumber} 號 ${studentName}`, "info");
-    }
-
-    function setSubmitLoading(isLoading) {
-      state.isSubmitting = isLoading;
-
-      elements.submitButton.disabled = isLoading;
-      elements.reflectionContent.disabled = isLoading;
-
-      if (isLoading) {
-        elements.submitButtonIcon.innerHTML = '<span class="spinner block"></span>';
-        elements.submitButtonText.textContent = "正在提交……";
-      } else {
-        elements.submitButtonIcon.textContent = "🚀";
-        elements.submitButtonText.textContent = "提交學習心得";
-      }
-    }
-
-    async function submitReflection(event) {
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
-
-      if (state.isSubmitting) return;
-
-      if (!state.selectedProfile) {
-        showToast("請先選擇學生身份。", "error");
+      message.className = "message";
+      if (!API_URL.startsWith("https://script.google.com/macros/s/") || !API_URL.endsWith("/exec")) {
+        showMessage("回覆儲存服務尚未連接。請老師完成 Google 試算表部署後再試。", "error");
         return;
       }
-
-      const content = elements.reflectionContent.value.trim();
-
-      if (!content) {
-        showToast("請先填寫這節課的學習心得。", "error");
-        elements.reflectionContent.focus();
+      const data = new FormData(form);
+      const payload = {
+        lessonDate: String(data.get("lessonDate") || ""),
+        subject: String(data.get("subject") || "").trim(),
+        lessonTitle: String(data.get("lessonTitle") || "").trim(),
+        studentName: String(data.get("studentName") || "").trim(),
+        learned: String(data.get("learned") || "").trim(),
+        confidence: Number(data.get("confidence") || 0),
+        question: String(data.get("question") || "").trim(),
+        nextStep: String(data.get("nextStep") || "").trim()
+      };
+      if (!payload.studentName || !payload.lessonTitle || !payload.learned || !payload.confidence) {
+        showMessage("請填寫名稱、課堂主題、學習收穫和理解程度。", "error");
         return;
       }
-
-      setSubmitLoading(true);
-
+      submitButton.disabled = true;
+      submitButton.textContent = "正在安全儲存……";
       try {
-        const payload = {
-          className: state.selectedProfile.className,
-          rollNumber: state.selectedProfile.rollNumber,
-          studentName: state.selectedProfile.studentName,
-          content
-        };
-
-        /*
-          使用 text/plain 可避免部分瀏覽器對 Google Apps Script
-          送出 application/json 時觸發 CORS 預檢請求。
-          後端仍會將內容解析為 JSON。
-        */
-        await fetchJson(GAS_API_URL, {
+        const response = await fetch(API_URL, {
           method: "POST",
-          headers: {
-            "Content-Type": "text/plain;charset=utf-8"
-          },
-          body: JSON.stringify(payload)
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          redirect: "follow",
+          credentials: "include"
         });
-
-        elements.reflectionContent.value = "";
-        elements.characterCount.textContent = "0／2000";
-
-        showToast("提交成功！太棒了！", "success");
+        const result = await response.json();
+        if (!response.ok || result.success !== true) throw new Error(result.message || "儲存失敗，請稍後重試。");
+        form.hidden = true;
+        donePanel.classList.add("show");
       } catch (error) {
-        console.error(error);
-        showToast(error.message || "提交失敗，請稍後再試。", "error");
+        showMessage(error.message || "連線失敗，請檢查網絡後重試。", "error");
       } finally {
-        setSubmitLoading(false);
-      }
-    }
-
-    function openAdminLoginModal() {
-      elements.adminLoginModal.classList.remove("hidden");
-      elements.adminLoginModal.classList.add("flex");
-      elements.adminLoginError.classList.add("hidden");
-      elements.adminLoginError.textContent = "";
-      elements.adminPassword.value = "";
-
-      window.setTimeout(() => {
-        elements.adminPassword.focus();
-      }, 50);
-    }
-
-    function closeAdminLoginModal() {
-      elements.adminLoginModal.classList.add("hidden");
-      elements.adminLoginModal.classList.remove("flex");
-      elements.adminPassword.value = "";
-    }
-
-    function setAdminLoginLoading(isLoading) {
-      elements.adminLoginButton.disabled = isLoading;
-      elements.adminPassword.disabled = isLoading;
-
-      if (isLoading) {
-        elements.adminLoginButtonIcon.innerHTML =
-          '<span class="spinner block"></span>';
-        elements.adminLoginButtonText.textContent = "正在驗證……";
-      } else {
-        elements.adminLoginButtonIcon.textContent = "🔓";
-        elements.adminLoginButtonText.textContent = "進入教師後台";
-      }
-    }
-
-    async function handleAdminLogin(event) {
-      event.preventDefault();
-
-      const password = elements.adminPassword.value.trim();
-
-      if (!password) {
-        elements.adminLoginError.textContent = "請輸入管理員密碼。";
-        elements.adminLoginError.classList.remove("hidden");
-        return;
-      }
-
-      state.adminPassword = password;
-      setAdminLoginLoading(true);
-      elements.adminLoginError.classList.add("hidden");
-
-      try {
-        await loadDashboard();
-
-        closeAdminLoginModal();
-        elements.adminDashboard.classList.remove("hidden");
-        document.body.classList.add("overflow-hidden");
-      } catch (error) {
-        console.error(error);
-
-        state.adminPassword = "";
-        elements.adminLoginError.textContent =
-          error.message || "密碼錯誤或無法連線。";
-        elements.adminLoginError.classList.remove("hidden");
-      } finally {
-        setAdminLoginLoading(false);
-      }
-    }
-
-    function closeDashboard() {
-      elements.adminDashboard.classList.add("hidden");
-      document.body.classList.remove("overflow-hidden");
-      state.adminPassword = "";
-      state.dashboardData = null;
-    }
-
-    async function loadDashboard() {
-      if (!state.adminPassword) {
-        throw new Error("管理員登入狀態已失效，請重新登入。");
-      }
-
-      elements.dashboardLoading.classList.remove("hidden");
-      elements.dashboardError.classList.add("hidden");
-      elements.dashboardContent.classList.add("hidden");
-
-      try {
-        const url = new URL(GAS_API_URL);
-        url.searchParams.set("action", "getDailyStatus");
-        url.searchParams.set("password", state.adminPassword);
-        url.searchParams.set("_", Date.now().toString());
-
-        const result = await fetchJson(url.toString(), {
-          method: "GET",
-          cache: "no-store"
-        });
-
-        const data = result.data || result;
-        state.dashboardData = normalizeDashboardData(data);
-
-        renderDashboard();
-
-        elements.dashboardLoading.classList.add("hidden");
-        elements.dashboardContent.classList.remove("hidden");
-      } catch (error) {
-        elements.dashboardLoading.classList.add("hidden");
-
-        if (!elements.adminDashboard.classList.contains("hidden")) {
-          elements.dashboardError.classList.remove("hidden");
-          elements.dashboardErrorMessage.textContent =
-            error.message || "無法取得今日提交狀況。";
-        }
-
-        throw error;
-      }
-    }
-
-    function normalizeDashboardData(data) {
-      const unsubmittedSource =
-        data.unsubmitted ||
-        data.missingStudents ||
-        [];
-
-      const submissionsSource =
-        data.submissions ||
-        data.todaySubmissions ||
-        [];
-
-      return {
-        date: String(data.date || data.today || ""),
-        totalSubmitted: Number(
-          data.totalSubmitted ??
-          data.submittedCount ??
-          submissionsSource.length ??
-          0
-        ),
-        unsubmittedCount: Number(
-          data.unsubmittedCount ??
-          data.missingCount ??
-          unsubmittedSource.length ??
-          0
-        ),
-        unsubmitted: Array.isArray(unsubmittedSource)
-          ? unsubmittedSource
-          : [],
-        submissions: Array.isArray(submissionsSource)
-          ? submissionsSource
-          : []
-      };
-    }
-
-    function renderDashboard() {
-      const data = state.dashboardData;
-
-      elements.summaryDate.textContent = data.date || "今日";
-      elements.summarySubmitted.textContent = `${data.totalSubmitted} 人`;
-      elements.summaryUnsubmitted.textContent = `${data.unsubmittedCount} 人`;
-
-      renderUnsubmittedList(data.unsubmitted);
-      renderSubmissionsList(data.submissions);
-      showUnsubmittedTab();
-    }
-
-    function groupStudentsByClass(students) {
-      return students.reduce((groups, student) => {
-        const className = String(
-          student.className ??
-          student.class ??
-          student["班級"] ??
-          "未分類"
-        );
-
-        if (!groups[className]) {
-          groups[className] = [];
-        }
-
-        groups[className].push({
-          className,
-          rollNumber: String(
-            student.rollNumber ??
-            student.rollNo ??
-            student.number ??
-            student["班號"] ??
-            ""
-          ),
-          studentName: String(
-            student.studentName ??
-            student.name ??
-            student["姓名"] ??
-            ""
-          )
-        });
-
-        return groups;
-      }, {});
-    }
-
-    function renderUnsubmittedList(students) {
-      elements.unsubmittedList.innerHTML = "";
-
-      if (!students.length) {
-        elements.unsubmittedList.innerHTML = `
-          <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-8 text-center">
-            <div class="text-4xl">🎉</div>
-            <p class="mt-3 font-bold text-emerald-800">今天所有學生都已提交！</p>
-            <p class="mt-1 text-sm text-emerald-700">太棒了，沒有未提交學生。</p>
-          </div>
-        `;
-
-        elements.copyUnsubmittedButton.disabled = true;
-        return;
-      }
-
-      elements.copyUnsubmittedButton.disabled = false;
-
-      const groups = groupStudentsByClass(students);
-      const classNames = Object.keys(groups).sort((a, b) =>
-        a.localeCompare(b, "zh-Hant", { numeric: true })
-      );
-
-      classNames.forEach((className) => {
-        const classStudents = groups[className].sort((a, b) =>
-          a.rollNumber.localeCompare(
-            b.rollNumber,
-            "zh-Hant",
-            { numeric: true }
-          )
-        );
-
-        const groupElement = document.createElement("article");
-        groupElement.className =
-          "overflow-hidden rounded-2xl border border-slate-200";
-
-        groupElement.innerHTML = `
-          <div class="flex items-center justify-between bg-slate-50 px-4 py-3">
-            <h4 class="font-bold text-slate-800">${escapeHtml(className)}</h4>
-            <span class="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-slate-500 shadow-sm">
-              ${classStudents.length} 人
-            </span>
-          </div>
-
-          <div class="divide-y divide-slate-100">
-            ${classStudents
-              .map(
-                (student) => `
-                  <div class="flex items-center gap-3 px-4 py-3">
-                    <span class="flex h-8 min-w-8 items-center justify-center rounded-lg bg-amber-100 px-2 text-sm font-bold text-amber-800">
-                      ${escapeHtml(student.rollNumber)}
-                    </span>
-                    <span class="font-medium text-slate-700">
-                      ${escapeHtml(student.studentName)}
-                    </span>
-                  </div>
-                `
-              )
-              .join("")}
-          </div>
-        `;
-
-        elements.unsubmittedList.appendChild(groupElement);
-      });
-    }
-
-    function formatTimestamp(value) {
-      if (!value) return "時間未提供";
-
-      const date = new Date(value);
-
-      if (Number.isNaN(date.getTime())) {
-        return String(value);
-      }
-
-      return new Intl.DateTimeFormat("zh-Hant", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false
-      }).format(date);
-    }
-
-    function renderSubmissionsList(submissions) {
-      elements.submissionsList.innerHTML = "";
-
-      if (!submissions.length) {
-        elements.submissionsList.innerHTML = `
-          <div class="rounded-3xl border border-slate-200 bg-white px-5 py-12 text-center shadow-sm">
-            <div class="text-4xl">📝</div>
-            <p class="mt-3 font-bold text-slate-700">今天尚未收到學習心得</p>
-            <p class="mt-1 text-sm text-slate-500">學生提交後，內容會顯示在這裡。</p>
-          </div>
-        `;
-        return;
-      }
-
-      submissions
-        .slice()
-        .sort((a, b) => {
-          const timeA = new Date(a.timestamp || a.submittedAt || 0).getTime();
-          const timeB = new Date(b.timestamp || b.submittedAt || 0).getTime();
-          return timeB - timeA;
-        })
-        .forEach((submission) => {
-          const className = String(
-            submission.className ??
-            submission.class ??
-            submission["班級"] ??
-            ""
-          );
-
-          const rollNumber = String(
-            submission.rollNumber ??
-            submission.rollNo ??
-            submission["班號"] ??
-            ""
-          );
-
-          const studentName = String(
-            submission.studentName ??
-            submission.name ??
-            submission["姓名"] ??
-            ""
-          );
-
-          const content = String(
-            submission.content ??
-            submission.reflection ??
-            submission["學習心得"] ??
-            ""
-          );
-
-          const timestamp =
-            submission.timestamp ??
-            submission.submittedAt ??
-            submission["提交時間"] ??
-            "";
-
-          const article = document.createElement("article");
-          article.className =
-            "rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6";
-
-          article.innerHTML = `
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-              <div class="flex min-w-0 items-center gap-3">
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary-100 text-lg">
-                  👤
-                </div>
-
-                <div class="min-w-0">
-                  <h4 class="font-bold text-slate-900">
-                    ${escapeHtml(studentName)}
-                  </h4>
-                  <p class="mt-0.5 text-sm text-slate-500">
-                    ${escapeHtml(className)}
-                    ${rollNumber ? `・${escapeHtml(rollNumber)} 號` : ""}
-                  </p>
-                </div>
-              </div>
-
-              <time class="shrink-0 rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-medium text-slate-500">
-                ${escapeHtml(formatTimestamp(timestamp))}
-              </time>
-            </div>
-
-            <div class="mt-4 whitespace-pre-wrap break-words rounded-2xl bg-slate-50 px-4 py-4 text-sm leading-7 text-slate-700 sm:text-base">
-              ${escapeHtml(content)}
-            </div>
-          `;
-
-          elements.submissionsList.appendChild(article);
-        });
-    }
-
-    function setActiveTab(activeButton, inactiveButton) {
-      activeButton.className =
-        "whitespace-nowrap rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition";
-
-      inactiveButton.className =
-        "whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold text-slate-500 transition hover:bg-slate-100";
-    }
-
-    function showUnsubmittedTab() {
-      elements.unsubmittedSection.classList.remove("hidden");
-      elements.submissionsSection.classList.add("hidden");
-
-      setActiveTab(
-        elements.unsubmittedTabButton,
-        elements.submissionsTabButton
-      );
-    }
-
-    function showSubmissionsTab() {
-      elements.unsubmittedSection.classList.add("hidden");
-      elements.submissionsSection.classList.remove("hidden");
-
-      setActiveTab(
-        elements.submissionsTabButton,
-        elements.unsubmittedTabButton
-      );
-    }
-
-    function buildUnsubmittedText() {
-      const data = state.dashboardData;
-
-      if (!data || !data.unsubmitted.length) {
-        return `📅 ${data?.date || "今日"} 今日未提交學生名單：\n全部學生皆已提交。`;
-      }
-
-      const groups = groupStudentsByClass(data.unsubmitted);
-      const lines = [];
-
-      Object.keys(groups)
-        .sort((a, b) =>
-          a.localeCompare(b, "zh-Hant", { numeric: true })
-        )
-        .forEach((className) => {
-          groups[className]
-            .sort((a, b) =>
-              a.rollNumber.localeCompare(
-                b.rollNumber,
-                "zh-Hant",
-                { numeric: true }
-              )
-            )
-            .forEach((student) => {
-              lines.push(
-                ` - ${student.className} ${student.rollNumber} ${student.studentName}`
-              );
-            });
-        });
-
-      return `📅 ${data.date} 今日未提交學生名單：\n${lines.join("\n")}`;
-    }
-
-    async function copyText(text) {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
-        return;
-      }
-
-      const textarea = document.createElement("textarea");
-      textarea.value = text;
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      textarea.style.pointerEvents = "none";
-
-      document.body.appendChild(textarea);
-      textarea.focus();
-      textarea.select();
-
-      const successful = document.execCommand("copy");
-      textarea.remove();
-
-      if (!successful) {
-        throw new Error("瀏覽器不支援自動複製。");
-      }
-    }
-
-    async function copyUnsubmittedList() {
-      try {
-        const text = buildUnsubmittedText();
-        await copyText(text);
-        showToast("未交名單已複製，可以貼到聊天群組了！", "success");
-      } catch (error) {
-        showToast(error.message || "複製失敗，請稍後再試。", "error");
-      }
-    }
-
-    async function refreshDashboard() {
-      elements.refreshDashboardButton.disabled = true;
-      elements.refreshDashboardButton.textContent = "整理中……";
-
-      try {
-        await loadDashboard();
-        showToast("後台資料已更新。", "success");
-      } catch (error) {
-        showToast(error.message || "重新整理失敗。", "error");
-      } finally {
-        elements.refreshDashboardButton.disabled = false;
-        elements.refreshDashboardButton.textContent = "重新整理";
-      }
-    }
-
-    elements.classSelect.addEventListener("change", (event) => {
-      populateStudentOptions(event.target.value);
-    });
-
-    elements.studentSelect.addEventListener(
-      "change",
-      handleStudentSelection
-    );
-
-    elements.changeProfileButton.addEventListener("click", () => {
-      clearSavedProfile();
-      elements.reflectionContent.value = "";
-      elements.characterCount.textContent = "0／2000";
-      showProfileSelector();
-    });
-
-    elements.reflectionContent.addEventListener("input", (event) => {
-      elements.characterCount.textContent =
-        `${event.target.value.length}／2000`;
-    });
-
-    elements.reflectionForm.addEventListener(
-      "submit",
-      submitReflection
-    );
-
-    elements.retryRosterButton.addEventListener("click", loadRoster);
-
-    elements.openAdminButton.addEventListener(
-      "click",
-      openAdminLoginModal
-    );
-
-    elements.closeAdminLoginButton.addEventListener(
-      "click",
-      closeAdminLoginModal
-    );
-
-    elements.adminLoginModal.addEventListener("click", (event) => {
-      if (event.target === elements.adminLoginModal) {
-        closeAdminLoginModal();
+        submitButton.disabled = false;
+        submitButton.textContent = "提交課後回覆　→";
       }
     });
 
-    elements.adminLoginForm.addEventListener(
-      "submit",
-      handleAdminLogin
-    );
-
-    elements.closeDashboardButton.addEventListener(
-      "click",
-      closeDashboard
-    );
-
-    elements.refreshDashboardButton.addEventListener(
-      "click",
-      refreshDashboard
-    );
-
-    elements.unsubmittedTabButton.addEventListener(
-      "click",
-      showUnsubmittedTab
-    );
-
-    elements.submissionsTabButton.addEventListener(
-      "click",
-      showSubmissionsTab
-    );
-
-    elements.copyUnsubmittedButton.addEventListener(
-      "click",
-      copyUnsubmittedList
-    );
-
-    document.addEventListener("keydown", (event) => {
-      if (
-        event.key === "Escape" &&
-        !elements.adminLoginModal.classList.contains("hidden")
-      ) {
-        closeAdminLoginModal();
-      }
+    document.getElementById("anotherReply").addEventListener("click", () => {
+      form.reset();
+      document.getElementById("lessonDate").value = hkDate();
+      if (loginName && loginName !== "訪客 (未登入)") nameInput.value = loginName;
+      if (params.get("subject")) document.getElementById("subject").value = params.get("subject").slice(0, 80);
+      if (params.get("lesson")) document.getElementById("lessonTitle").value = params.get("lesson").slice(0, 160);
+      donePanel.classList.remove("show");
+      form.hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
-
-    document.addEventListener("DOMContentLoaded", loadRoster);
   </script>
 </body>
 </html>

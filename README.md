@@ -113,4 +113,4 @@ The GitHub Pages site now keeps the related tools in one repository:
 - apps/lesson-reflection/ — lesson reflection
 - apps/simulation/ — the simulator and its assets
 
-The main study app embeds these paths locally. Flipped Class and LessonReflection can read the main app's bio_revise_username key because all pages are served from the same sohinrick-spec.github.io origin. LessonReflection automatically selects a unique matching roster entry; duplicate or unmatched names still require class and roll number selection.
+The main study app embeds these paths locally. Flipped Class and Lesson Reflection read the main app's bio_revise_username key because all pages share the same sohinrick-spec.github.io origin. Lesson Reflection is a reusable end-of-lesson check-in that records the student's login name, lesson details, reflection, confidence rating, questions, and next steps in the private Google Sheet owned by the Apps Script account. The deployed endpoint accepts Google-account access and only appends replies; it does not expose a public read route.
