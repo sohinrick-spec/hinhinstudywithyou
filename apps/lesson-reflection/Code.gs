@@ -32,8 +32,12 @@ function doGet() {
 }
 
 function doPost(event) {
+  let nonce = "";
   try {
-    const raw = event && event.postData && event.postData.contents;
+    const raw = event && event.parameter && event.parameter.payload
+      ? event.parameter.payload
+      : event && event.postData && event.postData.contents;
+    nonce = text_(event && event.parameter && event.parameter.nonce, 80);
     if (!raw || raw.length > CONFIG.MAX_BODY_LENGTH) {
       throw new Error("Invalid or oversized request.");
     }
@@ -60,13 +64,22 @@ function doPost(event) {
       lock.releaseLock();
     }
 
-    return json_({ success: true });
+    return replyPage_({ success: true, nonce: nonce });
   } catch (error) {
-    return json_({
+    return replyPage_({
       success: false,
+      nonce: nonce,
       message: error && error.message ? error.message : "Could not save the reply."
     });
   }
+}
+
+function replyPage_(result) {
+  const message = JSON.stringify(result).replace(/</g, "\\u003c");
+  return HtmlService.createHtmlOutput(
+    "<!doctype html><meta charset=\"utf-8\"><script>parent.postMessage(" +
+      message + ", '*');</script><p>Reply processed.</p>"
+  ).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 /**

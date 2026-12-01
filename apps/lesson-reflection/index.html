@@ -182,21 +182,51 @@
       }
       submitButton.disabled = true;
       submitButton.textContent = "正在安全儲存……";
+      const nonce = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : String(Date.now()) + Math.random().toString(36).slice(2);
+      const frame = document.createElement("iframe");
+      frame.name = "lesson-reply-" + nonce;
+      frame.title = "回覆提交結果";
+      frame.hidden = true;
+      const postForm = document.createElement("form");
+      postForm.method = "POST";
+      postForm.action = API_URL;
+      postForm.target = frame.name;
+      postForm.hidden = true;
+      const addField = (name, value) => {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = name;
+        input.value = value;
+        postForm.appendChild(input);
+      };
+      addField("payload", JSON.stringify(payload));
+      addField("nonce", nonce);
+      document.body.append(frame, postForm);
       try {
-        const response = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload),
-          redirect: "follow",
-          credentials: "include"
+        const result = await new Promise((resolve, reject) => {
+          const timeout = window.setTimeout(() => {
+            window.removeEventListener("message", onMessage);
+            reject(new Error("提交逾時。請確認已登入 Google 帳戶，再重試。"));
+          }, 30000);
+          const onMessage = (event) => {
+            if (event.source !== frame.contentWindow || !event.data || event.data.nonce !== nonce) return;
+            window.clearTimeout(timeout);
+            window.removeEventListener("message", onMessage);
+            resolve(event.data);
+          };
+          window.addEventListener("message", onMessage);
+          postForm.submit();
         });
-        const result = await response.json();
-        if (!response.ok || result.success !== true) throw new Error(result.message || "儲存失敗，請稍後重試。");
+        if (result.success !== true) throw new Error(result.message || "儲存失敗，請稍後重試。");
         form.hidden = true;
         donePanel.classList.add("show");
       } catch (error) {
         showMessage(error.message || "連線失敗，請檢查網絡後重試。", "error");
       } finally {
+        postForm.remove();
+        frame.remove();
         submitButton.disabled = false;
         submitButton.textContent = "提交課後回覆　→";
       }
