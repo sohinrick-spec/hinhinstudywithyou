@@ -1,0 +1,3297 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>免疫防線：身體的防禦機制</title>
+<style>
+/* =========================================================
+   0. 全域變數：Scientific Laboratory Dashboard
+========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+
+:root{
+  /* 底色 / 面板 */
+  --lab-bg:#f4f6f9;
+  --panel:#ffffff;
+  --panel-2:#fafbfd;
+  --panel-3:#eef1f6;
+  --line:#d4dbe6;
+  --line-soft:#e6ebf2;
+  /* 文字 */
+  --ink:#1a2332;
+  --ink-2:#4a5a70;
+  --ink-dim:#8a9ab0;
+  --white:#1a2332;        /* 舊變數沿用名稱，改為墨色以保證白底可讀 */
+  --muted:#8a9ab0;
+  /* 語意色（沿用舊變數名，避免破壞 inline var()） */
+  --cyan:#1976d2;
+  --blue:#1976d2;
+  --green:#2e7d32;
+  --red:#c62828;
+  --orange:#e65100;
+  --amber:#e65100;
+  --yellow:#b04300;       /* 文字用深琥珀（#infoTag 等 inline 使用） */
+  --purple:#5e35b1;
+  --violet:#5e35b1;
+  --pink:#c2185b;
+  /* 字體 */
+  --sans:"IBM Plex Sans","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:"IBM Plex Mono","SF Mono",Monaco,Consolas,"Courier New",monospace;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-right:env(safe-area-inset-right,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:13px;
+  background:
+    linear-gradient(0deg,rgba(26,35,50,.035) 1px,transparent 1px) 0 0/26px 26px,
+    linear-gradient(90deg,rgba(26,35,50,.035) 1px,transparent 1px) 0 0/26px 26px,
+    var(--lab-bg);
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+button{font:inherit;font-family:var(--sans)}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+.hidden{display:none !important}
+
+/* =========================================================
+   1. 主結構
+========================================================= */
+.app{
+  width:100%;height:100dvh;min-height:100vh;
+  display:grid;grid-template-rows:auto auto minmax(0,1fr);
+  padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+.app.shake{animation:shake .38s}
+@keyframes shake{
+  0%,100%{transform:translate(0,0)}
+  20%{transform:translate(-5px,2px)}
+  40%{transform:translate(4px,-2px)}
+  60%{transform:translate(-3px,-2px)}
+  80%{transform:translate(3px,2px)}
+}
+
+/* =========================================================
+   2. 頂部儀錶列
+========================================================= */
+.topbar{
+  min-height:52px;padding:6px 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--panel);
+  border-bottom:1px solid var(--line);
+}
+.brand{min-width:190px;display:flex;align-items:center;gap:8px}
+.brand-icon{
+  width:36px;height:36px;flex:0 0 auto;display:grid;place-items:center;
+  border:1px solid var(--line);border-radius:5px;background:var(--panel-3);
+}
+.brand-icon svg{width:24px;height:24px}
+.brand h1{margin:0;font-size:clamp(14px,1.6vw,18px);font-weight:700;letter-spacing:.01em;line-height:1.2;color:var(--ink)}
+.brand p{margin:2px 0 0;color:var(--ink-dim);font-size:9.5px;letter-spacing:.04em}
+.hud{min-width:0;flex:1;display:grid;grid-template-columns:repeat(4,minmax(88px,1fr));gap:6px}
+.hud-card{
+  min-width:0;height:42px;padding:4px 7px;
+  border:1px solid var(--line);border-radius:5px;background:var(--panel-2);
+}
+.hud-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;color:var(--ink-dim);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase}
+.hud-top strong{font-family:var(--mono);font-weight:700;color:var(--ink);font-size:14px;letter-spacing:0}
+.meter{height:3px;margin-top:6px;overflow:hidden;border-radius:2px;background:var(--line-soft)}
+.meter span{display:block;height:100%;border-radius:2px;transition:width .35s ease}
+#healthBar{background:linear-gradient(90deg,#c62828,#e65100 55%,#2e7d32)}
+#energyBar{background:#1976d2}
+#inflamBar{background:linear-gradient(90deg,#e65100,#c62828)}
+#scoreBar{background:#5e35b1}
+.top-buttons{display:flex;gap:5px}
+.icon-button{
+  min-width:38px;height:38px;padding:0 9px;display:grid;place-items:center;
+  border:1px solid var(--line);border-radius:5px;
+  color:var(--ink-2);background:#fff;cursor:pointer;font-size:15px;
+  transition:background .15s,border-color .15s;
+}
+.icon-button:hover{background:var(--panel-3);border-color:#b9c4d4}
+.icon-button:active{transform:scale(.96);background:#e3e9f2}
+.icon-button.off{opacity:.42}
+
+/* =========================================================
+   3. 關卡列
+========================================================= */
+.level-strip{
+  min-height:46px;padding:5px 10px;
+  display:grid;grid-template-columns:minmax(190px,262px) minmax(0,1fr);
+  align-items:center;gap:12px;
+  background:var(--panel-2);border-bottom:1px solid var(--line);
+}
+.level-title-row{display:flex;align-items:center;gap:7px}
+.level-number{
+  flex:0 0 auto;padding:2px 6px;border-radius:4px;
+  color:#fff;background:var(--ink);
+  font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;
+}
+.level-title h2{
+  margin:0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  color:var(--ink);font-size:14px;font-weight:600;
+}
+.level-title p{
+  margin:1px 0 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  color:var(--ink-dim);font-size:9.5px;
+}
+.level-nodes{position:relative;display:flex;align-items:center;justify-content:space-between}
+.level-nodes::before{
+  content:"";position:absolute;z-index:0;left:2%;right:2%;top:12px;height:1px;background:var(--line);
+}
+.level-node{
+  position:relative;z-index:1;flex:1;min-width:0;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:none;border:0;padding:0;cursor:pointer;
+}
+.node-circle{
+  width:25px;height:25px;display:grid;place-items:center;
+  border:1px solid var(--line);border-radius:4px;
+  color:var(--ink-dim);background:#fff;
+  font-family:var(--mono);font-size:10.5px;font-weight:700;transition:.2s;
+}
+.level-node small{
+  max-width:70px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  color:var(--ink-dim);font-size:8.5px;
+}
+.level-node.active .node-circle{color:#fff;border-color:#1565c0;background:var(--cyan)}
+.level-node.active small{color:var(--cyan);font-weight:600}
+.level-node.complete .node-circle{color:#fff;border-color:#1b5e20;background:var(--green)}
+.level-node.complete small{color:var(--green)}
+.level-node.locked{opacity:.42;cursor:not-allowed}
+.node-stars{font-family:var(--mono);font-size:8px;color:var(--amber);letter-spacing:1px;height:10px}
+
+/* =========================================================
+   4. 工作區（戰場放大）
+========================================================= */
+.workspace{
+  min-height:0;padding:6px;
+  display:grid;grid-template-columns:minmax(0,2.2fr) minmax(320px,.82fr);gap:6px;
+}
+.panel{
+  min-width:0;min-height:0;overflow:hidden;
+  border:1px solid var(--line);border-radius:6px;background:var(--panel);
+}
+/* ★ 關鍵：flex 直排，戰場吃掉所有剩餘高度，不會再出現空白行 */
+.battle-panel{display:flex;flex-direction:column;min-height:0}
+.battle-panel > .mission-bar,
+.battle-panel > .target-banner,
+.battle-panel > .goal-bar,
+.battle-panel > .battle-status{flex:0 0 auto}
+.battle-panel > .battle-zones{flex:1 1 auto;min-height:0}
+
+/* 任務列：壓成單行讀數條 */
+.mission-bar{
+  min-height:0;padding:5px 8px;
+  display:flex;align-items:center;gap:9px;
+  border-bottom:1px solid var(--line);background:var(--panel-2);
+}
+.mission-text{min-width:0;flex:1;display:flex;align-items:center;gap:8px}
+.mission-text strong{
+  display:inline-block;flex:0 0 auto;margin:0;padding:2px 6px;
+  border-radius:4px;background:var(--ink);color:#fff;
+  font-size:9px;font-weight:600;letter-spacing:.1em;
+}
+.mission-text p{
+  margin:0;min-width:0;flex:1;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  color:var(--ink-2);font-size:11px;
+}
+.mission-badges{display:flex;gap:5px;flex:0 0 auto}
+.mission-badge{
+  padding:3px 7px;border:1px solid var(--line);border-radius:4px;
+  color:var(--ink-2);background:#fff;
+  font-family:var(--mono);font-size:9px;font-weight:600;white-space:nowrap;
+}
+.antigen-badge{color:#fff;border-color:#4527a0;background:var(--violet);font-weight:700}
+
+/* 目標提示橫幅 */
+.target-banner{
+  display:none;align-items:center;gap:7px;
+  margin:5px 8px 0;padding:5px 8px;
+  border:1px solid #f0c9a0;border-left:3px solid var(--amber);border-radius:4px;
+  background:#fff6ef;color:#8c3b00;font-size:10.5px;
+}
+.target-banner.show{display:flex}
+.target-banner svg{width:20px;height:20px;flex:0 0 auto}
+.target-banner button{
+  margin-left:auto;padding:3px 8px;border:1px solid var(--line);border-radius:4px;
+  background:#fff;color:var(--ink-2);font-size:9px;cursor:pointer;
+}
+.target-banner button:active{background:var(--panel-3)}
+
+/* 三區戰場 */
+.battle-zones{
+  min-height:0;padding:6px;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+}
+.zone{
+  position:relative;min-width:0;min-height:0;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  overflow:hidden;border:1px solid var(--line);border-radius:5px;background:#fff;
+  transition:box-shadow .25s,border-color .25s;
+}
+.zone::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(26,35,50,.02),transparent 40%);
+}
+.zone-outside{
+  background:
+    repeating-linear-gradient(45deg,rgba(230,81,0,.045) 0 6px,transparent 6px 12px),
+    #fdf5ef;
+}
+.zone-outside.respiratory{
+  background:
+    repeating-linear-gradient(45deg,rgba(25,118,210,.05) 0 6px,transparent 6px 12px),
+    #f0f7fc;
+}
+.zone-tissue{
+  background:
+    radial-gradient(circle at 18px 18px,rgba(198,40,40,.07) 0 8px,transparent 9px),
+    #fdf2f3;
+  background-size:64px 58px,auto;
+}
+.zone-tissue.inflamed{
+  border-color:#e79aa0;
+  box-shadow:inset 0 0 0 2px rgba(198,40,40,.16);
+  animation:inflameGlow 1.8s ease-in-out infinite;
+}
+@keyframes inflameGlow{50%{box-shadow:inset 0 0 0 3px rgba(198,40,40,.3)}}
+.zone-immune{
+  background:
+    linear-gradient(0deg,rgba(25,118,210,.05) 1px,transparent 1px) 0 0/22px 22px,
+    #f2f6fc;
+}
+.zone-header{
+  position:relative;z-index:2;min-height:36px;padding:5px 7px;
+  background:#fff;border-bottom:1px solid var(--line);
+}
+.zone-heading{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.zone-heading strong{color:var(--ink);font-size:11px;font-weight:600;letter-spacing:.02em}
+.zone-count{
+  min-width:24px;height:18px;padding:0 5px;display:grid;place-items:center;
+  border:1px solid var(--line);border-radius:4px;
+  color:var(--ink);background:var(--panel-3);
+  font-family:var(--mono);font-size:10.5px;font-weight:700;
+}
+.zone-header small{
+  display:block;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  color:var(--ink-dim);font-size:8.5px;
+}
+.entity-area{
+  position:relative;z-index:1;min-height:0;padding:6px;
+  display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:5px;
+  overflow-y:auto;scrollbar-width:none;
+}
+.entity-area::-webkit-scrollbar{display:none}
+.zone-footer{
+  min-height:20px;padding:3px 6px;text-align:center;
+  border-top:1px solid var(--line);background:#fff;
+  color:var(--ink-dim);font-size:8px;letter-spacing:.03em;
+}
+
+/* 個體：標本方格 */
+.entity{
+  position:relative;width:70px;min-height:84px;padding:3px 2px 4px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:1px solid var(--line-soft);border-radius:5px;background:#fff;
+  cursor:pointer;animation:cellFloat 3.6s ease-in-out infinite;
+  transition:border-color .15s,box-shadow .15s;
+}
+.entity:hover{border-color:#b9c4d4}
+.entity:nth-child(2n){animation-delay:-1.2s}
+.entity:nth-child(3n){animation-delay:-2.1s}
+.dense .entity{width:54px;min-height:64px}
+.dense .entity .entity-art{width:42px;height:42px}
+.dense .entity-name{font-size:7px;max-width:50px}
+.entity-art{
+  position:relative;width:58px;height:58px;
+  filter:drop-shadow(0 1px 2px rgba(26,35,50,.18));
+}
+.entity-art>svg{width:100%;height:100%;overflow:visible}
+.entity-name{
+  max-width:66px;margin-top:2px;padding:1px 3px;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  border-radius:3px;color:var(--ink-2);background:var(--panel-3);
+  font-size:8px;text-align:center;
+}
+.entity-count{
+  position:absolute;z-index:4;top:-1px;right:-1px;
+  min-width:22px;height:18px;padding:0 4px;display:grid;place-items:center;
+  border:1px solid #1565c0;border-radius:4px;
+  color:#fff;background:var(--cyan);
+  font-family:var(--mono);font-size:10px;font-weight:700;
+}
+.entity-hp{
+  position:absolute;left:6px;right:6px;bottom:0;height:3px;
+  border-radius:2px;background:var(--line-soft);overflow:hidden;
+}
+.entity-hp i{display:block;height:100%;background:linear-gradient(90deg,#c62828,#e65100)}
+.entity.inactive{background:var(--panel-2)}
+.entity.inactive .entity-art{filter:grayscale(.85) opacity(.7)}
+.entity.inactive .entity-name{color:var(--ink-dim)}
+.entity.tagged{border-color:#e8a0bf;box-shadow:inset 0 0 0 1px #f6dce7}
+.entity.tagged .entity-art::after{
+  content:"";position:absolute;inset:-4px;border-radius:50%;
+  border:1.5px dashed var(--pink);animation:spinSlow 7s linear infinite;
+}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+.entity .tag-mark{
+  position:absolute;left:-3px;bottom:-1px;width:20px;height:20px;
+  filter:drop-shadow(0 0 2px rgba(194,24,91,.5));
+}
+.entity.targetable{animation:targetPulse 1.05s ease-in-out infinite;border-color:var(--amber)}
+.entity.targetable .entity-art{
+  border-radius:4px;box-shadow:0 0 0 2px var(--amber);
+}
+@keyframes targetPulse{50%{transform:scale(1.06)}}
+.targeting .entity:not(.targetable){opacity:.35}
+@keyframes cellFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-4px)}
+}
+.empty-message{align-self:center;color:var(--ink-dim);font-size:10px;text-align:center;line-height:1.55}
+
+/* 底部狀態：儀器讀數格 */
+.battle-status{
+  min-height:0;padding:5px 7px;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(190px,1.4fr);gap:5px;
+  border-top:1px solid var(--line);background:var(--panel-2);
+}
+.status-card{
+  min-width:0;padding:3px 6px;display:flex;flex-direction:column;justify-content:center;
+  border:1px solid var(--line-soft);border-radius:4px;background:#fff;
+}
+.status-card span{color:var(--ink-dim);font-size:7.5px;letter-spacing:.08em;text-transform:uppercase}
+.status-card strong{
+  margin-top:1px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  color:var(--ink);font-family:var(--mono);font-size:14px;font-weight:700;line-height:1.15;
+}
+.sequence-card{
+  padding:3px 8px;border:1px solid var(--line-soft);border-left:3px solid var(--violet);
+  border-radius:4px;background:#f7f5fd;
+}
+.sequence-card span{display:block;color:var(--violet);font-size:7.5px;letter-spacing:.08em;text-transform:uppercase}
+.sequence-card strong{
+  display:-webkit-box;margin-top:1px;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  color:var(--ink-2);font-size:9px;font-weight:500;line-height:1.35;
+}
+
+/* 學習目標列 */
+.goal-bar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:5px 8px 0;padding:5px 7px;
+  border:1px solid var(--line);border-left:3px solid var(--green);border-radius:4px;background:#f4faf5;
+}
+.goal-bar:empty{display:none !important}
+.goal-chip{
+  padding:2px 6px;border:1px solid var(--line-soft);border-radius:4px;
+  background:#fff;color:var(--ink-2);font-size:9px;white-space:nowrap;
+}
+.goal-chip.done{background:#e8f5e9;border-color:#b6dbb8;color:#1b5e20}
+.goal-chip b{font-family:var(--mono);font-weight:700;color:var(--ink)}
+/* 覆蓋 JS 注入的 inline 顏色，確保白底可讀 */
+.goal-bar > .goal-chip:first-child{
+  background:transparent !important;border-color:transparent !important;
+  color:var(--green) !important;font-size:8.5px;letter-spacing:.1em;
+}
+.goal-bar > .goal-chip:last-child{
+  background:#f4f1fc !important;border-color:#ddd4f3;color:var(--violet) !important;
+}
+.goal-bar > .goal-chip:last-child b{color:var(--violet)}
+
+/* =========================================================
+   5. 右側指令面板
+========================================================= */
+.command-panel{display:grid;grid-template-rows:auto auto minmax(0,1fr) minmax(96px,21%)}
+.command-header{
+  min-height:44px;padding:6px 9px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border-bottom:1px solid var(--line);background:var(--panel-2);
+}
+.command-header h3{margin:0;color:var(--ink);font-size:13px;font-weight:700;letter-spacing:.02em}
+.command-header p{margin:2px 0 0;color:var(--ink-dim);font-size:8.5px;line-height:1.4}
+.turn-badge{
+  flex:0 0 auto;padding:4px 8px;border-radius:4px;
+  color:#fff;background:var(--cyan);
+  font-family:var(--mono);font-size:10px;font-weight:700;
+}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px 7px;border-bottom:1px solid var(--line)}
+.tab{
+  padding:6px 4px;border:1px solid var(--line);border-radius:4px;
+  color:var(--ink-2);background:#fff;font-size:10px;cursor:pointer;transition:.15s;
+}
+.tab:hover{background:var(--panel-3)}
+.tab.on{color:#fff;background:var(--cyan);border-color:#1565c0;font-weight:600}
+.tab-body{min-height:0;padding:7px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+
+/* 行動卡 */
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.action-card{
+  position:relative;min-height:86px;padding:7px 7px 7px 9px;
+  border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:5px;
+  color:var(--ink);background:#fff;
+  text-align:left;cursor:pointer;transition:transform .12s,background .12s,border-color .12s;
+}
+.action-card:hover:not(:disabled){background:var(--panel-2);border-color:#b9c4d4}
+.action-card:active:not(:disabled){transform:scale(.98);background:var(--panel-3)}
+.action-head{display:flex;align-items:center;gap:5px;margin:0 30px 3px 0}
+.action-head svg{width:19px;height:19px;flex:0 0 auto}
+.action-card h4{margin:0;color:var(--ink);font-size:10.5px;font-weight:600}
+.action-card p{
+  margin:0;display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  color:var(--ink-2);font-size:8.5px;line-height:1.45;
+}
+.action-card .condition{
+  display:block;margin-top:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  color:#8c3b00;font-size:7.5px;
+}
+.action-cost{
+  position:absolute;top:5px;right:5px;min-width:24px;padding:2px 4px;
+  border:1px solid #1565c0;border-radius:4px;
+  color:#fff;background:var(--cyan);
+  font-family:var(--mono);font-size:9px;font-weight:700;text-align:center;
+}
+.action-card:disabled{opacity:.62;background:var(--panel-2);cursor:not-allowed}
+.action-card:disabled h4{color:var(--ink-2)}
+.action-card.locked{border-left-color:var(--ink-dim)}
+.action-card.locked::after{content:"🔒";position:absolute;right:7px;bottom:5px;font-size:11px}
+.action-card.armed{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
+.action-card.recommend::before{
+  content:"建議";position:absolute;left:-1px;top:-1px;padding:2px 6px;
+  border-radius:4px 0 4px 0;background:var(--green);color:#fff;font-size:7.5px;font-weight:700;
+}
+.action-card.recommend{border-color:#8dc48f}
+.action-card.cooling{background:var(--panel-3);filter:none}
+.action-cd{
+  position:absolute;left:5px;bottom:4px;padding:1px 5px;border-radius:3px;
+  background:var(--red);color:#fff;font-family:var(--mono);font-size:7.5px;font-weight:700;
+}
+.type-barrier{border-left-color:var(--amber)}
+.type-innate{border-left-color:var(--green)}
+.type-bcell{border-left-color:var(--blue)}
+.type-antibody{border-left-color:var(--pink)}
+.type-tcell{border-left-color:var(--violet)}
+.type-passive{border-left-color:#00838f}
+
+/* 圖鑑 */
+.codex-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.codex-item{
+  padding:6px 4px;border:1px solid var(--line);border-radius:5px;
+  background:#fff;color:var(--ink-2);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;transition:.15s;
+}
+.codex-item:hover{background:var(--panel-2);border-color:#b9c4d4}
+.codex-item svg{width:32px;height:32px}
+.codex-item span{font-size:8px;text-align:center;line-height:1.3;color:var(--ink)}
+.codex-item.locked{opacity:.45;filter:grayscale(1)}
+.codex-item.locked span{color:var(--ink-dim)}
+.codex-note{margin:0 0 7px;color:var(--ink-2);font-size:9.5px;line-height:1.55}
+
+/* 曲線圖 */
+.graph-wrap{padding:2px}
+.graph-wrap h4{margin:0 0 4px;color:var(--ink);font-size:11.5px;font-weight:700}
+.graph-wrap p{margin:0 0 8px;color:var(--ink-2);font-size:9.5px;line-height:1.55}
+#abCanvas{width:100%;height:180px;border:1px solid var(--line);border-radius:5px;background:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:8.5px;color:var(--ink-2)}
+.legend i{display:inline-block;width:16px;height:3px;margin-right:4px;vertical-align:middle;border-radius:1px}
+.legend span:nth-child(1) i{background:#c2185b !important}
+.legend span:nth-child(2) i{background:#1976d2 !important}
+.legend span:nth-child(3) i{background:#2e7d32 !important}
+
+/* 紀錄與回合 */
+.command-bottom{
+  min-height:0;padding:5px;
+  display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:5px;
+  border-top:1px solid var(--line);background:var(--panel-2);
+}
+.log{min-width:0;min-height:0;padding-right:3px;overflow-y:auto;overscroll-behavior:contain}
+.log-entry{
+  margin-bottom:3px;padding:4px 6px;border:1px solid var(--line-soft);border-left:3px solid var(--ink-dim);
+  border-radius:3px;color:var(--ink-2);background:#fff;font-size:8.5px;line-height:1.5;
+  animation:logIn .22s ease;
+}
+.log-entry strong{font-family:var(--mono);color:var(--ink);font-weight:700}
+@keyframes logIn{from{opacity:0;transform:translateY(-3px)}}
+.log-entry.good{border-left-color:var(--green);background:#f6fbf6}
+.log-entry.warn{border-left-color:var(--amber);background:#fffaf4}
+.log-entry.danger{border-left-color:var(--red);background:#fdf5f5}
+.log-entry.learn{border-left-color:var(--violet);background:#f8f6fd}
+.turn-actions{display:grid;grid-template-rows:1fr 1fr;gap:4px}
+.main-button{
+  min-height:40px;padding:5px;border:1px solid transparent;border-radius:5px;
+  font-size:10.5px;font-weight:700;cursor:pointer;transition:filter .15s;
+}
+.main-button:active{transform:scale(.97)}
+.end-button{color:#fff;background:var(--cyan);border-color:#1565c0}
+.next-button{color:#fff;background:var(--violet);border-color:#4527a0}
+.restart-mini{color:var(--red);border-color:#e3b3b3;background:#fff}
+
+/* =========================================================
+   6. 特效層（淺底下仍清晰）
+========================================================= */
+#fxLayer{position:fixed;inset:0;z-index:900;pointer-events:none;overflow:hidden}
+.fx-icon{position:fixed;width:42px;height:42px;transform:translate(-50%,-50%);will-change:transform;
+  filter:drop-shadow(0 2px 3px rgba(26,35,50,.25))}
+.fx-icon svg{width:100%;height:100%}
+.fx-text{
+  position:fixed;transform:translate(-50%,-50%);
+  font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:-.01em;
+  -webkit-text-stroke:1px #1a2332;paint-order:stroke fill;
+  text-shadow:0 1px 3px rgba(255,255,255,.85);
+  animation:fxRise 1s ease-out forwards;
+}
+@keyframes fxRise{
+  0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}
+  25%{opacity:1;transform:translate(-50%,-70%) scale(1.12)}
+  100%{opacity:0;transform:translate(-50%,-170%) scale(1)}
+}
+.fx-ring{
+  position:fixed;width:20px;height:20px;border-radius:50%;
+  border:2px solid var(--ink);transform:translate(-50%,-50%);
+  filter:saturate(1.6) brightness(.72);
+  animation:fxRing .65s ease-out forwards;
+}
+@keyframes fxRing{
+  0%{opacity:.9;width:16px;height:16px}
+  100%{opacity:0;width:118px;height:118px}
+}
+.fx-dot{
+  position:fixed;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%);
+  filter:saturate(1.7) brightness(.7);
+  animation:fxDot .7s ease-out forwards;
+}
+@keyframes fxDot{to{opacity:0}}
+.drag-ghost{
+  position:fixed;z-index:1400;width:54px;height:54px;padding:4px;pointer-events:none;
+  transform:translate(-50%,-50%);opacity:.96;
+  border:1px solid var(--line);border-radius:5px;background:#fff;
+  box-shadow:0 4px 10px rgba(26,35,50,.18);
+}
+.drag-ghost svg{width:100%;height:100%}
+
+/* =========================================================
+   7. 彈窗
+========================================================= */
+.modal{
+  position:fixed;z-index:1000;inset:0;padding:16px;display:grid;place-items:center;
+  background:rgba(26,35,50,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+}
+.modal-card{
+  width:min(740px,94vw);max-height:88vh;padding:20px;overflow-y:auto;
+  border:1px solid var(--line);border-radius:6px;background:var(--panel);
+  box-shadow:0 10px 28px rgba(26,35,50,.16);
+  animation:pop .24s ease;
+}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.modal-card h2{margin:0 0 8px;color:var(--ink);font-size:20px;font-weight:700;letter-spacing:.01em}
+.modal-card h3{
+  margin:16px 0 6px;padding-bottom:5px;border-bottom:1px solid var(--line);
+  color:var(--ink);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+}
+.modal-card p,.modal-card li{color:var(--ink-2);font-size:12.5px;line-height:1.7}
+.modal-card strong,.modal-card b{color:var(--ink)}
+.modal-card ul{padding-left:19px;margin:6px 0}
+.modal-head{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.modal-head svg{width:52px;height:52px;flex:0 0 auto;padding:4px;border:1px solid var(--line);border-radius:5px;background:var(--panel-2)}
+.modal-head .en{color:var(--ink-dim);font-family:var(--mono);font-size:11px;margin:3px 0 0}
+.intro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.intro-box{padding:10px;border:1px solid var(--line);border-top:2px solid var(--cyan);border-radius:5px;background:var(--panel-2)}
+.intro-box strong{display:block;margin-bottom:4px;color:var(--ink);font-size:12px}
+.intro-box span{color:var(--ink-2);font-size:10px;line-height:1.6}
+.large-button{
+  width:100%;min-height:46px;margin-top:10px;
+  border:1px solid #1565c0;border-radius:5px;
+  color:#fff;background:var(--cyan);
+  font-size:14px;font-weight:700;cursor:pointer;
+}
+.large-button:active{transform:scale(.99);filter:brightness(.95)}
+.ghost-button{background:#fff;color:var(--ink);border-color:var(--line)}
+.result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.result-stat{padding:10px;border:1px solid var(--line);border-radius:5px;background:var(--panel-2);text-align:center}
+.result-stat span{display:block;color:var(--ink-dim);font-size:9px;letter-spacing:.08em;text-transform:uppercase}
+.result-stat strong{display:block;margin-top:4px;color:var(--ink);font-family:var(--mono);font-size:20px;font-weight:700}
+.stars{margin:8px 0;color:var(--amber);font-size:34px;letter-spacing:8px;text-align:center}
+#resultLearn{color:var(--ink-2) !important;font-size:12px;line-height:1.7}
+
+/* 測驗 */
+.quiz-progress{color:var(--ink-dim);font-family:var(--mono);font-size:11px;margin-bottom:4px}
+.quiz-question{margin:6px 0 12px;color:var(--ink);font-size:15px;line-height:1.6}
+.quiz-options{display:grid;gap:7px}
+.quiz-option{
+  padding:11px 13px;text-align:left;
+  border:1px solid var(--line);border-radius:5px;
+  background:#fff;color:var(--ink);font-size:13px;cursor:pointer;transition:.15s;
+}
+.quiz-option:hover{background:var(--panel-2);border-color:#b9c4d4}
+.quiz-option:active{transform:scale(.995)}
+.quiz-option.right{border-color:var(--green);background:#e8f5e9;color:#1b5e20;font-weight:600}
+.quiz-option.wrong{border-color:var(--red);background:#fdecea;color:#8d1c1c}
+.quiz-explain{
+  margin-top:12px;padding:11px 13px;
+  border:1px solid var(--line);border-left:3px solid var(--violet);border-radius:5px;
+  background:#f8f6fd;color:var(--ink-2);font-size:12px;line-height:1.7;
+}
+
+/* Toast */
+.toast{
+  position:fixed;z-index:1200;left:50%;bottom:calc(16px + var(--safe-bottom));
+  max-width:min(560px,88vw);padding:10px 15px;
+  border:1px solid #0d1520;border-radius:5px;
+  color:#fff;background:var(--ink);box-shadow:0 6px 20px rgba(26,35,50,.28);
+  font-size:12px;line-height:1.5;text-align:center;
+  opacity:0;pointer-events:none;transform:translate(-50%,14px);transition:.2s;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* 直屏提示 */
+.rotate-tip{display:none}
+@media (orientation:portrait) and (max-width:1100px){
+  .rotate-tip{
+    position:fixed;z-index:2000;left:50%;top:10px;transform:translateX(-50%);
+    display:flex;align-items:center;gap:7px;padding:7px 12px;
+    border:1px solid var(--line);border-radius:5px;
+    color:var(--ink);background:#fff;box-shadow:0 4px 14px rgba(26,35,50,.14);font-size:11px;
+  }
+  .workspace{grid-template-columns:1fr;overflow-y:auto}
+  .battle-panel{min-height:600px}
+  .command-panel{min-height:620px}
+}
+@media (orientation:landscape) and (max-height:760px){
+  .topbar{min-height:46px;padding-top:4px;padding-bottom:4px}
+  .brand p{display:none}
+  .brand-icon{width:32px;height:32px}
+  .hud-card{height:38px}
+  .level-strip{min-height:42px;padding-top:3px;padding-bottom:3px}
+  .entity{width:60px;min-height:72px}
+  .entity-art{width:48px;height:48px}
+  .action-card{min-height:78px}
+  .zone-footer{min-height:17px;font-size:7.5px}
+}
+@media (max-width:1060px){
+  .workspace{grid-template-columns:minmax(0,1.9fr) minmax(300px,.9fr)}
+  .battle-status{grid-template-columns:repeat(3,1fr)}
+  .sequence-card{grid-column:span 3}
+}
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     圖示庫（全部細胞、屏障、分子）
+========================================================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+
+  <radialGradient id="gPhago" cx="34%" cy="26%">
+    <stop offset="0%" stop-color="#eafff6"/><stop offset="48%" stop-color="#7fe4bb"/><stop offset="100%" stop-color="#1f6f64"/>
+  </radialGradient>
+  <radialGradient id="gB" cx="34%" cy="26%">
+    <stop offset="0%" stop-color="#eafbff"/><stop offset="52%" stop-color="#6accef"/><stop offset="100%" stop-color="#255f95"/>
+  </radialGradient>
+  <radialGradient id="gPlasma" cx="30%" cy="24%">
+    <stop offset="0%" stop-color="#f2feff"/><stop offset="50%" stop-color="#83dcf4"/><stop offset="100%" stop-color="#2f76a8"/>
+  </radialGradient>
+  <radialGradient id="gHelper" cx="34%" cy="26%">
+    <stop offset="0%" stop-color="#f8ecff"/><stop offset="52%" stop-color="#bb92ea"/><stop offset="100%" stop-color="#5f4590"/>
+  </radialGradient>
+  <radialGradient id="gKiller" cx="34%" cy="26%">
+    <stop offset="0%" stop-color="#ffeaf6"/><stop offset="52%" stop-color="#e87ab6"/><stop offset="100%" stop-color="#7d2a6c"/>
+  </radialGradient>
+  <radialGradient id="gMemory" cx="34%" cy="26%">
+    <stop offset="0%" stop-color="#fff7d6"/><stop offset="50%" stop-color="#d8b0ff"/><stop offset="100%" stop-color="#6b4aa2"/>
+  </radialGradient>
+  <linearGradient id="gBact" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#e6ff95"/><stop offset="52%" stop-color="#77d97b"/><stop offset="100%" stop-color="#1f8060"/>
+  </linearGradient>
+  <radialGradient id="gVirus" cx="34%" cy="26%">
+    <stop offset="0%" stop-color="#ffc6cd"/><stop offset="53%" stop-color="#ff6b80"/><stop offset="100%" stop-color="#84203c"/>
+  </radialGradient>
+  <radialGradient id="gInfected" cx="34%" cy="26%">
+    <stop offset="0%" stop-color="#ffdcd3"/><stop offset="52%" stop-color="#cf6b76"/><stop offset="100%" stop-color="#6a2f41"/>
+  </radialGradient>
+  <linearGradient id="gToxin" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ffe08a"/><stop offset="55%" stop-color="#ffab3d"/><stop offset="100%" stop-color="#a75d13"/>
+  </linearGradient>
+  <linearGradient id="gPus" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fff3b0"/><stop offset="100%" stop-color="#cfa32b"/>
+  </linearGradient>
+  <linearGradient id="gSkin" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffd9bd"/><stop offset="100%" stop-color="#b9755a"/>
+  </linearGradient>
+
+  <!-- 盾（品牌） -->
+  <symbol id="ic-shield" viewBox="0 0 100 100">
+    <path d="M50 8 L86 20 V50 C86 72 68 88 50 94 C32 88 14 72 14 50 V20Z"
+          fill="#0a3242" stroke="#06222c" stroke-width="4"/>
+    <path d="M50 18 L76 27 V50 C76 66 63 78 50 84 C37 78 24 66 24 50 V27Z" fill="#9df3ff"/>
+    <path d="M34 52 l11 12 21-25" fill="none" stroke="#0a3242" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- 細菌 -->
+  <symbol id="ic-bacteria" viewBox="0 0 100 100">
+    <g>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-7 50 50;7 50 50;-7 50 50" dur="4.5s" repeatCount="indefinite"/>
+      <path d="M14 58 C1 48 6 30 15 33" fill="none" stroke="#c2f7a8" stroke-width="4" stroke-linecap="round"/>
+      <path d="M86 43 C99 50 96 70 87 66" fill="none" stroke="#c2f7a8" stroke-width="4" stroke-linecap="round"/>
+      <rect x="17" y="30" width="66" height="40" rx="20" fill="url(#gBact)" stroke="#eaffc9" stroke-width="3"/>
+      <g fill="#256b52" opacity=".85">
+        <circle cx="35" cy="45" r="4.6"/><circle cx="52" cy="56" r="5.6"/><circle cx="67" cy="43" r="4"/>
+      </g>
+      <g fill="#fff59a" stroke="#7c8f28" stroke-width="1.6">
+        <path d="M29 30 l5.5-10 5.5 10z"/><path d="M52 30 l5.5-10 5.5 10z"/><path d="M45 70 l5.5 10 5.5-10z"/>
+      </g>
+    </g>
+  </symbol>
+
+  <!-- 病毒 -->
+  <symbol id="ic-virus" viewBox="0 0 100 100">
+    <g>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 50 50;360 50 50" dur="26s" repeatCount="indefinite"/>
+      <g stroke="#ff9dac" stroke-width="4" stroke-linecap="round">
+        <path d="M50 15V5M50 95V85M15 50H5M95 50H85M26 26L18 18M74 74L82 82M74 26L82 18M26 74L18 82"/>
+      </g>
+      <g fill="#ffc9d0">
+        <circle cx="50" cy="5" r="4.4"/><circle cx="50" cy="95" r="4.4"/>
+        <circle cx="5" cy="50" r="4.4"/><circle cx="95" cy="50" r="4.4"/>
+        <circle cx="17" cy="17" r="4.4"/><circle cx="83" cy="83" r="4.4"/>
+        <circle cx="83" cy="17" r="4.4"/><circle cx="17" cy="83" r="4.4"/>
+      </g>
+    </g>
+    <circle cx="50" cy="50" r="33" fill="url(#gVirus)" stroke="#ffd4da" stroke-width="3"/>
+    <path d="M36 45 L48 34 L62 40 L67 55 L55 67 L39 62Z" fill="#6d2246" opacity=".85"/>
+    <path d="M43 47 q7 8 14 2" fill="none" stroke="#ffd4da" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- 受感染細胞 -->
+  <symbol id="ic-infected" viewBox="0 0 100 100">
+    <path d="M12 50 C13 27 29 12 49 15 C67 6 87 25 84 44 C95 60 78 85 59 83 C41 93 19 79 18 61 C9 59 6 55 12 50Z"
+          fill="url(#gInfected)" stroke="#ffdada" stroke-width="3"/>
+    <circle cx="48" cy="52" r="21" fill="#5f2b52"/>
+    <g fill="#ff566f">
+      <circle cx="31" cy="31" r="5"/><circle cx="72" cy="57" r="5"/><circle cx="57" cy="26" r="4.2"/>
+    </g>
+    <g stroke="#ffe9a8" stroke-width="2.6" stroke-linecap="round">
+      <path d="M24 24 l-6-7M78 34 l8-6"/>
+    </g>
+    <g fill="#ffe9a8"><circle cx="17" cy="16" r="3.4"/><circle cx="87" cy="27" r="3.4"/></g>
+    <circle cx="48" cy="52" r="21" fill="none" stroke="#ff9aa6" stroke-width="2" stroke-dasharray="5 5">
+      <animateTransform attributeName="transform" type="rotate" values="0 48 52;360 48 52" dur="12s" repeatCount="indefinite"/>
+    </circle>
+  </symbol>
+
+  <!-- 毒素 -->
+  <symbol id="ic-toxin" viewBox="0 0 100 100">
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0 50 50;360 50 50" dur="18s" repeatCount="indefinite"/>
+      <path d="M50 6 L61 34 L91 27 L71 50 L92 70 L62 65 L51 94 L40 65 L10 72 L30 50 L9 28 L39 34Z"
+            fill="url(#gToxin)" stroke="#fff2b8" stroke-width="3"/>
+    </g>
+    <circle cx="50" cy="50" r="14" fill="#6b3a12"/>
+    <g fill="#ffeab0"><circle cx="45" cy="47" r="2.6"/><circle cx="55" cy="47" r="2.6"/></g>
+    <path d="M44 58 q6-5 12 0" fill="none" stroke="#ffeab0" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- 膿 -->
+  <symbol id="ic-pus" viewBox="0 0 100 100">
+    <path d="M20 55 C14 38 32 22 50 26 C70 20 86 38 80 56 C86 74 64 88 48 82 C30 88 14 72 20 55Z"
+          fill="url(#gPus)" stroke="#fff8cf" stroke-width="3"/>
+    <g fill="#8a6a12" opacity=".7">
+      <circle cx="38" cy="48" r="6"/><circle cx="60" cy="44" r="5"/><circle cx="52" cy="64" r="6.5"/><circle cx="70" cy="62" r="4"/>
+    </g>
+    <path d="M33 42 q5 6 11 1" fill="none" stroke="#fffce8" stroke-width="2.4"/>
+  </symbol>
+
+  <!-- 吞噬細胞 -->
+  <symbol id="ic-phagocyte" viewBox="0 0 100 100">
+    <path d="M12 44 C6 29 19 13 36 15 C48 3 67 9 71 24 C88 23 97 43 84 56 C93 72 76 89 60 83 C47 95 27 86 26 72 C8 70 3 53 12 44Z"
+          fill="url(#gPhago)" stroke="#ccffee" stroke-width="3"/>
+    <path d="M36 30 C49 22 67 30 64 43 C62 52 53 51 49 61 C42 74 26 65 29 50 C31 42 27 36 36 30Z" fill="#3d4a86" opacity=".92"/>
+    <g fill="#f6ffbd" opacity=".85">
+      <circle cx="71" cy="60" r="6"/><circle cx="27" cy="37" r="4.4"/><circle cx="54" cy="74" r="3.4"/>
+    </g>
+    <circle cx="71" cy="60" r="9" fill="none" stroke="#f6ffbd" stroke-width="1.6" opacity=".6"/>
+  </symbol>
+
+  <!-- 呈遞抗原的吞噬細胞 -->
+  <symbol id="ic-apc" viewBox="0 0 100 100">
+    <path d="M12 46 C6 31 19 15 36 17 C48 5 67 11 71 26 C88 25 97 45 84 58 C93 74 76 91 60 85 C47 97 27 88 26 74 C8 72 3 55 12 46Z"
+          fill="url(#gPhago)" stroke="#ccffee" stroke-width="3"/>
+    <path d="M36 32 C49 24 67 32 64 45 C62 54 53 53 49 63 C42 76 26 67 29 52 C31 44 27 38 36 32Z" fill="#3d4a86" opacity=".92"/>
+    <g stroke="#fff0a8" stroke-width="4" stroke-linecap="round"><path d="M62 24 V10M78 30 V18"/></g>
+    <g fill="#fff59a" stroke="#7c8f28" stroke-width="1.6">
+      <path d="M56 10 l6-11 6 11z"/><path d="M72 18 l6-11 6 11z"/>
+    </g>
+    <circle cx="30" cy="60" r="5" fill="#f6ffbd" opacity=".8"/>
+  </symbol>
+
+  <!-- B細胞 -->
+  <symbol id="ic-bcell" viewBox="0 0 100 100">
+    <circle cx="50" cy="52" r="34" fill="url(#gB)" stroke="#c9f7ff" stroke-width="3"/>
+    <circle cx="50" cy="53" r="22" fill="#31337a" opacity=".92"/>
+    <text x="50" y="59" text-anchor="middle" font-size="20" font-weight="bold" fill="#bfe9ff">B</text>
+    <g stroke="#cdf8ff" stroke-width="3" stroke-linecap="round" fill="none">
+      <path d="M24 28 L16 20 M16 20 L10 14 M16 20 L11 24"/>
+      <path d="M76 28 L84 20 M84 20 L90 14 M84 20 L89 24"/>
+      <path d="M24 76 L16 84 M16 84 L10 90 M16 84 L11 80"/>
+      <path d="M76 76 L84 84 M84 84 L90 90 M84 84 L89 80"/>
+    </g>
+  </symbol>
+
+  <!-- 漿細胞 -->
+  <symbol id="ic-plasma" viewBox="0 0 100 100">
+    <ellipse cx="48" cy="52" rx="39" ry="33" fill="url(#gPlasma)" stroke="#d8fbff" stroke-width="3"/>
+    <circle cx="33" cy="53" r="18" fill="#36377f" opacity=".92"/>
+    <path d="M56 30 C77 34 78 45 58 49 M57 55 C79 55 80 66 56 70 M55 75 C68 81 76 76 81 71"
+          fill="none" stroke="#f2ffff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+    <g fill="none" stroke="#ffb9e6" stroke-width="3.4" stroke-linecap="round">
+      <path d="M86 34 v-8 M86 26 l-4-5 M86 26 l4-5">
+        <animateTransform attributeName="transform" type="translate" values="0 0;6 -6;0 0" dur="2.4s" repeatCount="indefinite"/>
+      </path>
+    </g>
+  </symbol>
+
+  <!-- 輔助T細胞 -->
+  <symbol id="ic-helper" viewBox="0 0 100 100">
+    <circle cx="50" cy="52" r="26" fill="none" stroke="#e5c9ff" stroke-width="2" opacity=".55">
+      <animate attributeName="r" values="26;42;26" dur="2.6s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values=".6;0;.6" dur="2.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="50" cy="52" r="33" fill="url(#gHelper)" stroke="#eedcff" stroke-width="3"/>
+    <circle cx="50" cy="53" r="21" fill="#43336f" opacity=".92"/>
+    <text x="50" y="59" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6d3ff">T4</text>
+    <g fill="#fff3a7"><circle cx="27" cy="33" r="4.2"/><circle cx="73" cy="34" r="4.2"/><circle cx="74" cy="70" r="4.2"/><circle cx="26" cy="70" r="4.2"/></g>
+    <path d="M43 20 V10 M57 20 V10 M43 10 H57" stroke="#f3e0ff" stroke-width="3" stroke-linecap="round" fill="none"/>
+  </symbol>
+
+  <!-- 殺手T細胞 -->
+  <symbol id="ic-killer" viewBox="0 0 100 100">
+    <circle cx="45" cy="52" r="33" fill="url(#gKiller)" stroke="#ffd9f2" stroke-width="3"/>
+    <circle cx="44" cy="53" r="21" fill="#4e2c66" opacity=".92"/>
+    <text x="44" y="59" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffd6ee">T8</text>
+    <path d="M74 30 L96 16 L86 40 Z" fill="#ffe4f1" stroke="#ff8fbd" stroke-width="2.6"/>
+    <path d="M78 46 L98 42 L84 58 Z" fill="#ffe4f1" stroke="#ff8fbd" stroke-width="2.6"/>
+    <g fill="#ffc7e9"><circle cx="29" cy="36" r="4"/><circle cx="58" cy="70" r="5"/><circle cx="34" cy="68" r="3.4"/></g>
+  </symbol>
+
+  <!-- 記憶細胞 -->
+  <symbol id="ic-memory" viewBox="0 0 100 100">
+    <circle cx="50" cy="52" r="33" fill="url(#gMemory)" stroke="#f6e2ff" stroke-width="3"/>
+    <circle cx="50" cy="53" r="21" fill="#453573" opacity=".9"/>
+    <path d="M50 40 v14 l10 6" fill="none" stroke="#ffe986" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="50" cy="53" r="26" fill="none" stroke="#ffe986" stroke-width="2" stroke-dasharray="4 6">
+      <animateTransform attributeName="transform" type="rotate" values="0 50 53;360 50 53" dur="9s" repeatCount="indefinite"/>
+    </circle>
+    <path d="M50 12 l4 8 9 1 -6 6 2 9 -9-5 -9 5 2-9 -6-6 9-1z" fill="#ffe986"/>
+  </symbol>
+
+  <!-- 抗體 -->
+  <symbol id="ic-antibody" viewBox="0 0 100 100">
+    <path d="M50 86 V50 M50 50 L26 22 M50 50 L74 22"
+          fill="none" stroke="#ffb9e6" stroke-width="9" stroke-linecap="round"/>
+    <g fill="#fff0fa" stroke="#ff8fd0" stroke-width="2.4">
+      <circle cx="24" cy="18" r="7"/><circle cx="76" cy="18" r="7"/>
+    </g>
+    <circle cx="50" cy="88" r="6" fill="#ffd9f1" stroke="#ff8fd0" stroke-width="2.4"/>
+  </symbol>
+
+  <!-- 抗毒素 -->
+  <symbol id="ic-antitoxin" viewBox="0 0 100 100">
+    <path d="M50 86 V50 M50 50 L26 24 M50 50 L74 24"
+          fill="none" stroke="#ffc98f" stroke-width="9" stroke-linecap="round"/>
+    <g fill="url(#gToxin)" stroke="#fff2b8" stroke-width="2">
+      <path d="M24 8 l4 10 11-2 -7 9 8 8 -11 0 -5 11 -5-11 -11 0 8-8 -7-9 11 2z"/>
+    </g>
+    <g fill="url(#gToxin)" stroke="#fff2b8" stroke-width="2" transform="translate(52,0)">
+      <path d="M24 8 l4 10 11-2 -7 9 8 8 -11 0 -5 11 -5-11 -11 0 8-8 -7-9 11 2z"/>
+    </g>
+    <circle cx="50" cy="88" r="6" fill="#ffe4c4" stroke="#ffa757" stroke-width="2.4"/>
+  </symbol>
+
+  <!-- 血凝塊 -->
+  <symbol id="ic-clot" viewBox="0 0 100 100">
+    <g stroke="#ffc9c9" stroke-width="3" opacity=".9" fill="none">
+      <path d="M8 22 L92 74 M4 52 L90 22 M14 84 L82 10 M11 30 L85 92 M32 6 L74 92 M6 66 L94 52"/>
+    </g>
+    <g fill="#d9455a" stroke="#ffd6d6" stroke-width="2">
+      <circle cx="26" cy="30" r="9"/><circle cx="54" cy="48" r="10"/><circle cx="74" cy="28" r="8"/>
+      <circle cx="34" cy="72" r="8"/><circle cx="72" cy="70" r="9"/>
+    </g>
+    <g fill="#ffe9a8"><circle cx="44" cy="24" r="4.4"/><circle cx="60" cy="76" r="4.4"/><circle cx="18" cy="56" r="4"/></g>
+  </symbol>
+
+  <!-- 黏液及纖毛 -->
+  <symbol id="ic-mucus" viewBox="0 0 100 100">
+    <rect x="6" y="66" width="88" height="28" rx="7" fill="#f2b8c6" stroke="#ffe0e8" stroke-width="3"/>
+    <g fill="#7f3f57"><circle cx="22" cy="80" r="5"/><circle cx="44" cy="80" r="5"/><circle cx="66" cy="80" r="5"/><circle cx="86" cy="80" r="5"/></g>
+    <g stroke="#ffe8f0" stroke-width="4" stroke-linecap="round" fill="none">
+      <path d="M14 66 C12 54 20 48 18 40">
+        <animateTransform attributeName="transform" type="rotate" values="-12 14 66;12 14 66;-12 14 66" dur="1.4s" repeatCount="indefinite"/>
+      </path>
+      <path d="M34 66 C32 54 40 48 38 40">
+        <animateTransform attributeName="transform" type="rotate" values="12 34 66;-12 34 66;12 34 66" dur="1.4s" repeatCount="indefinite"/>
+      </path>
+      <path d="M54 66 C52 54 60 48 58 40">
+        <animateTransform attributeName="transform" type="rotate" values="-12 54 66;12 54 66;-12 54 66" dur="1.4s" repeatCount="indefinite"/>
+      </path>
+      <path d="M74 66 C72 54 80 48 78 40">
+        <animateTransform attributeName="transform" type="rotate" values="12 74 66;-12 74 66;12 74 66" dur="1.4s" repeatCount="indefinite"/>
+      </path>
+    </g>
+    <path d="M16 34 C26 18 60 12 78 22 C94 30 88 42 72 40 C54 38 30 44 16 34Z"
+          fill="#8fe3ea" opacity=".8" stroke="#d9fbff" stroke-width="3"/>
+    <g fill="#2f7a5f" opacity=".9"><ellipse cx="42" cy="28" rx="8" ry="5"/><ellipse cx="63" cy="31" rx="6" ry="4"/></g>
+  </symbol>
+
+  <!-- 溶菌酶 -->
+  <symbol id="ic-lysozyme" viewBox="0 0 100 100">
+    <path d="M50 10 C64 32 78 44 78 60 A28 28 0 0 1 22 60 C22 44 36 32 50 10Z"
+          fill="#9fe6ff" opacity=".85" stroke="#e2f9ff" stroke-width="3"/>
+    <g stroke="#0f3a4a" stroke-width="4" stroke-linecap="round" fill="none">
+      <path d="M38 62 L58 46 M38 46 L58 62"/>
+    </g>
+    <g fill="#0f3a4a"><circle cx="36" cy="64" r="5"/><circle cx="36" cy="44" r="5"/></g>
+    <g fill="#7ad98a" stroke="#e6ffd9" stroke-width="2"><rect x="60" y="52" width="22" height="10" rx="5"/></g>
+  </symbol>
+
+  <!-- 皮脂 -->
+  <symbol id="ic-sebum" viewBox="0 0 100 100">
+    <rect x="6" y="52" width="88" height="40" rx="8" fill="url(#gSkin)" stroke="#ffe7d5" stroke-width="3"/>
+    <path d="M30 52 C30 70 22 78 30 88" fill="none" stroke="#8c4f3c" stroke-width="5"/>
+    <path d="M66 52 C66 70 74 78 66 88" fill="none" stroke="#8c4f3c" stroke-width="5"/>
+    <g fill="#ffe07a" stroke="#fff6cf" stroke-width="2">
+      <path d="M30 30 C36 40 40 44 40 48 A10 10 0 0 1 20 48 C20 44 24 40 30 30Z"/>
+      <path d="M66 24 C72 34 76 38 76 42 A10 10 0 0 1 56 42 C56 38 60 34 66 24Z"/>
+    </g>
+    <path d="M46 14 l4 8 9 1 -7 6 2 9 -8-5 -8 5 2-9 -7-6 9-1z" fill="#c7ffe4" opacity=".9"/>
+  </symbol>
+
+  <!-- 胃液 -->
+  <symbol id="ic-acid" viewBox="0 0 100 100">
+    <path d="M34 12 C34 30 20 30 20 48 C20 72 40 88 58 84 C78 80 84 60 76 46 C68 32 52 34 50 18 Z"
+          fill="#f6b3a0" opacity=".9" stroke="#ffe1d7" stroke-width="3"/>
+    <g fill="#ffe37a" stroke="#fff8d2" stroke-width="2">
+      <circle cx="44" cy="52" r="7"/><circle cx="62" cy="62" r="6"/><circle cx="50" cy="70" r="5"/>
+    </g>
+    <text x="52" y="40" text-anchor="middle" font-size="15" font-weight="bold" fill="#7a2c1c">HCl</text>
+  </symbol>
+
+  <!-- 組織胺 -->
+  <symbol id="ic-histamine" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="30" fill="none" stroke="#ff9d8a" stroke-width="3" opacity=".6">
+      <animate attributeName="r" values="24;44;24" dur="2.2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values=".7;0;.7" dur="2.2s" repeatCount="indefinite"/>
+    </circle>
+    <path d="M38 30 l14-8 14 8 v16 l-14 8 -14-8Z" fill="#ffb08e" stroke="#ffe6d5" stroke-width="3"/>
+    <path d="M52 54 l-8 12 h14 l-8 14" fill="none" stroke="#ffe6d5" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#fff3e2"><circle cx="52" cy="22" r="4"/><circle cx="44" cy="80" r="4"/></g>
+  </symbol>
+
+  <!-- 淋巴激活素 -->
+  <symbol id="ic-lymphokine" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="12" fill="#d8b6ff" stroke="#f4e6ff" stroke-width="3"/>
+    <g fill="#e8ccff">
+      <circle cx="22" cy="30" r="6"><animate attributeName="cy" values="30;24;30" dur="2s" repeatCount="indefinite"/></circle>
+      <circle cx="78" cy="32" r="6"><animate attributeName="cy" values="32;24;32" dur="2.3s" repeatCount="indefinite"/></circle>
+      <circle cx="26" cy="74" r="6"><animate attributeName="cy" values="74;82;74" dur="2.1s" repeatCount="indefinite"/></circle>
+      <circle cx="76" cy="72" r="6"><animate attributeName="cy" values="72;80;72" dur="2.5s" repeatCount="indefinite"/></circle>
+    </g>
+    <g stroke="#b78ce9" stroke-width="2.4" opacity=".8">
+      <path d="M40 44 L28 34 M60 44 L72 36 M40 58 L30 70 M60 58 L70 68"/>
+    </g>
+  </symbol>
+
+  <!-- 疫苗 -->
+  <symbol id="ic-vaccine" viewBox="0 0 100 100">
+    <g transform="rotate(-38 50 50)">
+      <rect x="34" y="18" width="30" height="50" rx="5" fill="#dff6ff" stroke="#9fdcf0" stroke-width="3"/>
+      <rect x="34" y="40" width="30" height="28" rx="4" fill="#9be3b2" opacity=".85"/>
+      <rect x="30" y="12" width="38" height="9" rx="4" fill="#a9cede"/>
+      <rect x="44" y="68" width="10" height="16" fill="#c7e6f2"/>
+      <path d="M49 84 V96" stroke="#c7e6f2" stroke-width="4" stroke-linecap="round"/>
+      <g fill="#2f8a5f" opacity=".9"><ellipse cx="44" cy="50" rx="6" ry="4"/><ellipse cx="55" cy="59" rx="5" ry="3.4"/></g>
+    </g>
+    <path d="M78 22 l3 7 7 1 -5 5 1 7 -6-4 -6 4 1-7 -5-5 7-1z" fill="#ffe986"/>
+  </symbol>
+
+  <!-- 人工被動免疫（注射抗體） -->
+  <symbol id="ic-passive" viewBox="0 0 100 100">
+    <g transform="rotate(-38 50 50)">
+      <rect x="34" y="18" width="30" height="50" rx="5" fill="#fff1f8" stroke="#f3b6d8" stroke-width="3"/>
+      <rect x="34" y="38" width="30" height="30" rx="4" fill="#ffc4e4" opacity=".85"/>
+      <rect x="30" y="12" width="38" height="9" rx="4" fill="#e8b7cd"/>
+      <path d="M49 84 V96" stroke="#f0c9dd" stroke-width="4" stroke-linecap="round"/>
+      <rect x="44" y="68" width="10" height="16" fill="#f6d6e6"/>
+      <g stroke="#d4569a" stroke-width="3" fill="none" stroke-linecap="round">
+        <path d="M44 62 v-8 l-5-6 M44 54 l5-6"/><path d="M56 60 v-7 l-4-5 M56 53 l4-5"/>
+      </g>
+    </g>
+  </symbol>
+
+  <!-- 天然被動免疫（胎盤／母乳） -->
+  <symbol id="ic-natural" viewBox="0 0 100 100">
+    <path d="M50 14 C63 34 76 46 76 60 A26 26 0 0 1 24 60 C24 46 37 34 50 14Z"
+          fill="#ffe6ef" stroke="#ffc7dc" stroke-width="3"/>
+    <g stroke="#e5709f" stroke-width="4" fill="none" stroke-linecap="round">
+      <path d="M50 74 V56 M50 56 l-9-10 M50 56 l9-10"/>
+    </g>
+    <circle cx="50" cy="76" r="4.6" fill="#e5709f"/>
+  </symbol>
+
+  <!-- 皮膚 -->
+  <symbol id="ic-skin" viewBox="0 0 100 100">
+    <rect x="6" y="26" width="88" height="18" rx="6" fill="#ffe0c8" stroke="#fff2e6" stroke-width="3"/>
+    <rect x="6" y="44" width="88" height="20" fill="#f6bfa0"/>
+    <rect x="6" y="64" width="88" height="24" rx="6" fill="#d78d74"/>
+    <g fill="#a45c46"><circle cx="24" cy="76" r="5"/><circle cx="52" cy="78" r="5"/><circle cx="78" cy="74" r="5"/></g>
+    <path d="M6 26 q10-8 22 0 t22 0 t22 0 t22 0" fill="none" stroke="#fff6ee" stroke-width="3"/>
+    <text x="50" y="58" text-anchor="middle" font-size="14" font-weight="bold" fill="#7a3f2c">不透水</text>
+  </symbol>
+
+  <!-- 溶菌爆破（特效用） -->
+  <symbol id="ic-lysis" viewBox="0 0 100 100">
+    <g stroke="#c9ffd8" stroke-width="5" stroke-linecap="round">
+      <path d="M50 8V28M50 72V92M8 50H28M72 50H92M20 20L34 34M66 66L80 80M80 20L66 34M20 80L34 66"/>
+    </g>
+    <circle cx="50" cy="50" r="16" fill="#eaffe9" opacity=".9"/>
+  </symbol>
+
+</defs></svg>
+
+<div class="rotate-tip"><span>↻</span><span>請把 iPad 旋轉至橫屏使用</span></div>
+
+<div class="app" id="app">
+
+  <!-- ============ 頂部 ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon"><svg viewBox="0 0 100 100"><use href="#ic-shield"></use></svg></div>
+      <div>
+        <h1>軒軒生物模擬器：免疫防線</h1>
+        <p>身體的防禦機制．互動學習遊戲</p>
+      </div>
+    </div> 
+
+    <div class="hud">
+      <div class="hud-card">
+        <div class="hud-top"><span>身體健康</span><strong id="healthText">100</strong></div>
+        <div class="meter"><span id="healthBar" style="width:100%"></span></div>
+      </div>
+      <div class="hud-card">
+        <div class="hud-top"><span>行動能量</span><strong id="energyText">8 / 8</strong></div>
+        <div class="meter"><span id="energyBar" style="width:100%"></span></div>
+      </div>
+      <div class="hud-card">
+        <div class="hud-top"><span>炎症程度</span><strong id="inflamText">0%</strong></div>
+        <div class="meter"><span id="inflamBar" style="width:0%"></span></div>
+      </div>
+      <div class="hud-card">
+        <div class="hud-top"><span>免疫分數</span><strong id="scoreText">0</strong></div>
+        <div class="meter"><span id="scoreBar" style="width:0%"></span></div>
+      </div>
+    </div>
+
+    <div class="top-buttons">
+      <button class="icon-button" id="soundButton" onclick="toggleSound()" aria-label="音效">♪</button>
+      <button class="icon-button" onclick="openHelp()" aria-label="說明">？</button>
+      <button class="icon-button" onclick="confirmRestart()" aria-label="重新開始">↻</button>
+    </div>
+  </header>
+
+  <!-- ============ 關卡列 ============ -->
+  <section class="level-strip">
+    <div class="level-title">
+      <div class="level-title-row">
+        <span class="level-number" id="levelNumber">LEVEL 1</span>
+        <h2 id="levelName">皮膚傷口</h2>
+      </div>
+      <p id="levelDesc"></p>
+    </div>
+    <div class="level-nodes" id="levelNodes"></div>
+  </section>
+
+  <!-- ============ 工作區 ============ -->
+  <main class="workspace">
+
+    <!-- 左：戰場 -->
+    <section class="panel battle-panel">
+
+      <div class="mission-bar">
+        <div class="mission-text">
+          <strong>本關任務</strong>
+          <p id="missionText"></p>
+        </div>
+        <div class="mission-badges">
+          <span class="mission-badge" id="parBadge">目標 7 回合</span>
+          <span class="mission-badge" id="waveBadge">病原體 0</span>
+          <span class="mission-badge antigen-badge" id="antigenBadge">抗原 ▲</span>
+        </div>
+      </div>
+
+      <div class="target-banner" id="targetBanner">
+        <svg viewBox="0 0 100 100" id="targetIcon"><use href="#ic-phagocyte"></use></svg>
+        <span id="targetText"></span>
+        <button onclick="cancelArmed()">取消</button>
+      </div>
+      
+      <div class="goal-bar" id="goalBar"></div>
+
+      <div class="battle-zones">
+
+        <section class="zone zone-outside" id="zoneOutside">
+          <div class="zone-header">
+            <div class="zone-heading">
+              <strong id="barrierZoneName">皮膚傷口</strong>
+              <span class="zone-count" id="outsideBadge">0</span>
+            </div>
+            <small id="barrierStatus">屏障尚未加強</small>
+          </div>
+          <div class="entity-area" id="outsideArea"></div>
+          <div class="zone-footer">第一道防線：物理屏障＋化學屏障</div>
+        </section>
+
+        <section class="zone zone-tissue" id="zoneTissue">
+          <div class="zone-header">
+            <div class="zone-heading">
+              <strong>身體組織</strong>
+              <span class="zone-count" id="tissueBadge">0</span>
+            </div>
+            <small id="tissueStatus">病原體會繁殖、產毒或感染細胞</small>
+          </div>
+          <div class="entity-area" id="tissueArea"></div>
+          <div class="zone-footer">感染區：吞噬、溶菌、殺手T細胞的戰場</div>
+        </section>
+
+        <section class="zone zone-immune">
+          <div class="zone-header">
+            <div class="zone-heading">
+              <strong>免疫系統</strong>
+              <span class="zone-count" id="immuneBadge">0</span>
+            </div>
+            <small>點任何細胞可查看它的功能</small>
+          </div>
+          <div class="entity-area" id="immuneArea"></div>
+          <div class="zone-footer">非特異性＋特異性防禦機制</div>
+        </section>
+
+      </div>
+
+      <div class="battle-status">
+        <div class="status-card"><span>組織內病原體</span><strong id="statTissue">0</strong></div>
+        <div class="status-card"><span>受感染細胞</span><strong id="statInfected">0</strong></div>
+        <div class="status-card"><span>毒素</span><strong id="statToxin">0</strong></div>
+        <div class="status-card"><span>可用抗體</span><strong id="statAntibody">0</strong></div>
+        <div class="status-card"><span>免疫記憶</span><strong id="statMemory">沒有</strong></div>
+        <div class="sequence-card">
+          <span>建議免疫反應次序</span>
+          <strong id="sequenceText"></strong>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 右：指令 -->
+    <aside class="panel command-panel">
+
+      <div class="command-header">
+        <div>
+          <h3>免疫指令中心</h3>
+          <p>點選行動卡 → 點擊（或拖到）目標；沒有目標的行動會即時執行</p>
+        </div>
+        <span class="turn-badge" id="turnBadge">回合 1</span>
+      </div>
+
+      <div class="tabs">
+        <button class="tab on" id="tabCommand" onclick="switchTab('command')">免疫行動</button>
+        <button class="tab" id="tabCodex" onclick="switchTab('codex')">免疫圖鑑</button>
+        <button class="tab" id="tabGraph" onclick="switchTab('graph')">抗體曲線</button>
+      </div>
+
+      <div class="tab-body" id="tabBody">
+        <div id="panelCommand"><div class="actions" id="actionList"></div></div>
+
+        <div id="panelCodex" class="hidden">
+          <p class="codex-note">
+            每當你使用一種防禦機制，圖鑑便會解鎖。點圖示可看它的功能與英文名稱。
+          </p>
+          <div class="codex-grid" id="codexGrid"></div>
+        </div>
+
+        <div id="panelGraph" class="hidden">
+          <div class="graph-wrap">
+            <h4>血液中抗體濃度</h4>
+            <p>比較初次反應與再次反應：記憶細胞令潛伏期較短、抗體產量較多、產生速度較快。</p>
+            <canvas id="abCanvas"></canvas>
+            <div class="legend">
+              <span><i style="background:#ff9ed7"></i>本關實際抗體量</span>
+              <span><i style="background:#63b8ff"></i>初次反應（參考）</span>
+              <span><i style="background:#7df0b2"></i>再次反應（參考）</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="command-bottom">
+        <div class="log" id="battleLog"></div>
+        <div class="turn-actions">
+          <button class="main-button end-button" id="endTurnButton" onclick="endTurn()">結束回合</button>
+          <button class="main-button next-button hidden" id="nextLevelButton" onclick="nextLevel()">下一關</button>
+          <button class="main-button restart-mini hidden" id="retryButton" onclick="retryLevel()">重試本關</button>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+</div>
+
+<div id="fxLayer"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ============ 說明 ============ -->
+<div class="modal" id="helpModal">
+  <div class="modal-card">
+    <h2>免疫防線 2.0</h2>
+    <p>
+      你是人體的免疫指揮官。八個關卡會依照課本次序，逐步解鎖
+      <strong>非特異性防禦機制</strong> 與 <strong>特異性防禦機制</strong>。
+    </p>
+
+    <div class="intro-grid">
+      <div class="intro-box">
+        <strong>① 阻止入侵</strong>
+        <span>血凝塊（纖維蛋白）、黏液與纖毛、皮脂、溶菌酶、胃液組成第一道防線。</span>
+      </div>
+      <div class="intro-box">
+        <strong>② 非特異性防禦</strong>
+        <span>吞噬作用與炎性反應：組織胺使小動脈舒張、微血管透性增加，招募更多吞噬細胞。</span>
+      </div>
+      <div class="intro-box">
+        <strong>③ 特異性防禦</strong>
+        <span>抗原呈遞 → 輔助T細胞 → B細胞／漿細胞 → 抗體；殺手T細胞消滅受感染細胞。</span>
+      </div>
+    </div>
+
+    <h3>操作方法</h3>
+    <ul>
+      <li><strong>點一下行動卡</strong>：卡片發亮後，再點擊戰場上的目標（或直接把卡片拖到目標上）。</li>
+      <li><strong>點任何細胞</strong>：即時打開免疫圖鑑，看它的功能與英文名稱。</li>
+      <li><strong>第一道防線只能「延遲」入侵</strong>：血凝塊／黏液纖毛有<strong>耐久值</strong>與<strong>冷卻時間</strong>，擋不住已進入組織的病原體。</li>
+<li>每個免疫機制都有<strong>冷卻回合</strong>及<strong>每回合使用次數</strong>；同一回合重複使用部分機制會越來越耗能量。</li>
+<li>畫面上的<strong>學習目標</strong>必須全部完成才能通關；<strong>毒素</strong>會扣減下回合的行動能量，<strong>受感染細胞</strong>會持續釋放新病毒。</li>
+      <li>綠色「建議」標籤會提示下一步合理的免疫反應次序。</li>
+      <li>每回合能量有限；按「結束回合」後病原體會突破屏障、繁殖、產毒或感染細胞。</li>
+      <li>炎症有助免疫細胞進入組織，但超過 75% 會傷害正常組織。</li>
+      <li>記憶細胞會保留到後面的關卡，引發更快、更強的<strong>再次反應</strong>。</li>
+    </ul>
+
+    <button class="large-button" onclick="closeHelp()">開始保衞身體</button>
+  </div>
+</div>
+
+<!-- ============ 新機制教學 ============ -->
+<div class="modal hidden" id="lessonModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <svg viewBox="0 0 100 100" id="lessonIcon"><use href="#ic-clot"></use></svg>
+      <div>
+        <h2 id="lessonTitle">新機制</h2>
+        <p class="en" id="lessonSub"></p>
+      </div>
+    </div>
+    <ul id="lessonPoints"></ul>
+    <button class="large-button" onclick="closeLesson()">明白，開始行動</button>
+  </div>
+</div>
+
+<!-- ============ 圖鑑詳情 ============ -->
+<div class="modal hidden" id="infoModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <svg viewBox="0 0 100 100" id="infoIcon"><use href="#ic-phagocyte"></use></svg>
+      <div>
+        <h2 id="infoTitle"></h2>
+        <p class="en" id="infoEn"></p>
+      </div>
+    </div>
+    <p id="infoTag" style="color:var(--yellow);font-size:11px;margin:0 0 4px"></p>
+    <ul id="infoPoints"></ul>
+    <button class="large-button ghost-button" onclick="closeInfo()">關閉</button>
+  </div>
+</div>
+
+<!-- ============ 測驗 ============ -->
+<div class="modal hidden" id="quizModal">
+  <div class="modal-card">
+    <div class="quiz-progress" id="quizProgress"></div>
+    <h2>課堂小測</h2>
+    <p class="quiz-question" id="quizQuestion"></p>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-explain hidden" id="quizExplain"></div>
+    <button class="large-button hidden" id="quizNextButton" onclick="quizNext()">下一題</button>
+  </div>
+</div>
+
+<!-- ============ 結算 ============ -->
+<div class="modal hidden" id="resultModal">
+  <div class="modal-card">
+    <h2 id="resultTitle">關卡完成</h2>
+    <div class="stars" id="resultStars">★★★</div>
+    <p id="resultMessage"></p>
+    <div class="result-stats">
+      <div class="result-stat"><span>剩餘健康</span><strong id="resultHealth">100</strong></div>
+      <div class="result-stat"><span>使用回合</span><strong id="resultTurns">1</strong></div>
+      <div class="result-stat"><span>測驗得分</span><strong id="resultQuiz">0</strong></div>
+      <div class="result-stat"><span>總分</span><strong id="resultScore">0</strong></div>
+    </div>
+    <p id="resultLearn" style="color:#eadcff"></p>
+    <button class="large-button" id="resultButton" onclick="closeResultAndContinue()">進入下一關</button>
+  </div>
+</div>
+
+<!-- ============ 重新開始 ============ -->
+<div class="modal hidden" id="restartModal">
+  <div class="modal-card">
+    <h2>重新開始遊戲？</h2>
+    <p>所有關卡進度、抗體及記憶細胞都會被清除（免疫圖鑑會保留）。</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+      <button class="large-button" onclick="restartGame()">確定重新開始</button>
+      <button class="large-button ghost-button" onclick="closeRestartModal()">返回遊戲</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   A. 基本工具
+========================================================= */
+const $ = id => document.getElementById(id);
+let uidCounter = 0;
+const nextId = () => "e" + (++uidCounter);
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const use = id => '<svg viewBox="0 0 100 100"><use href="#'+id+'"></use></svg>';
+
+/* =========================================================
+   B. 個體類型
+========================================================= */
+const TYPES = {
+  bacteria :{icon:"ic-bacteria", label:"細菌",  hp:2, foe:true,  codex:"bacteria"},
+  virus    :{icon:"ic-virus",    label:"病毒",  hp:1, foe:true,  codex:"virus"},
+  infected :{icon:"ic-infected", label:"受感染細胞", hp:2, foe:true, codex:"infected"},
+  toxin    :{icon:"ic-toxin",    label:"細菌毒素", hp:1, foe:true, codex:"toxin"},
+  pus      :{icon:"ic-pus",      label:"膿",    hp:1, foe:false, codex:"pus"},
+  clot     :{icon:"ic-clot",     label:"血凝塊", foe:false, codex:"clot"},
+  mucus    :{icon:"ic-mucus",    label:"黏液及纖毛", foe:false, codex:"mucus"},
+  phagocyte:{icon:"ic-phagocyte",label:"吞噬細胞", foe:false, codex:"phagocyte"},
+  apc      :{icon:"ic-apc",      label:"呈遞抗原的吞噬細胞", foe:false, codex:"apc"},
+  bcell    :{icon:"ic-bcell",    label:"B細胞", foe:false, codex:"bcell"},
+  plasma   :{icon:"ic-plasma",   label:"漿細胞", foe:false, codex:"plasma"},
+  helperT  :{icon:"ic-helper",   label:"輔助T細胞", foe:false, codex:"helper"},
+  killerT  :{icon:"ic-killer",   label:"殺手T細胞", foe:false, codex:"killer"},
+  memory   :{icon:"ic-memory",   label:"記憶細胞", foe:false, codex:"memory"},
+  antibody :{icon:"ic-antibody", label:"抗體", foe:false, codex:"antibody"}
+};
+
+/* =========================================================
+   C. 免疫圖鑑（對照課本內容）
+========================================================= */
+const CODEX = [
+  {key:"skin",name:"皮膚",en:"Skin",icon:"ic-skin",tag:"物理屏障",
+   points:["最外層是已死的細胞，不透水並不斷被新細胞代替。","形成第一道防線，阻止病原體入侵血液和其他組織。"]},
+  {key:"clot",name:"血凝塊",en:"Blood clot",icon:"ic-clot",tag:"物理屏障",
+   points:["受損血管內的血小板引發反應，把血漿內可溶的纖維蛋白原轉化成不可溶的纖維蛋白。",
+           "纖維蛋白交結成網狀，困住血小板、紅血細胞和白血細胞。",
+           "功能：止血、把傷口密封阻止病原體入侵、在長出新皮膚前保護受傷的組織。"]},
+  {key:"mucus",name:"黏液及纖毛",en:"Mucus & cilia",icon:"ic-mucus",tag:"物理屏障",
+   points:["呼吸道內壁細胞排列緊密，形成一道屏障。","黏液分泌細胞分泌的黏液能黏住吸入空氣中的病原體。",
+           "纖毛上皮細胞的纖毛不斷擺動，把黏液連同病原體掃向咽；黏液被吞下後由胃液殺死大部分病原體。"]},
+  {key:"lysozyme",name:"溶菌酶",en:"Lysozyme",icon:"ic-lysozyme",tag:"化學屏障",
+   points:["淚腺分泌的眼淚和唾腺分泌的唾液都含有溶菌酶。","能破壞某些細菌的細胞壁，把細菌殺死。"]},
+  {key:"sebum",name:"皮脂",en:"Sebum",icon:"ic-sebum",tag:"化學屏障",
+   points:["由皮脂腺分泌。","是天然的抗菌劑，能把皮膚上的病原體殺死。"]},
+  {key:"acid",name:"胃液",en:"Gastric juice",icon:"ic-acid",tag:"化學屏障",
+   points:["胃腺分泌，含有氫氯酸。","可以把大部分隨食物或黏液進入胃內的病原體殺死。","陰道分泌物帶酸性，同樣能抑制病原體生長。"]},
+  {key:"phagocyte",name:"吞噬細胞",en:"Phagocyte",icon:"ic-phagocyte",tag:"非特異性防禦",
+   points:["一種白血細胞。當病原體突破第一道防線，它會接近並把病原體吞沒。",
+           "藉吞噬作用把病原體攝入細胞，然後由酶消化，廢物排出細胞外。",
+           "對所有種類的病原體都有效，沒有專一性。"]},
+  {key:"apc",name:"呈遞抗原的吞噬細胞",en:"Antigen-presenting cell",icon:"ic-apc",tag:"連接兩種防禦機制",
+   points:["吞噬細胞消化病原體後，把病原體的抗原呈遞在細胞表面。","抗原呈遞給輔助T細胞，啟動特異性防禦機制。"]},
+  {key:"histamine",name:"組織胺",en:"Histamine",icon:"ic-histamine",tag:"炎性反應",
+   points:["組織受損時由受損細胞釋出，引發炎性反應。",
+           "使傷口附近的小動脈舒張，增加流向傷口的血流；增加微血管的透性。",
+           "更多吞噬細胞離開微血管到達傷口。炎症症狀：變紅、發熱、腫脹、痛楚。"]},
+  {key:"pus",name:"膿",en:"Pus",icon:"ic-pus",tag:"炎性反應",
+   points:["黃色的膿可能在發炎的組織內形成。","膿含有被殺死的病原體和受損的吞噬細胞。"]},
+  {key:"bcell",name:"B細胞（B淋巴細胞）",en:"B lymphocyte",icon:"ic-bcell",tag:"特異性防禦",
+   points:["在骨髓製造，也在骨髓成熟。","表面只有一種受體，與特定抗原結合後被活化，因此免疫反應具專一性。",
+           "活化後分裂並分化成漿細胞和記憶B細胞。"]},
+  {key:"plasma",name:"漿細胞",en:"Plasma cell",icon:"ic-plasma",tag:"特異性防禦",
+   points:["由活化的B細胞分化而成。","把抗體釋出到血液內，對抗具有該抗原的病原體。"]},
+  {key:"antibody",name:"抗體",en:"Antibody",icon:"ic-antibody",tag:"特異性防禦",
+   points:["Y形的蛋白質分子，每個分子有兩個結合抗原的部位。","與特定抗原結合形成抗原抗體複合物，產生過程和作用都具專一性。",
+           "作用：① 溶菌（吸引血液內某些蛋白質把病原體溶解）② 凝集（把病原體黏結成團，有助吞噬）③ 抗毒素中和毒素。"]},
+  {key:"antitoxin",name:"抗毒素",en:"Antitoxin",icon:"ic-antitoxin",tag:"特異性防禦",
+   points:["一類抗體，能與毒素結合。","把毒素中和，使毒素失去毒性。"]},
+  {key:"helper",name:"輔助T細胞",en:"Helper T cell",icon:"ic-helper",tag:"特異性防禦",
+   points:["T細胞在骨髓製造，在胸腺成熟。","當吞噬細胞把抗原呈遞給輔助T細胞時，它會被活化。",
+           "分泌淋巴激活素，活化其他T細胞、B細胞和吞噬細胞。"]},
+  {key:"lymphokine",name:"淋巴激活素",en:"Lymphokine",icon:"ic-lymphokine",tag:"特異性防禦",
+   points:["由活化後的輔助T細胞分泌。","使T細胞分裂及分化成殺手T細胞和記憶T細胞。",
+           "也會活化B細胞（分化成漿細胞和記憶B細胞），並活化吞噬細胞進行吞噬。"]},
+  {key:"killer",name:"殺手T細胞",en:"Killer T cell",icon:"ic-killer",tag:"特異性防禦",
+   points:["與受感染的細胞結合後，刺破後者的細胞膜，直接把受感染的細胞殺死。","對病毒感染特別重要，因為病毒藏在細胞內，抗體不易接觸。"]},
+  {key:"memory",name:"記憶細胞",en:"Memory cell",icon:"ic-memory",tag:"免疫記憶",
+   points:["記憶B細胞和記憶T細胞會記認抗原的種類。",
+           "同類抗原再次入侵時執行再次反應：潛伏期較短、反應較快、抗體和殺手T細胞產量較多、保護效果較持久。"]},
+  {key:"vaccine",name:"疫苗（接種）",en:"Vaccine / Vaccination",icon:"ic-vaccine",tag:"人工主動免疫",
+   points:["把疫苗引進體內，刺激身體對某些疾病產生免疫性。",
+           "抗原可以是已減毒的活病原體、已死的病原體、病原體的組成部分或失去活性的細菌毒素。",
+           "疫苗引發初次反應並產生記憶細胞；日後同類抗原入侵時引發再次反應。有些疫苗需要注射加強劑。"]},
+  {key:"passive",name:"人工被動免疫",en:"Artificial passive immunity",icon:"ic-passive",tag:"被動免疫",
+   points:["透過注射現成抗體獲得，身體不需要接觸抗原。","免疫性即時生效，但免疫效果維持時間較短，也不會建立免疫記憶。"]},
+  {key:"natural",name:"天然被動免疫",en:"Natural passive immunity",icon:"ic-natural",tag:"被動免疫",
+   points:["母親血液內的抗體經胎盤進入胎兒的血液。","母乳內的抗體經母乳餵哺進入嬰兒體內。"]},
+  {key:"bacteria",name:"細菌",en:"Bacterium",icon:"ic-bacteria",tag:"病原體",
+   points:["表面的蛋白質是外來抗原，能刺激免疫反應。","部分細菌會釋放毒素；抗體可以溶菌、凝集，抗毒素可中和毒素。"]},
+  {key:"virus",name:"病毒",en:"Virus",icon:"ic-virus",tag:"病原體",
+   points:["表面蛋白質是外來抗原。","病毒進入人體細胞內繁殖，形成受感染細胞，需要殺手T細胞處理。"]},
+  {key:"infected",name:"受感染細胞",en:"Infected cell",icon:"ic-infected",tag:"病原體",
+   points:["細胞膜上出現病毒抗原。","會不斷釋放新病毒；殺手T細胞會刺破它的細胞膜把它殺死。"]},
+  {key:"toxin",name:"細菌毒素",en:"Bacterial toxin",icon:"ic-toxin",tag:"病原體",
+   points:["由產毒細菌釋放，是外來抗原之一。","抗毒素與毒素結合，把毒素中和，使毒素失去毒性。"]}
+];
+const CODEX_MAP = {};
+CODEX.forEach(c => CODEX_MAP[c.key] = c);
+
+/* =========================================================
+   D. 免疫行動
+========================================================= */
+const ACTIONS = [
+  {id:"barrier", name:"加強第一道防線", cost:2, type:"barrier", icon:"ic-clot", target:null,
+   desc:"形成血凝塊，或以黏液及纖毛阻止病原體進入。"},
+  {id:"phagocytosis", name:"吞噬作用", cost:2, type:"innate", icon:"ic-phagocyte",
+   target:{zone:"tissue", kinds:["bacteria","virus"], hint:"組織內的病原體"},
+   desc:"吞噬細胞攝入病原體，以酶消化，並呈遞抗原。"},
+  {id:"histamine", name:"釋放組織胺", cost:2, type:"innate", icon:"ic-histamine", target:null,
+   desc:"引發炎性反應：小動脈舒張、微血管透性增加，招募吞噬細胞。"},
+  {id:"helper", name:"活化輔助T細胞", cost:2, type:"tcell", icon:"ic-helper",
+   target:{kinds:["apc"], hint:"呈遞抗原的吞噬細胞"},
+   desc:"識別呈遞的抗原，分泌淋巴激活素協調免疫反應。"},
+  {id:"bcell", name:"活化B細胞", cost:3, type:"bcell", icon:"ic-bcell",
+   target:{kinds:["bacteria","virus","toxin","apc"], hint:"抗原（病原體／毒素／呈遞的抗原）"},
+   desc:"B細胞與抗原結合後，分化成漿細胞和記憶B細胞。"},
+  {id:"makeAntibody", name:"漿細胞製造抗體", cost:2, type:"bcell", icon:"ic-antibody", target:null,
+   desc:"漿細胞把具專一性的Y形抗體釋出到血液。"},
+  {id:"lysis", name:"抗體溶菌", cost:1, type:"antibody", icon:"ic-lysis",
+   target:{zone:"tissue", kinds:["bacteria"], hint:"組織內的細菌"},
+   desc:"抗體與細菌抗原結合，吸引血液內某些蛋白質把細菌溶解。"},
+  {id:"agglutination", name:"抗體凝集", cost:2, type:"antibody", icon:"ic-antibody",
+   target:{zone:"tissue", kinds:["bacteria","virus"], hint:"組織內的病原體"},
+   desc:"抗體同時結合多個病原體，把它們黏結成團，有助吞噬細胞吞噬。"},
+  {id:"antitoxin", name:"抗毒素中和毒素", cost:1, type:"antibody", icon:"ic-antitoxin",
+   target:{kinds:["toxin"], hint:"組織內的毒素"},
+   desc:"抗毒素與毒素結合，把毒素中和，使毒素失去毒性。"},
+  {id:"memoryResponse", name:"啟動再次反應", cost:2, type:"bcell", icon:"ic-memory", target:null,
+   desc:"記憶細胞識別抗原後迅速分裂，短時間產生大量漿細胞和抗體。"},
+  {id:"killer", name:"派出殺手T細胞", cost:3, type:"tcell", icon:"ic-killer",
+   target:{kinds:["infected"], hint:"受感染細胞"},
+   desc:"與受感染細胞結合，刺破它的細胞膜，直接把它殺死。"},
+  {id:"vaccine", name:"接種疫苗", cost:3, type:"passive", icon:"ic-vaccine", target:null,
+   desc:"引進已減毒的抗原，引發初次反應並產生記憶細胞。"},
+  {id:"passive", name:"注射現成抗體", cost:3, type:"passive", icon:"ic-passive", target:null,
+   desc:"人工被動免疫：即時獲得抗體，但不會建立免疫記憶，效果維持較短。"}
+];
+const ACT = {};
+ACTIONS.forEach(a => ACT[a.id] = a);
+
+/* =========================================================
+   D2. 行動限制：冷卻 / 每回合次數 / 重複使用加價
+   cd      : 冷卻回合（本回合＋其後 cd-1 回合不能再用；99 = 每關一次）
+   perTurn : 每回合可用次數
+   costStep: 同一回合每多用一次，能量成本 +costStep
+========================================================= */
+const LIMITS = {
+  barrier       :{cd:3, perTurn:1, costStep:0},
+  phagocytosis  :{cd:0, perTurn:3, costStep:0},
+  histamine     :{cd:3, perTurn:1, costStep:0},
+  helper        :{cd:2, perTurn:1, costStep:0},
+  bcell         :{cd:2, perTurn:1, costStep:0},
+  makeAntibody  :{cd:1, perTurn:1, costStep:0},
+  lysis         :{cd:0, perTurn:2, costStep:1},
+  agglutination :{cd:2, perTurn:1, costStep:0},
+  antitoxin     :{cd:0, perTurn:2, costStep:1},
+  memoryResponse:{cd:99,perTurn:1, costStep:0},
+  killer        :{cd:0, perTurn:2, costStep:1},
+  vaccine       :{cd:99,perTurn:1, costStep:0},
+  passive       :{cd:99,perTurn:1, costStep:0}
+};
+const LIM     = id => LIMITS[id] || {cd:0, perTurn:9, costStep:0};
+const cdLeft  = id => game.cooldowns[id] || 0;
+const usedNow = id => game.usedThisTurn[id] || 0;
+function actionCost(id){ return ACT[id].cost + LIM(id).costStep * usedNow(id); }
+function stampUse(id){
+  game.usedThisTurn[id] = usedNow(id) + 1;
+  const c = LIM(id).cd;
+  if(c > 0) game.cooldowns[id] = c;
+  game.varietyUsed[id] = (game.varietyUsed[id]||0) + 1;
+}
+/* 學習目標計數 */
+const STAT_KEY = {barrier:"barrier", histamine:"histamine", helper:"helper", bcell:"bcell",
+  makeAntibody:"antibodyMade", lysis:"lysis", agglutination:"agg",
+  memoryResponse:"memory", vaccine:"vaccine", passive:"passive"};
+function bumpStat(id){
+  const k = STAT_KEY[id];
+  if(k) game.stats[k] = (game.stats[k]||0) + 1;
+}
+/* 效能保護：場上敵人上限 */
+function spawnFoe(kind,zone){
+  if(game.entities.filter(e=>TYPES[e.kind].foe).length >= 48) return null;
+  return addEntity(kind,zone);
+}
+
+/* =========================================================
+   E. 八個關卡
+========================================================= */
+const LEVELS = [
+{
+  name:"皮膚傷口", short:"傷口", route:"wound", pathogen:"bacteria", antigen:"▲",
+  desc:"手指被割傷，細菌正從傷口進入身體。",
+  mission:"形成血凝塊封住傷口，再用吞噬細胞清除進入組織的細菌。",
+  sequence:"血小板 → 纖維蛋白 → 血凝塊 → 吞噬作用",
+  waves:[4,2,2], breach:2, growth:0, toxinRate:0, infect:0, release:0,
+  energy:8, par:6, unlocks:["barrier","phagocytosis"],
+  lesson:{icon:"ic-clot", title:"第一道防線 ＋ 吞噬作用", sub:"非特異性防禦機制 Non-specific defence mechanism",
+    points:["血小板引發反應，把血漿內<b>可溶的纖維蛋白原</b>轉化成<b>不可溶的纖維蛋白</b>，交結成網形成血凝塊。",
+            "血凝塊的功能：止血、把傷口密封阻止病原體入侵、在長出新皮膚前保護受傷的組織。",
+            "若病原體突破第一道防線，<b>吞噬細胞</b>會以吞噬作用把它攝入，再由<b>酶</b>消化，廢物排出細胞外。",
+            "非特異性防禦機制可以即時對抗<b>所有</b>種類的病原體，沒有特定對象。"]},
+  quiz:[
+    {q:"割傷皮膚後，血小板引發的反應把血漿內可溶的纖維蛋白原轉化成甚麼？",
+     options:["纖維蛋白","溶菌酶","組織胺","抗毒素"], answer:0,
+     explain:"纖維蛋白原(fibrinogen) → 纖維蛋白(fibrin)，交結成網狀困住血細胞，形成血凝塊。"},
+    {q:"病原體被吞噬細胞攝入後，靠甚麼被消化？",
+     options:["抗體","酶","氫氯酸","黏液"], answer:1,
+     explain:"吞噬細胞以吞噬作用攝入病原體，接着由細胞內的酶把它消化，廢物排出細胞外。"}
+  ]
+},
+{
+  name:"傷口發炎", short:"炎症", route:"wound", pathogen:"bacteria", antigen:"▲",
+  desc:"細菌在組織內繁殖，傷口出現紅、熱、腫、痛。",
+  mission:"利用炎性反應招募更多吞噬細胞，在細菌大量繁殖前清除它們。",
+  sequence:"血凝塊 → 組織胺 → 炎性反應 → 加強吞噬作用",
+  waves:[5,3,3], breach:2, growth:1, toxinRate:0, infect:0, release:0,
+  energy:9, par:7, unlocks:["barrier","phagocytosis","histamine"],
+  lesson:{icon:"ic-histamine", title:"炎性反應", sub:"Inflammatory response",
+    points:["組織受損時，受損細胞釋出<b>組織胺</b>等化學物，引發炎性反應。",
+            "小動脈<b>舒張</b> → 流向傷口的<b>血流增加</b>；微血管的<b>透性增加</b>。",
+            "更多吞噬細胞離開微血管到達傷口，把病原體吞噬和消化。",
+            "炎症症狀：變紅（血流增加）、發熱（血流增加）、腫脹（組織液積聚）、痛楚（組織液壓着神經末梢）。",
+            "但炎症過度嚴重會傷害正常組織，要小心控制！"]},
+  quiz:[
+    {q:"引發炎性反應的化學物主要是？",
+     options:["纖維蛋白","組織胺","淋巴激活素","溶菌酶"], answer:1,
+     explain:"受損細胞釋出組織胺(histamine)，使小動脈舒張及微血管透性增加。"},
+    {q:"炎症出現腫脹，主要原因是甚麼增加？",
+     options:["紅血細胞數目","微血管的透性","抗體濃度","皮脂分泌"], answer:1,
+     explain:"微血管透性增加，使更多組織液形成和積聚，造成腫脹；組織液壓着神經末梢便造成痛楚。"}
+  ]
+},
+{
+  name:"呼吸道入侵", short:"屏障", route:"respiratory", pathogen:"bacteria", antigen:"◆",
+  desc:"細菌隨吸入的空氣進入呼吸道。",
+  mission:"用黏液與纖毛掃走病原體，配合炎性反應及吞噬作用清除感染。",
+  sequence:"黏液＋纖毛 → 胃液 → 吞噬作用 → 炎性反應",
+  waves:[5,4,3,3], breach:3, growth:1, toxinRate:0, infect:0, release:0,
+  energy:9, par:8, unlocks:["barrier","phagocytosis","histamine"],
+  lesson:{icon:"ic-mucus", title:"呼吸道屏障與化學屏障", sub:"Physical & chemical barriers",
+    points:["呼吸道內壁細胞排列緊密；<b>黏液分泌細胞</b>分泌的<b>黏液</b>黏住吸入空氣中的病原體。",
+            "<b>纖毛</b>不斷擺動，把黏液連同病原體掃向咽；被吞下後由胃內的<b>氫氯酸</b>殺死大部分病原體。",
+            "化學屏障：眼淚和唾液含<b>溶菌酶</b>破壞細菌細胞壁；<b>皮脂</b>是天然抗菌劑；<b>胃液</b>含氫氯酸；陰道分泌物帶<b>酸性</b>。"]},
+  quiz:[
+    {q:"呼吸道內哪個結構不斷擺動，把黏液連同病原體掃向咽？",
+     options:["纖毛","微絨毛","黏液分泌細胞","小動脈"], answer:0,
+     explain:"纖毛上皮細胞的纖毛擺動把黏液掃向咽，黏液被咳出或吞下。"},
+    {q:"眼淚和唾液能殺死某些細菌，是因為含有？",
+     options:["氫氯酸","溶菌酶","皮脂","抗毒素"], answer:1,
+     explain:"溶菌酶(lysozyme)能破壞某些細菌的細胞壁，把細菌殺死。"},
+    {q:"皮脂腺分泌的皮脂屬於？",
+     options:["天然的抗菌劑","消化酶","抗體","毒素"], answer:0,
+     explain:"皮脂是天然的抗菌劑(antiseptic)，能把皮膚上的病原體殺死。"}
+  ]
+},
+{
+  name:"產毒細菌", short:"抗體", route:"respiratory", pathogen:"bacteria", antigen:"★",
+  desc:"產毒細菌入侵並釋放毒素，必須啟動特異性防禦機制。",
+  mission:"呈遞抗原 → 活化輔助T細胞 → 活化B細胞 → 製造抗體，溶菌及中和毒素。",
+  sequence:"吞噬呈遞 → 輔助T細胞 → B細胞 → 漿細胞 → 抗體（溶菌／凝集／抗毒素）",
+  waves:[5,4,3,3], breach:3, growth:1, toxinRate:1, infect:0, release:0,
+  energy:10, par:9,
+  unlocks:["barrier","phagocytosis","histamine","helper","bcell","makeAntibody","lysis","agglutination","antitoxin"],
+  lesson:{icon:"ic-antibody", title:"特異性防禦機制", sub:"Specific defence mechanism",
+    points:["吞噬細胞消化病原體後，把<b>抗原呈遞</b>給<b>輔助T細胞</b>；輔助T細胞分泌<b>淋巴激活素</b>。",
+            "<b>B細胞</b>（骨髓製造、骨髓成熟）與抗原結合後被活化，分化成<b>漿細胞</b>和<b>記憶B細胞</b>。",
+            "漿細胞釋出<b>Y形抗體</b>，每個抗體有兩個結合抗原的部位，與抗原形成<b>抗原抗體複合物</b>。",
+            "抗體的三種作用：<b>溶菌</b>(lysis)、<b>凝集</b>(agglutination，有助吞噬)、<b>抗毒素中和</b>毒素。"]},
+  quiz:[
+    {q:"活化後的B細胞會分裂並分化成？",
+     options:["漿細胞和記憶B細胞","殺手T細胞和記憶T細胞","吞噬細胞","紅血細胞"], answer:0,
+     explain:"漿細胞把抗體釋出到血液；記憶B細胞記認抗原的種類。"},
+    {q:"抗體同時與多個病原體的抗原結合，把它們黏結成團，這過程稱為？",
+     options:["溶菌","凝集","中和","吞噬"], answer:1,
+     explain:"凝集(agglutination)使病原體黏成團，有助吞噬細胞吞噬。"},
+    {q:"抗毒素與毒素結合的作用是把毒素？",
+     options:["溶解","凝集","中和","呈遞"], answer:2,
+     explain:"抗毒素(antitoxin)把毒素中和，使毒素失去毒性。"}
+  ]
+},
+{
+  name:"同類病原體再次入侵", short:"記憶", route:"respiratory", pathogen:"bacteria", antigen:"★",
+  desc:"相同的★抗原細菌大量再次入侵，考驗你的免疫記憶。",
+  mission:"用記憶B細胞啟動再次反應，快速產生大量抗體阻止感染擴散。",
+  sequence:"記憶B細胞 → 再次反應 → 大量漿細胞和抗體 → 溶菌及中和",
+  waves:[7,5,4,3], breach:3, growth:2, toxinRate:1, infect:0, release:0,
+  energy:10, par:8,
+  unlocks:["barrier","phagocytosis","histamine","helper","bcell","makeAntibody","lysis","agglutination","antitoxin","memoryResponse"],
+  lesson:{icon:"ic-memory", title:"初次反應與再次反應", sub:"Primary & secondary response",
+    points:["<b>初次反應</b>：身體第一次接觸某抗原，由活化的B細胞和T細胞執行，潛伏期較<b>長</b>、反應較<b>慢</b>、抗體產量較<b>少</b>、保護較<b>短暫</b>。",
+            "<b>再次反應</b>：同類抗原再次入侵，由<b>記憶B細胞和記憶T細胞</b>執行，潛伏期較<b>短</b>、反應較<b>快</b>、抗體產量較<b>多</b>、保護較<b>持久</b>。",
+            "在「抗體曲線」分頁可以比較兩種反應的抗體濃度變化。"]},
+  quiz:[
+    {q:"與初次反應比較，再次反應的潛伏期？",
+     options:["較長","較短","相同","沒有潛伏期"], answer:1,
+     explain:"再次反應由記憶細胞執行，潛伏期較短、反應較快、抗體產量較多、保護效果較持久。"},
+    {q:"執行再次反應的細胞是？",
+     options:["吞噬細胞","記憶B細胞和記憶T細胞","紅血細胞","血小板"], answer:1,
+     explain:"記憶細胞識別抗原後分裂及分化成漿細胞、殺手T細胞和記憶細胞。"}
+  ]
+},
+{
+  name:"病毒感染", short:"T細胞", route:"respiratory", pathogen:"virus", antigen:"●",
+  desc:"病毒進入人體細胞內繁殖，單靠抗體不能完全清除。",
+  mission:"呈遞病毒抗原、活化輔助T細胞，再派殺手T細胞消滅受感染細胞。",
+  sequence:"黏液 → 吞噬呈遞 → 輔助T細胞 → 淋巴激活素 → 殺手T細胞",
+  waves:[6,4,4,3], breach:3, growth:0, toxinRate:0, infect:2, release:1,
+  energy:10, par:9,
+  unlocks:["barrier","phagocytosis","histamine","helper","bcell","makeAntibody","agglutination","memoryResponse","killer"],
+  lesson:{icon:"ic-killer", title:"殺手T細胞", sub:"Killer T cell",
+    points:["T細胞在<b>骨髓</b>製造，在<b>胸腺</b>成熟。",
+            "吞噬細胞把抗原呈遞給輔助T細胞 → 輔助T細胞分泌<b>淋巴激活素</b> → 其他T細胞分裂分化成<b>殺手T細胞</b>和<b>記憶T細胞</b>。",
+            "殺手T細胞與受感染細胞結合後，<b>刺破它的細胞膜</b>，直接把受感染的細胞殺死。",
+            "抗體不能進入細胞，所以病毒感染必須靠殺手T細胞。"]},
+  quiz:[
+    {q:"殺手T細胞如何殺死受感染的細胞？",
+     options:["把它吞噬","刺破它的細胞膜","分泌抗體溶解它","把它凝集"], answer:1,
+     explain:"殺手T細胞與受感染細胞結合後刺破後者的細胞膜，直接把它殺死。"},
+    {q:"輔助T細胞被活化後分泌甚麼物質協調免疫反應？",
+     options:["組織胺","淋巴激活素","溶菌酶","纖維蛋白"], answer:1,
+     explain:"淋巴激活素(lymphokine)可活化其他T細胞、B細胞和吞噬細胞。"}
+  ]
+},
+{
+  name:"接種疫苗", short:"接種", route:"respiratory", pathogen:"virus", antigen:"⬢",
+  desc:"新型病毒開始流行，可以先接種疫苗建立免疫記憶。",
+  mission:"接種疫苗引發初次反應，產生記憶細胞，再對抗病毒入侵。",
+  sequence:"接種 → 初次反應 → 記憶細胞 → 抗體＋殺手T細胞",
+  waves:[7,5,4,3], breach:3, growth:0, toxinRate:0, infect:2, release:1,
+  energy:11, par:9,
+  unlocks:["barrier","phagocytosis","histamine","helper","bcell","makeAntibody","agglutination","memoryResponse","killer","vaccine"],
+  lesson:{icon:"ic-vaccine", title:"接種的原理", sub:"Principle of vaccination",
+    points:["接種是把<b>疫苗</b>引進體內，利用特異性防禦機制的<b>專一性</b>和<b>免疫記憶</b>提高身體對抗疾病的能力。",
+            "疫苗內的抗原可以是：已減毒的活病原體、已死的病原體、病原體的組成部分、失去活性的細菌毒素。",
+            "疫苗引發<b>初次反應</b>並產生<b>記憶細胞</b>；日後同類抗原入侵便引發<b>再次反應</b>，更快產生大量抗體和殺手T細胞。",
+            "有些疫苗需要注射<b>加強劑</b>來維持免疫性。"]},
+  quiz:[
+    {q:"以下哪一項<b>不會</b>用作疫苗內的抗原？",
+     options:["已減毒的活病原體","已死的病原體","失去活性的細菌毒素","具活性的細菌毒素"], answer:3,
+     explain:"疫苗使用失去活性的細菌毒素；具活性的毒素會令人患病。"},
+    {q:"接種後身體產生哪種細胞來記認抗原的種類？",
+     options:["記憶細胞","吞噬細胞","血小板","紅血細胞"], answer:0,
+     explain:"疫苗引發初次反應，產生記憶細胞；日後同類抗原入侵時引發再次反應。"},
+    {q:"有些疫苗需要注射甚麼來維持免疫性？",
+     options:["抗毒素","加強劑","抗生素","組織胺"], answer:1,
+     explain:"加強劑(booster dose)可維持體內的免疫性。"}
+  ]
+},
+{
+  name:"病毒大流行", short:"終極", route:"respiratory", pathogen:"virus", antigen:"⬢",
+  desc:"同一種⬢抗原病毒大流行，並迅速感染大量人體細胞。",
+  mission:"綜合使用屏障、吞噬、炎性反應、抗體、T細胞、免疫記憶與被動免疫。",
+  sequence:"封鎖入口 → 非特異性防禦 → 再次反應 → 抗體＋殺手T → 必要時注射抗體",
+  waves:[8,6,5,4], breach:4, growth:0, toxinRate:0, infect:3, release:2,
+  energy:12, par:10,
+  unlocks:["barrier","phagocytosis","histamine","helper","bcell","makeAntibody","lysis","agglutination","antitoxin","memoryResponse","killer","vaccine","passive"],
+  lesson:{icon:"ic-passive", title:"主動免疫與被動免疫", sub:"Active & passive immunity",
+    points:["<b>主動免疫</b>：由自己體內的<b>漿細胞</b>產生抗體而獲得（天然：感染痊癒後；人工：接種）。身體<b>需要</b>接觸抗原，免疫性<b>開始得較慢</b>，維持時間<b>較長</b>。",
+            "<b>被動免疫</b>：從免疫的人或動物<b>輸入</b>抗體而獲得（天然：胎盤、母乳餵哺；人工：注射抗體）。身體<b>不需要</b>接觸抗原，免疫性<b>即時生效</b>，維持時間<b>較短</b>。",
+            "在遊戲中，注射現成抗體的抗體會逐回合減少，正好反映被動免疫維持時間較短。"]},
+  quiz:[
+    {q:"注射現成抗體屬於哪一種免疫？",
+     options:["天然主動免疫","人工主動免疫","天然被動免疫","人工被動免疫"], answer:3,
+     explain:"注射現成抗體 = 人工被動免疫：即時生效，但維持時間較短，也不建立免疫記憶。"},
+    {q:"母乳內的抗體進入嬰兒體內，屬於？",
+     options:["天然被動免疫","人工被動免疫","天然主動免疫","人工主動免疫"], answer:0,
+     explain:"母親血液的抗體經胎盤、母乳的抗體經母乳餵哺進入嬰兒，都屬於天然被動免疫。"},
+    {q:"關於非特異性防禦機制，下列哪項正確？",
+     options:["具專一性，只對抗特定抗原","能區分「自體」和「外來」","沒有專一性，對抗所有種類病原體","接觸抗原後會產生免疫記憶"], answer:2,
+     explain:"非特異性防禦機制與生俱來、沒有專一性、無法區分自體與外來、不會記認病原體種類，並即時或數小時內提供保護。"}
+  ]
+}
+];
+
+/* =========================================================
+   E2. 難度重平衡 + 學習目標
+   startTissue/startToxin/startInfected：開場就已在組織內（逼玩家用內部防禦）
+   growthRate/toxinRate/infectRate/releaseRate：按現存數量的百分比增長（指數壓力）
+   sustain：學習目標未完成前，每回合追加的病原體
+   goals  ：不完成不能通關；minVariety：三星所需的機制種類數
+========================================================= */
+/* =========================================================
+   E2. 難度曲線 v2：L1 教學 → 中段平緩 → L7/L8 全機制地獄
+   dmg         : 每回合傷害倍率（越小越容錯）
+   outGrowRate : 體表細菌繁殖率（0 = 不繁殖）
+   barrierHP/barrierTurns : 第一道防線的耐久與維持回合
+   maxShare    : 三星容許的「單一機制最高佔比」
+   bactWave/startBacteria : 病毒關的細菌混合感染（L8）
+========================================================= */
+const TUNE = [
+/* ── L1 皮膚傷口：教學關，幾乎不會失敗 ───────────────── */
+{waves:[3,2], startTissue:1, breach:2,
+ growth:0, growthRate:0, outGrowRate:0,
+ energy:9, par:9, sustain:1, dmg:.5,
+ barrierHP:5, barrierTurns:3,
+ minVariety:2, maxShare:.90,
+ goals:[{k:"barrier",n:1,t:"形成血凝塊封住傷口"},
+        {k:"phago",  n:3,t:"吞噬作用清除病原體"}]},
+
+/* ── L2 傷口發炎：入門 ─────────────────────────────── */
+{waves:[3,3,2], startTissue:2, breach:2,
+ growth:1, growthRate:.15, outGrowRate:.15,
+ energy:10, par:10, sustain:1, dmg:.7,
+ barrierHP:5, barrierTurns:2,
+ minVariety:3, maxShare:.75,
+ goals:[{k:"barrier",   n:1,t:"血凝塊封住傷口"},
+        {k:"histamine", n:1,t:"引發炎性反應"},
+        {k:"phago",     n:6,t:"吞噬作用清除病原體"}]},
+
+/* ── L3 呼吸道入侵：初階 ───────────────────────────── */
+{waves:[4,3,3,2], startTissue:2, breach:2,
+ growth:1, growthRate:.20, outGrowRate:.18,
+ energy:10, par:11, sustain:1, dmg:.8,
+ barrierHP:4, barrierTurns:2,
+ minVariety:3, maxShare:.70,
+ goals:[{k:"barrier",  n:2,t:"兩次加強黏液＋纖毛"},
+        {k:"histamine",n:1,t:"引發炎性反應"},
+        {k:"phago",    n:7,t:"吞噬作用清除病原體"}]},
+
+/* ── L4 產毒細菌：中階（第一次用特異性防禦） ────────── */
+{waves:[4,3,3,3], startTissue:2, startToxin:1, breach:3,
+ growth:1, growthRate:.22, toxinRate:.25, outGrowRate:.18,
+ energy:11, par:12, sustain:1, dmg:.85,
+ barrierHP:4, barrierTurns:2,
+ minVariety:6, maxShare:.55,
+ goals:[{k:"helper",      n:1,t:"活化輔助T細胞"},
+        {k:"bcell",       n:1,t:"活化B細胞"},
+        {k:"antibodyMade",n:1,t:"漿細胞製造抗體"},
+        {k:"lysis",       n:2,t:"抗體溶菌"},
+        {k:"antitoxin",   n:2,t:"抗毒素中和毒素"},
+        {k:"phago",       n:4,t:"吞噬清除細菌"}]},
+
+/* ── L5 同類再次入侵：中階＋ ──────────────────────── */
+{waves:[5,4,3,3], startTissue:3, startToxin:1, breach:3,
+ growth:1, growthRate:.26, toxinRate:.25, outGrowRate:.20,
+ energy:11, par:12, sustain:2, dmg:.9,
+ barrierHP:4, barrierTurns:2,
+ minVariety:7, maxShare:.50,
+ goals:[{k:"memory",   n:1,t:"啟動再次反應"},
+        {k:"helper",   n:1,t:"活化輔助T細胞"},
+        {k:"lysis",    n:2,t:"抗體溶菌"},
+        {k:"agg",      n:1,t:"抗體凝集"},
+        {k:"antitoxin",n:2,t:"中和毒素"},
+        {k:"phago",    n:4,t:"吞噬清除細菌"}]},
+
+/* ── L6 病毒感染：進階（細胞免疫登場） ───────────────── */
+{waves:[5,4,3,3], startTissue:3, startInfected:1, breach:3,
+ infect:1, infectRate:.25, release:1, releaseRate:.35, outGrowRate:0,
+ energy:11, par:12, sustain:2, dmg:.9,
+ barrierHP:4, barrierTurns:2,
+ minVariety:7, maxShare:.50,
+ goals:[{k:"helper",      n:1,t:"活化輔助T細胞"},
+        {k:"killer",      n:4,t:"殺手T細胞清除受感染細胞"},
+        {k:"antibodyMade",n:1,t:"製造抗體"},
+        {k:"agg",         n:1,t:"抗體凝集病毒"},
+        {k:"phago",       n:5,t:"吞噬清除游離病毒"},
+        {k:"histamine",   n:1,t:"引發炎性反應"}]},
+
+/* ── L7 接種疫苗：超高難度（必須用盡全部 10 種機制） ─── */
+{desc:"新型⬢抗原病毒爆發，感染速度極快，必須全機制協同作戰。",
+ mission:"接種疫苗建立記憶，同時動用屏障、炎性反應、吞噬、抗體與殺手T細胞。",
+ waves:[5,5,4,4,3], startTissue:4, startInfected:2, breach:4,
+ infect:2, infectRate:.35, release:1, releaseRate:.45, outGrowRate:0,
+ energy:13, par:15, sustain:2, dmg:1,
+ barrierHP:3, barrierTurns:2,
+ minVariety:10, maxShare:.35,
+ goals:[{k:"barrier",     n:2,t:"黏液＋纖毛封鎖入口"},
+        {k:"histamine",   n:2,t:"炎性反應招募吞噬細胞"},
+        {k:"phago",       n:7,t:"吞噬清除病毒"},
+        {k:"helper",      n:1,t:"活化輔助T細胞"},
+        {k:"bcell",       n:1,t:"活化B細胞"},
+        {k:"antibodyMade",n:2,t:"製造抗體"},
+        {k:"agg",         n:2,t:"凝集病毒"},
+        {k:"killer",      n:6,t:"清除受感染細胞"},
+        {k:"vaccine",     n:1,t:"接種疫苗"},
+        {k:"memory",      n:1,t:"啟動再次反應"}]},
+
+/* ── L8 病毒大流行：終極（混合感染，13 種機制全開） ──── */
+{desc:"⬢抗原病毒大流行，同時併發產毒細菌的混合感染。",
+ mission:"動用全部 13 種免疫機制：屏障、吞噬、炎性反應、溶菌／凝集／抗毒素、T細胞、疫苗、記憶與被動免疫。",
+ waves:[5,4,4,3,3,2], bactWave:2,
+ startTissue:3, startInfected:2, startBacteria:3, startToxin:2, breach:4,
+ growth:1, growthRate:.18, toxinRate:.25, outGrowRate:.15,
+ infect:2, infectRate:.35, release:1, releaseRate:.35,
+ energy:14, par:18, sustain:2, dmg:1,
+ barrierHP:3, barrierTurns:2,
+ minVariety:13, maxShare:.30,
+ goals:[{k:"barrier",     n:2,t:"封鎖入口"},
+        {k:"histamine",   n:2,t:"炎性反應"},
+        {k:"phago",       n:8,t:"吞噬清除病原體"},
+        {k:"helper",      n:1,t:"活化輔助T細胞"},
+        {k:"bcell",       n:1,t:"活化B細胞"},
+        {k:"antibodyMade",n:2,t:"製造抗體"},
+        {k:"lysis",       n:3,t:"抗體溶菌"},
+        {k:"agg",         n:2,t:"抗體凝集"},
+        {k:"antitoxin",   n:3,t:"抗毒素中和毒素"},
+        {k:"killer",      n:7,t:"清除受感染細胞"},
+        {k:"memory",      n:1,t:"啟動再次反應"},
+        {k:"vaccine",     n:1,t:"接種疫苗"},
+        {k:"passive",     n:1,t:"注射現成抗體"}]}
+];
+TUNE.forEach((t,i)=>Object.assign(LEVELS[i],t));
+
+/* =========================================================
+   F. 遊戲狀態
+========================================================= */
+const game = {
+  levelIndex:0, turn:1,
+  health:100, energy:8, maxEnergy:8, inflammation:0,
+  entities:[],
+  antibodies:0, plasma:0,
+  barrierTurns:0, barrierHP:0, barrierUses:0, inflamBoost:0,
+  presented:false, helperActive:false,
+  memoryB:{}, memoryT:{},
+  memoryResponseUsed:false, passiveUsed:false, vaccinated:false, passiveDecay:false,
+  score:0, combo:0, quizScore:0,
+  phagoUsed:0,
+  abHistory:[],
+  completed:false, failed:false,
+  hintOn:true,
+  /* 新增 */
+  cooldowns:{}, usedThisTurn:{}, varietyUsed:{}, stats:{}, goalWarned:false
+};
+let armedAction = null;
+let toastTimer = null;
+let soundOn = true;
+let currentTab = "command";
+let save = {codex:{}, best:{}, maxLevel:0};
+
+/* ---------- 存檔 ---------- */
+function loadSave(){
+  try{
+    const raw = localStorage.getItem("immune_defence_v2");
+    if(raw){
+      const data = JSON.parse(raw);
+      save.codex = data.codex || {};
+      save.best = data.best || {};
+      save.maxLevel = data.maxLevel || 0;
+    }
+  }catch(e){}
+}
+function writeSave(){
+  try{ localStorage.setItem("immune_defence_v2", JSON.stringify(save)); }catch(e){}
+}
+
+/* =========================================================
+   G. 音效
+========================================================= */
+let audioCtx = null;
+function beep(freq,dur,type,vol){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type || "sine";
+    o.frequency.value = freq;
+    g.gain.value = vol || .07;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start();
+    g.gain.exponentialRampToValueAtTime(.0001, audioCtx.currentTime + (dur||.15));
+    o.stop(audioCtx.currentTime + (dur||.15));
+  }catch(e){}
+}
+const sfx = {
+  tap  : () => beep(620,.08,"triangle",.05),
+  good : () => { beep(720,.1,"sine",.07); setTimeout(()=>beep(980,.14,"sine",.06),90); },
+  kill : () => beep(220,.16,"square",.05),
+  hurt : () => beep(120,.3,"sawtooth",.05),
+  win  : () => { [660,880,1046].forEach((f,i)=>setTimeout(()=>beep(f,.2,"sine",.07),i*130)); },
+  wrong: () => beep(180,.22,"square",.05)
+};
+function toggleSound(){
+  soundOn = !soundOn;
+  $("soundButton").classList.toggle("off", !soundOn);
+  if(soundOn) sfx.tap();
+}
+
+/* =========================================================
+   H. 個體操作
+========================================================= */
+const cur = () => LEVELS[game.levelIndex];
+const antigen = () => cur().antigen;
+const pathogenLabel = () => cur().pathogen === "virus" ? "病毒" : "細菌";
+const unlocked = id => cur().unlocks.indexOf(id) >= 0;
+
+function addEntity(kind, zone, extra){
+  const t = TYPES[kind];
+  const e = Object.assign({
+    id:nextId(), kind:kind, zone:zone,
+    hp:t.hp || 1, maxHp:t.hp || 1,
+    tagged:false, inactive:false, life:0
+  }, extra || {});
+  game.entities.push(e);
+  return e;
+}
+function removeEntity(id){
+  game.entities = game.entities.filter(e => e.id !== id);
+}
+function byZone(zone, kinds){
+  return game.entities.filter(e =>
+    e.zone === zone && (!kinds || kinds.indexOf(e.kind) >= 0));
+}
+function ofKind(kind){ return game.entities.filter(e => e.kind === kind); }
+function foes(){ return game.entities.filter(e => TYPES[e.kind].foe); }
+function tissueFoes(){ return game.entities.filter(e => e.zone === "tissue" && TYPES[e.kind].foe); }
+function getEntity(id){ return game.entities.find(e => e.id === id); }
+function el(id){ return document.querySelector('.entity[data-id="'+id+'"]'); }
+
+/* =========================================================
+   I. 紀錄 / 提示
+========================================================= */
+function addLog(msg,type){
+  const box = $("battleLog");
+  const div = document.createElement("div");
+  div.className = "log-entry " + (type||"");
+  div.innerHTML = "<strong>R"+game.turn+"</strong>｜"+msg;
+  box.prepend(div);
+  while(box.children.length > 60) box.lastChild.remove();
+}
+function showToast(msg){
+  const t = $("toast");
+  t.innerHTML = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"),2600);
+}
+
+/* =========================================================
+   J. 特效
+========================================================= */
+function centerOf(target){
+  const r = (target instanceof Element ? target : target).getBoundingClientRect();
+  return {x:r.left + r.width/2, y:r.top + r.height/2};
+}
+function fxIcon(from,to,iconId,dur,size){
+  const layer = $("fxLayer");
+  const d = document.createElement("div");
+  d.className = "fx-icon";
+  if(size){ d.style.width = size+"px"; d.style.height = size+"px"; }
+  d.innerHTML = use(iconId);
+  d.style.left = from.x+"px";
+  d.style.top  = from.y+"px";
+  layer.appendChild(d);
+  const time = dur || 420;
+  requestAnimationFrame(()=>{
+    d.style.transition = "transform "+time+"ms cubic-bezier(.3,.9,.3,1), opacity "+time+"ms";
+    d.style.transform = "translate(-50%,-50%) translate("+(to.x-from.x)+"px,"+(to.y-from.y)+"px) scale(.8)";
+  });
+  setTimeout(()=>d.remove(), time+80);
+}
+function fxRing(pos,color){
+  const d = document.createElement("div");
+  d.className = "fx-ring";
+  d.style.left = pos.x+"px"; d.style.top = pos.y+"px";
+  d.style.borderColor = color || "#fff";
+  $("fxLayer").appendChild(d);
+  setTimeout(()=>d.remove(),700);
+}
+function fxBurst(pos,color,count){
+  const n = count || 10;
+  for(let i=0;i<n;i++){
+    const d = document.createElement("div");
+    d.className = "fx-dot";
+    d.style.left = pos.x+"px"; d.style.top = pos.y+"px";
+    d.style.background = color || "#fff";
+    const ang = Math.PI*2*i/n, dist = 30+Math.random()*34;
+    $("fxLayer").appendChild(d);
+    requestAnimationFrame(()=>{
+      d.style.transition = "transform .62s ease-out, opacity .62s";
+      d.style.transform = "translate(-50%,-50%) translate("+Math.cos(ang)*dist+"px,"+Math.sin(ang)*dist+"px) scale(.4)";
+    });
+    setTimeout(()=>d.remove(),700);
+  }
+}
+function fxText(pos,text,color){
+  const d = document.createElement("div");
+  d.className = "fx-text";
+  d.textContent = text;
+  d.style.color = color || "#fff";
+  d.style.left = pos.x+"px"; d.style.top = pos.y+"px";
+  $("fxLayer").appendChild(d);
+  setTimeout(()=>d.remove(),1050);
+}
+function shake(){
+  const a = $("app");
+  a.classList.add("shake");
+  setTimeout(()=>a.classList.remove("shake"),400);
+}
+
+/* =========================================================
+   K. 關卡開始
+========================================================= */
+function startLevel(index){
+  const L = LEVELS[index];
+  game.levelIndex = index;
+  game.turn = 1;
+  game.maxEnergy = L.energy;
+  game.energy = L.energy;
+  game.inflammation = 0;
+  game.entities = [];
+  game.antibodies = 0;
+  game.plasma = 0;
+  game.barrierTurns = 0;
+  game.barrierHP = 0;
+  game.barrierUses = 0;
+  game.inflamBoost = 0;
+  game.presented = false;
+  game.helperActive = false;
+  game.memoryResponseUsed = false;
+  game.passiveUsed = false;
+  game.vaccinated = false;
+  game.passiveDecay = false;
+  game.combo = 0;
+  game.quizScore = 0;
+  game.phagoUsed = 0;
+  game.abHistory = [0];
+  game.completed = false;
+  game.failed = false;
+  /* 新增：冷卻、次數、目標計數 */
+  game.cooldowns = {};
+  game.usedThisTurn = {};
+  game.varietyUsed = {};
+  game.stats = {barrier:0,phago:0,histamine:0,helper:0,bcell:0,antibodyMade:0,
+                lysis:0,agg:0,antitoxin:0,killer:0,memory:0,vaccine:0,passive:0};
+  game.goalWarned = false;
+  armedAction = null;
+
+  $("battleLog").innerHTML = "";
+
+  /* 病原體第一波（門口） */
+  spawnWave(L.waves[0]);
+
+  /* 開場就已突破的感染：確保內部防禦機制必須上場 */
+  for(let i=0;i<(L.startTissue||0);i++)  spawnFoe(L.pathogen,"tissue");
+  for(let i=0;i<(L.startToxin||0);i++){  spawnFoe("toxin","tissue");    unlockCodex("toxin"); }
+  for(let i=0;i<(L.startInfected||0);i++){ spawnFoe("infected","tissue"); unlockCodex("infected"); }
+  for(let i=0;i<(L.startBacteria||0);i++) spawnFoe("bacteria","tissue");   // ★ 新增
+
+  /* 免疫細胞班底 */
+  addEntity("phagocyte","immune");
+  addEntity("phagocyte","immune");
+  if(unlocked("bcell"))  addEntity("bcell","immune");
+  if(unlocked("helper")) addEntity("helperT","immune",{inactive:true});
+  if(unlocked("killer")) addEntity("killerT","immune",{inactive:true});
+  if(game.memoryB[L.antigen] || game.memoryT[L.antigen]) addEntity("memory","immune");
+
+  unlockCodex("skin"); unlockCodex(L.pathogen);
+
+addLog(L.name+"開始："+L.waves[0]+"個帶"+L.antigen+"抗原的"+pathogenLabel()+"在門口，"
+    +((L.startTissue||0)+(L.startToxin||0)+(L.startInfected||0)+(L.startBacteria||0))
+    +" 個威脅已在組織內。","danger");
+  if(L.goals) addLog("學習目標："+L.goals.map(g=>g.t+" ×"+g.n).join("、")+"（未完成不能通關）","learn");
+  if(game.memoryB[L.antigen]) addLog("血液內已有記憶B細胞，能對"+L.antigen+"抗原作出再次反應。","learn");
+
+  showLesson(L);
+  render();
+}
+function spawnWave(n){
+  const L = cur();
+  for(let i=0;i<(n||0);i++) spawnFoe(L.pathogen,"outside");
+  /* 混合感染：病毒關同時有細菌隨波到達（L8） */
+  if(L.bactWave && L.pathogen !== "bacteria")
+    for(let i=0;i<L.bactWave;i++) spawnFoe("bacteria","outside");
+}
+
+/* =========================================================
+   L. 教學卡
+========================================================= */
+function showLesson(L){
+  if(!L.lesson) return;
+  $("lessonIcon").innerHTML = '<use href="#'+L.lesson.icon+'"></use>';
+  $("lessonTitle").textContent = L.lesson.title;
+  $("lessonSub").textContent = L.lesson.sub || "";
+  $("lessonPoints").innerHTML = L.lesson.points.map(p=>"<li>"+p+"</li>").join("");
+  $("lessonModal").classList.remove("hidden");
+}
+function closeLesson(){
+  $("lessonModal").classList.add("hidden");
+  sfx.tap();
+}
+
+/* =========================================================
+   M. 行動條件
+========================================================= */
+function requirement(id){
+  if(!unlocked(id)){
+    let lv = LEVELS.findIndex(L => L.unlocks.indexOf(id) >= 0);
+    return {ok:false, reason:"第 "+(lv+1)+" 關解鎖"};
+  }
+  /* ★ 冷卻 / 每回合次數（防止單一機制刷屏） */
+  if(cdLeft(id) > 0)
+    return {ok:false, reason:"冷卻中（還需 "+cdLeft(id)+" 回合）"};
+  if(usedNow(id) >= LIM(id).perTurn)
+    return {ok:false, reason:"本回合已用 "+usedNow(id)+"/"+LIM(id).perTurn+" 次"};
+
+  const L = cur();
+  switch(id){
+    case "barrier":
+      return {ok:byZone("outside").filter(e=>TYPES[e.kind].foe).length>0 || game.barrierTurns===0,
+              reason:"只延遲入侵，不能清除組織內病原體"};
+    case "phagocytosis":
+      return {ok:byZone("tissue",["bacteria","virus"]).length>0,
+              reason:byZone("tissue",["bacteria","virus"]).length ? "選擇組織內的病原體" : "組織內沒有可吞噬的病原體"};
+    case "histamine":
+      return {ok:tissueFoes().length>0 && game.inflammation<95,
+              reason:game.inflammation>=95 ? "炎症已太嚴重" : "招募更多吞噬細胞（下2回合吞噬 +1）"};
+    case "helper":
+      return {ok:game.presented && !game.helperActive,
+              reason:!game.presented ? "必須先由吞噬細胞呈遞抗原"
+                    : game.helperActive ? "輔助T細胞已活化" : "點呈遞抗原的吞噬細胞"};
+    case "bcell":
+      return {ok:foes().length>0 || game.presented,
+              reason:game.helperActive ? "有淋巴激活素，效果加倍" : "與抗原結合即可活化"};
+    case "makeAntibody":
+      return {ok:game.plasma>0, reason:game.plasma>0 ? "漿細胞製造抗體" : "必須先活化B細胞"};
+    case "lysis":
+      return {ok:game.antibodies>=2 && byZone("tissue",["bacteria"]).length>0,
+              reason:game.antibodies<2 ? "至少需要2個抗體"
+                    : byZone("tissue",["bacteria"]).length===0 ? "組織內沒有細菌" : "選擇要溶解的細菌"};
+    case "agglutination":
+      return {ok:game.antibodies>=2 && tissueFoes().filter(e=>e.kind===L.pathogen).length>=2,
+              reason:game.antibodies<2 ? "至少需要2個抗體" : "把多個病原體黏成團（有助吞噬）"};
+    case "antitoxin":
+      return {ok:game.antibodies>=1 && ofKind("toxin").length>0,
+              reason:ofKind("toxin").length===0 ? "目前沒有毒素"
+                    : game.antibodies<1 ? "至少需要1個抗體" : "毒素會扣減行動能量，儘快中和"};
+    case "memoryResponse":
+      return {ok:!!game.memoryB[antigen()] && !game.memoryResponseUsed,
+              reason:!game.memoryB[antigen()] ? "沒有相應的記憶B細胞（先活化B細胞或接種）"
+                    : game.memoryResponseUsed ? "本關已啟動再次反應" : "快速產生大量抗體"};
+    case "killer":
+      return {ok:game.helperActive && ofKind("infected").length>0,
+              reason:ofKind("infected").length===0 ? "沒有受感染細胞"
+                    : !game.helperActive ? "需要輔助T細胞的淋巴激活素" : "選擇受感染細胞"};
+    case "vaccine":
+      return {ok:!game.vaccinated,
+              reason:game.vaccinated ? "本關已接種"
+                    : (game.memoryB[antigen()] ? "注射加強劑維持免疫性" : "引發初次反應，產生記憶細胞")};
+    case "passive":
+      return {ok:!game.passiveUsed, reason:game.passiveUsed ? "本關已注射抗體" : "即時獲得抗體（會逐回合分解）"};
+  }
+  return {ok:false, reason:"目前無法使用"};
+}
+function validTargets(id){
+  const a = ACT[id];
+  if(!a.target) return [];
+  return game.entities.filter(e=>{
+    if(a.target.zone && e.zone !== a.target.zone) return false;
+    return a.target.kinds.indexOf(e.kind) >= 0;
+  }).map(e=>e.id);
+}
+
+/* =========================================================
+   N. 建議行動
+========================================================= */
+function recommended(){
+  const L = cur();
+  const outsideFoes = byZone("outside").filter(e=>TYPES[e.kind].foe).length;
+  if(outsideFoes>0 && game.barrierTurns===0 && unlocked("barrier")) return "barrier";
+  if(ofKind("toxin").length && game.antibodies>=1 && unlocked("antitoxin")) return "antitoxin";
+  if(ofKind("infected").length && game.helperActive && unlocked("killer")) return "killer";
+  if(unlocked("vaccine") && !game.memoryB[antigen()] && !game.vaccinated) return "vaccine";
+  if(unlocked("memoryResponse") && game.memoryB[antigen()] && !game.memoryResponseUsed) return "memoryResponse";
+  if(!game.presented && tissueFoes().length && unlocked("phagocytosis")) return "phagocytosis";
+  if(game.presented && !game.helperActive && unlocked("helper")) return "helper";
+  if(game.helperActive && game.plasma===0 && unlocked("bcell")) return "bcell";
+  if(game.plasma>0 && game.antibodies<4 && unlocked("makeAntibody")) return "makeAntibody";
+  if(L.pathogen==="bacteria" && game.antibodies>=2 && byZone("tissue",["bacteria"]).length && unlocked("lysis")) return "lysis";
+  if(tissueFoes().length>=3 && game.antibodies>=2 && unlocked("agglutination")) return "agglutination";
+  if(tissueFoes().length && game.inflammation<40 && unlocked("histamine")) return "histamine";
+  if(tissueFoes().length && unlocked("phagocytosis")) return "phagocytosis";
+  return null;
+}
+
+/* =========================================================
+   O. 選卡 / 點目標
+========================================================= */
+function onActionCard(id){
+  if(game.completed || game.failed) return;
+  const a = ACT[id];
+  if(!a) return;
+  if(!unlocked(id)){ showToast("這項機制在第 "+(LEVELS.findIndex(L=>L.unlocks.indexOf(id)>=0)+1)+" 關才解鎖。"); return; }
+  const r = requirement(id);
+  if(!r.ok){ showToast(r.reason); sfx.wrong(); return; }
+// 原：if(game.energy < a.cost){...}
+if(game.energy < actionCost(id)){ showToast("行動能量不足（此行動現在需要 "+actionCost(id)+" 點）。"); sfx.wrong(); return; }
+  if(!a.target){ execute(id,null); return; }
+
+  const targets = validTargets(id);
+  if(targets.length === 0){ showToast("現在沒有合適的目標："+a.target.hint); sfx.wrong(); return; }
+
+  armedAction = id;
+  sfx.tap();
+  render();
+}
+function cancelArmed(){
+  armedAction = null;
+  render();
+}
+function handleEntityTap(entityId){
+  const e = getEntity(entityId);
+  if(entityId === "antibodyPool"){
+    if(armedAction) { showToast("請點選戰場上的目標。"); return; }
+    openInfo("antibody"); return;
+  }
+  if(!e) return;
+
+  if(!armedAction){ openInfo(TYPES[e.kind].codex); return; }
+
+  const a = ACT[armedAction];
+  if(validTargets(armedAction).indexOf(entityId) < 0){
+    let why = "「"+a.name+"」的目標必須是"+a.target.hint+"。";
+    if(armedAction === "killer" && e.kind !== "infected")
+      why = "殺手T細胞只會殺死受感染的細胞，不會直接殺死游離的病原體。";
+    if(armedAction === "lysis" && e.kind === "virus")
+      why = "抗體不能進入細胞內，病毒感染要靠凝集＋吞噬或殺手T細胞。";
+    if(armedAction === "helper" && e.kind !== "apc")
+      why = "輔助T細胞要由吞噬細胞把抗原呈遞才會被活化，請點呈遞抗原的吞噬細胞。";
+    if(armedAction === "antitoxin" && e.kind !== "toxin")
+      why = "抗毒素只會與毒素結合，把毒素中和。";
+    showToast(why);
+    sfx.wrong();
+    return;
+  }
+  execute(armedAction, e);
+}
+
+/* =========================================================
+   P. 執行行動
+========================================================= */
+function addScore(n){
+  game.combo++;
+  const gain = Math.round(n * (1 + (game.combo-1)*0.12));
+  game.score += gain;
+  return gain;
+}
+function killEntity(e,color,label){
+  const node = el(e.id);
+  const pos = node ? centerOf(node) : {x:innerWidth/2,y:innerHeight/2};
+  fxBurst(pos,color||"#ffd76d",12);
+  fxRing(pos,color||"#ffd76d");
+  if(label) fxText(pos,label,color||"#ffd76d");
+  removeEntity(e.id);
+}
+function execute(id,target){
+  const a = ACT[id];
+  const L = cur();
+  game.energy -= actionCost(id);   // 動態成本
+  stampUse(id);                    // 記錄冷卻 / 次數 / 機制種類
+  bumpStat(id);                    // 學習目標計數
+  armedAction = null;
+
+  switch(id){
+
+  /* ---- 第一道防線 ---- */
+  /* ---- 第一道防線：只「阻止進入」，不能消滅病原體 ---- */
+  case "barrier":{
+    game.barrierUses++;
+    game.barrierTurns = L.barrierTurns || 2;   // ★ 前段關卡更耐用
+    game.barrierHP    = L.barrierHP    || 3;   // ★ L7/L8 只有 3
+    const kind = L.route === "wound" ? "clot" : "mucus";
+    if(ofKind(kind).length === 0) addEntity(kind,"outside");
+    unlockCodex(kind);
+    if(L.route !== "wound"){ unlockCodex("lysozyme"); unlockCodex("acid"); unlockCodex("sebum"); }
+    fxRing(centerOf($("outsideArea")),"#ffd76d");
+
+    if(L.route === "wound"){
+      addLog("血小板引發反應，纖維蛋白交結成血凝塊：止血、密封傷口。但血凝塊<b>只能阻止病原體進入</b>，"
+           + "不能殺死已在組織內的病原體，也不能無限期抵擋。","learn");
+    }else{
+      const swept = byZone("outside").filter(e=>TYPES[e.kind].foe)[0];
+      if(swept) killEntity(swept,"#8fe3ea","掃向咽→胃液");
+      addLog("黏液黏住病原體，纖毛把它掃向咽，吞下後由胃液（氫氯酸）殺死 <b>1 個</b>；"
+           + "其餘仍在門口等待突破屏障。","learn");
+    }
+    addScore(Math.max(4, 14 - game.barrierUses*4));   // 分數遞減，不能刷分
+    sfx.good();
+    break;
+  }
+
+  /* ---- 吞噬作用 ---- */
+  case "phagocytosis":{
+    const source = ofKind("apc")[0] || ofKind("phagocyte")[0];
+    const sNode = source ? el(source.id) : null;
+    const tNode = el(target.id);
+    if(sNode && tNode) fxIcon(centerOf(sNode),centerOf(tNode),"ic-phagocyte",430,52);
+
+    const victims = [target];
+    if(target.tagged){
+      tissueFoes().filter(e=>e.tagged && e.id!==target.id).slice(0,3).forEach(e=>victims.push(e));
+      addLog("抗體的凝集作用把病原體黏成團，吞噬細胞一次吞噬了"+victims.length+"個病原體。","good");
+    }
+    if(game.inflamBoost>0){
+      const extra = tissueFoes().filter(e=>victims.indexOf(e)<0 && e.kind!=="toxin" && e.kind!=="infected")[0];
+      if(extra){ victims.push(extra); addLog("炎性反應招募的吞噬細胞額外吞噬了1個病原體。","good"); }
+    }
+    game.stats.phago = (game.stats.phago||0) + victims.length;
+    setTimeout(()=>{
+      victims.forEach(v=>{ if(getEntity(v.id)) killEntity(v,"#7df0b2","吞噬"); });
+      sfx.kill();
+      render();
+    },380);
+
+    game.presented = true;
+    game.phagoUsed++;
+    if(ofKind("apc").length === 0){
+      const p = ofKind("phagocyte")[0];
+      if(p){ p.kind = "apc"; }
+      else addEntity("apc","immune");
+      unlockCodex("apc");
+      addLog("吞噬細胞用酶消化病原體，並把"+antigen()+"抗原呈遞在細胞表面。","learn");
+    }else{
+      addLog("吞噬細胞以吞噬作用攝入病原體，再由酶消化，廢物排出細胞外。","learn");
+    }
+    if(game.phagoUsed % 4 === 0 && ofKind("pus").length === 0){
+      addEntity("pus","tissue",{life:2});
+      unlockCodex("pus");
+      addLog("發炎組織內形成黃色的膿，膿含有被殺死的病原體和受損的吞噬細胞。","learn");
+    }
+    unlockCodex("phagocyte");
+    addScore(30*victims.length);
+    break;
+  }
+
+  /* ---- 組織胺 ---- */
+  case "histamine":{
+    game.inflammation = clamp(game.inflammation+26,0,100);
+    game.inflamBoost = 2;
+    const cnt = ofKind("phagocyte").length + ofKind("apc").length;
+    if(cnt < 5){ addEntity("phagocyte","immune"); addEntity("phagocyte","immune"); }
+    unlockCodex("histamine");
+    const zone = $("zoneTissue");
+    fxRing(centerOf(zone),"#ff8f8f");
+    fxBurst(centerOf(zone),"#ff9d8a",16);
+    addLog("組織胺使小動脈舒張、血流增加，微血管透性增加 → 更多吞噬細胞到達傷口。症狀：變紅、發熱、腫脹、痛楚。","learn");
+    addScore(20);
+    sfx.good();
+    break;
+  }
+
+  /* ---- 輔助T細胞 ---- */
+  case "helper":{
+    game.helperActive = true;
+    let h = ofKind("helperT")[0];
+    if(!h) h = addEntity("helperT","immune");
+    h.inactive = false;
+    unlockCodex("helper"); unlockCodex("lymphokine");
+    const from = el(target.id), to = el(h.id);
+    if(from && to) fxIcon(centerOf(from),centerOf(to),"ic-lymphokine",420,46);
+    game.entities.filter(e=>["bcell","killerT","phagocyte","apc","plasma"].indexOf(e.kind)>=0)
+      .forEach(e=>{ const n = el(e.id); if(n) setTimeout(()=>fxRing(centerOf(n),"#caa1ff"),260); });
+    addLog("吞噬細胞把"+antigen()+"抗原呈遞給輔助T細胞；輔助T細胞分泌淋巴激活素，活化其他T細胞、B細胞及吞噬細胞。","learn");
+    addScore(40);
+    sfx.good();
+    break;
+  }
+
+  /* ---- B細胞 ---- */
+  case "bcell":{
+    const add = game.helperActive ? 2 : 1;
+    for(let i=0;i<add;i++) addEntity("plasma","immune");
+    game.plasma += add;
+    game.memoryB[antigen()] = true;
+    if(ofKind("memory").length === 0) addEntity("memory","immune");
+    unlockCodex("bcell"); unlockCodex("plasma"); unlockCodex("memory");
+    const b = ofKind("bcell")[0];
+    const from = el(target.id), to = b ? el(b.id) : null;
+    if(from && to) fxIcon(centerOf(from),centerOf(to),"ic-bcell",420,48);
+    if(to) fxText(centerOf(to),"+"+add+" 漿細胞","#63b8ff");
+    addLog("B細胞表面的受體與"+antigen()+"抗原結合而被活化"+(game.helperActive?"（淋巴激活素加強）":"")+"，分化成"+add+"個漿細胞和記憶B細胞。","learn");
+    addScore(45);
+    sfx.good();
+    break;
+  }
+
+  /* ---- 製造抗體 ---- */
+  case "makeAntibody":{
+    const amount = 3 + game.plasma*2 + (game.helperActive?2:0);
+    game.antibodies += amount;
+    unlockCodex("antibody");
+    ofKind("plasma").forEach(p=>{
+      const n = el(p.id);
+      if(n) fxIcon(centerOf(n),{x:centerOf(n).x+Math.random()*60-30, y:centerOf(n).y-70},"ic-antibody",600,34);
+    });
+    addLog("漿細胞把"+amount+"個Y形抗體釋出到血液；每個抗體有兩個結合抗原的部位，具專一性。","good");
+    addScore(25);
+    sfx.good();
+    break;
+  }
+
+  /* ---- 溶菌 ---- */
+  case "lysis":{
+    game.antibodies -= 2;
+    const n = el(target.id);
+    if(n){
+      const pos = centerOf(n);
+      fxIcon({x:pos.x,y:pos.y-90},pos,"ic-antibody",320,40);
+      setTimeout(()=>{ fxIcon(pos,pos,"ic-lysis",420,70); },300);
+    }
+    setTimeout(()=>{
+      if(getEntity(target.id)) killEntity(target,"#c9ffd8","溶菌");
+      sfx.kill(); render();
+    },420);
+    unlockCodex("antibody");
+    addLog("抗體與細菌抗原結合形成抗原抗體複合物，吸引血液內某些蛋白質把細菌溶解（溶菌）。","good");
+    addScore(35);
+    break;
+  }
+
+  /* ---- 凝集 ---- */
+  case "agglutination":{
+    game.antibodies -= 2;
+    const same = tissueFoes().filter(e=>e.kind===target.kind).slice(0,4);
+    same.forEach(e=>{
+      e.tagged = true;
+      const n = el(e.id);
+      if(n) fxIcon({x:centerOf(n).x,y:centerOf(n).y-70},centerOf(n),"ic-antibody",340,34);
+    });
+    unlockCodex("antibody");
+    addLog("抗體同時與"+same.length+"個病原體的抗原結合，把它們黏結成團（凝集），有助吞噬細胞吞噬。","good");
+    addScore(30);
+    sfx.good();
+    break;
+  }
+
+  /* ---- 中和毒素 ---- */
+  case "antitoxin":{
+    game.antibodies -= 1;
+    const list = [target];
+    const more = ofKind("toxin").filter(t=>t.id!==target.id)[0];
+    if(more) list.push(more);
+    game.stats.antitoxin = (game.stats.antitoxin||0) + list.length;
+    list.forEach(t=>{
+      const n = el(t.id);
+      if(n) fxIcon({x:centerOf(n).x-70,y:centerOf(n).y-40},centerOf(n),"ic-antitoxin",340,42);
+    });
+    setTimeout(()=>{
+      list.forEach(t=>{ if(getEntity(t.id)) killEntity(t,"#ffad62","中和"); });
+      sfx.kill(); render();
+    },360);
+    unlockCodex("antitoxin");
+    addLog("抗毒素與"+list.length+"份毒素結合，把毒素中和，使毒素失去毒性。","good");
+    addScore(30*list.length);
+    break;
+  }
+
+  /* ---- 再次反應 ---- */
+  case "memoryResponse":{
+    game.memoryResponseUsed = true;
+    for(let i=0;i<2;i++) addEntity("plasma","immune");
+    game.plasma += 2;
+    game.antibodies += 10;
+    if(ofKind("memory").length === 0) addEntity("memory","immune");
+    unlockCodex("memory"); unlockCodex("antibody");
+    const m = ofKind("memory")[0];
+    if(m){ const n = el(m.id); if(n){ fxRing(centerOf(n),"#ffe986"); fxText(centerOf(n),"再次反應 +10 抗體","#ffe986"); } }
+    addLog("記憶B細胞識別"+antigen()+"抗原，迅速分裂分化成漿細胞：潛伏期較短、反應較快、抗體產量較多。","learn");
+    addScore(60);
+    sfx.good();
+    break;
+  }
+
+  /* ---- 殺手T細胞 ---- */
+  case "killer":{
+    let k = ofKind("killerT")[0];
+    if(!k) k = addEntity("killerT","immune");
+    k.inactive = false;
+    game.memoryT[antigen()] = true;
+    if(ofKind("memory").length === 0) addEntity("memory","immune");
+    unlockCodex("killer"); unlockCodex("memory");
+    const victims = [target];
+    const extra = ofKind("infected").filter(e=>e.id!==target.id)[0];
+    if(extra && game.helperActive) victims.push(extra);
+    game.stats.killer = (game.stats.killer||0) + victims.length;
+
+    const from = el(k.id);
+    victims.forEach(v=>{
+      const to = el(v.id);
+      if(from && to) fxIcon(centerOf(from),centerOf(to),"ic-killer",420,52);
+    });
+    setTimeout(()=>{
+      victims.forEach(v=>{ if(getEntity(v.id)) killEntity(v,"#ff9ed7","刺破細胞膜"); });
+      sfx.kill(); render();
+    },420);
+    addLog("殺手T細胞與受感染細胞結合，刺破它的細胞膜，殺死"+victims.length+"個受感染細胞，並形成記憶T細胞。","good");
+    addScore(50*victims.length);
+    break;
+  }
+
+  /* ---- 接種 ---- */
+  case "vaccine":{
+    game.vaccinated = true;
+    game.memoryB[antigen()] = true;
+    game.memoryT[antigen()] = true;
+    addEntity("plasma","immune"); game.plasma += 1;
+    game.antibodies += 3;
+    if(ofKind("memory").length === 0) addEntity("memory","immune");
+    unlockCodex("vaccine"); unlockCodex("memory");
+    const m = ofKind("memory")[0];
+    if(m){ const n = el(m.id); if(n) fxRing(centerOf(n),"#9be3b2"); }
+    addLog("接種含已減毒抗原的疫苗，引發初次反應：產生少量抗體和記憶細胞。日後同類抗原入侵會引發再次反應。","learn");
+    addScore(45);
+    sfx.good();
+    break;
+  }
+
+  /* ---- 人工被動免疫 ---- */
+  case "passive":{
+    game.passiveUsed = true;
+    game.passiveDecay = true;
+    game.antibodies += 9;
+    unlockCodex("passive"); unlockCodex("natural");
+    addLog("注射現成抗體（人工被動免疫）：抗體即時生效，但不會建立免疫記憶，效果維持時間較短，抗體會逐回合減少。","learn");
+    addScore(20);
+    sfx.good();
+    break;
+  }
+  }
+
+  checkComplete();
+  render();
+}
+
+/* =========================================================
+   Q. 結束回合
+========================================================= */
+function endTurn(){
+  if(game.completed){ showToast("本關已完成，請進入下一關。"); return; }
+  if(game.failed){ showToast("身體防線已失守，請重試本關。"); return; }
+
+  const L = cur();
+  armedAction = null;
+  game.combo = 0;
+
+  /* 1. 屏障阻擋（有耐久）＋ 突破 */
+  const outsideFoes = byZone("outside").filter(e=>TYPES[e.kind].foe);
+  let allow = L.breach + Math.floor(outsideFoes.length/4);     // 門口越擠，壓力越大
+
+  if(game.barrierTurns > 0){
+    const blocked = Math.min(allow, game.barrierHP);
+    game.barrierHP -= blocked; allow -= blocked;
+    if(blocked>0) addLog((L.route==="wound"?"血凝塊":"黏液及纖毛")+"阻止了 "+blocked
+      +" 個病原體進入（屏障耐久剩 "+game.barrierHP+"）。","good");
+    if(game.barrierHP<=0){
+      game.barrierTurns = 0;
+      ["clot","mucus"].forEach(k=>ofKind(k).forEach(e=>removeEntity(e.id)));
+      addLog("屏障耐久用盡而破損 — 第一道防線只能爭取時間，必須靠非特異性及特異性防禦機制。","danger");
+    }
+  }
+  if(game.barrierTurns>0 && outsideFoes.length>=8){
+    game.barrierTurns = 0; game.barrierHP = 0;
+    ["clot","mucus"].forEach(k=>ofKind(k).forEach(e=>removeEntity(e.id)));
+    allow += 3;
+    addLog("體表病原體大量堆積，屏障被壓破，大量病原體湧入！","danger");
+  }
+
+  const entering = outsideFoes.slice(0, Math.max(0,allow));
+  const tissueRect = $("tissueArea").getBoundingClientRect();
+  entering.forEach(e=>{
+    const n = el(e.id);
+    if(n) fxIcon(centerOf(n),{x:tissueRect.left+tissueRect.width/2,y:tissueRect.top+tissueRect.height/2},
+                 TYPES[e.kind].icon,500,44);
+    e.zone = "tissue";
+  });
+  if(entering.length) addLog(entering.length+"個病原體突破第一道防線，進入身體組織。","danger");
+
+/* 1b. 留在體表的細菌繼續繁殖（outGrowRate 0 = 不繁殖，用於 L1／病毒關） */
+  const outRate = (L.outGrowRate !== undefined) ? L.outGrowRate : .25;
+  const stillOutside = byZone("outside",["bacteria"]);
+  if(outRate > 0 && stillOutside.length >= 3){
+    const g = Math.ceil(stillOutside.length*outRate);
+    for(let i=0;i<g;i++) spawnFoe("bacteria","outside");
+    addLog("留在傷口／黏液上的細菌繁殖了 "+g+" 個 — 單靠封鎖不能消滅病原體。","warn");
+  }
+
+ /* 2. 組織內細菌繁殖與產毒（改為偵測實際存在的細菌，支援混合感染） */
+  const inTissue = byZone("tissue",["bacteria"]);
+  if(inTissue.length){
+    const free = inTissue.filter(e=>!e.tagged);
+    const growth = (L.growth||0) + Math.round(free.length*(L.growthRate||0));
+    for(let i=0;i<growth;i++) spawnFoe("bacteria","tissue");
+    if(growth) addLog("細菌在組織內繁殖，增加了 "+growth+" 個"
+      +(free.length<inTissue.length?"（被凝集的細菌不能繁殖）":"")+"。","danger");
+    if(L.toxinRate>0){
+      const produced = Math.ceil(inTissue.length*L.toxinRate);
+      for(let i=0;i<produced;i++) spawnFoe("toxin","tissue");
+      unlockCodex("toxin");
+      if(produced) addLog("產毒細菌釋放了 "+produced+" 份毒素（毒素會扣減下回合的行動能量）。","danger");
+    }
+  }
+
+  /* 3. 病毒感染細胞 + 受感染細胞釋放病毒 */
+  if(L.pathogen === "virus"){
+    const pool = byZone("tissue",["virus"]);
+    const n = Math.min(pool.length, (L.infect||0) + Math.round(pool.length*(L.infectRate||0)));
+    pool.slice(0,n).forEach(v=>{ v.kind="infected"; v.hp=2; v.maxHp=2; v.tagged=false; });
+    if(n){ unlockCodex("infected"); addLog(n+"個病毒進入人體細胞內繁殖，形成受感染細胞（抗體無法進入細胞）。","danger"); }
+    const infectedList = ofKind("infected");
+    if(infectedList.length){
+      const released = (L.release||0) + Math.ceil(infectedList.length*(L.releaseRate||0));
+      for(let i=0;i<released;i++) spawnFoe("virus","tissue");
+      if(released) addLog("受感染細胞釋放了 "+released+" 個新病毒 — 必須用殺手T細胞截斷源頭。","danger");
+    }
+  }
+
+  /* 4. 漿細胞自動製造抗體 */
+  if(game.plasma > 0){
+    const auto = Math.min(6, game.plasma*2);
+    game.antibodies += auto;
+    addLog("漿細胞持續工作，自動製造了 "+auto+" 個抗體。","good");
+  }
+
+  /* 5. 被動免疫抗體分解 */
+  if(game.passiveDecay && game.antibodies > 0){
+    game.antibodies = Math.max(0, game.antibodies-2);
+    addLog("注射得來的抗體逐漸被分解（被動免疫維持時間較短）。","warn");
+  }
+
+  /* 6. 傷害 */
+  const tf = tissueFoes();
+  const nPath = tf.filter(e=>e.kind==="bacteria"||e.kind==="virus").length;
+  const nInf  = tf.filter(e=>e.kind==="infected").length;
+  const nTox  = tf.filter(e=>e.kind==="toxin").length;
+  /* 6. 傷害（加入每關傷害倍率 dmg） */
+  const dmgScale = (L.dmg !== undefined) ? L.dmg : 1;
+  let damage = Math.round((nPath*0.8 + nInf*3 + nTox*2) * dmgScale);
+  if(nPath >= 8){ damage += 3; addLog("感染在組織內擴散！","danger"); }
+  if(game.inflammation >= 75){ damage += 4; addLog("炎症過度嚴重，免疫反應開始傷害正常組織。","danger"); }
+  else if(game.inflammation >= 25) addLog("炎症使患處變紅、發熱、腫脹和痛楚，同時協助免疫細胞進入組織。","learn");
+  if(damage > 0){
+    game.health = clamp(game.health - damage, 0, 100);
+    addLog("感染使身體失去 "+damage+" 點健康。","warn");
+    shake(); sfx.hurt();
+    fxText(centerOf($("healthText")), "-"+damage, "#ff6f7f");
+  }
+  
+
+  /* 7. 狀態、冷卻與能量結算 */
+  if(game.barrierTurns>0){
+    game.barrierTurns--;
+    if(game.barrierTurns===0){
+      ["clot","mucus"].forEach(k=>ofKind(k).forEach(e=>removeEntity(e.id)));
+      addLog("屏障的保護作用消退，需要再次加強第一道防線（有冷卻時間）。","warn");
+    }
+  }
+  if(game.inflamBoost>0) game.inflamBoost--;
+  game.inflammation = clamp(game.inflammation-8,0,100);
+  ofKind("pus").forEach(p=>{ p.life--; if(p.life<=0) removeEntity(p.id); });
+
+  Object.keys(game.cooldowns).forEach(k=>{ if(game.cooldowns[k]>0 && game.cooldowns[k]<99) game.cooldowns[k]--; });
+  game.usedThisTurn = {};
+
+  game.turn++;
+  /* 7 尾段：毒素能量懲罰改為 maxEnergy 的一半為下限，避免後期直接崩盤 */
+  const toxinNow = ofKind("toxin").length;
+  const drain = Math.min(5, toxinNow);
+  const eFloor = Math.max(3, Math.round(game.maxEnergy*0.5));
+  game.energy = Math.max(eFloor, game.maxEnergy - drain);
+  if(drain>0) addLog("毒素在血液中令身體虛弱：本回合行動能量減少 "+drain+" 點。","danger");
+  game.abHistory.push(game.antibodies);
+
+  /* 8. 新一波 / 持續感染源 */
+  const wave = L.waves[game.turn-1] || 0;
+  if(wave > 0){
+    spawnWave(wave);
+    addLog("新一波 "+wave+" 個"+pathogenLabel()+"到達第一道防線。","warn");
+  }else if((L.sustain||0)>0 && goalsLeft().length>0){
+    spawnWave(L.sustain);
+    addLog("感染源仍未被免疫系統徹底認識，"+L.sustain+" 個"+pathogenLabel()+"再次到達（完成學習目標才會停止）。","warn");
+  }
+
+  if(game.health <= 0){ failLevel(); render(); return; }
+  checkComplete();
+  render();
+}
+
+/* =========================================================
+   R. 勝負
+========================================================= */
+/* 學習目標 */
+function goalsLeft(){
+  return (cur().goals||[]).filter(g => (game.stats[g.k]||0) < g.n);
+}
+function varietyCount(){ return Object.keys(game.varietyUsed).length; }
+function spamShare(){
+  const v = Object.values(game.varietyUsed);
+  const total = v.reduce((a,b)=>a+b,0);
+  return total ? Math.max.apply(null,v)/total : 0;
+}
+
+function checkComplete(){
+  if(game.completed) return;
+  const L = cur();
+  const remainWaves = L.waves.slice(game.turn).reduce((a,b)=>a+b,0);
+  const outsideLeft = byZone("outside").filter(e=>TYPES[e.kind].foe).length;
+  const sealed = outsideLeft===0 || game.barrierTurns>0;   // 門口清空或仍被屏障封住
+  if(!(tissueFoes().length===0 && sealed && remainWaves===0)) return;
+
+  const left = goalsLeft();
+  if(left.length){                       /* ★ 沒用到指定機制 → 不能通關 */
+    if(!game.goalWarned){
+      game.goalWarned = true;
+      addLog("感染暫時受控，但本關的學習目標未完成："
+        + left.map(g=>g.t+"（"+(game.stats[g.k]||0)+"/"+g.n+"）").join("、"),"warn");
+      showToast("必須完成學習目標才算通關："+left[0].t);
+    }
+    return;
+  }
+  game.completed = true;
+  addLog("所有病原體、毒素及受感染細胞已被清除，並完成全部學習目標！","good");
+  sfx.win();
+  startQuiz();
+}
+
+function stars(){
+  const L = cur();
+  const shareCap = (L.maxShare !== undefined) ? L.maxShare : .45;
+  let s = 1;
+  if(game.health>=45 && game.turn<=L.par+5) s = 2;
+  if(game.health>=70 && game.turn<=L.par
+     && varietyCount() >= (L.minVariety||3)
+     && spamShare() <= shareCap) s = 3;
+  return s;
+}
+
+function failLevel(){
+  game.failed = true;
+  addLog("身體健康降至零，免疫防線失守。","danger");
+  showToast("防線失守：試試更早加強第一道防線，並儘快啟動特異性防禦。");
+  sfx.wrong();
+}
+function retryLevel(){
+  game.health = Math.max(70,game.health);
+  startLevel(game.levelIndex);
+}
+function nextLevel(){
+  if(!game.completed) return;
+  if(game.levelIndex >= LEVELS.length-1){ restartGame(); return; }
+  game.health = clamp(game.health+18,0,100);
+  startLevel(game.levelIndex+1);
+}
+
+/* =========================================================
+   S. 測驗
+========================================================= */
+let quizQueue = [], quizIndex = 0, quizAnswered = false;
+function startQuiz(){
+  quizQueue = (cur().quiz || []).slice();
+  quizIndex = 0;
+  if(quizQueue.length === 0){ showResult(); return; }
+  showQuizQuestion();
+  $("quizModal").classList.remove("hidden");
+}
+function showQuizQuestion(){
+  const q = quizQueue[quizIndex];
+  quizAnswered = false;
+  $("quizProgress").textContent = "第 "+(quizIndex+1)+" / "+quizQueue.length+" 題　（答對可獲分數）";
+  $("quizQuestion").innerHTML = q.q;
+  $("quizOptions").innerHTML = q.options.map((o,i)=>
+    '<button class="quiz-option" data-i="'+i+'" onclick="answerQuiz('+i+')">'+
+    "ABCD".charAt(i)+"．"+o+'</button>').join("");
+  $("quizExplain").classList.add("hidden");
+  $("quizNextButton").classList.add("hidden");
+}
+function answerQuiz(i){
+  if(quizAnswered) return;
+  quizAnswered = true;
+  const q = quizQueue[quizIndex];
+  const buttons = $("quizOptions").querySelectorAll(".quiz-option");
+  buttons.forEach((b,idx)=>{
+    if(idx === q.answer) b.classList.add("right");
+    else if(idx === i) b.classList.add("wrong");
+  });
+  if(i === q.answer){ game.quizScore += 50; game.score += 50; sfx.good(); }
+  else sfx.wrong();
+  $("quizExplain").innerHTML = (i===q.answer ? "✅ 正確！" : "❌ 正確答案：" + "ABCD".charAt(q.answer) + "．" + q.options[q.answer]) +
+    "<br>" + q.explain;
+  $("quizExplain").classList.remove("hidden");
+  $("quizNextButton").textContent = quizIndex < quizQueue.length-1 ? "下一題" : "看關卡成績";
+  $("quizNextButton").classList.remove("hidden");
+}
+function quizNext(){
+  if(quizIndex < quizQueue.length-1){ quizIndex++; showQuizQuestion(); }
+  else{ $("quizModal").classList.add("hidden"); showResult(); }
+}
+
+/* =========================================================
+   T. 結算
+========================================================= */
+function showResult(){
+  const s = stars();
+  const idx = game.levelIndex;
+  save.best[idx] = Math.max(save.best[idx]||0, s);
+  save.maxLevel = Math.max(save.maxLevel, Math.min(idx+1, LEVELS.length-1));
+  writeSave();
+
+  const last = idx === LEVELS.length-1;
+  $("resultTitle").textContent = last ? "人體保衞戰勝利！" : "關卡完成";
+  $("resultStars").textContent = "★".repeat(s) + "☆".repeat(3-s);
+  $("resultMessage").innerHTML = last
+    ? "你已完成全部八個關卡，成功協調物理／化學屏障、吞噬作用、炎性反應、抗體免疫、細胞免疫、免疫記憶與被動免疫。"
+    : "你成功完成「"+cur().name+"」。下一關會出現更強的病原體，並解鎖新的免疫機制。";
+  $("resultHealth").textContent = game.health;
+  $("resultTurns").textContent = game.turn;
+  $("resultQuiz").textContent = game.quizScore;
+  $("resultScore").textContent = game.score;
+  $("resultLearn").innerHTML = "重點回顧：" + cur().sequence
+  + "<br>★★★ 條件：健康 ≥70、回合 ≤"+cur().par+"、使用 ≥"+(cur().minVariety||3)
+  + " 種免疫機制、單一機制佔比 ≤"+Math.round((cur().maxShare!==undefined?cur().maxShare:.45)*100)+"%。"
+  + "<br>本關表現：健康 "+game.health+"、回合 "+game.turn
+  + "、機制 "+varietyCount()+" 種、最高佔比 "+Math.round(spamShare()*100)+"%。";
+  $("resultButton").textContent = last ? "重新挑戰全部關卡" : "進入下一關";
+  $("resultModal").classList.remove("hidden");
+}
+function closeResultAndContinue(){
+  $("resultModal").classList.add("hidden");
+  if(game.levelIndex >= LEVELS.length-1) restartGame();
+  else nextLevel();
+}
+
+/* =========================================================
+   U. 圖鑑
+========================================================= */
+function unlockCodex(key){
+  if(!key || !CODEX_MAP[key]) return;
+  if(!save.codex[key]){
+    save.codex[key] = 1;
+    writeSave();
+    if(currentTab === "codex") renderCodex();
+  }
+}
+function openInfo(key){
+  const c = CODEX_MAP[key];
+  if(!c) return;
+  unlockCodex(key);
+  $("infoIcon").innerHTML = '<use href="#'+c.icon+'"></use>';
+  $("infoTitle").textContent = c.name;
+  $("infoEn").textContent = c.en;
+  $("infoTag").textContent = c.tag;
+  $("infoPoints").innerHTML = c.points.map(p=>"<li>"+p+"</li>").join("");
+  $("infoModal").classList.remove("hidden");
+  sfx.tap();
+}
+function closeInfo(){ $("infoModal").classList.add("hidden"); }
+function renderCodex(){
+  $("codexGrid").innerHTML = CODEX.map(c=>{
+    const on = !!save.codex[c.key];
+    return '<button class="codex-item '+(on?"":"locked")+'" onclick="'+(on?"openInfo('"+c.key+"')":"showToast('這個機制還未在遊戲中出現，繼續闖關便會解鎖。')")+'">'
+      + use(c.icon) + "<span>" + (on?c.name:"？？？") + "</span></button>";
+  }).join("");
+}
+
+/* =========================================================
+   V. 抗體曲線
+========================================================= */
+function drawGraph(){
+  const cv = $("abCanvas");
+  if(!cv || cv.offsetParent === null) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = w*dpr; cv.height = h*dpr;
+  const g = cv.getContext("2d");
+  g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,w,h);
+
+  const pad = 26;
+  const maxTurn = Math.max(10, cur().waves.length+4, game.abHistory.length);
+  const maxAb = Math.max(20, ...game.abHistory);
+  const X = t => pad + (w-pad*1.4) * (t/maxTurn);
+  const Y = v => h-pad - (h-pad*1.7) * (v/maxAb);
+
+  /* 座標軸 */
+  g.strokeStyle = "#8a9ab0";
+  g.lineWidth = 1;
+  g.beginPath(); g.moveTo(pad,pad*0.5); g.lineTo(pad,h-pad); g.lineTo(w-pad*0.4,h-pad); g.stroke();
+  g.fillStyle = "#4a5a70"; g.font = "10px 'IBM Plex Mono',Monaco,monospace";
+  g.fillText("抗體濃度",4,pad*0.4+6);
+  g.fillText("回合",w-30,h-pad+14);
+
+  
+  curve(3, maxAb*0.55, "rgba(25,118,210,.9)", [5,4]);   // 初次反應
+  curve(1, maxAb*1.05, "rgba(46,125,50,.9)",  [5,4]);   // 再次反應
+  
+  g.strokeStyle = "#c2185b"; g.lineWidth = 2.5;
+  
+  g.fillStyle = "#c2185b";
+  
+  g.fillStyle = "#4a5a70"; g.font = "10px 'IBM Plex Mono',Monaco,monospace";
+
+  /* 參考曲線：初次反應 */
+  function curve(delay,peak,color,dash){
+    g.setLineDash(dash||[]);
+    g.strokeStyle = color; g.lineWidth = 2;
+    g.beginPath();
+    for(let t=0;t<=maxTurn;t+=0.2){
+      let v = 0;
+      if(t > delay){
+        const x = t-delay;
+        v = peak * Math.pow(x,2) * Math.exp(-x/2.2) / 5;
+      }
+      const yy = Y(clamp(v,0,maxAb));
+      if(t===0) g.moveTo(X(t),yy); else g.lineTo(X(t),yy);
+    }
+    g.stroke();
+    g.setLineDash([]);
+  }
+  curve(3, maxAb*0.55, "rgba(25,118,210,.9)", [5,4]);   // 初次反應
+  curve(1, maxAb*1.05, "rgba(46,125,50,.9)",  [5,4]);   // 再次反應
+  /* 實際數據 */
+  g.strokeStyle = "#ff9ed7"; g.lineWidth = 2.5;
+  g.beginPath();
+  game.abHistory.forEach((v,i)=>{
+    const x = X(i), y = Y(clamp(v,0,maxAb));
+    if(i===0) g.moveTo(x,y); else g.lineTo(x,y);
+  });
+  g.stroke();
+  g.fillStyle = "#ff9ed7";
+  game.abHistory.forEach((v,i)=>{
+    g.beginPath(); g.arc(X(i),Y(clamp(v,0,maxAb)),3.2,0,Math.PI*2); g.fill();
+  });
+
+  /* 標記 */
+  g.fillStyle = "rgba(230,245,250,.75)"; g.font = "9px sans-serif";
+  g.fillText("潛伏期短 → 再次反應", X(1.4), Y(maxAb*0.95));
+  g.fillText("潛伏期長 → 初次反應", X(3.4), Y(maxAb*0.42));
+}
+
+/* =========================================================
+   W. 畫面渲染
+========================================================= */
+function render(){
+  renderHUD();
+  renderStrip();
+  renderMission();
+  renderGoals();          // ★ 新增這一行
+  renderZones();
+  renderStatus();
+  if(currentTab === "command") renderActions();
+  if(currentTab === "codex") renderCodex();
+  if(currentTab === "graph") drawGraph();
+  renderButtons();
+  renderTargetBanner();
+}
+function renderHUD(){
+  $("healthText").textContent = game.health;
+  $("energyText").textContent = game.energy + " / " + game.maxEnergy;
+  $("inflamText").textContent = game.inflammation + "%";
+  $("scoreText").textContent = game.score + (game.combo>1 ? " ×"+game.combo : "");
+  $("healthBar").style.width = game.health + "%";
+  $("energyBar").style.width = (game.energy/game.maxEnergy*100) + "%";
+  $("inflamBar").style.width = game.inflammation + "%";
+  $("scoreBar").style.width = clamp(game.score/2500*100,0,100) + "%";
+}
+function renderStrip(){
+  const L = cur();
+  $("levelNumber").textContent = "LEVEL " + (game.levelIndex+1);
+  $("levelName").textContent = L.name;
+  $("levelDesc").textContent = L.desc;
+  $("levelNodes").innerHTML = LEVELS.map((item,i)=>{
+    let cls = "";
+    if(i < game.levelIndex) cls = "complete";
+    else if(i === game.levelIndex) cls = "active";
+    if(i > save.maxLevel && i > game.levelIndex) cls += " locked";
+    const best = save.best[i] || 0;
+    return '<button class="level-node '+cls+'" onclick="jumpLevel('+i+')">'
+      + '<div class="node-circle">'+(i<game.levelIndex?"✓":i+1)+"</div>"
+      + '<div class="node-stars">'+(best?"★".repeat(best):"")+"</div>"
+      + "<small>"+item.short+"</small></button>";
+  }).join("");
+}
+function jumpLevel(i){
+  if(i === game.levelIndex) return;
+  if(i > save.maxLevel){ showToast("先完成前面的關卡才能挑戰這一關。"); return; }
+  game.health = 100;
+  startLevel(i);
+}
+function renderMission(){
+  const L = cur();
+  $("missionText").textContent = L.mission;
+  $("parBadge").textContent = "目標 " + L.par + " 回合";
+  $("antigenBadge").textContent = "抗原 " + L.antigen;
+  const remain = L.waves.slice(game.turn).reduce((a,b)=>a+b,0) + foes().length;
+  $("waveBadge").textContent = "剩餘威脅 " + remain;
+  $("sequenceText").textContent = L.sequence;
+  $("turnBadge").textContent = "回合 " + game.turn;
+  $("barrierZoneName").textContent = L.route === "wound" ? "皮膚傷口" : "呼吸道入口";
+  $("barrierStatus").textContent = game.barrierTurns > 0
+    ? (L.route === "wound" ? "血凝塊生效："+game.barrierTurns+" 回合" : "黏液及纖毛生效："+game.barrierTurns+" 回合")
+    : (L.route === "wound" ? "傷口尚未密封" : "黏液防線尚未加強");
+  $("zoneOutside").classList.toggle("respiratory", L.route !== "wound");
+  $("zoneTissue").classList.toggle("inflamed", game.inflammation >= 40);
+  $("tissueStatus").textContent = game.inflammation >= 40
+    ? "炎症中：變紅、發熱、腫脹、痛楚" : "病原體會繁殖、產毒或感染細胞";
+}
+function entityHTML(e){
+  const t = TYPES[e.kind];
+  let name = t.label;
+  if(e.kind === "bacteria" || e.kind === "virus") name = antigen()+"抗原"+t.label;
+  if(e.inactive) name = t.label+"（未活化）";
+  const targets = armedAction ? validTargets(armedAction) : [];
+  const cls = [
+    e.tagged ? "tagged" : "",
+    e.inactive ? "inactive" : "",
+    targets.indexOf(e.id) >= 0 ? "targetable" : ""
+  ].join(" ");
+  const hp = (e.maxHp > 1 && TYPES[e.kind].foe)
+    ? '<div class="entity-hp"><i style="width:'+(e.hp/e.maxHp*100)+'%"></i></div>' : "";
+  const tagMark = e.tagged ? '<div class="tag-mark">'+use("ic-antibody")+"</div>" : "";
+  return '<div class="entity '+cls+'" data-id="'+e.id+'">'
+    + '<div class="entity-art">'+use(t.icon)+tagMark+hp+"</div>"
+    + '<span class="entity-name">'+name+"</span></div>";
+}
+function renderZones(){
+  const L = cur();
+
+  /* 第一道防線 */
+  const outside = byZone("outside");
+  let html = outside.map(entityHTML).join("");
+  $("outsideArea").innerHTML = html || '<div class="empty-message">第一道防線外<br>沒有病原體</div>';
+  $("outsideArea").classList.toggle("dense", outside.length > 8);
+  $("outsideBadge").textContent = outside.filter(e=>TYPES[e.kind].foe).length;
+
+  /* 組織 */
+  const tissue = byZone("tissue");
+  $("tissueArea").innerHTML = tissue.map(entityHTML).join("")
+    || '<div class="empty-message">組織暫時<br>沒有感染</div>';
+  $("tissueArea").classList.toggle("dense", tissue.length > 8);
+  $("tissueBadge").textContent = tissue.filter(e=>TYPES[e.kind].foe).length;
+
+  /* 免疫系統 */
+  const immune = byZone("immune");
+  let iHTML = immune.map(entityHTML).join("");
+  if(game.antibodies > 0){
+    iHTML += '<div class="entity" data-id="antibodyPool">'
+      + '<span class="entity-count">'+game.antibodies+"</span>"
+      + '<div class="entity-art">'+use("ic-antibody")+"</div>"
+      + '<span class="entity-name">'+antigen()+"專一抗體</span></div>";
+  }
+  $("immuneArea").innerHTML = iHTML || '<div class="empty-message">免疫細胞<br>正在等待指令</div>';
+  $("immuneArea").classList.toggle("dense", immune.length + 1 > 8);
+  $("immuneBadge").textContent = immune.length + (game.antibodies>0?1:0);
+
+  document.querySelector(".battle-zones").classList.toggle("targeting", !!armedAction);
+  document.querySelectorAll(".entity-area").forEach(a=>a.classList.toggle("targeting", !!armedAction));
+  if(armedAction){
+    document.querySelectorAll(".battle-zones .entity").forEach(n=>{
+      if(!n.classList.contains("targetable")) n.style.opacity = ".35";
+    });
+  }
+}
+function renderStatus(){
+  const tf = tissueFoes();
+  $("statTissue").textContent = tf.filter(e=>e.kind==="bacteria"||e.kind==="virus").length;
+  $("statInfected").textContent = ofKind("infected").length;
+  $("statToxin").textContent = ofKind("toxin").length;
+  $("statAntibody").textContent = game.antibodies;
+  const m = [];
+  if(game.memoryB[antigen()]) m.push("記憶B");
+  if(game.memoryT[antigen()]) m.push("記憶T");
+  $("statMemory").textContent = m.length ? m.join("＋") : "沒有";
+}
+/* 取代 renderActions() */
+function renderActions(){
+  const rec = game.hintOn ? recommended() : null;
+  $("actionList").innerHTML = ACTIONS.map(a=>{
+    const un = unlocked(a.id);
+    const r  = requirement(a.id);
+    const cost = actionCost(a.id);
+    let label = a.name;
+    if(a.id === "barrier") label = cur().route === "wound" ? "形成血凝塊" : "黏液＋纖毛";
+    const cooling = cdLeft(a.id) > 0;
+    const disabled = !un || !r.ok || game.energy < cost || game.completed || game.failed;
+    const cls = ["action-card","type-"+a.type,
+      un?"":"locked", cooling?"cooling":"",
+      armedAction===a.id?"armed":"",
+      (!disabled && rec===a.id)?"recommend":""].join(" ");
+    const cdTag = cooling ? '<span class="action-cd">冷卻 '+(cdLeft(a.id)===99?"本關已用":cdLeft(a.id))+'</span>' : "";
+    return '<button class="'+cls+'" data-action="'+a.id+'" '+(disabled?"disabled":"")+'>'
+      + '<span class="action-cost">'+cost+"</span>" + cdTag
+      + '<div class="action-head">'+use(a.icon)+"<h4>"+label+"</h4></div>"
+      + "<p>"+a.desc+"</p>"
+      + '<span class="condition">'+r.reason+"</span></button>";
+  }).join("");
+}
+
+/* 新增：學習目標列 */
+function renderGoals(){
+  const L = cur(), bar = $("goalBar");
+  if(!L.goals || !L.goals.length){ bar.style.display="none"; return; }
+  bar.style.display = "flex";
+  bar.innerHTML = '<span class="goal-chip" style="background:none;color:#7df0b2;font-weight:900">學習目標</span>'
+    + L.goals.map(g=>{
+        const v = Math.min(game.stats[g.k]||0, g.n), done = v>=g.n;
+        return '<span class="goal-chip '+(done?"done":"")+'">'+(done?"✔ ":"○ ")+g.t+' <b>'+v+"/"+g.n+"</b></span>";
+      }).join("")
+    + '<span class="goal-chip" style="margin-left:auto;background:rgba(155,107,216,.25)">機制種類 <b>'
+      + varietyCount()+"/"+(L.minVariety||3)+"</b>　最高佔比 <b>"+Math.round(spamShare()*100)+"%</b></span>";
+}
+
+/* render() 內加一行（放在 renderMission(); 之後） */
+//   renderGoals();
+
+/* showResult() 內取代 resultLearn 那一行 */
+
+function renderTargetBanner(){
+  const b = $("targetBanner");
+  if(!armedAction){ b.classList.remove("show"); return; }
+  const a = ACT[armedAction];
+  $("targetIcon").innerHTML = '<use href="#'+a.icon+'"></use>';
+  $("targetText").innerHTML = "已選擇「<b>"+a.name+"</b>」：請點擊目標 — <b>"+a.target.hint+"</b>";
+  b.classList.add("show");
+}
+function renderButtons(){
+  $("endTurnButton").classList.toggle("hidden", game.completed || game.failed);
+  $("nextLevelButton").classList.toggle("hidden", !game.completed);
+  $("retryButton").classList.toggle("hidden", !game.failed);
+  if(game.completed){
+    $("nextLevelButton").textContent = game.levelIndex === LEVELS.length-1 ? "重新開始" : "下一關";
+  }
+}
+function switchTab(tab){
+  currentTab = tab;
+  ["command","codex","graph"].forEach(t=>{
+    $("tab"+t.charAt(0).toUpperCase()+t.slice(1)).classList.toggle("on", t===tab);
+    $("panel"+t.charAt(0).toUpperCase()+t.slice(1)).classList.toggle("hidden", t!==tab);
+  });
+  if(tab==="codex") renderCodex();
+  if(tab==="graph") setTimeout(drawGraph,30);
+  if(tab==="command") renderActions();
+  sfx.tap();
+}
+
+/* =========================================================
+   X. 觸控：點擊 + 拖曳
+========================================================= */
+let drag = null, suppressClick = false;
+
+document.addEventListener("pointerdown", e=>{
+  const card = e.target.closest(".action-card");
+  if(card && !card.disabled){
+    drag = {id:card.dataset.action, x:e.clientX, y:e.clientY, moved:false, ghost:null};
+  }
+},{passive:true});
+
+document.addEventListener("pointermove", e=>{
+  if(!drag) return;
+  if(!drag.moved && Math.hypot(e.clientX-drag.x, e.clientY-drag.y) > 12){
+    const a = ACT[drag.id];
+    if(!a || !a.target){ drag = null; return; }
+    const r = requirement(drag.id);
+    if(!r.ok || game.energy < a.cost){ showToast(r.ok?"能量不足":r.reason); drag = null; return; }
+    drag.moved = true;
+    armedAction = drag.id;
+    render();
+    const ghost = document.createElement("div");
+    ghost.className = "drag-ghost";
+    ghost.innerHTML = use(a.icon);
+    document.body.appendChild(ghost);
+    drag.ghost = ghost;
+  }
+  if(drag.ghost){
+    drag.ghost.style.left = e.clientX+"px";
+    drag.ghost.style.top = e.clientY+"px";
+  }
+},{passive:true});
+
+document.addEventListener("pointerup", e=>{
+  if(!drag) return;
+  if(drag.moved){
+    if(drag.ghost) drag.ghost.remove();
+    const node = document.elementFromPoint(e.clientX,e.clientY);
+    const ent = node && node.closest(".entity");
+    if(ent) handleEntityTap(ent.dataset.id);
+    else showToast("請把免疫行動拖到正確的目標之上。");
+    suppressClick = true;
+    setTimeout(()=>suppressClick=false,350);
+  }
+  drag = null;
+});
+
+document.addEventListener("click", e=>{
+  if(suppressClick) return;
+  const card = e.target.closest(".action-card");
+  if(card){
+    if(!card.disabled) onActionCard(card.dataset.action);
+    return;
+  }
+  const ent = e.target.closest(".entity");
+  if(ent && ent.closest(".battle-zones")){ handleEntityTap(ent.dataset.id); return; }
+  /* 點空白處取消已選行動 */
+  if(armedAction && e.target.closest(".battle-zones")){ cancelArmed(); }
+});
+
+window.addEventListener("resize", ()=>{ if(currentTab==="graph") drawGraph(); });
+
+/* =========================================================
+   Y. 視窗控制
+========================================================= */
+function openHelp(){ $("helpModal").classList.remove("hidden"); }
+function closeHelp(){ $("helpModal").classList.add("hidden"); sfx.tap(); }
+function confirmRestart(){ $("restartModal").classList.remove("hidden"); }
+function closeRestartModal(){ $("restartModal").classList.add("hidden"); }
+function restartGame(){
+  $("restartModal").classList.add("hidden");
+  $("resultModal").classList.add("hidden");
+  $("quizModal").classList.add("hidden");
+  game.health = 100;
+  game.score = 0;
+  game.memoryB = {};
+  game.memoryT = {};
+  startLevel(0);
+}
+
+/* =========================================================
+   Z. 啟動
+========================================================= */
+loadSave();
+renderCodex();
+startLevel(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拮抗肌與關節活動模擬器｜Ch.17 人體的運動</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--bg:#eef2f7;--flexc:#c2410c;--extc:#047857;--navy:#1e3a5f}
+html,body{margin:0}
+body{font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC","Heiti TC",sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;height:100vh}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--navy);color:#fff;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}
+header .sub{font-size:13px;opacity:.75}
+.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tab,.hbtn{border:0;padding:8px 14px;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;font-size:15px;cursor:pointer;font-family:inherit}
+.tab.on{background:#fff;color:var(--navy);font-weight:700}
+.hbtn{background:transparent;border:1px solid rgba(255,255,255,.35)}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:12px;padding:12px;min-height:0}
+#stage{background:#fff;border-radius:14px;position:relative;min-height:0;box-shadow:0 1px 3px rgba(0,0,0,.1);overflow:hidden}
+#svg{width:100%;height:100%;display:block;user-select:none;touch-action:none}
+.legend{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;display:flex;gap:12px;flex-wrap:wrap;max-width:calc(100% - 20px)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(0,0,0,.3)}
+.hint{position:absolute;right:10px;top:10px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.85);padding:4px 8px;border-radius:8px}
+#panel{overflow:auto;display:flex;flex-direction:column;gap:12px;min-height:0}
+.card{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.card h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;background:#e0e7ff;color:#3730a3;font-weight:600}
+.angrow{display:flex;align-items:baseline;gap:10px}
+.angle{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--navy)}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.act{border:0;border-radius:10px;padding:10px 6px;font-size:15px;font-weight:700;color:#fff;cursor:pointer;line-height:1.35;font-family:inherit}
+.act small{display:block;font-weight:500;font-size:12px;opacity:.92}
+.act.flex{background:var(--flexc)}.act.ext{background:var(--extc)}
+.act.para{background:#9ca3af}
+.act:active{transform:translateY(1px)}
+input[type=range]{width:100%}
+.rl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.mus{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}
+.mus .top{display:flex;align-items:center;gap:6px}
+.mus .nm{font-weight:700;margin-right:auto}
+.role{font-size:12px;padding:1px 7px;border-radius:99px;color:#fff}
+.role.flex{background:var(--flexc)}.role.ext{background:var(--extc)}
+.st{font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;min-width:56px;text-align:center}
+.st.c{background:#fde2e4;color:#b00020}.st.r{background:#f3f4f6;color:#4b5563}.st.p{background:#e5e7eb;color:#374151}.st.q{background:#fef3c7;color:#92400e}
+.bar{height:10px;background:#f3f4f6;border-radius:99px;margin:7px 0 3px;position:relative}
+.bar i{display:block;height:100%;background:#f08a93;border-radius:99px}
+.bar .mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:#374151;left:66.6%}
+.meta{font-size:12px;color:var(--muted);line-height:1.5}
+#explain{font-size:15.5px;line-height:1.65;min-height:4.5em}
+#explain .c{color:#b00020;font-weight:700}#explain .r{color:#4b5563;font-weight:700}
+#explain .warn{color:#b45309}
+.opts label{display:flex;align-items:center;gap:6px;font-size:14px;margin:3px 0;cursor:pointer}
+.opts .grid{display:grid;grid-template-columns:1fr 1fr}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+select{font-size:14px;padding:4px 6px;border-radius:6px;border:1px solid #cbd5e1;font-family:inherit}
+.btn{border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+.btn.pri{background:#2563eb;color:#fff;border-color:#2563eb}
+.btn.on{background:#1e3a5f;color:#fff}
+details summary{cursor:pointer;font-weight:700;font-size:15px}
+.notes{font-size:14px;line-height:1.7;padding-left:18px;margin:6px 0}
+#modeNote{font-size:13.5px;line-height:1.65;background:#f8fafc;border-left:4px solid #93c5fd;padding:6px 10px;border-radius:6px;margin-top:6px}
+.quiz{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(560px,94%);background:#fffbeb;border:2px solid #f59e0b;border-radius:14px;padding:12px 16px;box-shadow:0 6px 20px rgba(0,0,0,.15);font-size:16px}
+.quiz .qh{display:flex;justify-content:space-between;font-weight:800;color:#92400e;margin-bottom:6px}
+.quiz .qq{font-size:18px;margin:4px 0 10px}
+.quiz .qopts{display:flex;gap:8px;flex-wrap:wrap}
+.quiz .qopt{flex:1;min-width:120px;font-size:17px;padding:10px;border-radius:10px;border:2px solid #d97706;background:#fff;cursor:pointer;font-weight:700;font-family:inherit}
+.quiz .qopt:hover{background:#fef3c7}
+.quiz .qexp{font-size:14.5px;line-height:1.6;background:#fff;border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.quiz .qexp .c{color:#b00020;font-weight:700}.quiz .qexp .r{color:#4b5563;font-weight:700}
+@media (max-width:900px){body{height:auto}main{grid-template-columns:1fr}#stage{height:64vh}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>拮抗肌與關節活動模擬器</h1>
+    <div class="sub">S5 生物｜Ch.17 人體的運動｜屈肌與伸肌</div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <button class="hbtn" id="fsBtn" title="全螢幕">⛶ 全螢幕</button>
+</header>
+
+<main>
+  <div id="stage">
+    <svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="legend">
+      <span><i class="sw" style="background:#d7263d"></i>收縮中的肌肉</span>
+      <span><i class="sw" style="background:#f6b8bd"></i>放鬆的肌肉</span>
+      <span><i class="sw" style="background:#f7f2e4"></i>腱（沒有彈性）</span>
+      <span><i class="sw" style="background:#f3e7c9"></i>骨</span>
+      <span><i class="sw" style="background:#d4a017"></i>運動神經元</span>
+    </div>
+    <div class="hint">提示：可直接點擊圖中的肌肉令它收縮</div>
+    <div class="quiz" id="quizBox" hidden></div>
+  </div>
+
+  <div id="panel">
+    <div id="jointsBox"></div>
+
+    <div class="card">
+      <h3>📖 發生了甚麼？</h3>
+      <div id="explain"></div>
+    </div>
+
+    <div class="card">
+      <h3>🫀 肌肉狀態</h3>
+      <div class="meta">長條上的黑線 = 起始姿勢時的肌腹長度（100%）</div>
+      <div id="musclesBox"></div>
+    </div>
+
+    <div class="card opts">
+      <h3>⚙️ 顯示及教學工具</h3>
+      <div class="grid">
+        <label><input type="checkbox" id="o-labels" checked>肌肉名稱</label>
+        <label><input type="checkbox" id="o-bones" checked>骨的名稱</label>
+        <label><input type="checkbox" id="o-nerves" checked>神經脈衝</label>
+        <label><input type="checkbox" id="o-skin" checked>皮膚輪廓</label>
+        <label><input type="checkbox" id="o-angle" checked>關節角度</label>
+        <label><input type="checkbox" id="o-oi">起點／止點</label>
+      </div>
+      <div class="row">速度：
+        <select id="speed"><option value="25">慢</option><option value="50" selected>中</option><option value="90">快</option></select>
+        肌肉麻痺：<select id="para"></select>
+      </div>
+      <div class="row">
+        <button class="btn" id="resetBtn">↺ 重設</button>
+        <button class="btn" id="demoBtn">▶ 自動示範</button>
+        <button class="btn pri" id="quizBtn">🎯 隨堂小測</button>
+      </div>
+      <div class="meta" style="margin-top:6px">快捷鍵：1–4 切換模式｜F 屈／E 伸（第一個關節）｜D 背屈／P 蹠屈（踝）｜Q 小測｜R 重設</div>
+    </div>
+
+    <div class="card">
+      <details open>
+        <summary>🧠 教學重點</summary>
+        <ul class="notes">
+          <li>骨骼肌只能<b>收縮（拉）</b>，不能<b>推</b>，所以必須<b>成對</b>運作，稱為<b>拮抗肌</b>。</li>
+          <li><b>屈肌</b>收縮令關節<b>屈曲</b>（角度變小）；<b>伸肌</b>收縮令關節<b>伸直</b>（角度變大）。</li>
+          <li>一塊肌肉收縮時，它的拮抗肌會<b>放鬆</b>，並被<b>拉長</b>。</li>
+          <li>肌肉收縮時<b>變短變粗</b>；<b>腱沒有彈性</b>，長度不變，能有效把拉力傳到骨。</li>
+          <li>肌肉一定<b>跨越關節</b>，兩端分別依附在不同的骨上（起點和止點）。</li>
+          <li>肘關節、膝關節和踝關節都是<b>鉸鏈關節</b>，只能在一個平面上活動。</li>
+        </ul>
+        <div id="modeNote"></div>
+      </details>
+    </div>
+  </div>
+</main>
+
+<script>
+/* ================== 基本設定（老師可按課本用語修改） ================== */
+const ROLE_LABEL = {
+  elbow:{flex:'屈肌', ext:'伸肌'},
+  knee:{flex:'屈肌', ext:'伸肌'},
+  ankle:{flex:'屈肌（背屈）', ext:'伸肌（蹠屈）'}
+};
+const D2R = Math.PI/180;
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt = p => p[0].toFixed(1)+','+p[1].toFixed(1);
+
+/* ================== 解剖模型 ==================
+   每個關節建立一個「骨的坐標系」：u 沿骨的長軸，v 垂直於骨。
+   肘／膝：+v = 肢體後方；足部：+v = 腳掌一面。 */
+const MODELS = {
+  arm:{
+    order:['elbow'],
+    joints:{
+      elbow:{name:'肘關節', type:'鉸鏈關節', parent:0, frame:1, pivot:[300,330], phi:t=>t-90,
+             min:40, max:175, def:150, prox:[0,-1], flexWord:'屈曲（提起前臂）', extWord:'伸直（放下前臂）',
+             angleNote:'上臂與前臂的夾角'}
+    },
+    frames:[
+      {f:0,
+       skin:`<path d="M258,58 Q300,38 342,58 L338,326 Q300,352 262,326 Z"/>`,
+       bones:`<path d="M256,60 L302,64 L322,74 L324,86 L304,86 L306,92 L296,150 L266,192 L252,120 Z"/>
+              <circle cx="300" cy="88" r="19"/><rect x="289" y="96" width="22" height="214" rx="9"/>
+              <ellipse cx="300" cy="320" rx="19" ry="13"/>`},
+      {f:1,
+       skin:`<rect x="-30" y="-26" width="316" height="54" rx="26"/>`,
+       bones:`<path d="M4,1 L226,3 L226,11 L2,14 Q-14,22 -21,20 Q-28,10 -18,3 Z"/>
+              <rect x="8" y="-12" width="224" height="10" rx="5"/>
+              <path d="M228,-14 Q262,-20 280,-6 Q286,4 274,10 Q250,16 228,10 Z"/>`}
+    ],
+    boneLabels:[
+      {f:0,x:300,y:210,t:'肱骨'},{f:0,x:236,y:96,t:'肩胛骨'},
+      {f:1,x:150,y:-20,t:'橈骨'},{f:1,x:150,y:26,t:'尺骨'}
+    ],
+    muscles:{
+      biceps:{name:'二頭肌', joint:'elbow', role:'flex',
+        pts:[{f:0,x:320,y:86},{f:1,x:45,y:-12}], tO:28, tI:24, w:16, gain:1.2,
+        hint:{f:0,x:1,y:0}, origin:'肩胛骨', insertion:'橈骨', pulls:'把橈骨向上拉，令前臂提起', tLabel:'腱', nx:10},
+      triceps:{name:'三頭肌', joint:'elbow', role:'ext',
+        pts:[{f:0,x:276,y:112},{f:0,x:282,y:300},{f:1,x:-20,y:18}], tO:22, tI:66, w:16, gain:1.8,
+        hint:{f:0,x:-1,y:0}, origin:'肩胛骨和肱骨', insertion:'尺骨（肘尖）', pulls:'拉動尺骨的肘尖，令前臂伸直', nx:-10}
+    }
+  },
+  leg:{
+    order:['knee','ankle'],
+    joints:{
+      knee:{name:'膝關節', type:'鉸鏈關節', parent:0, frame:1, pivot:[300,320], phi:t=>270-t,
+            min:50, max:178, def:170, prox:[0,-1], flexWord:'屈曲（小腿向後屈）', extWord:'伸直（小腿伸直）',
+            angleNote:'大腿與小腿的夾角'},
+      ankle:{name:'踝關節', type:'鉸鏈關節', parent:1, frame:2, pivot:[240,0], phi:t=>t-180,
+             min:70, max:145, def:95, prox:[-1,0], flexWord:'背屈（腳尖向上）', extWord:'蹠屈（腳尖向下／踮腳）',
+             angleNote:'小腿與腳背的夾角'}
+    },
+    frames:[
+      {f:0,
+       skin:`<path d="M244,34 Q300,18 356,34 L352,250 Q344,324 300,340 Q256,324 250,250 Z"/>`,
+       bones:`<path d="M246,40 L350,34 L342,78 L304,98 L262,92 Z"/>
+              <circle cx="300" cy="72" r="20"/><rect x="288" y="82" width="24" height="220" rx="9"/>
+              <ellipse cx="300" cy="314" rx="18" ry="14"/>`},
+      {f:1,
+       skin:`<path d="M-6,-28 L244,-22 Q256,-6 250,12 Q246,26 232,24 Q150,60 40,44 Q-6,36 -6,10 Z"/>`,
+       bones:`<rect x="8" y="-20" width="14" height="36" rx="5"/>
+              <path d="M20,-12 L240,-10 L240,8 L20,6 Z"/><path d="M28,-12 L40,-18 L54,-12 Z"/>
+              <rect x="24" y="9" width="212" height="6" rx="3"/><rect x="228" y="-15" width="16" height="26" rx="6"/>`},
+      {f:2,
+       skin:`<path d="M-14,-14 L-54,0 Q-68,26 -50,48 L124,50 Q176,48 174,30 L124,6 L40,-16 Z"/>`,
+       bones:`<path d="M-6,6 L-40,6 L-50,20 L-44,36 L-10,40 L120,38 L160,34 L162,26 L120,16 L50,-2 L12,-6 Z"/>
+              <circle cx="0" cy="8" r="14"/>`}
+    ],
+    boneLabels:[
+      {f:0,x:300,y:200,t:'股骨'},{f:0,x:300,y:46,t:'盆骨'},
+      {f:1,x:140,y:2,t:'脛骨'},{f:1,x:205,y:26,t:'腓骨'},
+      {f:2,x:-30,y:60,t:'跟骨'},{f:2,x:90,y:22,t:'足骨'}
+    ],
+    muscles:{
+      hamstrings:{name:'膕繩肌', joint:'knee', role:'flex',
+        pts:[{f:0,x:276,y:88},{f:1,x:35,y:16}], tO:20, tI:34, w:15, gain:1.2,
+        hint:{f:0,x:-1,y:0}, origin:'盆骨', insertion:'脛骨和腓骨', pulls:'把小腿向後拉，令膝關節屈曲', tLabel:'腱', nx:-10},
+      quadriceps:{name:'股四頭肌', joint:'knee', role:'ext',
+        pts:[{f:0,x:322,y:100},{f:0,x:324,y:312},{fn:'kneeWrap'},{f:1,x:42,y:-15}], tO:20, tI:110, w:17, gain:1.2,
+        hint:{f:0,x:1,y:0}, patella:48, origin:'盆骨和股骨', insertion:'脛骨（經髕骨和髕韌帶）',
+        pulls:'經髕骨和髕韌帶拉動脛骨，令小腿伸直', nx:10},
+      gastrocnemius:{name:'腓腸肌', joint:'ankle', role:'ext',
+        pts:[{f:0,x:284,y:296},{f:2,x:-46,y:16}], tO:18, tI:120, w:15, gain:1.3,
+        hint:{f:1,x:0,y:1}, origin:'股骨下端', insertion:'跟骨（經跟腱）',
+        pulls:'經跟腱把跟骨向上拉，令腳尖向下（踮腳）', tLabel:'跟腱', nx:-45},
+      tibialis:{name:'脛骨前肌', joint:'ankle', role:'flex',
+        pts:[{f:1,x:30,y:-14},{f:1,x:228,y:-18},{f:2,x:55,y:1}], tO:15, tI:95, w:10, gain:2.5,
+        hint:{f:1,x:0,y:-1}, origin:'脛骨', insertion:'足部的骨', pulls:'把足背向上拉，令腳尖向上', tLabel:'腱', nx:45}
+    }
+  }
+};
+for (const M of Object.values(MODELS)) for (const [id,m] of Object.entries(M.muscles)) m.id=id;
+
+/* 股四頭肌腱繞過膝前方（髕骨在此滑動） */
+const VIA = {
+  kneeWrap(F){
+    const K=F[1]; let dx=1+Math.sin(K.a), dy=-Math.cos(K.a);
+    const L=Math.hypot(dx,dy)||1; return [K.ox+26*dx/L, K.oy+26*dy/L];
+  }
+};
+
+const MODES = {
+  elbow:{label:'肘關節', model:'arm', joints:['elbow'], muscles:['biceps','triceps'], vb:[140,10,460,625], lock:{},
+    note:'二頭肌的起點在<b>肩胛骨</b>，止點在<b>橈骨</b>；三頭肌的止點在<b>尺骨</b>的肘尖（鷹嘴）。試留意：三頭肌收縮時，肘尖被拉向上臂後方，前臂就會伸直。'},
+  knee:{label:'膝關節', model:'leg', joints:['knee'], muscles:['hamstrings','quadriceps'], vb:[-40,20,620,640], lock:{ankle:95},
+    note:'<b>股四頭肌</b>在大腿前方，經<b>髕骨</b>和<b>髕韌帶</b>連接到脛骨。髕骨是長在腱裏面的骨，屈膝時會沿股骨前方滑動。<b>膕繩肌</b>在大腿後方。'},
+  ankle:{label:'踝關節', model:'leg', joints:['ankle'], muscles:['tibialis','gastrocnemius'], vb:[110,265,450,460], lock:{knee:180},
+    note:'<b>腓腸肌</b>經<b>跟腱</b>連接到跟骨，收縮時把腳跟拉起（踮腳）；<b>脛骨前肌</b>收縮時把腳尖拉起。<br>⚠ 踝關節的動作在解剖學上稱為「背屈」和「蹠屈」，不同課本對屈肌／伸肌的叫法未必一致。本模擬器按「令關節角度變小 = 屈曲」定義，請按所用課本解說。'},
+  leg:{label:'整條腿（綜合）', model:'leg', joints:['knee','ankle'], muscles:['hamstrings','quadriceps','gastrocnemius','tibialis'], vb:[-80,20,660,700], lock:{},
+    note:'<b>腓腸肌同時跨越膝關節和踝關節</b>，所以屈膝時它的長度也會改變（它亦會協助屈膝）。試觀察：一個動作（例如踢球、步行）往往同時涉及多組拮抗肌。'}
+};
+
+/* ================== 狀態 ================== */
+let mode='elbow', ang={}, target={}, state={}, paralysed=null, quiz=null, score={c:0,n:0};
+let demo=false, demoT=0, demoIdx=0, speed=50, dragging=false, lastGeo={};
+const opts={labels:true,bones:true,nerves:true,skin:true,angle:true,oi:false};
+const svg=$('svg');
+
+const curModel=()=>MODELS[MODES[mode].model];
+function muscleOf(j,role){const md=MODES[mode],M=curModel();
+  return md.muscles.map(id=>M.muscles[id]).find(m=>m.joint===j&&m.role===role);}
+const roleText=m=>ROLE_LABEL[m.joint][m.role];
+const other=r=>r==='flex'?'ext':'flex';
+
+/* ================== 幾何計算 ================== */
+function toWorld(F,x,y){const c=Math.cos(F.a),s=Math.sin(F.a);return [F.ox+x*c-y*s, F.oy+x*s+y*c];}
+function rot(v,a){const c=Math.cos(a),s=Math.sin(a);return [v[0]*c-v[1]*s, v[0]*s+v[1]*c];}
+const tf=F=>`translate(${F.ox.toFixed(2)},${F.oy.toFixed(2)}) rotate(${(F.a/D2R).toFixed(3)})`;
+
+function computeFrames(M){
+  const F=[{ox:0,oy:0,a:0}];
+  for(const id of M.order){const J=M.joints[id],P=F[J.parent];const [x,y]=toWorld(P,J.pivot[0],J.pivot[1]);
+    F[J.frame]={ox:x,oy:y,a:P.a+J.phi(ang[id])*D2R};}
+  return F;
+}
+
+function muscleGeo(m,F){
+  const pts=m.pts.map(p=>p.fn?VIA[p.fn](F):toWorld(F[p.f],p.x,p.y));
+  const segs=[];let total=0;
+  for(let i=0;i<pts.length-1;i++){const L=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);segs.push(L);total+=L;}
+  const at=d=>{d=clamp(d,0,total);
+    for(let i=0;i<segs.length;i++){
+      if(d<=segs[i]||i===segs.length-1){const sl=segs[i]||1,t=Math.min(1,d/sl);
+        const dir=[(pts[i+1][0]-pts[i][0])/sl,(pts[i+1][1]-pts[i][1])/sl];
+        return {p:[pts[i][0]+(pts[i+1][0]-pts[i][0])*t, pts[i][1]+(pts[i+1][1]-pts[i][1])*t], i, dir};}
+      d-=segs[i];}};
+  const A=at(m.tO), B=at(total-m.tI);
+  const tendO=pts.slice(0,A.i+1).concat([A.p]);
+  const tendI=[B.p].concat(pts.slice(B.i+1));
+  const L=Math.max(8,Math.hypot(B.p[0]-A.p[0],B.p[1]-A.p[1]));
+  const hint=rot([m.hint.x,m.hint.y],F[m.hint.f].a);
+  const t=[(B.p[0]-A.p[0])/L,(B.p[1]-A.p[1])/L]; let p=[-t[1],t[0]];
+  if(p[0]*hint[0]+p[1]*hint[1]<0) p=[-p[0],-p[1]];
+  return {pts,total,A:A.p,B:B.p,tendO,tendI,L,t,p,at,hint};
+}
+const add=(a,v,k)=>[a[0]+v[0]*k,a[1]+v[1]*k];
+
+function bellyPath(g,w){
+  const {A,B,t,p,L}=g,o=1.33*w;
+  const c1=add(A,t,L*.22), c2=add(B,t,-L*.22);
+  return `M${fmt(A)} C${fmt(add(c1,p,o))} ${fmt(add(c2,p,o))} ${fmt(B)} C${fmt(add(c2,p,-o*.18))} ${fmt(add(c1,p,-o*.18))} ${fmt(A)}Z`;
+}
+function fibers(g,w){
+  const {A,B,t,p,L}=g,o=1.33*w,c1=add(A,t,L*.22),c2=add(B,t,-L*.22);let s='';
+  for(const k of [0.12,0.42,0.72]){const off=o*k;
+    s+=`<path d="M${fmt(A)} C${fmt(add(c1,p,off))} ${fmt(add(c2,p,off))} ${fmt(B)}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.3"/>`;}
+  return s;
+}
+function bez(P,t){const u=1-t;return [0,1].map(k=>u*u*u*P[0][k]+3*u*u*t*P[1][k]+3*u*t*t*P[2][k]+t*t*t*P[3][k]);}
+const polyl=(pts)=>{const s=pts.map(fmt).join(' ');return `<polyline points="${s}" class="td1"/><polyline points="${s}" class="td2"/>`;};
+
+const DEFS=`<defs><style>
+.skin path,.skin rect{fill:#fde3d0;fill-opacity:.5;stroke:#e9b99a;stroke-width:1.5}
+.bone path,.bone rect,.bone circle,.bone ellipse,ellipse.bone{fill:#f3e7c9;stroke:#a08a5c;stroke-width:1.5}
+.td1{fill:none;stroke:#8a7f66;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.td2{fill:none;stroke:#f7f2e4;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}
+.lbl{font-size:16px;font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.blbl{font-size:13px;font-weight:700;fill:#6b5a35;paint-order:stroke;stroke:#fff;stroke-width:3.5px}
+.tlbl{font-size:12.5px;font-weight:700;fill:#6b6250;paint-order:stroke;stroke:#fff;stroke-width:3.5px}
+.angt{font-size:19px;font-weight:800;fill:#1d4ed8;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.nlbl{font-size:12.5px;font-weight:700;fill:#a16207;paint-order:stroke;stroke:#fff;stroke-width:3.5px}
+</style>
+<marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7f1020"/></marker></defs>`;
+
+/* ================== 繪圖 ================== */
+function render(now){
+  const md=MODES[mode],M=curModel(),F=computeFrames(M);
+  const hide=!!(quiz&&quiz.phase!=='done');
+  let out=DEFS,tend='',bel='',extra='',nerv='',arcs='',lbl='';
+  if(opts.skin) for(const fr of M.frames) out+=`<g class="skin" transform="${tf(F[fr.f])}">${fr.skin}</g>`;
+  for(const fr of M.frames) out+=`<g class="bone" transform="${tf(F[fr.f])}">${fr.bones}</g>`;
+
+  const geo={};
+  md.muscles.forEach((id,idx)=>{
+    const m=M.muscles[id],g=muscleGeo(m,F);geo[id]=g;
+    const w=g.w=clamp(m.w*Math.pow(m.rest/g.L,m.gain||1.2),m.w*.45,m.w*2.4);
+    const para=paralysed===id, con=!para&&state[m.joint]===m.role;
+    let fill,stroke;
+    if(para){fill='#c4c9d2';stroke='#6b7280';}
+    else if(hide){fill='#dcb4b4';stroke='#8b5a5a';}
+    else if(con){fill='#d7263d';stroke='#7f1020';}
+    else {fill='#f6b8bd';stroke='#c0606a';}
+    tend+=polyl(g.tendO)+polyl(g.tendI);
+    bel+=`<g data-m="${id}" style="cursor:pointer"><path d="${bellyPath(g,w)}" fill="${fill}" stroke="${stroke}" stroke-width="2"${para?' stroke-dasharray="5 4"':''}/>${fibers(g,w)}</g>`;
+
+    if(m.patella){
+      const q=g.at(g.total-m.patella),a=Math.atan2(q.dir[1],q.dir[0])/D2R;
+      extra+=`<ellipse class="bone" cx="${q.p[0].toFixed(1)}" cy="${q.p[1].toFixed(1)}" rx="15" ry="8" transform="rotate(${a.toFixed(1)} ${q.p[0].toFixed(1)} ${q.p[1].toFixed(1)})"/>`;
+      if(opts.bones) lbl+=`<text class="blbl" x="${(q.p[0]+22).toFixed(1)}" y="${(q.p[1]+5).toFixed(1)}">髕骨</text>`;
+    }
+    const mid=[(g.A[0]+g.B[0])/2,(g.A[1]+g.B[1])/2];
+    const surf=add(mid,g.p,w*.95);
+
+    // 拉力箭咀
+    if(con&&!hide){
+      const ins=g.pts[g.pts.length-1],prev=g.pts[g.pts.length-2];
+      const L=Math.hypot(prev[0]-ins[0],prev[1]-ins[1])||1,u=[(prev[0]-ins[0])/L,(prev[1]-ins[1])/L];
+      const side=[-u[1],u[0]],sg=(side[0]*g.hint[0]+side[1]*g.hint[1])>=0?1:-1;
+      const s0=add(add(ins,u,6),side,13*sg),s1=add(add(ins,u,38),side,13*sg);
+      extra+=`<line x1="${s0[0].toFixed(1)}" y1="${s0[1].toFixed(1)}" x2="${s1[0].toFixed(1)}" y2="${s1[1].toFixed(1)}" stroke="#7f1020" stroke-width="3.2" marker-end="url(#ah)"/>`;
+      if(opts.labels){const tp=add(add(ins,u,22),side,30*sg);
+        lbl+=`<text class="tlbl" x="${tp[0].toFixed(1)}" y="${(tp[1]+4).toFixed(1)}" text-anchor="middle" style="fill:#7f1020">拉力</text>`;}
+    }
+    // 神經
+    if(opts.nerves){
+      const sx=mid[0]+g.hint[0]*70+(m.nx||0), sy=md.vb[1]+10;
+      const P=[[sx,sy],[sx,sy+(surf[1]-sy)*.55],add(surf,g.p,55),surf];
+      const d=`M${fmt(P[0])} C${fmt(P[1])} ${fmt(P[2])} ${fmt(P[3])}`;
+      nerv+=`<path d="${d}" fill="none" stroke="${para?'#9ca3af':'#d4a017'}" stroke-width="2.6"${para?' stroke-dasharray="6 5"':''}/>
+             <ellipse cx="${surf[0].toFixed(1)}" cy="${surf[1].toFixed(1)}" rx="6" ry="4" fill="${para?'#9ca3af':'#d4a017'}"/>`;
+      if(para){const c=bez(P,.5);nerv+=`<text x="${c[0].toFixed(1)}" y="${(c[1]+7).toFixed(1)}" text-anchor="middle" font-size="22" font-weight="900" fill="#dc2626">✕</text>`;}
+      if(con&&!hide){for(let k=0;k<3;k++){const tt=((now/1000)*0.9+k/3)%1,c=bez(P,tt);
+        nerv+=`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="4.6" fill="#ffd400" stroke="#b45309" stroke-width="1.4"/>`;}}
+      if(idx===0&&opts.labels) lbl+=`<text class="nlbl" x="${(sx+6).toFixed(1)}" y="${(sy+14).toFixed(1)}">運動神經元（神經脈衝）</text>`;
+    }
+    // 名稱
+    if(opts.labels){
+      const lp=add(mid,g.p,w+22),anc=g.p[0]>.35?'start':g.p[0]<-.35?'end':'middle';
+      const stt=para?'（麻痺）':hide?'':con?'（收縮）':'（放鬆）';
+      const col=para?'#4b5563':hide?'#7c4a4a':con?'#b00020':'#9b3b47';
+      lbl+=`<text class="lbl" x="${lp[0].toFixed(1)}" y="${(lp[1]+6+(g.p[1]>.5?8:0)).toFixed(1)}" text-anchor="${anc}" fill="${col}">${m.name}${stt}</text>`;
+      if(m.tLabel){const q=g.at(g.total-m.tI*.5),tp=add(q.p,g.p,16);
+        lbl+=`<text class="tlbl" x="${tp[0].toFixed(1)}" y="${(tp[1]+4).toFixed(1)}" text-anchor="${anc}">${m.tLabel}</text>`;}
+    }
+    if(opts.oi){
+      const o=g.pts[0],i=g.pts[g.pts.length-1];
+      extra+=`<circle cx="${o[0].toFixed(1)}" cy="${o[1].toFixed(1)}" r="5" fill="#fff" stroke="#111" stroke-width="2"/>
+              <circle cx="${i[0].toFixed(1)}" cy="${i[1].toFixed(1)}" r="5" fill="#111"/>`;
+      const oo=add(o,g.hint,14),ii=add(i,g.hint,14);
+      lbl+=`<text class="tlbl" x="${oo[0].toFixed(1)}" y="${(oo[1]-6).toFixed(1)}" text-anchor="middle">起點</text>
+            <text class="tlbl" x="${ii[0].toFixed(1)}" y="${(ii[1]+16).toFixed(1)}" text-anchor="middle">止點</text>`;
+    }
+  });
+  lastGeo=geo;
+
+  // 關節角度
+  for(const j of M.order){
+    const J=M.joints[j],C=F[J.frame],o=[C.ox,C.oy];
+    arcs+=`<circle cx="${o[0].toFixed(1)}" cy="${o[1].toFixed(1)}" r="4" fill="#1e3a5f"/>`;
+    if(!opts.angle||!md.joints.includes(j)) continue;
+    const pr=rot(J.prox,F[J.parent].a),di=[Math.cos(C.a),Math.sin(C.a)],r=46;
+    const s0=add(o,pr,r),s1=add(o,di,r),sweep=(pr[0]*di[1]-pr[1]*di[0])>0?1:0;
+    let b=[pr[0]+di[0],pr[1]+di[1]];const bl=Math.hypot(b[0],b[1]);b=bl<1e-3?[-pr[1],pr[0]]:[b[0]/bl,b[1]/bl];
+    const tp=add(o,b,r+22);
+    arcs+=`<path d="M${fmt(o)} L${fmt(s0)} A${r},${r} 0 0 ${sweep} ${fmt(s1)} Z" fill="rgba(37,99,235,.13)" stroke="#2563eb" stroke-width="2"/>
+           <text class="angt" x="${tp[0].toFixed(1)}" y="${(tp[1]+6).toFixed(1)}" text-anchor="middle">${Math.round(ang[j])}°</text>`;
+  }
+  if(opts.bones) for(const b of M.boneLabels){const p=toWorld(F[b.f],b.x,b.y);
+    lbl+=`<text class="blbl" x="${p[0].toFixed(1)}" y="${(p[1]+5).toFixed(1)}" text-anchor="middle">${b.t}</text>`;}
+
+  svg.innerHTML=out+tend+bel+extra+nerv+arcs+lbl;
+}
+
+/* ================== 介面 ================== */
+function buildTabs(){
+  $('tabs').innerHTML=Object.entries(MODES).map(([k,v],i)=>`<button class="tab${k===mode?' on':''}" data-mode="${k}">${i+1}. ${v.label}</button>`).join('');
+}
+function buildPanel(){
+  const md=MODES[mode],M=curModel();
+  $('jointsBox').innerHTML=md.joints.map(j=>{
+    const J=M.joints[j],fm=muscleOf(j,'flex'),em=muscleOf(j,'ext');
+    return `<div class="card"><h3>${J.name}<span class="badge">${J.type}</span></h3>
+      <div class="angrow"><span class="angle" id="ang-${j}">--</span><span class="meta">${J.angleNote}</span></div>
+      <div class="btnrow">
+        <button class="act flex" id="bf-${j}" data-j="${j}" data-r="flex">${fm.name}收縮<small>→ ${J.flexWord}</small></button>
+        <button class="act ext" id="be-${j}" data-j="${j}" data-r="ext">${em.name}收縮<small>→ ${J.extWord}</small></button>
+      </div>
+      <input type="range" id="sl-${j}" data-j="${j}" min="${J.min}" max="${J.max}" step="1">
+      <div class="rl"><span>${J.min}°（屈曲）</span><span>拖動滑桿控制角度</span><span>${J.max}°（伸直）</span></div></div>`;
+  }).join('');
+  $('musclesBox').innerHTML=md.muscles.map(id=>{const m=M.muscles[id];
+    return `<div class="mus"><div class="top"><span class="nm">${m.name}</span><span class="role ${m.role}">${roleText(m)}</span><span class="st r" id="st-${id}">放鬆</span></div>
+      <div class="bar"><i id="bar-${id}"></i><span class="mark"></span></div>
+      <div class="meta"><span id="len-${id}">肌腹長度 100%</span>｜腱的長度：<b>不變</b></div>
+      <div class="meta">起點：${m.origin} → 止點：${m.insertion}</div></div>`;}).join('');
+  $('para').innerHTML=`<option value="">無</option>`+md.muscles.map(id=>`<option value="${id}">${M.muscles[id].name}</option>`).join('');
+  $('modeNote').innerHTML=md.note;
+
+  document.querySelectorAll('.act').forEach(b=>b.onclick=()=>{demoOff();contract(b.dataset.j,b.dataset.r);});
+  md.joints.forEach(j=>{
+    const sl=$('sl-'+j);
+    sl.addEventListener('pointerdown',()=>dragging=true);
+    window.addEventListener('pointerup',()=>dragging=false);
+    sl.oninput=()=>{
+      if(quiz&&quiz.phase!=='done'){sl.value=ang[j];return;}
+      demoOff();const v=+sl.value;if(v===Math.round(ang[j]))return;
+      const role=v<ang[j]?'flex':'ext',m=muscleOf(j,role);
+      if(paralysed===m.id){sl.value=ang[j];showParalysed(j,role);return;}
+      if(state[j]!==role){state[j]=role;setExplain(explain(j,role));}
+      ang[j]=target[j]=v;
+    };
+  });
+}
+function updatePanel(){
+  const md=MODES[mode],M=curModel(),hide=!!(quiz&&quiz.phase!=='done');
+  for(const j of md.joints){
+    $('ang-'+j).textContent=Math.round(ang[j])+'°';
+    if(!dragging) $('sl-'+j).value=ang[j];
+    ['flex','ext'].forEach(r=>{const b=$((r==='flex'?'bf-':'be-')+j),m=muscleOf(j,r);b.classList.toggle('para',paralysed===m.id);});
+  }
+  for(const id of md.muscles){
+    const m=M.muscles[id],g=lastGeo[id];if(!g)continue;
+    const st=$('st-'+id),para=paralysed===id,con=!para&&state[m.joint]===m.role;
+    let cls='r',txt='放鬆';
+    if(para){cls='p';txt='麻痺';}else if(hide){cls='q';txt='？';}else if(con){cls='c';txt='收縮中';}
+    st.className='st '+cls;st.textContent=txt;
+    const pct=g.L/m.rest*100;
+    $('len-'+id).textContent=hide?'肌腹長度 ？':`肌腹長度 ${Math.round(pct)}%${pct<97?'（變短）':pct>103?'（被拉長）':''}`;
+    const bar=$('bar-'+id);bar.style.width=clamp(pct*0.666,0,100)+'%';
+    bar.style.background=hide?'#e5c07b':con?'#d7263d':'#f08a93';
+  }
+}
+function setExplain(h){$('explain').innerHTML=h;}
+function defaultExplain(){setExplain('按下右面的按鈕、拖動滑桿，或直接<b>點擊圖中的肌肉</b>，觀察拮抗肌如何令關節活動。');}
+
+function explain(j,role){
+  const J=curModel().joints[j],a=muscleOf(j,role),b=muscleOf(j,other(role));
+  let s=`<b>${J.name}${role==='flex'?J.flexWord:J.extWord}</b><br>
+   • ${a.name}（${roleText(a)}）<span class="c">收縮</span>：變短、變粗，${a.pulls}。<br>
+   • ${b.name}（${roleText(b)}）<span class="r">放鬆</span>：被拉長、變幼。<br>
+   • 腱沒有彈性，長度不變，把肌肉的拉力傳到骨。`;
+  if(j==='knee'&&MODES[mode].muscles.includes('gastrocnemius'))
+    s+=`<br><span class="warn">• 腓腸肌也跨越膝關節，所以它的長度亦隨膝的角度改變。</span>`;
+  return s;
+}
+function showParalysed(j,role){
+  const J=curModel().joints[j],m=muscleOf(j,role),b=muscleOf(j,other(role));
+  setExplain(`<b class="warn">⚠ ${m.name}麻痺，無法收縮！</b><br>
+   ${J.name}不能${role==='flex'?J.flexWord:J.extWord}。<br>
+   ${b.name}只能收縮（拉），<b>不能「推」</b>，所以不能代替${m.name}工作。<br>
+   👉 這說明骨骼肌必須<b>成對（拮抗肌）</b>運作。<br>
+   <span class="meta">（神經受損，令神經脈衝無法到達肌肉，也會引致肌肉麻痺。）</span>`);
+}
+
+function contract(j,role){
+  if(quiz&&quiz.phase!=='done')return false;
+  const J=curModel().joints[j],m=muscleOf(j,role);
+  if(paralysed===m.id){showParalysed(j,role);return false;}
+  state[j]=role;target[j]=role==='flex'?J.min:J.max;
+  setExplain(explain(j,role));return true;
+}
+
+function setMode(k){
+  mode=k;quiz=null;paralysed=null;demoOff();renderQuiz();
+  const md=MODES[mode],M=curModel();
+  for(const j of M.order){ang[j]=target[j]=(md.lock[j]!==undefined?md.lock[j]:M.joints[j].def);state[j]=null;}
+  const F=computeFrames(M);
+  for(const id of md.muscles){const m=M.muscles[id];m.rest=1;m.rest=muscleGeo(m,F).L;}
+  svg.setAttribute('viewBox',md.vb.join(' '));
+  buildTabs();buildPanel();defaultExplain();
+}
+function resetPose(){
+  const md=MODES[mode],M=curModel();demoOff();
+  if(quiz){quiz=null;renderQuiz();}
+  for(const j of md.joints){ang[j]=target[j]=M.joints[j].def;state[j]=null;}
+  defaultExplain();
+}
+
+/* ================== 自動示範 ================== */
+function demoOff(){demo=false;$('demoBtn').classList.remove('on');$('demoBtn').textContent='▶ 自動示範';}
+$('demoBtn').onclick=()=>{
+  if(demo){demoOff();return;}
+  if(quiz&&quiz.phase!=='done')return;
+  demo=true;demoT=1;demoIdx=0;$('demoBtn').classList.add('on');$('demoBtn').textContent='⏸ 停止示範';
+};
+
+/* ================== 隨堂小測 ================== */
+function startQuiz(){
+  const md=MODES[mode],M=curModel();demoOff();
+  paralysed=null;$('para').value='';
+  const j=md.joints[Math.floor(Math.random()*md.joints.length)],J=M.joints[j];
+  let role=Math.random()<.5?'flex':'ext';
+  if(role==='flex'&&ang[j]-J.min<30)role='ext';else if(role==='ext'&&J.max-ang[j]<30)role='flex';
+  const range=role==='flex'?ang[j]-J.min:J.max-ang[j];
+  const amt=Math.min(range,Math.max(30,range*(0.6+0.4*Math.random())));
+  for(const k of md.joints)state[k]=null;
+  const start=ang[j],end=role==='flex'?start-amt:start+amt;
+  state[j]=role;target[j]=end;
+  const qType=(md.joints.length===1&&Math.random()<.4)?'relax':'contract';
+  quiz={j,role,qType,phase:'anim',start,end};
+  setExplain('🎯 小測進行中……請觀察動作，然後作答。');renderQuiz();
+}
+function renderQuiz(){
+  const box=$('quizBox');if(!quiz){box.hidden=true;return;}box.hidden=false;
+  const md=MODES[mode],M=curModel(),J=M.joints[quiz.j];
+  const head=`<div class="qh"><span>🎯 隨堂小測</span><span>得分 ${score.c} / ${score.n}</span></div>`;
+  if(quiz.phase==='anim') box.innerHTML=head+`<div class="qq">請仔細觀察「${J.name}」的動作……</div>`;
+  else if(quiz.phase==='ask') box.innerHTML=head+`<div class="qq">剛才${J.name}的動作中，哪一塊肌肉正在<b>${quiz.qType==='contract'?'收縮':'放鬆並被拉長'}</b>？</div>
+     <div class="qopts">${md.muscles.map(id=>`<button class="qopt" data-ans="${id}">${M.muscles[id].name}</button>`).join('')}</div>
+     <div style="margin-top:8px"><button class="btn" data-q="replay">↺ 再看一次</button></div>`;
+  else{
+    const correct=quiz.qType==='contract'?muscleOf(quiz.j,quiz.role):muscleOf(quiz.j,other(quiz.role));
+    box.innerHTML=head+`<div class="qq">${quiz.ok?'✅ 答對了！':'❌ 答錯了。正確答案是：<b>'+correct.name+'</b>'}</div>
+     <div class="qexp">${explain(quiz.j,quiz.role)}</div>
+     <button class="btn pri" data-q="next">下一題 ▶</button> <button class="btn" data-q="end">結束小測</button>`;
+  }
+}
+$('quizBox').addEventListener('click',e=>{
+  const a=e.target.closest('[data-ans]'),q=e.target.closest('[data-q]');
+  if(a&&quiz&&quiz.phase==='ask'){
+    const correct=quiz.qType==='contract'?muscleOf(quiz.j,quiz.role):muscleOf(quiz.j,other(quiz.role));
+    quiz.ok=a.dataset.ans===correct.id;score.n++;if(quiz.ok)score.c++;
+    quiz.phase='done';setExplain(explain(quiz.j,quiz.role));renderQuiz();
+  }else if(q){
+    const v=q.dataset.q;
+    if(v==='replay'){ang[quiz.j]=quiz.start;target[quiz.j]=quiz.end;quiz.phase='anim';renderQuiz();}
+    else if(v==='next'){quiz=null;startQuiz();}
+    else if(v==='end'){quiz=null;renderQuiz();}
+  }
+});
+$('quizBtn').onclick=()=>{if(quiz&&quiz.phase!=='done')return;quiz=null;startQuiz();};
+
+/* ================== 事件 ================== */
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode);});
+svg.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-m]');if(!el)return;
+  const m=curModel().muscles[el.dataset.m];demoOff();contract(m.joint,m.role);});
+['labels','bones','nerves','skin','angle','oi'].forEach(k=>$('o-'+k).onchange=e=>opts[k]=e.target.checked);
+$('speed').onchange=e=>speed=+e.target.value;
+$('para').onchange=e=>{
+  if(quiz&&quiz.phase!=='done'){e.target.value='';return;}
+  paralysed=e.target.value||null;
+  if(paralysed){const m=curModel().muscles[paralysed];
+    if(state[m.joint]===m.role){state[m.joint]=null;target[m.joint]=ang[m.joint];}
+    setExplain(`<b class="warn">${m.name}已設定為麻痺。</b><br>試按「${m.name}收縮」，看看會發生甚麼事。它的拮抗肌可以代替它嗎？`);}
+  else defaultExplain();
+};
+$('resetBtn').onclick=resetPose;
+$('fsBtn').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();};
+window.addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT')return;
+  const k=e.key.toLowerCase(),md=MODES[mode],keys=Object.keys(MODES);
+  if('1234'.includes(k)&&k.length===1){setMode(keys[+k-1]);return;}
+  if(k==='f'){demoOff();contract(md.joints[0],'flex');}
+  if(k==='e'){demoOff();contract(md.joints[0],'ext');}
+  if(k==='d'&&md.joints.includes('ankle')){demoOff();contract('ankle','flex');}
+  if(k==='p'&&md.joints.includes('ankle')){demoOff();contract('ankle','ext');}
+  if(k==='q')$('quizBtn').click();
+  if(k==='r')resetPose();
+});
+
+/* ================== 主循環 ================== */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const md=MODES[mode];let moving=false;
+  for(const j of md.joints){if(ang[j]!==target[j]){moving=true;const d=target[j]-ang[j],s=speed*dt;
+    ang[j]=Math.abs(d)<=s?target[j]:ang[j]+Math.sign(d)*s;}}
+  if(quiz&&quiz.phase==='anim'&&!moving){quiz.phase='ask';renderQuiz();}
+  if(demo&&!moving&&!quiz){demoT+=dt;if(demoT>0.8){demoT=0;
+    const seq=md.joints.flatMap(j=>[[j,'flex'],[j,'ext']]);const [j,r]=seq[demoIdx%seq.length];demoIdx++;contract(j,r);}}
+  render(now);updatePanel();requestAnimationFrame(loop);
+}
+setMode('elbow');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

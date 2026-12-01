@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>心臟與呼吸調節互動教育模擬器</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft JhengHei','PingFang TC',sans-serif;background:#06101c;color:#e2e8f0;min-height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.tab-active{background:linear-gradient(135deg,#b91c1c,#ef4444);color:#fff;box-shadow:0 4px 18px rgba(239,68,68,.45)}
+.tab-inactive{background:rgba(255,255,255,.06);color:#94a3b8;border:1px solid rgba(255,255,255,.08)}
+.panel-card{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.085);border-radius:13px;backdrop-filter:blur(10px)}
+.panel-title{font-size:.7rem;font-weight:700;color:#60a5fa;letter-spacing:1.8px;border-bottom:1px solid rgba(96,165,250,.18);padding-bottom:6px;margin-bottom:9px}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.1);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);cursor:pointer;box-shadow:0 0 7px rgba(59,130,246,.6)}
+.btn{border:none;padding:5px 10px;border-radius:7px;cursor:pointer;font-size:.75rem;font-family:inherit;transition:all .18s;font-weight:600}
+.btn-red{background:linear-gradient(135deg,#be123c,#e11d48);color:#fff}
+.btn-blue{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff}
+.btn-gray{background:rgba(255,255,255,.08);color:#94a3b8;border:1px solid rgba(255,255,255,.1)}
+.btn-amber{background:linear-gradient(135deg,#b45309,#d97706);color:#fff}
+.phase-badge{display:inline-block;padding:4px 10px;border-radius:18px;font-weight:700;font-size:.78rem;text-align:center;width:100%}
+.pbtn{font-size:.62rem;line-height:1.35;border-radius:8px;padding:6px 4px;text-align:center;cursor:pointer;transition:all .15s;border:1.5px solid transparent;font-weight:600;color:#cbd5e1;background:rgba(255,255,255,.045)}
+.pbtn.active{color:#fff;box-shadow:0 0 12px rgba(0,0,0,.4)}
+.pbtn:hover{filter:brightness(1.25)}
+canvas{display:block}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:rgba(99,102,241,.4);border-radius:2px}
+.data-box{border-radius:8px;padding:7px 10px}
+.bar-fill{height:4px;border-radius:2px;transition:width .5s}
+.vs{font-size:.65rem;font-weight:700;padding:2px 5px;border-radius:8px}
+.pgauge-row{display:flex;align-items:center;gap:5px;font-size:.6rem}
+.pgauge-track{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.07);position:relative;overflow:hidden}
+.pgauge-fill{position:absolute;left:0;top:0;height:100%;border-radius:4px;transition:width .12s linear}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div style="background:rgba(6,16,28,.97);border-bottom:1px solid rgba(255,255,255,.07)" class="flex items-center justify-between px-4 py-2.5 sticky top-0 z-50">
+  <div>
+    <h1 class="text-sm font-bold text-white tracking-wide">🫀 心臟與呼吸調節互動教育模擬器</h1>
+    <p class="text-xs text-slate-600">Cardiac Cycle (Wiggers Diagram Based) &amp; Respiratory Homeostasis Simulator</p>
+  </div>
+  <div class="flex gap-2.5">
+    <button id="tab1-btn" class="tab-active btn px-4 py-2 rounded-xl" onclick="switchTab(1)">💓 心動週期動態展示</button>
+    <button id="tab2-btn" class="tab-inactive btn px-4 py-2 rounded-xl" onclick="switchTab(2)">🫁 負反饋調節機制</button>
+  </div>
+</div>
+
+<!-- ════ TAB 1 ════ -->
+<div id="tab1" class="flex gap-2.5 p-2.5" style="height:calc(100vh - 58px)">
+
+  <!-- Left Controls -->
+  <div class="panel-card p-3 flex flex-col gap-2.5 overflow-y-auto" style="width:210px;min-width:210px">
+    <div class="panel-title">🎮 播放控制</div>
+    <div class="flex gap-1.5">
+      <button id="play-btn" class="btn btn-red flex-1" onclick="togglePlay()">⏸ 暫停</button>
+      <button class="btn btn-gray" onclick="stepPhase()" title="下一相位">⏭</button>
+    </div>
+    <button id="cycle-mode-btn" class="btn btn-blue w-full" onclick="setCycleMode()">▶ 完整週期播放中</button>
+    <div style="font-size:.62rem;color:#64748b;text-align:center">標準靜息心率 75 BPM（每週期 0.8 秒）</div>
+
+    <div>
+      <div style="font-size:.65rem;color:#94a3b8;margin-bottom:5px">🔎 點選相位深入觀察（循環放慢播放）</div>
+      <div class="grid grid-cols-2 gap-1.5" id="phase-buttons"></div>
+    </div>
+
+    <div>
+      <div style="font-size:.65rem;color:#94a3b8;margin-bottom:4px">目前相位</div>
+      <div id="phase-badge" class="phase-badge">心房收縮期</div>
+    </div>
+    <div>
+      <div style="font-size:.65rem;color:#94a3b8;margin-bottom:3px">週期進度</div>
+      <div class="w-full rounded-full" style="height:6px;background:rgba(255,255,255,.08)">
+        <div id="cycle-prog" style="height:6px;border-radius:3px;width:0%;background:linear-gradient(90deg,#fb923c,#ef4444,#dc2626,#3b82f6,#60a5fa,#93c5fd);transition:width .1s"></div>
+      </div>
+    </div>
+    <div class="space-y-1">
+      <div style="font-size:.68rem;font-weight:600;color:#cbd5e1">心音指示</div>
+      <div id="sound-lub" class="text-center" style="font-size:.68rem;padding:5px;border-radius:7px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.28);color:#ef4444;transition:all .15s">S1「立」LUB－房室瓣關閉</div>
+      <div id="sound-dub" class="text-center" style="font-size:.68rem;padding:5px;border-radius:7px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.28);color:#3b82f6;transition:all .15s">S2「答」DUB－半月瓣關閉</div>
+    </div>
+    <div class="space-y-1">
+      <div style="font-size:.68rem;font-weight:600;color:#cbd5e1">瓣膜狀態（解剖正確瓣尖數）</div>
+      <div class="flex justify-between items-center" style="font-size:.65rem"><span class="text-slate-400">二尖瓣 Mitral（2瓣尖）</span><span id="v-bic" class="vs text-green-400" style="background:rgba(34,197,94,.15)">開</span></div>
+      <div class="flex justify-between items-center" style="font-size:.65rem"><span class="text-slate-400">三尖瓣 Tricuspid（3瓣尖）</span><span id="v-tri" class="vs text-green-400" style="background:rgba(34,197,94,.15)">開</span></div>
+      <div class="flex justify-between items-center" style="font-size:.65rem"><span class="text-slate-400">主動脈瓣（3瓣尖）</span><span id="v-ao" class="vs text-red-400" style="background:rgba(239,68,68,.15)">關</span></div>
+      <div class="flex justify-between items-center" style="font-size:.65rem"><span class="text-slate-400">肺動脈瓣（3瓣尖）</span><span id="v-pu" class="vs text-red-400" style="background:rgba(239,68,68,.15)">關</span></div>
+    </div>
+  </div>
+
+  <!-- Center Heart Canvas -->
+  <div class="panel-card flex-1 flex flex-col overflow-hidden">
+    <div class="panel-title px-3 pt-3">🫀 心臟構造、傳導路徑（心房壁/中隔→房室結→心尖→心室壁向上）與血流動態圖</div>
+    <div class="flex-1 flex items-center justify-center overflow-hidden" id="heart-container">
+      <canvas id="heart-canvas"></canvas>
+    </div>
+  </div>
+
+  <!-- Right Status -->
+  <div class="panel-card p-3 flex flex-col gap-2.5 overflow-y-auto" style="width:240px;min-width:240px">
+    <div class="panel-title">📊 心動週期即時狀態</div>
+    <div id="phase-desc" style="font-size:.69rem;line-height:1.7;color:#cbd5e1;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.055);border-radius:8px;padding:9px;min-height:118px"></div>
+
+    <div>
+      <div style="font-size:.68rem;font-weight:600;color:#94a3b8;margin-bottom:5px">相對壓力比較（說明瓣膜開闔原理）</div>
+      <div class="pgauge-row"><span style="width:30px;color:#c4b5fd">心房</span><div class="pgauge-track"><div id="pg-a" class="pgauge-fill" style="background:#a78bfa;width:20%"></div></div></div>
+      <div class="pgauge-row" style="margin-top:3px"><span style="width:30px;color:#fca5a5">心室</span><div class="pgauge-track"><div id="pg-v" class="pgauge-fill" style="background:#f87171;width:10%"></div></div></div>
+      <div class="pgauge-row" style="margin-top:3px"><span style="width:30px;color:#93c5fd">動脈</span><div class="pgauge-track"><div id="pg-ar" class="pgauge-fill" style="background:#60a5fa;width:65%"></div></div></div>
+    </div>
+
+    <div>
+      <div style="font-size:.68rem;font-weight:600;color:#94a3b8;margin-bottom:5px">心電圖 ECG</div>
+      <canvas id="ecg-canvas" style="width:100%;height:72px;display:block;border-radius:6px;background:#000810;border:1px solid rgba(34,197,94,.2)"></canvas>
+      <div class="flex justify-between" style="font-size:.58rem;color:#4b5563;margin-top:2px"><span>P波</span><span>QRS複合波</span><span>T波</span></div>
+    </div>
+    <div>
+      <div style="font-size:.68rem;font-weight:600;color:#cbd5e1;margin-bottom:6px">電訊號傳導狀態</div>
+      <div class="space-y-1.5">
+        <div class="flex justify-between items-center" style="font-size:.65rem"><span class="text-slate-400">竇房結 SA node</span><div id="s-sa" style="width:9px;height:9px;border-radius:50%;background:#1e293b;transition:all .2s;flex-shrink:0"></div></div>
+        <div class="flex justify-between items-center" style="font-size:.65rem"><span class="text-slate-400">房室結 AV node</span><div id="s-av" style="width:9px;height:9px;border-radius:50%;background:#1e293b;transition:all .2s;flex-shrink:0"></div></div>
+        <div class="flex justify-between items-center" style="font-size:.65rem"><span class="text-slate-400">房室束 Bundle of His</span><div id="s-boh" style="width:9px;height:9px;border-radius:50%;background:#1e293b;transition:all .2s;flex-shrink:0"></div></div>
+        <div class="flex justify-between items-center" style="font-size:.65rem"><span class="text-slate-400">蒲金耶氏纖維</span><div id="s-pk" style="width:9px;height:9px;border-radius:50%;background:#1e293b;transition:all .2s;flex-shrink:0"></div></div>
+      </div>
+    </div>
+    <div style="font-size:.6rem;color:#64748b;line-height:1.6;background:rgba(255,255,255,.02);border-radius:6px;padding:7px;border:1px solid rgba(255,255,255,.05)">
+      💡 傳導路徑：竇房結→沿心房外壁與房室中隔→房室結→（延遲）→房室束沿心室中隔下行至心尖→蒲金耶氏纖維由心尖向上傳導至心室壁基部。<br>
+      💡 血流路徑已與瓣膜分開繪製：房室瓣位於心房與心室之間（中央），半月瓣位於左右心室**外側的獨立流出道**，故收縮期噴出的血流不會穿越二尖瓣／三尖瓣。<br>
+      💡 左心室壁明顯厚於右心室壁，因左心室需克服較高的體循環阻力。
+    </div>
+  </div>
+</div>
+
+<!-- ════ TAB 2 ════ -->
+<div id="tab2" class="hidden flex-col gap-2 p-2.5" style="height:calc(100vh - 58px)">
+  <div class="flex gap-2.5 flex-1 overflow-hidden" style="min-height:0">
+
+    <!-- Left Sliders -->
+    <div class="panel-card p-3 flex flex-col gap-2.5 overflow-y-auto" style="width:205px;min-width:205px">
+      <div class="panel-title">🎛 生理因素控制</div>
+      <div>
+        <div class="flex justify-between mb-1"><span style="font-size:.7rem;color:#e2e8f0">🔴 血液CO₂濃度</span><span style="font-size:.7rem;font-weight:700;color:#facc15" id="co2-display">40 mmHg</span></div>
+        <input type="range" min="20" max="60" value="40" id="co2-slider" oninput="updateFeedback()">
+        <div class="flex justify-between" style="font-size:.6rem;color:#4b5563;margin-top:2px"><span>20低</span><span>正常:40(置中)</span><span>60高</span></div>
+        <span id="co2-status" style="font-size:.65rem" class="text-green-400">● 正常範圍</span>
+      </div>
+      <div>
+        <div class="flex justify-between mb-1"><span style="font-size:.7rem;color:#e2e8f0">🏃 運動強度</span><span style="font-size:.7rem;font-weight:700;color:#facc15" id="ex-display">0%</span></div>
+        <input type="range" min="0" max="100" value="0" id="ex-slider" oninput="updateFeedback()">
+        <div class="flex justify-between" style="font-size:.6rem;color:#4b5563;margin-top:2px"><span>靜息</span><span>最大強度</span></div>
+      </div>
+      <div>
+        <div class="flex justify-between mb-1"><span style="font-size:.7rem;color:#e2e8f0">😰 情緒壓力/恐懼</span><span style="font-size:.7rem;font-weight:700;color:#facc15" id="str-display">0%</span></div>
+        <input type="range" min="0" max="100" value="0" id="str-slider" oninput="updateFeedback()">
+        <div class="flex justify-between" style="font-size:.6rem;color:#4b5563;margin-top:2px"><span>平靜</span><span>極度緊張</span></div>
+      </div>
+      <button class="btn btn-blue" style="font-size:.7rem" onclick="resetFeedback()">🔄 重設至正常值</button>
+      <div style="font-size:.63rem" class="space-y-1">
+        <div class="font-semibold text-slate-400">圖例</div>
+        <div class="flex items-center gap-1.5"><div style="width:9px;height:9px;border-radius:50%;background:#60a5fa;flex-shrink:0"></div><span class="text-slate-500">乙醯膽鹼 ACh（迷走神經）</span></div>
+        <div class="flex items-center gap-1.5"><div style="width:9px;height:9px;border-radius:50%;background:#fb923c;flex-shrink:0"></div><span class="text-slate-500">去甲腎上腺素 NE（交感神經）</span></div>
+        <div class="flex items-center gap-1.5"><div style="width:12px;height:4px;border-radius:2px;background:#a855f7;flex-shrink:0"></div><span class="text-slate-500">腎上腺素（血液，腎上腺髓質）</span></div>
+        <div class="flex items-center gap-1.5"><div style="width:12px;height:4px;border-radius:2px;background:#10b981;flex-shrink:0"></div><span class="text-slate-500">化學感受器訊號（隨CO₂連續變化）</span></div>
+      </div>
+      <div class="space-y-1.5">
+        <div style="font-size:.68rem;font-weight:600;color:#cbd5e1">自主神經活性</div>
+        <div>
+          <div class="flex justify-between" style="font-size:.63rem;margin-bottom:2px"><span style="color:#fb923c">交感神經（NE）</span><span style="color:#fb923c" id="symp-pct">20%</span></div>
+          <div class="w-full rounded-full" style="height:4px;background:rgba(255,255,255,.08)"><div id="symp-bar" class="bar-fill" style="width:20%;background:#fb923c"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between" style="font-size:.63rem;margin-bottom:2px"><span style="color:#60a5fa">迷走神經（ACh）</span><span style="color:#60a5fa" id="vagus-pct">80%</span></div>
+          <div class="w-full rounded-full" style="height:4px;background:rgba(255,255,255,.08)"><div id="vagus-bar" class="bar-fill" style="width:80%;background:#60a5fa"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between" style="font-size:.63rem;margin-bottom:2px"><span style="color:#a855f7">腎上腺素（血液）</span><span style="color:#a855f7" id="adr-pct">0%</span></div>
+          <div class="w-full rounded-full" style="height:4px;background:rgba(255,255,255,.08)"><div id="adr-bar" class="bar-fill" style="width:0%;background:#a855f7"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Panel -->
+    <div class="panel-card flex-1 flex flex-col overflow-hidden">
+      <div class="panel-title px-3 pt-3">🫁 呼吸循環系統模擬 ／ CO₂負反饋路徑圖</div>
+      <div class="flex gap-2 px-2" style="height:200px;flex-shrink:0">
+        <div class="flex-1 flex flex-col">
+          <div class="text-center mb-0.5" style="font-size:.65rem;font-weight:700;color:#14b8a6">呼吸與胸腔結構</div>
+          <div class="flex-1 relative" id="resp-cont"><canvas id="resp-canvas" style="border-radius:8px;border:1px solid rgba(20,184,166,.22)"></canvas></div>
+        </div>
+        <div class="flex-1 flex flex-col">
+          <div class="text-center mb-0.5" style="font-size:.65rem;font-weight:700;color:#f43f5e">SA結與心肌：ACh／NE神經傳導物質作用</div>
+          <div class="text-center" style="font-size:.56rem;color:#64748b;margin-bottom:2px">藍點=ACh→M2受體→K⁺↑→心跳↓；橙點=NE→β1受體→Ca²⁺↑→心跳與收縮力↑</div>
+          <div class="flex-1 relative" id="cardiac2-cont"><canvas id="cardiac2-canvas" style="border-radius:8px;border:1px solid rgba(244,63,94,.22)"></canvas></div>
+        </div>
+      </div>
+      <div style="height:1px;background:rgba(255,255,255,.06);flex-shrink:0;margin:2px 8px"></div>
+      <div class="text-center" style="font-size:.65rem;font-weight:700;color:#93c5fd;flex-shrink:0;padding:2px">CO₂濃度負反饋調節路徑圖（活動強度隨CO₂連續變化）</div>
+      <div class="flex-1 px-2 pb-2" style="min-height:0;position:relative" id="pathway-cont">
+        <canvas id="pathway-canvas" style="border-radius:10px;border:1px solid rgba(96,165,250,.12)"></canvas>
+      </div>
+    </div>
+
+    <!-- Right Data -->
+    <div class="panel-card p-3 flex flex-col gap-2 overflow-y-auto" style="width:182px;min-width:182px">
+      <div class="panel-title">📈 即時生理數據</div>
+      <div class="data-box" style="background:rgba(20,184,166,.1);border:1px solid rgba(20,184,166,.22)">
+        <div style="font-size:.65rem;font-weight:700;color:#14b8a6;margin-bottom:2px">呼吸速率</div>
+        <div style="font-size:1.45rem;font-weight:700;color:#5eead4" id="d-br">15</div>
+        <div style="font-size:.62rem;color:#4b5563">次 / 分鐘</div>
+      </div>
+      <div class="data-box" style="background:rgba(20,184,166,.1);border:1px solid rgba(20,184,166,.22)">
+        <div style="font-size:.65rem;font-weight:700;color:#14b8a6;margin-bottom:2px">呼吸深度</div>
+        <div style="font-size:1.45rem;font-weight:700;color:#5eead4" id="d-bd">100</div>
+        <div style="font-size:.62rem;color:#4b5563">% 相對基準</div>
+      </div>
+      <div class="data-box" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.28)">
+        <div style="font-size:.65rem;font-weight:700;color:#f87171;margin-bottom:2px">心跳速率</div>
+        <div style="font-size:1.45rem;font-weight:700;color:#fca5a5" id="d-hr">72</div>
+        <div style="font-size:.62rem;color:#4b5563">BPM</div>
+      </div>
+      <div class="data-box" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.28)">
+        <div style="font-size:.65rem;font-weight:700;color:#f87171;margin-bottom:2px">心肌收縮力</div>
+        <div style="font-size:1.45rem;font-weight:700;color:#fca5a5" id="d-ct">100</div>
+        <div style="font-size:.62rem;color:#4b5563">% 相對基準</div>
+      </div>
+      <div class="data-box" style="background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.28)">
+        <div style="font-size:.65rem;font-weight:700;color:#818cf8;margin-bottom:2px">心輸出量</div>
+        <div style="font-size:1.45rem;font-weight:700;color:#a5b4fc" id="d-co">5.0</div>
+        <div style="font-size:.62rem;color:#4b5563">升 / 分鐘</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Explanation -->
+  <div class="panel-card p-2.5" style="flex-shrink:0">
+    <div class="panel-title" style="margin-bottom:4px">📋 神經與激素協調機制動態反饋說明</div>
+    <div id="expl-box" style="font-size:.7rem;line-height:1.72;color:#94a3b8;background:rgba(3,12,28,.85);border:1px solid rgba(99,102,241,.2);border-radius:6px;padding:8px;max-height:80px;overflow-y:auto">正在載入...</div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// GLOBAL STATE
+// ══════════════════════════════════════════════════════════
+const CYCLE_SEC=0.8;      // 75 BPM standard resting heart rate
+const FOCUS_SEC=2.4;      // slow-loop duration when studying a single phase
+
+const PHASES=[
+ {key:'as',name:'心房收縮期',en:'Atrial Systole',frac:0.125, color:'#fb923c',
+  desc:'竇房結去極化訊號沿心房外壁與房間中隔擴散（Bachmann氏束連接左心房），心房肌收縮、腔室縮小，將血液經開放的房室瓣推入心室（約佔心室充盈量最後10-30%）。半月瓣仍關閉，因心室壓仍遠低於動脈壓。'},
+ {key:'ic',name:'心室等容收縮期',en:'Isovolumic Contraction',frac:0.0625, color:'#ef4444',
+  desc:'訊號到達房室結後延遲約0.1秒（讓心房先排空），隨後沿房室束直下心室中隔抵達心尖，心室肌開始收縮、室內壓急速上升。房室瓣因心室壓超過心房壓而關閉（產生S1「立」音）；半月瓣尚未打開，容積不變，故稱等容收縮。'},
+ {key:'ej',name:'心室射血期',en:'Ventricular Ejection',frac:0.3125, color:'#dc2626',
+  desc:'蒲金耶氏纖維將電訊號由心尖向上傳導至心室壁基部，心室從心尖開始收縮並向上擠壓，心室壓超過主動脈與肺動脈壓，血液經左右心室**外側獨立的流出道**（半月瓣所在處）快速噴出，房室瓣持續關閉，兩股血流互不相通。'},
+ {key:'ir',name:'心室等容舒張期',en:'Isovolumic Relaxation',frac:0.1, color:'#3b82f6',
+  desc:'心室肌開始舒張，室內壓急速下降，主動脈與肺動脈血液略微回流使半月瓣關閉（產生S2「答」音，並形成動脈壓力曲線上的重搏切跡）。房室瓣仍關閉，容積未變，故為等容舒張。'},
+ {key:'rf',name:'心室快速充盈期',en:'Rapid Filling',frac:0.125, color:'#60a5fa',
+  desc:'心室壓降至低於心房壓，房室瓣被動打開，蓄積在心房的血液快速湧入心室，是心室充盈量的主要來源。冠狀動脈血流在此舒張期間達到高峰，因為心肌放鬆時血管阻力最低。'},
+ {key:'di',name:'心室緩慢充盈期',en:'Diastasis',frac:0.275, color:'#93c5fd',
+  desc:'心房與心室壓力趨於平衡，血液緩慢地由腔靜脈／肺靜脈經心房流入心室，是舒張期最長的一段。心跳加快時（如運動）此期會被壓縮甚至消失，是心搏過速時心室充盈不足的生理原因。'}
+];
+let BOUNDS=[];(function(){let acc=0;PHASES.forEach(p=>{BOUNDS.push({start:acc,end:acc+p.frac});acc+=p.frac;});})();
+
+const S = {
+  tab:1,
+  c:{ playing:true, mode:'cycle', prog:0, focusPhase:0, focusT:0, lastT:null, raf:null, clock:0 },
+  f:{ co2:40, ex:0, str:0, raf:null, t:0 }
+};
+const ecgBuf=[];
+
+function hiDPI(canvas,w,h){
+  const dpr=Math.max(1,window.devicePixelRatio||1);
+  const iw=Math.max(1,Math.round(w*dpr)), ih=Math.max(1,Math.round(h*dpr));
+  if(canvas.width!==iw||canvas.height!==ih){canvas.width=iw;canvas.height=ih;}
+  canvas.style.width=w+'px';canvas.style.height=h+'px';
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.imageSmoothingEnabled=true;
+  if(ctx.imageSmoothingQuality)ctx.imageSmoothingQuality='high';
+  return ctx;
+}
+function lerp(a,b,t){return a+(b-a)*t;}
+function clamp01(x){return Math.min(1,Math.max(0,x));}
+function smoothstep(x,a,b){const t=clamp01((x-a)/(b-a));return t*t*(3-2*t);}
+function bezierPt(p0,p1,p2,p3,t){
+  const u=1-t;
+  const x=u*u*u*p0.x+3*u*u*t*p1.x+3*u*t*t*p2.x+t*t*t*p3.x;
+  const y=u*u*u*p0.y+3*u*u*t*p1.y+3*u*t*t*p2.y+t*t*t*p3.y;
+  return {x,y};
+}
+function sampleBezier(p0,p1,p2,p3,steps){const arr=[];for(let i=0;i<=steps;i++)arr.push(bezierPt(p0,p1,p2,p3,i/steps));return arr;}
+
+// ══════════════════════════════════════════════════════════
+// PHASE BUTTONS
+// ══════════════════════════════════════════════════════════
+function buildPhaseButtons(){
+  const cont=document.getElementById('phase-buttons');
+  cont.innerHTML='';
+  PHASES.forEach((p,i)=>{
+    const b=document.createElement('div');
+    b.className='pbtn';
+    b.id='pbtn-'+i;
+    b.style.borderColor=p.color+'55';
+    b.innerHTML=`<div style="font-weight:700">${i+1}. ${p.name}</div><div style="opacity:.6">${(p.frac*CYCLE_SEC*1000).toFixed(0)} ms</div>`;
+    b.onclick=()=>selectFocusPhase(i);
+    cont.appendChild(b);
+  });
+}
+function selectFocusPhase(i){
+  S.c.mode='focus';S.c.focusPhase=i;S.c.focusT=0;
+  document.getElementById('cycle-mode-btn').textContent='▶ 完整週期播放';
+  document.getElementById('cycle-mode-btn').classList.remove('btn-blue');
+  document.getElementById('cycle-mode-btn').classList.add('btn-gray');
+  highlightPhaseButtons();
+}
+function setCycleMode(){
+  S.c.mode='cycle';
+  document.getElementById('cycle-mode-btn').textContent='▶ 完整週期播放中';
+  document.getElementById('cycle-mode-btn').classList.add('btn-blue');
+  document.getElementById('cycle-mode-btn').classList.remove('btn-gray');
+  highlightPhaseButtons();
+}
+function highlightPhaseButtons(){
+  PHASES.forEach((p,i)=>{
+    const b=document.getElementById('pbtn-'+i);
+    const active=(S.c.mode==='focus'&&S.c.focusPhase===i);
+    b.classList.toggle('active',active);
+    b.style.background=active?p.color+'33':'rgba(255,255,255,.045)';
+    b.style.borderColor=active?p.color:p.color+'55';
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+// TAB SWITCHING
+// ══════════════════════════════════════════════════════════
+function switchTab(n){
+  S.tab=n;
+  document.getElementById('tab1').classList.toggle('hidden',n!==1);
+  document.getElementById('tab1').classList.toggle('flex',n===1);
+  document.getElementById('tab2').classList.toggle('hidden',n!==2);
+  document.getElementById('tab2').classList.toggle('flex',n===2);
+  document.getElementById('tab1-btn').className=n===1?'tab-active btn px-4 py-2 rounded-xl':'tab-inactive btn px-4 py-2 rounded-xl';
+  document.getElementById('tab2-btn').className=n===2?'tab-active btn px-4 py-2 rounded-xl':'tab-inactive btn px-4 py-2 rounded-xl';
+  if(n===1){cancelAnimationFrame(S.f.raf);S.f.raf=null;startCardiac();}
+  else{cancelAnimationFrame(S.c.raf);S.c.raf=null;startFeedback();}
+}
+
+// ══════════════════════════════════════════════════════════
+// TAB 1 – CARDIAC
+// ══════════════════════════════════════════════════════════
+function togglePlay(){
+  S.c.playing=!S.c.playing;
+  document.getElementById('play-btn').textContent=S.c.playing?'⏸ 暫停':'▶ 播放';
+  if(S.c.playing){S.c.lastT=null;startCardiac();}
+}
+function stepPhase(){
+  if(S.c.mode==='focus'){ S.c.focusPhase=(S.c.focusPhase+1)%PHASES.length; S.c.focusT=0; highlightPhaseButtons(); }
+  else { const cur=getPhaseFromProg(S.c.prog).idx; S.c.prog=BOUNDS[(cur+1)%PHASES.length].start; }
+  renderHeart();
+}
+function getPhaseFromProg(prog){
+  for(let i=0;i<PHASES.length;i++){
+    if(prog<BOUNDS[i].end || i===PHASES.length-1){
+      const sub=clamp01((prog-BOUNDS[i].start)/PHASES[i].frac);
+      return {idx:i,sub};
+    }
+  }
+  return {idx:0,sub:0};
+}
+
+function startCardiac(){
+  if(!S.c.playing)return;
+  cancelAnimationFrame(S.c.raf);
+  S.c.lastT=null;
+  function loop(ts){
+    if(!S.c.playing||S.tab!==1)return;
+    if(!S.c.lastT)S.c.lastT=ts;
+    const dt=Math.min((ts-S.c.lastT)/1000,0.05);
+    S.c.lastT=ts;
+    S.c.clock+=dt;
+    if(S.c.mode==='cycle'){ S.c.prog=(S.c.prog+dt/CYCLE_SEC)%1; }
+    else { S.c.focusT=(S.c.focusT+dt/FOCUS_SEC)%1; }
+    renderHeart();
+    S.c.raf=requestAnimationFrame(loop);
+  }
+  S.c.raf=requestAnimationFrame(loop);
+}
+
+function setDot(id,on){
+  const e=document.getElementById(id);
+  e.style.background=on?'#fbbf24':'#1e293b';
+  e.style.boxShadow=on?'0 0 8px rgba(251,191,36,.85)':'none';
+}
+function setValve(id,open){
+  const e=document.getElementById(id);
+  e.textContent=open?'開':'關';
+  e.style.color=open?'#4ade80':'#f87171';
+  e.style.background=open?'rgba(34,197,94,.15)':'rgba(239,68,68,.15)';
+}
+
+function currentPhaseState(){
+  let idx,sub;
+  if(S.c.mode==='focus'){ idx=S.c.focusPhase; sub=S.c.focusT; }
+  else { const r=getPhaseFromProg(S.c.prog); idx=r.idx; sub=r.sub; }
+  return {idx,sub};
+}
+
+function physioModel(idx,sub){
+  let aC=0,vC=0,av=1,sl=0,A=20,V=8,Ar=65;
+  switch(idx){
+    case 0:
+      aC=Math.sin(sub*Math.PI);
+      av=1; sl=0;
+      A=lerp(18,38,Math.sin(sub*Math.PI)); V=lerp(6,10,sub); Ar=65;
+      break;
+    case 1:
+      vC=smoothstep(sub,0,1)*0.55;
+      av=1-smoothstep(sub,0,0.3); sl=0;
+      A=lerp(30,18,sub); V=lerp(8,60,smoothstep(sub,0,1)); Ar=65;
+      break;
+    case 2:
+      vC=sub<0.4? 0.55+0.45*smoothstep(sub,0,0.4) : 1-0.15*smoothstep(sub,0.4,1);
+      av=0; sl=smoothstep(sub,0,0.12);
+      V=sub<0.5? lerp(60,100,smoothstep(sub,0,0.5)) : lerp(100,55,smoothstep(sub,0.5,1));
+      Ar=sub<0.3? lerp(65,100,smoothstep(sub,0,0.3)) : lerp(100,80,smoothstep(sub,0.3,1));
+      A=16;
+      break;
+    case 3:
+      vC=lerp(0.85,0,smoothstep(sub,0,1));
+      av=0; sl=1-smoothstep(sub,0,0.3);
+      V=lerp(55,8,smoothstep(sub,0,1)); Ar=lerp(80,64,smoothstep(sub,0,0.4));
+      A=18;
+      break;
+    case 4:
+      vC=0; av=smoothstep(sub,0,0.3); sl=0;
+      A=lerp(24,14,sub); V=lerp(8,16,smoothstep(sub,0,0.6)); Ar=lerp(64,62,sub);
+      break;
+    case 5:
+      vC=0; av=1; sl=0;
+      A=lerp(14,20,sub); V=lerp(16,20,sub); Ar=lerp(62,64,sub);
+      break;
+  }
+  return {aC,vC,av,sl,A,V,Ar};
+}
+
+function renderHeart(){
+  const cv=document.getElementById('heart-canvas');if(!cv)return;
+  const cont=document.getElementById('heart-container');
+  const sz=Math.min(cont.clientWidth-10,cont.clientHeight-10,660);
+  const ctx=hiDPI(cv,sz,sz);
+  const {idx,sub}=currentPhaseState();
+  const phys=physioModel(idx,sub);
+  updateCardiacUI(idx,sub,phys);
+  updateECG(idx,sub);
+  drawHeartT1(ctx,sz,idx,sub,phys);
+}
+
+function updateCardiacUI(idx,sub,phys){
+  const P=PHASES[idx];
+  const badge=document.getElementById('phase-badge');
+  badge.textContent=`${idx+1}. ${P.name}`;
+  badge.style.background=P.color+'22'; badge.style.border='2px solid '+P.color; badge.style.color=P.color;
+  document.getElementById('phase-desc').textContent=P.desc;
+
+  document.getElementById('pg-a').style.width=clamp01(phys.A/110)*100+'%';
+  document.getElementById('pg-v').style.width=clamp01(phys.V/110)*100+'%';
+  document.getElementById('pg-ar').style.width=clamp01(phys.Ar/110)*100+'%';
+
+  setDot('s-sa', idx===0 || (idx===5&&sub>0.9));
+  setDot('s-av', idx===1&&sub<0.35);
+  setDot('s-boh', idx===1&&sub>0.12&&sub<0.6);
+  setDot('s-pk', (idx===1&&sub>0.5)||(idx===2&&sub<0.4));
+
+  setValve('v-bic', phys.av>0.5); setValve('v-tri', phys.av>0.5);
+  setValve('v-ao', phys.sl>0.5); setValve('v-pu', phys.sl>0.5);
+
+  const lub=document.getElementById('sound-lub'),dub=document.getElementById('sound-dub');
+  const s1=idx===1&&sub<0.3, s2=idx===3&&sub<0.3;
+  lub.style.boxShadow=s1?'0 0 22px rgba(239,68,68,.95)':''; lub.style.background=s1?'rgba(239,68,68,.38)':'rgba(239,68,68,.1)';
+  dub.style.boxShadow=s2?'0 0 22px rgba(59,130,246,.95)':''; dub.style.background=s2?'rgba(59,130,246,.38)':'rgba(59,130,246,.1)';
+
+  if(S.c.mode==='cycle') document.getElementById('cycle-prog').style.width=(S.c.prog*100)+'%';
+  else document.getElementById('cycle-prog').style.width=((BOUNDS[idx].start+sub*P.frac)*100)+'%';
+}
+
+function updateECG(idx,sub){
+  const cv=document.getElementById('ecg-canvas');if(!cv)return;
+  const W=Math.max(120,cv.clientWidth||200),H=Math.max(50,cv.clientHeight||72);
+  const ctx=hiDPI(cv,W,H);
+  let v=0;
+  if(idx===0){ v=0.28*Math.exp(-Math.pow((sub-.5)*4,2)); }
+  else if(idx===1){
+    const t=sub;
+    if(t<.4) v=-.08*(t/.4);
+    else if(t<.65) v=-.08+1.15*((t-.4)/.25);
+    else v=1.0-1.3*((t-.65)/.35);
+  } else if(idx===2){
+    if(sub<.15) v=-.32+.32*(sub/.15);
+    else if(sub>.45&&sub<.95) v=.22*Math.exp(-Math.pow(((sub-.7)/.16),2));
+    else v=0;
+  }
+  const yv=H/2-v*H*.38;
+  ecgBuf.push(yv);if(ecgBuf.length>W)ecgBuf.shift();
+  ctx.fillStyle='#000810';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(34,197,94,.08)';ctx.lineWidth=.4;
+  for(let x=0;x<W;x+=18){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=12){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.strokeStyle='rgba(34,197,94,.12)';ctx.lineWidth=.6;
+  ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+  ctx.strokeStyle='#22c55e';ctx.lineWidth=1.7;ctx.shadowColor='#22c55e';ctx.shadowBlur=5;
+  ctx.beginPath();ecgBuf.forEach((y,i)=>{i===0?ctx.moveTo(i,y):ctx.lineTo(i,y);});ctx.stroke();ctx.shadowBlur=0;
+  ctx.font='bold 7.5px monospace';
+  if(idx===0&&sub>.35&&sub<.7){ctx.fillStyle='#86efac';ctx.textAlign='right';ctx.fillText('P',ecgBuf.length,H/2-20);}
+  if(idx===1&&sub>.5&&sub<.75){ctx.fillStyle='#fde047';ctx.textAlign='right';ctx.fillText('QRS',ecgBuf.length,8);}
+  if(idx===2&&sub>.5&&sub<.9){ctx.fillStyle='#f9a8d4';ctx.textAlign='right';ctx.fillText('T',ecgBuf.length,H/2-16);}
+}
+
+// ──────── HEART DRAWING TAB 1 ────────
+function drawConductionPath(ctx,p0,p1,p2,p3,progress,color,sc,glowColor){
+  if(progress<=0)return;
+  const steps=22;
+  ctx.beginPath();
+  for(let i=0;i<=steps;i++){
+    const t=(i/steps)*progress;
+    const pt=bezierPt(p0,p1,p2,p3,t);
+    if(i===0)ctx.moveTo(pt.x,pt.y);else ctx.lineTo(pt.x,pt.y);
+  }
+  ctx.strokeStyle=color;ctx.lineWidth=2.3*sc;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
+  const tip=bezierPt(p0,p1,p2,p3,progress);
+  ctx.beginPath();ctx.arc(tip.x,tip.y,3.6*sc,0,Math.PI*2);
+  ctx.fillStyle=glowColor||color;ctx.shadowColor=glowColor||color;ctx.shadowBlur=9*sc;ctx.fill();ctx.shadowBlur=0;
+}
+
+function flowParticles(ctx,pts,n,tBase,speed,colorFn,rBase,sc){
+  const segLen=[];let total=0;
+  for(let i=0;i<pts.length-1;i++){const dx=pts[i+1].x-pts[i].x,dy=pts[i+1].y-pts[i].y;const l=Math.hypot(dx,dy);segLen.push(l);total+=l;}
+  if(total<=0)return;
+  function pointAt(frac){
+    let d=((frac%1)+1)%1*total;
+    for(let i=0;i<segLen.length;i++){
+      if(d<=segLen[i]||i===segLen.length-1){const t=segLen[i]?d/segLen[i]:0;return {x:lerp(pts[i].x,pts[i+1].x,t),y:lerp(pts[i].y,pts[i+1].y,t)};}
+      d-=segLen[i];
+    }
+    return pts[pts.length-1];
+  }
+  for(let i=0;i<n;i++){
+    const base=(tBase*speed+i/n);
+    for(let k=3;k>=0;k--){
+      const frac=base-k*0.02;
+      const pt=pointAt(frac);
+      const al=(1-k/4);
+      ctx.beginPath();ctx.arc(pt.x,pt.y,rBase*sc*(1-k*0.14),0,Math.PI*2);
+      ctx.fillStyle=colorFn(al);
+      ctx.fill();
+    }
+  }
+}
+function drawFlowChevrons(ctx,pts,color,sc){
+  for(let i=0;i<pts.length-1;i+=2){
+    const a=pts[i],b=pts[i+1];
+    const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    const ang=Math.atan2(b.y-a.y,b.x-a.x);
+    ctx.save();ctx.translate(mx,my);ctx.rotate(ang);
+    ctx.beginPath();ctx.moveTo(3.2*sc,0);ctx.lineTo(-2.4*sc,-2.2*sc);ctx.lineTo(-2.4*sc,2.2*sc);ctx.closePath();
+    ctx.fillStyle=color;ctx.fill();ctx.restore();
+  }
+}
+
+function drawHeartT1(ctx,sz,idx,sub,phys){
+  ctx.fillStyle='#06101c';ctx.fillRect(0,0,sz,sz);
+  const sc=sz/520,cx=sz/2,cy=sz/2+8*sc;
+  const {aC,vC,av,sl}=phys;
+  const cw=90*sc,ah=63*sc,vh=107*sc,g=7*sc;
+  const raX=cx-g/2-cw,laX=cx+g/2;
+  const atY=cy-86*sc,vtY=cy-18*sc;
+
+  // Anatomically distinct valve positions:
+  // AV valves centered at the atrioventricular junction (unchanged).
+  // Semilunar valves sit at an OFFSET outflow tract — RV outflow (infundibulum)
+  // is lateral/anterior, LV outflow (below aortic valve) is septal/medial —
+  // so ejected blood never visually crosses the mitral/tricuspid position.
+  const avXR=raX+cw/2, avXL=laX+cw/2;
+  const outXR=raX+cw*0.80, outXL=laX+cw*0.20;
+
+  const pcG=ctx.createRadialGradient(cx,cy,48*sc,cx,cy,178*sc);
+  pcG.addColorStop(0,'rgba(155,22,42,.07)');pcG.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.beginPath();ctx.ellipse(cx,cy,172*sc,180*sc,0,0,Math.PI*2);ctx.fillStyle=pcG;ctx.fill();
+
+  ctx.lineCap='round';
+  const svcPts=[{x:raX-14*sc,y:atY-13*sc},{x:raX+7*sc,y:atY+7*sc}];
+  const ivcPts=[{x:raX-13*sc,y:atY+ah+14*sc},{x:raX+5*sc,y:atY+ah-4*sc}];
+  const pvPts=[{x:laX+cw+15*sc,y:atY+9*sc},{x:laX+cw-3*sc,y:atY+22*sc}];
+  ctx.strokeStyle='rgba(95,60,210,.7)';ctx.lineWidth=10*sc;
+  ctx.beginPath();ctx.moveTo(svcPts[0].x,svcPts[0].y);ctx.lineTo(svcPts[1].x,svcPts[1].y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ivcPts[0].x,ivcPts[0].y);ctx.lineTo(ivcPts[1].x,ivcPts[1].y);ctx.stroke();
+  drawFlowChevrons(ctx,svcPts,'rgba(180,165,255,.55)',sc);drawFlowChevrons(ctx,ivcPts,'rgba(180,165,255,.55)',sc);
+  ctx.fillStyle='#8b7cf8';ctx.font=`${7*sc}px Microsoft JhengHei`;ctx.textAlign='right';
+  ctx.fillText('腔靜脈',raX-12*sc,atY-17*sc);
+  ctx.strokeStyle='rgba(205,48,65,.65)';ctx.lineWidth=8*sc;
+  ctx.beginPath();ctx.moveTo(pvPts[0].x,pvPts[0].y);ctx.lineTo(pvPts[1].x,pvPts[1].y);ctx.stroke();
+  drawFlowChevrons(ctx,pvPts,'rgba(255,150,150,.5)',sc);
+  ctx.fillStyle='#f87171';ctx.textAlign='left';ctx.fillText('肺靜脈',laX+cw+16*sc,atY+7*sc);
+
+  // Vessels now originate from the OFFSET outflow tracts (outXR/outXL)
+  const paP0={x:outXR,y:vtY-12*sc},paP1={x:outXR,y:vtY-54*sc},paP2={x:raX-8*sc,y:atY-30*sc},paP3={x:raX-20*sc,y:atY-35*sc};
+  const paPts=sampleBezier(paP0,paP1,paP2,paP3,10);
+  const aoP0={x:outXL,y:vtY-14*sc},aoP1={x:outXL,y:vtY-57*sc},aoP2={x:laX+cw+3*sc,y:atY-32*sc},aoP3={x:laX+cw+17*sc,y:atY-38*sc};
+  const aoPts=sampleBezier(aoP0,aoP1,aoP2,aoP3,10);
+
+  ctx.strokeStyle=`rgba(${80+Math.floor(sl*45)},62,210,${.5+sl*.45})`;ctx.lineWidth=10*sc;
+  ctx.beginPath();paPts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));ctx.stroke();
+  drawFlowChevrons(ctx,paPts,'rgba(150,140,255,.4)',sc);
+  ctx.fillStyle='#818cf8';ctx.textAlign='right';ctx.fillText('肺動脈',raX-18*sc,atY-38*sc);
+  ctx.strokeStyle=`rgba(${200+Math.floor(sl*50)},25,38,${.5+sl*.45})`;ctx.lineWidth=12*sc;
+  ctx.beginPath();aoPts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));ctx.stroke();
+  drawFlowChevrons(ctx,aoPts,'rgba(255,140,140,.4)',sc);
+  ctx.fillStyle='#f87171';ctx.textAlign='left';ctx.fillText('主動脈',laX+cw+19*sc,atY-42*sc);
+
+  // ═══ CHAMBERS — LV wall clearly thicker than RV wall (real anatomy) ═══
+  const wallBase=6.5*sc;
+  drawChamber(ctx,raX,atY,cw,ah,10*sc, aC*0.9, wallBase*(1+aC*1.35), sc,[96,55,210],[175,145,255], aC, '右心房','(RA) 缺氧血','#c4b5fd','#7c6fcd');
+  drawChamber(ctx,laX,atY,cw,ah,10*sc, aC*0.9, wallBase*(1+aC*1.35), sc,[195,26,45],[255,135,145], aC, '左心房','(LA) 含氧血','#fca5a5','#ef9090');
+  drawChamber(ctx,raX,vtY,cw,vh,10*sc, vC*0.62, wallBase*(1.3+vC*1.7), sc,[46,14,110],[175,125,255], vC, '右心室','(RV) 缺氧血 · 壁薄','#a78bfa','#7c6fcd');
+  drawChamber(ctx,laX,vtY,cw,vh,10*sc, vC*0.78, wallBase*(2.1+vC*2.3), sc,[180,13,20],[255,105,115], vC, '左心室','(LV) 含氧血 · 壁厚','#f87171','#ef9090');
+
+  if(aC>0.08){drawSqueezeArrows(ctx,raX+cw/2,atY+ah/2,cw,ah,aC,sc,'#fbbf24');drawSqueezeArrows(ctx,laX+cw/2,atY+ah/2,cw,ah,aC,sc,'#fbbf24');}
+  if(vC>0.08){drawSqueezeArrows(ctx,raX+cw/2,vtY+vh/2,cw,vh,vC,sc,'#fca5a5');drawSqueezeArrows(ctx,laX+cw/2,vtY+vh/2,cw,vh,vC,sc,'#fca5a5');}
+
+  ctx.setLineDash([4*sc,3*sc]);ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(cx,atY+2*sc);ctx.lineTo(cx,vtY+vh);ctx.stroke();ctx.setLineDash([]);
+
+  // faint outflow-tract guide lines showing the separation from the AV valve
+  ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;ctx.setLineDash([2*sc,2*sc]);
+  ctx.beginPath();ctx.moveTo(avXR,vtY+6*sc);ctx.quadraticCurveTo((avXR+outXR)/2,vtY-4*sc,outXR,vtY-6*sc);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(avXL,vtY+6*sc);ctx.quadraticCurveTo((avXL+outXL)/2,vtY-4*sc,outXL,vtY-6*sc);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Valves — AV valves at center, semilunar valves at the offset outflow tracts
+  drawAVV(ctx,avXR,vtY,av,'#a78bfa',sc,'三尖瓣(3瓣尖)',3);
+  drawAVV(ctx,avXL,vtY,av,'#f87171',sc,'二尖瓣(2瓣尖)',2);
+  drawSLV(ctx,outXR,vtY-13*sc,sl,'#818cf8',sc,'肺動脈瓣(流出道)');
+  drawSLV(ctx,outXL,vtY-13*sc,sl,'#f87171',sc,'主動脈瓣(流出道)');
+
+  if(idx===1&&sub<0.3){
+    const rp=sub/0.3;
+    [avXR,avXL].forEach(vx=>{ctx.beginPath();ctx.arc(vx,vtY,(6+22*rp)*sc,0,Math.PI*2);ctx.strokeStyle=`rgba(239,68,68,${(1-rp)*.55})`;ctx.lineWidth=1.6*sc;ctx.stroke();});
+  }
+  if(idx===3&&sub<0.3){
+    const rp=sub/0.3;
+    [outXR,outXL].forEach(vx=>{ctx.beginPath();ctx.arc(vx,vtY-13*sc,(6+20*rp)*sc,0,Math.PI*2);ctx.strokeStyle=`rgba(59,130,246,${(1-rp)*.55})`;ctx.lineWidth=1.6*sc;ctx.stroke();});
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // CONDUCTION SYSTEM: SA node → atrial walls & septum → AV node
+  // → Bundle of His down septum to APEX → Purkinje fibres upward
+  // ═══════════════════════════════════════════════════════
+  const saNX=raX+cw*.86, saNY=atY+ah*.12;
+  const avNX=cx, avNY=atY+ah+13*sc;
+  const apexPt={x:cx,y:vtY+vh*0.94};
+
+  const pA0={x:saNX,y:saNY}, pA1={x:raX+cw*0.42,y:atY+ah*0.05}, pA2={x:raX+cw*0.16,y:atY+ah*0.68}, pA3={x:avNX,y:avNY};
+  const pB0={x:saNX,y:saNY}, pB1={x:cx,y:atY-8*sc}, pB2={x:laX+cw*0.32,y:atY+ah*0.1}, pB3={x:laX+cw*0.55,y:atY+ah*0.8};
+
+  let atrialProg=0;
+  if(idx===0) atrialProg=smoothstep(sub,0,0.55);
+  else if(idx>0) atrialProg=1;
+  if(atrialProg>0){
+    drawConductionPath(ctx,pA0,pA1,pA2,pA3,atrialProg,'rgba(255,196,40,.85)',sc,'#fde047');
+    drawConductionPath(ctx,pB0,pB1,pB2,pB3,atrialProg,'rgba(255,196,40,.6)',sc,'#fde047');
+  }
+
+  const saOn=idx===0||(idx===5&&sub>0.9);
+  if(saOn){
+    const pp=idx===0?sub:(sub-.9)/.1;
+    const rr2=(7+pp*13)*sc;
+    const gSA=ctx.createRadialGradient(saNX,saNY,1.5*sc,saNX,saNY,rr2);
+    gSA.addColorStop(0,`rgba(255,200,42,${.8-pp*.5})`);gSA.addColorStop(1,'rgba(255,200,42,0)');
+    ctx.beginPath();ctx.arc(saNX,saNY,rr2,0,Math.PI*2);ctx.fillStyle=gSA;ctx.fill();
+  }
+  ctx.beginPath();ctx.arc(saNX,saNY,5*sc,0,Math.PI*2);
+  ctx.fillStyle=saOn?'#fbbf24':'#78350f';ctx.fill();
+  if(saOn){ctx.strokeStyle='#fef08a';ctx.lineWidth=1.5;ctx.stroke();}
+  ctx.fillStyle='#fbbf24';ctx.font=`${7*sc}px Microsoft JhengHei`;ctx.textAlign='left';
+  ctx.fillText('竇房結(SA)',saNX+7*sc,saNY+3*sc);
+
+  const avOn=idx===1&&sub<0.35;
+  if(avOn){const pp=sub/0.35;const rr3=(7+pp*11)*sc;ctx.beginPath();ctx.arc(avNX,avNY,rr3,0,Math.PI*2);ctx.fillStyle=`rgba(167,139,250,${(.62-pp*.42)*.48})`;ctx.fill();}
+  ctx.beginPath();ctx.arc(avNX,avNY,5*sc,0,Math.PI*2);ctx.fillStyle=avOn?'#a78bfa':'#4c1d95';ctx.fill();
+  ctx.fillStyle='#a78bfa';ctx.font=`${7*sc}px Microsoft JhengHei`;ctx.textAlign='center';ctx.fillText('房室結(AV)',avNX,avNY+13*sc);
+
+  let hisProg=0;
+  if(idx===1) hisProg=smoothstep(sub,0.12,0.55);
+  else if(idx>1) hisProg=1;
+  if(hisProg>0){
+    const hp0={x:avNX,y:avNY+6*sc}, hp3=apexPt;
+    const hp1={x:avNX,y:lerp(hp0.y,hp3.y,.33)}, hp2={x:avNX,y:lerp(hp0.y,hp3.y,.66)};
+    drawConductionPath(ctx,hp0,hp1,hp2,hp3,hisProg,'rgba(250,204,21,.9)',sc,'#fef08a');
+    if(hisProg>.55&&hisProg<0.98){ctx.fillStyle='#fde047';ctx.font=`${6.6*sc}px Microsoft JhengHei`;ctx.textAlign='left';ctx.fillText('房室束→心尖',avNX+5*sc,(hp0.y+hp3.y)/2);}
+  }
+
+  let pkProg=0;
+  if(idx===1) pkProg=smoothstep(sub,0.5,1);
+  else if(idx===2) pkProg=Math.min(1,0.5+sub*1.4);
+  else if(idx>2) pkProg=1;
+  if(pkProg>0){
+    const targets=[
+      {x:raX+cw*0.18, y:vtY+vh*0.1},
+      {x:raX+cw*0.82, y:vtY+vh*0.16},
+      {x:laX+cw*0.2,  y:vtY+vh*0.12},
+      {x:laX+cw*0.85, y:vtY+vh*0.06},
+    ];
+    targets.forEach(tg=>{
+      const mid={x:lerp(apexPt.x,tg.x,.55)+(tg.x<cx?-9:9)*sc, y:lerp(apexPt.y,tg.y,.42)};
+      drawConductionPath(ctx,apexPt,mid,mid,tg,pkProg,'rgba(52,211,153,.85)',sc,'#6ee7b7');
+    });
+    if(pkProg>.4){ctx.fillStyle='#34d399';ctx.font=`bold ${7*sc}px Microsoft JhengHei`;ctx.textAlign='center';ctx.fillText('蒲金耶氏纖維：心尖 ↑ 向上傳導至心底',cx,vtY+vh*1.0);}
+  }
+  ctx.beginPath();ctx.arc(apexPt.x,apexPt.y,2.6*sc,0,Math.PI*2);ctx.fillStyle='rgba(226,232,240,.55)';ctx.fill();
+  ctx.fillStyle='rgba(226,232,240,.65)';ctx.font=`${6.4*sc}px Microsoft JhengHei`;ctx.textAlign='center';ctx.fillText('心尖 Apex',apexPt.x,apexPt.y+10*sc);
+
+  // ═══════════════════════════════════════════════════════
+  // BLOOD FLOW — venous return always flowing; AV-gated inflow
+  // through the central AV valve; ejection flow through the
+  // LATERAL outflow tracts only (never crosses the AV valve)
+  // ═══════════════════════════════════════════════════════
+  const clk=S.c.clock;
+  flowParticles(ctx,[svcPts[0],svcPts[1],{x:raX+cw*0.32,y:atY+ah*0.42}],3,clk,0.55,a=>`rgba(150,120,235,${0.5*a})`,2.4,sc);
+  flowParticles(ctx,[ivcPts[0],ivcPts[1],{x:raX+cw*0.32,y:atY+ah*0.62}],3,clk,0.5,a=>`rgba(150,120,235,${0.5*a})`,2.4,sc);
+  flowParticles(ctx,[pvPts[0],pvPts[1],{x:laX+cw*0.68,y:atY+ah*0.5}],3,clk,0.55,a=>`rgba(235,110,120,${0.5*a})`,2.4,sc);
+  // AV-valve crossing (mitral/tricuspid inflow) — centered at avXR/avXL
+  if(av>0.1){
+    flowParticles(ctx,[{x:avXR-cw*0.1,y:atY+ah*0.7},{x:avXR,y:vtY+8*sc},{x:avXR,y:vtY+vh*0.55}],4,clk,0.7+av*1.0,a=>`rgba(150,120,235,${av*0.85*a})`,3,sc);
+    flowParticles(ctx,[{x:avXL+cw*0.1,y:atY+ah*0.7},{x:avXL,y:vtY+8*sc},{x:avXL,y:vtY+vh*0.55}],4,clk,0.7+av*1.0,a=>`rgba(235,110,120,${av*0.85*a})`,3,sc);
+  }
+  // Ejection / arterial runoff — through the OFFSET outflow tracts (outXR/outXL), never through avXR/avXL
+  const paFull=[{x:outXR,y:vtY+vh*0.4},{x:outXR,y:vtY-12*sc},...paPts];
+  const aoFull=[{x:outXL,y:vtY+vh*0.4},{x:outXL,y:vtY-14*sc},...aoPts];
+  const arterialSpeed=0.45+sl*1.35, arterialAlpha=0.32+sl*0.6;
+  flowParticles(ctx,paFull,6,clk,arterialSpeed,a=>`rgba(140,130,240,${arterialAlpha*a})`,2.8,sc);
+  flowParticles(ctx,aoFull,6,clk,arterialSpeed,a=>`rgba(240,90,100,${arterialAlpha*a})`,3,sc);
+
+  const P=PHASES[idx];
+  ctx.fillStyle=P.color;ctx.shadowColor=P.color;ctx.shadowBlur=12;
+  ctx.font=`bold ${11*sc}px Microsoft JhengHei`;ctx.textAlign='center';
+  ctx.fillText(`${idx+1}. ${P.name} (${P.en})`,cx,sz-9*sc);ctx.shadowBlur=0;
+  ctx.fillStyle='#475569';ctx.font=`${8.5*sc}px monospace`;ctx.textAlign='right';
+  ctx.fillText(S.c.mode==='focus'?'單相位放慢示範':'75 BPM',sz-6,16*sc);
+}
+
+function drawChamber(ctx,x,y,w,h,r,shrinkFrac,wallT,sc,baseRGB,bloodRGB,cFrac,l1,l2,lc1,lc2){
+  const cx=x+w/2, cy=y+h/2;
+  wallT=Math.min(wallT,Math.min(w,h)*0.4);
+  const iw=Math.max(6*sc,w-wallT*2-shrinkFrac*w*0.34);
+  const ih=Math.max(6*sc,h-wallT*2-shrinkFrac*h*0.34);
+  const ix=cx-iw/2, iy=cy-ih/2;
+  const mc=`rgb(${Math.min(255,baseRGB[0]+Math.floor(cFrac*30))},${baseRGB[1]},${Math.min(255,baseRGB[2]+Math.floor(cFrac*20))})`;
+  ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=mc;ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=1;ctx.stroke();
+  ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.clip();
+  ctx.strokeStyle='rgba(0,0,0,.15)';ctx.lineWidth=1*sc;
+  const lines=6;
+  for(let i=1;i<lines;i++){const yy=y+(h/lines)*i*(1-cFrac*0.06);ctx.beginPath();ctx.moveTo(x+2,yy);ctx.lineTo(x+w-2,yy+(cFrac*(i%2?2.5:-2.5)*sc));ctx.stroke();}
+  ctx.restore();
+  ctx.beginPath();ctx.roundRect(ix,iy,iw,ih,Math.max(2,r-wallT*.5));
+  if(cFrac>0.03){
+    ctx.fillStyle=`rgba(${bloodRGB[0]},${bloodRGB[1]},${bloodRGB[2]},${.28+cFrac*.5})`;
+    ctx.shadowColor=`rgba(${bloodRGB[0]},${bloodRGB[1]},${bloodRGB[2]},.65)`;ctx.shadowBlur=7*sc*cFrac;
+    ctx.fill();ctx.shadowBlur=0;
+  }else{ ctx.fillStyle=`rgba(${bloodRGB[0]},${bloodRGB[1]},${bloodRGB[2]},.4)`;ctx.fill(); }
+  ctx.strokeStyle=`rgba(${bloodRGB[0]},${bloodRGB[1]},${bloodRGB[2]},.5)`;ctx.lineWidth=1.2;ctx.stroke();
+  ctx.fillStyle=lc1;ctx.font=`bold ${10*sc}px Microsoft JhengHei`;ctx.textAlign='center';ctx.fillText(l1,cx,cy-5*sc);
+  ctx.fillStyle=lc2;ctx.font=`${7.4*sc}px Microsoft JhengHei`;ctx.fillText(l2,cx,cy+7*sc);
+  if(cFrac>0.12){ctx.fillStyle='rgba(251,191,36,.9)';ctx.font=`bold ${6.7*sc}px Microsoft JhengHei`;ctx.fillText('◀ 收縮中 ▶',cx,cy+17*sc);}
+}
+function drawSqueezeArrows(ctx,cx,cy,w,h,frac,sc,color){
+  const dirs=[[-1,0],[1,0],[0,-1],[0,1]];
+  dirs.forEach(([dx,dy])=>{
+    const sx=cx+dx*w*0.44, sy=cy+dy*h*0.4;
+    const ex=cx+dx*w*0.44*(1-frac*0.55), ey=cy+dy*h*0.4*(1-frac*0.55);
+    ctx.save();ctx.globalAlpha=frac*.75;
+    ctx.strokeStyle=color;ctx.lineWidth=1.6*sc;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();
+    const ang=Math.atan2(ey-sy,ex-sx);
+    ctx.beginPath();ctx.moveTo(ex,ey);
+    ctx.lineTo(ex-4.5*sc*Math.cos(ang-0.4),ey-4.5*sc*Math.sin(ang-0.4));
+    ctx.lineTo(ex-4.5*sc*Math.cos(ang+0.4),ey-4.5*sc*Math.sin(ang+0.4));
+    ctx.closePath();ctx.fillStyle=color;ctx.fill();
+    ctx.restore();
+  });
+}
+function drawAVV(ctx,x,y,o,c,sc,lbl,leaflets){
+  const spread=9*sc, dip=9*sc;
+  const n=leaflets;
+  ctx.lineCap='round';ctx.lineJoin='round';
+  for(let i=0;i<n;i++){
+    const frac=(i/(n-1))-0.5;
+    const attX=x+frac*spread*2, attY=y;
+    const closedTip={x:x,y:y-dip*0.9};
+    const openTip={x:x+frac*spread*1.5,y:y+dip*1.7};
+    const tip={x:lerp(closedTip.x,openTip.x,o),y:lerp(closedTip.y,openTip.y,o)};
+    ctx.save();ctx.globalAlpha=.3+o*.14;ctx.fillStyle=c;
+    ctx.beginPath();
+    ctx.moveTo(attX,attY);
+    ctx.quadraticCurveTo(lerp(attX,tip.x,.5)+frac*4*sc,lerp(attY,tip.y,.5),tip.x,tip.y);
+    ctx.quadraticCurveTo(lerp(x,tip.x,.5),lerp(closedTip.y,tip.y,.5)+2*sc,x,y-1*sc);
+    ctx.closePath();ctx.fill();ctx.restore();
+    ctx.strokeStyle=c;ctx.lineWidth=1.6*sc;ctx.stroke();
+    if(o>0.2){ ctx.strokeStyle=`rgba(255,255,255,${.22*o})`;ctx.lineWidth=.7;
+      ctx.beginPath();ctx.moveTo(tip.x,tip.y);ctx.lineTo(x+frac*3*sc,y+dip*2.3);ctx.stroke(); }
+  }
+  ctx.fillStyle=c;ctx.font=`${7.3*sc}px Microsoft JhengHei`;ctx.textAlign='center';
+  ctx.fillText(lbl,x,y+dip*2.6+9*sc);
+}
+function drawSLV(ctx,x,y,o,c,sc,lbl){
+  const r=7.5*sc;
+  ctx.lineCap='round';
+  for(let i=0;i<3;i++){
+    const ang0=-Math.PI/2 + i*(Math.PI*2/3);
+    const closedAng=ang0*0.28;
+    const openAng=ang0*1.05;
+    const a=lerp(closedAng,openAng,o);
+    const ex=x+Math.cos(a+Math.PI/2)*r*0.9, ey=y+Math.sin(a+Math.PI/2)*r*0.55;
+    ctx.strokeStyle=c;ctx.lineWidth=1.8*sc;ctx.globalAlpha=.5+o*.35;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+Math.cos(a)*r*0.5,y+Math.sin(a)*r*0.3,ex,ey);ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  if(o<0.4){ ctx.strokeStyle=`rgba(255,255,255,${(1-o)*.35})`;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x,y-r*0.5);ctx.lineTo(x,y+r*0.15);ctx.stroke(); }
+  ctx.fillStyle=c;ctx.font=`${6.4*sc}px Microsoft JhengHei`;ctx.textAlign='center';
+  ctx.fillText(lbl,x,y-r*1.5);
+}
+
+// ══════════════════════════════════════════════════════════
+// TAB 2 – FEEDBACK
+// ══════════════════════════════════════════════════════════
+function calcPhysio(){
+  const{co2,ex,str}=S.f,d=co2-40;
+  const br=Math.max(8,Math.min(55,15+d*2.5+ex*35+str*10));
+  const bd=Math.max(40,Math.min(280,100+d*8+ex*140+str*30));
+  const symp=Math.min(1,.2+ex*.72+str*.5);
+  const vagus=Math.max(.08,1-symp*.82);
+  const hr=Math.max(38,Math.min(195,72+(symp-.2)*82+str*52));
+  const ct=Math.max(55,Math.min(200,100+(symp-.2)*80+str*62));
+  const co2Out=hr*(70*(ct/100)*(1+ex*.5))/1000;
+  return{br,bd,hr,ct,co2Out,symp,vagus};
+}
+
+function updateFeedback(){
+  S.f.co2=+document.getElementById('co2-slider').value;
+  S.f.ex=+document.getElementById('ex-slider').value/100;
+  S.f.str=+document.getElementById('str-slider').value/100;
+  document.getElementById('co2-display').textContent=S.f.co2.toFixed(0)+' mmHg';
+  document.getElementById('ex-display').textContent=Math.round(S.f.ex*100)+'%';
+  document.getElementById('str-display').textContent=Math.round(S.f.str*100)+'%';
+  const d=S.f.co2-40,cs=document.getElementById('co2-status');
+  if(d<-2){cs.textContent='● 低碳酸血症';cs.className='text-blue-400';}
+  else if(d>2){cs.textContent='● 高碳酸血症';cs.className='text-red-400';}
+  else{cs.textContent='● 正常範圍';cs.className='text-green-400';}
+  const p=calcPhysio();
+  document.getElementById('d-br').textContent=p.br.toFixed(0);
+  document.getElementById('d-bd').textContent=p.bd.toFixed(0);
+  document.getElementById('d-hr').textContent=p.hr.toFixed(0);
+  document.getElementById('d-ct').textContent=p.ct.toFixed(0);
+  document.getElementById('d-co').textContent=p.co2Out.toFixed(1);
+  const sp=Math.round(p.symp*100),vp=Math.round(p.vagus*100),ap=Math.round(S.f.str*100);
+  ['symp','vagus','adr'].forEach((k,i)=>{const v=[sp,vp,ap][i];document.getElementById(k+'-pct').textContent=v+'%';document.getElementById(k+'-bar').style.width=v+'%';});
+  updateExpl(p);
+}
+function resetFeedback(){['co2-slider','ex-slider','str-slider'].forEach((id,i)=>{document.getElementById(id).value=[40,0,0][i];});updateFeedback();}
+
+function updateExpl(p){
+  const{co2,ex,str}=S.f,d=co2-40;
+  const sp=Math.round(p.symp*100), vp=Math.round(p.vagus*100);
+  let parts=[];
+  parts.push(`【自主神經傳導物質對心臟的作用－恆定機制】迷走神經（副交感）末梢釋放乙醯膽鹼(ACh)，結合SA node與AV node的蕈毒鹼M2受體（Gi偶聯），促使G蛋白βγ次單元活化GIRK鉀通道(IK,ACh)，K⁺外流增加使細胞膜過極化，減慢SA node自發去極化速率並減慢AV node傳導；ACh對心房肌收縮力略有抑制，但對心室肌收縮力影響甚微（心室迷走神經支配稀少）→ 目前迷走張力${vp}%，心跳減慢。交感神經末梢釋放去甲腎上腺素(NE)，結合心臟β1腎上腺素受體（Gs偶聯），活化腺苷酸環化酶使cAMP↑，促進If電流與L-型Ca²⁺通道開放，加速SA node去極化、增加AV node傳導速度，並增加心房與心室肌細胞內Ca²⁺濃度而增強收縮力 → 目前交感活性${sp}%，心跳與收縮力增強。`);
+  if(Math.abs(d)<1.5&&ex<.05&&str<.05){parts.push('【穩態維持中】血液CO₂維持40 mmHg（滑桿置中），pH≈7.4。延腦中枢化學感受器（偵測腦脊液pH，主要驅動力）與頸動脈體（周邊，輔助）維持適量神經脈衝，呼吸頻率15次/分鐘；此時以迷走張力為主，心跳72 BPM，心輸出量5 L/min，負反饋機制正常運作。');}
+  else{
+    if(d>1.5)parts.push(`【CO₂↑高碳酸血症】血液CO₂升至${co2}mmHg → CO₂通過血腦障壁進入腦脊液 → H₂CO₃↑ → pH↓ → 延腦中枢化學感受器（主要）與頸動脈體（次要）偵測 → 呼吸中樞神經脈衝連續增強 → 呼吸速率↑至${p.br.toFixed(0)}次/分鐘，深度↑至${p.bd.toFixed(0)}% → CO₂被排出，pH回升（負反饋恢復穩態）。`);
+    if(d<-1.5)parts.push(`【CO₂↓低碳酸血症】血液CO₂降至${co2}mmHg → pH↑ → 中枢與周邊化學感受器脈衝減少 → 呼吸速率↓至${p.br.toFixed(0)}次/分鐘，深度↓至${p.bd.toFixed(0)}% → CO₂重新積累，pH回降（負反饋恢復穩態）。`);
+    if(ex>.05)parts.push(`【運動${Math.round(ex*100)}%】肌肉代謝↑ → 交感（NE）活性↑ → 心跳↑至${p.hr.toFixed(0)}BPM，心肌收縮力↑至${p.ct.toFixed(0)}%，心輸出量↑至${p.co2Out.toFixed(1)}L/min。`);
+    if(str>.05)parts.push(`【壓力/恐懼${Math.round(str*100)}%】交感神經興奮並刺激腎上腺髓質分泌腎上腺素進入血液，同樣作用於β1受體 → 心跳↑至${p.hr.toFixed(0)}BPM，收縮力↑至${p.ct.toFixed(0)}%（激素經血液作用持久且廣泛，神經直接作用則快速局部）。`);
+  }
+  document.getElementById('expl-box').textContent=parts.join(' ');
+}
+
+function startFeedback(){
+  cancelAnimationFrame(S.f.raf);
+  function loop(ts){if(S.tab!==2)return;S.f.t=ts/1000;const p=calcPhysio();renderResp(p);renderCard2(p);renderPathway();S.f.raf=requestAnimationFrame(loop);}
+  S.f.raf=requestAnimationFrame(loop);
+}
+
+// ──────── RESPIRATION ────────
+function renderResp(p){
+  const cv=document.getElementById('resp-canvas');if(!cv)return;
+  const cont=document.getElementById('resp-cont');
+  const W=Math.max(120,cont.clientWidth-2),H=Math.max(120,cont.clientHeight-2);
+  const ctx=hiDPI(cv,W,H);
+  const bgG=ctx.createLinearGradient(0,0,0,H);
+  bgG.addColorStop(0,'#051620');bgG.addColorStop(1,'#020a12');
+  ctx.fillStyle=bgG;ctx.fillRect(0,0,W,H);
+
+  const t=S.f.t,bp=60/p.br,bc=(t%bp)/bp;
+  const inH=bc<.4,bP=inH?bc/.4:(bc-.4)/.6;
+  const exp=(inH?Math.sin(bP*Math.PI/2):Math.cos(bP*Math.PI/2))*(p.bd/100);
+  const cx=W/2,cy=H*.42,lX=exp*17,lY=exp*14;
+
+  const glow=ctx.createRadialGradient(cx,cy,10,cx,cy,110);
+  glow.addColorStop(0,'rgba(94,234,212,.10)');glow.addColorStop(1,'rgba(94,234,212,0)');
+  ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+
+  [-1,1].forEach(side=>{
+    const lg=ctx.createRadialGradient(cx+side*(27+lX)*0.4,cy-20,4,cx+side*(27+lX),cy-5+lY*.38,58+lX);
+    lg.addColorStop(0,`rgba(${210+Math.floor(exp*30)},120,120,.6)`);
+    lg.addColorStop(1,`rgba(${140+Math.floor(exp*70)},40,46,.42)`);
+    ctx.beginPath();ctx.ellipse(cx+side*(27+lX),cy-5+lY*.38,23+lX,50+lY,side*-.07,0,Math.PI*2);
+    ctx.fillStyle=lg;ctx.fill();
+    ctx.strokeStyle='rgba(220,110,110,.45)';ctx.lineWidth=1.4;ctx.stroke();
+  });
+
+  for(let i=0;i<6;i++){
+    const ry=cy-58+(i*(108+lY)/6),rw=44+lX*.55+i*3.4,al=.22+(i/6)*.3;
+    ctx.strokeStyle=`rgba(205,190,168,${al})`;ctx.lineWidth=2.2;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(cx+2,ry);ctx.bezierCurveTo(cx+rw*.3,ry-7,cx+rw*.7,ry-7,cx+rw,ry+10);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx-2,ry);ctx.bezierCurveTo(cx-rw*.3,ry-7,cx-rw*.7,ry-7,cx-rw,ry+10);ctx.stroke();
+  }
+  const stG=ctx.createLinearGradient(cx,cy-62,cx,cy+52);
+  stG.addColorStop(0,'rgba(225,210,190,.5)');stG.addColorStop(1,'rgba(225,210,190,.25)');
+  ctx.strokeStyle=stG;ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(cx,cy-62);ctx.lineTo(cx,cy+52);ctx.stroke();
+
+  ctx.strokeStyle='rgba(110,200,225,.85)';ctx.lineWidth=6.5;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(cx,5);ctx.lineTo(cx,cy-60);ctx.stroke();
+  for(let y=13;y<cy-60;y+=9){ctx.strokeStyle='rgba(80,165,190,.35)';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(cx-4.3,y);ctx.lineTo(cx+4.3,y);ctx.stroke();}
+  ctx.strokeStyle='rgba(95,185,210,.7)';ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(cx,cy-60);ctx.lineTo(cx-23,cy-46);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,cy-60);ctx.lineTo(cx+23,cy-46);ctx.stroke();
+
+  const dY=cy+50+exp*14,flat=exp*.85;
+  const dG=ctx.createLinearGradient(cx-86,dY,cx+86,dY);
+  dG.addColorStop(0,'rgba(250,170,60,.5)');dG.addColorStop(.5,'rgba(252,140,42,.95)');dG.addColorStop(1,'rgba(250,170,60,.5)');
+  ctx.strokeStyle=dG;ctx.lineWidth=5;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(cx-86-lX*.4,dY-5);ctx.bezierCurveTo(cx-22,dY-18+flat*17,cx+22,dY-18+flat*17,cx+86+lX*.4,dY-5);ctx.stroke();
+
+  ctx.font='bold 8px Microsoft JhengHei';ctx.textAlign='center';
+  ctx.fillStyle='#fb923c';ctx.fillText('橫膈膜',cx,dY+13);
+  ctx.fillStyle='#67e8f9';ctx.textAlign='left';ctx.fillText('氣管',cx+4,14);
+  ctx.fillStyle='#5eead4';ctx.textAlign='center';
+  ctx.font='bold 8.5px Microsoft JhengHei';
+  ctx.fillText(inH?`吸氣 ↑ ${Math.round(exp*100)}%`:'呼氣 ↓',cx,H-6);
+
+  const d2=S.f.co2-40;
+  const act=clamp01((Math.abs(d2))/16);
+  const dirColor=d2>=0?'rgba(251,146,60,':'rgba(96,165,250,';
+  const nc=1+Math.round(act*7), speed2=0.5+act*2.2;
+  const nx=cx+W*.4;
+  ctx.strokeStyle=dirColor+(0.1+act*0.2)+')';ctx.lineWidth=1.2;ctx.setLineDash([3,5]);
+  ctx.beginPath();ctx.moveTo(nx,10);ctx.lineTo(nx,dY-4);ctx.stroke();ctx.setLineDash([]);
+  for(let i=0;i<nc;i++){const ti=(S.f.t*speed2+i/nc)%1,ny=10+ti*(dY-14);ctx.beginPath();ctx.arc(nx,ny,2.4+act*1.1,0,Math.PI*2);ctx.fillStyle=dirColor+(0.45+act*0.5)+')';ctx.shadowColor=d2>=0?'#fb923c':'#60a5fa';ctx.shadowBlur=4+act*5;ctx.fill();ctx.shadowBlur=0;}
+  ctx.fillStyle=d2>=0?'#fb923c':'#60a5fa';ctx.font='bold 7.5px Microsoft JhengHei';ctx.textAlign='center';
+  ctx.fillText(d2>=0?`脈衝強度 ${Math.round(act*100)}%↑`:`脈衝強度 ${Math.round(act*100)}%↓`,nx,H-4);
+}
+
+// ──────── SA NODE & MYOCARDIUM: ACh / NE mechanism panel ────────
+function renderCard2(p){
+  const cv=document.getElementById('cardiac2-canvas');if(!cv)return;
+  const cont=document.getElementById('cardiac2-cont');
+  const W=Math.max(120,cont.clientWidth-2),H=Math.max(120,cont.clientHeight-2);
+  const ctx=hiDPI(cv,W,H);
+  const bgG=ctx.createLinearGradient(0,0,0,H);
+  bgG.addColorStop(0,'#180508');bgG.addColorStop(1,'#0a0308');
+  ctx.fillStyle=bgG;ctx.fillRect(0,0,W,H);
+  const t=S.f.t,hp=60/p.hr,hc=(t%hp)/hp;
+  const beat=hc<.3?Math.sin(hc/.3*Math.PI):0;
+  const sc=Math.min(W,H)/300,cx=W/2,cy=H*.48;
+  drawAnatHeart(ctx,cx,cy,sc,beat,p.ct/100,p.symp,S.f.str,t);
+  const aoA=.4+beat*.55;
+  ctx.strokeStyle=`rgba(230,45,60,${aoA})`;ctx.lineWidth=9*sc;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(cx-10*sc,cy-42*sc);ctx.bezierCurveTo(cx-24*sc,cy-80*sc,cx+14*sc,cy-84*sc,cx+W*.37,cy-54*sc);ctx.stroke();
+  ctx.strokeStyle=`rgba(85,82,225,${aoA})`;ctx.lineWidth=7*sc;
+  ctx.beginPath();ctx.moveTo(cx+10*sc,cy-42*sc);ctx.bezierCurveTo(cx+28*sc,cy-78*sc,cx+14*sc,cy-84*sc,cx-W*.28,cy-60*sc);ctx.stroke();
+  ctx.fillStyle='#fca5a5';ctx.font=`bold ${8*sc}px Microsoft JhengHei`;ctx.textAlign='center';
+  ctx.fillText('主動脈',cx+W*.37,cy-63*sc);
+  ctx.fillStyle='#a5b4fc';ctx.fillText('肺動脈',cx-W*.28,cy-69*sc);
+
+  const sX=cx+20*sc,sY=cy-26*sc;
+  if(hc<.18){const f=1-hc/.18;ctx.beginPath();ctx.arc(sX,sY,3+f*7,0,Math.PI*2);ctx.fillStyle=`rgba(251,191,36,${f*.7})`;ctx.shadowColor='#fbbf24';ctx.shadowBlur=11*f;ctx.fill();ctx.shadowBlur=0;}
+  ctx.beginPath();ctx.arc(sX,sY,4.2*sc,0,Math.PI*2);ctx.fillStyle=hc<.18?'#fbbf24':'#78350f';ctx.fill();
+  ctx.fillStyle='#fde047';ctx.font=`${7.5*sc}px Microsoft JhengHei`;ctx.textAlign='left';ctx.fillText('竇房結(SA)',sX+5,sY+3);
+
+  drawAutonomicNT(ctx,cx,cy,sc,p,t,W,H,sX,sY);
+
+  ctx.fillStyle='#94a3b8';ctx.font=`bold ${8*sc}px Microsoft JhengHei`;ctx.textAlign='right';
+  ctx.fillText(`${p.hr.toFixed(0)} BPM`,W-4,H-13);
+  ctx.fillStyle='#818cf8';ctx.fillText(`${p.co2Out.toFixed(1)} L/min`,W-4,H-3);
+}
+
+// Draws ACh (vagal) and NE (sympathetic) neurotransmitter release + receptor
+// effects: ACh→M2 receptor→GIRK K+ channel→SA node hyperpolarization (↓HR);
+// NE→β1 receptor→↑cAMP→↑Ca2+ influx→SA node accelerates (↑HR) and
+// ventricular muscle contracts harder (↑contractility).
+function drawAutonomicNT(ctx,cx,cy,sc,p,t,W,H,sX,sY){
+  const vagusAct=p.vagus, sympAct=p.symp;
+
+  // Vagus terminal -> SA node (ACh, M2 receptor, K+ efflux)
+  const vT={x:sX-17*sc,y:sY-15*sc};
+  ctx.beginPath();ctx.arc(vT.x,vT.y,2.6*sc,0,Math.PI*2);ctx.fillStyle='rgba(96,165,250,.85)';ctx.fill();
+  ctx.strokeStyle='rgba(96,165,250,.35)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(vT.x,vT.y);ctx.lineTo(sX-3*sc,sY-2*sc);ctx.stroke();
+  const nAch=1+Math.round(vagusAct*5);
+  for(let i=0;i<nAch;i++){
+    const ti=((t*(0.6+vagusAct*1.6))+i/nAch)%1;
+    const px=lerp(vT.x,sX,ti), py=lerp(vT.y,sY,ti);
+    ctx.beginPath();ctx.arc(px,py,1.8*sc,0,Math.PI*2);
+    ctx.fillStyle=`rgba(96,165,250,${0.4+vagusAct*0.5})`;ctx.shadowColor='#60a5fa';ctx.shadowBlur=3+vagusAct*4;ctx.fill();ctx.shadowBlur=0;
+  }
+  if(vagusAct>0.12){
+    const kPulse=0.5+0.5*Math.sin(t*3);
+    ctx.fillStyle=`rgba(147,197,253,${0.35+vagusAct*0.45*kPulse})`;
+    ctx.font=`bold ${6.2*sc}px monospace`;ctx.textAlign='center';
+    ctx.fillText('K⁺↑',sX,sY-12*sc-kPulse*2*sc);
+  }
+  ctx.fillStyle='rgba(147,197,253,.92)';ctx.font=`bold ${6.4*sc}px Microsoft JhengHei`;ctx.textAlign='left';
+  ctx.fillText('迷走 ACh→M2',vT.x-4*sc,vT.y-4*sc);
+
+  // Sympathetic terminal -> SA node (NE, beta1, chronotropic)
+  const sT={x:sX+19*sc,y:sY-13*sc};
+  ctx.beginPath();ctx.arc(sT.x,sT.y,2.6*sc,0,Math.PI*2);ctx.fillStyle='rgba(251,146,60,.85)';ctx.fill();
+  ctx.strokeStyle='rgba(251,146,60,.35)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(sT.x,sT.y);ctx.lineTo(sX+3*sc,sY-2*sc);ctx.stroke();
+  const nNE=1+Math.round(sympAct*5);
+  for(let i=0;i<nNE;i++){
+    const ti=((t*(0.6+sympAct*1.8))+i/nNE)%1;
+    const px=lerp(sT.x,sX,ti), py=lerp(sT.y,sY,ti);
+    ctx.beginPath();ctx.arc(px,py,1.8*sc,0,Math.PI*2);
+    ctx.fillStyle=`rgba(251,146,60,${0.4+sympAct*0.5})`;ctx.shadowColor='#fb923c';ctx.shadowBlur=3+sympAct*4;ctx.fill();ctx.shadowBlur=0;
+  }
+  ctx.fillStyle='rgba(253,186,116,.92)';ctx.font=`bold ${6.4*sc}px Microsoft JhengHei`;ctx.textAlign='right';
+  ctx.fillText('交感 NE→β1',sT.x+4*sc,sT.y-4*sc);
+
+  // NE effect at ventricular muscle (inotropic — Ca2+ influx, contractility)
+  const mX=cx+48*sc, mY=cy+36*sc;
+  if(sympAct>0.12){
+    const term={x:mX-15*sc,y:mY-11*sc};
+    ctx.beginPath();ctx.arc(term.x,term.y,2.3*sc,0,Math.PI*2);ctx.fillStyle='rgba(251,146,60,.75)';ctx.fill();
+    const nNE2=1+Math.round(sympAct*4);
+    for(let i=0;i<nNE2;i++){
+      const ti=((t*(0.5+sympAct*1.5))+i/nNE2)%1;
+      const px=lerp(term.x,mX,ti), py=lerp(term.y,mY,ti);
+      ctx.beginPath();ctx.arc(px,py,1.6*sc,0,Math.PI*2);
+      ctx.fillStyle=`rgba(251,146,60,${0.35+sympAct*0.45})`;ctx.fill();
+    }
+    const caPulse=0.5+0.5*Math.sin(t*3.4);
+    ctx.fillStyle=`rgba(252,165,165,${0.3+sympAct*0.45*caPulse})`;
+    ctx.font=`bold ${6.2*sc}px monospace`;ctx.textAlign='center';
+    ctx.fillText('Ca²⁺↑',mX,mY+10*sc+caPulse*2*sc);
+    ctx.fillStyle='rgba(253,186,116,.85)';ctx.font=`${5.8*sc}px Microsoft JhengHei`;
+    ctx.fillText('心肌收縮力↑',mX,mY+18*sc);
+  } else {
+    ctx.fillStyle='rgba(148,163,184,.35)';ctx.font=`${5.8*sc}px Microsoft JhengHei`;ctx.textAlign='center';
+    ctx.fillText('（交感張力低，NE作用弱）',mX,mY+10*sc);
+  }
+}
+
+function drawAnatHeart(ctx,cx,cy,sc,beat,ctPct,symp,str,t){
+  const bs=1+beat*.07*ctPct;
+  ctx.save();ctx.translate(cx,cy);ctx.scale(bs,bs);ctx.translate(-cx,-cy);
+  const ht=90*sc,hw=62*sc,sw=7*sc,aH=33*sc;
+  const atY=cy-ht*.32,avY=cy-ht*.05,apY=cy+ht*.6;
+  ctx.beginPath();
+  ctx.moveTo(cx-hw,avY-aH*.6);
+  ctx.bezierCurveTo(cx-hw,atY-aH*.88,cx-sw*.4,atY-aH*.92,cx,atY-aH*.9);
+  ctx.bezierCurveTo(cx+sw*.4,atY-aH*.92,cx+hw,atY-aH*.88,cx+hw,avY-aH*.6);
+  ctx.lineTo(cx+hw*.32,apY-ht*.1);
+  ctx.bezierCurveTo(cx+hw*.12,apY+ht*.02,cx+hw*.04,apY+ht*.06,cx,apY+ht*.06);
+  ctx.bezierCurveTo(cx-hw*.04,apY+ht*.02,cx-hw*.12,apY+ht*.02,cx-hw*.32,apY-ht*.1);
+  ctx.closePath();
+  const hG=ctx.createLinearGradient(cx-hw,atY-aH*.9,cx+hw,apY+ht*.06);
+  hG.addColorStop(0,'rgba(28,7,7,.97)');hG.addColorStop(1,'rgba(48,12,12,.96)');
+  ctx.fillStyle=hG;ctx.fill();
+  ctx.strokeStyle='rgba(190,55,55,.42)';ctx.lineWidth=2*sc;ctx.stroke();
+
+  ctx.beginPath();ctx.moveTo(cx-sw/2,atY);
+  ctx.bezierCurveTo(cx-sw/2,atY-aH*.82,cx-hw+2*sc,atY-aH*.85,cx-hw+2*sc,avY-aH*.52);
+  ctx.bezierCurveTo(cx-hw+2*sc,avY,cx-sw/2,avY,cx-sw/2,avY);ctx.closePath();
+  ctx.fillStyle=`rgba(72,36,195,${.7+beat*.15})`;ctx.fill();
+  ctx.strokeStyle='rgba(115,82,220,.35)';ctx.lineWidth=1.5*sc;ctx.stroke();
+  ctx.fillStyle='#c4b5fd';ctx.font=`bold ${7.6*sc}px Microsoft JhengHei`;ctx.textAlign='center';
+  ctx.fillText('右心房 RA',cx-hw*.55,atY-aH*.3);
+  ctx.fillStyle='#8579b8';ctx.font=`${6.2*sc}px Microsoft JhengHei`;ctx.fillText('缺氧血',cx-hw*.55,atY-aH*.12);
+
+  ctx.beginPath();ctx.moveTo(cx+sw/2,atY);
+  ctx.bezierCurveTo(cx+sw/2,atY-aH*.82,cx+hw-2*sc,atY-aH*.85,cx+hw-2*sc,avY-aH*.52);
+  ctx.bezierCurveTo(cx+hw-2*sc,avY,cx+sw/2,avY,cx+sw/2,avY);ctx.closePath();
+  ctx.fillStyle=`rgba(168,20,32,${.72+beat*.18})`;ctx.fill();
+  ctx.strokeStyle='rgba(225,70,80,.35)';ctx.lineWidth=1.5*sc;ctx.stroke();
+  ctx.fillStyle='#fca5a5';ctx.font=`bold ${7.6*sc}px Microsoft JhengHei`;ctx.fillText('左心房 LA',cx+hw*.55,atY-aH*.3);
+  ctx.fillStyle='#d18585';ctx.font=`${6.2*sc}px Microsoft JhengHei`;ctx.fillText('含氧血',cx+hw*.55,atY-aH*.12);
+
+  ctx.beginPath();ctx.moveTo(cx-sw/2,avY);ctx.lineTo(cx-hw*.3,apY-ht*.12);
+  ctx.bezierCurveTo(cx-hw*.25,apY-ht*.04,cx-hw*.07,apY+ht*.02,cx,apY+ht*.02);
+  ctx.bezierCurveTo(cx-hw*.14,cy+ht*.28,cx-hw*.65,cy+ht*.14,cx-hw,cy-ht*.05);
+  ctx.bezierCurveTo(cx-hw,avY,cx-sw/2,avY,cx-sw/2,avY);ctx.closePath();
+  const rvR=Math.floor(48+beat*48),rvB=Math.floor(118-beat*55);
+  ctx.fillStyle=`rgba(${rvR},14,${rvB},.9)`;ctx.fill();
+  ctx.strokeStyle=`rgba(145,95,225,${.25+beat*.38})`;ctx.lineWidth=1.4*sc;ctx.stroke();
+  ctx.fillStyle='#a78bfa';ctx.font=`bold ${7.6*sc}px Microsoft JhengHei`;ctx.fillText('右心室 RV(壁薄)',cx-hw*.58,cy+ht*.07);
+  ctx.fillStyle='#8579b8';ctx.font=`${6.2*sc}px Microsoft JhengHei`;ctx.fillText('缺氧血',cx-hw*.58,cy+ht*.17);
+
+  ctx.beginPath();ctx.moveTo(cx+sw/2,avY);ctx.lineTo(cx+hw*.3,apY-ht*.12);
+  ctx.bezierCurveTo(cx+hw*.25,apY-ht*.04,cx+hw*.07,apY+ht*.02,cx,apY+ht*.02);
+  ctx.bezierCurveTo(cx+hw*.1,cy+ht*.33,cx+hw*.52,cy+ht*.17,cx+hw*.76,cy+ht*.04);
+  ctx.bezierCurveTo(cx+hw,cy-ht*.04,cx+hw,avY,cx+sw/2,avY);ctx.closePath();
+  const lvR=Math.floor(178+beat*68);
+  ctx.fillStyle=`rgba(${lvR},15,22,.94)`;ctx.fill();
+  ctx.strokeStyle=`rgba(245,85,95,${.3+beat*.45})`;ctx.lineWidth=2.6*sc;ctx.stroke();
+  ctx.fillStyle='#f87171';ctx.font=`bold ${7.6*sc}px Microsoft JhengHei`;ctx.fillText('左心室 LV(壁厚)',cx+hw*.6,cy+ht*.07);
+  ctx.fillStyle='#d18585';ctx.font=`${6.2*sc}px Microsoft JhengHei`;ctx.fillText('含氧血',cx+hw*.6,cy+ht*.17);
+
+  ctx.setLineDash([3*sc,2.5*sc]);ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=1.3;
+  ctx.beginPath();ctx.moveTo(cx,atY);ctx.lineTo(cx,avY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,avY);ctx.lineTo(cx,apY-ht*.1);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.moveTo(cx-hw,avY);ctx.lineTo(cx+hw,avY);ctx.stroke();
+
+  const avOp=beat<.12;
+  ctx.strokeStyle=avOp?'rgba(167,139,250,.7)':'rgba(167,139,250,.3)';ctx.lineWidth=2.2*sc;ctx.lineCap='round';
+  if(avOp){ctx.beginPath();ctx.moveTo(cx-sw/2-1.5*sc,avY);ctx.lineTo(cx-sw/2-1.5*sc-5.5*sc,avY-6.5*sc);ctx.stroke();}
+  else{ctx.beginPath();ctx.moveTo(cx-hw*.16,avY);ctx.lineTo(cx-sw/2,avY-4*sc);ctx.stroke();}
+  ctx.strokeStyle=avOp?'rgba(248,113,113,.7)':'rgba(248,113,113,.3)';
+  if(avOp){ctx.beginPath();ctx.moveTo(cx+sw/2+1.5*sc,avY);ctx.lineTo(cx+sw/2+1.5*sc+5.5*sc,avY-6.5*sc);ctx.stroke();}
+  else{ctx.beginPath();ctx.moveTo(cx+hw*.16,avY);ctx.lineTo(cx+sw/2,avY-4*sc);ctx.stroke();}
+  ctx.restore();
+}
+
+// ──────── PATHWAY DIAGRAM ────────
+function renderPathway(){
+  const cv=document.getElementById('pathway-canvas');if(!cv)return;
+  const cont=document.getElementById('pathway-cont');
+  const W=Math.max(260,cont.clientWidth-4),H=Math.max(120,cont.clientHeight-4);
+  const ctx=hiDPI(cv,W,H);
+  const bgG=ctx.createLinearGradient(0,0,0,H);
+  bgG.addColorStop(0,'#040e1c');bgG.addColorStop(1,'#020810');
+  ctx.fillStyle=bgG;ctx.fillRect(0,0,W,H);
+
+  const t=S.f.t,d=S.f.co2-40;
+  const actHigh = d>0 ? clamp01(d/15) : 0;
+  const actLow  = d<0 ? clamp01(-d/15) : 0;
+  const yHi=H*.18,yLo=H*.82,yMid=H*.5;
+  const bw=Math.min(112,W*.16),bh=Math.min(46,H*.27);
+  const xc=[W*.11,W*.34,W*.58,W*.81];
+
+  if(actHigh>0){const g=ctx.createLinearGradient(0,0,0,H*.42);g.addColorStop(0,`rgba(217,119,6,${0.14*actHigh})`);g.addColorStop(1,'rgba(217,119,6,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H*.42);}
+  if(actLow>0){const g=ctx.createLinearGradient(0,H,0,H*.58);g.addColorStop(0,`rgba(16,120,60,${0.14*actLow})`);g.addColorStop(1,'rgba(16,120,60,0)');ctx.fillStyle=g;ctx.fillRect(0,H*.58,W,H*.42);}
+
+  const hdrs=['感受器','控制中心','效應器','反應'];
+  ctx.font=`bold ${Math.min(10,H*.05)}px Microsoft JhengHei`;ctx.textAlign='center';ctx.fillStyle='rgba(148,163,184,.5)';
+  xc.forEach((x,i)=>ctx.fillText(hdrs[i],x,H*.075));
+
+  const haBase=0.32+actHigh*0.68;
+  pCard(ctx,xc[0],yHi,bw,bh,haBase,actHigh,'#f59e0b','感受器','中枢化學感受器','(延腦，主要)');
+  pCard(ctx,xc[1],yHi,bw,bh,haBase,actHigh,'#f59e0b','控制中心','呼吸中樞','(延腦)');
+  pCard(ctx,xc[2],yHi,bw,bh,haBase,actHigh,'#f59e0b','效應器','肋間肌／','橫膈膜肌肉');
+  pCard(ctx,xc[3],yHi,bw,bh,haBase,actHigh,'#fb923c','反應','呼吸速率 ↑','呼吸深度 ↑');
+
+  const laBase=0.32+actLow*0.68;
+  pCard(ctx,xc[0],yLo,bw,bh,laBase,actLow,'#22c55e','感受器','中枢化學感受器','(延腦，主要)');
+  pCard(ctx,xc[1],yLo,bw,bh,laBase,actLow,'#22c55e','控制中心','呼吸中樞','(延腦)');
+  pCard(ctx,xc[2],yLo,bw,bh,laBase,actLow,'#22c55e','效應器','肋間肌／','橫膈膜肌肉');
+  pCard(ctx,xc[3],yLo,bw,bh,laBase,actLow,'#4ade80','反應','呼吸速率 ↓','呼吸深度 ↓');
+
+  const nw=bw*1.3,nh=bh*.85;
+  const pulseR=Math.max(0,1-actHigh-actLow)*(0.5+0.5*Math.sin(t*2.4));
+  if(pulseR>0){ctx.beginPath();ctx.roundRect(W/2-nw/2-4*pulseR,yMid-nh/2-4*pulseR,nw+8*pulseR,nh+8*pulseR,9);ctx.strokeStyle=`rgba(96,165,250,${.35*pulseR})`;ctx.lineWidth=1.5;ctx.stroke();}
+  ctx.save();ctx.shadowColor='rgba(96,165,250,.35)';ctx.shadowBlur=14;
+  ctx.beginPath();ctx.roundRect(W/2-nw/2,yMid-nh/2,nw,nh,8);
+  const cG=ctx.createLinearGradient(W/2-nw/2,yMid-nh/2,W/2+nw/2,yMid+nh/2);
+  cG.addColorStop(0,'rgba(59,130,246,.16)');cG.addColorStop(1,'rgba(37,99,235,.1)');
+  ctx.fillStyle=cG;ctx.fill();ctx.restore();
+  ctx.strokeStyle='rgba(96,165,250,.65)';ctx.lineWidth=1.6;ctx.stroke();
+  const nf=Math.min(10.5,H*.058);
+  ctx.fillStyle='#93c5fd';ctx.font=`bold ${nf}px Microsoft JhengHei`;ctx.textAlign='center';
+  ctx.fillText('血液的正常',W/2,yMid-nh*.16);
+  ctx.fillStyle='#dbeafe';ctx.font=`bold ${nf*1.1}px Microsoft JhengHei`;ctx.fillText('CO₂濃度',W/2,yMid+nh*.2);
+  ctx.fillStyle='#7ea8db';ctx.font=`${Math.min(8.5,H*.046)}px Microsoft JhengHei`;ctx.fillText('~40 mmHg（滑桿置中）',W/2,yMid+nh*.48);
+
+  [0,1,2].forEach(i=>{
+    drawArr(ctx,xc[i]+bw/2,yHi,xc[i+1]-bw/2,'#f59e0b',haBase,1.2+actHigh*1.6);
+    drawArr(ctx,xc[i]+bw/2,yLo,xc[i+1]-bw/2,'#22c55e',laBase,1.2+actLow*1.6);
+  });
+
+  const af=Math.min(9,H*.049);
+  ctx.font=`${af}px Microsoft JhengHei`;ctx.textAlign='center';
+  ctx.fillStyle=`rgba(254,215,170,${haBase})`;
+  ctx.fillText(`神經脈衝 ${Math.round(actHigh*100)}%↑`,(xc[0]+xc[1])/2,yHi-7);ctx.fillText(`神經脈衝 ${Math.round(actHigh*100)}%↑`,(xc[1]+xc[2])/2,yHi-7);
+  ctx.fillStyle=`rgba(187,247,208,${laBase})`;
+  ctx.fillText(`神經脈衝 ${Math.round(actLow*100)}%↓`,(xc[0]+xc[1])/2,yLo-7);ctx.fillText(`神經脈衝 ${Math.round(actLow*100)}%↓`,(xc[1]+xc[2])/2,yLo-7);
+
+  const lx=W*.035;
+  curvedArr(ctx,lx,yMid,xc[0]-bw/2,yHi,'#f59e0b',haBase,true);
+  ctx.fillStyle=`rgba(253,186,116,${haBase})`;ctx.font=`${af}px Microsoft JhengHei`;ctx.textAlign='center';
+  ctx.fillText('血液CO₂ ↑ ／ pH ↓',lx,yMid-H*.09);
+  ctx.fillStyle=`rgba(251,146,60,${haBase})`;ctx.fillText('刺激',lx,yMid-H*.02);
+
+  curvedArr(ctx,lx,yMid,xc[0]-bw/2,yLo,'#22c55e',laBase,false);
+  ctx.fillStyle=`rgba(134,239,172,${laBase})`;
+  ctx.fillText('血液CO₂ ↓ ／ pH ↑',lx,yMid+H*.09);
+
+  const rx=xc[3]+bw/2+10;
+  rcurvedArr(ctx,rx,yHi,W/2+nw/2,yMid,'#f59e0b',haBase*0.9);
+  ctx.fillStyle=`rgba(253,186,116,${haBase})`;ctx.textAlign='right';ctx.font=`${af}px Microsoft JhengHei`;
+  ctx.fillText('血液CO₂濃度下降',W*.97,H*.27);
+  rcurvedArr(ctx,rx,yLo,W/2+nw/2,yMid,'#22c55e',laBase*0.9);
+  ctx.fillStyle=`rgba(134,239,172,${laBase})`;
+  ctx.fillText('血液CO₂濃度上升',W*.97,H*.73);
+  ctx.fillStyle='rgba(96,165,250,.55)';ctx.textAlign='center';ctx.font=`bold ${Math.min(8.5,H*.046)}px Microsoft JhengHei`;
+  ctx.fillText('← 負反饋機制',W*.885,yMid);
+
+  const spanX0=xc[0]-bw/2, spanX3=xc[3]+bw/2;
+  if(actHigh>0.02){
+    const nc=1+Math.round(actHigh*8),speed=0.6+actHigh*2.2;
+    for(let i=0;i<nc;i++){const ti=(t*speed+i/nc)%1,px=spanX0+ti*(spanX3-spanX0);ctx.beginPath();ctx.arc(px,yHi,2.4+actHigh*1.4,0,Math.PI*2);ctx.fillStyle=`rgba(251,146,60,${0.5+actHigh*0.48})`;ctx.shadowColor='#fb923c';ctx.shadowBlur=3+actHigh*6;ctx.fill();ctx.shadowBlur=0;}
+  }
+  if(actLow>0.02){
+    const nc=1+Math.round(actLow*8),speed=0.6+actLow*2.2;
+    for(let i=0;i<nc;i++){const ti=(t*speed+i/nc)%1,px=spanX0+ti*(spanX3-spanX0);ctx.beginPath();ctx.arc(px,yLo,2.4+actLow*1.4,0,Math.PI*2);ctx.fillStyle=`rgba(74,222,128,${0.5+actLow*0.48})`;ctx.shadowColor='#4ade80';ctx.shadowBlur=3+actLow*6;ctx.fill();ctx.shadowBlur=0;}
+  }
+}
+function pCard(ctx,cx,cy,bw,bh,alpha,act,color,l1,l2,l3){
+  ctx.save();ctx.globalAlpha=alpha;
+  if(act>0.15){ctx.shadowColor=color+'aa';ctx.shadowBlur=6+act*10;}
+  ctx.beginPath();ctx.roundRect(cx-bw/2,cy-bh/2,bw,bh,7);
+  const g=ctx.createLinearGradient(cx-bw/2,cy-bh/2,cx+bw/2,cy+bh/2);
+  g.addColorStop(0,color+Math.round(20+act*24).toString(16).padStart(2,'0'));g.addColorStop(1,color+'10');
+  ctx.fillStyle=g;ctx.fill();ctx.shadowBlur=0;
+  ctx.strokeStyle=color+Math.round(60+act*140).toString(16).padStart(2,'0');ctx.lineWidth=1.4;ctx.stroke();
+  ctx.restore();
+  ctx.save();ctx.globalAlpha=alpha;
+  const fs=Math.min(9,bh*.24);
+  ctx.fillStyle=act>0.4?'#fff':'#cbd5e1';ctx.font=`bold ${fs}px Microsoft JhengHei`;ctx.textAlign='center';
+  ctx.fillText(l1,cx,cy-bh*.22);
+  ctx.fillStyle=act>0.4?color:'#94a3b8';ctx.font=`${fs*.85}px Microsoft JhengHei`;
+  ctx.fillText(l2,cx,cy+bh*.08);
+  if(l3)ctx.fillText(l3,cx,cy+bh*.32);
+  ctx.restore();
+}
+function drawArr(ctx,x1,y,x2,c,alpha,lw){
+  ctx.save();ctx.globalAlpha=alpha;
+  ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.fillStyle=c;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2-9,y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y);ctx.lineTo(x2-9,y-4.5);ctx.lineTo(x2-9,y+4.5);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+function curvedArr(ctx,x1,y1,x2,y2,c,alpha,goUp){
+  ctx.save();ctx.globalAlpha=alpha;
+  ctx.strokeStyle=c;ctx.lineWidth=1.6;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.bezierCurveTo(x1-12,y1+(goUp?-18:18),x2-14,y2+(goUp?16:-16),x2,y2);ctx.stroke();
+  ctx.fillStyle=c;const dy=goUp?-1:1;
+  ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2+5,y2+dy*6);ctx.lineTo(x2-5,y2+dy*6);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+function rcurvedArr(ctx,x1,y1,x2,y2,c,alpha){
+  ctx.save();ctx.globalAlpha=alpha;
+  ctx.strokeStyle=c;ctx.lineWidth=1.6;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.bezierCurveTo(x1+20,y1,x2+20,y2,x2,y2);ctx.stroke();
+  ctx.fillStyle=c;const dy=y1>y2?-1:1;
+  ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2+4,y2-dy*5);ctx.lineTo(x2-4,y2-dy*5);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+
+// ══════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  buildPhaseButtons();
+  highlightPhaseButtons();
+  updateFeedback();
+  startCardiac();
+});
+</script>
+</body>
+</html>

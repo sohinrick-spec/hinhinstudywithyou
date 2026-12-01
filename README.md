@@ -103,3 +103,14 @@ For GitHub Pages:
 }
 ```
 The banner auto-appears for users still on the old version.
+
+
+## Integrated learning apps
+
+The GitHub Pages site now keeps the related tools in one repository:
+
+- apps/flipped-classroom/ — flipped classroom
+- apps/lesson-reflection/ — lesson reflection
+- apps/simulation/ — the simulator and its assets
+
+The main study app embeds these paths locally. Flipped Class and LessonReflection can read the main app's bio_revise_username key because all pages are served from the same sohinrick-spec.github.io origin. LessonReflection automatically selects a unique matching roster entry; duplicate or unmatched names still require class and roll number selection.

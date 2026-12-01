@@ -704,7 +704,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
       <span className="font-bold text-base">🎬 翻轉課堂</span>
     </div>
     <iframe
-      src="https://sohinrick-spec.github.io/Sohinflippedclass/FlippedClassroom.html"
+      src="apps/flipped-classroom/"
       className="flex-1 w-full border-0"
       allow="autoplay; fullscreen"
       title="翻轉課堂"
@@ -721,7 +721,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
   </button>
   <button onClick={() => {
     const iframe = document.querySelector('iframe[title="互動模擬"]');
-    if (iframe) iframe.src = 'https://sohinrick-spec.github.io/hinhinsimulation/';
+    if (iframe) iframe.src = 'apps/simulation/';
   }}
     className="flex items-center gap-1.5 text-sm font-bold hover:bg-white/20 px-3 py-1.5 rounded-lg transition-all">
     <i className="fas fa-home"></i> 模擬器主頁
@@ -729,7 +729,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
   <span className="font-bold text-base">🎮 互動模擬</span>
 </div>
     <iframe
-      src="https://sohinrick-spec.github.io/hinhinsimulation/"
+      src="apps/simulation/"
       className="flex-1 w-full border-0"
       allow="autoplay; fullscreen"
       title="互動模擬"
@@ -745,13 +745,13 @@ const [mySkipCards, setMySkipCards] = useState(0);
         <i className="fas fa-arrow-left"></i> 返回主頁
       </button>
       <span className="font-bold text-sm sm:text-base flex-1 min-w-0 truncate">📝 課堂學習心得</span>
-      <a href="https://sohinrick-spec.github.io/LessonReflection/" target="_blank" rel="noopener noreferrer"
+      <a href="apps/lesson-reflection/" target="_blank" rel="noopener noreferrer"
         className="min-h-11 flex items-center gap-2 text-sm font-bold hover:bg-white/20 px-3 py-2 rounded-lg transition-all">
         <i className="fas fa-arrow-up-right-from-square"></i><span className="hidden sm:inline">另開網頁</span>
       </a>
     </div>
     <iframe
-      src="https://sohinrick-spec.github.io/LessonReflection/"
+      src="apps/lesson-reflection/"
       className="flex-1 w-full border-0"
       title="課堂學習心得"
       allow="fullscreen"

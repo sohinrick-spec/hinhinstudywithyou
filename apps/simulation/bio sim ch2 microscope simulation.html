@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>顯微鏡模擬器 v2 - HinHin Biology</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===================== RESET & VARIABLES (色系完全沿用) ===================== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --app-bg:    #f4f6f9;
+  --panel-bg:  #ffffff;
+  --inset-bg:  #f0f3f7;
+  --primary:   #1a2332;
+  --secondary: #4a5a70;
+  --muted:     #8a9ab0;
+  --border:    #d4dbe6;
+  --cyan:      #1976d2;
+  --danger:    #c62828;
+  --green:     #2e7d32;
+  --amber:     #e65100;
+  --violet:    #5e35b1;
+  --r:  5px;
+  --rb: 4px;
+  --ep: 316px;
+}
+
+html { height: 100%; }
+body {
+  height: 100%; overflow: hidden;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  background: var(--app-bg);
+  color: var(--primary);
+  font-size: 14px;
+}
+
+/* ========================== HEADER ========================== */
+#hdr {
+  height: 52px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 18px;
+  background: var(--panel-bg);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+#hdr .h-icon { font-size: 1.35rem; line-height: 1; }
+#hdr .h-title { font-size: 0.98rem; font-weight: 600; line-height: 1.25; color: var(--primary); }
+#hdr .h-sub   { font-size: 0.68rem; color: var(--muted); }
+#hdr .h-tools { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+#hdr .h-badge {
+  padding: 3px 12px;
+  background: var(--cyan); color: #fff;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem; font-weight: 700;
+  border-radius: var(--rb); letter-spacing: 0.07em;
+}
+.icon-btn {
+  border: 1px solid var(--border); background: var(--panel-bg);
+  color: var(--secondary); border-radius: var(--rb);
+  font-size: 0.7rem; font-family: 'IBM Plex Mono', monospace;
+  padding: 4px 9px; cursor: pointer; transition: .12s;
+}
+.icon-btn:hover { border-color: var(--cyan); color: var(--cyan); background: var(--inset-bg); }
+
+/* ========================== BODY GRID ========================== */
+#body {
+  display: grid;
+  grid-template-columns: 252px 1fr 226px;
+  height: calc(100vh - 52px);
+  overflow: hidden;
+}
+
+/* ========================== PANELS ========================== */
+.pnl {
+  overflow-y: auto; overflow-x: hidden;
+  padding: 13px 11px;
+  display: flex; flex-direction: column; gap: 13px;
+}
+#lp { background: var(--panel-bg); border-right: 1px solid var(--border); }
+#cp { background: var(--app-bg); align-items: center; }
+#rp { background: var(--panel-bg); border-left: 1px solid var(--border); }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--app-bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ======================== SECTION LABEL ======================== */
+.slbl {
+  font-size: 0.6rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 7px; padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ========================= STAT BLOCK ========================= */
+.stat {
+  background: var(--inset-bg); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 8px 10px; text-align: center;
+}
+.stat .sl {
+  display: block; font-size: 0.56rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--muted); margin-bottom: 2px;
+}
+.stat .sv {
+  display: block; font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.1;
+}
+.stat .su { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--muted); }
+.sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.sgrid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+
+/* =========================== BUTTONS ========================== */
+.btn {
+  display: block; width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--border); border-radius: var(--rb);
+  background: var(--panel-bg); color: var(--secondary);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem; font-weight: 600;
+  cursor: pointer; text-align: left;
+  transition: background .1s, border-color .1s, color .1s;
+}
+.btn + .btn { margin-top: 3px; }
+.btn:hover  { background: var(--inset-bg); border-color: var(--cyan); color: var(--cyan); }
+.btn.on     { background: var(--cyan); border-color: var(--cyan); color: #fff; }
+.btn:focus-visible, .sb:focus-visible, .icon-btn:focus-visible,
+select:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.btn .bsub { float: right; font-weight: 400; opacity: .72; font-size: .68rem; }
+
+/* =========================== SELECT ========================== */
+select {
+  width: 100%; padding: 7px 28px 7px 8px;
+  border: 1px solid var(--border); border-radius: var(--rb);
+  background: var(--panel-bg); color: var(--primary);
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 0.82rem;
+  outline: none; cursor: pointer;
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a9ab0'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 9px center;
+}
+select:focus { border-color: var(--cyan); }
+select + select { margin-top: 5px; }
+
+/* =========================== SLIDER ========================== */
+.slw { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; flex: 1; height: 3px;
+  background: var(--border); border-radius: 2px; outline: none; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
+  background: var(--cyan); border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--cyan); transition: transform .12s;
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.4); }
+input[type="range"]::-moz-range-thumb {
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--cyan); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--cyan);
+}
+.sval {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem; font-weight: 700;
+  min-width: 46px; text-align: right; color: var(--cyan);
+}
+.sname { font-size: .62rem; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+
+/* ====================== APERTURE BUTTONS ====================== */
+.abr { display: flex; gap: 5px; }
+.abr .btn { flex: 1; text-align: center; color: var(--amber); border-color: var(--amber); }
+.abr .btn:hover { background: var(--amber); color: #fff; border-color: var(--amber); }
+
+.dv { height: 1px; background: var(--border); flex-shrink: 0; }
+
+/* ========================= D-PAD STAGE ======================== */
+.dpad {
+  display: grid; grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 38px);
+  gap: 4px; margin: 0 auto; width: fit-content;
+}
+.sb {
+  width: 38px; height: 38px;
+  border: 1px solid var(--border); border-radius: var(--rb);
+  background: var(--inset-bg); color: var(--primary);
+  font-size: 0.95rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .1s, color .1s, border-color .1s; font-family: inherit;
+}
+.sb:hover { background: var(--cyan); border-color: var(--cyan); color: #fff; }
+.sb.ctr { font-size: 0.52rem; font-weight: 700; color: var(--secondary); letter-spacing: 0.02em; }
+.sb.ctr:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+.sb.emp { border: none; background: transparent; pointer-events: none; }
+
+/* ========================= MACRO VIEW ========================= */
+.mv-card {
+  background: var(--panel-bg); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 10px; width: 100%; max-width: 450px;
+}
+#macro-canvas {
+  display: block; width: 100%; aspect-ratio: 5 / 2;
+  border-radius: 3px; cursor: grab; filter: invert(1);
+  border: 1px solid var(--border); touch-action: none;
+}
+#macro-canvas:active { cursor: grabbing; }
+
+/* ======================== EYEPIECE VIEW ======================= */
+.ep-sect { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.ep-ring {
+  position: relative; width: var(--ep); height: var(--ep);
+  border-radius: 50%; overflow: hidden;
+  border: 4px solid #b8c4d4; outline: 1px solid var(--border);
+  flex-shrink: 0; background: #000;
+}
+.ep-ring:fullscreen { width: 96vmin; height: 96vmin; }
+#microscope-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#microscope-canvas.measuring { cursor: crosshair; }
+.ep-vig {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, transparent 63%, rgba(0,0,0,0.94) 100%);
+  pointer-events: none;
+}
+.ep-warn {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  box-shadow: inset 0 0 26px 6px rgba(198,40,40,.75); opacity: 0; transition: .2s;
+}
+.ep-warn.on { opacity: 1; }
+.ep-meta { display: flex; justify-content: space-between; align-items: center; width: var(--ep); padding: 0 3px; }
+.ep-m { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; font-weight: 700; color: var(--cyan); }
+.ep-s { font-family: 'IBM Plex Mono', monospace; font-size: 0.67rem; color: var(--muted); }
+.tbar { display: flex; gap: 4px; width: var(--ep); }
+.tbar .btn { text-align: center; font-size: .68rem; padding: 5px 3px; }
+
+/* ======================= FOCUS INDICATOR ====================== */
+.fs-row { display: flex; align-items: center; gap: 6px; }
+.fd { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); animation: blink 1s infinite; flex-shrink: 0; }
+.fd.sharp { background: var(--green); animation: none; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.18} }
+.ft { font-family: 'IBM Plex Mono', monospace; font-size: 0.67rem; color: var(--secondary); }
+@media (prefers-reduced-motion: reduce) { .fd { animation: none } }
+
+/* ========================= INFO NOTE ========================== */
+.inote {
+  background: #e8f0fe; border: 1px solid #b3c5ef;
+  border-radius: var(--r); padding: 5px 10px;
+  font-size: 0.65rem; color: #1a3978; margin-top: 6px; line-height: 1.6;
+}
+
+/* ======================= KEYBOARD HINT ======================= */
+.khint {
+  background: var(--inset-bg); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 9px 10px;
+  font-size: 0.63rem; color: var(--muted); line-height: 2;
+}
+kbd {
+  display: inline-block; background: var(--panel-bg);
+  border: 1px solid var(--border); border-radius: 3px; padding: 1px 5px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--primary);
+}
+
+/* ===================== v2 ADDITIONS (同色系) ==================== */
+.kv {
+  display: flex; justify-content: space-between; gap: 6px;
+  font-family: 'IBM Plex Mono', monospace; font-size: .655rem;
+  color: var(--muted); padding: 3px 0; border-bottom: 1px dashed var(--border);
+}
+.kv b { color: var(--secondary); font-weight: 700; }
+.kv.hi b { color: var(--cyan); }
+.chip {
+  display: inline-block; font-family: 'IBM Plex Mono', monospace;
+  font-size: .62rem; font-weight: 700; padding: 1px 7px;
+  border: 1px solid var(--border); border-radius: 999px; color: var(--secondary);
+}
+.chip.ok   { color: var(--green);  border-color: var(--green); }
+.chip.warn { color: var(--amber);  border-color: var(--amber); }
+.chip.bad  { color: var(--danger); border-color: var(--danger); }
+.tasks { list-style: none; font-size: .655rem; line-height: 1.55; }
+.tasks li { display: flex; gap: 5px; color: var(--muted); padding: 2px 0; }
+.tasks li b { font-family: 'IBM Plex Mono', monospace; }
+.tasks li.done { color: var(--green); text-decoration: line-height; }
+.bar { height: 5px; background: var(--inset-bg); border: 1px solid var(--border); border-radius: 3px; overflow: hidden; margin: 4px 0 7px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--cyan); transition: width .3s; }
+.ref-wrap { position: relative; }
+#ref-canvas { display: block; width: 100%; aspect-ratio: 200 / 130; background: #fdfcf8; border: 1px solid var(--border); border-radius: 3px; }
+#ref-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(8px);
+  background: var(--primary); color: #fff; padding: 8px 15px; border-radius: var(--r);
+  font-size: .72rem; z-index: 90; opacity: 0; transition: .25s; pointer-events: none; max-width: 84vw;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.modal {
+  position: fixed; inset: 0; background: rgba(26,35,50,.55); z-index: 80;
+  display: none; align-items: center; justify-content: center; padding: 22px;
+}
+.modal.show { display: flex; }
+.modal .card {
+  background: var(--panel-bg); border: 1px solid var(--border); border-radius: var(--r);
+  width: 100%; max-width: 660px; max-height: 84vh; overflow: auto; padding: 16px 18px;
+}
+.modal h3 { font-size: .92rem; margin-bottom: 4px; }
+.modal p, .modal li { font-size: .72rem; color: var(--secondary); line-height: 1.85; }
+.modal ul { margin: 4px 0 10px 16px; }
+.mhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.mhead .icon-btn { margin-left: auto; }
+.gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 9px; }
+.gal figure { border: 1px solid var(--border); border-radius: var(--rb); overflow: hidden; background: var(--inset-bg); }
+.gal img { width: 100%; display: block; }
+.gal figcaption { font-family: 'IBM Plex Mono', monospace; font-size: .58rem; color: var(--muted); padding: 4px 6px; display: flex; justify-content: space-between; }
+.gal a { color: var(--cyan); text-decoration: none; font-weight: 700; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ========================= RESPONSIVE ========================= */
+@media (max-width: 980px) {
+  body { overflow: auto; }
+  #body { grid-template-columns: 1fr; height: auto; overflow: visible; }
+  #lp, #rp { border: none; border-bottom: 1px solid var(--border); }
+  #cp { min-height: auto; }
+  :root { --ep: min(316px, calc(100vw - 36px)); }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ HEADER ═══════════════════════ -->
+<header id="hdr">
+  <span class="h-icon">🔬</span>
+  <div>
+    <div class="h-title">顯微鏡模擬器 - HinHin Biology</div>
+    <div class="h-sub">生物學 · 細胞的觀察 <span style="opacity:.7">| v2 光學引擎</span></div>
+  </div>
+  <div class="h-tools">
+    <button class="icon-btn" data-act="help">說明 ?</button>
+    <button class="icon-btn" data-act="gallery">相簿</button>
+    <button class="icon-btn" data-act="export">匯出紀錄</button>
+    <span class="h-badge" id="hdr-mag">40X</span>
+  </div>
+</header>
+
+<div id="body">
+
+  <!-- ──────────── LEFT PANEL ──────────── -->
+  <div id="lp" class="pnl">
+
+    <div>
+      <div class="slbl">目前倍率</div>
+      <div class="stat">
+        <span class="sl">總放大倍率</span>
+        <span class="sv" id="cur-mag" style="color:var(--cyan)">40</span>
+        <span class="su">X = 物鏡 <span id="cur-obj">4×</span> × 目鏡 <span id="cur-eye">10×</span></span>
+      </div>
+    </div>
+
+    <div>
+      <div class="slbl">物鏡轉盤</div>
+      <div id="obj-grp" role="group" aria-label="物鏡選擇"></div>
+      <button class="btn" id="oil-btn" data-act="oil" style="display:none;margin-top:5px;color:var(--amber);border-color:var(--amber)">滴上浸油</button>
+      <div class="slbl" style="margin-top:11px">目鏡</div>
+      <select id="eye-sel" aria-label="目鏡倍率"></select>
+      <div class="inote">總放大倍率 = 物鏡 × 目鏡。<br>視野直徑 = 視場數 18 mm ÷ 物鏡倍率。</div>
+    </div>
+
+    <div class="dv"></div>
+
+    <div>
+      <div class="slbl">樣本 / 染色</div>
+      <select id="spec-sel" aria-label="樣本"></select>
+      <select id="stain-sel" aria-label="染色劑"></select>
+      <div class="inote" id="spec-info"></div>
+    </div>
+
+    <div class="dv"></div>
+
+    <div>
+      <div class="slbl">對焦</div>
+      <div class="slw">
+        <span class="sname">粗調</span>
+        <input type="range" id="coarse-r" min="-200" max="200" step="1" value="0" aria-label="粗調焦">
+        <span class="sval" id="coarse-v">0</span>
+      </div>
+      <div class="slw">
+        <span class="sname">細調</span>
+        <input type="range" id="fine-r" min="-10" max="10" step="0.1" value="0" aria-label="細調焦">
+        <span class="sval" id="fine-v">0.0</span>
+      </div>
+      <div class="abr" style="margin-top:7px">
+        <button class="btn" data-act="af" style="color:var(--green);border-color:var(--green)">自動對焦</button>
+        <button class="btn" data-act="zzero">歸零</button>
+      </div>
+      <div class="inote">高倍鏡景深極淺（400X 約 1 µm），<b>只能用細調</b>；粗調過頭會壓到蓋玻片。滑鼠滾輪 = 細調。</div>
+    </div>
+
+    <div class="dv"></div>
+
+    <div>
+      <div class="slbl">照明系統</div>
+      <div class="slw">
+        <span class="sname">燈源</span>
+        <input type="range" id="lamp-r" min="0" max="100" step="1" value="70" aria-label="燈源亮度">
+        <span class="sval" id="lamp-v">70%</span>
+      </div>
+      <div class="abr" style="margin-top:7px">
+        <button class="btn" data-act="ap" data-val="-1">光圈 縮小 −</button>
+        <button class="btn" data-act="ap" data-val="1">光圈 放大 ＋</button>
+      </div>
+      <div class="slw">
+        <span class="sname">光圈</span>
+        <input type="range" id="ap-r" min="1" max="10" step="1" value="7" aria-label="聚光鏡光圈">
+        <span class="sval" id="ap-v" style="color:var(--amber)">7</span>
+      </div>
+      <div class="slbl" style="margin-top:11px">顯微技術</div>
+      <select id="tech-sel" aria-label="顯微技術"></select>
+      <div class="inote">光圈縮小 → 對比↑、景深↑，但有效 NA↓ 解析度↓（繞射變糊）。倍率越高進光越少，需提高燈源。</div>
+    </div>
+  </div>
+
+  <!-- ──────────── CENTER PANEL ──────────── -->
+  <div id="cp" class="pnl">
+
+    <div class="mv-card">
+      <div class="slbl" style="border:none;padding-bottom:3px">巨觀視角（載物台 · 真實方向）</div>
+      <canvas id="macro-canvas" aria-label="載物台巨觀視角"></canvas>
+      <div style="text-align:center;font-size:.62rem;color:var(--muted);margin-top:5px">
+        中央圓圈 = 目前物鏡視野範圍（倍率越高圈越小）
+      </div>
+      <div style="text-align:center;font-size:.62rem;color:var(--muted)">拖曳 = 移動玻片　滾輪 = 換物鏡</div>
+      <div class="inote">顯微鏡影像方向與玻片<b>相反</b>：玻片往右 → 視野中的像往左。</div>
+    </div>
+
+    <div class="ep-sect">
+      <div class="slbl" style="border:none;width:var(--ep);text-align:center;margin-bottom:4px">目鏡視野</div>
+      <div class="ep-ring" id="ep-ring">
+        <canvas id="microscope-canvas" aria-label="目鏡視野"></canvas>
+        <div class="ep-vig"></div>
+        <div class="ep-warn" id="ep-warn"></div>
+      </div>
+      <div class="ep-meta">
+        <span class="ep-m" id="ep-mag">40X</span>
+        <span class="ep-s" id="ep-scale">1000 µm</span>
+      </div>
+      <div class="tbar">
+        <button class="btn" data-act="measure">量測</button>
+        <button class="btn" data-act="grid">格線</button>
+        <button class="btn on" data-act="cross">十字</button>
+        <button class="btn" data-act="shot">拍照</button>
+        <button class="btn" data-act="fs">全螢幕</button>
+      </div>
+      <div class="fs-row">
+        <div class="fd" id="fd"></div>
+        <span class="ft" id="ft">● 對焦中…</span>
+        <span class="chip" id="expo-chip">曝光</span>
+      </div>
+    </div>
+
+    <div class="mv-card" style="max-width:250px">
+      <div class="slbl" style="border:none;padding-bottom:3px">教科書參考圖（固定 · 標註）</div>
+      <div class="ref-wrap">
+        <canvas id="ref-canvas" aria-label="標準參考圖"></canvas>
+        <svg id="ref-svg" viewBox="0 0 200 130" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </div>
+      <div style="text-align:center;font-size:.62rem;color:var(--muted);margin-top:5px" id="ref-caption"></div>
+      <button class="btn" data-act="svg" style="margin-top:6px;text-align:center;font-size:.68rem">匯出 SVG 標註圖</button>
+    </div>
+  </div>
+
+  <!-- ──────────── RIGHT PANEL ──────────── -->
+  <div id="rp" class="pnl">
+
+    <div>
+      <div class="slbl">移動視野（載物台）</div>
+      <div class="dpad">
+        <div class="sb emp"></div>
+        <button class="sb" data-act="mv" data-val="0,-1" aria-label="上">↑</button>
+        <div class="sb emp"></div>
+        <button class="sb" data-act="mv" data-val="-1,0" aria-label="左">←</button>
+        <button class="sb ctr" data-act="center">歸中</button>
+        <button class="sb" data-act="mv" data-val="1,0" aria-label="右">→</button>
+        <div class="sb emp"></div>
+        <button class="sb" data-act="mv" data-val="0,1" aria-label="下">↓</button>
+        <div class="sb emp"></div>
+      </div>
+      <div class="inote" style="font-size:.6rem">按鍵移動的是「視野」，巨觀圖中的玻片會往反方向走 — 這就是真實顯微鏡的操作感。</div>
+    </div>
+
+    <div class="dv"></div>
+
+    <div>
+      <div class="slbl">座標</div>
+      <div class="sgrid3">
+        <div class="stat"><span class="sl">X</span><span class="sv" id="pos-x" style="font-size:.86rem;color:var(--violet)">0</span><span class="su">µm</span></div>
+        <div class="stat"><span class="sl">Y</span><span class="sv" id="pos-y" style="font-size:.86rem;color:var(--violet)">0</span><span class="su">µm</span></div>
+        <div class="stat"><span class="sl">Z</span><span class="sv" id="pos-z" style="font-size:.86rem;color:var(--violet)">0</span><span class="su">µm</span></div>
+      </div>
+    </div>
+
+    <div class="dv"></div>
+
+    <div>
+      <div class="slbl">光學參數（即時計算）</div>
+      <div id="optics-box"></div>
+    </div>
+
+    <div class="dv"></div>
+
+    <div>
+      <div class="slbl">量測紀錄</div>
+      <div id="ruler-box" style="font-family:'IBM Plex Mono',monospace;font-size:.63rem;color:var(--secondary);line-height:1.7"></div>
+      <button class="btn" data-act="clearRuler" style="margin-top:5px;text-align:center;font-size:.68rem;color:var(--danger);border-color:var(--border)">清除量測</button>
+    </div>
+
+    <div class="dv"></div>
+
+    <div>
+      <div class="slbl">學習任務</div>
+      <div class="bar"><i id="task-bar"></i></div>
+      <ul class="tasks" id="task-list"></ul>
+    </div>
+
+    <div class="dv"></div>
+
+    <div class="khint">
+      <div class="slbl" style="border:none;margin-bottom:4px">鍵盤捷徑</div>
+      <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動視野（<kbd>Shift</kbd>加速）<br>
+      <kbd>+</kbd>/<kbd>−</kbd> 細調焦　<kbd>[</kbd>/<kbd>]</kbd> 粗調焦<br>
+      <kbd>1</kbd>–<kbd>4</kbd> 物鏡　<kbd>F</kbd> 自動對焦<br>
+      <kbd>M</kbd> 量測　<kbd>G</kbd> 格線　<kbd>C</kbd> 拍照　<kbd>0</kbd> 歸中
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="sr" id="announce" aria-live="polite"></div>
+
+<div class="modal" id="modal" data-act="closeModal">
+  <div class="card" id="modal-card"></div>
+</div>
+
+<script>
+'use strict';
+/* ================================================================================
+   顯微鏡模擬器 v2 — 架構
+   ├─ 1 CONFIG   物鏡/目鏡/染色/技術/任務常數
+   ├─ 2 STATE    單一狀態物件 + localStorage
+   ├─ 3 OPTICS   由 NA / 視場數 推導：視野、解析度、景深、亮度、碰撞
+   ├─ 4 VIEW     世界座標(µm) → 螢幕的統一變換（目鏡多轉 180°）
+   ├─ 5 SPECIMENS 每個標本一份 draw()，目鏡/巨觀/參考圖三處共用
+   ├─ 6 RENDER   rAF + dirty flag + DPR
+   ├─ 7 UI       宣告式 data-act 事件委派、無 inline handler
+   └─ 8 IO       截圖、SVG(命名空間)匯出、JSON 紀錄
+================================================================================ */
+
+/* ============================ 1. CONFIG ============================ */
+const TAU = Math.PI * 2;
+const CFG = {
+  fieldNumber: 18,          // 視場數 (mm)
+  lambda: 0.55,             // 白光平均波長 (µm)
+  slide:  { w: 76000, h: 26000 },   // 標準玻片 76×26 mm (µm)
+  cover:  { w: 22000, h: 22000 },   // 蓋玻片
+  travel: 9000              // 載物台行程限制 (µm)
+};
+
+const OBJECTIVES = [
+  { p:4,   na:0.10, label:'4×',   cls:'低倍',   crash:1e9, wd:'20 mm'  },
+  { p:10,  na:0.25, label:'10×',  cls:'中倍',   crash:520, wd:'7.0 mm' },
+  { p:40,  na:0.65, label:'40×',  cls:'高倍',   crash:130, wd:'0.6 mm' },
+  { p:100, na:1.25, label:'100×', cls:'油浸',   crash:62,  wd:'0.2 mm', oil:true }
+];
+const EYEPIECES = [5, 10, 15];
+
+const STAINS = {
+  none:   { label:'未染色（低對比）', wall:'rgba(92,86,68,.34)',  line:'rgba(92,86,68,.18)', nuc:'rgba(84,78,60,.38)', cyto:'rgba(120,116,96,.03)', acc:'rgba(92,86,68,.28)' },
+  iodine: { label:'碘液 I₂-KI',      wall:'rgba(58,36,12,.92)',  line:'rgba(58,36,12,.3)',  nuc:'rgba(40,22,6,.88)',  cyto:'rgba(205,180,105,.07)', acc:'rgba(125,84,20,.6)' },
+  mblue:  { label:'甲基藍',          wall:'rgba(32,54,122,.84)', line:'rgba(32,54,122,.26)',nuc:'rgba(16,32,96,.9)',  cyto:'rgba(90,120,190,.06)',  acc:'rgba(40,70,140,.6)' },
+  eosin:  { label:'伊紅 + 甲基藍',   wall:'rgba(122,48,52,.82)', line:'rgba(122,48,52,.24)',nuc:'rgba(62,26,88,.9)',  cyto:'rgba(200,110,110,.07)', acc:'rgba(150,60,60,.6)' }
+};
+
+const TECHNIQUES = {
+  std:   { label:'標準（暗場風格）', filter:'invert(1)' },
+  bf:    { label:'明視野（真實色）', filter:'none' },
+  phase: { label:'相位差（模擬）',   filter:'invert(1) hue-rotate(150deg) saturate(1.5)' }
+};
+
+/* ============================ 2. STATE ============================ */
+const LS_KEY = 'hinhin.microscope.v2';
+const S = {
+  obj:0, eye:10, spec:'onion', stain:'iodine',
+  coarse:0, fine:0, lamp:70, dia:7, tech:'std', oil:false,
+  sX:0, sY:0,
+  grid:false, cross:true, measure:false,
+  ruler:[], shots:[], visited:{}, tasks:{}, traveled:0
+};
+function save() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      obj:S.obj, eye:S.eye, spec:S.spec, stain:S.stain, lamp:S.lamp,
+      dia:S.dia, tech:S.tech, visited:S.visited, tasks:S.tasks, traveled:S.traveled
+    }));
+  } catch (e) { /* 隱私模式忽略 */ }
+}
+function load() {
+  try { Object.assign(S, JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch (e) {}
+}
+
+/* ============================ UTILS ============================ */
+const clamp = (v,a,b) => v < a ? a : v > b ? b : v;
+const $  = s => document.querySelector(s);
+function hash(x, y, k) {                       // 決定性偽隨機（無限世界的種子）
+  let h = Math.imul(x|0, 374761393) + Math.imul(y|0, 668265263) + Math.imul((k|0)+1, 2246822519);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+function niceNum(v) {
+  const e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e;
+  return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * e;
+}
+const fmtUm = u => u >= 1000 ? (u/1000).toFixed(u >= 10000 ? 1 : 2) + ' mm'
+                             : (u >= 10 ? u.toFixed(0) : u.toFixed(2)) + ' µm';
+function rr(ctx,x,y,w,h,r){ if (ctx.roundRect) ctx.roundRect(x,y,w,h,r); else ctx.rect(x,y,w,h); }
+const HAS_CANVAS_FILTER = (() => {
+  const c = document.createElement('canvas').getContext('2d');
+  c.filter = 'blur(2px)'; return c.filter === 'blur(2px)';
+})();
+
+/* ============================ 3. OPTICS ============================ */
+function optics() {
+  const o   = OBJECTIVES[S.obj];
+  const mag = o.p * S.eye;
+  const z   = S.coarse + S.fine;
+
+  // 聚光鏡光圈限制系統有效 NA；油浸物鏡未加油 → NA 大幅下降
+  const naCond = 0.04 + 0.135 * S.dia;
+  let naEff = Math.min(o.na, naCond);
+  const dryOil = o.oil && !S.oil;
+  if (dryOil) naEff = Math.min(naEff, 0.62);
+
+  const fov = CFG.fieldNumber * 1000 / o.p;          // 視野直徑 (µm)
+  const res = 0.61 * CFG.lambda / naEff;             // 解析度 (µm)  r=0.61λ/NA
+  const dof = Math.max(0.55, 0.9 * CFG.lambda / (naEff * naEff)); // 景深 ∝ λ/NA²
+  const useful = [Math.round(500 * o.na), Math.round(1000 * o.na)]; // 有效倍率範圍
+
+  // 亮度 ∝ NA²/M²，以 4× 為 1 歸一化，再乘燈源與光圈
+  const gather = ((naEff*naEff) / (o.p*o.p)) / (0.01/16);
+  const bright = clamp((S.lamp/100) * (0.22 + 0.78*(S.dia/10)) * Math.pow(gather, 0.35) * 1.25, 0.01, 1.6);
+  const over = clamp((bright - 0.95) / 0.45, 0, 1);
+  const dim  = clamp(bright / 0.30, 0, 1);
+  const contrast = clamp(1.28 - 0.055 * S.dia, 0.62, 1.28);
+  const ink = clamp(dim * contrast, 0.08, 1) * (1 - 0.55 * over);
+  const expo = bright < 0.26 ? 'dark' : over > 0.25 ? 'over' : 'good';
+
+  const crashing  = z < -o.crash;
+  const nearCrash = z < -(o.crash - 35);
+
+  return { o, mag, z, naEff, fov, res, dof, bright, ink, over, expo, useful,
+           crashing, nearCrash, dryOil,
+           dofBlurBase: Math.min(2.6, res * 0 /*px 於 view 內換算*/) };
+}
+
+/* ============================ 4. VIEW ============================ */
+/* 世界單位 = µm。目鏡多一次 rotate(π) → 倒像自動成立。*/
+function makeView(ctx, w, h, opt) {
+  const k = opt.k;
+  ctx.save();
+  ctx.translate(w/2, h/2);
+  if (opt.rot) ctx.rotate(Math.PI);
+  ctx.scale(k, k);
+  ctx.translate(-opt.cx, -opt.cy);
+
+  const hx = (w/2)/k * 1.5, hy = (h/2)/k * 1.5;
+  const v = {
+    ctx, k, lw: 1/k, t: opt.t || 0, pal: opt.pal, macro: !!opt.macro,
+    lod: k > 0.45 ? 2 : (k > 0.07 ? 1 : 0),
+    bounds: { x0: opt.cx-hx, x1: opt.cx+hx, y0: opt.cy-hy, y1: opt.cy+hy },
+    blur: opt.blur || (() => 0),
+    h: hash,
+    line(um, minPx) { return Math.max(um, (minPx || 1) / k); },
+    tiles(cw, ch, cb) {
+      const b = v.bounds;
+      const c0 = Math.floor(b.x0/cw), c1 = Math.ceil(b.x1/cw);
+      const r0 = Math.floor(b.y0/ch), r1 = Math.ceil(b.y1/ch);
+      let n = 0;
+      for (let r = r0; r <= r1; r++)
+        for (let c = c0; c <= c1; c++) { if (++n > 4200) return; cb(c, r, c*cw, r*ch); }
+    },
+    layer(z, fn) {
+      const b = v.blur(z);
+      ctx.save();
+      if (HAS_CANVAS_FILTER && b > 0.2) ctx.filter = 'blur(' + b.toFixed(2) + 'px)';
+      fn();
+      ctx.restore();
+    }
+  };
+  return v;
+}
+
+/* ============================ 5. SPECIMENS ============================
+   每個標本：draw(ctx,v) 用 µm 世界座標畫；macro(ctx,v) 為低倍簡化版；
+   labels[] 給參考圖 SVG 標註；refFov 決定參考圖視野。
+====================================================================== */
+const SPECIMENS = {
+
+  /* ---------- 洋蔥表皮 ---------- */
+  onion: {
+    name:'洋蔥表皮細胞', sub:'Allium cepa epidermis', stain:'iodine', refFov:1150,
+    info:'長方形細胞磚牆狀排列；中央一個大液泡，細胞核被擠到細胞壁旁。',
+    labels:[{x:-330,y:-150,t:'細胞壁'},{x:150,y:120,t:'細胞核'},{x:-60,y:10,t:'液泡'}],
+    draw(ctx, v) {
+      const cw = 300, ch = 90, P = v.pal;
+      v.layer(0, () => {                                   // 細胞壁 + 液泡（一次成路徑）
+        ctx.beginPath();
+        v.tiles(cw, ch, (c,r,x,y) => rr(ctx, x+(r%2)*cw/2+1, y+1, cw-2, ch-2, 9));
+        ctx.fillStyle = P.cyto; ctx.fill();
+        ctx.strokeStyle = P.wall; ctx.lineWidth = v.line(2.4, 1.2); ctx.stroke();
+        if (v.lod > 0) {                                   // 細胞質薄層
+          ctx.beginPath();
+          v.tiles(cw, ch, (c,r,x,y) => rr(ctx, x+(r%2)*cw/2+9, y+9, cw-20, ch-20, 7));
+          ctx.strokeStyle = P.line; ctx.lineWidth = v.line(0.9, 0.5); ctx.stroke();
+        }
+      });
+      if (v.lod < 1) return;
+      v.layer(3, () => {                                   // 細胞核（焦平面比壁高 3 µm）
+        v.tiles(cw, ch, (c,r,x,y) => {
+          const o = (r%2)*cw/2, w = Math.floor(v.h(c,r,1)*4), a = v.h(c,r,2), b = v.h(c,r,3);
+          let nx, ny;
+          if (w === 0)      { nx = x+o+cw*(0.20+a*0.25); ny = y+ch*0.20; }
+          else if (w === 1) { nx = x+o+cw*(0.74+a*0.16); ny = y+ch*(0.25+b*0.5); }
+          else if (w === 2) { nx = x+o+cw*(0.20+a*0.25); ny = y+ch*0.80; }
+          else              { nx = x+o+cw*(0.07+a*0.14); ny = y+ch*(0.25+b*0.5); }
+          ctx.beginPath(); ctx.ellipse(nx, ny, 16, 9.5, a*1.2, 0, TAU);
+          ctx.fillStyle = P.nuc; ctx.fill();
+          if (v.lod > 1) { ctx.beginPath(); ctx.arc(nx+1, ny-1, 3.2, 0, TAU); ctx.fillStyle = 'rgba(15,8,2,.8)'; ctx.fill(); }
+        });
+      });
+    },
+    macro(ctx, v) {
+      ctx.strokeStyle = v.pal.line; ctx.lineWidth = v.line(0, 0.8);
+      const b = v.bounds;
+      ctx.beginPath();
+      for (let y = Math.floor(b.y0/90)*90; y < b.y1; y += 90) { ctx.moveTo(b.x0, y); ctx.lineTo(b.x1, y); }
+      for (let x = Math.floor(b.x0/300)*300; x < b.x1; x += 300) { ctx.moveTo(x, b.y0); ctx.lineTo(x, b.y1); }
+      ctx.stroke();
+    }
+  },
+
+  /* ---------- 口腔黏膜 ---------- */
+  oral: {
+    name:'口腔黏膜（扁平上皮）', sub:'Squamous epithelium', stain:'mblue', refFov:420,
+    info:'不規則扁平細胞，核圓而居中；細胞散落在不同深度 — 需微調焦才能逐個看清。',
+    labels:[{x:-120,y:-70,t:'細胞膜'},{x:20,y:-8,t:'細胞核'},{x:90,y:70,t:'細胞質顆粒'}],
+    draw(ctx, v) {
+      const g = 90, P = v.pal, cells = [];
+      v.tiles(g, g, (c,r,x,y) => {
+        if (v.h(c,r,0) > 0.72) return;
+        cells.push({ x: x + v.h(c,r,1)*g, y: y + v.h(c,r,2)*g,
+                     rad: 22 + v.h(c,r,3)*10, rot: v.h(c,r,4)*TAU,
+                     z: (v.h(c,r,5)-0.5)*9, c, r });
+      });
+      // 依模糊量分組 → 每組一次 filter，兼顧效能與多焦平面真實感
+      const groups = new Map();
+      cells.forEach(cl => {
+        const key = Math.round(v.blur(cl.z) * 2) / 2;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(cl);
+      });
+      groups.forEach((list, key) => {
+        ctx.save();
+        if (HAS_CANVAS_FILTER && key > 0.2) ctx.filter = 'blur(' + key + 'px)';
+        list.forEach(cl => {
+          ctx.beginPath();
+          for (let i = 0; i <= 9; i++) {
+            const a = cl.rot + (i % 9) * (TAU/9);
+            const rad = cl.rad * (0.78 + v.h(cl.c, cl.r, 10+i) * 0.44);
+            const px = cl.x + Math.cos(a)*rad, py = cl.y + Math.sin(a)*rad*0.74;
+            i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = P.cyto; ctx.fill();
+          ctx.strokeStyle = P.wall; ctx.lineWidth = v.line(1.1, 0.8); ctx.stroke();
+          if (v.lod > 1) for (let i = 0; i < 7; i++) {
+            ctx.beginPath();
+            ctx.arc(cl.x + (v.h(cl.c,cl.r,30+i)-0.5)*cl.rad*1.3,
+                    cl.y + (v.h(cl.c,cl.r,40+i)-0.5)*cl.rad*0.9, 0.8, 0, TAU);
+            ctx.fillStyle = P.line; ctx.fill();
+          }
+          ctx.beginPath(); ctx.arc(cl.x, cl.y, cl.rad*0.25, 0, TAU);
+          ctx.fillStyle = P.nuc; ctx.fill();
+        });
+        ctx.restore();
+      });
+    },
+    macro(ctx, v) {
+      ctx.fillStyle = v.pal.wall;
+      v.tiles(520, 520, (c,r,x,y) => {
+        if (v.h(c,r,0) > 0.5) return;
+        ctx.beginPath();
+        ctx.ellipse(x+v.h(c,r,1)*520, y+v.h(c,r,2)*520, 90, 62, v.h(c,r,3)*TAU, 0, TAU);
+        ctx.fill();
+      });
+    }
+  },
+
+  /* ---------- 水綿 ---------- */
+  spiro: {
+    name:'水綿（絲狀綠藻）', sub:'Spirogyra', stain:'none', refFov:520,
+    info:'圓柱細胞串成長絲；帶狀葉綠體螺旋纏繞，上面鑲著澱粉的貯藏體（澤性體）。',
+    labels:[{x:-95,y:-90,t:'細胞壁'},{x:30,y:-20,t:'螺旋葉綠體'},{x:-20,y:95,t:'橫隔'}],
+    draw(ctx, v) {
+      const W = 42, period = 165, septa = 135, b = v.bounds;
+      const f0 = Math.floor(b.x0/(W+22)), f1 = Math.ceil(b.x1/(W+22));
+      for (let i = f0; i <= f1; i++) {
+        const x = i*(W+22), zf = (hash(i,0,7)-0.5)*8;
+        v.layer(zf, () => {
+          ctx.fillStyle = 'rgba(60,130,60,.05)'; ctx.fillRect(x-W/2, b.y0, W, b.y1-b.y0);
+          ctx.strokeStyle = 'rgba(25,85,25,.8)'; ctx.lineWidth = v.line(1.6, 1);
+          ctx.beginPath();
+          ctx.moveTo(x-W/2, b.y0); ctx.lineTo(x-W/2, b.y1);
+          ctx.moveTo(x+W/2, b.y0); ctx.lineTo(x+W/2, b.y1);
+          ctx.stroke();
+          if (v.lod < 1) return;
+          const ph = hash(i,0,3)*TAU, step = Math.max(3, 12/v.k), pts = [];
+          ctx.beginPath();
+          for (let y = b.y0; y <= b.y1; y += step) {
+            const px = x + Math.sin(y/period*TAU + ph) * W*0.42;
+            pts.push([px, y]); pts.length === 1 ? ctx.moveTo(px, y) : ctx.lineTo(px, y);
+          }
+          ctx.strokeStyle = 'rgba(15,80,15,.92)'; ctx.lineWidth = v.line(6, 1.6); ctx.stroke();
+          if (v.lod > 1) pts.forEach((p, j) => {
+            if (j % Math.max(1, Math.round(22/step)) ) return;
+            ctx.beginPath(); ctx.arc(p[0], p[1], 3.4, 0, TAU);
+            ctx.fillStyle = 'rgba(232,246,212,.9)'; ctx.fill();
+            ctx.strokeStyle = 'rgba(15,80,15,.6)'; ctx.lineWidth = v.line(0.7, 0.4); ctx.stroke();
+          });
+          ctx.strokeStyle = 'rgba(25,85,25,.6)'; ctx.lineWidth = v.line(1.1, 0.7);
+          ctx.beginPath();
+          for (let y = Math.floor(b.y0/septa)*septa; y < b.y1; y += septa) {
+            ctx.moveTo(x-W/2, y-1.6); ctx.lineTo(x+W/2, y-1.6);
+            ctx.moveTo(x-W/2, y+1.6); ctx.lineTo(x+W/2, y+1.6);
+          }
+          ctx.stroke();
+        });
+      }
+    },
+    macro(ctx, v) {
+      ctx.strokeStyle = 'rgba(20,85,20,.5)'; ctx.lineWidth = v.line(0, 1.6);
+      const b = v.bounds; ctx.beginPath();
+      for (let x = Math.floor(b.x0/420)*420; x < b.x1; x += 420) { ctx.moveTo(x, b.y0); ctx.lineTo(x, b.y1); }
+      ctx.stroke();
+    }
+  },
+
+  /* ---------- 氣孔 ---------- */
+  stoma: {
+    name:'葉下表皮 · 氣孔', sub:'Stomata & guard cells', stain:'none', refFov:340,
+    info:'兩個腎形保衛細胞夾出氣孔；保衛細胞有葉綠體，一般表皮細胞則沒有。',
+    labels:[{x:-110,y:-80,t:'表皮細胞'},{x:30,y:-5,t:'保衛細胞'},{x:15,y:75,t:'氣孔'}],
+    draw(ctx, v) {
+      const cw = 78, ch = 34, P = v.pal;
+      v.layer(0, () => {
+        ctx.beginPath();
+        v.tiles(cw, ch, (c,r,x,y) => rr(ctx, x+(r%2)*10+1, y+1, cw-2, ch-2, 12));
+        ctx.fillStyle = P.cyto; ctx.fill();
+        ctx.strokeStyle = P.wall; ctx.lineWidth = v.line(1.6, 0.9); ctx.stroke();
+      });
+      if (v.lod < 1) return;
+      v.layer(1.5, () => {
+        v.tiles(cw*2, ch*2, (c,r,x,y) => {
+          if (v.h(c,r,11) > 0.55) return;
+          const sx = x + cw*0.8, sy = y + ch*0.9, L = 34, Wg = 9;
+          for (const s of [-1, 1]) {
+            ctx.beginPath();
+            ctx.ellipse(sx, sy + s*Wg, L/2, Wg, 0, 0, TAU);
+            ctx.fillStyle = 'rgba(90,150,90,.16)'; ctx.fill();
+            ctx.strokeStyle = P.wall; ctx.lineWidth = v.line(1.4, 0.9); ctx.stroke();
+            if (v.lod > 1) for (let i = 0; i < 4; i++) {
+              ctx.beginPath();
+              ctx.arc(sx - L/4 + i*L/6, sy + s*Wg*1.25, 1.6, 0, TAU);
+              ctx.fillStyle = 'rgba(30,110,40,.6)'; ctx.fill();
+            }
+          }
+          ctx.beginPath(); ctx.ellipse(sx, sy, L*0.34, Wg*0.5, 0, 0, TAU);
+          ctx.fillStyle = 'rgba(20,40,20,.34)'; ctx.fill();
+        });
+      });
+    },
+    macro(ctx, v) { SPECIMENS.onion.macro.call(this, ctx, v); }
+  },
+
+  /* ---------- 血液抹片 ---------- */
+  blood: {
+    name:'人類血液抹片', sub:'Blood smear', stain:'eosin', refFov:120,
+    info:'紅血球直徑僅 7.5 µm — 在 40X（每格約 0.5 px）根本看不見，必須 400X 以上。',
+    labels:[{x:-32,y:-24,t:'紅血球'},{x:16,y:8,t:'白血球'},{x:34,y:34,t:'血小板'}],
+    draw(ctx, v) {
+      const P = v.pal;
+      v.layer(0, () => {
+        v.tiles(13, 13, (c,r,x,y) => {
+          if (v.h(c,r,0) > 0.8) return;
+          const cx = x + v.h(c,r,1)*13, cy = y + v.h(c,r,2)*13, rad = 3.4 + v.h(c,r,3)*0.6;
+          ctx.beginPath(); ctx.arc(cx, cy, rad, 0, TAU);
+          ctx.fillStyle = 'rgba(196,86,80,.55)'; ctx.fill();
+          ctx.strokeStyle = 'rgba(150,44,40,.7)'; ctx.lineWidth = v.line(0.4, 0.35); ctx.stroke();
+          if (v.lod > 1) { ctx.beginPath(); ctx.arc(cx, cy, rad*0.45, 0, TAU); ctx.fillStyle = 'rgba(255,240,235,.5)'; ctx.fill(); }
+        });
+      });
+      if (v.lod < 1) return;
+      v.layer(1, () => {
+        v.tiles(150, 150, (c,r,x,y) => {
+          if (v.h(c,r,9) > 0.3) return;
+          const cx = x + v.h(c,r,1)*150, cy = y + v.h(c,r,2)*150;
+          ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, TAU);
+          ctx.fillStyle = 'rgba(150,160,210,.22)'; ctx.fill();
+          ctx.strokeStyle = 'rgba(70,60,130,.5)'; ctx.lineWidth = v.line(0.5, 0.4); ctx.stroke();
+          for (let i = 0; i < 3; i++) {                       // 分葉核
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(i*2.1)*2.4, cy + Math.sin(i*2.1)*2.4, 2.3, 0, TAU);
+            ctx.fillStyle = P.nuc; ctx.fill();
+          }
+        });
+        v.tiles(70, 70, (c,r,x,y) => {                        // 血小板
+          if (v.h(c,r,13) > 0.4) return;
+          ctx.beginPath(); ctx.arc(x + v.h(c,r,1)*70, y + v.h(c,r,2)*70, 1.2, 0, TAU);
+          ctx.fillStyle = 'rgba(90,60,120,.6)'; ctx.fill();
+        });
+      });
+    },
+    macro(ctx, v) {
+      ctx.fillStyle = 'rgba(170,70,60,.24)';
+      ctx.beginPath(); ctx.ellipse(0, 0, 8600, 5200, 0, 0, TAU); ctx.fill();
+    }
+  },
+
+  /* ---------- 草履蟲（動畫） ---------- */
+  param: {
+    name:'草履蟲（活體）', sub:'Paramecium · 動畫', stain:'none', refFov:700, animated:true,
+    info:'活體觀察：靠纖毛前進並旋轉；有口溝、大核與會週期收縮的伸縮泡。',
+    labels:[{x:-160,y:-110,t:'纖毛'},{x:40,y:-20,t:'大核'},{x:-40,y:80,t:'口溝'}],
+    draw(ctx, v) {
+      const g = 700, P = v.pal;
+      const pos = (c, r, tt) => {
+        const ph = v.h(c,r,2)*TAU, sp = 0.3 + v.h(c,r,3)*0.5, t = tt*sp;
+        return [ c*g + g/2 + Math.sin(t+ph)*190 + Math.sin(t*0.41+ph)*70,
+                 r*g + g/2 + Math.cos(t*0.83+ph)*140 ];
+      };
+      v.tiles(g, g, (c,r) => {
+        if (v.h(c,r,1) > 0.6) return;
+        const p0 = pos(c,r,v.t), p1 = pos(c,r,v.t+0.05);
+        const ang = Math.atan2(p1[1]-p0[1], p1[0]-p0[0]);
+        v.layer((v.h(c,r,6)-0.5)*10, () => {
+          ctx.save(); ctx.translate(p0[0], p0[1]); ctx.rotate(ang);
+          const L = 105, W = 27;
+          ctx.beginPath();
+          ctx.moveTo(-L, 0);
+          ctx.bezierCurveTo(-L*0.5, -W, L*0.45, -W, L, -W*0.25);
+          ctx.bezierCurveTo(L*0.6, W*0.55, -L*0.5, W, -L, 0);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(150,170,140,.12)'; ctx.fill();
+          ctx.strokeStyle = 'rgba(60,80,55,.8)'; ctx.lineWidth = v.line(1.6, 1); ctx.stroke();
+          if (v.lod > 0) {
+            ctx.strokeStyle = 'rgba(60,80,55,.45)'; ctx.lineWidth = v.line(0.8, 0.5);
+            ctx.beginPath();
+            for (let i = -8; i <= 8; i++) {                   // 纖毛
+              const px = i/8*L*0.9, py = Math.sin(i*0.7 + v.t*9)*3 + (i > 0 ? -W*0.5 : W*0.5);
+              ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(v.t*8+i)*7, py + (i > 0 ? -9 : 9));
+            }
+            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-L*0.35, -4);
+            ctx.quadraticCurveTo(0, W*0.42, L*0.45, W*0.1);   // 口溝
+            ctx.strokeStyle = 'rgba(60,80,55,.7)'; ctx.lineWidth = v.line(1.4, 0.8); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(10, 0, 13, 9, 0, 0, TAU);
+            ctx.fillStyle = P.nuc; ctx.globalAlpha *= 0.75; ctx.fill(); ctx.globalAlpha /= 0.75;
+            for (const s of [-1, 1]) {                        // 伸縮泡
+              const rad = 6 + Math.sin(v.t*2 + (s > 0 ? 0 : 1.6))*3.4;
+              ctx.beginPath(); ctx.arc(s*L*0.55, -3, Math.max(1, rad), 0, TAU);
+              ctx.strokeStyle = 'rgba(60,80,55,.55)'; ctx.lineWidth = v.line(1, 0.6); ctx.stroke();
+            }
+          }
+          ctx.restore();
+        });
+      });
+    },
+    macro(ctx, v) {
+      ctx.fillStyle = 'rgba(60,80,55,.35)';
+      v.tiles(700, 700, (c,r,x,y) => {
+        if (v.h(c,r,1) > 0.6) return;
+        ctx.beginPath(); ctx.ellipse(x+350, y+350, 120, 40, v.h(c,r,4)*TAU, 0, TAU); ctx.fill();
+      });
+    }
+  },
+
+  /* ---------- 洋蔥根尖（細胞分裂） ---------- */
+  root: {
+    name:'洋蔥根尖 · 細胞分裂', sub:'Root tip mitosis', stain:'iodine', refFov:230,
+    info:'分生區細胞近似正方形；可找到前期、中期（染色體排在赤道板）、後期與末期。',
+    labels:[{x:-72,y:-52,t:'中期'},{x:26,y:-6,t:'後期'},{x:6,y:56,t:'間期核'}],
+    draw(ctx, v) {
+      const g = 26, P = v.pal;
+      v.layer(0, () => {
+        ctx.beginPath();
+        v.tiles(g, g, (c,r,x,y) => rr(ctx, x+0.6, y+0.6, g-1.2, g-1.2, 2));
+        ctx.fillStyle = P.cyto; ctx.fill();
+        ctx.strokeStyle = P.wall; ctx.lineWidth = v.line(1.1, 0.8); ctx.stroke();
+      });
+      if (v.lod < 2) return;
+      v.layer(1.5, () => {
+        v.tiles(g, g, (c,r,x,y) => {
+          const cx = x+g/2, cy = y+g/2, st = v.h(c,r,21);
+          ctx.fillStyle = P.nuc;
+          if (st < 0.62) {                                  // 間期
+            ctx.beginPath(); ctx.arc(cx, cy, 5.2, 0, TAU); ctx.fill();
+          } else if (st < 0.74) {                           // 前期
+            for (let i = 0; i < 6; i++) {
+              ctx.beginPath();
+              ctx.arc(cx + (v.h(c,r,30+i)-0.5)*8, cy + (v.h(c,r,40+i)-0.5)*8, 1.5, 0, TAU); ctx.fill();
+            }
+          } else if (st < 0.86) {                           // 中期
+            for (let i = 0; i < 6; i++) { ctx.fillRect(cx-6 + i*2.2, cy-1.4, 1.5, 2.8); }
+          } else if (st < 0.95) {                           // 後期
+            for (const s of [-1, 1]) for (let i = 0; i < 4; i++)
+              ctx.fillRect(cx-3 + i*1.8, cy + s*6 - 1, 1.4, 2.4);
+          } else {                                          // 末期
+            for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(cx, cy + s*6, 3.4, 0, TAU); ctx.fill(); }
+            ctx.strokeStyle = P.line; ctx.lineWidth = v.line(0.6, 0.4);
+            ctx.beginPath(); ctx.moveTo(cx-g/2+1, cy); ctx.lineTo(cx+g/2-1, cy); ctx.stroke();
+          }
+        });
+      });
+    },
+    macro(ctx, v) { SPECIMENS.onion.macro.call(this, ctx, v); }
+  },
+
+  /* ---------- 字母 p ---------- */
+  letterp: {
+    name:'字母 p（示範標本）', sub:'Letter p — 倒像實驗', stain:'none', refFov:2600,
+    info:'複式顯微鏡成的是「上下左右皆顛倒」的倒立虛像：玻片上的 p，在目鏡中看起來像 d。',
+    labels:[{x:-700,y:-800,t:'紙纖維'},{x:250,y:250,t:'墨跡'}],
+    draw(ctx, v) {
+      v.layer(0, () => {
+        ctx.font = 'bold 1800px "IBM Plex Mono","Courier New",monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(28,65,145,.9)';
+        ctx.fillText('p', 0, 0);
+      });
+      v.layer(-6, () => {                                    // 紙纖維（略低於墨層）
+        ctx.strokeStyle = 'rgba(60,70,90,.18)'; ctx.lineWidth = v.line(4, 0.6);
+        v.tiles(600, 600, (c,r,x,y) => {
+          const a = v.h(c,r,3)*TAU, L = 120 + v.h(c,r,4)*260;
+          ctx.beginPath();
+          ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a)*L, y + Math.sin(a)*L); ctx.stroke();
+        });
+      });
+    },
+    macro(ctx, v) {
+      ctx.font = 'bold 1800px "IBM Plex Mono",monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(28,65,145,.55)';
+      ctx.fillText('p', 0, 0);
+    }
+  }
+};
+
+/* ============================ 6. RENDER ============================ */
+const scopeCv = $('#microscope-canvas'), macroCv = $('#macro-canvas'), refCv = $('#ref-canvas');
+let dirty = true, tNow = 0, measureDrag = null;
+const invalidate = () => { dirty = true; };
+
+function fit(cv) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = cv.clientWidth || 316, h = cv.clientHeight || w;
+  const W = Math.max(1, Math.round(w*dpr)), H = Math.max(1, Math.round(h*dpr));
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  return { w, h, dpr };
+}
+/* 世界(µm) → 目鏡螢幕(px)：因 rotate(π) 而雙軸反號 */
+const w2s = (x, y, k, w, h) => ({ x: w/2 - (x - S.sX)*k, y: h/2 - (y - S.sY)*k });
+
+function renderScope(O) {
+  const { w, h, dpr } = fit(scopeCv);
+  const ctx = scopeCv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const k  = w / O.fov;                                  // px per µm ← 單一換算來源
+  const bg = 255 * (1 - 0.5 * O.over);
+  ctx.beginPath(); ctx.arc(w/2, h/2, w/2, 0, TAU);
+  ctx.fillStyle = O.crashing ? '#ffffff'
+                : 'rgb(' + (bg|0) + ',' + ((bg*0.985)|0) + ',' + ((bg*0.93)|0) + ')';
+  ctx.fill();
+
+  ctx.save();
+  ctx.beginPath(); ctx.arc(w/2, h/2, w/2 - 1, 0, TAU); ctx.clip();
+
+  if (!O.crashing) {
+    const baseBlur = Math.min(2.8, O.res * k * 0.9) + (O.dryOil ? 2.2 : 0);
+    const blurFn = z0 => {
+      const dz = Math.abs(O.z - z0);
+      const b = Math.max(0, dz - O.dof/2) * O.naEff * k * 1.15;
+      return Math.min(16, b + baseBlur);
+    };
+    const sp = SPECIMENS[S.spec];
+    ctx.globalAlpha = O.ink;
+    const v = makeView(ctx, w, h, { k, cx:S.sX, cy:S.sY, rot:true, t:tNow, pal:STAINS[S.stain], blur:blurFn });
+    sp.draw(ctx, v);
+    ctx.restore();                                        // 收掉 makeView 的 save
+    ctx.globalAlpha = 1;
+    if (HAS_CANVAS_FILTER) ctx.filter = 'none';
+  }
+
+  /* --- 疊加層（螢幕座標） --- */
+  if (S.grid) {
+    const gs = niceNum(O.fov / 10), gp = gs * k;
+    ctx.strokeStyle = 'rgba(20,20,20,.34)'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = -12; i <= 12; i++) {
+      const x = w/2 + i*gp - ((S.sX % gs) * k), y = h/2 + i*gp - ((S.sY % gs) * k);
+      ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.moveTo(0, y); ctx.lineTo(w, y);
+    }
+    ctx.stroke();
+    ctx.font = '9px "IBM Plex Mono",monospace'; ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(20,20,20,.75)'; ctx.fillText('格 ' + fmtUm(gs), 8, 14);
+  }
+  if (S.cross) {
+    ctx.strokeStyle = 'rgba(20,20,20,.42)'; ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]); ctx.beginPath();
+    ctx.moveTo(w/2 - 22, h/2); ctx.lineTo(w/2 + 22, h/2);
+    ctx.moveTo(w/2, h/2 - 22); ctx.lineTo(w/2, h/2 + 22);
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  /* 量測線畫在世界座標 → 會跟著標本移動 */
+  const rulers = S.ruler.concat(measureDrag && measureDrag.p2 ? [measureDrag] : []);
+  rulers.forEach((m, i) => {
+    const a = w2s(m.x1, m.y1, k, w, h), b = w2s(m.p2 ? m.p2.x : m.x2, m.p2 ? m.p2.y : m.y2, k, w, h);
+    ctx.strokeStyle = 'rgba(18,18,18,.9)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    [a, b].forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, TAU); ctx.fillStyle = 'rgba(18,18,18,.9)'; ctx.fill(); });
+    const len = Math.hypot((m.p2 ? m.p2.x : m.x2) - m.x1, (m.p2 ? m.p2.y : m.y2) - m.y1);
+    ctx.font = 'bold 10px "IBM Plex Mono",monospace'; ctx.textAlign = 'center';
+    ctx.fillText(fmtUm(len), (a.x+b.x)/2, (a.y+b.y)/2 - 6);
+  });
+  /* 比例尺（1/2/5 級數，恆為整數好讀） */
+  const target = O.fov * 0.25, len = niceNum(target), px = len * k;
+  const sbX = w*0.08, sbY = h*0.888;
+  ctx.fillStyle = 'rgba(18,18,18,.85)';
+  ctx.fillRect(sbX, sbY, px, 2.5);
+  ctx.fillRect(sbX, sbY-5, 1.5, 10); ctx.fillRect(sbX+px, sbY-5, 1.5, 10);
+  ctx.font = '10px "IBM Plex Mono",monospace'; ctx.textAlign = 'center';
+  ctx.fillText(fmtUm(len), sbX + px/2, sbY - 8);
+  if (O.crashing) {
+    ctx.fillStyle = 'rgba(198,40,40,.9)'; ctx.textAlign = 'center';
+    ctx.font = 'bold 13px "IBM Plex Sans",sans-serif';
+    ctx.fillText('物鏡已頂到蓋玻片！', w/2, h/2);
+  }
+  ctx.restore();
+
+  scopeCv.style.filter = TECHNIQUES[S.tech].filter +
+    (HAS_CANVAS_FILTER ? '' : ' blur(' + Math.min(6, Math.abs(O.z)/(O.dof*4)).toFixed(1) + 'px)');
+  return { k, len };
+}
+
+function renderMacro(O) {
+  const { w, h, dpr } = fit(macroCv);
+  const ctx = macroCv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#f2f2f2'; ctx.fillRect(0, 0, w, h);      // 反轉後 = 深色載物台
+
+  const k2 = w / 26000;                                     // 顯示約 26 mm 寬
+  const v = makeView(ctx, w, h, { k:k2, cx:S.sX, cy:S.sY, rot:false, t:tNow, pal:STAINS[S.stain], macro:true });
+  ctx.fillStyle = '#e6e6e6';                                 // 玻片
+  ctx.fillRect(-CFG.slide.w/2, -CFG.slide.h/2, CFG.slide.w, CFG.slide.h);
+  ctx.strokeStyle = '#a8a094'; ctx.lineWidth = v.line(0, 1.6);
+  ctx.strokeRect(-CFG.slide.w/2, -CFG.slide.h/2, CFG.slide.w, CFG.slide.h);
+  ctx.fillStyle = '#dde1e6';                                 // 蓋玻片
+  ctx.fillRect(-CFG.cover.w/2, -CFG.cover.h/2, CFG.cover.w, CFG.cover.h);
+  ctx.strokeStyle = 'rgba(150,145,132,.7)'; ctx.lineWidth = v.line(0, 1);
+  ctx.strokeRect(-CFG.cover.w/2, -CFG.cover.h/2, CFG.cover.w, CFG.cover.h);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(-CFG.cover.w/2, -CFG.cover.h/2, CFG.cover.w, CFG.cover.h); ctx.clip();
+  const sp = SPECIMENS[S.spec];
+  (sp.macro || sp.draw).call(sp, ctx, v);
+  ctx.restore();
+  ctx.restore();
+
+  /* 物鏡視野指示：半徑 = 真實視野半徑（高倍時肉眼可見地變小） */
+  const rFov = Math.max(2.5, (O.fov/2) * k2), cx = w/2, cy = h/2;
+  ctx.strokeStyle = 'rgba(195,25,25,.72)'; ctx.lineWidth = 1;
+  ctx.setLineDash([3, 3]); ctx.beginPath();
+  ctx.moveTo(cx - rFov - 12, cy); ctx.lineTo(cx + rFov + 12, cy);
+  ctx.moveTo(cx, cy - rFov - 12); ctx.lineTo(cx, cy + rFov + 12);
+  ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(cx, cy, rFov, 0, TAU);
+  ctx.strokeStyle = 'rgba(195,25,25,.9)'; ctx.lineWidth = 1.8; ctx.stroke();
+  ctx.fillStyle = 'rgba(195,25,25,.07)'; ctx.fill();
+}
+
+function renderRef() {
+  const sp = SPECIMENS[S.spec];
+  const { w, h, dpr } = fit(refCv);
+  const ctx = refCv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#fdfcf8'; ctx.fillRect(0, 0, w, h);
+  const k = w / sp.refFov;
+  const v = makeView(ctx, w, h, { k, cx:0, cy:0, rot:false, t:0, pal:STAINS[sp.stain] });
+  sp.draw(ctx, v);
+  ctx.restore();
+  $('#ref-caption').textContent = sp.name + '（理想焦平面 · 正立方向）';
+
+  /* SVG 標註層：程式建立 SVG 節點必須用 SVG 命名空間 */
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = $('#ref-svg');
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  const sx = 200 / w, sy = 130 / h;
+  (sp.labels || []).forEach((L, i) => {
+    const p = { x: (w/2 + L.x*k) * sx, y: (h/2 + L.y*k) * sy };
+    const tx = clamp(p.x + (p.x < 100 ? -34 : 24), 4, 168);
+    const ty = clamp(p.y + (i % 2 ? 16 : -14), 10, 124);
+    const line = document.createElementNS(NS, 'line');
+    line.setAttribute('x1', p.x.toFixed(1)); line.setAttribute('y1', p.y.toFixed(1));
+    line.setAttribute('x2', tx.toFixed(1));  line.setAttribute('y2', ty.toFixed(1));
+    line.setAttribute('stroke', '#4a5a70'); line.setAttribute('stroke-width', '0.6');
+    const dot = document.createElementNS(NS, 'circle');
+    dot.setAttribute('cx', p.x.toFixed(1)); dot.setAttribute('cy', p.y.toFixed(1));
+    dot.setAttribute('r', '1.4'); dot.setAttribute('fill', '#1976d2');
+    const txt = document.createElementNS(NS, 'text');
+    txt.setAttribute('x', tx.toFixed(1)); txt.setAttribute('y', (ty - 2).toFixed(1));
+    txt.setAttribute('font-size', '7'); txt.setAttribute('fill', '#1a2332');
+    txt.setAttribute('font-family', "'IBM Plex Sans',sans-serif");
+    txt.setAttribute('text-anchor', p.x < 100 ? 'start' : 'end');
+    txt.textContent = L.t;
+    svg.append(line, dot, txt);
+  });
+}
+
+/* ============================ 7. UI ============================ */
+const TASKS = [
+  { id:'t1', t:'以 40X 低倍鏡對焦清晰',      ok:o => o.mag === 40 && o.sharp },
+  { id:'t2', t:'移動載物台搜尋標本（>2 mm）', ok:() => S.traveled > 2000 },
+  { id:'t3', t:'切到 100X 並重新對焦',        ok:o => o.mag === 100 && o.sharp },
+  { id:'t4', t:'切到 400X 並重新對焦',        ok:o => o.mag === 400 && o.sharp },
+  { id:'t5', t:'把曝光調整到「良好」',        ok:o => o.expo === 'good' },
+  { id:'t6', t:'用量測工具量一次長度',        ok:() => S.ruler.length > 0 },
+  { id:'t7', t:'拍照存檔一次',                ok:() => S.shots.length > 0 },
+  { id:'t8', t:'觀察 4 種以上不同樣本',       ok:() => Object.keys(S.visited).length >= 4 }
+];
+
+function buildStaticUI() {
+  $('#obj-grp').innerHTML = OBJECTIVES.map((o, i) =>
+    `<button class="btn" data-act="obj" data-val="${i}">${o.label} · ${o.p*S.eye}X` +
+    `<span class="bsub">NA ${o.na.toFixed(2)} / ${o.cls}</span></button>`).join('');
+  $('#eye-sel').innerHTML   = EYEPIECES.map(e => `<option value="${e}">目鏡 ${e}×</option>`).join('');
+  $('#spec-sel').innerHTML  = Object.entries(SPECIMENS)
+    .map(([k, s]) => `<option value="${k}">${s.name}</option>`).join('');
+  $('#stain-sel').innerHTML = Object.entries(STAINS)
+    .map(([k, s]) => `<option value="${k}">${s.label}</option>`).join('');
+  $('#tech-sel').innerHTML  = Object.entries(TECHNIQUES)
+    .map(([k, s]) => `<option value="${k}">${s.label}</option>`).join('');
+  $('#task-list').innerHTML = TASKS.map(t =>
+    `<li id="task-${t.id}"><b>□</b><span>${t.t}</span></li>`).join('');
+}
+
+function syncInputs() {
+  $('#eye-sel').value = S.eye; $('#spec-sel').value = S.spec;
+  $('#stain-sel').value = S.stain; $('#tech-sel').value = S.tech;
+  $('#coarse-r').value = S.coarse; $('#fine-r').value = S.fine;
+  $('#lamp-r').value = S.lamp; $('#ap-r').value = S.dia;
+}
+
+function updateUI(O, meta) {
+  $('#cur-mag').textContent = O.mag;
+  $('#cur-obj').textContent = O.o.label;
+  $('#cur-eye').textContent = S.eye + '×';
+  $('#hdr-mag').textContent = O.mag + 'X';
+  $('#ep-mag').textContent  = O.mag + 'X';
+  $('#ep-scale').textContent = '比例尺 ' + fmtUm(meta.len);
+  $('#coarse-v').textContent = S.coarse.toFixed(0);
+  $('#fine-v').textContent   = S.fine.toFixed(1);
+  $('#lamp-v').textContent   = S.lamp + '%';
+  $('#ap-v').textContent     = S.dia;
+  $('#pos-x').textContent = S.sX.toFixed(0);
+  $('#pos-y').textContent = S.sY.toFixed(0);
+  $('#pos-z').textContent = O.z.toFixed(1);
+
+  const fd = $('#fd'), ft = $('#ft');
+  fd.classList.toggle('sharp', O.sharp);
+  ft.textContent = O.crashing ? '● 影像全白 — 請退回粗調'
+                 : O.sharp ? '● 對焦完成' : '● 對焦中…（偏離 ' + Math.abs(O.z).toFixed(1) + ' µm）';
+  ft.style.color = O.crashing ? 'var(--danger)' : O.sharp ? 'var(--green)' : 'var(--secondary)';
+
+  const ec = $('#expo-chip');
+  ec.textContent = { dark:'曝光 過暗', good:'曝光 良好', over:'曝光 過曝' }[O.expo];
+  ec.className = 'chip ' + (O.expo === 'good' ? 'ok' : O.expo === 'over' ? 'bad' : 'warn');
+  $('#ep-warn').classList.toggle('on', O.nearCrash);
+
+  document.querySelectorAll('#obj-grp .btn').forEach((b, i) => b.classList.toggle('on', i === S.obj));
+  $('#oil-btn').style.display = O.o.oil ? 'block' : 'none';
+  $('#oil-btn').textContent = S.oil ? '✓ 已滴浸油（NA 1.25）' : '滴上浸油（否則影像糊）';
+  ['measure','grid','cross'].forEach(key => {
+    const b = document.querySelector('[data-act="' + key + '"]');
+    if (b) b.classList.toggle('on', !!S[key]);
+  });
+  scopeCv.classList.toggle('measuring', S.measure);
+  $('#spec-info').innerHTML = '<b>' + SPECIMENS[S.spec].sub + '</b><br>' + SPECIMENS[S.spec].info;
+
+  const empty = O.mag > O.useful[1];
+  $('#optics-box').innerHTML = [
+    ['視野直徑', fmtUm(O.fov)],
+    ['有效 NA', O.naEff.toFixed(2) + (O.naEff < O.o.na ? ' ↓受光圈限制' : '')],
+    ['解析度 0.61λ/NA', fmtUm(O.res)],
+    ['景深 DOF', fmtUm(O.dof)],
+    ['工作距離', O.o.wd],
+    ['1 px 代表', fmtUm(1 / meta.k)],
+    ['有效倍率範圍', O.useful[0] + '–' + O.useful[1] + 'X' + (empty ? ' ⚠空放大' : '')]
+  ].map(r => '<div class="kv' + (r[1].includes('⚠') || r[1].includes('↓') ? '' : ' hi') +
+             '"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('');
+
+  $('#ruler-box').innerHTML = S.ruler.length
+    ? S.ruler.map((m, i) => (i+1) + '. ' + fmtUm(Math.hypot(m.x2-m.x1, m.y2-m.y1)) +
+        ' <span style="color:var(--muted)">@' + m.mag + 'X</span>').join('<br>')
+    : '<span style="color:var(--muted)">尚無紀錄：按「量測」後在視野中拖曳</span>';
+
+  let done = 0;
+  TASKS.forEach(t => {
+    const was = !!S.tasks[t.id];
+    if (!was && t.ok(O)) { S.tasks[t.id] = 1; toast('✅ 任務完成：' + t.t); save(); }
+    if (S.tasks[t.id]) done++;
+    const li = $('#task-' + t.id);
+    li.classList.toggle('done', !!S.tasks[t.id]);
+    li.firstChild.textContent = S.tasks[t.id] ? '☑' : '□';
+  });
+  $('#task-bar').style.width = (done / TASKS.length * 100) + '%';
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg; el.classList.add('show');
+  $('#announce').textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+}
+
+/* ---- 主繪製 ---- */
+function frame(ts) {
+  tNow = ts / 1000;
+  if (dirty || SPECIMENS[S.spec].animated) {
+    const O = optics();
+    O.sharp = !O.crashing && Math.abs(O.z) <= O.dof / 2 + 0.4;
+    const meta = renderScope(O);
+    renderMacro(O);
+    updateUI(O, meta);
+    dirty = false;
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---- 動作 ---- */
+function setZ(coarse, fine) {
+  const o = OBJECTIVES[S.obj];
+  S.coarse = clamp(coarse, -200, 200);
+  S.fine   = clamp(fine, -10, 10);
+  if (S.coarse + S.fine < -o.crash - 8) {
+    S.coarse = -o.crash + 8 - S.fine;
+    toast('⚠ 物鏡快撞到蓋玻片了！請先用低倍粗調，高倍只用細調。');
+  }
+  invalidate();
+}
+function moveStage(dx, dy, mul) {
+  const step = optics().fov * 0.18 * (mul || 1);
+  const nx = clamp(S.sX + dx*step, -CFG.travel, CFG.travel);
+  const ny = clamp(S.sY + dy*step, -CFG.travel, CFG.travel);
+  S.traveled += Math.hypot(nx-S.sX, ny-S.sY);
+  S.sX = nx; S.sY = ny; invalidate(); save();
+}
+function setSpecimen(id) {
+  S.spec = id; S.stain = SPECIMENS[id].stain; S.visited[id] = 1;
+  S.ruler = []; syncInputs(); renderRef(); invalidate(); save();
+  toast('載入標本：' + SPECIMENS[id].name);
+}
+function autoFocus() {
+  const target = 0, t0 = performance.now(), z0 = S.coarse + S.fine;
+  (function step(t) {
+    const p = clamp((t - t0) / 420, 0, 1);
+    const z = z0 + (target - z0) * (1 - Math.pow(1-p, 3));
+    S.coarse = z; S.fine = 0; invalidate();
+    if (p < 1) requestAnimationFrame(step); else { S.coarse = 0; syncInputs(); invalidate(); }
+  })(t0);
+}
+
+/* ---- 截圖 / 匯出 ---- */
+function snapshot() {
+  const O = optics(), N = 720;
+  const c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0b0b0b'; g.fillRect(0, 0, N, N);
+  g.save();
+  g.beginPath(); g.arc(N/2, N/2, N/2 - 10, 0, TAU); g.clip();
+  if (HAS_CANVAS_FILTER && S.tech !== 'bf') g.filter = 'invert(1)';
+  g.drawImage(scopeCv, 10, 10, N-20, N-20);
+  g.restore();
+  g.font = 'bold 15px "IBM Plex Mono",monospace';
+  g.fillStyle = '#1976d2'; g.textAlign = 'left';
+  g.fillText(O.mag + 'X  ' + SPECIMENS[S.spec].name, 18, 30);
+  g.fillStyle = '#8a9ab0'; g.font = '12px "IBM Plex Mono",monospace';
+  g.fillText('NA ' + O.naEff.toFixed(2) + ' · 視野 ' + fmtUm(O.fov) + ' · ' + STAINS[S.stain].label, 18, 48);
+  g.textAlign = 'right';
+  g.fillText('HinHin Biology · ' + new Date().toLocaleString('zh-TW'), N-18, N-18);
+  S.shots.unshift({ url: c.toDataURL('image/png'), label: O.mag + 'X ' + SPECIMENS[S.spec].name });
+  S.shots = S.shots.slice(0, 12);
+  toast('📷 已拍照（共 ' + S.shots.length + ' 張，可在「相簿」下載）');
+  invalidate();
+}
+function download(name, url) {
+  const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+}
+function exportSVG() {                       // 以 SVG 命名空間輸出獨立檔案
+  const NS = 'http://www.w3.org/2000/svg';
+  const png = refCv.toDataURL('image/png');
+  const labels = $('#ref-svg').innerHTML;
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="${NS}" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 145" width="600" height="435">
+  <title>${SPECIMENS[S.spec].name}</title>
+  <rect width="200" height="145" fill="#ffffff"/>
+  <image x="0" y="0" width="200" height="130" xlink:href="${png}" href="${png}"/>
+  ${labels}
+  <text x="100" y="141" font-size="6" text-anchor="middle" fill="#4a5a70"
+        font-family="'IBM Plex Sans',sans-serif">${SPECIMENS[S.spec].name} — HinHin Biology 顯微鏡模擬器</text>
+</svg>`;
+  download('specimen-' + S.spec + '.svg', 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+  toast('已匯出 SVG 標註圖');
+}
+function exportJSON() {
+  const O = optics();
+  const rec = {
+    app:'HinHin 顯微鏡模擬器 v2', time:new Date().toISOString(),
+    specimen:SPECIMENS[S.spec].name, stain:STAINS[S.stain].label, technique:TECHNIQUES[S.tech].label,
+    objective:O.o.label, eyepiece:S.eye + '×', totalMag:O.mag + 'X',
+    optics:{ NA:+O.naEff.toFixed(3), fieldOfView_um:+O.fov.toFixed(1),
+             resolution_um:+O.res.toFixed(3), depthOfField_um:+O.dof.toFixed(2) },
+    stage:{ x_um:+S.sX.toFixed(1), y_um:+S.sY.toFixed(1), z_um:+O.z.toFixed(2) },
+    measurements:S.ruler.map(m => ({ length_um:+Math.hypot(m.x2-m.x1, m.y2-m.y1).toFixed(2), mag:m.mag })),
+    tasksCompleted:Object.keys(S.tasks).length + '/' + TASKS.length
+  };
+  download('microscope-log.json',
+    'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(rec, null, 2)));
+  toast('已匯出觀察紀錄 JSON');
+}
+
+/* ---- Modal ---- */
+function openModal(html) { $('#modal-card').innerHTML = html; $('#modal').classList.add('show'); }
+function showHelp() {
+  const O = optics();
+  openModal(`<div class="mhead"><h3>操作與原理說明</h3><button class="icon-btn" data-act="closeModal">關閉 ✕</button></div>
+  <p><b>1. 標準操作流程</b></p>
+  <ul><li>先用 <b>4× (40X)</b> 物鏡 + 粗調找到標本並移到視野中央</li>
+  <li>轉高倍後<b>只用細調</b>（400X 景深僅 ${fmtUm(0.9*0.55/(0.65*0.65))}，粗調會壓破玻片）</li>
+  <li>倍率越高越暗 → 提高燈源；對比不足 → 縮小光圈</li></ul>
+  <p><b>2. 內建光學公式</b></p>
+  <ul><li>視野直徑 = 視場數 ${CFG.fieldNumber} mm ÷ 物鏡倍率</li>
+  <li>解析度 r = 0.61λ / NA（λ = ${CFG.lambda} µm）</li>
+  <li>景深 ≈ 0.9λ / NA²（與 NA 平方成反比）</li>
+  <li>亮度 ∝ NA² / 倍率²；有效 NA = min(物鏡 NA, 聚光鏡 NA)</li>
+  <li>有效倍率 500·NA ~ 1000·NA，超過就是<b>空放大</b>（現在：${O.useful[0]}–${O.useful[1]}X）</li></ul>
+  <p><b>3. 倒像</b>：目鏡視野經 180° 旋轉矩陣運算，所以「玻片往右 → 像往左」、「p 看起來像 d」都是自動產生，不是寫死的。</p>
+  <p><b>4. 快捷鍵</b>：方向鍵移動、Shift 加速、+/− 細調、[ ] 粗調、1–4 物鏡、F 自動對焦、M 量測、G 格線、C 拍照、0 歸中。</p>`);
+}
+function showGallery() {
+  openModal(`<div class="mhead"><h3>觀察相簿（${S.shots.length}）</h3><button class="icon-btn" data-act="closeModal">關閉 ✕</button></div>` +
+    (S.shots.length ? '<div class="gal">' + S.shots.map((s, i) =>
+      `<figure><img src="${s.url}" alt="${s.label}"><figcaption><span>${s.label}</span>
+       <a href="${s.url}" download="scope-${i+1}.png">下載</a></figcaption></figure>`).join('') + '</div>'
+      : '<p>還沒有照片。按目鏡下方的「拍照」按鈕即可存檔。</p>'));
+}
+
+/* ---- 事件委派：全部用 data-act，零 inline handler ---- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const a = el.dataset.act, val = el.dataset.val;
+  switch (a) {
+    case 'obj': {
+      const i = +val, prev = OBJECTIVES[S.obj];
+      S.obj = i;
+      if (OBJECTIVES[i].p > prev.p) S.fine = clamp(S.fine, -6, 6);   // 同焦性：轉換後僅需微調
+      if (!OBJECTIVES[i].oil) S.oil = false;
+      setZ(S.coarse, S.fine); syncInputs(); save();
+      toast(OBJECTIVES[i].label + ' 物鏡（' + OBJECTIVES[i].p*S.eye + 'X）— ' +
+            (OBJECTIVES[i].p >= 40 ? '請只用細調！' : '可用粗調'));
+      break;
+    }
+    case 'oil':   S.oil = !S.oil; invalidate(); toast(S.oil ? '已滴上浸油：NA 提升到 1.25' : '已擦掉浸油'); break;
+    case 'ap':    S.dia = clamp(S.dia + (+val), 1, 10); syncInputs(); invalidate(); save(); break;
+    case 'af':    autoFocus(); break;
+    case 'zzero': setZ(0, 0); syncInputs(); break;
+    case 'mv':    { const [dx, dy] = val.split(',').map(Number); moveStage(dx, dy, e.shiftKey ? 3 : 1); break; }
+    case 'center':S.sX = S.sY = 0; invalidate(); toast('載物台歸中'); break;
+    case 'measure': S.measure = !S.measure; invalidate();
+                    toast(S.measure ? '量測模式：在視野中拖曳量長度' : '已離開量測模式'); break;
+    case 'grid':  S.grid = !S.grid; invalidate(); break;
+    case 'cross': S.cross = !S.cross; invalidate(); break;
+    case 'shot':  snapshot(); break;
+    case 'fs':    (document.fullscreenElement ? document.exitFullscreen() : $('#ep-ring').requestFullscreen()).catch?.(() => {}); break;
+    case 'clearRuler': S.ruler = []; invalidate(); break;
+    case 'svg':   exportSVG(); break;
+    case 'export':exportJSON(); break;
+    case 'help':  showHelp(); break;
+    case 'gallery': showGallery(); break;
+    case 'closeModal': if (e.target === el) $('#modal').classList.remove('show'); break;
+  }
+});
+$('#eye-sel').onchange   = e => { S.eye = +e.target.value; buildStaticUI(); syncInputs(); invalidate(); save(); };
+$('#spec-sel').onchange  = e => setSpecimen(e.target.value);
+$('#stain-sel').onchange = e => { S.stain = e.target.value; renderRef(); invalidate(); save(); };
+$('#tech-sel').onchange  = e => { S.tech = e.target.value; invalidate(); save(); };
+$('#coarse-r').oninput   = e => setZ(+e.target.value, S.fine);
+$('#fine-r').oninput     = e => setZ(S.coarse, +e.target.value);
+$('#lamp-r').oninput     = e => { S.lamp = +e.target.value; invalidate(); save(); };
+$('#ap-r').oninput       = e => { S.dia  = +e.target.value; invalidate(); save(); };
+
+/* ---- 鍵盤 ---- */
+document.addEventListener('keydown', e => {
+  if (/input|select|textarea/i.test(e.target.tagName)) return;
+  const m = e.shiftKey ? 3 : 1, K = e.key;
+  const map = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0] };
+  if (map[K]) { e.preventDefault(); moveStage(map[K][0], map[K][1], m); return; }
+  if (K === '+' || K === '=') setZ(S.coarse, S.fine + 0.2*m), syncInputs();
+  else if (K === '-' || K === '_') setZ(S.coarse, S.fine - 0.2*m), syncInputs();
+  else if (K === ']') setZ(S.coarse + 5*m, S.fine), syncInputs();
+  else if (K === '[') setZ(S.coarse - 5*m, S.fine), syncInputs();
+  else if (K >= '1' && K <= '4') document.querySelector('[data-act="obj"][data-val="' + (+K-1) + '"]')?.click();
+  else if (K === '0') S.sX = S.sY = 0, invalidate();
+  else if (K.toLowerCase() === 'f') autoFocus();
+  else if (K.toLowerCase() === 'm') document.querySelector('[data-act="measure"]').click();
+  else if (K.toLowerCase() === 'g') document.querySelector('[data-act="grid"]').click();
+  else if (K.toLowerCase() === 'c') snapshot();
+  else if (K === 'Escape') $('#modal').classList.remove('show');
+});
+
+/* ---- 指標拖曳（Pointer Events 一套搞定滑鼠/觸控/筆） ---- */
+function screenToWorld(cv, ev) {                     // 目鏡：倒像 → 反號
+  const r = cv.getBoundingClientRect();
+  const k = r.width / optics().fov;
+  return { x: S.sX - (ev.clientX - r.left - r.width/2) / k,
+           y: S.sY - (ev.clientY - r.top  - r.height/2) / k };
+}
+function bindDrag(cv, onMove) {
+  let id = null, lx = 0, ly = 0;
+  cv.addEventListener('pointerdown', e => {
+    if (cv === scopeCv && S.measure) {
+      const p = screenToWorld(cv, e);
+      measureDrag = { x1:p.x, y1:p.y, p2:{ x:p.x, y:p.y } };
+    }
+    id = e.pointerId; lx = e.clientX; ly = e.clientY;
+    cv.setPointerCapture(id); e.preventDefault();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (id !== e.pointerId) return;
+    if (measureDrag) { measureDrag.p2 = screenToWorld(cv, e); invalidate(); return; }
+    onMove(e.clientX - lx, e.clientY - ly, cv);
+    lx = e.clientX; ly = e.clientY;
+  });
+  const end = e => {
+    if (id !== e.pointerId) return;
+    if (measureDrag) {
+      const L = Math.hypot(measureDrag.p2.x - measureDrag.x1, measureDrag.p2.y - measureDrag.y1);
+      if (L > optics().fov * 0.02) {
+        S.ruler.push({ x1:measureDrag.x1, y1:measureDrag.y1, x2:measureDrag.p2.x, y2:measureDrag.p2.y, mag:optics().mag });
+        toast('量得 ' + fmtUm(L));
+      }
+      measureDrag = null;
+    }
+    id = null; invalidate();
+  };
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+}
+/* 目鏡：抓住「像」拖曳 → 像右移 = 視野往右 */
+bindDrag(scopeCv, (dx, dy) => {
+  const k = scopeCv.clientWidth / optics().fov;
+  const nx = clamp(S.sX + dx/k, -CFG.travel, CFG.travel);
+  const ny = clamp(S.sY + dy/k, -CFG.travel, CFG.travel);
+  S.traveled += Math.hypot(nx-S.sX, ny-S.sY); S.sX = nx; S.sY = ny; invalidate();
+});
+/* 巨觀：抓住「玻片」拖曳 → 玻片右移 = 視野往左（方向自然相反） */
+bindDrag(macroCv, (dx, dy) => {
+  const k2 = macroCv.clientWidth / 26000;
+  const nx = clamp(S.sX - dx/k2, -CFG.travel, CFG.travel);
+  const ny = clamp(S.sY - dy/k2, -CFG.travel, CFG.travel);
+  S.traveled += Math.hypot(nx-S.sX, ny-S.sY); S.sX = nx; S.sY = ny; invalidate();
+});
+scopeCv.addEventListener('wheel', e => {          // 滾輪 = 細調焦
+  e.preventDefault();
+  setZ(S.coarse, S.fine - Math.sign(e.deltaY) * (e.shiftKey ? 1 : 0.2));
+  syncInputs();
+}, { passive:false });
+macroCv.addEventListener('wheel', e => {          // 滾輪 = 換物鏡
+  e.preventDefault();
+  const i = clamp(S.obj + (e.deltaY > 0 ? -1 : 1), 0, OBJECTIVES.length-1);
+  if (i !== S.obj) document.querySelector('[data-act="obj"][data-val="' + i + '"]').click();
+}, { passive:false });
+
+/* ---- 尺寸變化 ---- */
+new ResizeObserver(() => invalidate()).observe($('#cp'));
+document.addEventListener('fullscreenchange', invalidate);
+
+/* ============================ INIT ============================ */
+load();
+if (!SPECIMENS[S.spec]) S.spec = 'onion';
+S.visited[S.spec] = 1;
+buildStaticUI(); syncInputs(); renderRef();
+requestAnimationFrame(frame);
+toast('顯微鏡就緒：先用 40X 找標本，再逐步轉高倍');
+</script>
+</body>
+</html>
