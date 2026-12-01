@@ -865,40 +865,14 @@
       const mainLoginName = getMainLoginName();
 
       if (mainLoginName && mainLoginName !== "訪客 (未登入)") {
-        const normalizedName = normalizeLoginName(mainLoginName);
-        const matches = state.roster.filter(
-          (student) => normalizeLoginName(student.studentName) === normalizedName
-        );
-
-        if (matches.length === 1) {
-          saveProfile(matches[0]);
-          showSavedProfile();
-          return;
-        }
-
-        if (matches.length > 1) {
-          const previouslySelected = savedProfile && matches.find(
-            (student) =>
-              student.className === String(savedProfile.className) &&
-              student.rollNumber === String(savedProfile.rollNumber) &&
-              student.studentName === String(savedProfile.studentName)
-          );
-
-          if (previouslySelected) {
-            state.selectedProfile = previouslySelected;
-            showSavedProfile();
-            return;
-          }
-
-          clearSavedProfile();
-          showProfileSelector();
-          showToast("主頁登入名稱對應到多位學生，請選擇班級及姓名／班號。", "info");
-          return;
-        }
-
-        clearSavedProfile();
-        showProfileSelector();
-        showToast("主頁登入名稱未能與學生名單配對，請選擇班級及姓名／班號。", "info");
+        // Use the main app's Google display name directly. The roster may still
+        // support teacher reports, but it is not needed to identify a student.
+        saveProfile({
+          className: "",
+          rollNumber: "",
+          studentName: mainLoginName
+        });
+        showSavedProfile();
         return;
       }
 
@@ -940,7 +914,9 @@
       const { className, rollNumber, studentName } = state.selectedProfile;
 
       elements.welcomeMessage.textContent =
-        `歡迎回來，${className} ${studentName}！`;
+        className
+          ? `歡迎回來，${className} ${studentName}！`
+          : `歡迎回來，${studentName}！`;
 
       elements.profileSelector.classList.add("hidden");
       elements.savedProfilePanel.classList.remove("hidden");
