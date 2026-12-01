@@ -644,7 +644,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
   const canShowWrongBookBtn = gameState === 'start' && userName && userName !== "訪客 (未登入)";
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800 transition-colors duration-500 flex items-center justify-center p-4 relative">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800 transition-colors duration-500 flex items-center justify-center p-3 sm:p-4 relative">
 
       <NetworkStatusToast isOnline={isOnline} justReconnected={justReconnected} />
 
@@ -655,19 +655,23 @@ const [mySkipCards, setMySkipCards] = useState(0);
         {isDark ? <i className="fas fa-sun text-lg"></i> : <i className="fas fa-moon text-lg"></i>}
       </button>
 
-      <button
+      {gameState !== 'start' && (
+  <button
   onClick={() => setGameState('flipped')}
-  title="反轉課堂"
-  className="fixed top-[3.75rem] right-4 z-[999] w-10 h-10 rounded-full bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 flex items-center justify-center transition-all hover:scale-110 text-xl">
+  title="反轉課堂" aria-label="反轉課堂"
+  className="fixed top-[3.75rem] right-4 z-[999] min-h-11 min-w-11 rounded-full bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 flex items-center justify-center transition-all hover:scale-110 text-xl">
   🎬
 </button>
+)}
 
-<button
+{gameState !== 'start' && (
+  <button
   onClick={() => setGameState('simulation')}
-  title="互動模擬"
-  className="fixed top-[7rem] right-4 z-[999] w-10 h-10 rounded-full bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 flex items-center justify-center transition-all hover:scale-110 text-xl">
+  title="互動模擬" aria-label="互動模擬"
+  className="fixed top-[7rem] right-4 z-[999] min-h-11 min-w-11 rounded-full bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 flex items-center justify-center transition-all hover:scale-110 text-xl">
   🎮
 </button>
+)}
 
 {/* 🔐 管理員登入 / 已解鎖狀態按鈕 */}
 {gameState === 'start' && (
@@ -731,8 +735,29 @@ const [mySkipCards, setMySkipCards] = useState(0);
       title="互動模擬"
     />
   </motion.div>
+) }
+{gameState === 'reflection' && (
+  <motion.div key="reflection" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+    className="fixed inset-0 z-[9999] flex flex-col bg-white dark:bg-gray-900">
+    <div className="flex items-center gap-3 px-3 sm:px-4 py-2 bg-sky-700 text-white shadow-md flex-shrink-0" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
+      <button onClick={() => setGameState('start')}
+        className="min-h-11 flex items-center gap-1.5 text-sm font-bold hover:bg-white/20 px-3 py-2 rounded-lg transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+        <i className="fas fa-arrow-left"></i> 返回主頁
+      </button>
+      <span className="font-bold text-sm sm:text-base flex-1 min-w-0 truncate">📝 課堂學習心得</span>
+      <a href="https://sohinrick-spec.github.io/LessonReflection/" target="_blank" rel="noopener noreferrer"
+        className="min-h-11 flex items-center gap-2 text-sm font-bold hover:bg-white/20 px-3 py-2 rounded-lg transition-all">
+        <i className="fas fa-arrow-up-right-from-square"></i><span className="hidden sm:inline">另開網頁</span>
+      </a>
+    </div>
+    <iframe
+      src="https://sohinrick-spec.github.io/LessonReflection/"
+      className="flex-1 w-full border-0"
+      title="課堂學習心得"
+      allow="fullscreen"
+    />
+  </motion.div>
 )}
-
 
       <AnimatePresence mode="wait">
         {gameState === 'start' && (
@@ -748,6 +773,9 @@ const [mySkipCards, setMySkipCards] = useState(0);
               onShowTeacherStats={() => requireAdmin('teacher_stats')}
               onShowAssignmentAdmin={() => requireAdmin('assignment_admin')}
               isAdminUnlocked={isAdmin}
+              onShowFlipped={() => setGameState('flipped')}
+              onShowSimulation={() => setGameState('simulation')}
+              onShowReflection={() => setGameState('reflection')}
               onShowWrongBook={() => setGameState('wrongbook')}
               wrongBookCount={wrongBookCount}
               settings={settings} setSettings={setSettings}

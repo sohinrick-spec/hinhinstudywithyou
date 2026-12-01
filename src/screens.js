@@ -5,6 +5,7 @@
 function StartScreen({
   onStart, leaderboardData, userName, setUserName,
   isGuest, setIsGuest, onShowShop, onShowLeaderboard,
+  onShowFlipped, onShowSimulation, onShowReflection,
   onShowStats, onShowTeacherStats,
   settings, setSettings, mcqCount, questionLoadError, onReloadQuestions,
   myAssignments, onStartAssignment, onShowAssignmentAdmin,
@@ -61,38 +62,55 @@ function StartScreen({
     : `開始練習 (${CONFIG.QUESTIONS_PER_SESSION}題)`;
 
   return (
-    <div className="w-full max-w-lg landscape:max-w-4xl">
-      <div className="glass-panel p-3 rounded-2xl shadow-xl max-h-[94vh] overflow-y-auto custom-scrollbar">
-        <div className="flex items-center gap-2 mb-2">
-          <div className="rounded-full bg-indigo-100 dark:bg-indigo-900/50 overflow-hidden shadow-md border-2 border-white dark:border-gray-800 w-10 h-10 flex-shrink-0">
+    <div className="w-full max-w-6xl px-3 sm:px-5 lg:px-6">
+      <div className="glass-panel w-full p-4 sm:p-6 lg:p-7 rounded-3xl shadow-2xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain custom-scrollbar">
+        <div className="flex items-center gap-3 mb-5 pb-4 border-b border-gray-200/70 dark:border-gray-700">
+          <div className="rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 overflow-hidden shadow-md border-2 border-white dark:border-gray-800 w-12 h-12 flex-shrink-0">
             <LoadingImage
               src="https://i.imgur.com/wZLVI47.jpeg"
               alt="Logo"
-              className="w-10 h-10 object-cover"
-              minHeight="min-h-[40px]"
+              className="w-12 h-12 object-cover"
+              minHeight="min-h-[48px]"
             />
           </div>
           <div className="flex-1 min-w-0">
-            <h1 className="text-lg font-bold text-gray-800 dark:text-gray-100 leading-tight">軒軒和你溫Bio</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-xs">加油努力俾心機</p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-800 dark:text-gray-100 leading-tight">軒軒和你溫Bio</h1>
+            <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">DSE Biology · 練習、錯題與互動學習</p>
           </div>
         </div>
 
-        <div className="mb-2">
-          <label className="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-1">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5" aria-label="其他學習工具">
+          <button type="button" onClick={onShowFlipped} className="min-h-16 p-3 rounded-2xl text-left border border-indigo-200 dark:border-indigo-800 bg-indigo-50/80 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 active:scale-[0.99] transition flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+            <span className="w-11 h-11 flex-shrink-0 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl" aria-hidden="true">🎬</span>
+            <span><span className="block font-bold text-gray-800 dark:text-gray-100">反轉課堂</span><span className="block text-xs text-gray-500 dark:text-gray-400">影片與預習</span></span>
+          </button>
+          <button type="button" onClick={onShowSimulation} className="min-h-16 p-3 rounded-2xl text-left border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 active:scale-[0.99] transition flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+            <span className="w-11 h-11 flex-shrink-0 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl" aria-hidden="true">🎮</span>
+            <span><span className="block font-bold text-gray-800 dark:text-gray-100">互動模擬</span><span className="block text-xs text-gray-500 dark:text-gray-400">探索生物概念</span></span>
+          </button>
+          <button type="button" onClick={onShowReflection} className="min-h-16 p-3 rounded-2xl text-left border border-sky-200 dark:border-sky-800 bg-sky-50/80 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/60 active:scale-[0.99] transition flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+            <span className="w-11 h-11 flex-shrink-0 rounded-xl bg-sky-600 text-white flex items-center justify-center text-xl" aria-hidden="true">📝</span>
+            <span><span className="block font-bold text-gray-800 dark:text-gray-100">課堂學習心得</span><span className="block text-xs text-gray-500 dark:text-gray-400">LessonReflection</span></span>
+          </button>
+        </div>
+
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start">
+          <div className="space-y-4">
+        <div className="mb-0">
+          <label className="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2">
             學生身分驗證 <span className="text-red-500">*</span>
           </label>
 
           {!userName ? (
             <div className="w-full">
-              <div id="googleSignInDiv" className="w-full flex justify-center mt-1 min-h-[40px]"></div>
+              <div id="googleSignInDiv" className="w-full flex justify-center mt-1 min-h-11"></div>
               <div className="flex items-center justify-center space-x-2 my-4">
                 <div className="h-px bg-gray-300 dark:bg-slate-500 flex-1"></div>
                 <span className="text-gray-400 dark:text-gray-500 text-sm">或</span>
                 <div className="h-px bg-gray-300 dark:bg-slate-500 flex-1"></div>
               </div>
               <button onClick={() => { setIsGuest(true); setUserName("訪客 (未登入)"); }}
-                className="w-full py-2 px-4 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-700 dark:text-gray-200 rounded-lg transition-colors border border-gray-300 dark:border-gray-600 flex justify-center items-center gap-2">
+                className="w-full min-h-11 py-2 px-4 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-700 dark:text-gray-200 rounded-lg transition-colors border border-gray-300 dark:border-gray-600 flex justify-center items-center gap-2">
                 <i className="fa-solid fa-user-secret"></i>
                 不登入，以訪客身分開始 (不記錄成績)
               </button>
@@ -161,7 +179,13 @@ function StartScreen({
           </div>
         )}
 
-        <div className="landscape:grid landscape:grid-cols-2 landscape:gap-3">
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center justify-between mb-3">
+              <div><h2 className="text-lg font-bold text-gray-800 dark:text-gray-100">設定今次練習</h2><p className="text-xs text-gray-500 dark:text-gray-400">選擇章節和題目範圍</p></div>
+              <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-900/40 px-3 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300"><i className="fas fa-sliders-h"></i> 練習設定</span>
+            </div>
+        <div className="grid gap-3 sm:grid-cols-2">
 
           <div className={`mb-3 border rounded-xl p-3 transition-all ${settings.enableCore ? 'bg-white dark:bg-gray-800 border-indigo-200 dark:border-indigo-700 shadow-sm' : 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700'}`}>
             <label className="flex items-center justify-between cursor-pointer mb-2">
@@ -185,15 +209,15 @@ function StartScreen({
                         已選: {settings.selectedChapters.length} 課 (最少1課)
                       </span>
                       <div className="space-x-2">
-                        <button onClick={() => setSettings(p => ({...p, selectedChapters: [...ALL_CHAPTERS]}))} className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline">全選</button>
+                        <button onClick={() => setSettings(p => ({...p, selectedChapters: [...ALL_CHAPTERS]}))} className="min-h-11 px-3 rounded-lg text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 focus-visible:ring-2 focus-visible:ring-indigo-500">全選</button>
                         <span className="text-gray-300 dark:text-gray-600">|</span>
-                        <button onClick={() => setSettings(p => ({...p, selectedChapters: []}))} className="text-xs text-gray-500 dark:text-gray-400 hover:underline">清空</button>
+                        <button onClick={() => setSettings(p => ({...p, selectedChapters: []}))} className="min-h-11 px-3 rounded-lg text-xs font-semibold text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus-visible:ring-2 focus-visible:ring-indigo-500">清空</button>
                       </div>
                     </div>
-                    <div className="grid grid-cols-5 gap-1.5 max-h-32 overflow-y-auto pr-1 custom-scrollbar">
+                    <div className="grid grid-cols-5 gap-2 max-h-48 overflow-y-auto pr-1 custom-scrollbar">
                       {ALL_CHAPTERS.map(num => (
                         <button key={num} onClick={() => toggleChapter(num)}
-                          className={`text-xs py-1.5 rounded-md transition-all ${
+                          className={`min-h-11 px-1 text-xs rounded-lg transition-all ${
                             settings.selectedChapters.includes(num)
                               ? 'bg-indigo-600 dark:bg-indigo-500 text-white shadow-md transform scale-105'
                               : 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-500'
@@ -233,7 +257,7 @@ function StartScreen({
                     <div className="flex gap-2 flex-wrap">
                       {CONFIG.ELECTIVES.map(code => (
                         <button key={code} onClick={() => toggleElective(code)}
-                          className={`text-sm py-2 px-4 rounded-md transition-all font-medium ${
+                          className={`min-h-11 text-sm py-2 px-4 rounded-lg transition-all font-medium ${
                             settings.selectedElectives.includes(code)
                               ? 'bg-green-600 dark:bg-green-500 text-white shadow-md transform scale-105'
                               : 'bg-white dark:bg-gray-800 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-400 hover:bg-green-100 dark:hover:bg-slate-600'
@@ -246,6 +270,9 @@ function StartScreen({
                 </motion.div>
               )}
             </AnimatePresence>
+          </div>
+        </div>
+
           </div>
         </div>
 
@@ -271,7 +298,7 @@ function StartScreen({
 
         <div className="space-y-2">
           <button onClick={onStart} disabled={!canStart}
-            className={`w-full font-bold py-3 px-6 rounded-xl shadow-lg transform transition-all flex items-center justify-center gap-2 ${
+            className={`w-full min-h-14 font-bold py-3 px-6 rounded-2xl shadow-lg transform transition-all flex items-center justify-center gap-2 ${
               canStart
                 ? 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white hover:scale-[1.02] active:scale-[0.98]'
                 : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-500 cursor-not-allowed'
@@ -281,7 +308,7 @@ function StartScreen({
             {!questionPoolReady && userName && !questionLoadError && <i className="fas fa-spinner fa-spin"></i>}
           </button>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-3">
             <button onClick={onShowLeaderboard}
               className="font-bold py-2.5 px-1 rounded-xl border-2 border-indigo-100 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-all flex items-center justify-center gap-1 text-sm">
               <i className="fas fa-trophy"></i>
