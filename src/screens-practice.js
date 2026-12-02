@@ -1,6 +1,6 @@
 function FlashCard({
   data, onSubmit, currentIndex, totalCount, startTime,
-  mySkipCards = 0, onUseSkipCard,
+  mySkipCards = 0, onUseSkipCard, isSkipping = false,
   isWrongBookMode = false, wrongBookStreak = 0, onExitWrongBook,
   isSpeedrun = false, speedrunRemainingMs = 0,
   speedrunTargetCorrect = 0, speedrunCurrentCorrect = 0,
@@ -32,13 +32,13 @@ function FlashCard({
   }, [currentIndex, data]);
 
   const handleOptionClick = useCallback((idx, item) => {
-    if (showAnswer) return;
+    if (showAnswer || isSkipping) return;
     setSelectedIdx(idx);
     setShowAnswer(true);
     const isCorrect = item.origIdx === resolveCorrectIndex(data.correctIndex);
     setIsAnswerCorrect(isCorrect);
     onSubmit(isCorrect, item.text, item.origIdx);
-  }, [showAnswer, data, onSubmit]);
+  }, [showAnswer, isSkipping, data, onSubmit]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -245,7 +245,7 @@ function FlashCard({
                 }
               }
               return (
-                <button key={`${currentIndex}-${idx}`} disabled={showAnswer}
+                <button key={`${currentIndex}-${idx}`} disabled={showAnswer || isSkipping}
                   onClick={(e) => {
                     e.currentTarget.blur();
                     handleOptionClick(idx, item);
@@ -282,7 +282,7 @@ function FlashCard({
       </div>
 
       {mySkipCards > 0 && !showAnswer && !isWrongBookMode && (
-        <button onClick={onUseSkipCard} className="mt-4 w-full py-2 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-300 rounded-lg text-xs font-bold border border-purple-200 dark:border-purple-800">
+        <button disabled={isSkipping} onClick={onUseSkipCard} className="mt-4 w-full py-2 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-300 rounded-lg text-xs font-bold border border-purple-200 dark:border-purple-800">
           使用跳題卡 (剩餘 {mySkipCards})
         </button>
       )}

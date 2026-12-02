@@ -1098,7 +1098,7 @@ function ResultScreen({ results, onRestart, totalTime, leaderboardData, userName
   }, []);
 
   const correctCount = useMemo(() => results.filter(r => r.isCorrect).length, [results]);
-  const percentage   = Math.round((correctCount / results.length) * 100);
+  const percentage   = results.length ? Math.round((correctCount / results.length) * 100) : 0;
   const isRecorded   = userName && !isGuest && userName !== "訪客 (未登入)" && !isWrongBookMode;
 
   const { daily, weeklyRank, currentStreak } = useMemo(() => {
@@ -1107,7 +1107,7 @@ function ResultScreen({ results, onRestart, totalTime, leaderboardData, userName
   const yesterdayStr = getHKDateString(yest);
   const safeName = userName ? userName.trim() : "Guest";
 
-  const currentRunRecord = isRecorded ? (() => {
+  const currentRunRecord = isRecorded && currentRunSubmittedAt ? (() => {
     const total = results.length;
     const bp = calculateBattlePoint(correctCount, total, totalTime, scope || '');
     return { name: safeName, acc: percentage, time: totalTime, score: correctCount, total, scope: scope || '', battlePoint: bp };

@@ -43,6 +43,18 @@ async function postMainApi_(payload) {
   return response;
 }
 
+async function postCheckedMainApi_(payload) {
+  const response = await postMainApi_(payload);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const result = await response.json();
+  if (result?.result !== 'success') {
+    const error = new Error(result?.message || result?.error || '伺服器未接受請求');
+    error.serverRejected = true;
+    throw error;
+  }
+  return result;
+}
+
 const api = {
   setGoogleCredential(token) {
     if (!token) return;
@@ -85,7 +97,7 @@ const api = {
     return data;
   },
   async submitGame({ name, score, total, time, doubleXPActive, scope }) {
-    return postMainApi_({
+    return postCheckedMainApi_({
       action: "submit_game",
       name, score, total, time,
       mode: CONFIG.GAME_MODE,
@@ -97,7 +109,7 @@ const api = {
     return res.json();
   },
   syncUser() {
-    return postMainApi_({ action: "use_skip_card" });
+    return postCheckedMainApi_({ action: "use_skip_card" });
   },
   async claimQuestReward({ questId }) {
     const res = await postMainApi_({ action: "claim_quest_reward", questId });
@@ -111,7 +123,7 @@ const api = {
     return res.json();
   },
   async submitAssignment(payload) {
-    return postMainApi_({ action: "submit_assignment", ...payload });
+    return postCheckedMainApi_({ action: "submit_assignment", ...payload });
   },
   async getAssignmentReport(assignmentId) {
     const res = await postMainApi_({ action: "get_assignment_report", token: __ADMIN_TOKEN__, assignmentId });

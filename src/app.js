@@ -59,6 +59,8 @@ function BiologyFlashcardApp() {
   const [results, setResults]       = useState([]);
   const lastSubmittedIndexRef = useRef(-1);
   const answerAdvanceTimerRef = useRef(null);
+  const skipRequestRef = useRef(null);
+  const [isSkipping, setIsSkipping] = useState(false);
   const [timerStart, setTimerStart] = useState(0);
   const [timerMs, setTimerMs]       = useState(0);
 const [mySkipCards, setMySkipCards] = useState(0);
@@ -108,11 +110,13 @@ const [mySkipCards, setMySkipCards] = useState(0);
   );
 
   // 限時任務的結算函式（先宣告，後面 useEffect 先用得到）
-  const finishSpeedrun = useCallback((success) => {
+  const finishSpeedrun = useCallback((success, finalResults) => {
+    if (speedrunEndedRef.current) return;
+    speedrunEndedRef.current = true;
+    clearTimeout(answerAdvanceTimerRef.current);
     const timeUsed = Date.now() - timerStart;
     setTimerMs(timeUsed);
 
-    const finalResults = results;
     const correctCnt = finalResults.filter(r => r.isCorrect).length;
 
     const parts = [];
@@ -128,11 +132,11 @@ const [mySkipCards, setMySkipCards] = useState(0);
     if (success) {
       toast(`🏆 達標！在時限內答對 ${correctCnt} 題！`, "success", 4000);
     } else {
-      toast(`⏱️ 時間到！本次答對 ${correctCnt}/${speedrunTargetCorrect} 題`,
+      toast(`⏱️ 挑戰結束！本次答對 ${correctCnt}/${speedrunTargetCorrect} 題`,
             correctCnt >= speedrunTargetCorrect ? "success" : "warning", 4000);
     }
 
-    if (userName && !isGuest && userName !== "訪客 (未登入)" && activeAssignment) {
+    if (finalResults.length && userName && !isGuest && userName !== "訪客 (未登入)" && activeAssignment) {
       api.submitAssignment({
         assignmentId: activeAssignment.id,
         studentName: userName,
@@ -143,46 +147,28 @@ const [mySkipCards, setMySkipCards] = useState(0);
         targetCorrect: speedrunTargetCorrect
       }).then(() => {
         setTimeout(refetchLeaderboard, 1500);
-      }).catch(err => console.warn('限時任務提交失敗:', err));
+      }).catch(error => {
+        toast(`限時任務提交失敗：${error.message}`, "error", 4000);
+      });
     }
 
     setGameState('result');
-  }, [timerStart, results, settings, activeAssignment, userName, isGuest,
+  }, [timerStart, settings, activeAssignment, userName, isGuest,
       speedrunTargetCorrect, toast, refetchLeaderboard]);
 
   // 限時任務倒數 + 時間到自動結束
   useEffect(() => {
-    if (gameState !== 'playing' || !isSpeedrun) {
-      speedrunEndedRef.current = false;
-      return;
-    }
-
-    speedrunEndedRef.current = false;
-    setSpeedrunRemainingMs(speedrunTimeLimitMs);
-
-    const tick = setInterval(() => {
-      const remaining = speedrunTimeLimitMs - (Date.now() - timerStart);
-      setSpeedrunRemainingMs(Math.max(0, remaining));
-
-      if (remaining <= 0 && !speedrunEndedRef.current) {
-        speedrunEndedRef.current = true;
-        clearInterval(tick);
-        finishSpeedrun(false);
-      }
-    }, 250);
-
-    return () => clearInterval(tick);
-  }, [gameState, isSpeedrun, timerStart, speedrunTimeLimitMs, finishSpeedrun]);
-
-  // 達到目標答對數立即結束
-  useEffect(() => {
     if (gameState !== 'playing' || !isSpeedrun) return;
-    if (speedrunEndedRef.current) return;
-    if (speedrunTargetCorrect > 0 && currentCorrectCount >= speedrunTargetCorrect) {
-      speedrunEndedRef.current = true;
-      finishSpeedrun(true);
-    }
-  }, [gameState, isSpeedrun, currentCorrectCount, speedrunTargetCorrect, finishSpeedrun]);
+
+    const updateCountdown = () => {
+      const remaining = Math.max(0, speedrunTimeLimitMs - (Date.now() - timerStart));
+      setSpeedrunRemainingMs(remaining);
+      if (remaining === 0) finishSpeedrun(false, results);
+    };
+    updateCountdown();
+    const tick = setInterval(updateCountdown, 250);
+    return () => clearInterval(tick);
+  }, [gameState, isSpeedrun, timerStart, speedrunTimeLimitMs, finishSpeedrun, results]);
 
   /* ============================================================
    * 以下保持原本所有邏輯不變
@@ -260,8 +246,12 @@ const [mySkipCards, setMySkipCards] = useState(0);
         await api.submitGame(payload);
         succeeded++;
       } catch (e) {
-        failed++;
-        pendingQueueRef.current.push(payload);
+        if (e.serverRejected) {
+          toast(`成績未獲接受：${e.message}`, "error", 5000);
+        } else {
+          failed++;
+          pendingQueueRef.current.push(payload);
+        }
       }
     })).then(() => {
       setPendingSubmitCount(pendingQueueRef.current.length);
@@ -376,7 +366,11 @@ const [mySkipCards, setMySkipCards] = useState(0);
     setQuestions(selected);
     setIndex(0);
     setResults([]);
+    setCurrentRunSubmittedAt(null);
     lastSubmittedIndexRef.current = -1;
+    speedrunEndedRef.current = false;
+    skipRequestRef.current = null;
+    setIsSkipping(false);
     setIsWrongBookMode(false);
     wrongBookRemovedRef.current = 0;
 
@@ -409,7 +403,11 @@ const [mySkipCards, setMySkipCards] = useState(0);
     setQuestions(qs);
     setIndex(0);
     setResults([]);
+    setCurrentRunSubmittedAt(null);
     lastSubmittedIndexRef.current = -1;
+    speedrunEndedRef.current = false;
+    skipRequestRef.current = null;
+    setIsSkipping(false);
     setActiveAssignment(null);
     setIsWrongBookMode(true);
     wrongBookRemovedRef.current = 0;
@@ -454,6 +452,10 @@ const [mySkipCards, setMySkipCards] = useState(0);
       setTimeout(refetchLeaderboard, 2000);
     } catch (e) {
       console.error("提交失敗:", e);
+      if (e.serverRejected) {
+        toast(`成績未獲接受：${e.message}`, "error", 5000);
+        return;
+      }
       pendingQueueRef.current.push(payload);
       setPendingSubmitCount(pendingQueueRef.current.length);
       toast("成績上傳失敗，已加入重試佇列,連線恢復後會自動重送。", "warning", 5000);
@@ -462,7 +464,12 @@ const [mySkipCards, setMySkipCards] = useState(0);
 
   const handleQuestionSubmit = useCallback((isCorrect, selectedOption, selectedOrigIdx) => {
     const currentQ = questions[currentIndex];
-    if (gameState !== 'playing' || !currentQ || lastSubmittedIndexRef.current >= currentIndex) return;
+    if (gameState !== 'playing' || !currentQ || skipRequestRef.current || lastSubmittedIndexRef.current >= currentIndex) return;
+    if (isSpeedrun && speedrunEndedRef.current) return;
+    if (isSpeedrun && Date.now() - timerStart >= speedrunTimeLimitMs) {
+      finishSpeedrun(false, results);
+      return;
+    }
     lastSubmittedIndexRef.current = currentIndex;
     recordAnswerTime();
     const isSkipped = isCorrect === null;
@@ -522,6 +529,15 @@ const [mySkipCards, setMySkipCards] = useState(0);
       addWrong(currentQ);
     }
 
+    if (isSpeedrun) {
+      const reachedTarget = speedrunTargetCorrect > 0 &&
+        newResults.filter(result => result.isCorrect).length >= speedrunTargetCorrect;
+      if (reachedTarget || currentIndex === questions.length - 1) {
+        finishSpeedrun(reachedTarget, newResults);
+        return;
+      }
+    }
+
     if (currentIndex < questions.length - 1) {
       answerAdvanceTimerRef.current = setTimeout(() => setIndex(currentIndex + 1), 300);
     } else {
@@ -579,7 +595,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
                 setTimeout(refetchLeaderboard, 1500);
               }).catch(err => {
                 console.error('提交任務失敗:', err);
-                toast('任務成績提交失敗，請檢查網路', 'error', 4000);
+                toast(`任務成績提交失敗：${err.message}`, 'error', 4000);
               });
             }
           }
@@ -587,16 +603,31 @@ const [mySkipCards, setMySkipCards] = useState(0);
         setGameState('result');
       }, 500);
     }
-  }, [gameState, recordAnswerTime, questions, currentIndex, results, comboCount, isWrongBookMode, recordReviewAnswer, toast, userName, isGuest, refetchLeaderboard, addWrong, timerStart, settings, getCheatReport, submitGameResult, activeAssignment, saveDailyQuestStats]);
+  }, [gameState, isSpeedrun, speedrunTimeLimitMs, speedrunTargetCorrect, finishSpeedrun, recordAnswerTime, questions, currentIndex, results, comboCount, isWrongBookMode, recordReviewAnswer, toast, userName, isGuest, refetchLeaderboard, addWrong, timerStart, settings, getCheatReport, submitGameResult, activeAssignment, saveDailyQuestStats]);
 
-  const handleUseSkipCard = useCallback(() => {
-    if (gameState !== 'playing' || lastSubmittedIndexRef.current >= currentIndex) return;
+  const handleUseSkipCard = useCallback(async () => {
+    if (gameState !== 'playing' || skipRequestRef.current || lastSubmittedIndexRef.current >= currentIndex) return;
+    if (isSpeedrun && speedrunEndedRef.current) return;
     if (mySkipCards <= 0) return toast("你的跳題卡不足！請先去商城購買喔。", "warning", 3000);
-    const next = mySkipCards - 1;
-    setMySkipCards(next);
-    api.syncUser().catch(() => {});
-    handleQuestionSubmit(null, "使用跳題卡跳過", null);
-  }, [gameState, currentIndex, mySkipCards, toast, handleQuestionSubmit]);
+
+    const request = {};
+    skipRequestRef.current = request;
+    setIsSkipping(true);
+    try {
+      const { skipCards } = await api.syncUser();
+      if (skipRequestRef.current !== request) return;
+      skipRequestRef.current = null;
+      setMySkipCards(skipCards);
+      handleQuestionSubmit(null, "使用跳題卡跳過", null);
+    } catch (error) {
+      if (skipRequestRef.current === request) {
+        toast(`無法使用跳題卡：${error.message}`, "error", 4000);
+      }
+    } finally {
+      if (skipRequestRef.current === request) skipRequestRef.current = null;
+      if (!skipRequestRef.current) setIsSkipping(false);
+    }
+  }, [gameState, currentIndex, isSpeedrun, mySkipCards, toast, handleQuestionSubmit]);
 
   const handleExitWrongBook = useCallback(() => {
     clearTimeout(answerAdvanceTimerRef.current);
@@ -911,6 +942,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
               startTime={timerStart}
               mySkipCards={mySkipCards}
               onUseSkipCard={handleUseSkipCard}
+              isSkipping={isSkipping}
               isWrongBookMode={isWrongBookMode}
               wrongBookStreak={currentWrongStreak}
               onExitWrongBook={handleExitWrongBook}
