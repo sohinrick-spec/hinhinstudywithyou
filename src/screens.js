@@ -79,7 +79,7 @@ function StartScreen({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5" aria-label="其他學習工具">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-5" aria-label="其他學習工具">
           <button type="button" onClick={onShowFlipped} aria-label="反轉課堂" className="aspect-square min-h-0 p-2 sm:aspect-auto sm:min-h-16 sm:p-3 rounded-2xl text-center sm:text-left border border-indigo-200 dark:border-indigo-800 bg-indigo-50/80 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 active:scale-[0.99] transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
             <span className="w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl" aria-hidden="true">🎬</span>
             <span><span className="block text-[11px] leading-tight sm:text-base font-bold text-gray-800 dark:text-gray-100">反轉課堂</span><span className="hidden sm:block text-xs text-gray-500 dark:text-gray-400">影片與預習</span></span>
