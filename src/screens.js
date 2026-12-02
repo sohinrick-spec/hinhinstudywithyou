@@ -126,14 +126,28 @@ function StartScreen({
                 onLogout={() => setUserName("")}
                 onShowShop={onShowShop}
               />
-              {!isGuest && dailyQuestStats && (
+              {canAccessAdmin ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3" aria-label="教師工具">
+                  <button onClick={onShowTeacherStats}
+                    className="min-h-12 p-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md transition flex items-center justify-center gap-2 text-sm font-bold">
+                    <i className="fas fa-chalkboard-teacher"></i>
+                    <span>教師儀表板</span>
+                  </button>
+                  <button onClick={onShowAssignmentAdmin}
+                    className="min-h-12 p-3 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white shadow-md transition flex items-center justify-center gap-2 text-sm font-bold">
+                    <i className="fas fa-paper-plane"></i>
+                    <span>任務管理</span>
+                    <i className="fas fa-clipboard-list"></i>
+                  </button>
+                </div>
+              ) : !isGuest && dailyQuestStats ? (
                 <DailyQuestPanel
                   stats={dailyQuestStats}
                   userName={userName}
                   isGuest={isGuest}
                   onClaim={onClaimQuest}
                 />
-              )}
+              ) : null}
             </>
           )}
         </div>
@@ -347,24 +361,8 @@ function StartScreen({
             )}
           </div>
 
-          {canAccessAdmin && (
-            <button onClick={onShowTeacherStats}
-              className="w-full font-bold py-2.5 px-6 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg transition-all flex items-center justify-center gap-2 text-sm">
-              <i className="fas fa-chalkboard-teacher"></i>
-              <span>教師儀表板（班級統計）</span>
-              <i className="fas fa-user-tie"></i>
-            </button>
-          )}
 
-          {/* 🆕 任務管理按鈕（老師 / 管理員） */}
-          {canAccessAdmin && (
-            <button onClick={onShowAssignmentAdmin}
-              className="w-full font-bold py-2.5 px-6 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white shadow-lg transition-all flex items-center justify-center gap-2 text-sm">
-              <i className="fas fa-paper-plane"></i>
-              <span>任務管理（建立任務 / 查看成績單）</span>
-              <i className="fas fa-clipboard-list"></i>
-            </button>
-          )}
+
         </div>
       </div>
 
