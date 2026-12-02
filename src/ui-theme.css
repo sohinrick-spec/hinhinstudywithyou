@@ -236,6 +236,7 @@ img, video, canvas, svg { max-inline-size: 100%; }
 }
 @media (min-width: 901px) {
   .simulation-library > .w-full.max-w-xl { max-width: min(100%, 68rem) !important; }
+  .lesson-reflection main { max-width: 920px; }
 }
 @media (min-width: 768px) and (orientation: landscape) {
   .study-app .practice-option-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
