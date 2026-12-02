@@ -8,13 +8,10 @@ const out = path.join(root, "dist");
 const ignored = new Set([".git", ".github", "node_modules", "dist"]);
 
 fs.rmSync(out, { recursive: true, force: true });
-fs.cpSync(root, out, {
-  recursive: true,
-  filter(source) {
-    const relative = path.relative(root, source);
-    return relative === "" || !relative.split(path.sep).some(part => ignored.has(part));
-  }
-});
+for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+  if (ignored.has(entry.name)) continue;
+  fs.cpSync(path.join(root, entry.name), path.join(out, entry.name), { recursive: true });
+}
 
 const indexPath = path.join(root, "index.html");
 let html = fs.readFileSync(indexPath, "utf8");
