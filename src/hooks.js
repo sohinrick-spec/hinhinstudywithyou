@@ -69,200 +69,163 @@ function usePersistedUser() {
 }
 
 function useWrongBook(userName, leaderboardData, isOnline, refetchLeaderboard) {
-  const storageKey = useMemo(() => {
-    if (!userName || userName === "訪客 (未登入)") return null;
-    return CONFIG.STORAGE.wrongBookPrefix + userName;
-  }, [userName]);
-
-  const [wrongBook, setWrongBook] = useState({});
-  const pendingOpsRef = useRef([]);
-  const hasSyncedFromCloudRef = useRef(false);
-
-  useEffect(() => {
-    hasSyncedFromCloudRef.current = false;
-    if (!storageKey) {
-      setWrongBook({});
-      return;
-    }
+  const storageKey = userName && userName !== "訪客 (未登入)"
+    ? CONFIG.STORAGE.wrongBookPrefix + userName
+    : null;
+  const store = useMemo(() => {
+    const state = { book: {}, pending: [], syncing: false };
+    if (!storageKey) return state;
     try {
-      const raw = localStorage.getItem(storageKey);
-      setWrongBook(raw ? JSON.parse(raw) : {});
-    } catch (e) {
-      setWrongBook({});
+      const raw = localStorage.getItem(storageKey + ':sync');
+      if (raw) {
+        const saved = JSON.parse(raw);
+        state.book = saved.book || {};
+        state.pending = Array.isArray(saved.pending) ? saved.pending : [];
+        return state;
+      }
+      state.book = JSON.parse(localStorage.getItem(storageKey)) || {};
+    } catch (error) {
+      console.warn("無法載入本機錯題簿:", error);
     }
+    return state;
   }, [storageKey]);
+  const activeStoreRef = useRef(store);
+  const [snapshot, setSnapshot] = useState(() => ({ store, book: store.book }));
+  const wrongBook = snapshot.store === store ? snapshot.book : store.book;
 
   useEffect(() => {
-    if (!userName || userName === "訪客 (未登入)") return;
-    if (!leaderboardData || leaderboardData.wrongBook === undefined) return;
+    activeStoreRef.current = store;
+  }, [store]);
 
-    const cloudBook = leaderboardData.wrongBook || {};
-
-    // 🆕 [跨裝置同步修復] 以雲端為唯一真實來源(single source of truth)
-    //     只額外保留「真正還沒上傳成功的離線新增」,避免把
-    //     「其他裝置已刪除/掌握的題目」誤認為「本地離線新增」而留下來
-    const pendingAdds = {};
-    for (let i = 0; i < pendingOpsRef.current.length; i++) {
-      const op = pendingOpsRef.current[i];
-      if (op && op.action === 'wrongbook_add' && op.questionId && op.questionData) {
-        // 若雲端已經有同 ID(代表這筆其實已上傳成功,只是 ack 沒回來)就跳過
-        if (cloudBook[op.questionId]) continue;
-
-        pendingAdds[op.questionId] = {
-          correctStreak: 0,
-          wrongCount: 1,
-          addedAt: Date.now(),
-          lastWrongAt: Date.now()
-        };
-      }
-    }
-
-    // 🆕 對雲端題目做完整性檢查:若雲端版殘缺但本地有完整版,保留本地的 question 欄位
-    //     (進度/次數仍以雲端為準,避免兩台裝置進度衝突)
-    setWrongBook(prev => {
-      const merged = {};
-      const cloudIds = Object.keys(cloudBook);
-      for (let i = 0; i < cloudIds.length; i++) {
-        const id = cloudIds[i];
-        merged[id] = { ...cloudBook[id] };
-      }
-
-      // 疊加真正待上傳的離線新增
-      return { ...merged, ...pendingAdds };
-    });
-
-    hasSyncedFromCloudRef.current = true;
-  }, [leaderboardData, userName]);
-
-  useEffect(() => {
+  const save = useCallback(() => {
     if (!storageKey) return;
-    try { localStorage.setItem(storageKey, JSON.stringify(wrongBook)); }
-    catch (e) {}
-  }, [wrongBook, storageKey]);
-
-  const sendOp = useCallback(async (action, extra) => {
-    if (!userName || userName === "訪客 (未登入)") return;
-    const body = { action, name: getCanonicalName(userName), ...extra };
-
-    if (!isOnline) {
-      pendingOpsRef.current.push(body);
-      return;
-    }
     try {
-      await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(body)
-      });
-    } catch (e) {
-      console.warn("錯題簿同步失敗，排進佇列:", e);
-      pendingOpsRef.current.push(body);
+      localStorage.setItem(storageKey + ':sync', JSON.stringify({
+        book: store.book,
+        pending: store.pending
+      }));
+    } catch (error) {
+      console.warn("無法儲存本機錯題簿:", error);
     }
-  }, [userName, isOnline]);
+  }, [storageKey, store]);
+
+  const publish = useCallback(book => {
+    store.book = book;
+    save();
+    setSnapshot({ store, book });
+  }, [store, save]);
 
   useEffect(() => {
-    if (!isOnline || !userName || userName === "訪客 (未登入)") return;
-    if (pendingOpsRef.current.length === 0) return;
+    if (!storageKey || leaderboardData?.wrongBook === undefined || store.pending.length) return;
+    const merged = Object.fromEntries(Object.entries(leaderboardData.wrongBook || {}).map(([id, entry]) => {
+      const local = Object.prototype.hasOwnProperty.call(store.book, id) ? store.book[id] : {};
+      return [id, { ...entry, note: local.note ?? entry.note, tags: local.tags ?? entry.tags }];
+    }));
+    publish(merged);
+  }, [storageKey, leaderboardData, store, publish]);
 
-    const queue = pendingOpsRef.current.slice();
-    pendingOpsRef.current = [];
+  const sync = useCallback(async () => {
+    if (!storageKey || !isOnline || store.syncing || !store.pending.length) return;
+    store.syncing = true;
+    try {
+      while (activeStoreRef.current === store && store.pending.length) {
+        const credential = getGoogleCredential_();
+        const profile = credential && decodeJwtResponse(credential);
+        if (!profile?.name || getCanonicalName(profile.name) !== getCanonicalName(userName)) return;
+        const response = await postMainApi_(store.pending[0]);
+        const result = await response.json();
+        if (!response.ok || result?.result !== 'success') {
+          throw new Error(result?.message || '錯題簿同步失敗');
+        }
+        store.pending.shift();
+        save();
+      }
+      if (activeStoreRef.current === store) refetchLeaderboard();
+    } catch (error) {
+      console.warn("錯題簿同步失敗，將重試:", error);
+    } finally {
+      store.syncing = false;
+    }
+  }, [storageKey, isOnline, store, save, userName, refetchLeaderboard]);
 
-    Promise.all(queue.map(op =>
-      fetch(CONFIG.GOOGLE_SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(op)
-      }).catch(() => { pendingOpsRef.current.push(op); })
-    )).then(() => {
-      if (refetchLeaderboard && pendingOpsRef.current.length === 0) {
-        setTimeout(refetchLeaderboard, 1500);
+  useEffect(() => {
+    if (!storageKey || !isOnline) return;
+    sync();
+    const timer = setInterval(sync, 15000);
+    window.addEventListener('google-authenticated', sync);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('google-authenticated', sync);
+    };
+  }, [storageKey, isOnline, sync]);
+
+  const addWrong = useCallback(question => {
+    const questionId = getQuestionId(question);
+    if (!storageKey || !questionId) return;
+    const entry = Object.prototype.hasOwnProperty.call(store.book, questionId) ? store.book[questionId] : {};
+    const now = Date.now();
+    store.pending.push({ action: 'wrongbook_add', questionId });
+    publish({
+      ...store.book,
+      [questionId]: {
+        ...entry,
+        correctStreak: 0,
+        wrongCount: (Number(entry.wrongCount) || 0) + 1,
+        addedAt: entry.addedAt || now,
+        lastWrongAt: now
       }
     });
-  }, [isOnline, userName, refetchLeaderboard]);
-
-  const addWrong = useCallback((question) => {
-    const id = getQuestionId(question);
-    if (!id || !userName || userName === "訪客 (未登入)") return;
-
-   setWrongBook(prev => {
-      const existing = prev[id];
-      return {
-        ...prev,
-        [id]: {
-          correctStreak: 0,
-          wrongCount: existing ? (existing.wrongCount || 0) + 1 : 1,
-          addedAt: existing ? existing.addedAt : Date.now(),
-          lastWrongAt: Date.now(),
-          note: existing ? (existing.note || '') : '',        // 🆕 自訂筆記
-          tags: existing ? (existing.tags || []) : []         // 🆕 錯誤類型標籤
-        }
-      };
-    });
-    sendOp('wrongbook_add', { questionId: id });
-}, [userName, sendOp]);
+    sync();
+  }, [storageKey, store, publish, sync]);
 
   const recordReviewAnswer = useCallback((question, isCorrect) => {
-    const id = getQuestionId(question);
-    if (!id) return { removed: false, newStreak: 0 };
+    const questionId = getQuestionId(question);
+    const unchanged = { removed: false, newStreak: 0 };
+    if (!storageKey || !questionId || typeof isCorrect !== 'boolean') return unchanged;
 
-    // 🆕 用 ref 在 setState callback 外捕獲結果,避免把 wrongBook 列入依賴
-    //     這樣 callback 不會在每次答題後重建,FlashCard 也不會被迫重新 render
-    let info = { removed: false, newStreak: 0 };
+    const exists = Object.prototype.hasOwnProperty.call(store.book, questionId);
+    if (!exists) {
+      if (!isCorrect) addWrong(question);
+      return unchanged;
+    }
 
-    setWrongBook(prev => {
-      const entry = prev[id];
-      if (!entry) {
-        info = { removed: false, newStreak: 0 };
-        return prev;
-      }
-
-      if (isCorrect) {
-        const newStreak = (entry.correctStreak || 0) + 1;
-        if (newStreak >= CONFIG.WRONG_BOOK_MASTERY_THRESHOLD) {
-          info = { removed: true, newStreak };
-          const { [id]: _, ...rest } = prev;
-          return rest;
-        } else {
-          info = { removed: false, newStreak };
-          return {
-            ...prev,
-            [id]: { ...entry, correctStreak: newStreak, lastReviewAt: Date.now() }
-          };
-        }
-      } else {
-        info = { removed: false, newStreak: 0 };
-        return {
-          ...prev,
-          [id]: { ...entry, correctStreak: 0, lastReviewAt: Date.now(), lastWrongAt: Date.now() }
-        };
-      }
-    });
-
-    sendOp('wrongbook_review', {
-      questionId: id,
+    const { [questionId]: entry, ...remaining } = store.book;
+    const newStreak = isCorrect ? (Number(entry.correctStreak) || 0) + 1 : 0;
+    const removed = newStreak >= CONFIG.WRONG_BOOK_MASTERY_THRESHOLD;
+    const now = Date.now();
+    const updated = {
+      ...entry,
+      correctStreak: newStreak,
+      lastReviewAt: now
+    };
+    if (!isCorrect) {
+      updated.wrongCount = (Number(entry.wrongCount) || 0) + 1;
+      updated.lastWrongAt = now;
+    }
+    store.pending.push({
+      action: 'wrongbook_review',
+      questionId,
       isCorrect,
       threshold: CONFIG.WRONG_BOOK_MASTERY_THRESHOLD
     });
+    publish(removed ? remaining : { ...remaining, [questionId]: updated });
+    sync();
+    return { removed, newStreak };
+  }, [storageKey, store, addWrong, publish, sync]);
 
-    return info;
-  }, [sendOp]);
-
-  const removeFromBook = useCallback((questionId) => {
-    setWrongBook(prev => {
-      const { [questionId]: _, ...rest } = prev;
-      return rest;
-    });
-    sendOp('wrongbook_remove', { questionId });
-  }, [sendOp]);
+  const removeFromBook = useCallback(questionId => {
+    if (!storageKey || !Object.prototype.hasOwnProperty.call(store.book, questionId)) return;
+    const { [questionId]: entry, ...remaining } = store.book;
+    store.pending.push({ action: 'wrongbook_remove', questionId });
+    publish(remaining);
+    sync();
+  }, [storageKey, store, publish, sync]);
 
   const updateNote = useCallback((questionId, note, tags) => {
-    setWrongBook(prev => {
-      const entry = prev[questionId];
-      if (!entry) return prev;
-      return { ...prev, [questionId]: { ...entry, note, tags } };
-    });
-    // 🆕 筆記只存本地，不同步雲端（節省 API 配額）
-  }, []);
+    if (!Object.prototype.hasOwnProperty.call(store.book, questionId)) return;
+    const entry = store.book[questionId];
+    publish({ ...store.book, [questionId]: { ...entry, note, tags } });
+  }, [store, publish]);
 
   const count = Object.keys(wrongBook).length;
   return { wrongBook, count, addWrong, recordReviewAnswer, removeFromBook, updateNote };

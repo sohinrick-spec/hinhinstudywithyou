@@ -57,6 +57,8 @@ function BiologyFlashcardApp() {
   const [questions, setQuestions]   = useState([]);
   const [currentIndex, setIndex]    = useState(0);
   const [results, setResults]       = useState([]);
+  const lastSubmittedIndexRef = useRef(-1);
+  const answerAdvanceTimerRef = useRef(null);
   const [timerStart, setTimerStart] = useState(0);
   const [timerMs, setTimerMs]       = useState(0);
 const [mySkipCards, setMySkipCards] = useState(0);
@@ -333,9 +335,12 @@ const [mySkipCards, setMySkipCards] = useState(0);
       setActiveAssignment(null);
 
       // 🆕 間隔重複：暗中植入錯題簿題目（最多 2~3 題）
-      const wrongEntries = Object.values(wrongBook).filter(e =>
-        e.question && isQuestionComplete(e.question)
-      );
+      const selectedIds = new Set(selected.map(getQuestionId));
+      const questionById = new Map(questionPool.map(q => [getQuestionId(q), q]));
+      const wrongEntries = Object.entries(wrongBook)
+        .filter(([id]) => !selectedIds.has(id))
+        .map(([id, entry]) => ({ ...entry, question: questionById.get(id) || entry.question }))
+        .filter(entry => entry.question && isQuestionComplete(entry.question));
       if (wrongEntries.length > 0) {
         // 優先選 correctStreak 較低（尚未掌握）的錯題
         const sortedWrong = wrongEntries
@@ -349,10 +354,10 @@ const [mySkipCards, setMySkipCards] = useState(0);
           : 0;
 
         if (injectCount > 0) {
-          // 取優先度最高的 injectCount 題，並標記來源
+          // 取優先度最高的 injectCount 題
           const toInject = sortedWrong
             .slice(0, injectCount)
-            .map(e => ({ ...e.question, _fromWrongBook: true }));
+            .map(e => e.question);
 
           // 從 selected 尾端移除同等數量，避免總題數超標
           const trimmed = selected.slice(0, count - injectCount);
@@ -371,6 +376,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     setQuestions(selected);
     setIndex(0);
     setResults([]);
+    lastSubmittedIndexRef.current = -1;
     setIsWrongBookMode(false);
     wrongBookRemovedRef.current = 0;
 
@@ -385,18 +391,16 @@ const [mySkipCards, setMySkipCards] = useState(0);
     resetAntiCheat();
     setTimerStart(Date.now());
     setGameState('playing');
-  }, [questionPool, filterPool, settings, currentUser, toast, resetAntiCheat]);
+  }, [questionPool, filterPool, settings, wrongBook, currentUser, toast, resetAntiCheat]);
 
   const startWrongBookSession = useCallback((customQuestions = null) => {
     // 魔王模式傳入 customQuestions（死穴題列表），否則用全部錯題
-   const questionById = {};
-    for (const q of questionPool) {
-      const qid = getQuestionId(q);
-      if (qid) questionById[qid] = q;
-    }
+    const questionById = new Map((questionPool || []).map(q => [String(getQuestionId(q)), q]));
     const rawQuestions = customQuestions
       ? customQuestions.filter(Boolean)
-      : Object.keys(wrongBook).map(id => questionById[id]).filter(Boolean);
+      : Object.entries(wrongBook)
+          .map(([id, entry]) => questionById.get(id) || entry.question)
+          .filter(q => q && isQuestionComplete(q));
 
     if (rawQuestions.length === 0) {
       return toast(customQuestions ? "目前沒有符合條件的死穴題！答錯 3 次以上的題目才會出現。" : "錯題簿是空的，快去練習累積錯題吧！", "info", 3000);
@@ -405,6 +409,8 @@ const [mySkipCards, setMySkipCards] = useState(0);
     setQuestions(qs);
     setIndex(0);
     setResults([]);
+    lastSubmittedIndexRef.current = -1;
+    setActiveAssignment(null);
     setIsWrongBookMode(true);
     wrongBookRemovedRef.current = 0;
     setTimerStart(Date.now());
@@ -415,7 +421,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
         : `開始複習 ${qs.length} 題錯題！連續答對 ${CONFIG.WRONG_BOOK_MASTERY_THRESHOLD} 次即可移除。`,
       "info", 4000
     );
-  }, [wrongBook, toast]);
+  }, [questionPool, wrongBook, toast]);
 
   const submitGameResult = useCallback(async (finalResults, timeUsed, scopeStr) => {
     if (isGuest || userName === "訪客 (未登入)") return;
@@ -455,9 +461,10 @@ const [mySkipCards, setMySkipCards] = useState(0);
   }, [isGuest, userName, isWrongBookMode, currentUser, isOnline, toast, refetchLeaderboard]);
 
   const handleQuestionSubmit = useCallback((isCorrect, selectedOption, selectedOrigIdx) => {
-    recordAnswerTime();
-
     const currentQ = questions[currentIndex];
+    if (gameState !== 'playing' || !currentQ || lastSubmittedIndexRef.current >= currentIndex) return;
+    lastSubmittedIndexRef.current = currentIndex;
+    recordAnswerTime();
     const isSkipped = isCorrect === null;
     const newResults = [
       ...results,
@@ -476,18 +483,6 @@ const [mySkipCards, setMySkipCards] = useState(0);
         setShowComboEffect(newCombo);
         setTimeout(() => setShowComboEffect(null), 1800);
       }
-
-      if (isWrongBookMode && userName && userName !== "訪客 (未登入)" && !isGuest) {
-        fetch(CONFIG.GOOGLE_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'add_cumulative',
-            name: getCanonicalName(userName),
-            increment: 2
-          })
-        }).catch(err => console.warn('[cumulative sync] 失敗:', err));
-      }
     }
 
 // 🆕 每日任務：累計今日作答題數
@@ -501,7 +496,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
 
     if (!isSkipped && !isCorrect) setComboCount(0); // 答錯歸零 combo
 
-    if (isWrongBookMode) {
+    if (isWrongBookMode && !isSkipped) {
       const info = recordReviewAnswer(currentQ, isCorrect);
       if (info.removed) {
         wrongBookRemovedRef.current += 1;
@@ -514,7 +509,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
         toast(`🎉 已掌握！這題已從錯題簿中移除！\n🪙 +2 金幣  ✨ +2 經驗值`, "success", 3500);
 
         if (userName && userName !== "訪客 (未登入)" && !isGuest) {
-          api.wrongBookReward({ questionId: currentQ.id })
+          api.wrongBookReward({ questionId: getQuestionId(currentQ) })
             .then(() => setTimeout(refetchLeaderboard, 2000))
             .catch(() => {});
         }
@@ -523,18 +518,14 @@ const [mySkipCards, setMySkipCards] = useState(0);
       } else {
         toast(`❌ 答錯，進度歸零，繼續加油！`, "warning", 2500);
       }
-    } else {
-      if (!isSkipped && !isCorrect) addWrong(currentQ);
-      // 🆕 若是暗中插入的錯題，答對時同步更新錯題簿進度
-      else if (currentQ._fromWrongBook) {
-        recordReviewAnswer(currentQ, true);
-      }
+    } else if (isCorrect === false) {
+      addWrong(currentQ);
     }
 
     if (currentIndex < questions.length - 1) {
-      setTimeout(() => setIndex(currentIndex + 1), 300);
+      answerAdvanceTimerRef.current = setTimeout(() => setIndex(currentIndex + 1), 300);
     } else {
-      setTimeout(() => {
+      answerAdvanceTimerRef.current = setTimeout(() => {
         const timeUsed = Date.now() - timerStart;
         setTimerMs(timeUsed);
 
@@ -596,15 +587,22 @@ const [mySkipCards, setMySkipCards] = useState(0);
         setGameState('result');
       }, 500);
     }
-  }, [recordAnswerTime, questions, currentIndex, results, isWrongBookMode, recordReviewAnswer, toast, userName, isGuest, refetchLeaderboard, addWrong, timerStart, settings, getCheatReport, submitGameResult, activeAssignment]);
+  }, [gameState, recordAnswerTime, questions, currentIndex, results, comboCount, isWrongBookMode, recordReviewAnswer, toast, userName, isGuest, refetchLeaderboard, addWrong, timerStart, settings, getCheatReport, submitGameResult, activeAssignment, saveDailyQuestStats]);
 
   const handleUseSkipCard = useCallback(() => {
+    if (gameState !== 'playing' || lastSubmittedIndexRef.current >= currentIndex) return;
     if (mySkipCards <= 0) return toast("你的跳題卡不足！請先去商城購買喔。", "warning", 3000);
     const next = mySkipCards - 1;
     setMySkipCards(next);
     api.syncUser().catch(() => {});
     handleQuestionSubmit(null, "使用跳題卡跳過", null);
-  }, [mySkipCards, userName, toast, handleQuestionSubmit]);
+  }, [gameState, currentIndex, mySkipCards, toast, handleQuestionSubmit]);
+
+  const handleExitWrongBook = useCallback(() => {
+    clearTimeout(answerAdvanceTimerRef.current);
+    lastSubmittedIndexRef.current = Infinity;
+    setGameState('wrongbook');
+  }, []);
 
   const handleRestart = useCallback(() => {
     setGameState('start');
@@ -905,7 +903,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
         {gameState === 'playing' && questions.length > 0 && (
           <motion.div key="playing" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} className="w-full max-w-2xl md:max-w-3xl md:landscape:max-w-6xl">
             <FlashCard
-              key={questions[currentIndex]?.id || currentIndex}
+              key={currentIndex}
               data={questions[currentIndex]}
               onSubmit={handleQuestionSubmit}
               currentIndex={currentIndex}
@@ -915,7 +913,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
               onUseSkipCard={handleUseSkipCard}
               isWrongBookMode={isWrongBookMode}
               wrongBookStreak={currentWrongStreak}
-              onExitWrongBook={() => setGameState('wrongbook')}
+              onExitWrongBook={handleExitWrongBook}
               isSpeedrun={isSpeedrun}
               speedrunRemainingMs={speedrunRemainingMs}
               speedrunTargetCorrect={speedrunTargetCorrect}

@@ -86,7 +86,7 @@ function FlashCard({
             建議從錯題簿中移除此題並重新練習收集。
           </p>
           <button
-            onClick={() => onSubmit(false, '(題目資料異常，自動跳過)', null)}
+            onClick={() => onSubmit(null, '(題目資料異常，自動跳過)', null)}
             className="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm">
             <i className="fas fa-forward mr-1"></i>跳過此題
           </button>
