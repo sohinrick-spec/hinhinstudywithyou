@@ -16,7 +16,7 @@ function StartScreen({
   const user = useMemo(() => findUser(leaderboardData, userName), [leaderboardData, userName]);
   const levelInfo = getLevelInfo(user?.totalQuestions || 0);
   const isSignedInProfile = !!userName && userName !== "訪客 (未登入)";
-  const isProfileLoading = isSignedInProfile && (profileLoading || (!leaderboardData && !profileError));
+  const isProfileLoading = isSignedInProfile && !leaderboardData && (profileLoading || !profileError);
   const isProfileError = isSignedInProfile && !!profileError;
   const isProfileMissing = isSignedInProfile && !isProfileLoading && !isProfileError && !!leaderboardData && !user;
   const profileNeedsLogin = isProfileError && /登入已過期|請重新登入/.test(String(profileError));
