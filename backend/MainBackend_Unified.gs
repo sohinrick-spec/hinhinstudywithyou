@@ -1,4 +1,3 @@
-Warning: fs was declared with const; use let for reassignable variables.
 const SHEET_ID = '1PxQwzu_rewWFqB_liB_Um5QOLaFgtiv8Z2xBcF3XILg'; 
 // ============================================================
 // 🔐 管理員驗證：token 產生 / 驗證（HMAC 簽名，無需資料庫）
