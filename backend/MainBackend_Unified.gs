@@ -229,13 +229,13 @@ function doPost(e) {
     }
     // 累計答對題目數同步
     else if (action === 'add_cumulative') {
-      return handleAddCumulative(userSheet, payload);
+      return jsonOut({ result: "error", error: "Unsupported action" });
     }
     // 派卷功能相關 actions
     else if (action === 'create_assignment') {
       return handleCreateAssignment(getAssignmentSheet(doc), payload);
     } else if (action === 'submit_assignment') {
-      return handleSubmitAssignment(getAssignmentSubmissionSheet(doc), payload);
+      return handleSubmitAssignment(getAssignmentSubmissionSheet(doc), getAssignmentSheet(doc), userSheet, payload);
     } else if (action === 'get_assignment_report') {
       return handleGetAssignmentReport(getAssignmentSubmissionSheet(doc), payload);
     } else if (action === 'toggle_assignment') {
@@ -268,8 +268,16 @@ function jsonOut(obj) {
 // 1. 處理遊戲結束成績
 // ==========================================
 function handleGameSubmit(dataSheet, userSheet, payload) {
-  const { name, score, total, time, mode, scope } = payload;
-  
+  const { name, mode, scope } = payload;
+  const score = Number(payload.score);
+  const total = Number(payload.total);
+  const time = Number(payload.time);
+  if (!isFinite(score) || !isFinite(total) || !isFinite(time) ||
+      total <= 0 || total > 100 || score < 0 || score > total ||
+      time < 0 || time > 86400000 || String(mode || '') !== '20mc') {
+    return jsonOut({ result: "error", message: "成績資料無效" });
+  }
+
   let coinsEarned = score;
   let earnedXP = total;
   let usedDoubleXP = false;
@@ -866,13 +874,43 @@ function handleCreateAssignment(sheet, payload) {
 }
 
 /* 6-2. 學生提交任務成績 */
-function handleSubmitAssignment(sheet, payload) {
+function handleSubmitAssignment(sheet, assignmentSheet, userSheet, payload) {
   const { assignmentId, studentName, score, total, timeMs } = payload;
   
   if (!assignmentId || !studentName) {
     return jsonOut({ result: "error", message: "缺少 assignmentId 或 studentName" });
   }
   
+  const assignmentRows = assignmentSheet.getDataRange().getValues();
+  let assignment = null;
+  for (let i = 1; i < assignmentRows.length; i++) {
+    if (String(assignmentRows[i][0]) === String(assignmentId)) { assignment = assignmentRows[i]; break; }
+  }
+  if (!assignment || String(assignment[7]).toLowerCase() === 'false') {
+    return jsonOut({ result: "error", message: "任務不存在或已停止" });
+  }
+  let targets = [];
+  try { targets = JSON.parse(String(assignment[9] || '[]')); } catch (err) {}
+  const studentKey = canonicalKey_(studentName);
+  if (targets.length && !targets.some(function(target) { return canonicalKey_(target) === studentKey; })) {
+    return jsonOut({ result: "error", message: "此任務未指派給你的帳戶" });
+  }
+  const targetForm = String(assignment[8] || 'All');
+  if (!targets.length && targetForm !== 'All') {
+    const users = userSheet.getDataRange().getValues();
+    let form = '';
+    for (let i = 1; i < users.length; i++) {
+      if (canonicalKey_(users[i][0]) !== studentKey) continue;
+      const match = String(users[i][0] || '').match(/(?:^|\\s)([4-6])[A-Z]\\d+\\s*/i);
+      if (match) form = match[1];
+      break;
+    }
+    if (form !== targetForm) return jsonOut({ result: "error", message: "此任務未指派給你的班級" });
+  }
+  const sc = Number(score), tt = Number(total), ms = Number(timeMs) || 0;
+  if (!isFinite(sc) || !isFinite(tt) || sc < 0 || tt <= 0 || sc > tt || tt > 100 || ms < 0 || ms > 86400000) {
+    return jsonOut({ result: "error", message: "成績資料無效" });
+  }
   const data = sheet.getDataRange().getValues();
   // 🆕 用 canonical 比對，避免升班改名導致重複提交檢查失效
   for (let i = 1; i < data.length; i++) {
@@ -881,9 +919,7 @@ function handleSubmitAssignment(sheet, payload) {
     }
   }
   
-  const sc = Number(score) || 0;
-  const tt = Number(total) || 0;
-  const accuracy = tt > 0 ? Math.round((sc / tt) * 1000) / 10 : 0;
+  const accuracy = Math.round((sc / tt) * 1000) / 10;
   
   sheet.appendRow([
     assignmentId,
@@ -891,7 +927,7 @@ function handleSubmitAssignment(sheet, payload) {
     sc,
     tt,
     accuracy,
-    Number(timeMs) || 0,
+    ms,
     new Date()
   ]);
   
