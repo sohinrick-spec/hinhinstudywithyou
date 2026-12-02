@@ -1,19 +1,65 @@
 /* ============================================================================
- * 【區塊 3】API SERVICE
+ * API SERVICE
+ * Authenticated calls to the main Apps Script endpoint.
+ * The short-lived Google credential is held in sessionStorage for this tab.
  * ============================================================================ */
 
-  // 🔐 管理員 token（存記憶體，重新整理頁面需重新登入）
-  let __ADMIN_TOKEN__ = null;
+let __ADMIN_TOKEN__ = null;
+const GOOGLE_CREDENTIAL_KEY = "hinhin_google_credential";
 
-  const api = {
-  // 🔐 驗證管理員密碼，成功就記住 token
+function getGoogleCredential_() {
+  try {
+    const token = sessionStorage.getItem(GOOGLE_CREDENTIAL_KEY);
+    if (!token) return null;
+    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    if (!payload.exp || payload.exp * 1000 <= Date.now() + 30000) {
+      sessionStorage.removeItem(GOOGLE_CREDENTIAL_KEY);
+      return null;
+    }
+    return token;
+  } catch (e) {
+    try { sessionStorage.removeItem(GOOGLE_CREDENTIAL_KEY); } catch (_) {}
+    return null;
+  }
+}
+
+async function postMainApi_(payload) {
+  const googleCredential = getGoogleCredential_();
+  if (!googleCredential) throw new Error("Google 登入已過期，請重新登入。");
+  const response = await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ ...payload, googleCredential })
+  });
+  try {
+    const result = await response.clone().json();
+    if (result && result.authRequired) {
+      api.clearGoogleCredential();
+      throw new Error("Google 登入已過期，請重新登入。");
+    }
+  } catch (error) {
+    if (error && error.message === "Google 登入已過期，請重新登入。") throw error;
+  }
+  return response;
+}
+
+const api = {
+  setGoogleCredential(token) {
+    if (!token) return;
+    try { sessionStorage.setItem(GOOGLE_CREDENTIAL_KEY, token); } catch (e) {}
+    window.dispatchEvent(new CustomEvent("google-authenticated"));
+  },
+  hasGoogleCredential() {
+    return !!getGoogleCredential_();
+  },
+  clearGoogleCredential() {
+    try { sessionStorage.removeItem(GOOGLE_CREDENTIAL_KEY); } catch (e) {}
+    __ADMIN_TOKEN__ = null;
+    window.dispatchEvent(new CustomEvent("google-auth-cleared"));
+  },
   async verifyAdmin(password) {
     try {
-      const res = await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'verify_admin', password })
-      });
+      const res = await postMainApi_({ action: "verify_admin", password });
       const data = await res.json();
       if (data && data.ok && data.token) {
         __ADMIN_TOKEN__ = data.token;
@@ -29,91 +75,53 @@
   },
   async fetchQuestions() {
     const res = await fetch(CONFIG.QUESTION_API_URL);
+    if (!res.ok) throw new Error("題庫載入失敗");
     return res.json();
   },
   async fetchLeaderboard() {
-    const res = await fetch(CONFIG.GOOGLE_SCRIPT_URL);
-    return res.json();
+    const res = await postMainApi_({ action: "get_home_data", adminToken: __ADMIN_TOKEN__ });
+    const data = await res.json();
+    if (data && data.authRequired) throw new Error("Google 登入已過期，請重新登入。");
+    return data;
   },
   async submitGame({ name, score, total, time, doubleXPActive, scope }) {
-    return fetch(CONFIG.GOOGLE_SCRIPT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        action: "submit_game",
-        name, score, total, time,
-        mode: CONFIG.GAME_MODE,
-        doubleXPActive, scope
-      })
+    return postMainApi_({
+      action: "submit_game",
+      name, score, total, time,
+      mode: CONFIG.GAME_MODE,
+      doubleXPActive, scope
     });
   },
-  async buyItem({ name, item, cost }) {
-    const res = await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "buy_item", name, item, cost })
-    });
+  async buyItem({ name, item }) {
+    const res = await postMainApi_({ action: "buy_item", name, item });
     return res.json();
   },
-  syncUser({ name, skipCards }) {
-    return fetch(CONFIG.GOOGLE_SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'sync_user', name, skipCards })
-    });
+  syncUser() {
+    return postMainApi_({ action: "use_skip_card" });
   },
-  async claimQuestReward({ name, coins, xp }) {
-    const res = await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'wrongbook_reward', name, coins, xp })
-    });
+  async claimQuestReward({ questId }) {
+    const res = await postMainApi_({ action: "claim_quest_reward", questId });
     return res.json();
   },
-  wrongBookReward({ name }) {
-    return fetch(CONFIG.GOOGLE_SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'wrongbook_reward', name, coins: 2, xp: 2 })
-    });
+  wrongBookReward({ questionId }) {
+    return postMainApi_({ action: "wrongbook_reward", questionId });
   },
-  /* 🆕 老師任務相關 API */
   async createAssignment(payload) {
-    const res = await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'create_assignment', token: __ADMIN_TOKEN__, ...payload })
-    });
+    const res = await postMainApi_({ action: "create_assignment", token: __ADMIN_TOKEN__, ...payload });
     return res.json();
   },
   async submitAssignment(payload) {
-    return fetch(CONFIG.GOOGLE_SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'submit_assignment', ...payload })
-    });
+    return postMainApi_({ action: "submit_assignment", ...payload });
   },
   async getAssignmentReport(assignmentId) {
-    const res = await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'get_assignment_report', token: __ADMIN_TOKEN__, assignmentId })
-    });
+    const res = await postMainApi_({ action: "get_assignment_report", token: __ADMIN_TOKEN__, assignmentId });
     return res.json();
   },
   async toggleAssignment(assignmentId, active) {
-    return fetch(CONFIG.GOOGLE_SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'toggle_assignment', token: __ADMIN_TOKEN__, assignmentId, active })
-    });
+    return postMainApi_({ action: "toggle_assignment", token: __ADMIN_TOKEN__, assignmentId, active });
   },
   async updateAssignment(payload) {
-    const res = await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'update_assignment', token: __ADMIN_TOKEN__, ...payload })
-    });
+    const res = await postMainApi_({ action: "update_assignment", token: __ADMIN_TOKEN__, ...payload });
     return res.json();
   }
 };

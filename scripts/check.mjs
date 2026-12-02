@@ -34,6 +34,16 @@ if (!fs.existsSync(backendPath)) {
 
   const post = backend.slice(backend.indexOf("function doPost(e)"), backend.indexOf("\nfunction ", backend.indexOf("function doPost(e)") + 10));
   const recurring = backend.slice(backend.indexOf("function processRecurringAssignments()"), backend.indexOf("\nfunction computeNewDueDate", backend.indexOf("function processRecurringAssignments()") + 10));
+  const get = backend.slice(backend.indexOf("function doGet(e)"), backend.indexOf("\nfunction getHomeData_", backend.indexOf("function doGet(e)")));
+  const authApi = fs.readFileSync("src/api.js", "utf8");
+  const authHooks = fs.readFileSync("src/hooks.js", "utf8");
+  const postStart = backend.indexOf("function doPost(e)");
+  if (!(backend.indexOf("verifyGoogleCredential_(payload.googleCredential)", postStart) < backend.indexOf("SpreadsheetApp.openById(SHEET_ID)", postStart))) fail("doPost must verify Google credentials before opening Sheets");
+  if (!backend.includes("claims.aud !== GOOGLE_SIGNIN_CLIENT_ID_") || !backend.includes("claims.email_verified") || !backend.includes("chso@tcss.edu.hk") || !backend.includes("sykoo@tcss.edu.hk")) fail("Backend must validate audience, verified school email and both teacher accounts");
+  if (!get.includes("authRequired: true") || get.includes("SpreadsheetApp.openById")) fail("Unauthenticated doGet must not read student data");
+  if (!backend.includes("wrongBookAll: canViewClassData ? wrongBookAll : {}")) fail("Student responses must not include class-wide wrong-book data");
+  if (!authApi.includes("googleCredential") || !authApi.includes("action: \"get_home_data\"") || !authHooks.includes("api.setGoogleCredential(response.credential)")) fail("Frontend must send Google credentials to authenticated routes");
+
   if (!post.includes("lock.tryLock(10000)") || !post.includes("if (lockAcquired) lock.releaseLock()")) fail("doPost must guard lock acquisition and release");
   if (!(post.indexOf("action === 'verify_admin'") < post.indexOf("lock.tryLock(10000)"))) fail("verify_admin should run before taking the write lock");
   if (!(post.indexOf("if (action !== 'get_assignment_report')") < post.indexOf("lock.tryLock(10000)"))) fail("read-only assignment reports should run before taking the write lock");
