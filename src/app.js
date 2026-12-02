@@ -673,23 +673,14 @@ const [mySkipCards, setMySkipCards] = useState(0);
 </button>
 )}
 
-{/* 🔐 管理員登入 / 已解鎖狀態按鈕 */}
-{gameState === 'start' && (
+{/* Admin password entry remains available; the unlocked shortcut now lives in the home task button. */
+{gameState === 'start' && !isAdmin && (
   <button
-    onClick={() => {
-      if (isAdmin) {
-        requireAdmin('assignment_admin');
-      } else {
-        setAdminModal({ open: true, target: null, pwd: '', loading: false, error: '' });
-      }
-    }}
-    title={isAdmin ? '管理員權限（點擊進入派卷管理）' : '管理員登入'}
-    className={`fixed top-[10.25rem] right-4 z-[999] w-10 h-10 rounded-full shadow-lg border flex items-center justify-center transition-all hover:scale-110 text-lg ${
-      isAdmin
-        ? 'bg-emerald-500 border-emerald-400 text-white'
-        : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300'
-    }`}>
-    <i className={isAdmin ? 'fas fa-unlock' : 'fas fa-user-shield'}></i>
+    onClick={() => setAdminModal({ open: true, target: null, pwd: '', loading: false, error: '' })}
+    title="管理員登入"
+    aria-label="管理員登入"
+    className="fixed top-[10.25rem] right-4 z-[999] w-10 h-10 rounded-full shadow-lg border flex items-center justify-center transition-all hover:scale-110 text-lg bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300">
+    <i className="fas fa-user-shield"></i>
   </button>
 )}
 
