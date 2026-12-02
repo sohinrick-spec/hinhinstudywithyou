@@ -63,7 +63,7 @@ function StartScreen({
 
   return (
     <div className="study-home w-full max-w-6xl px-3 sm:px-5 lg:px-6">
-      <div className="glass-panel w-full p-4 pb-36 sm:p-6 sm:pb-7 lg:p-7 rounded-3xl shadow-2xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain custom-scrollbar">
+      <div className="glass-panel w-full p-4 pb-6 sm:p-6 sm:pb-7 lg:p-7 rounded-3xl shadow-2xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain custom-scrollbar">
         <div className="flex items-center gap-3 mb-5 pb-4 border-b border-gray-200/70 dark:border-gray-700">
           <div className="rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 overflow-hidden shadow-md border-2 border-white dark:border-gray-800 w-12 h-12 flex-shrink-0">
             <LoadingImage
@@ -80,17 +80,17 @@ function StartScreen({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5" aria-label="其他學習工具">
-          <button type="button" onClick={onShowFlipped} className="min-h-16 p-3 rounded-2xl text-left border border-indigo-200 dark:border-indigo-800 bg-indigo-50/80 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 active:scale-[0.99] transition flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
-            <span className="w-11 h-11 flex-shrink-0 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl" aria-hidden="true">🎬</span>
-            <span><span className="block font-bold text-gray-800 dark:text-gray-100">反轉課堂</span><span className="block text-xs text-gray-500 dark:text-gray-400">影片與預習</span></span>
+          <button type="button" onClick={onShowFlipped} aria-label="反轉課堂" className="aspect-square min-h-0 p-2 sm:aspect-auto sm:min-h-16 sm:p-3 rounded-2xl text-center sm:text-left border border-indigo-200 dark:border-indigo-800 bg-indigo-50/80 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 active:scale-[0.99] transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+            <span className="w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl" aria-hidden="true">🎬</span>
+            <span><span className="block text-[11px] leading-tight sm:text-base font-bold text-gray-800 dark:text-gray-100">反轉課堂</span><span className="hidden sm:block text-xs text-gray-500 dark:text-gray-400">影片與預習</span></span>
           </button>
-          <button type="button" onClick={onShowSimulation} className="min-h-16 p-3 rounded-2xl text-left border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 active:scale-[0.99] transition flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
-            <span className="w-11 h-11 flex-shrink-0 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl" aria-hidden="true">🎮</span>
-            <span><span className="block font-bold text-gray-800 dark:text-gray-100">互動模擬</span><span className="block text-xs text-gray-500 dark:text-gray-400">探索生物概念</span></span>
+          <button type="button" onClick={onShowSimulation} aria-label="互動模擬" className="aspect-square min-h-0 p-2 sm:aspect-auto sm:min-h-16 sm:p-3 rounded-2xl text-center sm:text-left border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 active:scale-[0.99] transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+            <span className="w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl" aria-hidden="true">🎮</span>
+            <span><span className="block text-[11px] leading-tight sm:text-base font-bold text-gray-800 dark:text-gray-100">互動模擬</span><span className="hidden sm:block text-xs text-gray-500 dark:text-gray-400">探索生物概念</span></span>
           </button>
-          <button type="button" onClick={onShowReflection} className="min-h-16 p-3 rounded-2xl text-left border border-sky-200 dark:border-sky-800 bg-sky-50/80 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/60 active:scale-[0.99] transition flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
-            <span className="w-11 h-11 flex-shrink-0 rounded-xl bg-sky-600 text-white flex items-center justify-center text-xl" aria-hidden="true">📝</span>
-            <span><span className="block font-bold text-gray-800 dark:text-gray-100">課堂學習心得</span><span className="block text-xs text-gray-500 dark:text-gray-400">LessonReflection</span></span>
+          <button type="button" onClick={onShowReflection} aria-label="課堂學習心得" className="aspect-square min-h-0 p-2 sm:aspect-auto sm:min-h-16 sm:p-3 rounded-2xl text-center sm:text-left border border-sky-200 dark:border-sky-800 bg-sky-50/80 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/60 active:scale-[0.99] transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+            <span className="w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 rounded-xl bg-sky-600 text-white flex items-center justify-center text-xl" aria-hidden="true">📝</span>
+            <span><span className="block text-[11px] leading-tight sm:text-base font-bold text-gray-800 dark:text-gray-100">課堂學習心得</span><span className="hidden sm:block text-xs text-gray-500 dark:text-gray-400">LessonReflection</span></span>
           </button>
         </div>
 
@@ -151,6 +151,17 @@ function StartScreen({
             </>
           )}
         </div>
+
+        <button onClick={onStart} disabled={!canStart}
+          className={`w-full min-h-14 font-bold py-3 px-5 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 ${
+            canStart
+              ? 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white hover:scale-[1.01] active:scale-[0.98]'
+              : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
+          }`}>
+          <span>{startBtnText}</span>
+          {canStart && <i className="fas fa-arrow-right"></i>}
+          {!questionPoolReady && userName && !questionLoadError && <i className="fas fa-spinner fa-spin"></i>}
+        </button>
 
         {/* 🆕 待辦任務卡（學生端） */}
         {userName && userName !== "訪客 (未登入)" && !isTeacherUser &&
@@ -311,16 +322,7 @@ function StartScreen({
         </div>
 
         <div className="space-y-2">
-          <button onClick={onStart} disabled={!canStart}
-            className={`hidden sm:flex w-full min-h-14 font-bold py-3 px-6 rounded-2xl shadow-lg transform transition-all items-center justify-center gap-2 ${
-              canStart
-                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white hover:scale-[1.02] active:scale-[0.98]'
-                : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-500 cursor-not-allowed'
-            }`}>
-            <span>{startBtnText}</span>
-            {canStart && <i className="fas fa-arrow-right"></i>}
-            {!questionPoolReady && userName && !questionLoadError && <i className="fas fa-spinner fa-spin"></i>}
-          </button>
+          
 
           <div className="grid grid-cols-3 gap-3">
             <button onClick={onShowLeaderboard}
@@ -366,22 +368,6 @@ function StartScreen({
         </div>
       </div>
 
-      {ReactDOM.createPortal(
-        <div className="sm:hidden fixed bottom-0 left-1/2 z-[2000] w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2"
-          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-          <button onClick={onStart} disabled={!canStart}
-            className={`w-full min-h-14 px-4 rounded-2xl font-bold shadow-2xl transition-all flex items-center justify-center gap-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-              canStart
-                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white active:scale-[0.98]'
-                : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
-            }`}>
-            <span>{startBtnText}</span>
-            {canStart && <i className="fas fa-arrow-right"></i>}
-            {!questionPoolReady && userName && !questionLoadError && <i className="fas fa-spinner fa-spin"></i>}
-          </button>
-        </div>,
-        document.body
-      )}
       <p className="text-center text-xs text-gray-400 dark:text-gray-600 mt-4 pb-2">
         ©  Hinhinstudywithyou. All Rights Reserved.
       </p>
