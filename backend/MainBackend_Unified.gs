@@ -1,4 +1,8 @@
-const SHEET_ID = '1PxQwzu_rewWFqB_liB_Um5QOLaFgtiv8Z2xBcF3XILg'; 
+const SHEET_ID = '1PxQwzu_rewWFqB_liB_Um5QOLaFgtiv8Z2xBcF3XILg';
+const GOOGLE_SIGNIN_CLIENT_ID_ = "1009693128680-5g65g888ss72cqr8dkdl84ci77rc7qv1.apps.googleusercontent.com";
+const SCHOOL_EMAIL_DOMAIN_ = "tcss.edu.hk";
+const TEACHER_EMAILS_ = ["chso@tcss.edu.hk", "sykoo@tcss.edu.hk"];
+ 
 // ============================================================
 // 🔐 管理員驗證：token 產生 / 驗證（HMAC 簽名，無需資料庫）
 // ============================================================
@@ -102,6 +106,48 @@ function findUserRow_(sheet, data, name) {
   return -1;
 }
 
+
+// Verify Google Identity Services ID tokens server-side. The browser name/email
+// are never used as identity; only claims returned by Google's tokeninfo service.
+function verifyGoogleCredential_(credential) {
+  if (!credential || typeof credential !== 'string' || credential.length > 5000) return null;
+  try {
+    const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, credential);
+    const cacheKey = 'google-id-' + Utilities.base64EncodeWebSafe(digest).replace(/=+$/g, '');
+    const cache = CacheService.getScriptCache();
+    const cached = cache.get(cacheKey);
+    if (cached) return JSON.parse(cached);
+
+    const response = UrlFetchApp.fetch(
+      'https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential),
+      { muteHttpExceptions: true }
+    );
+    if (response.getResponseCode() !== 200) return null;
+    const claims = JSON.parse(response.getContentText());
+    const email = String(claims.email || '').trim().toLowerCase();
+    const domain = SCHOOL_EMAIL_DOMAIN_.toLowerCase();
+    const issuerOk = claims.iss === 'https://accounts.google.com' || claims.iss === 'accounts.google.com';
+    const emailVerified = claims.email_verified === true || String(claims.email_verified).toLowerCase() === 'true';
+    const expiryMs = Number(claims.exp) * 1000;
+    if (claims.aud !== GOOGLE_SIGNIN_CLIENT_ID_ || !issuerOk || !emailVerified ||
+        !email.endsWith('@' + domain) || String(claims.hd || '').toLowerCase() !== domain ||
+        !claims.sub || !claims.name || !expiryMs || expiryMs <= Date.now()) return null;
+
+    const identity = {
+      sub: String(claims.sub),
+      email: email,
+      name: String(claims.name).trim(),
+      isTeacher: TEACHER_EMAILS_.indexOf(email) !== -1
+    };
+    const ttl = Math.min(300, Math.max(1, Math.floor((expiryMs - Date.now()) / 1000)));
+    cache.put(cacheKey, JSON.stringify(identity), ttl);
+    return identity;
+  } catch (err) {
+    Logger.log('Google credential verification failed: ' + err);
+    return null;
+  }
+}
+
 // ============================================================
 // doPost：路由器
 // ============================================================
@@ -111,6 +157,14 @@ function doPost(e) {
   try {
     const payload = JSON.parse(e.postData.contents);
     const action = payload.action || 'submit_game';
+    const verifiedUser = verifyGoogleCredential_(payload.googleCredential);
+    if (!verifiedUser) {
+      return jsonOut({ result: "error", success: false, authRequired: true, error: "請重新使用學校 Google 帳號登入。" });
+    }
+    payload.authUser = verifiedUser;
+    payload.name = verifiedUser.name;
+    if (Object.prototype.hasOwnProperty.call(payload, 'studentName')) payload.studentName = verifiedUser.name;
+
 
     // Password checks and external AI scoring do not write to Sheets.
     // Keep them outside the global write lock so they cannot block submissions.
@@ -123,7 +177,7 @@ function doPost(e) {
 
     // Reports are read-only. Every other route can write and must serialize
     // its read-modify-write work against concurrent submissions.
-    if (action !== 'get_assignment_report') {
+    if (action !== 'get_assignment_report' && action !== 'get_home_data') {
       lock = LockService.getScriptLock();
       lockAcquired = lock.tryLock(10000);
       if (!lockAcquired) {
@@ -152,10 +206,14 @@ function doPost(e) {
       }
     }
     
-    if (action === 'buy_item') {
+    if (action === 'get_home_data') {
+      return getHomeData_(verifiedUser.name, verifiedUser.isTeacher || verifyAdminToken_(payload.adminToken), payload);
+    } else if (action === 'buy_item') {
       return handlePurchase(userSheet, payload);
+    } else if (action === 'use_skip_card') {
+      return handleUseSkipCard(userSheet, payload);
     } else if (action === 'sync_user') {
-      return syncUser(userSheet, payload);
+      return jsonOut({ result: "error", error: "Unsupported action" });
     } else if (action === 'wrongbook_add') {
       return handleWrongBookAdd(getWrongBookSheet(doc), payload);
     } else if (action === 'wrongbook_review') {
@@ -166,6 +224,8 @@ function doPost(e) {
       return handleWrongBookClear(getWrongBookSheet(doc), payload);
     } else if (action === 'wrongbook_reward') {
       return handleWrongBookReward(userSheet, payload);
+    } else if (action === 'claim_quest_reward') {
+      return handleClaimQuestReward(userSheet, payload);
     }
     // 累計答對題目數同步
     else if (action === 'add_cumulative') {
@@ -185,8 +245,10 @@ function doPost(e) {
     else if (action === 'update_assignment') {
       return handleUpdateAssignment(getAssignmentSheet(doc), payload);
     }
-    else {
+    else if (action === 'submit_game') {
       return handleGameSubmit(dataSheet, userSheet, payload);
+    } else {
+      return jsonOut({ result: "error", error: "Unsupported action" });
     }
   } catch (error) {
     return jsonOut({ "result": "error", "error": error.toString() });
@@ -300,7 +362,10 @@ function updateUserStats(sheet, name, newQuestions, todayStr, coinsEarned, usedD
 // 2. 處理商城購買
 // ==========================================
 function handlePurchase(sheet, payload) {
-  const { name, item, cost } = payload;
+  const { name, item } = payload;
+  const fixedCosts = { shield: 500, doubleXP: 1000, skip: 200 };
+  const cost = fixedCosts[item];
+  if (cost === undefined) return jsonOut({ result: "error", message: "無效的商品" });
   const data = sheet.getDataRange().getValues();
   const rowIdx0 = findUserRow_(sheet, data, name);
   
@@ -615,29 +680,73 @@ function handleWrongBookClear(sheet, payload) {
 // ==========================================
 // 5. 錯題簿移除獎勵（金幣 +2、經驗值 +2）
 // ==========================================
+
+// A skip card is consumed by the server so clients cannot set their own balance.
+function handleUseSkipCard(sheet, payload) {
+  const data = sheet.getDataRange().getValues();
+  const rowIdx0 = findUserRow_(sheet, data, payload.name);
+  if (rowIdx0 === -1) return jsonOut({ result: "error", message: "找不到該用戶" });
+  const rowIndex = rowIdx0 + 1;
+  const remaining = Number(data[rowIdx0][7]) || 0;
+  if (remaining <= 0) return jsonOut({ result: "error", message: "跳題卡不足" });
+  sheet.getRange(rowIndex, 8).setValue(remaining - 1);
+  return jsonOut({ result: "success", skipCards: remaining - 1 });
+}
+
+// Reward amounts and daily claim limits are controlled by the server.
+function handleClaimQuestReward(sheet, payload) {
+  const rewards = { quest_60q: 30, quest_perfect: 50, quest_10wrong: 40 };
+  const questId = String(payload.questId || '');
+  if (!Object.prototype.hasOwnProperty.call(rewards, questId)) {
+    return jsonOut({ result: "error", message: "無效的每日任務" });
+  }
+  const auth = payload.authUser;
+  const day = Utilities.formatDate(new Date(), "GMT+8", "yyyy-MM-dd");
+  const userKey = Utilities.base64EncodeWebSafe(
+    Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, auth.sub)
+  ).replace(/=+$/g, '').slice(0, 32);
+  const props = PropertiesService.getScriptProperties();
+  const claimKey = 'QUEST_CLAIM_' + userKey + '_' + questId;
+  if (props.getProperty(claimKey) === day) {
+    return jsonOut({ result: "error", duplicate: true, message: "今日已領取此獎勵" });
+  }
+  const data = sheet.getDataRange().getValues();
+  const rowIdx0 = findUserRow_(sheet, data, payload.name);
+  if (rowIdx0 === -1) return jsonOut({ result: "error", message: "找不到該用戶" });
+  const rowIndex = rowIdx0 + 1;
+  const newXp = (Number(data[rowIdx0][1]) || 0) + 100;
+  const newCoins = (Number(data[rowIdx0][4]) || 0) + rewards[questId];
+  sheet.getRange(rowIndex, 2).setValue(newXp);
+  sheet.getRange(rowIndex, 5).setValue(newCoins);
+  props.setProperty(claimKey, day);
+  return jsonOut({ result: "success", newXP: newXp, newCoins: newCoins });
+}
+
 function handleWrongBookReward(sheet, payload) {
-  const { name, coins: coinsToAdd = 2, xp: xpToAdd = 2 } = payload;
+  const name = payload.name;
   if (!name) return jsonOut({ result: "error", message: "缺少 name" });
+  const auth = payload.authUser;
+  const day = Utilities.formatDate(new Date(), "GMT+8", "yyyy-MM-dd");
+  const userKey = Utilities.base64EncodeWebSafe(
+    Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, auth.sub)
+  ).replace(/=+$/g, '').slice(0, 32);
+  const props = PropertiesService.getScriptProperties();
+  const rewardKey = 'WRONGBOOK_REWARD_' + userKey;
+  let state = {};
+  try { state = JSON.parse(props.getProperty(rewardKey) || '{}'); } catch (err) {}
+  const count = state.day === day ? Number(state.count) || 0 : 0;
+  if (count >= 10) return jsonOut({ result: "error", message: "今日錯題獎勵已達上限" });
 
   const data = sheet.getDataRange().getValues();
   const rowIdx0 = findUserRow_(sheet, data, name);
-
-  if (rowIdx0 !== -1) {
-    const rowIndex     = rowIdx0 + 1;
-    const currentXP    = Number(data[rowIdx0][1]) || 0;
-    const currentCoins = Number(data[rowIdx0][4]) || 0;
-
-    sheet.getRange(rowIndex, 2).setValue(currentXP    + xpToAdd);
-    sheet.getRange(rowIndex, 5).setValue(currentCoins + coinsToAdd);
-
-    return jsonOut({
-      result: "success",
-      newXP: currentXP + xpToAdd,
-      newCoins: currentCoins + coinsToAdd
-    });
-  }
-
-  return jsonOut({ result: "error", message: "找不到該用戶" });
+  if (rowIdx0 === -1) return jsonOut({ result: "error", message: "找不到該用戶" });
+  const rowIndex = rowIdx0 + 1;
+  const newXP = (Number(data[rowIdx0][1]) || 0) + 2;
+  const newCoins = (Number(data[rowIdx0][4]) || 0) + 2;
+  sheet.getRange(rowIndex, 2).setValue(newXP);
+  sheet.getRange(rowIndex, 5).setValue(newCoins);
+  props.setProperty(rewardKey, JSON.stringify({ day: day, count: count + 1 }));
+  return jsonOut({ result: "success", newXP: newXP, newCoins: newCoins });
 }
 
 // ==========================================
@@ -1035,6 +1144,12 @@ function computeNewDueDate(originalDueDate, recurrence) {
 // 8. doGet：回傳所有資料（含累計答對數 + 任務新欄位）
 // ==========================================
 function doGet(e) {
+  return jsonOut({ result: "error", authRequired: true, error: "請使用已登入的應用程式。" });
+}
+
+function getHomeData_(userParam, canViewClassData, payload) {
+  userParam = String(userParam || '').trim();
+  const userKey = canonicalKey_(userParam);
   const doc = SpreadsheetApp.openById(SHEET_ID);
   const dataSheet = doc.getSheetByName('Data');
   const userSheet = doc.getSheetByName('Users');
@@ -1042,9 +1157,6 @@ function doGet(e) {
   const assignmentSheet = getAssignmentSheet(doc);
   const submissionSheet = getAssignmentSubmissionSheet(doc);
   
-  const userParam = (e && e.parameter && e.parameter.user) ? e.parameter.user : '';
-  const userKey = userParam ? canonicalKey_(userParam) : '';  // 🆕 跨學年穩定 key
-
   // Read bounded sheet widths. Submissions are only needed for a named user.
   const userLastRow = userSheet.getLastRow();
   const userData = userLastRow > 0
@@ -1209,15 +1321,63 @@ function doGet(e) {
     };
   }
 
+  const currentUserName = userParam;
+  let currentStudentForm = "";
+  const formForName = function(name) {
+    const match = String(name || '').match(/(?:^|\\s)([4-6])[A-Z]\\d+\\s*/i);
+    return match ? match[1] : "";
+  };
+  for (let i = 1; i < userData.length; i++) {
+    if (canonicalKey_(userData[i][0]) === userKey) {
+      currentStudentForm = formForName(userData[i][0]);
+      break;
+    }
+  }
+  if (!currentStudentForm) {
+    let latestOwnRecord = null;
+    for (let i = 0; i < filteredRecords.length; i++) {
+      if (canonicalKey_(filteredRecords[i][1]) !== userKey) continue;
+      if (!latestOwnRecord || new Date(filteredRecords[i][0]) > new Date(latestOwnRecord[0])) latestOwnRecord = filteredRecords[i];
+    }
+    if (latestOwnRecord) currentStudentForm = formForName(latestOwnRecord[1]);
+  }
+
+  const eligibleAssignments = canViewClassData ? assignments : assignments
+    .filter(function(assignment) {
+      if (assignment.targetStudents && assignment.targetStudents.length) {
+        return assignment.targetStudents.some(function(target) {
+          return canonicalKey_(target) === userKey;
+        });
+      }
+      if (!assignment.targetForm || assignment.targetForm === 'All') return true;
+      return currentStudentForm && String(assignment.targetForm) === currentStudentForm;
+    })
+    .map(function(assignment) {
+      return Object.assign({}, assignment, { targetStudents: [] });
+    });
+
+  const now = new Date();
+  const isoDay = Number(Utilities.formatDate(now, "GMT+8", "u"));
+  const weekStartDate = new Date(now.getTime() - Math.max(0, isoDay - 1) * 86400000);
+  const weekStartStr = Utilities.formatDate(weekStartDate, "GMT+8", "yyyy-MM-dd");
+  const visibleRecords = canViewClassData ? filteredRecords : filteredRecords.filter(function(row) {
+    const rowName = String(row[1] || '');
+    const rowDate = String(row[7] || '');
+    return canonicalKey_(rowName) === userKey || rowDate >= weekStartStr;
+  });
+  const visibleUsers = canViewClassData ? userData.slice(1) : userData.slice(1).map(function(row) {
+    return canonicalKey_(row[0]) === userKey ? row.slice(0, 9) : [row[0], row[1]];
+  });
+
   const response = {
-    records: filteredRecords,
-    users: userData.slice(1),
+    records: visibleRecords,
+    users: visibleUsers,
     wrongBook: userWrongBook,
-    wrongBookAll: wrongBookAll,
+    wrongBookAll: canViewClassData ? wrongBookAll : {},
     cumulativeCorrect: userCumulativeCorrect,
-    assignments: assignments,
+    assignments: eligibleAssignments,
     mySubmissions: mySubmissions
   };
-  
+
   return jsonOut(response);
 }
