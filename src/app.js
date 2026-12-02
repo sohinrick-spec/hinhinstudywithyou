@@ -514,7 +514,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
         toast(`🎉 已掌握！這題已從錯題簿中移除！\n🪙 +2 金幣  ✨ +2 經驗值`, "success", 3500);
 
         if (userName && userName !== "訪客 (未登入)" && !isGuest) {
-          api.wrongBookReward({ name: userName })
+          api.wrongBookReward({ questionId: currentQ.id })
             .then(() => setTimeout(refetchLeaderboard, 2000))
             .catch(() => {});
         }
@@ -602,7 +602,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     if (mySkipCards <= 0) return toast("你的跳題卡不足！請先去商城購買喔。", "warning", 3000);
     const next = mySkipCards - 1;
     setMySkipCards(next);
-    api.syncUser({ name: getCanonicalName(userName), skipCards: next }).catch(() => {});
+    api.syncUser().catch(() => {});
     handleQuestionSubmit(null, "使用跳題卡跳過", null);
   }, [mySkipCards, userName, toast, handleQuestionSubmit]);
 
@@ -616,7 +616,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     removeFromBook(questionId);
     toast(`🗑️ 已手動移除！\n🪙 +2 金幣  ✨ +2 經驗值`, "success", 3000);
     if (userName && userName !== "訪客 (未登入)" && !isGuest) {
-      api.wrongBookReward({ name: userName })
+      api.wrongBookReward({ questionId })
         .then(() => setTimeout(refetchLeaderboard, 2000))
         .catch(() => {});
     }
@@ -782,7 +782,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
                 const updated = { ...dailyQuestStats, claimed: updatedClaimed };
                 saveDailyQuestStats(updated);
                 const XP_BONUS = 100;
-                api.claimQuestReward({ name: getCanonicalName(userName), coins: quest.reward, xp: XP_BONUS })
+                api.claimQuestReward({ questId: quest.id })
   .then((res) => {
     if (res && res.result === 'success') {
       toast(`🎉 任務「${quest.label}」完成！\n🪙 +${quest.reward} 金幣  ✨ +${XP_BONUS} 經驗值`, "success", 3500);
