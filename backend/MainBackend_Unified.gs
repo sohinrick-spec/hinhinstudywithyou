@@ -116,13 +116,18 @@ function verifyGoogleCredential_(credential) {
     const cacheKey = 'google-id-' + Utilities.base64EncodeWebSafe(digest).replace(/=+$/g, '');
     const cache = CacheService.getScriptCache();
     const cached = cache.get(cacheKey);
-    if (cached) return JSON.parse(cached);
+    if (cached) {
+      const identity = JSON.parse(cached);
+      if (identity.expiryMs > Date.now()) return identity;
+    }
 
     const response = UrlFetchApp.fetch(
       'https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential),
       { muteHttpExceptions: true }
     );
-    if (response.getResponseCode() !== 200) return null;
+    const status = response.getResponseCode();
+    if (status === 400 || status === 401) return null;
+    if (status !== 200) throw new Error('Google token verification HTTP ' + status);
     const claims = JSON.parse(response.getContentText());
     const email = String(claims.email || '').trim().toLowerCase();
     const domain = SCHOOL_EMAIL_DOMAIN_.toLowerCase();
@@ -131,12 +136,25 @@ function verifyGoogleCredential_(credential) {
     const expiryMs = Number(claims.exp) * 1000;
     if (claims.aud !== GOOGLE_SIGNIN_CLIENT_ID_ || !issuerOk || !emailVerified ||
         !email.endsWith('@' + domain) || String(claims.hd || '').toLowerCase() !== domain ||
-        !claims.sub || !claims.name || !expiryMs || expiryMs <= Date.now()) return null;
+        !claims.sub || !expiryMs || expiryMs <= Date.now()) return null;
+
+    // tokeninfo has already validated the signature of this exact token.
+    // Read the signed display name if the verification response omits it.
+    let name = String(claims.name || '').trim();
+    if (!name) {
+      const encoded = credential.split('.')[1];
+      const padded = encoded + '='.repeat((4 - encoded.length % 4) % 4);
+      const signedClaims = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(padded)).getDataAsString());
+      if (String(signedClaims.sub) !== String(claims.sub)) return null;
+      name = String(signedClaims.name || '').trim();
+    }
+    if (!name) return null;
 
     const identity = {
       sub: String(claims.sub),
       email: email,
-      name: String(claims.name).trim(),
+      name: name,
+      expiryMs: expiryMs,
       isTeacher: TEACHER_EMAILS_.indexOf(email) !== -1
     };
     const ttl = Math.min(300, Math.max(1, Math.floor((expiryMs - Date.now()) / 1000)));
@@ -144,7 +162,7 @@ function verifyGoogleCredential_(credential) {
     return identity;
   } catch (err) {
     Logger.log('Google credential verification failed: ' + err);
-    return null;
+    throw new Error('Google 驗證服務暫時無法使用，請稍後再試。');
   }
 }
 

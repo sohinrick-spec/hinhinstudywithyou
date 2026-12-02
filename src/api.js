@@ -11,8 +11,8 @@ function getGoogleCredential_() {
   try {
     const token = sessionStorage.getItem(GOOGLE_CREDENTIAL_KEY);
     if (!token) return null;
-    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
-    if (!payload.exp || payload.exp * 1000 <= Date.now() + 30000) {
+    const payload = decodeJwtResponse(token);
+    if (!payload.exp || payload.exp * 1000 <= Date.now()) {
       sessionStorage.removeItem(GOOGLE_CREDENTIAL_KEY);
       return null;
     }
@@ -23,23 +23,27 @@ function getGoogleCredential_() {
   }
 }
 
+function googleSignInRequired_() {
+  const error = new Error("請使用學校 Google 帳戶登入以同步進度。");
+  error.authRequired = true;
+  return error;
+}
+
 async function postMainApi_(payload) {
   const googleCredential = getGoogleCredential_();
-  if (!googleCredential) throw new Error("Google 登入已過期，請重新登入。");
+  if (!googleCredential) throw googleSignInRequired_();
   const response = await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify({ ...payload, googleCredential })
   });
-  try {
-    const result = await response.clone().json();
-    if (result && result.authRequired) {
-      api.clearGoogleCredential();
-      throw new Error("Google 登入已過期，請重新登入。");
-    }
-  } catch (error) {
-    if (error && error.message === "Google 登入已過期，請重新登入。") throw error;
+  const result = await response.clone().json().catch(() => null);
+  if (result?.authRequired && googleCredential === getGoogleCredential_()) {
+    try { sessionStorage.removeItem(GOOGLE_CREDENTIAL_KEY); } catch (_) {}
+    __ADMIN_TOKEN__ = null;
+    throw googleSignInRequired_();
   }
+  if (result?.authRequired) throw googleSignInRequired_();
   return response;
 }
 
@@ -93,7 +97,10 @@ const api = {
   async fetchLeaderboard() {
     const res = await postMainApi_({ action: "get_home_data", adminToken: __ADMIN_TOKEN__ });
     const data = await res.json();
-    if (data && data.authRequired) throw new Error("Google 登入已過期，請重新登入。");
+    if (!res.ok || data?.result === "error" || data?.success === false ||
+        !Array.isArray(data?.users) || !Array.isArray(data?.records)) {
+      throw new Error(data?.message || '暫時無法連接進度服務，請稍後再試。');
+    }
     return data;
   },
   async submitGame({ name, score, total, time, doubleXPActive, scope }) {

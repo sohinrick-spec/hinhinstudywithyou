@@ -345,7 +345,7 @@ const UserProfileCard = memo(function UserProfileCard({ user, userName, currentS
             <div className="min-w-0 flex-1">
               <p className="font-bold">
                 {isLoadError
-                  ? "未能載入已保存的進度。現有紀錄沒有被更改。"
+                  ? (user ? "暫時無法同步進度，現正顯示上次載入的資料。" : "暫時無法連接進度服務，請稍後重試。")
                   : isMissingUser
                     ? "找不到此登入名稱的紀錄；你的其他資料不會因此被重設。"
                     : isGuest

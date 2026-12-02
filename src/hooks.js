@@ -232,41 +232,76 @@ function useWrongBook(userName, leaderboardData, isOnline, refetchLeaderboard) {
 }
 
 function useLeaderboard(userName) {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [snapshot, setSnapshot] = useState(null);
+  const requestRef = useRef(null);
+  const retryCount = useRef(0);
+  const current = snapshot?.userName === userName ? snapshot : null;
 
-  const refetch = useCallback(async () => {
-    if (!api.hasGoogleCredential()) {
-      setData(null);
-      setError(userName ? "Google 登入已過期，請重新登入。" : null);
-      setLoading(false);
+  const refetch = useCallback(() => {
+    if (!userName || userName === "訪客 (未登入)") {
+      requestRef.current = null;
+      setSnapshot(null);
       return;
     }
-    setLoading(true);
-    setError(null);
-    try {
-      const next = await api.fetchLeaderboard();
-      setData(next);
-    } catch (e) {
-      console.error("❌ [Leaderboard] 抓取失敗:", e);
-      setError(e.toString());
-      setData(null);
-    } finally {
-      setLoading(false);
+    const credential = getGoogleCredential_();
+    if (!credential || decodeJwtResponse(credential).name !== userName) {
+      requestRef.current = null;
+      setSnapshot({ userName, data: null, error: googleSignInRequired_(), loading: false });
+      return;
     }
+    if (requestRef.current?.credential === credential) return requestRef.current.promise;
+    const request = { credential };
+    requestRef.current = request;
+    setSnapshot(previous => ({
+      userName,
+      data: previous?.userName === userName ? previous.data : null,
+      error: null,
+      loading: true
+    }));
+    request.promise = api.fetchLeaderboard().then(data => {
+      if (requestRef.current !== request) return;
+      retryCount.current = 0;
+      setSnapshot({ userName, data, error: null, loading: false });
+    }).catch(error => {
+      if (requestRef.current !== request) return;
+      console.warn("進度載入失敗:", error);
+      setSnapshot(previous => ({
+        userName,
+        data: !error.authRequired && previous?.userName === userName ? previous.data : null,
+        error,
+        loading: false
+      }));
+    }).finally(() => {
+      if (requestRef.current === request) requestRef.current = null;
+    });
+    return request.promise;
   }, [userName]);
 
   useEffect(() => {
+    retryCount.current = 0;
     refetch();
     window.addEventListener("google-authenticated", refetch);
     window.addEventListener("google-auth-cleared", refetch);
+    window.addEventListener("online", refetch);
     return () => {
+      requestRef.current = null;
       window.removeEventListener("google-authenticated", refetch);
       window.removeEventListener("google-auth-cleared", refetch);
+      window.removeEventListener("online", refetch);
     };
   }, [refetch]);
-  return { data, loading, error, refetch };
+
+  const error = current?.error;
+  useEffect(() => {
+    if (!error || error.authRequired || retryCount.current >= 2 || navigator.onLine === false) return;
+    const timer = setTimeout(() => {
+      retryCount.current += 1;
+      refetch();
+    }, retryCount.current === 0 ? 3000 : 10000);
+    return () => clearTimeout(timer);
+  }, [error, refetch]);
+
+  return { data: current?.data ?? null, loading: current?.loading ?? false, error: error ?? null, refetch };
 }
 
 function useQuestionPool() {
@@ -293,63 +328,49 @@ function useQuestionPool() {
   return { pool, loading, error, reload };
 }
 
-function useGoogleSignIn(userName, onSignIn) {
+const autoSignInAttempted = new Set();
+
+function useGoogleSignIn(userName, onSignIn, needsLogin) {
   const toast = useToast();
   useEffect(() => {
+    if (userName && !needsLogin) return;
     let attempts = 0;
-    let timer;
-    let refreshTimer;
     const tryInit = () => {
-      attempts++;
-      if (attempts > CONFIG.GOOGLE_SIGNIN_MAX_ATTEMPTS) {
-        clearInterval(timer);
-        console.warn("Google Sign-In 載入失敗：超過最大嘗試次數");
-        toast("Google 登入服務載入失敗，請檢查網路或廣告攔截器後重新整理頁面", "warning", 6000);
+      const identity = window.google?.accounts?.id;
+      const button = document.getElementById("googleSignInDiv");
+      if (!identity || !button) {
+        if (++attempts >= CONFIG.GOOGLE_SIGNIN_MAX_ATTEMPTS) clearInterval(timer);
         return;
       }
-      if (!window.google) return;
-
-      const btn = document.getElementById("googleSignInDiv");
-      window.google.accounts.id.initialize({
+      clearInterval(timer);
+      identity.initialize({
         client_id: CONFIG.GOOGLE_CLIENT_ID,
-        hosted_domain: CONFIG.ALLOWED_EMAIL_DOMAIN.replace('@', ''),
+        hd: CONFIG.ALLOWED_EMAIL_DOMAIN.replace('@', ''),
         auto_select: true,
-        callback: (response) => {
-          const payload = decodeJwtResponse(response.credential);
-          const email = String(payload.email || '').toLowerCase();
-          if (email.endsWith(CONFIG.ALLOWED_EMAIL_DOMAIN.toLowerCase()) && response.credential) {
-            api.setGoogleCredential(response.credential);
-            if (!userName || userName !== payload.name) onSignIn(payload.name);
-            if (window.google) window.google.accounts.id.cancel();
-          } else {
-            toast(`登入失敗：請使用學校的 ${CONFIG.ALLOWED_EMAIL_DOMAIN} 帳號登入`, "error", 5000);
-            if (window.google && payload.email) window.google.accounts.id.revoke(payload.email, () => {});
+        callback: ({ credential }) => {
+          if (!credential) return;
+          const profile = decodeJwtResponse(credential);
+          const email = String(profile.email || '').toLowerCase();
+          if (!profile.name || !email.endsWith(CONFIG.ALLOWED_EMAIL_DOMAIN.toLowerCase())) {
+            toast(`請使用學校的 ${CONFIG.ALLOWED_EMAIL_DOMAIN} 帳戶登入。`, "warning", 5000);
+            return;
           }
+          if (userName !== profile.name) onSignIn(profile.name);
+          api.setGoogleCredential(credential);
         }
       });
-      if (btn) {
-        window.google.accounts.id.renderButton(btn, {
-          theme: "outline", size: "large", width: "100%", text: "continue_with"
-        });
+      identity.renderButton(button, { theme: "outline", size: "large", text: "continue_with" });
+      if (userName && needsLogin && !autoSignInAttempted.has(userName)) {
+        autoSignInAttempted.add(userName);
+        identity.prompt();
       }
-      window.google.accounts.id.prompt();
-      refreshTimer = setInterval(() => {
-        if (window.google) window.google.accounts.id.prompt();
-      }, 50 * 60 * 1000);
-      clearInterval(timer);
     };
-    timer = setInterval(tryInit, 100);
-    const signInNotice = setTimeout(() => {
-      if (userName && !api.hasGoogleCredential()) {
-        toast("登入驗證已過期，請登出後重新登入以同步資料。", "warning", 6000);
-      }
-    }, 10000);
+    const timer = setInterval(tryInit, 100);
     return () => {
       clearInterval(timer);
-      clearInterval(refreshTimer);
-      clearTimeout(signInNotice);
+      window.google?.accounts?.id?.cancel();
     };
-  }, [userName, onSignIn, toast]);
+  }, [userName, onSignIn, needsLogin, toast]);
 }
 
 function useOnlineStatus() {
