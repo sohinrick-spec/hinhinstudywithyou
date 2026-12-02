@@ -673,7 +673,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
 </button>
 )}
 
-{{/* Admin password entry remains available; the unlocked shortcut now lives in the home task button. */}
+{/* Admin password entry remains available; the unlocked shortcut now lives in the home task button. */}
 {gameState === 'start' && !isAdmin && (
   <button
     onClick={() => setAdminModal({ open: true, target: null, pwd: '', loading: false, error: '' })}
