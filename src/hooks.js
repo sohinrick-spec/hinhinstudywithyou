@@ -140,7 +140,7 @@ function useWrongBook(userName, leaderboardData, isOnline, refetchLeaderboard) {
         store.pending.shift();
         save();
       }
-      if (activeStoreRef.current === store) refetchLeaderboard();
+      if (activeStoreRef.current === store) refetchLeaderboard({ fresh: true });
     } catch (error) {
       console.warn("錯題簿同步失敗，將重試:", error);
     } finally {
@@ -237,7 +237,7 @@ function useLeaderboard(userName) {
   const retryCount = useRef(0);
   const current = snapshot?.userName === userName ? snapshot : null;
 
-  const refetch = useCallback(() => {
+  const refetch = useCallback(({ fresh = false } = {}) => {
     if (!userName || userName === "訪客 (未登入)") {
       requestRef.current = null;
       setSnapshot(null);
@@ -249,7 +249,7 @@ function useLeaderboard(userName) {
       setSnapshot({ userName, data: null, error: googleSignInRequired_(), loading: false });
       return;
     }
-    if (requestRef.current?.credential === credential) return requestRef.current.promise;
+    if (!fresh && requestRef.current?.credential === credential) return requestRef.current.promise;
     const request = { credential };
     requestRef.current = request;
     setSnapshot(previous => ({
