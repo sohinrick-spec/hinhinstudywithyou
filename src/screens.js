@@ -62,7 +62,7 @@ function StartScreen({
     : `開始練習 (${CONFIG.QUESTIONS_PER_SESSION}題)`;
 
   return (
-    <div className="w-full max-w-6xl px-3 sm:px-5 lg:px-6">
+    <div className="study-home w-full max-w-6xl px-3 sm:px-5 lg:px-6">
       <div className="glass-panel w-full p-4 pb-24 sm:p-6 sm:pb-7 lg:p-7 rounded-3xl shadow-2xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain custom-scrollbar">
         <div className="flex items-center gap-3 mb-5 pb-4 border-b border-gray-200/70 dark:border-gray-700">
           <div className="rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 overflow-hidden shadow-md border-2 border-white dark:border-gray-800 w-12 h-12 flex-shrink-0">

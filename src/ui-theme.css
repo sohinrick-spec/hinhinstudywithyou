@@ -1,0 +1,165 @@
+/* Shared HinHin interface system. Keeps each activity's teaching content intact. */
+:root {
+  color-scheme: light;
+  --ui-bg: #eff5f7;
+  --ui-surface: #ffffff;
+  --ui-surface-soft: #f7fafb;
+  --ui-ink: #142a31;
+  --ui-muted: #526a72;
+  --ui-border: #d9e5e8;
+  --ui-brand: #087f82;
+  --ui-brand-strong: #08676b;
+  --ui-brand-tint: #e4f3f1;
+  --ui-shadow: 0 18px 48px rgba(17, 53, 63, .09);
+}
+
+html.dark {
+  color-scheme: dark;
+  --ui-bg: #0c151c;
+  --ui-surface: #14232c;
+  --ui-surface-soft: #1a2c36;
+  --ui-ink: #edf6f7;
+  --ui-muted: #a2b6bd;
+  --ui-border: #2b414b;
+  --ui-brand: #4bc3bc;
+  --ui-brand-strong: #7ad6cf;
+  --ui-brand-tint: #183b3f;
+  --ui-shadow: 0 20px 54px rgba(0, 0, 0, .28);
+}
+
+html { background: var(--ui-bg); }
+body { color: var(--ui-ink); }
+
+.study-app, .flipped-app, .simulation-library {
+  color: var(--ui-ink) !important;
+  background: var(--ui-bg) !important;
+  transition: color .22s ease, background-color .22s ease;
+}
+.study-app, .flipped-app {
+  background-image: radial-gradient(ellipse at 8% 0%, #dcefeb 0, transparent 38%),
+                    radial-gradient(ellipse at 100% 25%, #e5ebfa 0, transparent 36%) !important;
+}
+html.dark .study-app, html.dark .flipped-app {
+  background-image: radial-gradient(ellipse at 8% 0%, #173238 0, transparent 38%),
+                    radial-gradient(ellipse at 100% 25%, #1c2940 0, transparent 36%) !important;
+}
+.study-app .glass-panel, .flipped-app .glass-panel, .simulation-library .glass-panel {
+  background: color-mix(in srgb, var(--ui-surface) 94%, transparent) !important;
+  border-color: var(--ui-border) !important;
+  box-shadow: var(--ui-shadow);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.study-home > .glass-panel {
+  border-radius: 30px !important;
+  padding: clamp(1rem, 3vw, 2rem) !important;
+}
+.study-home h1 { letter-spacing: -.035em; }
+.flipped-app .hero-gradient { background: linear-gradient(135deg, #087f82 0%, #176e8d 54%, #3468ab 100%); }
+html.dark .flipped-app .hero-gradient { background: linear-gradient(135deg, #075b62 0%, #174b69 54%, #253c67 100%); }
+.flipped-app .card-elevation { border-radius: 20px; transition: transform .18s ease, box-shadow .18s ease; }
+.flipped-app .card-elevation:hover { transform: translateY(-2px); }
+.study-home button, .flipped-app button, .simulation-library button, .theme-switch {
+  -webkit-tap-highlight-color: transparent;
+}
+.study-app button:focus-visible, .flipped-app button:focus-visible,
+.simulation-library button:focus-visible, .simulation-library a:focus-visible,
+.theme-switch:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ui-brand) 62%, white);
+  outline-offset: 3px;
+}
+.study-app .theme-toggle, .flipped-app .theme-toggle {
+  width: 46px !important; height: 46px !important; border-radius: 16px !important;
+  background: var(--ui-surface) !important; border: 1px solid var(--ui-border) !important;
+  box-shadow: 0 8px 22px rgba(13, 45, 53, .12) !important;
+}
+.simulation-library {
+  padding-top: max(1.25rem, env(safe-area-inset-top)) !important;
+  padding-bottom: max(2rem, env(safe-area-inset-bottom)) !important;
+  background-image: radial-gradient(ellipse at 12% 0%, #d9eeed 0, transparent 38%),
+                    radial-gradient(ellipse at 100% 30%, #e3eafa 0, transparent 35%);
+}
+html.dark .simulation-library {
+  background-image: radial-gradient(ellipse at 12% 0%, #173238 0, transparent 38%),
+                    radial-gradient(ellipse at 100% 30%, #1d2940 0, transparent 35%) !important;
+}
+.simulation-library .chapter-container > button {
+  min-height: 62px; border-radius: 20px !important;
+  padding-inline: clamp(1rem, 4vw, 1.35rem) !important;
+}
+.simulation-library a.glass-panel { min-height: 76px; border-radius: 18px !important; }
+
+/* Shared dark palette for standalone simulators, including canvas-based pages. */
+html.dark {
+  --app-bg: #0c151c; --bg-app: #0c151c; --bg: #0c151c;
+  --bg-global: #0c151c; --bg-main: #0c151c; --bg-canvas: #0c151c;
+  --bg-color: #0c151c; --bg-stage: #0c151c; --bg-deep: #091118;
+  --panel-bg: #14232c; --bg-panel: #14232c; --surface: #14232c;
+  --panel: #14232c; --panel-2: #1a2c36; --panel-3: #203741;
+  --card-bg: #14232c; --bg-card: #14232c;
+  --inset-bg: #1a2c36; --bg-inset: #1a2c36;
+  --primary: #edf6f7; --text-primary: #edf6f7; --text: #edf6f7;
+  --primary-color: #edf6f7; --text-main: #edf6f7; --tx-primary: #edf6f7; --txt-primary: #edf6f7;
+  --secondary: #b6c8ce; --text-secondary: #b6c8ce; --text-dim: #b6c8ce;
+  --secondary-color: #b6c8ce; --ink: #edf6f7; --ink-2: #c6d6db; --ink-dim: #a2b6bd;
+  --tx-secondary: #c6d6db; --txt-secondary: #c6d6db; --text-sub: #c6d6db;
+  --muted: #8ca5ad; --text-muted: #8ca5ad; --label: #8ca5ad;
+  --tx-muted: #8ca5ad; --txt-dim: #8ca5ad;
+  --border: #2b414b; --border-light: #263b45; --border-color: #2b414b;
+  --line: #2b414b; --line-soft: #263b45; --border-soft: #263b45;
+}
+html.dark body:not(.study-app):not(.flipped-app):not(.simulation-library) {
+  background-color: var(--bg-app, var(--ui-bg)) !important; color: var(--ui-ink) !important;
+}
+html.dark .glass-panel { background-color: var(--ui-surface) !important; border-color: var(--ui-border) !important; }
+html.dark input:not([type="checkbox"]):not([type="radio"]), html.dark textarea, html.dark select {
+  color-scheme: dark; background-color: var(--ui-surface) !important;
+  color: var(--ui-ink) !important; border-color: var(--ui-border) !important;
+}
+html.dark .bg-white { background-color: #14232c !important; }
+html.dark .bg-gray-50, html.dark .bg-slate-50 { background-color: #172832 !important; }
+html.dark .bg-gray-100, html.dark .bg-slate-100 { background-color: #1c303a !important; }
+html.dark .text-gray-800, html.dark .text-gray-900, html.dark .text-slate-700,
+html.dark .text-slate-800, html.dark .text-slate-900 { color: #edf6f7 !important; }
+html.dark .text-gray-700, html.dark .text-gray-600, html.dark .text-slate-600 { color: #c6d6db !important; }
+html.dark .text-gray-500, html.dark .text-gray-400, html.dark .text-slate-500 { color: #a2b6bd !important; }
+html.dark .border-gray-100, html.dark .border-gray-200, html.dark .border-slate-100,
+html.dark .border-slate-200 { border-color: #2b414b !important; }
+html.dark .lesson-reflection { color: var(--ui-ink) !important; background: var(--ui-bg) !important; }
+html.dark .lesson-reflection .card { background: var(--ui-surface) !important; border-color: var(--ui-border) !important; }
+html.dark .lesson-reflection label, html.dark .lesson-reflection .field-label,
+html.dark .lesson-reflection h1, html.dark .lesson-reflection h2 { color: var(--ui-ink) !important; }
+html.dark .lesson-reflection .hero p, html.dark .lesson-reflection .section-hint,
+html.dark .lesson-reflection .small, html.dark .lesson-reflection .privacy,
+html.dark .lesson-reflection footer { color: var(--ui-muted) !important; }
+html.dark .lesson-reflection .brand-sub { color: var(--ui-muted) !important; }
+html.dark body.lesson-reflection {
+  background-image: radial-gradient(ellipse at 8% 0%, #173238 0, transparent 38%),
+                    radial-gradient(ellipse at 100% 35%, #1c2940 0, transparent 32%) !important;
+}
+html.dark .lesson-reflection .confidence span { background: #1a2c36 !important; color: #c6d6db !important; border-color: var(--ui-border) !important; }
+html.dark .lesson-reflection .confidence input:checked + span { background: #183b3f !important; color: #7ad6cf !important; border-color: #4bc3bc !important; }
+html.dark .lesson-reflection .reset { background: var(--ui-surface-soft) !important; color: var(--ui-brand-strong) !important; border-color: var(--ui-border) !important; }
+html.dark .lesson-reflection .done-icon { background: #183b3f !important; }
+html.dark .lesson-reflection .message.success { background: #183b31 !important; color: #9fe3be !important; }
+html.dark .lesson-reflection .message.error { background: #452527 !important; color: #ffb7ae !important; }
+
+.theme-switch {
+  position: fixed; z-index: 99999;
+  top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 46px; height: 46px; border: 1px solid var(--ui-border);
+  border-radius: 16px; background: color-mix(in srgb, var(--ui-surface) 92%, transparent);
+  color: var(--ui-ink); box-shadow: 0 8px 22px rgba(13, 45, 53, .15);
+  cursor: pointer; font: inherit; font-size: 1.15rem;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  transition: transform .18s ease, background-color .2s ease;
+}
+.theme-switch:hover { transform: translateY(-1px); }
+@media (max-width: 560px) {
+  .simulation-library .chapter-container > button { min-height: 58px; }
+  .simulation-library .chapter-content { padding-left: 0 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

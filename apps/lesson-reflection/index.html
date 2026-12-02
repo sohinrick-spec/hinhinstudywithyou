@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f3f7ff">
   <title>課後小回饋｜HinHin Study With You</title>
   <style>
@@ -46,8 +47,9 @@
     footer{max-width:760px;margin:auto;padding:0 18px 30px;text-align:center;color:#8190a8;font-size:12px}
     @media(max-width:560px){.top{padding:15px 16px 0}main{padding:12px 14px 32px}.hero{padding:20px 3px 18px}.grid{grid-template-columns:1fr;gap:0}.card{border-radius:22px}.confidence{gap:6px}.confidence span{min-height:50px;font-size:14px}}
   </style>
+  <link rel="stylesheet" href="../../src/ui-theme.css">
 </head>
-<body>
+<body class="lesson-reflection">
   <header class="top">
     <div class="brand" aria-hidden="true">✦</div>
     <div><div class="brand-title">HinHin Study With You</div><div class="brand-sub">課堂結束小回饋</div></div>
@@ -243,5 +245,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   </script>
+  <script src="../../src/ui-theme.js"></script>
 </body>
 </html>

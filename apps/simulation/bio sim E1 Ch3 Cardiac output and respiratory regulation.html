@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>心臟與呼吸調節互動教育模擬器</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
@@ -33,6 +33,8 @@ canvas{display:block}
 .pgauge-track{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.07);position:relative;overflow:hidden}
 .pgauge-fill{position:absolute;left:0;top:0;height:100%;border-radius:4px;transition:width .12s linear}
 </style>
+<link rel="stylesheet" href="../../src/ui-theme.css">
+<script defer src="../../src/ui-theme.js"></script>
 </head>
 <body>
 

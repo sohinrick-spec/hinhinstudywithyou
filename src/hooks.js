@@ -13,6 +13,13 @@ function useDarkMode() {
       localStorage.setItem(CONFIG.STORAGE.darkMode, isDark ? 'true' : 'false');
     } catch (e) {}
   }, [isDark]);
+  useEffect(() => {
+    const sync = (event) => {
+      if (event.key === CONFIG.STORAGE.darkMode) setIsDark(event.newValue === 'true');
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, []);
   return [isDark, setIsDark];
 }
 

@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>軒軒翻轉課室</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
@@ -56,6 +57,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .dark .matrix-sticky-t{background:#111827}
 .matrix-corner{z-index:4!important}
 </style>
+<link rel="stylesheet" href="../../src/ui-theme.css">
 </head>
 <body>
 <div id="root"></div>
@@ -83,7 +85,7 @@ const CONFIG = {
   SUSPECT_SEEK: 8,
   SUSPECT_RATE: 1.75,
   STORAGE: {
-    username: 'bio_revise_username', legacyUsername: 'fc_username', darkMode: 'fc_dark_mode',
+    username: 'bio_revise_username', legacyUsername: 'fc_username', darkMode: 'bio_revise_dark_mode',
     progress: 'fc_progress_v2', legacyProgress: 'fc_progress_',
     registered: 'fc_registered_', lessons: 'fc_lessons_v2'
   }
@@ -2492,7 +2494,9 @@ function FlippedClassroomApp(){
 
   useEffect(()=>{if(userName&&userName!=='訪客 (未登入)')registerUserOnLogin(userName);},[userName]);
   useEffect(()=>{document.documentElement.classList.toggle('dark',isDark);
-    localStorage.setItem(CONFIG.STORAGE.darkMode,isDark);},[isDark]);
+    localStorage.setItem(CONFIG.STORAGE.darkMode,isDark);localStorage.setItem('fc_dark_mode',isDark);},[isDark]);
+  useEffect(()=>{const sync=e=>{if(e.key==='bio_revise_dark_mode')setIsDark(e.newValue==='true');};
+    window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync);},[]);
   useEffect(()=>{
     if(!userName){localStorage.removeItem(CONFIG.STORAGE.username);setIsGuest(false);setScreen('home');setPreviewStudent(null);}
     else localStorage.setItem(CONFIG.STORAGE.username,userName);
@@ -2518,8 +2522,8 @@ function FlippedClassroomApp(){
       <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">權限不足</h2>
       <button onClick={()=>setScreen('home')} className="bg-gray-600 text-white px-6 py-2 rounded-lg">返回</button></div>);
 
-  return (<div className={`min-h-screen transition-colors ${isDark?'dark bg-gray-900':'bg-gradient-to-br from-indigo-50 via-purple-50/30 to-blue-50'} flex items-start justify-center p-3 md:p-6 pt-4`}>
-    <button onClick={()=>setIsDark(d=>!d)}
+  return (<div className={`flipped-app min-h-screen transition-colors ${isDark?'dark bg-gray-900':'bg-gradient-to-br from-indigo-50 via-purple-50/30 to-blue-50'} flex items-start justify-center p-3 md:p-6 pt-4`}>
+    <button className="theme-toggle" aria-label={isDark?'切換淺色模式':'切換深色模式'} aria-pressed={isDark} title={isDark?'切換淺色模式':'切換深色模式'} onClick={()=>setIsDark(d=>!d)}
       className="fixed top-4 right-4 z-[999] w-10 h-10 rounded-full bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-yellow-400 flex items-center justify-center">
       <i className={`fas ${isDark?'fa-sun':'fa-moon'} text-lg`}></i></button>
 
