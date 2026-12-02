@@ -932,99 +932,73 @@ function setupRecurringTrigger() {
  */
 function processRecurringAssignments() {
   const lock = LockService.getScriptLock();
-  lock.tryLock(30000);
-  
+  if (!lock.tryLock(30000)) {
+    Logger.log('循環任務處理略過：無法取得鎖');
+    return 0;
+  }
+
   try {
     const doc = SpreadsheetApp.openById(SHEET_ID);
     const sheet = getAssignmentSheet(doc);
-    const data = sheet.getDataRange().getValues();
-    
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) return 0;
+
+    // Read the assignment table once, then resolve child dates in memory.
+    const data = sheet.getRange(2, 1, lastRow - 1, 16).getValues();
     const today = new Date();
     const todayStr = Utilities.formatDate(today, "GMT+8", "yyyy-MM-dd");
-    
-    let createdCount = 0;
-    
-    for (let i = 1; i < data.length; i++) {
+    const latestChildByParent = new Map();
+
+    for (let i = 0; i < data.length; i++) {
+      const parentId = data[i][15];
+      const childCreated = data[i][6] ? new Date(data[i][6]) : null;
+      if (!parentId || !childCreated || isNaN(childCreated.getTime())) continue;
+      const previous = latestChildByParent.get(parentId);
+      if (!previous || childCreated > previous) latestChildByParent.set(parentId, childCreated);
+    }
+
+    const newRows = [];
+    for (let i = 0; i < data.length; i++) {
       const row = data[i];
       const id = row[0];
       const isActive = !(row[7] === false || String(row[7]).toLowerCase() === 'false');
-      const recurrence = row[10];        // K
-      const recEndDate = row[11];        // L
-      const parentId = row[15];          // P
-      
-      // 跳過：非啟用、無循環設定、本身就是循環產生的子任務
-      if (!isActive) continue;
-      if (!recurrence || recurrence === 'none' || recurrence === '') continue;
-      if (parentId) continue;  // 只處理「原始任務」，避免子任務再生子任務
-      
-      // 檢查是否已過循環結束日
+      const recurrence = row[10];
+      const recEndDate = row[11];
+      if (!isActive || !recurrence || recurrence === 'none' || row[15]) continue;
+
       if (recEndDate) {
-        const endStr = recEndDate instanceof Date 
+        const endStr = recEndDate instanceof Date
           ? Utilities.formatDate(recEndDate, "GMT+8", "yyyy-MM-dd")
           : String(recEndDate).slice(0, 10);
         if (todayStr > endStr) continue;
       }
-      
-      // 檢查是否需要產生新一份（依據此原始任務的最後一份子任務的建立日）
+
       const createdAt = row[6] ? new Date(row[6]) : null;
-      if (!createdAt) continue;
-      
-      // 找出此 parentId 最後一次產生的時間（包含原始任務本身）
-      let lastCreatedAt = createdAt;
-      for (let j = 1; j < data.length; j++) {
-        if (data[j][15] === id) {  // parentId 指向當前任務
-          const childCreated = data[j][6] ? new Date(data[j][6]) : null;
-          if (childCreated && childCreated > lastCreatedAt) {
-            lastCreatedAt = childCreated;
-          }
-        }
-      }
-      
-      // 計算距離上次建立過了多久
+      if (!createdAt || isNaN(createdAt.getTime())) continue;
+      const lastCreatedAt = latestChildByParent.get(id) || createdAt;
       const daysSinceLast = Math.floor((today - lastCreatedAt) / (1000 * 60 * 60 * 24));
-      
-      let shouldCreate = false;
-      if (recurrence === 'daily'   && daysSinceLast >= 1)  shouldCreate = true;
-      if (recurrence === 'weekly'  && daysSinceLast >= 7)  shouldCreate = true;
-      if (recurrence === 'monthly' && daysSinceLast >= 30) shouldCreate = true;
-      
+      const shouldCreate =
+        (recurrence === 'daily' && daysSinceLast >= 1) ||
+        (recurrence === 'weekly' && daysSinceLast >= 7) ||
+        (recurrence === 'monthly' && daysSinceLast >= 30);
       if (!shouldCreate) continue;
-      
-      // 建立新一份任務（複製原始任務設定）
+
       const newId = 'A' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-      const newDueDate = computeNewDueDate(row[4], recurrence);
-      
-      sheet.appendRow([
-        newId,
-        row[1] + ' (' + todayStr + ')',  // 標題附上日期，避免混淆
-        row[2],                           // scope
-        row[3],                           // questionCount
-        newDueDate,                       // 自動推算新的截止日
-        row[5],                           // createdBy
-        new Date(),                       // createdAt
-        true,                             // active
-        row[8],                           // targetForm
-        row[9],                           // targetStudents
-        'none',                           // 子任務不再循環，避免無限分裂
-        '',                               // recurrenceEndDate
-        row[12] || 'standard',            // taskType
-        row[13],                          // timeLimitMin
-        row[14],                          // targetCorrect
-        id                                // ParentAssignmentId 指向原始任務
+      newRows.push([
+        newId, row[1] + ' (' + todayStr + ')', row[2], row[3],
+        computeNewDueDate(row[4], recurrence), row[5], new Date(), true,
+        row[8], row[9], 'none', '', row[12] || 'standard',
+        row[13], row[14], id
       ]);
-      
-      createdCount++;
-      Logger.log('已建立循環任務：' + row[1] + ' → ' + newId);
-      
-      // 避免一次建太多，加個短暫延遲
-      Utilities.sleep(200);
     }
-    
-    Logger.log('✅ 循環任務處理完成，共建立 ' + createdCount + ' 份新任務');
-    return createdCount;
-    
+
+    if (newRows.length) {
+      sheet.getRange(lastRow + 1, 1, newRows.length, 16).setValues(newRows);
+    }
+    Logger.log('循環任務處理完成，共建立 ' + newRows.length + ' 份新任務');
+    return newRows.length;
   } catch (err) {
-    Logger.log('❌ 循環任務處理失敗：' + err);
+    Logger.log('循環任務處理失敗：' + err);
     throw err;
   } finally {
     lock.releaseLock();
