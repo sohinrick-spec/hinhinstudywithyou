@@ -76,7 +76,10 @@ notification.js    (vanilla, after React boots)
 | Backend API calls | `src/api.js` |
 | Version number | `src/version-check.js` (APP_VERSION) + `version.json` |
 | Flashcard / game logic | `src/app.js` |
-| Start screen + question UI | `src/screens.js` |
+| Start screen | `src/screens-home.js` |
+| Practice and question UI | `src/screens-practice.js` |
+| Teacher statistics | `src/screens-teacher.js` |
+| Wrong book and shop | `src/screens-review-shop.js` |
 | Teacher assignment screens | `src/assignment-screens.js` |
 | Charts and shared UI | `src/components.js` |
 | Wrong book / shop hooks | `src/hooks.js` |
