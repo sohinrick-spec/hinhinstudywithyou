@@ -43,7 +43,7 @@ for (const match of matches) {
   });
   const result = await minify(compiled.code, {
     compress: true,
-    mangle: false,
+    mangle: true,
     format: { comments: false }
   });
   if (!result.code) throw new Error(`Compilation produced no output: ${sourcePath}`);
