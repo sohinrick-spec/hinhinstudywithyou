@@ -26,11 +26,21 @@ function getGoogleCredential_() {
 async function postMainApi_(payload) {
   const googleCredential = getGoogleCredential_();
   if (!googleCredential) throw new Error("Google 登入已過期，請重新登入。");
-  return fetch(CONFIG.GOOGLE_SCRIPT_URL, {
+  const response = await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify({ ...payload, googleCredential })
   });
+  try {
+    const result = await response.clone().json();
+    if (result && result.authRequired) {
+      api.clearGoogleCredential();
+      throw new Error("Google 登入已過期，請重新登入。");
+    }
+  } catch (error) {
+    if (error && error.message === "Google 登入已過期，請重新登入。") throw error;
+  }
+  return response;
 }
 
 const api = {
