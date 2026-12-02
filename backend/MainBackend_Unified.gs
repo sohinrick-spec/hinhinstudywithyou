@@ -225,7 +225,7 @@ function doPost(e) {
     } else if (action === 'wrongbook_reward') {
       return handleWrongBookReward(userSheet, payload);
     } else if (action === 'claim_quest_reward') {
-      return handleClaimQuestReward(userSheet, payload);
+      return handleClaimQuestReward(userSheet, dataSheet, payload);
     }
     // 累計答對題目數同步
     else if (action === 'add_cumulative') {
@@ -617,6 +617,20 @@ function handleWrongBookAdd(sheet, payload) {
 }
 
 // wrongbook_review：答對時同步累加 cumulativeCorrect（×2）
+function addDailyWrongBookRemoval_(authUser, amount) {
+  if (!authUser || !amount) return;
+  const day = Utilities.formatDate(new Date(), "GMT+8", "yyyy-MM-dd");
+  const userKey = Utilities.base64EncodeWebSafe(
+    Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, authUser.sub)
+  ).replace(/=+$/g, '').slice(0, 32);
+  const props = PropertiesService.getScriptProperties();
+  const key = 'WRONGBOOK_REMOVED_' + userKey;
+  let state = {};
+  try { state = JSON.parse(props.getProperty(key) || '{}'); } catch (err) {}
+  const count = state.day === day ? Number(state.count) || 0 : 0;
+  props.setProperty(key, JSON.stringify({ day: day, count: count + Number(amount) }));
+}
+
 function handleWrongBookReview(sheet, userSheet, payload) {
   const { name, questionId, isCorrect, threshold } = payload;
   const th = Number(threshold) || 3;
@@ -633,6 +647,7 @@ function handleWrongBookReview(sheet, userSheet, payload) {
     const newStreak = (Number(existing.row[3]) || 0) + 1;
     if (newStreak >= th) {
       sheet.deleteRow(existing.rowIndex);
+      addDailyWrongBookRemoval_(payload.authUser, 1);
       return jsonOut({ result: "success", removed: true, newStreak: newStreak });
     } else {
       sheet.getRange(existing.rowIndex, 4).setValue(newStreak);
@@ -668,7 +683,10 @@ function addCumulativeToUser(userSheet, name, increment) {
 function handleWrongBookRemove(sheet, payload) {
   const { name, questionId } = payload;
   const existing = findWrongBookRow(sheet, name, questionId);
-  if (existing) sheet.deleteRow(existing.rowIndex);
+  if (existing) {
+    sheet.deleteRow(existing.rowIndex);
+    addDailyWrongBookRemoval_(payload.authUser, 1);
+  }
   return jsonOut({ result: "success" });
 }
 
@@ -678,11 +696,15 @@ function handleWrongBookClear(sheet, payload) {
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return jsonOut({ result: "success" });
   const names = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
-  // 🆕 用 canonical 比對，連舊名字的錯題一併清除
+  let removedCount = 0;
   for (let i = names.length - 1; i >= 0; i--) {
-    if (sameStudent_(names[i][0], name)) sheet.deleteRow(i + 2);
+    if (sameStudent_(names[i][0], name)) {
+      sheet.deleteRow(i + 2);
+      removedCount++;
+    }
   }
-  return jsonOut({ result: "success" });
+  if (removedCount) addDailyWrongBookRemoval_(payload.authUser, removedCount);
+  return jsonOut({ result: "success", removedCount: removedCount });
 }
 
 // ==========================================
@@ -702,7 +724,7 @@ function handleUseSkipCard(sheet, payload) {
 }
 
 // Reward amounts and daily claim limits are controlled by the server.
-function handleClaimQuestReward(sheet, payload) {
+function handleClaimQuestReward(sheet, dataSheet, payload) {
   const rewards = { quest_60q: 30, quest_perfect: 50, quest_10wrong: 40 };
   const questId = String(payload.questId || '');
   if (!Object.prototype.hasOwnProperty.call(rewards, questId)) {
@@ -718,6 +740,28 @@ function handleClaimQuestReward(sheet, payload) {
   if (props.getProperty(claimKey) === day) {
     return jsonOut({ result: "error", duplicate: true, message: "今日已領取此獎勵" });
   }
+
+  let completedQuestions = 0;
+  let hadPerfect = false;
+  const recordLastRow = dataSheet.getLastRow();
+  if (recordLastRow > 1) {
+    const rows = dataSheet.getRange(2, 1, recordLastRow - 1, 8).getValues();
+    for (let i = 0; i < rows.length; i++) {
+      if (canonicalKey_(rows[i][1]) !== canonicalKey_(payload.name) || String(rows[i][7]) !== day) continue;
+      const score = Number(rows[i][2]) || 0;
+      const total = Number(rows[i][3]) || 0;
+      completedQuestions += total;
+      if (total > 0 && score === total) hadPerfect = true;
+    }
+  }
+  let completed = false;
+  if (questId === 'quest_60q') completed = completedQuestions >= 60;
+  if (questId === 'quest_perfect') completed = hadPerfect;
+  if (questId === 'quest_10wrong') {
+    const state = JSON.parse(props.getProperty('WRONGBOOK_REMOVED_' + userKey) || '{}');
+    completed = state.day === day && Number(state.count) >= 10;
+  }
+  if (!completed) return jsonOut({ result: "error", message: "伺服器尚未記錄此任務已完成" });
   const data = sheet.getDataRange().getValues();
   const rowIdx0 = findUserRow_(sheet, data, payload.name);
   if (rowIdx0 === -1) return jsonOut({ result: "error", message: "找不到該用戶" });
