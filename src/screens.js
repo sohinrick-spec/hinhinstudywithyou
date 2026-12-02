@@ -367,10 +367,10 @@ function StartScreen({
       </div>
 
       {ReactDOM.createPortal(
-        <div className="sm:hidden fixed inset-x-0 bottom-0 z-[2000] px-3 pt-3 bg-white/95 dark:bg-gray-900/95 border-t border-gray-200 dark:border-gray-700 shadow-[0_-8px_28px_rgba(15,23,42,0.16)] backdrop-blur"
+        <div className="sm:hidden fixed bottom-0 left-1/2 z-[2000] w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2"
           style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
           <button onClick={onStart} disabled={!canStart}
-            className={`w-full min-h-14 px-4 rounded-2xl font-bold shadow-lg transition-all flex items-center justify-center gap-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+            className={`w-full min-h-14 px-4 rounded-2xl font-bold shadow-2xl transition-all flex items-center justify-center gap-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
               canStart
                 ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white active:scale-[0.98]'
                 : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
