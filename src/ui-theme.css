@@ -249,3 +249,43 @@ img, video, canvas, svg { max-inline-size: 100%; }
   .lesson-reflection .top { padding-top: 10px; }
   .lesson-reflection main { padding-top: 12px; padding-bottom: 20px; }
 }
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .study-app-home {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 8px) !important;
+  }
+  .study-app-home .study-home > .glass-panel {
+    max-height: none !important;
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
+  .study-app-home .theme-toggle,
+  .study-app-home .home-admin-toggle {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 20px);
+    right: 24px;
+    width: 44px !important;
+    height: 44px !important;
+  }
+  .study-app-home .home-admin-toggle { right: 74px; }
+  .study-home-header {
+    padding-right: 46px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+  .study-app-home:has(.home-admin-toggle) .study-home-header { padding-right: 96px; }
+  .study-home-shortcuts {
+    width: min(100%, 16rem);
+    margin: 0 auto 12px;
+  }
+  .study-home-shortcuts > button {
+    min-width: 0;
+    padding: 4px;
+    gap: 4px;
+  }
+  .study-home-shortcut-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+  }
+}
