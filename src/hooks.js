@@ -274,24 +274,35 @@ function useLeaderboard(userName) {
   const [error, setError] = useState(null);
 
   const refetch = useCallback(async () => {
+    if (!api.hasGoogleCredential()) {
+      setData(null);
+      setError(userName ? "Google 登入已過期，請重新登入。" : null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
-      const url = userName && userName !== "訪客 (未登入)"
-        ? `${CONFIG.GOOGLE_SCRIPT_URL}?user=${encodeURIComponent(userName)}`
-        : CONFIG.GOOGLE_SCRIPT_URL;
-      const res = await fetch(url);
-      const text = await res.text();
-      setData(JSON.parse(text));
+      const next = await api.fetchLeaderboard();
+      setData(next);
     } catch (e) {
       console.error("❌ [Leaderboard] 抓取失敗:", e);
       setError(e.toString());
+      setData(null);
     } finally {
       setLoading(false);
     }
   }, [userName]);
 
-  useEffect(() => { refetch(); }, [refetch]);
+  useEffect(() => {
+    refetch();
+    window.addEventListener("google-authenticated", refetch);
+    window.addEventListener("google-auth-cleared", refetch);
+    return () => {
+      window.removeEventListener("google-authenticated", refetch);
+      window.removeEventListener("google-auth-cleared", refetch);
+    };
+  }, [refetch]);
   return { data, loading, error, refetch };
 }
 
@@ -322,9 +333,9 @@ function useQuestionPool() {
 function useGoogleSignIn(userName, onSignIn) {
   const toast = useToast();
   useEffect(() => {
-    if (userName) return;
     let attempts = 0;
     let timer;
+    let refreshTimer;
     const tryInit = () => {
       attempts++;
       if (attempts > CONFIG.GOOGLE_SIGNIN_MAX_ATTEMPTS) {
@@ -333,31 +344,48 @@ function useGoogleSignIn(userName, onSignIn) {
         toast("Google 登入服務載入失敗，請檢查網路或廣告攔截器後重新整理頁面", "warning", 6000);
         return;
       }
+      if (!window.google) return;
 
       const btn = document.getElementById("googleSignInDiv");
-      if (!window.google || !btn) return;
-
       window.google.accounts.id.initialize({
         client_id: CONFIG.GOOGLE_CLIENT_ID,
         hosted_domain: CONFIG.ALLOWED_EMAIL_DOMAIN.replace('@', ''),
         auto_select: true,
         callback: (response) => {
           const payload = decodeJwtResponse(response.credential);
-          if (payload.email && payload.email.endsWith(CONFIG.ALLOWED_EMAIL_DOMAIN)) {
-            onSignIn(payload.name);
+          const email = String(payload.email || '').toLowerCase();
+          if (email.endsWith(CONFIG.ALLOWED_EMAIL_DOMAIN.toLowerCase()) && response.credential) {
+            api.setGoogleCredential(response.credential);
+            if (!userName || userName !== payload.name) onSignIn(payload.name);
             if (window.google) window.google.accounts.id.cancel();
           } else {
             toast(`登入失敗：請使用學校的 ${CONFIG.ALLOWED_EMAIL_DOMAIN} 帳號登入`, "error", 5000);
-            window.google.accounts.id.revoke(payload.email, () => {});
+            if (window.google && payload.email) window.google.accounts.id.revoke(payload.email, () => {});
           }
         }
       });
-      window.google.accounts.id.renderButton(btn, { theme: "outline", size: "large", width: "100%", text: "continue_with" });
+      if (btn) {
+        window.google.accounts.id.renderButton(btn, {
+          theme: "outline", size: "large", width: "100%", text: "continue_with"
+        });
+      }
       window.google.accounts.id.prompt();
+      refreshTimer = setInterval(() => {
+        if (window.google) window.google.accounts.id.prompt();
+      }, 50 * 60 * 1000);
       clearInterval(timer);
     };
     timer = setInterval(tryInit, 100);
-    return () => clearInterval(timer);
+    const signInNotice = setTimeout(() => {
+      if (userName && !api.hasGoogleCredential()) {
+        toast("登入驗證已過期，請登出後重新登入以同步資料。", "warning", 6000);
+      }
+    }, 10000);
+    return () => {
+      clearInterval(timer);
+      clearInterval(refreshTimer);
+      clearTimeout(signInNotice);
+    };
   }, [userName, onSignIn, toast]);
 }
 
