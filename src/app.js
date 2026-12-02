@@ -655,7 +655,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
         {isDark ? <i className="fas fa-sun text-lg"></i> : <i className="fas fa-moon text-lg"></i>}
       </button>
 
-      {gameState !== 'start' && (
+      {gameState !== 'start' && gameState !== 'playing' && (
   <button
   onClick={() => setGameState('flipped')}
   title="反轉課堂" aria-label="反轉課堂"
@@ -664,7 +664,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
 </button>
 )}
 
-{gameState !== 'start' && (
+{gameState !== 'start' && gameState !== 'playing' && (
   <button
   onClick={() => setGameState('simulation')}
   title="互動模擬" aria-label="互動模擬"
@@ -900,7 +900,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
         )}
 
         {gameState === 'playing' && questions.length > 0 && (
-          <motion.div key="playing" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} className="w-full max-w-2xl landscape:max-w-5xl">
+          <motion.div key="playing" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} className="w-full max-w-2xl md:max-w-3xl md:landscape:max-w-6xl">
             <FlashCard
               key={questions[currentIndex]?.id || currentIndex}
               data={questions[currentIndex]}
