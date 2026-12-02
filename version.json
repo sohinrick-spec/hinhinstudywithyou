@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.02.v57",
-  "releaseNote": "加強 Google 登入驗證與學生資料保護"
+  "version": "2026.12.02.v58",
+  "releaseNote": "加入進度載入錯誤提示，並優化手機與平板版面"
 }

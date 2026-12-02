@@ -10,11 +10,16 @@ function StartScreen({
   settings, setSettings, mcqCount, questionLoadError, onReloadQuestions,
   myAssignments, onStartAssignment, onShowAssignmentAdmin,
   cumulativeCorrect, onShowWrongBook, wrongBookCount,
-  dailyQuestStats, onClaimQuest, isAdminUnlocked
+  dailyQuestStats, onClaimQuest, isAdminUnlocked,
+  profileLoading = false, profileError = null, onRetryProfile
 }) {
   const user = useMemo(() => findUser(leaderboardData, userName), [leaderboardData, userName]);
   const levelInfo = getLevelInfo(user?.totalQuestions || 0);
-  const isProfileLoading = !!userName && userName !== "訪客 (未登入)" && !leaderboardData;
+  const isSignedInProfile = !!userName && userName !== "訪客 (未登入)";
+  const isProfileLoading = isSignedInProfile && !leaderboardData && (profileLoading || !profileError);
+  const isProfileError = isSignedInProfile && !!profileError;
+  const isProfileMissing = isSignedInProfile && !isProfileLoading && !isProfileError && !!leaderboardData && !user;
+  const profileNeedsLogin = isProfileError && /登入已過期|請重新登入/.test(String(profileError));
   const isTeacherUser = isTeacher(userName);
   const canAccessAdmin = isTeacherUser || isAdminUnlocked;   // 🆕 老師 或 已解鎖管理員
 
@@ -123,6 +128,11 @@ function StartScreen({
                 currentStreak={currentStreak}
                 levelInfo={levelInfo}
                 isLoading={isProfileLoading}
+                isLoadError={isProfileError}
+                isMissingUser={isProfileMissing}
+                isGuest={isGuest || userName === "訪客 (未登入)"}
+                onRecover={profileNeedsLogin ? () => setUserName("") : onRetryProfile}
+                recoverLabel={profileNeedsLogin ? "重新登入" : "重試載入"}
                 onLogout={() => setUserName("")}
                 onShowShop={onShowShop}
               />

@@ -99,7 +99,7 @@ function FlashCard({
               const hasAnyImage     = collectImageUrls(data).length > 0;
 
     return (
-    <div className={`bg-white dark:bg-gray-800 p-3 sm:p-5 md:landscape:p-4 rounded-2xl shadow-xl w-full relative overflow-hidden transition-colors border-2 ${
+    <div className={`practice-card bg-white dark:bg-gray-800 p-3 sm:p-5 md:landscape:p-4 rounded-2xl shadow-xl w-full relative overflow-hidden transition-colors border-2 ${
       comboCount >= 5
         ? 'combo-border-rainbow'
         : comboCount >= 3 && showComboEffect
@@ -231,7 +231,7 @@ function FlashCard({
         </div>
 
         <div className="min-w-0">
-          <div className={`grid gap-3 mb-4 ${hasOptionImages ? 'grid-cols-2' : 'grid-cols-1 md:landscape:grid-cols-2'}`}>
+          <div className={`practice-option-grid grid gap-3 mb-4 ${hasOptionImages ? 'grid-cols-2' : 'grid-cols-1 md:landscape:grid-cols-2'}`}>
             {shuffledData.map((item, idx) => {
               const isSelected = idx === selectedIdx;
               let cls = "border-gray-100 dark:border-gray-600 hover:border-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30";
@@ -250,7 +250,7 @@ function FlashCard({
                     e.currentTarget.blur();
                     handleOptionClick(idx, item);
                   }}
-                  className={`text-left p-2.5 sm:p-3 rounded-xl border-2 transition-all flex flex-col items-center justify-center ${cls}`}>
+                  className={`practice-option text-left p-2.5 sm:p-3 rounded-xl border-2 transition-all flex flex-col items-center justify-center ${cls}`}>
                   <div className="flex items-start w-full mb-1 text-left">
                     <span className="w-5 h-5 rounded-full border border-gray-300 dark:border-gray-500 flex items-center justify-center mr-2 mt-0.5 text-[10px] font-black shrink-0 dark:text-gray-200">
                       {String.fromCharCode(65 + idx)}

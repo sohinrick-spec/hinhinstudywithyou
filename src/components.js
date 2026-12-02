@@ -270,30 +270,31 @@ const LeaderboardTable = memo(function LeaderboardTable({ rows, type, currentUse
   );
 });
 
-const UserProfileCard = memo(function UserProfileCard({ user, userName, currentStreak, levelInfo, onLogout, onShowShop, isLoading}) {
+const UserProfileCard = memo(function UserProfileCard({ user, userName, currentStreak, levelInfo, onLogout, onShowShop, isLoading, isLoadError = false, isMissingUser = false, isGuest = false, onRecover, recoverLabel = "重試載入" }) {
   const teacher = isTeacher(userName);
+  const showStatus = !isLoading && !user;
   return (
     <div className="bg-white dark:bg-gray-800 border-2 border-indigo-100 dark:border-indigo-800 rounded-xl p-4 shadow-sm transition-all relative overflow-hidden mb-2">
       <button onClick={onShowShop}
         className="absolute top-3 right-3 p-2 rounded-full shadow-sm transition transform z-20 bg-yellow-100 dark:bg-yellow-900/50 hover:bg-yellow-200 dark:hover:bg-yellow-800 text-yellow-700 dark:text-yellow-400 hover:scale-110"
-        title="進入商店">
+        title="進入商店" aria-label="進入商店">
         <i className="fas fa-shopping-cart"></i>
       </button>
       <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-indigo-50 dark:bg-indigo-900/20 rounded-full opacity-50"></div>
 
       <div className="flex justify-between items-start mb-3 relative z-10 pr-10">
-        <div className="flex items-center gap-3">
-          <div className="relative">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="relative flex-shrink-0">
             <i className="fas fa-user-circle text-4xl text-indigo-500 dark:text-indigo-400 bg-white dark:bg-gray-800 rounded-full"></i>
-            {!isLoading && currentStreak > 0 && (
+            {!isLoading && user && currentStreak > 0 && (
               <span className="absolute -top-1 -right-2 text-[10px] bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-full px-1.5 py-0.5 border border-white dark:border-gray-800 font-bold shadow-sm z-20">
                 🔥{currentStreak}
               </span>
             )}
           </div>
-          <div>
-            <div className="font-bold text-gray-800 dark:text-gray-100 text-lg leading-tight flex items-center gap-2">
-              {shortenName(userName)}
+          <div className="min-w-0">
+            <div className="font-bold text-gray-800 dark:text-gray-100 text-lg leading-tight flex flex-wrap items-center gap-2">
+              <span className="break-words">{shortenName(userName)}</span>
               {teacher && (
                 <span className="text-[10px] bg-gradient-to-r from-amber-500 to-orange-500 text-white px-2 py-0.5 rounded-full font-bold">
                   👨‍🏫 老師
@@ -305,62 +306,88 @@ const UserProfileCard = memo(function UserProfileCard({ user, userName, currentS
             </div>
 
             {isLoading ? (
-              <div className="mt-1 flex items-center gap-2 text-xs bg-indigo-50 dark:bg-indigo-900/50 text-indigo-500 dark:text-indigo-300 px-2 py-0.5 rounded-full">
-                <i className="fas fa-spinner fa-spin"></i>
-                <span>角色加載中...</span>
+              <div className="mt-1 flex items-center gap-2 text-xs bg-indigo-50 dark:bg-indigo-900/50 text-indigo-500 dark:text-indigo-300 px-2 py-1 rounded-full">
+                <i className="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                <span>正在載入已保存的進度…</span>
+              </div>
+            ) : user ? (
+              <div className="text-xs text-indigo-600 dark:text-indigo-300 font-bold mt-1 flex items-center bg-indigo-50 dark:bg-indigo-900/50 px-2 py-1 rounded-full inline-block">
+                <i className="fas fa-medal mr-1" aria-hidden="true"></i>{levelInfo.title}
               </div>
             ) : (
-              <div className="text-xs text-indigo-600 dark:text-indigo-300 font-bold mt-0.5 flex items-center bg-indigo-50 dark:bg-indigo-900/50 px-2 py-0.5 rounded-full inline-block">
-                <i className="fas fa-medal mr-1"></i>{levelInfo.title}
+              <div className="text-xs text-gray-600 dark:text-gray-300 font-semibold mt-1">
+                {isLoadError ? "進度暫時無法載入" : isMissingUser ? "尚未找到此登入名稱的紀錄" : isGuest ? "訪客模式" : "進度尚未載入"}
               </div>
             )}
           </div>
         </div>
         <button onClick={onLogout}
-          className="text-xs text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 transition-colors flex flex-col items-center bg-white dark:bg-transparent p-1 rounded z-20 relative">
-          <i className="fas fa-sign-out-alt mb-1"></i>登出
+          className="text-xs text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 transition-colors flex flex-col items-center bg-white dark:bg-transparent p-1 rounded z-20 relative min-w-[44px] min-h-[44px] justify-center">
+          <i className="fas fa-sign-out-alt mb-1" aria-hidden="true"></i>登出
         </button>
       </div>
 
       {isLoading ? (
-        <div className="relative z-10 mb-2 flex items-center gap-2 text-sm font-bold text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-700 inline-block px-2 py-1 rounded-md skeleton-pulse">
-          <i className="fas fa-coins"></i>
-          <span>金幣載入中…</span>
+        <div className="relative z-10 mb-2 flex items-center gap-2 text-sm font-bold text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-700 inline-block px-3 py-2 rounded-md skeleton-pulse">
+          <i className="fas fa-coins" aria-hidden="true"></i>
+          <span>正在載入金幣…</span>
         </div>
       ) : user ? (
-        <div className="relative z-10 mb-2 flex items-center gap-1 text-sm font-bold text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/30 inline-block px-2 py-1 rounded-md">
-          <i className="fas fa-coins"></i> 金幣: {user.coins}
+        <div className="relative z-10 mb-2 flex items-center gap-1 text-sm font-bold text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/30 inline-block px-3 py-2 rounded-md">
+          <i className="fas fa-coins" aria-hidden="true"></i> 金幣: {user.coins}
         </div>
       ) : null}
 
-      <div className="mt-2 relative z-10">
-        {isLoading ? (
-          <>
-            <div className="flex justify-between text-xs font-medium text-gray-400 dark:text-gray-500 mb-1.5">
-              <span className="skeleton-pulse">本級進度載入中…</span>
-              <span className="skeleton-pulse">距離下級 -- 題</span>
+      {showStatus && (
+        <div role="status" className={isLoadError ? "relative z-10 mb-3 p-3 rounded-xl border border-amber-200 bg-amber-50 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200" : "relative z-10 mb-3 p-3 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-300"}>
+          <div className="flex items-start gap-2">
+            <i className={isLoadError ? "fas fa-triangle-exclamation mt-0.5" : "fas fa-circle-info mt-0.5"} aria-hidden="true"></i>
+            <div className="min-w-0 flex-1">
+              <p className="font-bold">
+                {isLoadError
+                  ? "未能載入已保存的進度。現有紀錄沒有被更改。"
+                  : isMissingUser
+                    ? "找不到此登入名稱的紀錄；你的其他資料不會因此被重設。"
+                    : isGuest
+                      ? "訪客模式不會保存練習進度。"
+                      : "目前沒有可顯示的進度。"}
+              </p>
+              {(isLoadError || isMissingUser) && onRecover && (
+                <button type="button" onClick={onRecover}
+                  className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white px-3 py-2 font-bold text-indigo-700 shadow-sm ring-1 ring-indigo-200 hover:bg-indigo-50 dark:bg-gray-800 dark:text-indigo-300 dark:ring-gray-600">
+                  <i className={recoverLabel === "重新登入" ? "fas fa-right-to-bracket" : "fas fa-rotate-right"} aria-hidden="true"></i>
+                  {recoverLabel}
+                </button>
+              )}
             </div>
-            <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-3 border border-gray-200 dark:border-gray-600 overflow-hidden shadow-inner">
-              <div className="bg-gradient-to-r from-gray-300 to-gray-400 dark:from-gray-600 dark:to-gray-500 h-full rounded-full skeleton-pulse" style={{ width: `40%` }}></div>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="flex justify-between text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
-              <span>本級進度 <span className="font-bold text-gray-700 dark:text-gray-200">{levelInfo.currentExp}</span> / {levelInfo.expNeeded} 題</span>
-              <span>距離 <span className="font-bold text-indigo-600 dark:text-indigo-400">Lv.{levelInfo.level + 1}</span> 差 <span className="text-indigo-600 dark:text-indigo-400 font-bold">{levelInfo.questionsToNextLevel}</span> 題</span>
-            </div>
-            <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-3 border border-gray-200 dark:border-gray-600 overflow-hidden shadow-inner">
-              <div className="bg-gradient-to-r from-indigo-500 to-purple-500 h-full rounded-full transition-all duration-1000 ease-out relative"
-                   style={{ width: `${levelInfo.progressPercent}%` }}>
-                <div className="absolute top-0 left-0 right-0 h-1 bg-white opacity-20 rounded-t-full"></div>
-              </div>
-            </div>
-          </>
-        )}
-      </div>
+          </div>
+        </div>
+      )}
 
-      
+      {isLoading ? (
+        <div className="mt-2 relative z-10">
+          <div className="flex justify-between text-xs font-medium text-gray-400 dark:text-gray-500 mb-1.5">
+            <span className="skeleton-pulse">本級進度載入中…</span>
+            <span className="skeleton-pulse">距離下級 -- 題</span>
+          </div>
+          <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-3 border border-gray-200 dark:border-gray-600 overflow-hidden shadow-inner">
+            <div className="bg-gradient-to-r from-gray-300 to-gray-400 dark:from-gray-600 dark:to-gray-500 h-full rounded-full skeleton-pulse" style={{ width: "40%" }}></div>
+          </div>
+        </div>
+      ) : user ? (
+        <div className="mt-2 relative z-10">
+          <div className="flex justify-between items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+            <span>本級進度 <span className="font-bold text-gray-700 dark:text-gray-200">{levelInfo.currentExp}</span> / {levelInfo.expNeeded} 題</span>
+            <span className="text-right">距離 <span className="font-bold text-indigo-600 dark:text-indigo-400">Lv.{Math.min(levelInfo.level + 1, CONFIG.LEVEL.maxLevel)}</span> 差 <span className="text-indigo-600 dark:text-indigo-400 font-bold">{levelInfo.questionsToNextLevel}</span> 題</span>
+          </div>
+          <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-3 border border-gray-200 dark:border-gray-600 overflow-hidden shadow-inner">
+            <div className="bg-gradient-to-r from-indigo-500 to-purple-500 h-full rounded-full transition-all duration-1000 ease-out relative"
+                 style={{ width: levelInfo.progressPercent + "%" }}>
+              <div className="absolute top-0 left-0 right-0 h-1 bg-white opacity-20 rounded-t-full"></div>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 });

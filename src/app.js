@@ -64,7 +64,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
   const [showComboEffect, setShowComboEffect] = useState(null); // null | 3 | 5
 
   const { pool: questionPool, error: questionError, reload: reloadQuestions } = useQuestionPool();
-  const { data: leaderboardData, loading: loadingRank, refetch: refetchLeaderboard } = useLeaderboard(userName);
+  const { data: leaderboardData, loading: loadingRank, error: leaderboardError, refetch: refetchLeaderboard } = useLeaderboard(userName);
 
   const { wrongBook, count: wrongBookCount, addWrong, recordReviewAnswer, removeFromBook, updateNote } =
     useWrongBook(userName, leaderboardData, isOnline, refetchLeaderboard);
@@ -756,6 +756,9 @@ const [mySkipCards, setMySkipCards] = useState(0);
            <StartScreen
               onStart={() => startSession()}
               leaderboardData={leaderboardData}
+              profileLoading={loadingRank}
+              profileError={leaderboardError}
+              onRetryProfile={refetchLeaderboard}
               userName={userName} setUserName={setUserName}
               isGuest={isGuest} setIsGuest={setIsGuest}
               onShowShop={() => setGameState('shop')}

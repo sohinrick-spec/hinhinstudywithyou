@@ -163,3 +163,89 @@ html.dark .lesson-reflection .message.error { background: #452527 !important; co
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Phone and tablet layout refinements across the study app and its activities. */
+html, body { min-height: 100%; -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+img, video, canvas, svg { max-inline-size: 100%; }
+.study-app, .flipped-app, .simulation-library, .lesson-reflection { min-width: 0; }
+.study-app .practice-card { width: min(100%, 90rem); margin-inline: auto; }
+.study-app .practice-option { min-height: 48px; touch-action: manipulation; }
+.study-app .overflow-x-auto, .flipped-app .overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.lesson-reflection input, .lesson-reflection textarea, .lesson-reflection button,
+.flipped-app button, .simulation-library .chapter-container > button { touch-action: manipulation; }
+.lesson-reflection input, .lesson-reflection textarea, .lesson-reflection button { min-height: 44px; }
+.lesson-reflection textarea { min-height: 112px; }
+
+@media (max-width: 640px) {
+  .study-app {
+    align-items: flex-start !important;
+    min-height: 100dvh;
+    padding-top: max(8px, env(safe-area-inset-top)) !important;
+    padding-right: max(12px, env(safe-area-inset-right)) !important;
+    padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
+    padding-left: max(12px, env(safe-area-inset-left)) !important;
+  }
+  .study-home { padding-left: 0 !important; padding-right: 0 !important; }
+  .study-home > .glass-panel {
+    max-height: calc(100dvh - 1rem) !important;
+    padding: 1rem !important;
+    border-radius: 1.25rem !important;
+  }
+  .study-app .practice-card { padding: .9rem !important; border-radius: 1.15rem !important; }
+  .study-app .practice-option-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .study-app .practice-option { min-height: 52px; }
+  .flipped-app {
+    align-items: flex-start !important;
+    padding-top: max(8px, env(safe-area-inset-top)) !important;
+    padding-right: max(12px, env(safe-area-inset-right)) !important;
+    padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
+    padding-left: max(12px, env(safe-area-inset-left)) !important;
+  }
+  .flipped-app [class~="grid-cols-4"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .flipped-app table { min-width: 640px; }
+  .flipped-app .overflow-x-auto { max-width: 100%; }
+  .lesson-reflection .top {
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-right: max(14px, env(safe-area-inset-right));
+    padding-left: max(14px, env(safe-area-inset-left));
+  }
+  .lesson-reflection main {
+    padding: 12px max(14px, env(safe-area-inset-right)) 30px max(14px, env(safe-area-inset-left));
+  }
+  .lesson-reflection .confidence { gap: 5px; }
+  .lesson-reflection .confidence span { min-height: 48px; padding: 6px 3px; }
+  .simulation-library { padding-top: clamp(18px, 4vh, 40px) !important; }
+  .simulation-library > .w-full.max-w-xl { max-width: 100% !important; }
+  .simulation-library .chapter-container > button {
+    min-height: 56px; padding: 14px !important; font-size: 1rem !important; text-align: left;
+  }
+  .simulation-library .menu-item-card { padding: 14px !important; }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .flipped-app { padding: 1rem !important; }
+  .flipped-app .max-w-2xl { max-width: min(100%, 68rem) !important; }
+  .flipped-app [class~="grid-cols-4"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .flipped-app [class~="sm:grid-cols-3"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .simulation-library > .w-full.max-w-xl { max-width: min(100%, 58rem) !important; }
+  .lesson-reflection main { max-width: 820px; }
+}
+@media (min-width: 901px) {
+  .simulation-library > .w-full.max-w-xl { max-width: min(100%, 68rem) !important; }
+  .lesson-reflection main { max-width: 920px; }
+}
+@media (min-width: 768px) and (orientation: landscape) {
+  .study-app .practice-option-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (orientation: landscape) and (max-height: 700px) {
+  .study-app, .flipped-app { align-items: flex-start !important; }
+  .study-app { padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom)) !important; }
+  .study-home > .glass-panel { max-height: calc(100dvh - 1rem) !important; }
+  .flipped-app .glass-panel { max-height: calc(100dvh - 1rem) !important; }
+  .lesson-reflection .top { padding-top: 10px; }
+  .lesson-reflection main { padding-top: 12px; padding-bottom: 20px; }
+}
