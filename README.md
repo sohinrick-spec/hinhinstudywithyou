@@ -3,7 +3,7 @@
 HKDSE Biology flashcard platform with gamification — XP, leaderboard, wrong-answer book, shop, assignments, and interactive simulations.
 
 **Version:** 2026.06.08.v51  
-**Stack:** React 18 (Babel standalone) · Tailwind CSS · Framer Motion · Google Apps Script backend
+**Stack:** React 18 · Tailwind CSS · Framer Motion · Google Apps Script backend
 
 ---
 
@@ -22,9 +22,11 @@ sohinrevisewithyou/
     ├── toast.js                ← ToastContext + ToastProvider
     ├── hooks.js                ← All custom React hooks (useWrongBook, useLeaderboard, …)
     ├── components.js           ← Shared UI + chart components (DonutChart, RadarChart, …)
-    ├── screens.js              ← StartScreen, FlashCard, LeaderboardScreen,
-    │                             StatsScreen, TeacherStatsScreen,
-    │                             WrongBookScreen, ShopScreen, ResultScreen
+    ├── screens-home.js       ← StartScreen
+    ├── screens-practice.js   ← FlashCard, leaderboard and practice stats
+    ├── screens-teacher.js    ← TeacherStatsScreen
+    ├── screens-review-shop.js← WrongBookScreen, ShopScreen
+
     ├── assignment-screens.js   ← AssignmentAdminScreen, AssignmentReportScreen
     ├── daily-quest.js          ← DailyQuestPanel
     ├── app.js                  ← BiologyFlashcardApp (main state machine) + Root + render
@@ -52,7 +54,8 @@ hooks.js           (uses api, utils, CONFIG)
   ↓
 components.js      (uses hooks, utils)
   ↓
-screens.js         (uses components, hooks, api, utils)
+screens-home.js → screens-practice.js → screens-teacher.js → screens-review-shop.js
+                   (uses components, hooks, api, utils)
   ↓
 assignment-screens.js  (uses components, api)
   ↓
@@ -73,7 +76,10 @@ notification.js    (vanilla, after React boots)
 | Backend API calls | `src/api.js` |
 | Version number | `src/version-check.js` (APP_VERSION) + `version.json` |
 | Flashcard / game logic | `src/app.js` |
-| Start screen + question UI | `src/screens.js` |
+| Start screen | `src/screens-home.js` |
+| Practice and question UI | `src/screens-practice.js` |
+| Teacher statistics | `src/screens-teacher.js` |
+| Wrong book and shop | `src/screens-review-shop.js` |
 | Teacher assignment screens | `src/assignment-screens.js` |
 | Charts and shared UI | `src/components.js` |
 | Wrong book / shop hooks | `src/hooks.js` |
@@ -114,3 +120,8 @@ The GitHub Pages site now keeps the related tools in one repository:
 - apps/simulation/ — the simulator and its assets
 
 The main study app embeds these paths locally. Flipped Class and Lesson Reflection read the main app's bio_revise_username key because all pages share the same sohinrick-spec.github.io origin. The main app, flipped classroom, reflection form, simulator library, and individual simulations share a persisted light/dark preference using the common theme styles and browser setting. Lesson Reflection is a reusable end-of-lesson check-in that records the student's login name, lesson details, reflection, confidence rating, questions, and next steps in the private Google Sheet owned by the Apps Script account. The deployed endpoint accepts Google-account access and only appends replies; it does not expose a public read route.
+
+
+## Production build
+
+Run `npm install`, `npm run check`, and `npm run build`. The build writes a production-ready site to `dist/`; GitHub Actions runs the checks and stores the built site as a review artifact. See [BUILDING.md](BUILDING.md).

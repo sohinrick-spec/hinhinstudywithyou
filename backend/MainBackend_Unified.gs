@@ -1,0 +1,1223 @@
+const SHEET_ID = '1PxQwzu_rewWFqB_liB_Um5QOLaFgtiv8Z2xBcF3XILg'; 
+// ============================================================
+// 🔐 管理員驗證：token 產生 / 驗證（HMAC 簽名，無需資料庫）
+// ============================================================
+function makeAdminToken_() {
+  const secret = PropertiesService.getScriptProperties().getProperty('TOKEN_SECRET');
+  const expiry = Date.now() + 1000 * 60 * 60 * 8; // 有效 8 小時
+  const payload = 'admin:' + expiry;
+  const sigBytes = Utilities.computeHmacSha256Signature(payload, secret);
+  const sigHex = sigBytes.map(b => ('0' + (b & 0xff).toString(16)).slice(-2)).join('');
+  return Utilities.base64EncodeWebSafe(payload) + '.' + sigHex;
+}
+
+function verifyAdminToken_(token) {
+  try {
+    if (!token) return false;
+    const secret = PropertiesService.getScriptProperties().getProperty('TOKEN_SECRET');
+    const parts = String(token).split('.');
+    if (parts.length !== 2) return false;
+    const payload = Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[0])).getDataAsString();
+    const expected = Utilities.computeHmacSha256Signature(payload, secret)
+      .map(b => ('0' + (b & 0xff).toString(16)).slice(-2)).join('');
+    if (parts[1] !== expected) return false;              // 簽名不符 → 偽造
+    const expiry = parseInt(payload.split(':')[1], 10);
+    if (Date.now() > expiry) return false;                // 過期
+    return payload.indexOf('admin:') === 0;
+  } catch (err) {
+    return false;
+  }
+}
+
+// 驗證管理員密碼，正確就回傳 token
+function handleVerifyAdmin_(payload) {
+  const correct = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD');
+  if (payload.password && correct && payload.password === correct) {
+    return jsonOut({ result: "success", ok: true, token: makeAdminToken_() });
+  }
+  Utilities.sleep(1000); // 密碼錯故意延遲，拖慢暴力破解
+  return jsonOut({ result: "error", ok: false, message: "密碼錯誤" });
+}
+// ============================================================
+// 🔧 商店道具欄位設定
+// ============================================================
+const ITEM_COL_MAP = {
+  'shield':   6,   // Users 表第 6 欄
+  'doubleXP': 7,   // Users 表第 7 欄
+  'skip':     8,   // Users 表第 8 欄
+};
+
+// 🆕 Users 表第 9 欄：累計答對題目數（CumulativeCorrect）
+
+// ============================================================
+// 🆕 派卷功能：老師白名單
+// ============================================================
+const TEACHER_NAMES = ['Chi Hin So'];
+
+function isTeacherName(name) {
+  if (!name) return false;
+  if (TEACHER_NAMES.length === 0) return true;
+  const n = String(name).trim();
+  return TEACHER_NAMES.some(t => String(t).trim() === n);
+}
+
+// ============================================================
+// 🆕 跨學年身份比對 helper
+// canonicalKey_：去掉班號前綴 + 尾括號 → 小寫 → token 排序
+// ⚠️ 必須與前端 normalizeNameForMatch 完全一致
+// ============================================================
+function canonicalKey_(fullName) {
+  if (!fullName) return '';
+  return String(fullName)
+    .replace(/^\s*[4-6][A-Z]\d+\s*/i, '')                 // 去掉班號前綴，如 "6A05 "
+    .replace(/\s*\([\d\-]+\)(\s*[A-Za-z0-9]+)?\s*$/, '')   // 去掉尾括號，如 " (01)"
+    .toLowerCase()
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .sort()
+    .join(' ');
+}
+
+function sameStudent_(a, b) {
+  const ka = canonicalKey_(a);
+  const kb = canonicalKey_(b);
+  return ka !== '' && ka === kb;
+}
+
+// 🆕 找用戶列：先精準比對，再用 canonical key。回傳 0-based index，找不到 -1
+// 若靠 canonical 命中（代表升班改名），順手把 A 欄更新為最新全名
+function findUserRow_(sheet, data, name) {
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0] == name) return i;
+  }
+  const target = canonicalKey_(name);
+  if (!target) return -1;
+  for (let i = 1; i < data.length; i++) {
+    if (canonicalKey_(data[i][0]) === target) {
+      sheet.getRange(i + 1, 1).setValue(name); // 升班改名：更新為新名字
+      return i;
+    }
+  }
+  return -1;
+}
+
+// ============================================================
+// doPost：路由器
+// ============================================================
+function doPost(e) {
+  let lock = null;
+  let lockAcquired = false;
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    const action = payload.action || 'submit_game';
+
+    // Password checks and external AI scoring do not write to Sheets.
+    // Keep them outside the global write lock so they cannot block submissions.
+    if (action === 'verify_admin') {
+      return handleVerifyAdmin_(payload);
+    }
+    if (action === 'evaluate_long_answer') {
+      return handleEvaluateLongAnswer(payload);
+    }
+
+    // Reports are read-only. Every other route can write and must serialize
+    // its read-modify-write work against concurrent submissions.
+    if (action !== 'get_assignment_report') {
+      lock = LockService.getScriptLock();
+      lockAcquired = lock.tryLock(10000);
+      if (!lockAcquired) {
+        return jsonOut({
+          result: "error",
+          success: false,
+          error: "系統繁忙，請稍後重試。"
+        });
+      }
+    }
+
+    const doc = SpreadsheetApp.openById(SHEET_ID);
+    const dataSheet = doc.getSheetByName('Data');
+    const userSheet = doc.getSheetByName('Users');
+    
+    // 🔐 需要管理員權限的 action，一律先驗 token
+    const ADMIN_ACTIONS = [
+      'create_assignment',
+      'update_assignment',
+      'toggle_assignment',
+      'get_assignment_report'
+    ];
+    if (ADMIN_ACTIONS.indexOf(action) !== -1) {
+      if (!verifyAdminToken_(payload.token)) {
+        return jsonOut({ result: "error", success: false, error: "未授權，請重新登入管理員" });
+      }
+    }
+    
+    if (action === 'buy_item') {
+      return handlePurchase(userSheet, payload);
+    } else if (action === 'sync_user') {
+      return syncUser(userSheet, payload);
+    } else if (action === 'wrongbook_add') {
+      return handleWrongBookAdd(getWrongBookSheet(doc), payload);
+    } else if (action === 'wrongbook_review') {
+      return handleWrongBookReview(getWrongBookSheet(doc), userSheet, payload);
+    } else if (action === 'wrongbook_remove') {
+      return handleWrongBookRemove(getWrongBookSheet(doc), payload);
+    } else if (action === 'wrongbook_clear') {
+      return handleWrongBookClear(getWrongBookSheet(doc), payload);
+    } else if (action === 'wrongbook_reward') {
+      return handleWrongBookReward(userSheet, payload);
+    }
+    // 累計答對題目數同步
+    else if (action === 'add_cumulative') {
+      return handleAddCumulative(userSheet, payload);
+    }
+    // 派卷功能相關 actions
+    else if (action === 'create_assignment') {
+      return handleCreateAssignment(getAssignmentSheet(doc), payload);
+    } else if (action === 'submit_assignment') {
+      return handleSubmitAssignment(getAssignmentSubmissionSheet(doc), payload);
+    } else if (action === 'get_assignment_report') {
+      return handleGetAssignmentReport(getAssignmentSubmissionSheet(doc), payload);
+    } else if (action === 'toggle_assignment') {
+      return handleToggleAssignment(getAssignmentSheet(doc), payload);
+    }
+    // 編輯已發佈任務
+    else if (action === 'update_assignment') {
+      return handleUpdateAssignment(getAssignmentSheet(doc), payload);
+    }
+    else {
+      return handleGameSubmit(dataSheet, userSheet, payload);
+    }
+  } catch (error) {
+    return jsonOut({ "result": "error", "error": error.toString() });
+  } finally {
+    if (lockAcquired) lock.releaseLock();
+  }
+}
+
+// ==========================================
+// 共用工具
+// ==========================================
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ==========================================
+// 1. 處理遊戲結束成績
+// ==========================================
+function handleGameSubmit(dataSheet, userSheet, payload) {
+  const { name, score, total, time, mode, scope } = payload;
+  
+  let coinsEarned = score;
+  let earnedXP = total;
+  let usedDoubleXP = false;
+  
+  if (payload.doubleXPActive) {
+    earnedXP *= 2;
+    usedDoubleXP = true; 
+  }
+
+  const accuracy = total > 0 ? (score / total) * 100 : 0;
+  const now = new Date();
+  const dateStr = Utilities.formatDate(now, "GMT+8", "yyyy-MM-dd");
+  
+  dataSheet.appendRow([now, name, score, total, time, accuracy, mode, dateStr, scope]);
+  // 同時更新累計答對題目數（標準練習：+score）
+  updateUserStats(userSheet, name, earnedXP, dateStr, coinsEarned, usedDoubleXP, score);
+  
+  return jsonOut({ "result": "success" });
+}
+
+function updateUserStats(sheet, name, newQuestions, todayStr, coinsEarned, usedDoubleXP, cumulativeIncrement) {
+  const data = sheet.getDataRange().getValues();
+  const rowIdx0 = findUserRow_(sheet, data, name);  // 0-based，找不到 -1
+  
+  // cumulativeIncrement 預設為 0（向下相容舊呼叫）
+  const cumInc = Number(cumulativeIncrement) || 0;
+  
+  if (rowIdx0 === -1) {
+    // 新用戶：第 9 欄 = 累計答對題目數
+    sheet.appendRow([name, newQuestions, todayStr, 1, coinsEarned, 0, 0, 0, cumInc]);
+  } else {
+    const rowIndex = rowIdx0 + 1;
+    const currentTotal = Number(data[rowIdx0][1]) || 0;
+    const lastLoginRaw = data[rowIdx0][2];
+    const lastLogin = lastLoginRaw ? Utilities.formatDate(new Date(lastLoginRaw), "GMT+8", "yyyy-MM-dd") : "";
+    const currentStreak = Number(data[rowIdx0][3]) || 0;
+    const currentCoins = Number(data[rowIdx0][4]) || 0;
+    let currentShields = Number(data[rowIdx0][5]) || 0; 
+    let currentDoubleXP = Number(data[rowIdx0][6]) || 0;
+    const currentCumulative = Number(data[rowIdx0][8]) || 0;  // 第 9 欄
+    
+    let newStreak = currentStreak;
+    
+    if (todayStr !== lastLogin && lastLogin !== "") {
+       const partsToday = todayStr.split("-");
+       const partsLast = lastLogin.split("-");
+       const dToday = new Date(partsToday[0], partsToday[1] - 1, partsToday[2]);
+       const dLast = new Date(partsLast[0], partsLast[1] - 1, partsLast[2]);
+       
+       const diffTime = Math.abs(dToday.getTime() - dLast.getTime());
+       const diffDays = Math.round(diffTime / (1000 * 3600 * 24)); 
+       
+       if (diffDays === 1) {
+         newStreak += 1;
+       } else if (diffDays > 1) {
+         const missedDays = diffDays - 1; 
+         if (currentShields >= missedDays) {
+           currentShields -= missedDays; 
+           newStreak += 1; 
+         } else {
+           currentShields = 0;           
+           newStreak = 1;                
+         }
+         sheet.getRange(rowIndex, 6).setValue(currentShields);
+       }
+    } else if (lastLogin === "") {
+       newStreak = 1;
+    }
+    
+    sheet.getRange(rowIndex, 2).setValue(currentTotal + newQuestions); 
+    sheet.getRange(rowIndex, 3).setValue(todayStr);                    
+    sheet.getRange(rowIndex, 4).setValue(newStreak);                   
+    
+    if (coinsEarned > 0) {
+      sheet.getRange(rowIndex, 5).setValue(currentCoins + coinsEarned); 
+    }
+
+    if (usedDoubleXP && currentDoubleXP > 0) {
+      sheet.getRange(rowIndex, 7).setValue(currentDoubleXP - 1);
+    }
+    
+    // 累計答對題目數
+    if (cumInc > 0) {
+      sheet.getRange(rowIndex, 9).setValue(currentCumulative + cumInc);
+    }
+  }
+}
+
+// ==========================================
+// 2. 處理商城購買
+// ==========================================
+function handlePurchase(sheet, payload) {
+  const { name, item, cost } = payload;
+  const data = sheet.getDataRange().getValues();
+  const rowIdx0 = findUserRow_(sheet, data, name);
+  
+  if (rowIdx0 === -1) return jsonOut({ "result": "error", "message": "找不到該用戶" });
+  
+  const rowIndex = rowIdx0 + 1;
+  const currentCoins = Number(data[rowIdx0][4]) || 0;
+  if (currentCoins < cost) return jsonOut({ "result": "error", "message": "金幣不足" });
+  
+  const newCoins = currentCoins - cost;
+  sheet.getRange(rowIndex, 5).setValue(newCoins);
+  
+  const itemCol = ITEM_COL_MAP[item];
+  if (itemCol !== undefined) {
+    const currentItemCount = Number(data[rowIdx0][itemCol - 1]) || 0;
+    sheet.getRange(rowIndex, itemCol).setValue(currentItemCount + 1);
+  }
+  
+  return jsonOut({ "result": "success", "newCoins": newCoins });
+}
+
+// ==========================================
+// 3. 同步用戶道具狀態
+// ==========================================
+function syncUser(sheet, payload) {
+  const { name, coins, shields, doubleXP, skipCards, coinDelta } = payload;
+  const data = sheet.getDataRange().getValues();
+  const rowIdx0 = findUserRow_(sheet, data, name);
+  
+  if (rowIdx0 !== -1) {
+    const rowIndex = rowIdx0 + 1;
+    if (coins !== undefined) sheet.getRange(rowIndex, 5).setValue(coins);
+    // 🆕 coinDelta：增量加金幣（每日任務獎勵用）
+    if (coinDelta !== undefined && coinDelta !== 0) {
+      const currentCoins = Number(data[rowIdx0][4]) || 0;
+      sheet.getRange(rowIndex, 5).setValue(currentCoins + Number(coinDelta));
+    }
+    if (shields !== undefined) sheet.getRange(rowIndex, 6).setValue(shields);
+    if (doubleXP !== undefined) sheet.getRange(rowIndex, 7).setValue(doubleXP);
+    if (skipCards !== undefined) sheet.getRange(rowIndex, 8).setValue(skipCards);
+    // 🆕 xpDelta：增量加經驗值（totalQuestions 欄）
+    if (payload.xpDelta !== undefined && payload.xpDelta !== 0) {
+      const currentXP = Number(data[rowIdx0][1]) || 0;
+      sheet.getRange(rowIndex, 2).setValue(currentXP + Number(payload.xpDelta));
+    }
+  }
+  
+  return jsonOut({ "result": "success" });
+}
+
+// ==========================================
+// 3.5 累計答對題目數（提供前端在錯題本模式下呼叫）
+// ==========================================
+function handleAddCumulative(sheet, payload) {
+  const { name, increment } = payload;
+  if (!name) return jsonOut({ result: "error", message: "缺少 name" });
+  
+  const inc = Number(increment) || 0;
+  if (inc <= 0) return jsonOut({ result: "success", message: "increment 為 0，跳過" });
+  
+  const data = sheet.getDataRange().getValues();
+  const rowIdx0 = findUserRow_(sheet, data, name);
+  
+  if (rowIdx0 !== -1) {
+    const rowIndex = rowIdx0 + 1;
+    const current = Number(data[rowIdx0][8]) || 0;  // 第 9 欄
+    sheet.getRange(rowIndex, 9).setValue(current + inc);
+    return jsonOut({ 
+      result: "success", 
+      cumulativeCorrect: current + inc 
+    });
+  }
+  
+  // 用戶不存在 → 新增一列
+  sheet.appendRow([name, 0, '', 0, 0, 0, 0, 0, inc]);
+  return jsonOut({ result: "success", cumulativeCorrect: inc });
+}
+
+// ==========================================
+// 🆕 3.6 長答題 AI 評分
+// 
+// 前端傳入：{ action, question, modelAnswer, studentAnswer, name }
+// 回傳：{ result, correct, score, feedback }
+//
+// ⚠️ 使用前請在 Apps Script「專案設定 → 指令碼屬性」加入：
+//    DEEPSEEK_API_KEY = sk-xxxxxxxx
+// ==========================================
+function handleEvaluateLongAnswer(payload) {
+  const { question, modelAnswer, studentAnswer, name } = payload;
+
+  if (!studentAnswer || !modelAnswer) {
+    return jsonOut({ result: "error", message: "缺少 studentAnswer 或 modelAnswer" });
+  }
+
+  const apiKey = PropertiesService.getScriptProperties().getProperty('DEEPSEEK_API_KEY');
+  if (!apiKey) {
+    return jsonOut({ result: "error", message: "伺服器未設定 DEEPSEEK_API_KEY，請聯絡老師" });
+  }
+  const prompt =
+    '你是一位香港中學生物科老師，請評估學生答案與標準答案的意思是否一致。\n\n' +
+    '題目：' + (question || '（未提供）') + '\n' +
+    '標準答案：' + modelAnswer + '\n' +
+    '學生答案：' + studentAnswer + '\n\n' +
+    '評分準則：\n' +
+    '- 意思完全正確：score 85-100，correct true\n' +
+    '- 意思大致正確，有少量遺漏或用詞不精確：score 60-84，correct true\n' +
+    '- 部分正確，有明顯遺漏或錯誤：score 30-59，correct false\n' +
+    '- 基本錯誤或離題：score 0-29，correct false\n\n' +
+    '請只回覆以下 JSON 格式：\n' +
+    '{"correct": true, "score": 85, "feedback": "評語內容"}\n' +
+    '注意：correct 的值必須是 true 或 false，不可加上引號。';
+
+  try {
+    const response = UrlFetchApp.fetch(
+      'https://api.deepseek.com/chat/completions',
+      {
+        method: 'post',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + apiKey
+        },
+        payload: JSON.stringify({
+          model: 'deepseek-v4-flash',
+          messages: [{ role: 'user', content: prompt }],
+          response_format: { type: 'json_object' }
+        }),
+        muteHttpExceptions: true
+      }
+    );
+    const httpCode = response.getResponseCode();
+    if (httpCode !== 200) {
+      return jsonOut({ result: "error", message: 'DeepSeek API 錯誤，HTTP ' + httpCode });
+    }
+
+    const data = JSON.parse(response.getContentText());
+    const rawText = (data.choices && data.choices[0]?.message?.content)
+      ? data.choices[0].message.content.trim() : '{}';
+
+    const cleanText = rawText.replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
+
+    let parsed;
+    try {
+      parsed = JSON.parse(cleanText);
+    } catch (parseErr) {
+      return jsonOut({ result: "success", correct: false, score: 0, feedback: 'AI 回應解析失敗，請重試' });
+    }
+
+    if (parsed.correct && name) {
+      try {
+        const doc = SpreadsheetApp.openById(SHEET_ID);
+        const userSheet = doc.getSheetByName('Users');
+        addCumulativeToUser(userSheet, name, 1);
+      } catch (syncErr) {
+        Logger.log('cumulativeCorrect 同步失敗：' + syncErr);
+      }
+    }
+
+    return jsonOut({
+      result: "success",
+      correct: !!parsed.correct,
+      score: Number(parsed.score) || 0,
+      feedback: String(parsed.feedback || '（無評語）')
+    });
+
+  } catch (err) {
+    return jsonOut({ result: "error", message: 'API 呼叫失敗：' + err.toString() });
+  }
+}
+
+// ==========================================
+// 4. 錯題簿工作表相關
+// ==========================================
+function getWrongBookSheet(doc) {
+  let sheet = doc.getSheetByName('WrongBook');
+  if (!sheet) {
+    sheet = doc.insertSheet('WrongBook');
+    sheet.appendRow([
+      'UserName', 'QuestionId', 'QuestionData',
+      'CorrectStreak', 'WrongCount',
+      'AddedAt', 'LastWrongAt', 'LastReviewAt'
+    ]);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+// 🆕 用 canonical key 比對用戶名（跨學年穩定），命中時順手更新名字
+function findWrongBookRow(sheet, userName, questionId) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return null;
+  // The full row is only needed after a match; scan the two key columns first.
+  const keys = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
+  // 先精準比對
+  for (let i = 0; i < keys.length; i++) {
+    if (keys[i][0] === userName && String(keys[i][1]) === String(questionId)) {
+      const rowIndex = i + 2;
+      return { rowIndex: rowIndex, row: sheet.getRange(rowIndex, 1, 1, 8).getValues()[0] };
+    }
+  }
+  // 再用 canonical 比對（升班改名）
+  const target = canonicalKey_(userName);
+  if (target) {
+    for (let i = 0; i < keys.length; i++) {
+      if (canonicalKey_(keys[i][0]) === target && String(keys[i][1]) === String(questionId)) {
+        const rowIndex = i + 2;
+        sheet.getRange(rowIndex, 1).setValue(userName); // 更新為新名字
+        const row = sheet.getRange(rowIndex, 1, 1, 8).getValues()[0];
+        return { rowIndex: rowIndex, row: row };
+      }
+    }
+  }
+  return null;
+}
+
+function handleWrongBookAdd(sheet, payload) {
+  const { name, questionId, questionData } = payload;
+  if (!name || !questionId) return jsonOut({ result: "error", message: "缺少 name 或 questionId" });
+  
+  const existing = findWrongBookRow(sheet, name, questionId);
+  const now = new Date();
+  
+  if (existing) {
+    const newWrongCount = (Number(existing.row[4]) || 0) + 1;
+    sheet.getRange(existing.rowIndex, 4).setValue(0);
+    sheet.getRange(existing.rowIndex, 5).setValue(newWrongCount);
+    sheet.getRange(existing.rowIndex, 7).setValue(now);
+  } else {
+    sheet.appendRow([
+      name,
+      String(questionId),
+      '',   // QuestionData left empty — frontend resolves by questionId
+      0,
+      1,
+      now,
+      now,
+      ''
+    ]);
+  }
+  
+  return jsonOut({ result: "success" });
+}
+
+// wrongbook_review：答對時同步累加 cumulativeCorrect（×2）
+function handleWrongBookReview(sheet, userSheet, payload) {
+  const { name, questionId, isCorrect, threshold } = payload;
+  const th = Number(threshold) || 3;
+  
+  const existing = findWrongBookRow(sheet, name, questionId);
+  if (!existing) return jsonOut({ result: "success", removed: false, newStreak: 0 });
+  
+  const now = new Date();
+  
+  if (isCorrect) {
+    // 錯題本答對：cumulativeCorrect +2
+    addCumulativeToUser(userSheet, name, 2);
+    
+    const newStreak = (Number(existing.row[3]) || 0) + 1;
+    if (newStreak >= th) {
+      sheet.deleteRow(existing.rowIndex);
+      return jsonOut({ result: "success", removed: true, newStreak: newStreak });
+    } else {
+      sheet.getRange(existing.rowIndex, 4).setValue(newStreak);
+      sheet.getRange(existing.rowIndex, 8).setValue(now);
+      return jsonOut({ result: "success", removed: false, newStreak: newStreak });
+    }
+  } else {
+    const newWrongCount = (Number(existing.row[4]) || 0) + 1;
+    sheet.getRange(existing.rowIndex, 4).setValue(0);
+    sheet.getRange(existing.rowIndex, 5).setValue(newWrongCount);
+    sheet.getRange(existing.rowIndex, 7).setValue(now);
+    sheet.getRange(existing.rowIndex, 8).setValue(now);
+    return jsonOut({ result: "success", removed: false, newStreak: 0 });
+  }
+}
+
+// 內部工具：直接累加 cumulativeCorrect 到 Users 表（跨學年穩定比對）
+function addCumulativeToUser(userSheet, name, increment) {
+  const inc = Number(increment) || 0;
+  if (inc <= 0) return;
+  
+  const data = userSheet.getDataRange().getValues();
+  const rowIdx0 = findUserRow_(userSheet, data, name);
+  if (rowIdx0 !== -1) {
+    const current = Number(data[rowIdx0][8]) || 0;
+    userSheet.getRange(rowIdx0 + 1, 9).setValue(current + inc);
+    return;
+  }
+  // 新用戶
+  userSheet.appendRow([name, 0, '', 0, 0, 0, 0, 0, inc]);
+}
+
+function handleWrongBookRemove(sheet, payload) {
+  const { name, questionId } = payload;
+  const existing = findWrongBookRow(sheet, name, questionId);
+  if (existing) sheet.deleteRow(existing.rowIndex);
+  return jsonOut({ result: "success" });
+}
+
+function handleWrongBookClear(sheet, payload) {
+  const { name } = payload;
+  if (!name) return jsonOut({ result: "error", message: "缺少 name" });
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return jsonOut({ result: "success" });
+  const names = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  // 🆕 用 canonical 比對，連舊名字的錯題一併清除
+  for (let i = names.length - 1; i >= 0; i--) {
+    if (sameStudent_(names[i][0], name)) sheet.deleteRow(i + 2);
+  }
+  return jsonOut({ result: "success" });
+}
+
+// ==========================================
+// 5. 錯題簿移除獎勵（金幣 +2、經驗值 +2）
+// ==========================================
+function handleWrongBookReward(sheet, payload) {
+  const { name, coins: coinsToAdd = 2, xp: xpToAdd = 2 } = payload;
+  if (!name) return jsonOut({ result: "error", message: "缺少 name" });
+
+  const data = sheet.getDataRange().getValues();
+  const rowIdx0 = findUserRow_(sheet, data, name);
+
+  if (rowIdx0 !== -1) {
+    const rowIndex     = rowIdx0 + 1;
+    const currentXP    = Number(data[rowIdx0][1]) || 0;
+    const currentCoins = Number(data[rowIdx0][4]) || 0;
+
+    sheet.getRange(rowIndex, 2).setValue(currentXP    + xpToAdd);
+    sheet.getRange(rowIndex, 5).setValue(currentCoins + coinsToAdd);
+
+    return jsonOut({
+      result: "success",
+      newXP: currentXP + xpToAdd,
+      newCoins: currentCoins + coinsToAdd
+    });
+  }
+
+  return jsonOut({ result: "error", message: "找不到該用戶" });
+}
+
+// ==========================================
+// 6. 任務系統（Assignments + AssignmentSubmissions）
+// 
+// Assignments 欄位（共 16 欄）：
+//   A: AssignmentId       B: Title              C: Scope
+//   D: QuestionCount      E: DueDate            F: CreatedBy
+//   G: CreatedAt          H: Active             I: TargetForm
+//   J: TargetStudents     K: Recurrence         L: RecurrenceEndDate
+//   M: TaskType           N: TimeLimitMin       O: TargetCorrect
+//   P: ParentAssignmentId
+// ==========================================
+
+function getAssignmentSheet(doc) {
+  let sheet = doc.getSheetByName('Assignments');
+  if (!sheet) {
+    sheet = doc.insertSheet('Assignments');
+    sheet.appendRow([
+      'AssignmentId', 'Title', 'Scope', 'QuestionCount',
+      'DueDate', 'CreatedBy', 'CreatedAt', 'Active',
+      'TargetForm', 'TargetStudents',
+      'Recurrence', 'RecurrenceEndDate',
+      'TaskType', 'TimeLimitMin', 'TargetCorrect',
+      'ParentAssignmentId'
+    ]);
+    sheet.setFrozenRows(1);
+    return sheet;
+  }
+  
+  // 自動遷移：補上缺失的欄位標題
+  const lastCol = sheet.getLastColumn();
+  const headers = [
+    null, null, null, null, null, null, null, null,  // 1-8 已存在
+    'TargetForm', 'TargetStudents',
+    'Recurrence', 'RecurrenceEndDate',
+    'TaskType', 'TimeLimitMin', 'TargetCorrect',
+    'ParentAssignmentId'
+  ];
+  for (let i = lastCol + 1; i <= 16; i++) {
+    if (headers[i - 1]) {
+      sheet.getRange(1, i).setValue(headers[i - 1]);
+    }
+  }
+  return sheet;
+}
+
+function getAssignmentSubmissionSheet(doc) {
+  let sheet = doc.getSheetByName('AssignmentSubmissions');
+  if (!sheet) {
+    sheet = doc.insertSheet('AssignmentSubmissions');
+    sheet.appendRow([
+      'AssignmentId', 'StudentName', 'Score', 'Total',
+      'Accuracy', 'TimeMs', 'SubmittedAt'
+    ]);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+/* 6-1. 老師建立任務 */
+function handleCreateAssignment(sheet, payload) {
+  const { 
+    title, scope, questionCount, dueDate, createdBy,
+    targetForm, targetStudents,
+    recurrence, recurrenceEndDate,
+    taskType, timeLimitMin, targetCorrect
+  } = payload;
+  
+  if (!isTeacherName(createdBy)) {
+    return jsonOut({ result: "error", success: false, error: "您不是老師，無法派卷" });
+  }
+  if (!title || !scope) {
+    return jsonOut({ result: "error", success: false, error: "缺少 title 或 scope" });
+  }
+  
+  const id = 'A' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+  const now = new Date();
+  
+  const tForm = targetForm ? String(targetForm).trim() : 'All';
+  const tStudentsArr = Array.isArray(targetStudents) ? targetStudents : [];
+  const tStudentsJson = tStudentsArr.length > 0 ? JSON.stringify(tStudentsArr) : '';
+  
+  const rec = recurrence && ['daily','weekly','monthly'].indexOf(recurrence) >= 0
+    ? recurrence : 'none';
+  const recEnd = recurrenceEndDate || '';
+  
+  const tType = taskType === 'speedrun' ? 'speedrun' : 'standard';
+  const tLimit = tType === 'speedrun' ? (Number(timeLimitMin) || 10) : '';
+  const tCorrect = tType === 'speedrun' ? (Number(targetCorrect) || 15) : '';
+  
+  sheet.appendRow([
+    id,
+    String(title).trim(),
+    String(scope).trim(),
+    Number(questionCount) || 20,
+    dueDate || '',
+    createdBy || '',
+    now,
+    true,
+    tForm,
+    tStudentsJson,
+    rec,
+    recEnd,
+    tType,
+    tLimit,
+    tCorrect,
+    ''  // ParentAssignmentId（原始任務無父）
+  ]);
+  
+  return jsonOut({ 
+    result: "success", 
+    success: true, 
+    assignmentId: id,
+    id: id
+  });
+}
+
+/* 6-2. 學生提交任務成績 */
+function handleSubmitAssignment(sheet, payload) {
+  const { assignmentId, studentName, score, total, timeMs } = payload;
+  
+  if (!assignmentId || !studentName) {
+    return jsonOut({ result: "error", message: "缺少 assignmentId 或 studentName" });
+  }
+  
+  const data = sheet.getDataRange().getValues();
+  // 🆕 用 canonical 比對，避免升班改名導致重複提交檢查失效
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0] === assignmentId && sameStudent_(data[i][1], studentName)) {
+      return jsonOut({ result: "success", duplicate: true, message: "已提交過該任務" });
+    }
+  }
+  
+  const sc = Number(score) || 0;
+  const tt = Number(total) || 0;
+  const accuracy = tt > 0 ? Math.round((sc / tt) * 1000) / 10 : 0;
+  
+  sheet.appendRow([
+    assignmentId,
+    studentName,
+    sc,
+    tt,
+    accuracy,
+    Number(timeMs) || 0,
+    new Date()
+  ]);
+  
+  return jsonOut({ result: "success" });
+}
+
+/* 6-3. 老師查看任務成績單 */
+function handleGetAssignmentReport(sheet, payload) {
+  const { assignmentId } = payload;
+  if (!assignmentId) {
+    return jsonOut({ result: "error", submissions: [], message: "缺少 assignmentId" });
+  }
+  
+  const data = sheet.getDataRange().getValues();
+  const submissions = [];
+  
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0] === assignmentId) {
+      submissions.push({
+        assignmentId: data[i][0],
+        studentName: data[i][1],
+        score: Number(data[i][2]) || 0,
+        total: Number(data[i][3]) || 0,
+        accuracy: Number(data[i][4]) || 0,
+        timeMs: Number(data[i][5]) || 0,
+        submittedAt: data[i][6] ? new Date(data[i][6]).getTime() : 0
+      });
+    }
+  }
+  
+  return jsonOut({ result: "success", submissions: submissions });
+}
+
+/* 6-4. 老師停用 / 啟用任務 */
+function handleToggleAssignment(sheet, payload) {
+  const { assignmentId, active } = payload;
+  if (!assignmentId) return jsonOut({ result: "error", message: "缺少 assignmentId" });
+  
+  const data = sheet.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0] === assignmentId) {
+      sheet.getRange(i + 1, 8).setValue(active === false ? false : true);
+      return jsonOut({ result: "success" });
+    }
+  }
+  return jsonOut({ result: "error", message: "找不到該任務" });
+}
+
+// ==========================================
+// 🆕編輯 6-5. 老師編輯已發佈任務
+// 
+// 覆寫欄位：B Title、C Scope、D QuestionCount、
+//           E DueDate、I TargetForm、J TargetStudents、
+//           K Recurrence、L RecurrenceEndDate、
+//           M TaskType、N TimeLimitMin、O TargetCorrect
+// 不覆寫：A AssignmentId、F CreatedBy、G CreatedAt、
+//         H Active、P ParentAssignmentId
+// ==========================================
+function handleUpdateAssignment(sheet, payload) {
+  const {
+    assignmentId,
+    title, scope, questionCount, dueDate,
+    targetForm, targetStudents,
+    recurrence, recurrenceEndDate,
+    taskType, timeLimitMin, targetCorrect
+  } = payload;
+
+  if (!assignmentId) {
+    return jsonOut({ result: "error", success: false, error: "缺少 assignmentId" });
+  }
+  if (!title || !scope) {
+    return jsonOut({ result: "error", success: false, error: "缺少 title 或 scope" });
+  }
+
+  const data = sheet.getDataRange().getValues();
+
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0] !== assignmentId) continue;
+
+    const rowIndex = i + 1;
+
+    // 目標學生處理
+    const tForm = targetForm ? String(targetForm).trim() : 'All';
+    const tStudentsArr = Array.isArray(targetStudents) ? targetStudents : [];
+    const tStudentsJson = tStudentsArr.length > 0 ? JSON.stringify(tStudentsArr) : '';
+
+    // 循環設定
+    const rec = recurrence && ['daily', 'weekly', 'monthly'].indexOf(recurrence) >= 0
+      ? recurrence : 'none';
+    const recEnd = recurrenceEndDate || '';
+
+    // 任務類型
+    const tType = taskType === 'speedrun' ? 'speedrun' : 'standard';
+    const tLimit = tType === 'speedrun' ? (Number(timeLimitMin) || 10) : '';
+    const tCorrect = tType === 'speedrun' ? (Number(targetCorrect) || 15) : '';
+
+    // 逐欄覆寫（保留 A CreatedBy、G CreatedAt、H Active、P ParentAssignmentId 不動）
+    sheet.getRange(rowIndex, 2).setValue(String(title).trim());       // B Title
+    sheet.getRange(rowIndex, 3).setValue(String(scope).trim());       // C Scope
+    sheet.getRange(rowIndex, 4).setValue(Number(questionCount) || 20);// D QuestionCount
+    sheet.getRange(rowIndex, 5).setValue(dueDate || '');              // E DueDate
+    sheet.getRange(rowIndex, 9).setValue(tForm);                      // I TargetForm
+    sheet.getRange(rowIndex, 10).setValue(tStudentsJson);             // J TargetStudents
+    sheet.getRange(rowIndex, 11).setValue(rec);                       // K Recurrence
+    sheet.getRange(rowIndex, 12).setValue(recEnd);                    // L RecurrenceEndDate
+    sheet.getRange(rowIndex, 13).setValue(tType);                     // M TaskType
+    sheet.getRange(rowIndex, 14).setValue(tLimit);                    // N TimeLimitMin
+    sheet.getRange(rowIndex, 15).setValue(tCorrect);                  // O TargetCorrect
+
+    return jsonOut({ result: "success", success: true });
+  }
+
+  return jsonOut({ result: "error", success: false, error: "找不到該任務，可能已被停用" });
+}
+
+// ============================================================
+// 7. 自動循環任務處理（由時間觸發器每日呼叫）
+// ============================================================
+
+/**
+ * 設定每日自動執行的觸發器
+ * ⚠️ 部署完成後請手動執行一次此函式來啟動自動循環！
+ *    在 Apps Script 編輯器 → 選擇 setupRecurringTrigger → 點擊「執行」
+ */
+function setupRecurringTrigger() {
+  // 先刪除舊的觸發器（避免重複）
+  const triggers = ScriptApp.getProjectTriggers();
+  for (let i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === 'processRecurringAssignments') {
+      ScriptApp.deleteTrigger(triggers[i]);
+    }
+  }
+  
+  // 建立新的：每天凌晨 1 點執行
+  ScriptApp.newTrigger('processRecurringAssignments')
+    .timeBased()
+    .everyDays(1)
+    .atHour(1)
+    .create();
+  
+  Logger.log('✅ 已設定每日 01:00 自動處理循環任務');
+}
+
+/**
+ * 處理循環任務：檢查所有啟用中的循環任務，到期就建立新一份
+ */
+function processRecurringAssignments() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) {
+    Logger.log('循環任務處理略過：無法取得鎖');
+    return 0;
+  }
+
+  try {
+    const doc = SpreadsheetApp.openById(SHEET_ID);
+    const sheet = getAssignmentSheet(doc);
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) return 0;
+
+    // Read the assignment table once, then resolve child dates in memory.
+    const data = sheet.getRange(2, 1, lastRow - 1, 16).getValues();
+    const today = new Date();
+    const todayStr = Utilities.formatDate(today, "GMT+8", "yyyy-MM-dd");
+    const latestChildByParent = new Map();
+
+    for (let i = 0; i < data.length; i++) {
+      const parentId = data[i][15];
+      const childCreated = data[i][6] ? new Date(data[i][6]) : null;
+      if (!parentId || !childCreated || isNaN(childCreated.getTime())) continue;
+      const previous = latestChildByParent.get(parentId);
+      if (!previous || childCreated > previous) latestChildByParent.set(parentId, childCreated);
+    }
+
+    const newRows = [];
+    for (let i = 0; i < data.length; i++) {
+      const row = data[i];
+      const id = row[0];
+      const isActive = !(row[7] === false || String(row[7]).toLowerCase() === 'false');
+      const recurrence = row[10];
+      const recEndDate = row[11];
+      if (!isActive || !recurrence || recurrence === 'none' || row[15]) continue;
+
+      if (recEndDate) {
+        const endStr = recEndDate instanceof Date
+          ? Utilities.formatDate(recEndDate, "GMT+8", "yyyy-MM-dd")
+          : String(recEndDate).slice(0, 10);
+        if (todayStr > endStr) continue;
+      }
+
+      const createdAt = row[6] ? new Date(row[6]) : null;
+      if (!createdAt || isNaN(createdAt.getTime())) continue;
+      const lastCreatedAt = latestChildByParent.get(id) || createdAt;
+      const daysSinceLast = Math.floor((today - lastCreatedAt) / (1000 * 60 * 60 * 24));
+      const shouldCreate =
+        (recurrence === 'daily' && daysSinceLast >= 1) ||
+        (recurrence === 'weekly' && daysSinceLast >= 7) ||
+        (recurrence === 'monthly' && daysSinceLast >= 30);
+      if (!shouldCreate) continue;
+
+      const newId = 'A' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      newRows.push([
+        newId, row[1] + ' (' + todayStr + ')', row[2], row[3],
+        computeNewDueDate(row[4], recurrence), row[5], new Date(), true,
+        row[8], row[9], 'none', '', row[12] || 'standard',
+        row[13], row[14], id
+      ]);
+    }
+
+    if (newRows.length) {
+      sheet.getRange(lastRow + 1, 1, newRows.length, 16).setValues(newRows);
+    }
+    Logger.log('循環任務處理完成，共建立 ' + newRows.length + ' 份新任務');
+    return newRows.length;
+  } catch (err) {
+    Logger.log('循環任務處理失敗：' + err);
+    throw err;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * 自動推算新一份任務的截止日：以原始 dueDate 為基準加上週期
+ */
+function computeNewDueDate(originalDueDate, recurrence) {
+  if (!originalDueDate) return '';
+  
+  let baseDate;
+  if (originalDueDate instanceof Date) {
+    baseDate = new Date(originalDueDate);
+  } else {
+    const s = String(originalDueDate).slice(0, 10);
+    const parts = s.split('-');
+    if (parts.length !== 3) return '';
+    baseDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  }
+  
+  const today = new Date();
+  // 推進到「今天之後最近的一次截止日」
+  while (baseDate <= today) {
+    if (recurrence === 'daily')   baseDate.setDate(baseDate.getDate() + 1);
+    if (recurrence === 'weekly')  baseDate.setDate(baseDate.getDate() + 7);
+    if (recurrence === 'monthly') baseDate.setMonth(baseDate.getMonth() + 1);
+  }
+  
+  return Utilities.formatDate(baseDate, "GMT+8", "yyyy-MM-dd");
+}
+
+// ==========================================
+// 8. doGet：回傳所有資料（含累計答對數 + 任務新欄位）
+// ==========================================
+function doGet(e) {
+  const doc = SpreadsheetApp.openById(SHEET_ID);
+  const dataSheet = doc.getSheetByName('Data');
+  const userSheet = doc.getSheetByName('Users');
+  const wrongBookSheet = getWrongBookSheet(doc);
+  const assignmentSheet = getAssignmentSheet(doc);
+  const submissionSheet = getAssignmentSubmissionSheet(doc);
+  
+  const userParam = (e && e.parameter && e.parameter.user) ? e.parameter.user : '';
+  const userKey = userParam ? canonicalKey_(userParam) : '';  // 🆕 跨學年穩定 key
+
+  // Read bounded sheet widths. Submissions are only needed for a named user.
+  const userLastRow = userSheet.getLastRow();
+  const userData = userLastRow > 0
+    ? userSheet.getRange(1, 1, userLastRow, 9).getValues()
+    : [];
+  const wrongBookLastRow = wrongBookSheet.getLastRow();
+  const wrongBookData = wrongBookLastRow > 0
+    ? wrongBookSheet.getRange(1, 1, wrongBookLastRow, 8).getValues()
+    : [];
+  const assignmentLastRow = assignmentSheet.getLastRow();
+  const assignmentData = assignmentLastRow > 0
+    ? assignmentSheet.getRange(1, 1, assignmentLastRow, 16).getValues()
+    : [];
+  const submissionLastRow = userParam ? submissionSheet.getLastRow() : 0;
+  const submissionData = submissionLastRow > 0
+    ? submissionSheet.getRange(1, 1, submissionLastRow, 7).getValues()
+    : [];
+
+  // Data is append-only. Scan its narrow date column first, then load the
+  // recent rows at full width instead of reading the whole history every time.
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - 90);
+  const dataLastRow = dataSheet.getLastRow();
+  let firstRecentRow = dataLastRow + 1;
+  if (dataLastRow > 1) {
+    const dateValues = dataSheet.getRange(2, 1, dataLastRow - 1, 1).getValues();
+    for (let i = 0; i < dateValues.length; i++) {
+      const value = dateValues[i][0];
+      if (!value) continue;
+      const rowDate = value instanceof Date ? value : new Date(value);
+      if (rowDate >= cutoff && i + 2 < firstRecentRow) firstRecentRow = i + 2;
+    }
+  }
+  let filteredRecords = [];
+  if (firstRecentRow <= dataLastRow) {
+    const rows = dataSheet.getRange(
+      firstRecentRow, 1, dataLastRow - firstRecentRow + 1, dataSheet.getLastColumn()
+    ).getValues();
+    filteredRecords = rows.filter(function(row) {
+      if (!row[0]) return false;
+      const rowDate = row[0] instanceof Date ? row[0] : new Date(row[0]);
+      return rowDate >= cutoff;
+    });
+  }
+
+  let userWrongBook = {};
+  let userCumulativeCorrect = 0;
+  
+  if (userParam) {
+    // 解析錯題簿（🆕 用 canonical 比對，升班後仍撈得到）
+    for (let i = 1; i < wrongBookData.length; i++) {
+      const row = wrongBookData[i];
+      if (row[1] && canonicalKey_(row[0]) === userKey) {
+        try {
+          userWrongBook[String(row[1])] = {
+            correctStreak: Number(row[3]) || 0,
+            wrongCount: Number(row[4]) || 0,
+            addedAt: row[5] ? new Date(row[5]).getTime() : 0,
+            lastWrongAt: row[6] ? new Date(row[6]).getTime() : 0,
+            lastReviewAt: row[7] ? new Date(row[7]).getTime() : 0
+          };
+        } catch (err) {}
+      }
+    }
+    
+    // 取出該用戶的累計答對題目數（🆕 用 canonical 比對）
+    for (let i = 1; i < userData.length; i++) {
+      if (canonicalKey_(userData[i][0]) === userKey) {
+        userCumulativeCorrect = Number(userData[i][8]) || 0;
+        break;
+      }
+    }
+  }
+  
+  // 取出所有「啟用中」的任務
+  const assignments = [];
+  for (let i = 1; i < assignmentData.length; i++) {
+    const row = assignmentData[i];
+    if (!row[0]) continue;
+    const isActive = row[7] === false || row[7] === 'FALSE' || String(row[7]).toLowerCase() === 'false' ? false : true;
+    if (!isActive) continue;
+    
+    let targetStudents = [];
+    const rawTargetStudents = row[9];
+    if (rawTargetStudents) {
+      try {
+        const parsed = JSON.parse(String(rawTargetStudents));
+        if (Array.isArray(parsed)) targetStudents = parsed;
+      } catch (err) {}
+    }
+    
+    const targetForm = row[8] ? String(row[8]).trim() : 'All';
+    
+    const recurrence = row[10] ? String(row[10]).trim() : 'none';
+    const recurrenceEndDate = row[11] 
+      ? (row[11] instanceof Date 
+          ? Utilities.formatDate(row[11], "GMT+8", "yyyy-MM-dd") 
+          : String(row[11]).slice(0, 10))
+      : '';
+    const taskType = row[12] ? String(row[12]).trim() : 'standard';
+    const timeLimitMin = row[13] !== '' && row[13] !== null && row[13] !== undefined 
+      ? Number(row[13]) || null : null;
+    const targetCorrect = row[14] !== '' && row[14] !== null && row[14] !== undefined 
+      ? Number(row[14]) || null : null;
+    const parentAssignmentId = row[15] ? String(row[15]).trim() : '';
+    
+    assignments.push({
+      id: row[0],
+      title: row[1] || '',
+      scope: row[2] || '',
+      questionCount: Number(row[3]) || 20,
+      dueDate: row[4] ? (row[4] instanceof Date ? Utilities.formatDate(row[4], "GMT+8", "yyyy-MM-dd") : String(row[4])) : '',
+      createdBy: row[5] || '',
+      createdAt: row[6] ? new Date(row[6]).getTime() : 0,
+      active: true,
+      targetForm: targetForm,
+      targetStudents: targetStudents,
+      recurrence: recurrence,
+      recurrenceEndDate: recurrenceEndDate,
+      taskType: taskType,
+      timeLimitMin: timeLimitMin,
+      targetCorrect: targetCorrect,
+      parentAssignmentId: parentAssignmentId
+    });
+  }
+  assignments.sort((a, b) => b.createdAt - a.createdAt);
+  
+  // 取出指定用戶的提交記錄（🆕 用 canonical 比對，撈得到舊名字提交）
+  const mySubmissions = [];
+  if (userParam) {
+    for (let i = 1; i < submissionData.length; i++) {
+      const row = submissionData[i];
+      if (canonicalKey_(row[1]) === userKey) {
+        mySubmissions.push({
+          assignmentId: row[0],
+          studentName: row[1],
+          score: Number(row[2]) || 0,
+          total: Number(row[3]) || 0,
+          accuracy: Number(row[4]) || 0,
+          timeMs: Number(row[5]) || 0,
+          submittedAt: row[6] ? new Date(row[6]).getTime() : 0
+        });
+      }
+    }
+  }
+  
+  // 🆕 全班錯題本聚合（給教師儀表板「班級易錯題 Top 10」用）
+  // 結構：{ 學生原始全名: { 題目ID: { wrongCount, correctStreak, ... } } }
+  const wrongBookAll = {};
+  for (let i = 1; i < wrongBookData.length; i++) {
+    const row = wrongBookData[i];
+    const sName = String(row[0] || '').trim();
+    const qId = row[1] ? String(row[1]) : '';
+    if (!sName || !qId) continue;
+    if (!wrongBookAll[sName]) wrongBookAll[sName] = {};
+    wrongBookAll[sName][qId] = {
+      correctStreak: Number(row[3]) || 0,
+      wrongCount:    Number(row[4]) || 0,
+      addedAt:       row[5] ? new Date(row[5]).getTime() : 0,
+      lastWrongAt:   row[6] ? new Date(row[6]).getTime() : 0,
+      lastReviewAt:  row[7] ? new Date(row[7]).getTime() : 0
+    };
+  }
+
+  const response = {
+    records: filteredRecords,
+    users: userData.slice(1),
+    wrongBook: userWrongBook,
+    wrongBookAll: wrongBookAll,
+    cumulativeCorrect: userCumulativeCorrect,
+    assignments: assignments,
+    mySubmissions: mySubmissions
+  };
+  
+  return jsonOut(response);
+}

@@ -1,0 +1,15 @@
+{
+  "name": "hinhinstudywithyou",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "@babel/core": "7.26.10",
+    "@babel/preset-env": "7.26.9",
+    "@babel/preset-react": "7.26.3",
+    "terser": "5.39.0"
+  }
+}
