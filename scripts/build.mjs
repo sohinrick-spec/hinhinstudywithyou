@@ -5,7 +5,7 @@ import { minify } from "terser";
 
 const root = process.cwd();
 const out = path.join(root, "dist");
-const ignored = new Set([".git", ".github", "node_modules", "dist"]);
+const ignored = new Set([".git", ".github", "node_modules", "dist", "backend"]);
 
 fs.rmSync(out, { recursive: true, force: true });
 for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
