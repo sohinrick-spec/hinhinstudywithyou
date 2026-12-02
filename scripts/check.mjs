@@ -34,7 +34,7 @@ if (!fs.existsSync(backendPath)) {
 
   const post = backend.slice(backend.indexOf("function doPost(e)"), backend.indexOf("\nfunction ", backend.indexOf("function doPost(e)") + 10));
   const recurring = backend.slice(backend.indexOf("function processRecurringAssignments()"), backend.indexOf("\nfunction computeNewDueDate", backend.indexOf("function processRecurringAssignments()") + 10));
-  const get = backend.slice(backend.indexOf("function doGet(e)"), backend.indexOf("\\nfunction getHomeData_", backend.indexOf("function doGet(e)")));
+  const get = backend.slice(backend.indexOf("function doGet(e)"), backend.indexOf("\nfunction getHomeData_", backend.indexOf("function doGet(e)")));
   const authApi = fs.readFileSync("src/api.js", "utf8");
   const authHooks = fs.readFileSync("src/hooks.js", "utf8");
   const postStart = backend.indexOf("function doPost(e)");
