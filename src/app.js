@@ -24,6 +24,7 @@ function BiologyFlashcardApp() {
 
   // 🆕 [H2 修復] 記錄最近一次成績上傳完成的時間戳，用於週榜去重
   const [currentRunSubmittedAt, setCurrentRunSubmittedAt] = useState(null);
+  const currentRunScore = useRef(null);
 
   const [isWrongBookMode, setIsWrongBookMode] = useState(false);
   const [currentWrongStreak, setCurrentWrongStreak] = useState(0);
@@ -74,8 +75,43 @@ const [mySkipCards, setMySkipCards] = useState(0);
     useWrongBook(userName, leaderboardData, isOnline, refetchLeaderboard);
   const [debugInfo, setDebugInfo] = useState({ error: null });
 
-  const pendingQueueRef = useRef([]);
-  const [pendingSubmitCount, setPendingSubmitCount] = useState(0);
+  const scoreQueue = useMemo(() => {
+    const key = userName && !isGuest && userName !== "訪客 (未登入)"
+      ? 'bio_pending_scores:' + userName
+      : null;
+    let pending = [];
+    if (key) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (Array.isArray(saved)) pending = saved;
+      } catch (error) {
+        console.warn('Could not load pending scores', error);
+      }
+    }
+    return { key, pending, sending: false };
+  }, [userName, isGuest]);
+  const activeScoreQueue = useRef(scoreQueue);
+  const [scoreQueueState, setScoreQueueState] = useState(null);
+  const pendingSubmitCount = scoreQueueState?.queue === scoreQueue
+    ? scoreQueueState.count
+    : scoreQueue.pending.length;
+
+  useEffect(() => {
+    activeScoreQueue.current = scoreQueue;
+  }, [scoreQueue]);
+
+  const saveScoreQueue = useCallback(() => {
+    if (activeScoreQueue.current === scoreQueue) {
+      setScoreQueueState({ queue: scoreQueue, count: scoreQueue.pending.length });
+    }
+    try {
+      localStorage.setItem(scoreQueue.key, JSON.stringify(scoreQueue.pending));
+      return true;
+    } catch (error) {
+      console.warn('Could not save pending scores', error);
+      return false;
+    }
+  }, [scoreQueue]);
 
   useImagePreload(questions, currentIndex, CONFIG.PRELOAD_AHEAD);
 
@@ -136,15 +172,13 @@ const [mySkipCards, setMySkipCards] = useState(0);
             correctCnt >= speedrunTargetCorrect ? "success" : "warning", 4000);
     }
 
-    if (finalResults.length && userName && !isGuest && userName !== "訪客 (未登入)" && activeAssignment) {
+    if (userName && !isGuest && userName !== "訪客 (未登入)" && activeAssignment) {
       api.submitAssignment({
         assignmentId: activeAssignment.id,
         studentName: userName,
         score: correctCnt,
         total: finalResults.length,
-        timeMs: timeUsed,
-        speedrunSuccess: success,
-        targetCorrect: speedrunTargetCorrect
+        timeMs: timeUsed
       }).then(() => {
         setTimeout(refetchLeaderboard, 1500);
       }).catch(error => {
@@ -230,40 +264,47 @@ const [mySkipCards, setMySkipCards] = useState(0);
     }
   }, [currentIndex, isWrongBookMode, questions, wrongBook]);
 
-  useEffect(() => {
-    if (!isOnline) return;
-    if (pendingQueueRef.current.length === 0) return;
-
-    const queue = pendingQueueRef.current.slice();
-    pendingQueueRef.current = [];
-    setPendingSubmitCount(0);
-
-    let succeeded = 0;
-    let failed = 0;
-
-    Promise.all(queue.map(async (payload) => {
-      try {
-        await api.submitGame(payload);
-        succeeded++;
-      } catch (e) {
-        if (e.serverRejected) {
-          toast(`成績未獲接受：${e.message}`, "error", 5000);
-        } else {
-          failed++;
-          pendingQueueRef.current.push(payload);
+  const uploadPendingScores = useCallback(async () => {
+    if (!scoreQueue.key || !isOnline || scoreQueue.sending || !scoreQueue.pending.length) return;
+    scoreQueue.sending = true;
+    let uploaded = false;
+    try {
+      while (scoreQueue.pending.length && activeScoreQueue.current === scoreQueue) {
+        const credential = getGoogleCredential_();
+        const profile = credential && decodeJwtResponse(credential);
+        if (profile?.name !== userName) break;
+        const payload = scoreQueue.pending[0];
+        try {
+          await api.submitGame(payload);
+          uploaded = true;
+          if (currentRunScore.current === payload) setCurrentRunSubmittedAt(Date.now());
+        } catch (error) {
+          if (!error.serverRejected) break;
+          toast(`成績未獲接受：${error.message}`, "error", 5000);
         }
+        scoreQueue.pending.shift();
+        saveScoreQueue();
       }
-    })).then(() => {
-      setPendingSubmitCount(pendingQueueRef.current.length);
-      if (succeeded > 0) {
-        toast(`已成功補送 ${succeeded} 筆成績到雲端！`, "success", 4000);
-        setTimeout(refetchLeaderboard, 2000);
+    } catch (error) {
+      console.warn('Could not upload pending scores', error);
+    } finally {
+      scoreQueue.sending = false;
+      if (uploaded && activeScoreQueue.current === scoreQueue) {
+        refetchLeaderboard();
       }
-      if (failed > 0) {
-        toast(`有 ${failed} 筆成績仍待重送，下次連線時會再嘗試`, "warning", 4000);
-      }
-    });
-  }, [isOnline, toast, refetchLeaderboard]);
+    }
+  }, [scoreQueue, isOnline, userName, toast, refetchLeaderboard, saveScoreQueue]);
+
+  useEffect(() => {
+    if (!isOnline || !scoreQueue.key) return;
+    uploadPendingScores();
+    const retry = setInterval(uploadPendingScores, 15000);
+    window.addEventListener('google-authenticated', uploadPendingScores);
+    return () => {
+      clearInterval(retry);
+      window.removeEventListener('google-authenticated', uploadPendingScores);
+    };
+  }, [isOnline, scoreQueue, uploadPendingScores]);
 
   const filterPool = useCallback(() => {
     const out = [];
@@ -366,6 +407,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     setQuestions(selected);
     setIndex(0);
     setResults([]);
+    currentRunScore.current = null;
     setCurrentRunSubmittedAt(null);
     lastSubmittedIndexRef.current = -1;
     speedrunEndedRef.current = false;
@@ -403,6 +445,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     setQuestions(qs);
     setIndex(0);
     setResults([]);
+    currentRunScore.current = null;
     setCurrentRunSubmittedAt(null);
     lastSubmittedIndexRef.current = -1;
     speedrunEndedRef.current = false;
@@ -439,28 +482,17 @@ const [mySkipCards, setMySkipCards] = useState(0);
       scope: scopeStr
     };
 
-    if (!isOnline) {
-      pendingQueueRef.current.push(payload);
-      setPendingSubmitCount(pendingQueueRef.current.length);
-      toast("目前離線中，成績已暫存,網路恢復後會自動上傳！", "info", 5000);
-      return;
+    if (!scoreQueue.key) return;
+    currentRunScore.current = payload;
+    scoreQueue.pending.push(payload);
+    const saved = saveScoreQueue();
+    if (!saved) {
+      toast("無法在此裝置暫存成績，請保持頁面開啟直至上傳。", "warning", 5000);
+    } else if (!isOnline) {
+      toast("目前離線，成績已暫存在此裝置，連線後會自動上傳。", "info", 5000);
     }
-
-    try {
-      await api.submitGame(payload);
-      setCurrentRunSubmittedAt(Date.now());
-      setTimeout(refetchLeaderboard, 2000);
-    } catch (e) {
-      console.error("提交失敗:", e);
-      if (e.serverRejected) {
-        toast(`成績未獲接受：${e.message}`, "error", 5000);
-        return;
-      }
-      pendingQueueRef.current.push(payload);
-      setPendingSubmitCount(pendingQueueRef.current.length);
-      toast("成績上傳失敗，已加入重試佇列,連線恢復後會自動重送。", "warning", 5000);
-    }
-  }, [isGuest, userName, isWrongBookMode, currentUser, isOnline, toast, refetchLeaderboard]);
+    await uploadPendingScores();
+  }, [isGuest, userName, isWrongBookMode, currentUser, isOnline, scoreQueue, saveScoreQueue, uploadPendingScores, toast]);
 
   const handleQuestionSubmit = useCallback((isCorrect, selectedOption, selectedOrigIdx) => {
     const currentQ = questions[currentIndex];

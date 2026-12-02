@@ -825,7 +825,10 @@ const submittedNames = new Set((report || []).map(r => normalizeNameForMatch(r.s
                   <tr key={i} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50">
                     <td className="py-2 px-2 font-bold text-gray-400">{i + 1}</td>
                     <td className="py-2 px-2 font-medium text-gray-800 dark:text-gray-100">{shortenName(r.studentName)}</td>
-                    <td className="py-2 px-2 text-right font-mono">{r.score}/{r.total}</td>
+                    <td className="py-2 px-2 text-right font-mono">{r.score}/{r.total}
+                      {typeof r.speedrunPassed === 'boolean' && (
+                        <span className="block text-xs">{r.speedrunPassed ? '達標' : '未達標'}</span>
+                      )}</td>
                     <td className={`py-2 px-2 text-right font-bold ${r.accuracy >= 80 ? 'text-green-600 dark:text-green-400' : r.accuracy >= 60 ? 'text-yellow-600 dark:text-yellow-400' : 'text-red-600 dark:text-red-400'}`}>
                       {r.accuracy}%
                     </td>

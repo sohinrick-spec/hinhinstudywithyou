@@ -852,9 +852,11 @@ function getAssignmentSubmissionSheet(doc) {
     sheet = doc.insertSheet('AssignmentSubmissions');
     sheet.appendRow([
       'AssignmentId', 'StudentName', 'Score', 'Total',
-      'Accuracy', 'TimeMs', 'SubmittedAt'
+      'Accuracy', 'TimeMs', 'SubmittedAt', 'SpeedrunPassed'
     ]);
     sheet.setFrozenRows(1);
+  } else if (sheet.getLastColumn() < 8) {
+    sheet.getRange(1, 8).setValue('SpeedrunPassed');
   }
   return sheet;
 }
@@ -951,8 +953,13 @@ function handleSubmitAssignment(sheet, assignmentSheet, userSheet, payload) {
     }
     if (form !== targetForm) return jsonOut({ result: "error", message: "此任務未指派給你的班級" });
   }
-  const sc = Number(score), tt = Number(total), ms = Number(timeMs) || 0;
-  if (!isFinite(sc) || !isFinite(tt) || sc < 0 || tt <= 0 || sc > tt || tt > 100 || ms < 0 || ms > 86400000) {
+  const sc = Number(score), tt = Number(total), ms = Number(timeMs);
+  const isSpeedrun = String(assignment[12]).trim() === 'speedrun';
+  const timeLimitMs = (Number(assignment[13]) || 0) * 60000;
+  const targetCorrect = Number(assignment[14]) || 0;
+  const minimumTotal = isSpeedrun && timeLimitMs > 0 && ms >= timeLimitMs ? 0 : 1;
+  if (!Number.isInteger(sc) || !Number.isInteger(tt) || !Number.isFinite(ms) ||
+      sc < 0 || tt < minimumTotal || sc > tt || tt > 100 || ms < 0 || ms > 86400000) {
     return jsonOut({ result: "error", message: "成績資料無效" });
   }
   const data = sheet.getDataRange().getValues();
@@ -963,7 +970,8 @@ function handleSubmitAssignment(sheet, assignmentSheet, userSheet, payload) {
     }
   }
   
-  const accuracy = Math.round((sc / tt) * 1000) / 10;
+  const accuracy = tt > 0 ? Math.round((sc / tt) * 1000) / 10 : 0;
+  const speedrunPassed = isSpeedrun ? targetCorrect > 0 && sc >= targetCorrect && ms < timeLimitMs : '';
   
   sheet.appendRow([
     assignmentId,
@@ -972,7 +980,8 @@ function handleSubmitAssignment(sheet, assignmentSheet, userSheet, payload) {
     tt,
     accuracy,
     ms,
-    new Date()
+    new Date(),
+    speedrunPassed
   ]);
   
   return jsonOut({ result: "success" });
@@ -997,7 +1006,8 @@ function handleGetAssignmentReport(sheet, payload) {
         total: Number(data[i][3]) || 0,
         accuracy: Number(data[i][4]) || 0,
         timeMs: Number(data[i][5]) || 0,
-        submittedAt: data[i][6] ? new Date(data[i][6]).getTime() : 0
+        submittedAt: data[i][6] ? new Date(data[i][6]).getTime() : 0,
+        speedrunPassed: typeof data[i][7] === 'boolean' ? data[i][7] : null
       });
     }
   }
@@ -1252,7 +1262,7 @@ function getHomeData_(userParam, canViewClassData, payload) {
     : [];
   const submissionLastRow = userParam ? submissionSheet.getLastRow() : 0;
   const submissionData = submissionLastRow > 0
-    ? submissionSheet.getRange(1, 1, submissionLastRow, 7).getValues()
+    ? submissionSheet.getRange(1, 1, submissionLastRow, 8).getValues()
     : [];
 
   // Data is append-only. Scan its narrow date column first, then load the
@@ -1377,7 +1387,8 @@ function getHomeData_(userParam, canViewClassData, payload) {
           total: Number(row[3]) || 0,
           accuracy: Number(row[4]) || 0,
           timeMs: Number(row[5]) || 0,
-          submittedAt: row[6] ? new Date(row[6]).getTime() : 0
+          submittedAt: row[6] ? new Date(row[6]).getTime() : 0,
+          speedrunPassed: typeof row[7] === 'boolean' ? row[7] : null
         });
       }
     }

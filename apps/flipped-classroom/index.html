@@ -312,30 +312,61 @@ const LocalProgress={
   }
 };
 
-/* ===================== 網絡寫入佇列（節流 + beacon flush） ===================== */
+/* ===================== 網絡寫入佇列 ===================== */
+const progressQueueKey=CONFIG.STORAGE.progress+':pending';
 const SaveQueue={
-  pending:new Map(), timer:null, lastError:null,
+  pending:new Map(), timer:null, inFlight:null,
+  restore(){
+    try{
+      const entries=JSON.parse(localStorage.getItem(progressQueueKey));
+      if(Array.isArray(entries))this.pending=new Map(entries);
+    }catch(error){console.warn('無法載入待同步進度',error);}
+  },
+  save(){
+    try{
+      localStorage.setItem(progressQueueKey,JSON.stringify([...this.pending]));
+    }catch(error){console.warn('無法儲存待同步進度',error);}
+  },
   push(key,payload,immediate){
     this.pending.set(key,payload);
-    if(immediate){this.flush();return;}
+    this.save();
+    if(immediate)return this.flush().then(()=>!this.pending.has(key));
     if(!this.timer)this.timer=setTimeout(()=>this.flush(),CONFIG.SAVE_THROTTLE_MS);
+    return null;
   },
-  flush(beacon){
+  flush(){
     if(this.timer){clearTimeout(this.timer);this.timer=null;}
-    if(!this.pending.size)return;
-    const records=[...this.pending.values()];this.pending.clear();
-    if(!isScriptConfigured())return;
-    const body=JSON.stringify({action:'saveProgressBatch',appVersion:APP_VERSION,records});
-    if(beacon&&navigator.sendBeacon){
-      try{navigator.sendBeacon(CONFIG.GOOGLE_SCRIPT_URL,new Blob([body],{type:'text/plain;charset=utf-8'}));return;}catch{}
+    if(this.inFlight)return this.inFlight;
+    if(!this.pending.size||!isScriptConfigured()||navigator.onLine===false)return Promise.resolve();
+    this.inFlight=this.send().finally(()=>{this.inFlight=null;});
+    return this.inFlight;
+  },
+  async send(){
+    try{
+      while(this.pending.size){
+        const entries=[...this.pending].slice(0,10);
+        const records=entries.map(([,record])=>record);
+        const body=JSON.stringify({action:'saveProgressBatch',appVersion:APP_VERSION,records});
+        const response=await fetch(CONFIG.GOOGLE_SCRIPT_URL,{method:'POST',redirect:'follow',
+          headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+        const result=await response.json();
+        if(!response.ok||result?.error||!(result?.ok===true||result?.success===true||result?.result==='success')){
+          throw new Error(result?.error||result?.message||'後端未確認儲存');
+        }
+        for(const [key,record] of entries){
+          if(this.pending.get(key)===record)this.pending.delete(key);
+        }
+        this.save();
+      }
+    }catch(error){
+      console.warn('課堂進度仍待同步',error);
     }
-    fetch(CONFIG.GOOGLE_SCRIPT_URL,{method:'POST',keepalive:true,redirect:'follow',
-      headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(e=>{this.lastError=e;});
   }
 };
-window.addEventListener('pagehide',()=>SaveQueue.flush(true));
-window.addEventListener('beforeunload',()=>SaveQueue.flush(true));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)SaveQueue.flush(true);});
+SaveQueue.restore();
+window.addEventListener('online',()=>SaveQueue.flush());
+setInterval(()=>SaveQueue.flush(),15000);
+SaveQueue.flush();
 
 function registerUserOnLogin(userName, credential){
     if(!userName||userName==='訪客 (未登入)'||!isScriptConfigured())return;
@@ -586,7 +617,7 @@ setAllProgress(Object.keys(merged).length?merged:(hasLocal?local:{}));
       next[lessonId]={...(next[lessonId]||{}),[userName]:normalizeRecord(full)};
       return next;
     });
-    SaveQueue.push(`${lessonId}::${userName}`,full,immediate);
+    return SaveQueue.push(`${lessonId}::${userName}`,full,immediate);
   },[userName]);
 
   const getProgress=useCallback((lessonId,name=userName)=>{
@@ -1250,7 +1281,8 @@ function LessonPlayerScreen({lesson,userName,initialProgress,onSaveProgress,onBa
   const [isPlaying,setIsPlaying]=useState(false);
   const [submitLoading,setSubmitLoading]=useState(false);
   const [resumeAt,setResumeAt]=useState(0);
-  const [saveState,setSaveState]=useState('idle'); // idle|saving|saved
+  const [saveState,setSaveState]=useState('idle');
+  const saveAttemptRef=useRef(0);
 
   const playerRef=useRef(null),containerRef=useRef(null),tickRef=useRef(null),autoSaveRef=useRef(null);
   const answersRef=useRef(answers),completedRef=useRef(completedAt),pctRef=useRef(P.watchPct||0),ignoreSeek=useRef(false);
@@ -1296,9 +1328,14 @@ function LessonPlayerScreen({lesson,userName,initialProgress,onSaveProgress,onBa
     if(!st.startedAt)st.startedAt=rec.startedAt;
     rec.status=computeStatus(lesson,rec);
     st.dirty=false;
+    const attempt=++saveAttemptRef.current;
+    const upload=onSaveProgress(lesson.id,rec,{isAssignment:true,immediate:!!opts.immediate});
+    if(!upload){setSaveState('idle');return;}
     setSaveState('saving');
-    onSaveProgress(lesson.id,rec,{isAssignment:true,immediate:!!opts.immediate});
-    setTimeout(()=>setSaveState('saved'),600);
+    return upload.then(saved=>{
+      if(saveAttemptRef.current===attempt)setSaveState(saved?'saved':'pending');
+      return saved;
+    });
   },[isAssignment,lesson,totalQ,onSaveProgress,currentPct]);
 
   const mark=useCallback(s=>{
@@ -1376,7 +1413,7 @@ function LessonPlayerScreen({lesson,userName,initialProgress,onSaveProgress,onBa
     });
     return ()=>{
       mounted=false;stopTick();
-      if(isAssignment){persist({immediate:true});SaveQueue.flush(true);}
+      if(isAssignment){persist({immediate:true});SaveQueue.flush();}
       if(playerRef.current?.destroy){try{playerRef.current.destroy();}catch{}}
     };
   },[lesson.videoId]);
@@ -1424,8 +1461,12 @@ function LessonPlayerScreen({lesson,userName,initialProgress,onSaveProgress,onBa
     setSubmitLoading(true);
     const now=new Date().toISOString();
     completedRef.current=now;setCompletedAt(now);
-    persist({immediate:true});
-    setTimeout(()=>{setSubmitLoading(false);toast('🎉 課題完成！進度已儲存','success',4000);},400);
+    try{
+      const saved=await persist({immediate:true});
+      toast(saved?'課題完成，進度已同步':'課題已完成，進度等待同步',saved?'success':'warning',4000);
+    }finally{
+      setSubmitLoading(false);
+    }
   }
 
   const remain=Math.max(0,CONFIG.VIDEO_UNLOCK_THRESHOLD-Math.round(watchPct));
@@ -1483,7 +1524,7 @@ function LessonPlayerScreen({lesson,userName,initialProgress,onSaveProgress,onBa
               <span><i className="fas fa-repeat mr-1"></i>{st.sessions} 次播放</span>
               <span className={saveState==='saved'?'text-green-500':''}>
                 <i className={`fas ${saveState==='saving'?'fa-spinner fa-spin':'fa-cloud'} mr-1`}></i>
-                {saveState==='saving'?'儲存中':saveState==='saved'?'已儲存':'自動儲存'}</span></div>
+                {saveState==='saving'?'儲存中':saveState==='saved'?'已同步':saveState==='pending'?'等待同步':'自動儲存'}</span></div>
             {!questionsUnlocked&&<div className="mt-2 text-xs text-amber-600 dark:text-amber-400">
               <i className="fas fa-lock mr-1.5"></i>觀看至 <strong>{CONFIG.VIDEO_UNLOCK_THRESHOLD}%</strong> 解鎖題目（差 {remain}%）</div>}
             {questionsUnlocked&&!completedAt&&totalQ>0&&<div className="mt-2 text-xs text-green-600 dark:text-green-400">
