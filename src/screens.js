@@ -63,7 +63,7 @@ function StartScreen({
 
   return (
     <div className="study-home w-full max-w-6xl px-3 sm:px-5 lg:px-6">
-      <div className="glass-panel w-full p-4 sm:p-6 lg:p-7 rounded-3xl shadow-2xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain custom-scrollbar">
+      <div className="glass-panel w-full p-4 pb-36 sm:p-6 sm:pb-7 lg:p-7 rounded-3xl shadow-2xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain custom-scrollbar">
         <div className="flex items-center gap-3 mb-5 pb-4 border-b border-gray-200/70 dark:border-gray-700">
           <div className="rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 overflow-hidden shadow-md border-2 border-white dark:border-gray-800 w-12 h-12 flex-shrink-0">
             <LoadingImage
@@ -298,7 +298,7 @@ function StartScreen({
 
         <div className="space-y-2">
           <button onClick={onStart} disabled={!canStart}
-            className={`flex w-full min-h-14 font-bold py-3 px-6 rounded-2xl shadow-lg transform transition-all items-center justify-center gap-2 ${
+            className={`hidden sm:flex w-full min-h-14 font-bold py-3 px-6 rounded-2xl shadow-lg transform transition-all items-center justify-center gap-2 ${
               canStart
                 ? 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white hover:scale-[1.02] active:scale-[0.98]'
                 : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-500 cursor-not-allowed'
@@ -368,6 +368,22 @@ function StartScreen({
         </div>
       </div>
 
+      {ReactDOM.createPortal(
+        <div className="sm:hidden fixed inset-x-0 bottom-0 z-[2000] px-3 pt-3 bg-white/95 dark:bg-gray-900/95 border-t border-gray-200 dark:border-gray-700 shadow-[0_-8px_28px_rgba(15,23,42,0.16)] backdrop-blur"
+          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+          <button onClick={onStart} disabled={!canStart}
+            className={`w-full min-h-14 px-4 rounded-2xl font-bold shadow-lg transition-all flex items-center justify-center gap-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+              canStart
+                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white active:scale-[0.98]'
+                : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
+            }`}>
+            <span>{startBtnText}</span>
+            {canStart && <i className="fas fa-arrow-right"></i>}
+            {!questionPoolReady && userName && !questionLoadError && <i className="fas fa-spinner fa-spin"></i>}
+          </button>
+        </div>,
+        document.body
+      )}
       <p className="text-center text-xs text-gray-400 dark:text-gray-600 mt-4 pb-2">
         ©  Hinhinstudywithyou. All Rights Reserved.
       </p>
