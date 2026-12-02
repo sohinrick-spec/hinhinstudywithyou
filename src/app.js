@@ -644,14 +644,14 @@ const [mySkipCards, setMySkipCards] = useState(0);
   const canShowWrongBookBtn = gameState === 'start' && userName && userName !== "訪客 (未登入)";
 
   return (
-    <div className="study-app min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800 transition-colors duration-500 flex items-center justify-center p-3 sm:p-4 relative">
+    <div className={`study-app ${gameState === 'start' ? 'study-app-home' : ''} min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800 transition-colors duration-500 flex items-center justify-center p-3 sm:p-4 relative`}>
 
       <NetworkStatusToast isOnline={isOnline} justReconnected={justReconnected} />
 
       
 
-      <button className="theme-toggle" aria-label={isDark ? '切換淺色模式' : '切換深色模式'} aria-pressed={isDark} title={isDark ? '切換淺色模式' : '切換深色模式'} onClick={() => setIsDark(!isDark)}
-        className="fixed top-4 right-4 z-[999] w-10 h-10 rounded-full bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-yellow-400 flex items-center justify-center transition-all hover:scale-110">
+      <button aria-label={isDark ? '切換淺色模式' : '切換深色模式'} aria-pressed={isDark} title={isDark ? '切換淺色模式' : '切換深色模式'} onClick={() => setIsDark(!isDark)}
+        className="theme-toggle fixed top-4 right-4 z-[999] w-10 h-10 rounded-full bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-yellow-400 flex items-center justify-center transition-all hover:scale-110">
         {isDark ? <i className="fas fa-sun text-lg"></i> : <i className="fas fa-moon text-lg"></i>}
       </button>
 
@@ -679,7 +679,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     onClick={() => setAdminModal({ open: true, target: null, pwd: '', loading: false, error: '' })}
     title="管理員登入"
     aria-label="管理員登入"
-    className="fixed top-[10.25rem] right-4 z-[999] w-10 h-10 rounded-full shadow-lg border flex items-center justify-center transition-all hover:scale-110 text-lg bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300">
+    className="home-admin-toggle fixed top-[10.25rem] right-4 z-[999] w-10 h-10 rounded-full shadow-lg border flex items-center justify-center transition-all hover:scale-110 text-lg bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300">
     <i className="fas fa-user-shield"></i>
   </button>
 )}
