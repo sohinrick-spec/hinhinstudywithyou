@@ -347,7 +347,8 @@ function useGoogleSignIn(userName, onSignIn, needsLogin) {
         client_id: CONFIG.GOOGLE_CLIENT_ID,
         hd: CONFIG.ALLOWED_EMAIL_DOMAIN.replace('@', ''),
         auto_select: true,
-        callback: ({ credential }) => {
+        callback: (response) => {
+          const { credential } = response;
           if (!credential) return;
           const profile = decodeJwtResponse(credential);
           const email = String(profile.email || '').toLowerCase();
@@ -356,7 +357,7 @@ function useGoogleSignIn(userName, onSignIn, needsLogin) {
             return;
           }
           if (userName !== profile.name) onSignIn(profile.name);
-          api.setGoogleCredential(credential);
+          api.setGoogleCredential(response.credential);
         }
       });
       identity.renderButton(button, { theme: "outline", size: "large", text: "continue_with" });
