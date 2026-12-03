@@ -90,9 +90,25 @@ const api = {
     return !!__ADMIN_TOKEN__;
   },
   async fetchQuestions() {
-    const res = await fetch(CONFIG.QUESTION_API_URL);
-    if (!res.ok) throw new Error("題庫載入失敗");
-    return res.json();
+    const [liveResponse, pastPaperQuestions] = await Promise.all([
+      fetch(CONFIG.QUESTION_API_URL),
+      fetch('./assets/past-paper-mcq/questions.json')
+        .then(response => {
+          if (!response.ok) throw new Error('Past-paper question snapshot unavailable');
+          return response.json();
+        })
+        .catch(error => {
+          console.warn('Past-paper question snapshot unavailable', error);
+          return [];
+        })
+    ]);
+    if (!liveResponse.ok) throw new Error("題庫載入失敗");
+    const liveQuestions = await liveResponse.json();
+    if (!Array.isArray(liveQuestions)) throw new Error("題庫格式異常");
+
+    // The deployed question feed can lag behind MCQ_Pool. Prefer live rows when present.
+    const liveIds = new Set(liveQuestions.map(question => String(question.id)));
+    return liveQuestions.concat(pastPaperQuestions.filter(question => !liveIds.has(String(question.id))));
   },
   async fetchLeaderboard() {
     const res = await postMainApi_({ action: "get_home_data", adminToken: __ADMIN_TOKEN__ });
