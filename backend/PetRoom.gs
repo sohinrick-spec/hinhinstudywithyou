@@ -12,8 +12,8 @@ const PET_CARE_ACTIONS_ = ['pet', 'brush', 'toy', 'call', 'playdate'];
 
 function handlePetRoom_(sheet, payload) {
   const user = payload.authUser;
-  if (!user || !user.isTeacher || !user.sub) {
-    return jsonOut({ result: 'error', message: '寵物小家暫供教師預覽。' });
+  if (!user || !user.sub) {
+    return jsonOut({ result: 'error', message: '請登入學校 Google 帳戶以同步寵物。' });
   }
   const headerCell = sheet.getRange(1, PET_ROOM_COLUMN_);
   const header = headerCell.getValue();
@@ -36,10 +36,17 @@ function handlePetRoom_(sheet, payload) {
   if (index < 0) {
     const key = canonicalKey_(user.name);
     const matches = rows.map((row, i) => i > 0 && canonicalKey_(row[0]) === key ? i : -1).filter(i => i >= 0);
-    if (matches.length !== 1) {
-      return jsonOut({ result: 'error', message: matches.length ? '有重複的帳戶資料，請聯絡管理員。' : '找不到你的金幣帳戶。' });
+    if (matches.length > 1) {
+      return jsonOut({ result: 'error', message: '有重複的帳戶資料，請聯絡管理員。' });
     }
-    index = matches[0];
+    index = matches[0] ?? -1;
+    if (index < 0 && ownedRow < 0 && (!payload.command || payload.command === 'get')) {
+      index = rows.length;
+      const newRow = [user.name, 0, '', 0, 0, 0, 0, 0, 0, ''];
+      sheet.appendRow(newRow);
+      rows.push(newRow);
+    }
+    if (index < 0) return jsonOut({ result: 'error', message: '找不到你的金幣帳戶。' });
   }
   if ((ownedRow >= 0 && ownedRow !== index) || (cells[index] && cells[index].subject !== user.sub)) {
     return jsonOut({ result: 'error', message: '無法確認這筆寵物資料的帳戶。' });

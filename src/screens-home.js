@@ -150,11 +150,11 @@ function StartScreen({
                   <div id="googleSignInDiv" className="flex justify-center min-h-11"></div>
                 </div>
               )}
-              {isTeacherUser && isSignedInProfile && !isGuest && !isProfileLoading && !isProfileError && !isProfileMissing ? (
-                <CatRoomTeacherPreview key={userName} userName={userName} demo={petRoomDemo} onWalletChange={onRetryProfile} />
+              {isSignedInProfile && !isGuest && !isProfileLoading && !isProfileError ? (
+                <PetRoom key={userName} userName={userName} demo={petRoomDemo} onWalletChange={onRetryProfile} />
               ) : (
                 <section className="cat-preview-entry cat-preview-maintenance" aria-label="貓舍">
-                  貓舍維修中
+                  登入後可使用溫馨小家
                 </section>
               )}
               {canAccessAdmin ? (
@@ -176,7 +176,7 @@ function StartScreen({
           )}
         </div>
 
-        {!userName && <section className="cat-preview-entry cat-preview-maintenance" aria-label="貓舍">貓舍維修中</section>}
+        {!userName && <section className="cat-preview-entry cat-preview-maintenance" aria-label="貓舍">登入後可使用溫馨小家</section>}
 
         <button type="button" onClick={() => setScopeOpen(open => !open)} disabled={!canChooseScope}
           aria-expanded={scopeOpen && canChooseScope} aria-controls="practice-scope"
@@ -550,7 +550,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
         </summary>
         <div class="cat-preview-panel">
         <header class="cat-preview-header">
-          <div><p class="cat-preview-label">教師預覽 · ${requestRoom ? '雲端同步' : `模擬第 ${day} 日`}</p><h2>溫馨小家</h2></div>
+          <div><p class="cat-preview-label">${requestRoom ? '雲端同步' : `模擬第 ${day} 日`}</p><h2>溫馨小家</h2></div>
           <div class="cat-preview-wallet"><span>金幣 <strong>${coins}</strong></span><span>寵物糧 <strong>${food}</strong></span></div>
         </header>
           <div class="cat-preview-collection">
@@ -771,7 +771,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
   };
 }
 
-function CatRoomTeacherPreview({ userName, demo, onWalletChange }) {
+function PetRoom({ userName, demo, onWalletChange }) {
   const root = React.useRef(null);
   const refreshWallet = React.useRef(onWalletChange);
   refreshWallet.current = onWalletChange;
