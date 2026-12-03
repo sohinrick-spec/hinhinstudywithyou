@@ -29,7 +29,8 @@ if (!fs.existsSync(backendPath)) {
   fail(`Missing backend source: ${backendPath}`);
 } else {
   const backend = fs.readFileSync(backendPath, "utf8");
-  const syntax = spawnSync(process.execPath, ["--check"], { input: backend, encoding: "utf8" });
+  const petRoom = fs.readFileSync("backend/PetRoom.gs", "utf8");
+  const syntax = spawnSync(process.execPath, ["--check"], { input: backend + "\n" + petRoom, encoding: "utf8" });
   if (syntax.status !== 0) fail(`Backend syntax check failed: ${syntax.stderr || syntax.stdout}`);
 
   const post = backend.slice(backend.indexOf("function doPost(e)"), backend.indexOf("\nfunction ", backend.indexOf("function doPost(e)") + 10));
@@ -44,9 +45,11 @@ if (!fs.existsSync(backendPath)) {
   if (!backend.includes("wrongBookAll: canViewClassData ? wrongBookAll : {}")) fail("Student responses must not include class-wide wrong-book data");
   if (!authApi.includes("googleCredential") || !authApi.includes("action: \"get_home_data\"") || !authHooks.includes("api.setGoogleCredential(response.credential)")) fail("Frontend must send Google credentials to authenticated routes");
 
-  if (!post.includes("lock.tryLock(10000)") || !post.includes("if (lockAcquired) lock.releaseLock()")) fail("doPost must guard lock acquisition and release");
+  if (!post.includes("lock.tryLock(10000)") || !post.includes("if (lockAcquired)") || !post.includes("finally {\n        lock.releaseLock();")) fail("doPost must guard lock acquisition and release");
   if (!(post.indexOf("action === 'verify_admin'") < post.indexOf("lock.tryLock(10000)"))) fail("verify_admin should run before taking the write lock");
   if (!(post.indexOf("if (action !== 'get_assignment_report')") < post.indexOf("lock.tryLock(10000)"))) fail("read-only assignment reports should run before taking the write lock");
+  if (!post.includes('return handlePetRoom_(userSheet, payload,') || post.indexOf('lock.tryLock(10000)') > post.indexOf("action === 'pet_room'")) fail("Pet room writes must use the shared quiz wallet lock");
+  if (!petRoom.includes('!user.sub') || !petRoom.includes('state.subject === user.sub')) fail("Pet room must use verified Google account ownership");
   if (!recurring.includes("if (!lock.tryLock(30000))")) fail("Recurring assignment job must stop when the lock is unavailable");
   if (!recurring.includes(".setValues(newRows)") || recurring.includes(".appendRow(")) fail("Recurring assignments should write rows in one batch");
   if (recurring.includes("Utilities.sleep(")) fail("Recurring assignments should not sleep between sheet writes");

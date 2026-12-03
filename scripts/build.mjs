@@ -15,6 +15,9 @@ for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
 
 const indexPath = path.join(root, "index.html");
 let html = fs.readFileSync(indexPath, "utf8");
+const { version } = JSON.parse(fs.readFileSync(path.join(root, "version.json"), "utf8"));
+if (!/^\d{4}\.\d{2}\.\d{2}\.v\d+$/.test(version)) throw new Error("Invalid release version");
+html = html.replace('src="src/version-check.js"', `src="src/version-check.js?v=${version}" data-app-version="${version}"`);
 const babelTag = /<script\b([^>]*\btype=["']text\/babel["'][^>]*)><\/script>/g;
 const matches = [...html.matchAll(babelTag)];
 if (!matches.length) throw new Error("No Babel source scripts found in index.html");

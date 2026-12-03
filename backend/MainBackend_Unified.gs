@@ -224,6 +224,10 @@ function doPost(e) {
       }
     }
     
+    if (action === 'pet_room') {
+      return handlePetRoom_(userSheet, payload, doc.getSheetByName("MCQ_Pool"));
+    }
+
     if (action === 'get_home_data') {
       return getHomeData_(verifiedUser.name, verifiedUser.isTeacher || verifyAdminToken_(payload.adminToken), payload);
     } else if (action === 'buy_item') {
@@ -271,7 +275,13 @@ function doPost(e) {
   } catch (error) {
     return jsonOut({ "result": "error", "error": error.toString() });
   } finally {
-    if (lockAcquired) lock.releaseLock();
+    if (lockAcquired) {
+      try {
+        SpreadsheetApp.flush();
+      } finally {
+        lock.releaseLock();
+      }
+    }
   }
 }
 
