@@ -518,3 +518,69 @@ img, video, canvas, svg { max-inline-size: 100%; }
   .cat-preview-has-reaction .cat-preview-avatar { grid-row: span 2; }
   .cat-preview-has-reaction .cat-preview-chevron { grid-column: 3; grid-row: 1 / span 2; }
 }
+
+html.dark .cat-preview-panel {
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border);
+}
+html.dark .cat-preview p,
+html.dark .cat-preview .cat-preview-label,
+html.dark .cat-preview-cat-name small,
+html.dark .cat-preview-nap-mark { color: var(--ui-muted); }
+html.dark .cat-preview-collection,
+html.dark .cat-preview-test,
+html.dark .cat-preview-wallet span,
+html.dark .cat-preview-playdate,
+html.dark .cat-preview-surprise,
+html.dark .cat-preview button {
+  background: var(--ui-surface-soft);
+  color: var(--ui-ink);
+  border-color: var(--ui-border);
+}
+html.dark .cat-preview-cat { border-color: var(--ui-border); }
+html.dark .cat-preview button:hover:enabled,
+html.dark .cat-preview button[aria-pressed="true"] {
+  background: #295054;
+  border-color: #84c4c4;
+}
+html.dark .cat-preview button:disabled {
+  color: var(--ui-muted);
+  opacity: 1;
+}
+html.dark .cat-preview-sprite { filter: drop-shadow(0 0 1px #b7c8d4); }
+.cat-preview-question-image {
+  display: block;
+  max-width: min(100%, 32rem);
+  max-height: 14rem;
+  object-fit: contain;
+  margin-block: .4rem;
+  background: #fff;
+  border-radius: .25rem;
+}
+.cat-preview button .cat-preview-question-image { max-width: min(100%, 13rem); }
+
+.app-update-notice {
+  position: fixed;
+  inset: auto 1rem 1rem auto;
+  max-width: min(30rem, calc(100vw - 2rem));
+  z-index: 99999;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem;
+  padding: .65rem .8rem;
+  border: 1px solid var(--ui-border);
+  border-radius: .65rem;
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  font-size: .875rem;
+}
+.app-update-notice button {
+  padding: .3rem .55rem;
+  border: 1px solid var(--ui-border);
+  border-radius: .35rem;
+  color: inherit;
+}
+.cat-preview-surprise p,
+.cat-preview-surprise button { white-space: pre-line; }

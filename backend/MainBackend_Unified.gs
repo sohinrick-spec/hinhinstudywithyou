@@ -225,7 +225,7 @@ function doPost(e) {
     }
     
     if (action === 'pet_room') {
-      return handlePetRoom_(userSheet, payload);
+      return handlePetRoom_(userSheet, payload, doc.getSheetByName("MCQ_Pool"));
     }
 
     if (action === 'get_home_data') {

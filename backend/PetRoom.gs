@@ -7,10 +7,37 @@ const PET_CATALOG_IDS_ = [
   'mochi', 'mikan', 'goma', 'sakura', 'sora', 'daifuku', 'azuki', 'yuki',
   'anzu', 'sumire', 'kinako', 'ramune', 'dog-chacha', 'dog-mallow', 'dog-cookie', 'dog-peach'
 ];
-const PET_CHALLENGE_ANSWERS_ = [1, 0, 2];
 const PET_CARE_ACTIONS_ = ['pet', 'brush', 'toy', 'call', 'playdate'];
 
-function handlePetRoom_(sheet, payload) {
+function pickPetQuestion_(pool, previousId) {
+  if (!pool || pool.getLastRow() < 2) return null;
+  const headers = pool.getRange(1, 1, 1, pool.getLastColumn()).getValues()[0];
+  const required = ['id', 'question', 'correctIndex', 'opt_0', 'opt_1', 'opt_2', 'opt_3'];
+  if (required.some(header => !headers.includes(header))) return null;
+  const columns = Object.fromEntries(headers.map((header, i) => [header, i]));
+  const clean = value => String(value ?? '').trim();
+  const image = value => /^https:\/\/[^\s]+$/i.test(clean(value)) ? clean(value) : '';
+  const rows = pool.getRange(2, 1, pool.getLastRow() - 1, headers.length).getValues();
+  const candidates = [];
+  rows.forEach(row => {
+    const id = clean(row[columns.id]);
+    const raw = clean(row[columns.correctIndex]);
+    const correctIndex = /^[0-3]$/.test(raw) ? Number(raw) : /^[A-D]$/i.test(raw) ? raw.toUpperCase().charCodeAt(0) - 65 : -1;
+    if (!id || correctIndex < 0) return;
+    const options = [0, 1, 2, 3].map(i => ({
+      text: clean(row[columns['opt_' + i]]), image: image(row[columns['opt_' + i + '_img']])
+    }));
+    const prompt = clean(row[columns.question]);
+    const questionImage = image(row[columns.question_img]);
+    if ((!prompt && !questionImage) || options.some(option => !option.text && !option.image)) return;
+    candidates.push({ id, prompt, image: questionImage, options, correctIndex });
+  });
+  const available = candidates.filter(question => question.id !== previousId);
+  const choices = available.length ? available : candidates;
+  return choices.length ? choices[Math.floor(Math.random() * choices.length)] : null;
+}
+
+function handlePetRoom_(sheet, payload, pool) {
   const user = payload.authUser;
   if (!user || !user.sub) {
     return jsonOut({ result: 'error', message: '請登入學校 Google 帳戶以同步寵物。' });
@@ -71,6 +98,7 @@ function handlePetRoom_(sheet, payload) {
     state.fed = false;
     state.interactions = [];
     state.surprise = null;
+    state.challenge = null;
     state.surpriseUsed = false;
     if (missed) {
       state.bonds = state.bonds.map(bond => Math.max(0, bond - 10 * missed));
@@ -80,6 +108,11 @@ function handlePetRoom_(sheet, payload) {
   }
 
   const command = payload.command || 'get';
+  if (state.surprise && !state.challenge && command === 'get') {
+    state.challenge = pickPetQuestion_(pool, state.lastQuestionId);
+    if (!state.challenge) state.surprise = null;
+    dirty = true;
+  }
   let applied = false;
   if (command !== 'get') {
     if (dirty || payload.version !== state.version) {
@@ -120,15 +153,21 @@ function handlePetRoom_(sheet, payload) {
         const eligible = participants.filter(i => state.bonds[i] < 100);
         if (!state.surpriseUsed && !state.surprise && eligible.length &&
             (command === 'playdate' || state.interactions.length >= 2)) {
-          state.surprise = eligible;
-          message = '發現隱藏任務！';
-          dirty = true;
+          const question = pickPetQuestion_(pool, state.lastQuestionId);
+          if (question) {
+            state.surprise = eligible;
+            state.challenge = question;
+            message = '發現隱藏任務！';
+            dirty = true;
+          }
         }
-      } else if (command === 'answer' && state.surprise && Number.isInteger(payload.answer)) {
-        if (payload.answer !== PET_CHALLENGE_ANSWERS_[(state.day - 1) % PET_CHALLENGE_ANSWERS_.length]) {
+      } else if (command === 'answer' && state.surprise && state.challenge && payload.questionId === state.challenge.id && Number.isInteger(payload.answer)) {
+        if (payload.answer !== state.challenge.correctIndex) {
           message = '再想一想，可以重試。';
         } else {
           state.surprise.forEach(i => { state.bonds[i] = Math.min(100, state.bonds[i] + 10); });
+          state.lastQuestionId = state.challenge.id;
+          state.challenge = null;
           state.surprise = null;
           state.surpriseUsed = true;
           message = '答對了！參與的寵物獲得最多 10 親密度。';
@@ -158,6 +197,7 @@ function handlePetRoom_(sheet, payload) {
     SpreadsheetApp.flush();
   }
 
-  const { subject, loginDay, ...room } = state;
-  return jsonOut({ result: 'success', room: { ...room, coins }, message, applied });
+  const { subject, loginDay, challenge, lastQuestionId, ...room } = state;
+  const question = challenge ? { id: challenge.id, prompt: challenge.prompt, image: challenge.image, options: challenge.options } : null;
+  return jsonOut({ result: 'success', room: { ...room, coins, question }, message, applied });
 }

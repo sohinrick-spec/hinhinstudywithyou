@@ -515,7 +515,13 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
     const { day, coins, food, answered, reviewed, fed, bonds, selected, surprise } = state;
     const companionIndex = bonds.length > 1 ? (selected + 1) % bonds.length : null;
     const companion = companionIndex === null ? null : cats[companionIndex];
-    const question = surpriseQuestions[(day - 1) % surpriseQuestions.length];
+    const sample = surpriseQuestions[(day - 1) % surpriseQuestions.length];
+    const question = state.question || { prompt: sample[0], options: sample[1].map(text => ({ text })) };
+    const escapeText = value => String(value || '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[c]);
+    const questionImage = (url, alt) => /^https:\/\/[^\s]+$/i.test(url || '')
+      ? `<img class="cat-preview-question-image" src="${escapeText(url)}" alt="${alt}">` : '';
     const activeCat = cats[selected];
     const animalLabel = activeCat.dog ? '狗' : '貓';
     const bond = bonds[selected];
@@ -564,9 +570,10 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
             ${surprise ? `<section class="cat-preview-surprise" aria-label="隱藏任務">
               <h3>隱藏任務 · ${surprise.length > 1 ? '好朋友的挑戰' : '寵物的考驗'}</h3>
               <p>${surprise.map(index => cats[index].name).join('、')}邀請你答一道生物題，答對可獲得最多 ${surpriseReward} 親密度。</p>
-              <p><strong>${question[0]}</strong></p>
+              <p><strong>${escapeText(question.prompt)}</strong></p>
+              ${questionImage(question.image, '題目圖片')}
               <div class="cat-preview-actions">
-                ${question[1].map((option, i) => button('answer-' + i, option)).join('')}
+                ${question.options.map((option, i) => button('answer-' + i, `${'ABCD'[i]}. ${escapeText(option.text)}${questionImage(option.image, '選項 ' + 'ABCD'[i])}`)).join('')}
               </div>
             </section>` : ''}
             <h3 id="cat-preview-collection-label">寵物收藏</h3>
@@ -627,7 +634,8 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
     const focusedArt = cats[collectionIndex]?.art;
     try {
       const response = await requestRoom({ command, petId,
-        answer: command === 'answer' ? Number(argument) : undefined, version: state.version });
+        answer: command === 'answer' ? Number(argument) : undefined,
+        questionId: command === 'answer' ? state.question?.id : undefined, version: state.version });
       if (closed) return;
       const { room, message, applied } = response;
       const owned = room.owned.map(id => catalog.find(cat => cat.art === id));
