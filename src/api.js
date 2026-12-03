@@ -1,26 +1,38 @@
 /* ============================================================================
  * API SERVICE
  * Authenticated calls to the main Apps Script endpoint.
- * The short-lived Google credential is held in sessionStorage for this tab.
+ * The Google credential is shared by tabs until Google’s original expiry.
  * ============================================================================ */
 
 let __ADMIN_TOKEN__ = null;
 const GOOGLE_CREDENTIAL_KEY = "hinhin_google_credential";
 
+let inMemoryGoogleCredential_ = null;
+
+function clearStoredGoogleCredential_() {
+  inMemoryGoogleCredential_ = null;
+  try { localStorage.removeItem(GOOGLE_CREDENTIAL_KEY); } catch (_) {}
+  try { sessionStorage.removeItem(GOOGLE_CREDENTIAL_KEY); } catch (_) {}
+}
+
 function getGoogleCredential_() {
+  let token = inMemoryGoogleCredential_;
   try {
-    const token = sessionStorage.getItem(GOOGLE_CREDENTIAL_KEY);
-    if (!token) return null;
+    token = localStorage.getItem(GOOGLE_CREDENTIAL_KEY) || sessionStorage.getItem(GOOGLE_CREDENTIAL_KEY) || token;
+  } catch (_) {}
+  if (!token) return null;
+  try {
     const payload = decodeJwtResponse(token);
-    if (!payload.exp || payload.exp * 1000 <= Date.now()) {
-      sessionStorage.removeItem(GOOGLE_CREDENTIAL_KEY);
-      return null;
+    if (Number(payload.exp) * 1000 > Date.now()) {
+      try {
+        localStorage.setItem(GOOGLE_CREDENTIAL_KEY, token);
+        sessionStorage.removeItem(GOOGLE_CREDENTIAL_KEY);
+      } catch (_) {}
+      return token;
     }
-    return token;
-  } catch (e) {
-    try { sessionStorage.removeItem(GOOGLE_CREDENTIAL_KEY); } catch (_) {}
-    return null;
-  }
+  } catch (_) {}
+  clearStoredGoogleCredential_();
+  return null;
 }
 
 function googleSignInRequired_() {
@@ -39,7 +51,7 @@ async function postMainApi_(payload) {
   });
   const result = await response.clone().json().catch(() => null);
   if (result?.authRequired && googleCredential === getGoogleCredential_()) {
-    try { sessionStorage.removeItem(GOOGLE_CREDENTIAL_KEY); } catch (_) {}
+    clearStoredGoogleCredential_();
     __ADMIN_TOKEN__ = null;
     throw googleSignInRequired_();
   }
@@ -59,17 +71,28 @@ async function postCheckedMainApi_(payload) {
   return result;
 }
 
+window.addEventListener('storage', event => {
+  if (event.key !== GOOGLE_CREDENTIAL_KEY && event.key !== null) return;
+  inMemoryGoogleCredential_ = null;
+  __ADMIN_TOKEN__ = null;
+  try { sessionStorage.removeItem(GOOGLE_CREDENTIAL_KEY); } catch (_) {}
+  window.dispatchEvent(new CustomEvent(getGoogleCredential_() ? "google-authenticated" : "google-auth-cleared"));
+});
+
 const api = {
   setGoogleCredential(token) {
     if (!token) return;
-    try { sessionStorage.setItem(GOOGLE_CREDENTIAL_KEY, token); } catch (e) {}
+    inMemoryGoogleCredential_ = token;
+    try { localStorage.setItem(GOOGLE_CREDENTIAL_KEY, token); } catch (_) {
+      try { sessionStorage.setItem(GOOGLE_CREDENTIAL_KEY, token); } catch (_) {}
+    }
     window.dispatchEvent(new CustomEvent("google-authenticated"));
   },
   hasGoogleCredential() {
     return !!getGoogleCredential_();
   },
   clearGoogleCredential() {
-    try { sessionStorage.removeItem(GOOGLE_CREDENTIAL_KEY); } catch (e) {}
+    clearStoredGoogleCredential_();
     __ADMIN_TOKEN__ = null;
     window.dispatchEvent(new CustomEvent("google-auth-cleared"));
   },

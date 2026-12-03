@@ -270,9 +270,9 @@ const LeaderboardTable = memo(function LeaderboardTable({ rows, type, currentUse
   );
 });
 
-const UserProfileCard = memo(function UserProfileCard({ user, userName, currentStreak, levelInfo, onLogout, onShowShop, isLoading, isLoadError = false, isMissingUser = false, isGuest = false, onRecover, recoverLabel = "重試載入" }) {
+const UserProfileCard = memo(function UserProfileCard({ user, userName, currentStreak, levelInfo, onLogout, onShowShop, isLoading, isLoadError = false, isMissingUser = false, isGuest = false, needsLogin = false, onRecover, recoverLabel = "重試載入" }) {
   const teacher = isTeacher(userName);
-  const showStatus = !isLoading && !user;
+  const showStatus = !isLoading && (isLoadError || isGuest || isMissingUser || needsLogin);
   return (
     <div className="bg-white dark:bg-gray-800 border-2 border-indigo-100 dark:border-indigo-800 rounded-xl p-4 shadow-sm transition-all relative overflow-hidden mb-2">
       <button onClick={onShowShop}
@@ -314,11 +314,7 @@ const UserProfileCard = memo(function UserProfileCard({ user, userName, currentS
               <div className="text-xs text-indigo-600 dark:text-indigo-300 font-bold mt-1 flex items-center bg-indigo-50 dark:bg-indigo-900/50 px-2 py-1 rounded-full inline-block">
                 <i className="fas fa-medal mr-1" aria-hidden="true"></i>{levelInfo.title}
               </div>
-            ) : (
-              <div className="text-xs text-gray-600 dark:text-gray-300 font-semibold mt-1">
-                {isLoadError ? "進度暫時無法載入" : isMissingUser ? "尚未找到此登入名稱的紀錄" : isGuest ? "訪客模式" : "進度尚未載入"}
-              </div>
-            )}
+            ) : null}
           </div>
         </div>
         <button onClick={onLogout}
@@ -344,13 +340,13 @@ const UserProfileCard = memo(function UserProfileCard({ user, userName, currentS
             <i className={isLoadError ? "fas fa-triangle-exclamation mt-0.5" : "fas fa-circle-info mt-0.5"} aria-hidden="true"></i>
             <div className="min-w-0 flex-1">
               <p className="font-bold">
-                {isLoadError
-                  ? (user ? "暫時無法同步進度，現正顯示上次載入的資料。" : "暫時無法連接進度服務，請稍後重試。")
-                  : isMissingUser
-                    ? "找不到此登入名稱的紀錄；你的其他資料不會因此被重設。"
+                {needsLogin
+                  ? "請使用學校 Google 帳戶重新連接進度。"
+                  : isLoadError
+                    ? (user ? "暫時無法同步，現正顯示上次載入的進度。" : "暫時無法同步進度，請稍後重試。")
                     : isGuest
                       ? "訪客模式不會保存練習進度。"
-                      : "目前沒有可顯示的進度。"}
+                      : "完成第一次練習後，這裡會顯示你的進度。"}
               </p>
               {(isLoadError || isMissingUser) && onRecover && (
                 <button type="button" onClick={onRecover}

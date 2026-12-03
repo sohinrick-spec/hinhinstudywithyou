@@ -61,6 +61,16 @@ function usePersistedUser() {
   }, []);
 
   useEffect(() => {
+    const syncAccount = event => {
+      if (event.key === CONFIG.STORAGE.username || event.key === null) {
+        setUserName(event.newValue || "");
+      }
+    };
+    window.addEventListener("storage", syncAccount);
+    return () => window.removeEventListener("storage", syncAccount);
+  }, []);
+
+  useEffect(() => {
     if (userName && userName !== "訪客 (未登入)") document.body.classList.add('logged-in');
     else document.body.classList.remove('logged-in');
   }, [userName]);
@@ -244,7 +254,7 @@ function useLeaderboard(userName) {
       return;
     }
     const credential = getGoogleCredential_();
-    if (!credential || decodeJwtResponse(credential).name !== userName) {
+    if (!credential || String(decodeJwtResponse(credential).name || "").trim() !== userName.trim()) {
       requestRef.current = null;
       setSnapshot({ userName, data: null, error: googleSignInRequired_(), loading: false });
       return;
@@ -356,8 +366,9 @@ function useGoogleSignIn(userName, onSignIn, needsLogin) {
             toast(`請使用學校的 ${CONFIG.ALLOWED_EMAIL_DOMAIN} 帳戶登入。`, "warning", 5000);
             return;
           }
-          if (userName !== profile.name) onSignIn(profile.name);
+          const verifiedName = profile.name.trim();
           api.setGoogleCredential(response.credential);
+          if (userName !== verifiedName) onSignIn(verifiedName);
         }
       });
       identity.renderButton(button, { theme: "outline", size: "large", text: "continue_with" });

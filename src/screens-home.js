@@ -21,7 +21,7 @@ function StartScreen({
   const isProfileLoading = isSignedInProfile && !leaderboardData && (profileLoading || !profileError);
   const isProfileError = isSignedInProfile && !!profileError;
   const isProfileMissing = isSignedInProfile && !isProfileLoading && !isProfileError && !!leaderboardData && !user;
-  const profileNeedsLogin = isSignedInProfile && (!!profileError?.authRequired || (isProfileError && /登入已過期|請重新登入/.test(String(profileError))));
+  const profileNeedsLogin = isSignedInProfile && !!profileError?.authRequired;
   const isTeacherUser = isTeacher(userName);
   const canAccessAdmin = isTeacherUser || isAdminUnlocked;   // 🆕 老師 或 已解鎖管理員
 
@@ -138,25 +138,21 @@ function StartScreen({
                 isLoading={isProfileLoading}
                 isLoadError={isProfileError && !profileNeedsLogin}
                 isMissingUser={isProfileMissing}
+                needsLogin={profileNeedsLogin}
                 isGuest={isGuest || userName === "訪客 (未登入)"}
-                onRecover={profileNeedsLogin ? undefined : onRetryProfile}
+                onRecover={isProfileError && !profileNeedsLogin ? onRetryProfile : undefined}
                 recoverLabel={profileNeedsLogin ? "重新登入" : "重試載入"}
                 onLogout={signOut}
                 onShowShop={onShowShop}
               />
               {profileNeedsLogin && (
                 <div className="mt-3 text-center">
-                  <p className="mb-2 text-sm text-gray-600 dark:text-gray-300">連接學校 Google 帳戶以同步進度。</p>
                   <div id="googleSignInDiv" className="flex justify-center min-h-11"></div>
                 </div>
               )}
               {isSignedInProfile && !isGuest && !isProfileLoading && !isProfileError ? (
                 <PetRoom key={userName} userName={userName} demo={petRoomDemo} onWalletChange={onRetryProfile} />
-              ) : (
-                <section className="cat-preview-entry cat-preview-maintenance" aria-label="貓舍">
-                  登入後可使用溫馨小家
-                </section>
-              )}
+              ) : null}
               {canAccessAdmin ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3" aria-label="教師工具">
                   <button onClick={onShowTeacherStats}
