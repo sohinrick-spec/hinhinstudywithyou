@@ -10,16 +10,18 @@ function StartScreen({
   settings, setSettings, mcqCount, questionLoadError, onReloadQuestions,
   myAssignments, onStartAssignment, onShowAssignmentAdmin,
   cumulativeCorrect, onShowWrongBook, wrongBookCount,
-  dailyQuestStats, onClaimQuest, isAdminUnlocked,
-  profileLoading = false, profileError = null, onRetryProfile
+  isAdminUnlocked,
+  profileLoading = false, profileError = null, onRetryProfile, petRoomDemo = false
 }) {
+  const [scopeOpen, setScopeOpen] = React.useState(false);
+  React.useEffect(() => { setScopeOpen(false); }, [userName]);
   const user = useMemo(() => findUser(leaderboardData, userName), [leaderboardData, userName]);
   const levelInfo = getLevelInfo(user?.totalQuestions || 0);
   const isSignedInProfile = !!userName && userName !== "訪客 (未登入)";
   const isProfileLoading = isSignedInProfile && !leaderboardData && (profileLoading || !profileError);
   const isProfileError = isSignedInProfile && !!profileError;
   const isProfileMissing = isSignedInProfile && !isProfileLoading && !isProfileError && !!leaderboardData && !user;
-  const profileNeedsLogin = isSignedInProfile && !!profileError?.authRequired;
+  const profileNeedsLogin = isSignedInProfile && (!!profileError?.authRequired || (isProfileError && /登入已過期|請重新登入/.test(String(profileError))));
   const isTeacherUser = isTeacher(userName);
   const canAccessAdmin = isTeacherUser || isAdminUnlocked;   // 🆕 老師 或 已解鎖管理員
 
@@ -36,7 +38,7 @@ function StartScreen({
 
   const signOut = () => {
     window.google?.accounts?.id?.disableAutoSelect();
-    api.clearGoogleCredential();
+    if (!petRoomDemo) api.clearGoogleCredential();
     setUserName("");
   };
 
@@ -62,7 +64,8 @@ function StartScreen({
   const isElectiveValid = !settings.enableElective || (settings.selectedElectives && settings.selectedElectives.length >= 1);
   const isAnyMode       = settings.enableCore || settings.enableElective;
   const questionPoolReady = mcqCount > 0;
-  const canStart        = userName && isAnyMode && isCoreValid && isElectiveValid && questionPoolReady;
+  const canChooseScope  = !!userName && questionPoolReady && !questionLoadError;
+  const canStart        = canChooseScope && isAnyMode && isCoreValid && isElectiveValid;
 
   const startBtnText = !userName ? "請先驗證學生身分"
     : questionLoadError ? "題庫載入失敗，請重試"
@@ -70,12 +73,12 @@ function StartScreen({
     : !isAnyMode ? "請選擇至少一種模式"
     : !isCoreValid ? "核心課題需選至少1課"
     : !isElectiveValid ? "選修單元需選至少1個"
-    : `開始練習 (${CONFIG.QUESTIONS_PER_SESSION}題)`;
+    : `確認並開始（${settings.count ?? CONFIG.QUESTIONS_PER_SESSION} 題）`;
 
   return (
     <div className="study-home w-full max-w-6xl px-3 sm:px-5 lg:px-6">
       <div className="glass-panel w-full p-4 pb-6 sm:p-6 sm:pb-7 lg:p-7 rounded-3xl shadow-2xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain custom-scrollbar">
-        <div className="flex items-center gap-3 mb-5 pb-4 border-b border-gray-200/70 dark:border-gray-700">
+        <div className="study-home-header flex items-center gap-3 mb-5 pb-4 border-b border-gray-200/70 dark:border-gray-700">
           <div className="rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 overflow-hidden shadow-md border-2 border-white dark:border-gray-800 w-12 h-12 flex-shrink-0">
             <LoadingImage
               src="https://i.imgur.com/wZLVI47.jpeg"
@@ -90,23 +93,22 @@ function StartScreen({
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-5" aria-label="其他學習工具">
+        <div className="study-home-shortcuts grid grid-cols-3 gap-2 sm:gap-3 mb-5" aria-label="其他學習工具">
           <button type="button" onClick={onShowFlipped} aria-label="反轉課堂" className="aspect-square min-h-0 p-2 sm:aspect-auto sm:min-h-16 sm:p-3 rounded-2xl text-center sm:text-left border border-indigo-200 dark:border-indigo-800 bg-indigo-50/80 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 active:scale-[0.99] transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
-            <span className="w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl" aria-hidden="true">🎬</span>
+            <span className="study-home-shortcut-icon w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl" aria-hidden="true">🎬</span>
             <span><span className="block text-[11px] leading-tight sm:text-base font-bold text-gray-800 dark:text-gray-100">反轉課堂</span><span className="hidden sm:block text-xs text-gray-500 dark:text-gray-400">影片與預習</span></span>
           </button>
           <button type="button" onClick={onShowSimulation} aria-label="互動模擬" className="aspect-square min-h-0 p-2 sm:aspect-auto sm:min-h-16 sm:p-3 rounded-2xl text-center sm:text-left border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 active:scale-[0.99] transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
-            <span className="w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl" aria-hidden="true">🎮</span>
+            <span className="study-home-shortcut-icon w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl" aria-hidden="true">🎮</span>
             <span><span className="block text-[11px] leading-tight sm:text-base font-bold text-gray-800 dark:text-gray-100">互動模擬</span><span className="hidden sm:block text-xs text-gray-500 dark:text-gray-400">探索生物概念</span></span>
           </button>
           <button type="button" onClick={onShowReflection} aria-label="課堂學習心得" className="aspect-square min-h-0 p-2 sm:aspect-auto sm:min-h-16 sm:p-3 rounded-2xl text-center sm:text-left border border-sky-200 dark:border-sky-800 bg-sky-50/80 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/60 active:scale-[0.99] transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
-            <span className="w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 rounded-xl bg-sky-600 text-white flex items-center justify-center text-xl" aria-hidden="true">📝</span>
+            <span className="study-home-shortcut-icon w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 rounded-xl bg-sky-600 text-white flex items-center justify-center text-xl" aria-hidden="true">📝</span>
             <span><span className="block text-[11px] leading-tight sm:text-base font-bold text-gray-800 dark:text-gray-100">課堂學習心得</span><span className="hidden sm:block text-xs text-gray-500 dark:text-gray-400">LessonReflection</span></span>
           </button>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start">
-          <div className="space-y-4">
+        <div className="space-y-4">
         <div className="mb-0">
           <label className="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2">
             學生身分驗證 <span className="text-red-500">*</span>
@@ -138,6 +140,7 @@ function StartScreen({
                 isMissingUser={isProfileMissing}
                 isGuest={isGuest || userName === "訪客 (未登入)"}
                 onRecover={profileNeedsLogin ? undefined : onRetryProfile}
+                recoverLabel={profileNeedsLogin ? "重新登入" : "重試載入"}
                 onLogout={signOut}
                 onShowShop={onShowShop}
               />
@@ -146,6 +149,13 @@ function StartScreen({
                   <p className="mb-2 text-sm text-gray-600 dark:text-gray-300">連接學校 Google 帳戶以同步進度。</p>
                   <div id="googleSignInDiv" className="flex justify-center min-h-11"></div>
                 </div>
+              )}
+              {isTeacherUser && isSignedInProfile && !isGuest && !isProfileLoading && !isProfileError && !isProfileMissing ? (
+                <CatRoomTeacherPreview key={userName} userName={userName} demo={petRoomDemo} onWalletChange={onRetryProfile} />
+              ) : (
+                <section className="cat-preview-entry cat-preview-maintenance" aria-label="貓舍">
+                  貓舍維修中
+                </section>
               )}
               {canAccessAdmin ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3" aria-label="教師工具">
@@ -161,76 +171,22 @@ function StartScreen({
                     <i className="fas fa-clipboard-list"></i>
                   </button>
                 </div>
-              ) : !isGuest && dailyQuestStats ? (
-                <DailyQuestPanel
-                  stats={dailyQuestStats}
-                  userName={userName}
-                  isGuest={isGuest}
-                  onClaim={onClaimQuest}
-                />
               ) : null}
             </>
           )}
         </div>
 
-        <button onClick={onStart} disabled={!canStart}
-          className={`w-full min-h-14 font-bold py-3 px-5 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 ${
-            canStart
-              ? 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white hover:scale-[1.01] active:scale-[0.98]'
-              : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
-          }`}>
-          <span>{startBtnText}</span>
-          {canStart && <i className="fas fa-arrow-right"></i>}
-          {!questionPoolReady && userName && !questionLoadError && <i className="fas fa-spinner fa-spin"></i>}
+        {!userName && <section className="cat-preview-entry cat-preview-maintenance" aria-label="貓舍">貓舍維修中</section>}
+
+        <button type="button" onClick={() => setScopeOpen(open => !open)} disabled={!canChooseScope}
+          aria-expanded={scopeOpen && canChooseScope} aria-controls="practice-scope"
+          className="w-full min-h-14 font-bold py-3 px-5 rounded-2xl transition-colors bg-indigo-600 hover:bg-indigo-700 text-white disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed">
+          {canChooseScope ? (scopeOpen ? '收起練習設定' : '開始練習') : startBtnText}
         </button>
 
-        {/* 🆕 待辦任務卡（學生端） */}
-        {userName && userName !== "訪客 (未登入)" && !isTeacherUser &&
-          myAssignments && myAssignments.pending.length > 0 && (
-          <div className="mb-2 p-2 rounded-xl border-2 border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20">
-            <div className="flex items-center gap-2 mb-1">
-              <i className="fas fa-bullhorn text-amber-600 dark:text-amber-400"></i>
-              <span className="font-bold text-amber-700 dark:text-amber-300">
-                當前任務
-              </span>
-              <span className="text-xs bg-amber-200 dark:bg-amber-800 text-amber-800 dark:text-amber-200 px-2 py-0.5 rounded-full font-bold">
-                {myAssignments.pending.length} 份待完成
-              </span>
-            </div>
-            <div className="space-y-2">
-              {myAssignments.pending.map(a => (
-                <button key={a.id} onClick={() => onStartAssignment(a)}
-                  className="w-full text-left p-3 bg-white dark:bg-gray-800 rounded-lg border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-all hover:scale-[1.01] flex items-center justify-between">
-                  <div className="flex-1 min-w-0">
-                    <div className="font-bold text-gray-800 dark:text-gray-100 truncate">{a.title}</div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate" title={a.scope}>
-  <i className="fas fa-book mr-1"></i>範圍：{formatScopeShort(a.scope, 3)} · {a.questionCount} 題
-                      {a.dueDate && (
-                        <span className="ml-2 text-red-500 dark:text-red-400">
-                          <i className="fas fa-clock mr-0.5"></i>截止 {String(a.dueDate).slice(0, 10)}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <i className="fas fa-arrow-right text-amber-500 ml-2"></i>
-                </button>
-              ))}
-            </div>
-            {myAssignments.submitted.length > 0 && (
-              <div className="mt-2 pt-2 border-t border-amber-200 dark:border-amber-800 text-xs text-amber-700 dark:text-amber-400">
-                <i className="fas fa-check-circle mr-1"></i>
-                已完成 {myAssignments.submitted.length} 份任務
-              </div>
-            )}
-          </div>
-        )}
-
-          </div>
+        <section id="practice-scope" className="space-y-3" hidden={!scopeOpen || !canChooseScope} aria-label="練習範圍">
           <div className="min-w-0">
-            <div className="flex items-center justify-between mb-3">
-              <div><h2 className="text-lg font-bold text-gray-800 dark:text-gray-100">設定今次練習</h2><p className="text-xs text-gray-500 dark:text-gray-400">選擇章節和題目範圍</p></div>
-              <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-900/40 px-3 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300"><i className="fas fa-sliders-h"></i> 練習設定</span>
-            </div>
+            <h2 className="mb-3 text-lg font-bold text-gray-800 dark:text-gray-100">選擇練習範圍</h2>
         <div className="grid gap-3 sm:grid-cols-2">
 
           <div className={`mb-3 border rounded-xl p-3 transition-all ${settings.enableCore ? 'bg-white dark:bg-gray-800 border-indigo-200 dark:border-indigo-700 shadow-sm' : 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700'}`}>
@@ -320,8 +276,60 @@ function StartScreen({
         </div>
 
           </div>
-        </div>
+        <button onClick={onStart} disabled={!canStart}
+          className={`w-full min-h-14 font-bold py-3 px-5 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 ${
+            canStart
+              ? 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white hover:scale-[1.01] active:scale-[0.98]'
+              : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
+          }`}>
+          <span>{startBtnText}</span>
+          {canStart && <i className="fas fa-arrow-right"></i>}
+        </button>
 
+        </section>
+
+        {/* 🆕 待辦任務卡（學生端） */}
+        {userName && userName !== "訪客 (未登入)" && !isTeacherUser &&
+          myAssignments && myAssignments.pending.length > 0 && (
+          <div className="mb-2 p-2 rounded-xl border-2 border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20">
+            <div className="flex items-center gap-2 mb-1">
+              <i className="fas fa-bullhorn text-amber-600 dark:text-amber-400"></i>
+              <span className="font-bold text-amber-700 dark:text-amber-300">
+                當前任務
+              </span>
+              <span className="text-xs bg-amber-200 dark:bg-amber-800 text-amber-800 dark:text-amber-200 px-2 py-0.5 rounded-full font-bold">
+                {myAssignments.pending.length} 份待完成
+              </span>
+            </div>
+            <div className="space-y-2">
+              {myAssignments.pending.map(a => (
+                <button key={a.id} onClick={() => onStartAssignment(a)}
+                  className="w-full text-left p-3 bg-white dark:bg-gray-800 rounded-lg border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-all hover:scale-[1.01] flex items-center justify-between">
+                  <div className="flex-1 min-w-0">
+                    <div className="font-bold text-gray-800 dark:text-gray-100 truncate">{a.title}</div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate" title={a.scope}>
+  <i className="fas fa-book mr-1"></i>範圍：{formatScopeShort(a.scope, 3)} · {a.questionCount} 題
+                      {a.dueDate && (
+                        <span className="ml-2 text-red-500 dark:text-red-400">
+                          <i className="fas fa-clock mr-0.5"></i>截止 {String(a.dueDate).slice(0, 10)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <i className="fas fa-arrow-right text-amber-500 ml-2"></i>
+                </button>
+              ))}
+            </div>
+            {myAssignments.submitted.length > 0 && (
+              <div className="mt-2 pt-2 border-t border-amber-200 dark:border-amber-800 text-xs text-amber-700 dark:text-amber-400">
+                <i className="fas fa-check-circle mr-1"></i>
+                已完成 {myAssignments.submitted.length} 份任務
+              </div>
+            )}
+          </div>
+        )}
+
+        </div>
         {questionLoadError && (
           <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg text-sm text-red-700 dark:text-red-300 flex items-center justify-between gap-2">
             <span><i className="fas fa-exclamation-triangle mr-1"></i>題庫載入失敗：{questionLoadError}</span>
@@ -394,4 +402,382 @@ function StartScreen({
       </p>
     </div>
   );
+}
+
+function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
+  const foodCost = 40;
+  const adoptionCost = 1500;
+  const catalog = [
+    { name: '糯米', art: 'mochi', coat: '奶油白貓' },
+    { name: '蜜柑', art: 'mikan', coat: '橘色虎斑' },
+    { name: '黑芝麻', art: 'goma', coat: '紫黑貓' },
+    { name: '櫻花', art: 'sakura', coat: '三花貓' },
+    { name: '小空', art: 'sora', coat: '薄荷綠虎斑' },
+    { name: '大福', art: 'daifuku', coat: '薰衣草紫貓' },
+    { name: '紅豆', art: 'azuki', rightFacing: true, coat: '赤豆紅白貓' },
+    { name: '雪花', art: 'yuki', rightFacing: true, coat: '冰藍單斑貓' },
+    { name: '杏子', art: 'anzu', rightFacing: true, coat: '蜜桃斑點貓' },
+    { name: '紫菫', art: 'sumire', rightFacing: true, coat: '靛紫背心貓' },
+    { name: '黃豆粉', art: 'kinako', rightFacing: true, coat: '金黃虎斑貓' },
+    { name: '波子汽水', art: 'ramune', rightFacing: true, coat: '汽水藍雙色貓' },
+    { name: '茶茶', art: 'dog-chacha', dog: true, coat: '赤柴犬' },
+    { name: '麻糬', art: 'dog-mallow', dog: true, coat: '黑棕垂耳狗' },
+    { name: '曲奇', art: 'dog-cookie', dog: true, coat: '奶油斑點狗' },
+    { name: '蜜桃', art: 'dog-peach', dog: true, coat: '金橘柯基' }
+  ];
+  const careActions = {
+    pet: ['摸摸', '開心地搖尾巴！'],
+    brush: ['梳毛', '梳完毛，舒服地伸了個懶腰。'],
+    toy: ['玩玩具', '撲向玩具，玩得很開心！'],
+    call: ['叫名字', '聽到名字，快步跑過來了。']
+  };
+  const surpriseReward = 10;
+  const surpriseQuestions = [
+    ['哪種細胞構造負責進行光合作用？', ['細胞核', '葉綠體', '核糖體'], 1],
+    ['哪種血細胞主要負責運送氧氣？', ['紅血球', '白血球', '血小板'], 0],
+    ['哪種物質是酵素的主要成分？', ['脂質', '澱粉', '蛋白質'], 2]
+  ];
+  let state;
+  let cats;
+  let collectionIndex;
+  const reset = () => {
+    cats = catalog.slice();
+    collectionIndex = null;
+    state = {
+      day: 1, coins: 0, food: 0, answered: 0, reviewed: 0, fed: false, bonds: [0],
+      selected: 0, interactions: new Set(), surprise: null, surpriseUsed: false
+    };
+  };
+  reset();
+
+  const storageKey = userName && !requestRoom ? `bio_pet_teacher_preview_v1:${userName}` : null;
+  const loginDay = () => {
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Hong_Kong',
+      year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
+    const part = type => Number(parts.find(item => item.type === type).value);
+    return Date.UTC(part('year'), part('month') - 1, part('day')) / 86400000;
+  };
+  const today = loginDay();
+  let lastLoginDay = today;
+  const advanceDays = days => {
+    const missed = Math.max(0, days - 1);
+    state.day += days;
+    state.answered = 0;
+    state.reviewed = 0;
+    state.fed = false;
+    state.interactions.clear();
+    state.surprise = null;
+    state.surpriseUsed = false;
+    if (missed) state.bonds = state.bonds.map(bond => Math.max(0, bond - 10 * missed));
+    return missed ? `錯過 ${missed} 個香港日曆日，每隻寵物親密度扣減 ${10 * missed}（最低為 0）。` : '';
+  };
+  let welcomeMessage = '';
+  if (storageKey) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      const orderedCats = saved?.order.map(art => catalog.find(cat => cat.art === art));
+      if (orderedCats?.length === catalog.length && orderedCats.every(Boolean) &&
+          new Set(orderedCats).size === catalog.length &&
+          Number.isInteger(saved.lastLoginDay) && Array.isArray(saved.state.bonds) &&
+          saved.state.bonds.length > 0 && saved.state.bonds.length <= catalog.length &&
+          saved.state.bonds.every(bond => Number.isInteger(bond) && bond >= 0 && bond <= 100) &&
+          Number.isInteger(saved.state.selected) && saved.state.selected >= 0 &&
+          saved.state.selected < saved.state.bonds.length) {
+        const interactions = new Set(saved.state.interactions);
+        cats = orderedCats;
+        state = { ...saved.state, interactions };
+        if (today > saved.lastLoginDay) welcomeMessage = advanceDays(today - saved.lastLoginDay);
+        lastLoginDay = Math.max(today, saved.lastLoginDay);
+      }
+    } catch {
+      // Preview remains usable when browser storage is unavailable.
+    }
+  }
+  const save = () => {
+    if (!storageKey) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({
+        lastLoginDay, order: cats.map(cat => cat.art),
+        state: { ...state, interactions: [...state.interactions] }
+      }));
+    } catch {
+      // Preview remains usable when browser storage is unavailable.
+    }
+  };
+
+  const drawCat = cat => {
+    const sprite = document.createElement('span');
+    sprite.className = 'cat-preview-sprite';
+    sprite.setAttribute('aria-hidden', 'true');
+    sprite.style.backgroundImage = `url("src/cat-room-art/${cat.art}.png")`;
+    return sprite;
+  };
+
+  const render = (message = '', activity = 'idle', focusAction = '') => {
+    const menuOpen = root.querySelector('[data-cat-menu]')?.open;
+    const simulatorOpen = root.querySelector('[data-cat-simulator]')?.open;
+    const { day, coins, food, answered, reviewed, fed, bonds, selected, surprise } = state;
+    const companionIndex = bonds.length > 1 ? (selected + 1) % bonds.length : null;
+    const companion = companionIndex === null ? null : cats[companionIndex];
+    const question = surpriseQuestions[(day - 1) % surpriseQuestions.length];
+    const activeCat = cats[selected];
+    const animalLabel = activeCat.dog ? '狗' : '貓';
+    const bond = bonds[selected];
+    const latestBond = bonds[bonds.length - 1];
+    const canFeed = food > 0 && !fed && bond < 100;
+    const canAdopt = latestBond === 100 && coins >= adoptionCost;
+    const collectionCatIndex = collectionIndex ?? selected;
+    const collectionCat = cats[collectionCatIndex];
+    const collectionOwned = collectionCatIndex < bonds.length;
+    const button = (action, text, enabled = true) =>
+      `<button type="button" data-action="${action}" ${enabled ? '' : 'disabled'}>${text}</button>`;
+
+    root.innerHTML = `
+      <details class="cat-preview" data-cat-menu ${menuOpen ? 'open' : ''}>
+        <summary class="cat-preview-scene ${message ? 'cat-preview-has-reaction' : ''}" data-activity="${activity}" data-facing="${activeCat.rightFacing ? 'right' : 'left'}" aria-label="${activeCat.name}，${activeCat.coat}，親密度 ${bond}/100，開啟寵物收藏與互動${message ? `，${message}` : ''}">
+          <span class="cat-preview-avatar">
+            <span data-sprite></span>
+            ${activity === 'nap' ? '<span class="cat-preview-nap-mark" aria-hidden="true">Z z</span>' : ''}
+          </span>
+          <span class="cat-preview-profile">
+            <span class="cat-preview-profile-heading"><strong>${activeCat.name}</strong><small>${activeCat.coat}</small></span>
+            <span class="cat-preview-bond-label"><span>親密度</span><span>${bond}/100</span></span>
+            <progress aria-label="親密度" value="${bond}" max="100"></progress>
+            <small>${surprise ? '發現隱藏任務' : activity === 'nap' ? '正在打盹' : fed ? '今日已餵食' : bond === 100 ? '已達最高親密度' : '今日可餵食'}</small>
+          </span>
+          ${message ? `<span class="cat-preview-reaction" role="status">${message}</span>` : ''}
+          <span class="cat-preview-chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="cat-preview-panel">
+        <header class="cat-preview-header">
+          <div><p class="cat-preview-label">教師預覽 · ${requestRoom ? '雲端同步' : `模擬第 ${day} 日`}</p><h2>溫馨小家</h2></div>
+          <div class="cat-preview-wallet"><span>金幣 <strong>${coins}</strong></span><span>寵物糧 <strong>${food}</strong></span></div>
+        </header>
+          <div class="cat-preview-collection">
+            <div class="cat-preview-actions" aria-label="寵物互動">
+              ${button('buy', `買食物 · ${foodCost} 金幣`, coins >= foodCost)}
+              ${button('feed', `餵${animalLabel}`, canFeed)}
+              ${Object.entries(careActions).map(([action, [label]]) => button(action, label)).join('')}
+              ${companion ? button('playdate', '一起玩') : ''}
+              ${button(activity === 'nap' ? 'wake' : 'nap', activity === 'nap' ? '叫醒寵物' : '打個盹')}
+            </div>
+            ${activity === 'playdate' && companion ? `<div class="cat-preview-playdate">
+              <span data-playdate-host></span><span data-playdate-guest></span>
+              <p>${activeCat.name}和${companion.name}一起玩。</p>
+            </div>` : ''}
+            ${surprise ? `<section class="cat-preview-surprise" aria-label="隱藏任務">
+              <h3>隱藏任務 · ${surprise.length > 1 ? '好朋友的挑戰' : '寵物的考驗'}</h3>
+              <p>${surprise.map(index => cats[index].name).join('、')}邀請你答一道生物題，答對可獲得最多 ${surpriseReward} 親密度。</p>
+              <p><strong>${question[0]}</strong></p>
+              <div class="cat-preview-actions">
+                ${question[1].map((option, i) => button('answer-' + i, option)).join('')}
+              </div>
+            </section>` : ''}
+            <h3 id="cat-preview-collection-label">寵物收藏</h3>
+            <div class="cat-preview-portraits" role="group" aria-labelledby="cat-preview-collection-label">
+              ${cats.map((cat, i) => {
+                const label = `${cat.name} · ${i < bonds.length ? '已領養' : '待領養'}`;
+                return `<button type="button" data-action="portrait-${i}" data-portrait="${i}" aria-label="${label}" title="${label}" aria-pressed="${i === collectionCatIndex}"></button>`;
+              }).join('')}
+            </div>
+            <div class="cat-preview-cat">
+              <span data-collection-sprite></span>
+              <span class="cat-preview-cat-name"><strong>${collectionCat.name}</strong><small>${collectionCat.coat}</small></span>
+              ${collectionOwned
+                ? button('select-' + collectionCatIndex, selected === collectionCatIndex ? '探望中' : '探望', selected !== collectionCatIndex)
+                : button('adopt-' + collectionCatIndex, `領養 · ${adoptionCost}`, canAdopt)}
+            </div>
+            ${!collectionOwned && !canAdopt ? `<p>需達到 100 親密度及 ${adoptionCost} 金幣（目前 ${latestBond}/100 · ${coins}/${adoptionCost}）。</p>` : ''}
+          </div>
+        ${requestRoom ? '' : `<details class="cat-preview-test" data-cat-simulator ${simulatorOpen ? 'open' : ''}>
+          <summary>模擬練習</summary>
+          <p>答題金幣 ${answered}/8 · 錯題簿獎勵 ${reviewed * 2}/4 · 每日可餵食一次</p>
+          <div class="cat-preview-actions">
+            ${button('quiz', '完成 8 題 · +8', answered === 0)}
+            ${button('review', '掌握新錯題 · +2', reviewed < 2)}
+            ${button('next', '模擬下一日')}
+            ${button('skip-day', '模擬缺席一日')}
+            ${button('reset', '重設預覽')}
+          </div>
+        </details>`}
+        </div>
+      </details>`;
+    root.querySelector('[data-sprite]').append(drawCat(activeCat));
+    if (activity === 'playdate' && companion) {
+      root.querySelector('[data-playdate-host]').append(drawCat(activeCat));
+      root.querySelector('[data-playdate-guest]').append(drawCat(companion));
+    }
+    root.querySelector('[data-collection-sprite]').append(drawCat(collectionCat));
+    root.querySelectorAll('[data-portrait]').forEach(portrait => {
+      portrait.append(drawCat(cats[Number(portrait.dataset.portrait)]));
+    });
+    if (focusAction) {
+      const previous = root.querySelector(`[data-action="${focusAction}"]:enabled`);
+      const inSimulator = ['quiz', 'review', 'next', 'skip-day', 'reset'].includes(focusAction);
+      (previous || root.querySelector(inSimulator ? '[data-cat-simulator] summary' : '[data-cat-menu] > summary')).focus();
+    }
+  };
+
+  let closed = false;
+  let syncing = false;
+  let ready = !requestRoom;
+  const syncRoom = async (action = 'get') => {
+    if (closed || syncing) return;
+    syncing = true;
+    root.setAttribute('aria-busy', 'true');
+    const [command, argument] = action.split('-');
+    const petId = ['select', 'adopt'].includes(command) ? cats[Number(argument)]?.art : undefined;
+    const previousCoins = state.coins;
+    const focusedArt = cats[collectionIndex]?.art;
+    try {
+      const response = await requestRoom({ command, petId,
+        answer: command === 'answer' ? Number(argument) : undefined, version: state.version });
+      if (closed) return;
+      const { room, message, applied } = response;
+      const owned = room.owned.map(id => catalog.find(cat => cat.art === id));
+      if (owned.some(cat => !cat)) throw new Error('寵物資料版本不相容。');
+      cats = [...owned, ...catalog.filter(cat => !room.owned.includes(cat.art))];
+      state = { ...room, interactions: new Set(room.interactions) };
+      collectionIndex = command === 'adopt' && applied ? null : cats.findIndex(cat => cat.art === focusedArt);
+      if (collectionIndex < 0) collectionIndex = null;
+      ready = true;
+      const care = Object.hasOwn(careActions, command) ? careActions[command] : null;
+      const activity = applied && (care || ['feed', 'nap', 'playdate'].includes(command)) ? command : 'idle';
+      const reaction = applied && care ? cats[state.selected].name + care[1] : '';
+      const adoptMessage = applied && command === 'adopt' ? `歡迎${cats[state.selected].name}加入溫馨小家！` : '';
+      render([reaction, adoptMessage, message].filter(Boolean).join(' '), activity, action === 'get' ? '' : action);
+      if (action !== 'get' && previousCoins !== room.coins) onWalletChange?.();
+    } catch {
+      if (closed) return;
+      const message = '暫時無法同步寵物。請重試或重新登入。';
+      if (ready) render(message);
+      else root.innerHTML = `<div role="status">${message} <button type="button" data-action="get">重試</button></div>`;
+    } finally {
+      syncing = false;
+      if (!closed) root.removeAttribute('aria-busy');
+    }
+  };
+
+  const onClick = event => {
+    const target = event.target.closest('button[data-action]');
+    if (!target || target.disabled || !root.contains(target)) return;
+    const action = target.dataset.action;
+    if (requestRoom) {
+      if (syncing) return;
+      if (action.startsWith('portrait-')) {
+        collectionIndex = Number(action.split('-')[1]);
+        render('', 'idle', action);
+      } else if (action === 'nap' || action === 'wake') {
+        render(action === 'nap' ? `${cats[state.selected].name}正在打盹。` : `${cats[state.selected].name}醒來了。`,
+          action === 'nap' ? 'nap' : 'idle', action === 'nap' ? 'wake' : 'nap');
+      } else {
+        void syncRoom(action);
+      }
+      return;
+    }
+    let message;
+    const careAction = Object.hasOwn(careActions, action) ? careActions[action] : null;
+    if (action === 'quiz') {
+      state.coins += 8;
+      state.answered = 8;
+      message = '已完成 8 道不同的題目，獲得 8 金幣。';
+    } else if (action === 'review') {
+      state.coins += 2;
+      state.reviewed++;
+      message = '掌握一道新錯題，獲得 2 金幣。';
+    } else if (action === 'buy') {
+      state.coins -= foodCost;
+      state.food++;
+      message = '已購買一份食物。';
+    } else if (action === 'feed') {
+      state.food--;
+      state.fed = true;
+      const points = Math.min(20, 100 - state.bonds[state.selected]);
+      state.bonds[state.selected] += points;
+      message = `餵食成功！親密度 +${points}。`;
+    } else if (careAction || action === 'playdate') {
+      const participants = action === 'playdate'
+        ? [state.selected, (state.selected + 1) % state.bonds.length]
+        : [state.selected];
+      message = careAction
+        ? cats[state.selected].name + careAction[1]
+        : participants.map(index => cats[index].name).join('和') + '一起玩得很開心！';
+      state.interactions.add(action);
+      const eligible = participants.filter(index => state.bonds[index] < 100);
+      if (!state.surpriseUsed && !state.surprise && eligible.length &&
+          (action === 'playdate' || state.interactions.size >= 2)) {
+        state.surprise = eligible;
+        message += ' 發現隱藏任務！';
+      }
+    } else if (action.startsWith('answer-') && state.surprise) {
+      const correctAnswer = surpriseQuestions[(state.day - 1) % surpriseQuestions.length][2];
+      if (Number(action.slice('answer-'.length)) === correctAnswer) {
+        const rewards = state.surprise.map(index => {
+          const points = Math.min(surpriseReward, 100 - state.bonds[index]);
+          state.bonds[index] += points;
+          return `${cats[index].name} +${points} 親密度`;
+        });
+        state.surprise = null;
+        state.surpriseUsed = true;
+        message = `答對了！${rewards.join('、')}。`;
+      } else {
+        message = '再想一想，可以重試。';
+      }
+    } else if (action === 'nap') {
+      message = `${cats[state.selected].name}正在打盹。`;
+    } else if (action === 'wake') {
+      message = `${cats[state.selected].name}醒來了。`;
+    } else if (action === 'next' || action === 'skip-day') {
+      message = advanceDays(action === 'next' ? 1 : 2) || '新一天開始，可以再次答題賺金幣和照顧寵物。';
+    } else if (action === 'reset') {
+      reset();
+      message = '模擬進度已重設。';
+    } else {
+      const [operation, idText] = action.split('-');
+      const id = Number(idText);
+      if (operation === 'portrait') {
+        collectionIndex = id;
+      } else if (operation === 'select') {
+        state.selected = id;
+      } else if (operation === 'adopt') {
+        state.coins -= adoptionCost;
+        state.bonds.push(0);
+        // Keep adoption order fixed so the next cat always starts at zero.
+        const [adopted] = cats.splice(id, 1);
+        cats.splice(state.bonds.length - 1, 0, adopted);
+        state.selected = state.bonds.length - 1;
+        collectionIndex = null;
+        message = `歡迎${adopted.name}加入溫馨小家！`;
+      }
+    }
+    const activity = careAction || ['feed', 'nap', 'playdate'].includes(action) ? action : 'idle';
+    save();
+    render(message, activity, action === 'nap' ? 'wake' : action === 'wake' ? 'nap' : action);
+  };
+  root.addEventListener('click', onClick);
+  const refresh = () => { if (requestRoom) void syncRoom(); };
+  if (requestRoom) {
+    root.innerHTML = '<div role="status">正在同步寵物資料…</div>';
+    refresh();
+    window.addEventListener('focus', refresh);
+  } else {
+    save();
+    render(welcomeMessage);
+  }
+  return () => {
+    closed = true;
+    root.removeEventListener('click', onClick);
+    if (requestRoom) window.removeEventListener('focus', refresh);
+  };
+}
+
+function CatRoomTeacherPreview({ userName, demo, onWalletChange }) {
+  const root = React.useRef(null);
+  const refreshWallet = React.useRef(onWalletChange);
+  refreshWallet.current = onWalletChange;
+  React.useEffect(() => {
+    const requestRoom = demo ? null : payload => postCheckedMainApi_({ action: 'pet_room', ...payload });
+    return mountCatRoomPreview(root.current, userName, requestRoom, () => refreshWallet.current?.());
+  }, [demo, userName]);
+  return <div ref={root} />;
 }

@@ -33,19 +33,6 @@ function BiologyFlashcardApp() {
   // 🆕 累計答對題目數（錯題本×2）— 以雲端為唯一真實來源
   const [cumulativeCorrect, setCumulativeCorrect] = useState(0);
 
-  // 🆕 每日任務進度（純前端，每日重置）
-  const [dailyQuestStats, setDailyQuestStats] = useState(() => {
-    const today = getHKDateString();
-    const saved = JSON.parse(localStorage.getItem('bio_daily_quest_' + today) || 'null');
-    return saved || { date: today, todayTotal: 0, hadPerfect: false, wrongRemoved: 0, claimed: {} };
-  });
-  const saveDailyQuestStats = useCallback((stats) => {
-    const today = getHKDateString();
-    const toSave = { ...stats, date: today };
-    setDailyQuestStats(toSave);
-    localStorage.setItem('bio_daily_quest_' + today, JSON.stringify(toSave));
-  }, []);
-
   const [settings, setSettings] = useState({
     enableCore: true,
     selectedChapters: [...ALL_CHAPTERS],
@@ -524,27 +511,12 @@ const [mySkipCards, setMySkipCards] = useState(0);
       }
     }
 
-// 🆕 每日任務：累計今日作答題數
-    if (!isWrongBookMode) {
-      setDailyQuestStats(prev => {
-        const updated = { ...prev, todayTotal: (prev.todayTotal || 0) + 1 };
-        saveDailyQuestStats(updated);
-        return updated;
-      });
-    }
-
     if (!isSkipped && !isCorrect) setComboCount(0); // 答錯歸零 combo
 
     if (isWrongBookMode && !isSkipped) {
       const info = recordReviewAnswer(currentQ, isCorrect);
       if (info.removed) {
         wrongBookRemovedRef.current += 1;
-        // 🆕 更新錯題消滅進度
-        setDailyQuestStats(prev => {
-          const updated = { ...prev, wrongRemoved: (prev.wrongRemoved || 0) + 1 };
-          saveDailyQuestStats(updated);
-          return updated;
-        });
         toast(`🎉 已掌握！這題已從錯題簿中移除！\n🪙 +2 金幣  ✨ +2 經驗值`, "success", 3500);
 
         if (userName && userName !== "訪客 (未登入)" && !isGuest) {
@@ -591,15 +563,6 @@ const [mySkipCards, setMySkipCards] = useState(0);
         for (let i = 0; i < newResults.length; i++) if (newResults[i].isCorrect) correctCnt++;
         const acc = correctCnt / newResults.length;
 
-        // 🆕 每日任務：若本局 100% 正確，標記 hadPerfect
-        if (!isWrongBookMode && acc === 1) {
-          setDailyQuestStats(prev => {
-            const updated = { ...prev, hadPerfect: true };
-            saveDailyQuestStats(updated);
-            return updated;
-          });
-        }
-
         if (!isWrongBookMode && userName && !isGuest && userName !== "訪客 (未登入)") {
           const report = getCheatReport(timeUsed, acc);
           setDebugInfo({ cheatReport: report });
@@ -635,7 +598,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
         setGameState('result');
       }, 500);
     }
-  }, [gameState, isSpeedrun, speedrunTimeLimitMs, speedrunTargetCorrect, finishSpeedrun, recordAnswerTime, questions, currentIndex, results, comboCount, isWrongBookMode, recordReviewAnswer, toast, userName, isGuest, refetchLeaderboard, addWrong, timerStart, settings, getCheatReport, submitGameResult, activeAssignment, saveDailyQuestStats]);
+  }, [gameState, isSpeedrun, speedrunTimeLimitMs, speedrunTargetCorrect, finishSpeedrun, recordAnswerTime, questions, currentIndex, results, comboCount, isWrongBookMode, recordReviewAnswer, toast, userName, isGuest, refetchLeaderboard, addWrong, timerStart, settings, getCheatReport, submitGameResult, activeAssignment]);
 
   const handleUseSkipCard = useCallback(async () => {
     if (gameState !== 'playing' || skipRequestRef.current || lastSubmittedIndexRef.current >= currentIndex) return;
@@ -839,24 +802,6 @@ const [mySkipCards, setMySkipCards] = useState(0);
               onReloadQuestions={reloadQuestions}
               myAssignments={myAssignments}
               onStartAssignment={(a) => startSession(a)}
-              dailyQuestStats={dailyQuestStats}
-              onClaimQuest={(quest) => {
-                if (!userName || isGuest) return;
-                const updatedClaimed = { ...(dailyQuestStats.claimed || {}), [quest.id]: true };
-                const updated = { ...dailyQuestStats, claimed: updatedClaimed };
-                saveDailyQuestStats(updated);
-                const XP_BONUS = 100;
-                api.claimQuestReward({ questId: quest.id })
-  .then((res) => {
-    if (res && res.result === 'success') {
-      toast(`🎉 任務「${quest.label}」完成！\n🪙 +${quest.reward} 金幣  ✨ +${XP_BONUS} 經驗值`, "success", 3500);
-      setTimeout(refetchLeaderboard, 1500);
-    } else {
-      toast('領取失敗，請稍後再試', 'error', 3000);
-    }
-  })
-  .catch(() => toast('領取失敗，請稍後再試', 'error', 3000));
-              }}
             />
           </motion.div>
         )}
