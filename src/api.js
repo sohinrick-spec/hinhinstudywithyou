@@ -90,7 +90,7 @@ const api = {
     return !!__ADMIN_TOKEN__;
   },
   async fetchQuestions() {
-    const [liveResponse, pastPaperQuestions] = await Promise.all([
+    const [liveResponse, pastPaperQuestions, imageCorrections] = await Promise.all([
       fetch(CONFIG.QUESTION_API_URL),
       fetch('./assets/past-paper-mcq/questions.json')
         .then(response => {
@@ -100,7 +100,10 @@ const api = {
         .catch(error => {
           console.warn('Past-paper question snapshot unavailable', error);
           return [];
-        })
+        }),
+      fetch('./assets/past-paper-mcq/image-corrections.json')
+        .then(response => response.ok ? response.json() : [])
+        .catch(() => [])
     ]);
     if (!liveResponse.ok) throw new Error("題庫載入失敗");
     const liveQuestions = await liveResponse.json();
@@ -108,7 +111,16 @@ const api = {
 
     // The deployed question feed can lag behind MCQ_Pool. Prefer live rows when present.
     const liveIds = new Set(liveQuestions.map(question => String(question.id)));
-    return liveQuestions.concat(pastPaperQuestions.filter(question => !liveIds.has(String(question.id))));
+    const corrections = new Map(imageCorrections.map(correction => [correction.id, correction]));
+    const correctedLive = liveQuestions.map(question => {
+      const correction = corrections.get(question.id);
+      if (!correction) return question;
+      const imageUpdates = Object.fromEntries(Object.entries(correction.after).filter(
+        ([field]) => question[field] === correction.before[field]
+      ));
+      return { ...question, ...imageUpdates };
+    });
+    return correctedLive.concat(pastPaperQuestions.filter(question => !liveIds.has(String(question.id))));
   },
   async fetchLeaderboard() {
     const res = await postMainApi_({ action: "get_home_data", adminToken: __ADMIN_TOKEN__ });
