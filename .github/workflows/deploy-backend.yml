@@ -30,15 +30,7 @@ jobs:
           node-version: '22'
 
       - name: Check backend source
-        run: |
-          if ! test -s appsscript.json; then
-            echo 'Add the manifest and all source files from the existing Apps Script project before deploying.' >&2
-            exit 1
-          fi
-          node -e "JSON.parse(require('node:fs').readFileSync('appsscript.json', 'utf8'))"
-          for source in *.gs; do
-            node --check --input-type=commonjs < "$source"
-          done
+        run: node --check --input-type=commonjs < MainBackend_Unified.gs
 
       - name: Update existing Apps Script deployment
         env:
@@ -52,7 +44,13 @@ jobs:
 
           umask 077
           printf '%s\n' "$CLASPRC_JSON" > ~/.clasprc.json
-          node -e "require('node:fs').writeFileSync('.clasp.json', JSON.stringify({scriptId: process.env.GAS_SCRIPT_ID}))"
+          source_file="$PWD/MainBackend_Unified.gs"
+          staging_dir=$(mktemp -d)
+          cd "$staging_dir"
+          npx --yes --package=@google/clasp@3 clasp clone-script "$GAS_SCRIPT_ID"
+          test -s appsscript.json
+          test -f Code.js
+          cp "$source_file" Code.js
 
           npx --yes --package=@google/clasp@3 clasp push --force
           npx --yes --package=@google/clasp@3 clasp update-deployment "$GAS_DEPLOYMENT_ID" \
