@@ -562,10 +562,13 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
     const canFeed = food > 0 && !fed && bond < 100;
     const petLimit = state.petLimit ?? Math.min(getProfileLevel(), cats.length);
     const atPetLimit = bonds.length >= petLimit;
-    const canAdopt = !atPetLimit && latestBond === 100 && coins >= adoptionCost;
     const collectionCatIndex = collectionIndex ?? selected;
     const collectionCat = cats[collectionCatIndex];
     const collectionOwned = collectionCatIndex < bonds.length;
+    const adoptionAvailable = !requestRoom || (Array.isArray(state.catalogIds)
+      ? state.catalogIds.includes(collectionCat.art)
+      : starterCatalog.includes(collectionCat));
+    const canAdopt = adoptionAvailable && !atPetLimit && latestBond === 100 && coins >= adoptionCost;
     const peakBond = index => Math.max(
       bonds[index] ?? 0, state.peakBonds?.[index] ?? 0, index < bonds.length - 1 ? 100 : 0
     );
@@ -644,10 +647,10 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
               <span class="cat-preview-cat-name"><strong>${collectionCat.name}${collectionOwned ? '' : ' <span class="cat-preview-locked-label">待領養</span>'}</strong><small>${collectionCat.coat}</small></span>
               ${collectionOwned
                 ? button('select-' + collectionCatIndex, selected === collectionCatIndex ? '探望中' : '探望', selected !== collectionCatIndex)
-                : button('adopt-' + collectionCatIndex, `領養 · ${adoptionCost}`, canAdopt)}
+                : button('adopt-' + collectionCatIndex, adoptionAvailable ? `領養 · ${adoptionCost}` : '即將開放領養', canAdopt)}
             </div>
-            ${!collectionOwned && atPetLimit ? `<p>已達領養上限。升至 Lv.${bonds.length + 1} 可再領養一隻。</p>` : ''}
-            ${!collectionOwned && !atPetLimit && !canAdopt ? `<p>需達到 100 親密度及 ${adoptionCost} 金幣（目前 ${latestBond}/100 · ${coins}/${adoptionCost}）。</p>` : ''}
+            ${!collectionOwned && adoptionAvailable && atPetLimit ? `<p>已達領養上限。升至 Lv.${bonds.length + 1} 可再領養一隻。</p>` : ''}
+            ${!collectionOwned && adoptionAvailable && !atPetLimit && !canAdopt ? `<p>需達到 100 親密度及 ${adoptionCost} 金幣（目前 ${latestBond}/100 · ${coins}/${adoptionCost}）。</p>` : ''}
             <section class="cat-preview-achievements" aria-label="${collectionCat.name}的成就">
               <h3>${collectionCat.name}的成就</h3>
               <p>${collectionOwned ? `最高親密度 ${peakBond(collectionCatIndex)}/100` : '領養後可解鎖成就'}</p>
@@ -705,10 +708,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
       const { room, message, applied } = response;
       const owned = room.owned.map(id => catalog.find(cat => cat.art === id));
       if (owned.some(cat => !cat)) throw new Error('寵物資料版本不相容。');
-      const available = Array.isArray(room.catalogIds)
-        ? catalog.filter(cat => room.catalogIds.includes(cat.art))
-        : starterCatalog;
-      cats = [...owned, ...available.filter(cat => !room.owned.includes(cat.art))];
+      cats = [...owned, ...catalog.filter(cat => !room.owned.includes(cat.art))];
       state = { ...room, interactions: new Set(room.interactions) };
       collectionIndex = command === 'adopt' && applied ? null : cats.findIndex(cat => cat.art === focusedArt);
       if (collectionIndex < 0) collectionIndex = null;
