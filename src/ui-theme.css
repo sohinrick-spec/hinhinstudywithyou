@@ -695,3 +695,28 @@ html.dark .cat-preview button[aria-busy="true"] {
   .cat-preview button:enabled:active { transform: none; }
   .cat-preview button[aria-busy="true"]::before { animation: none; }
 }
+
+.cat-preview-rename-shop,
+.cat-preview-rename-form {
+  margin-block: .75rem;
+  padding: .65rem;
+  border: 1px solid var(--ui-border);
+  border-radius: .55rem;
+}
+.cat-preview-rename-shop .cat-preview-actions,
+.cat-preview-rename-form .cat-preview-actions { align-items: center; }
+.cat-preview-rename-form label { font-weight: 700; overflow-wrap: anywhere; }
+.cat-preview-rename-form input {
+  flex: 1 1 9rem;
+  min-width: 0;
+  padding: .45rem .6rem;
+  border: 1px solid var(--ui-muted);
+  border-radius: .45rem;
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+}
+.cat-preview-rename-form [role="status"]:not(:empty) { margin-top: .35rem; }
+.cat-preview-profile-heading strong,
+.cat-preview-cat-name,
+.cat-preview-achievements h3 { overflow-wrap: anywhere; }
+.cat-preview-cat > button { flex-shrink: 0; }

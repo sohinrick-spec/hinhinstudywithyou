@@ -403,6 +403,7 @@ function StartScreen({
 function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getProfileLevel = () => 1) {
   const foodCost = 40;
   const adoptionCost = 1500;
+  const renameCardCost = 3000;
   const starterCatalog = [
     { name: '糯米', art: 'mochi', coat: '奶油白貓' },
     { name: '蜜柑', art: 'mikan', coat: '橘色虎斑' },
@@ -450,7 +451,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
   let collectionIndex;
   const pendingCare = [];
   let syncing = false;
-  let buyPending = false;
+  let buyPending = '';
   const reset = () => {
     cats = catalog.slice();
     collectionIndex = null;
@@ -528,13 +529,14 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
 
   const showBuyPending = () => {
     if (!buyPending) return;
-    const buy = root.querySelector('[data-action="buy"]');
+    const buy = root.querySelector(`[data-action="${buyPending}"]`);
     if (!buy) return;
     buy.disabled = true;
     buy.setAttribute('aria-busy', 'true');
-    buy.textContent = '正在購買食物…';
+    buy.textContent = buyPending === 'buyrename' ? '正在購買改名卡…' : '正在購買食物…';
   };
-  const syncStatus = () => buyPending ? '正在購買食物，請稍候…' : pendingCare.length
+  const syncStatus = () => buyPending === 'buyrename' ? '正在購買改名卡，請稍候…'
+    : buyPending ? '正在購買食物，請稍候…' : pendingCare.length
     ? `正在處理互動，另有 ${pendingCare.length} 個等候中…`
     : syncing ? '正在同步寵物…' : '';
   const showSyncStatus = message => {
@@ -542,6 +544,11 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
     if (status) status.textContent = message;
   };
 
+  const escapeText = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[c]);
+  const petName = pet => state.petNames?.[pet.art] ?? pet.name;
+  const validPetName = name => name.length > 0 && name.length <= 32 && !/[\x00-\x1f\x7f]/.test(name);
   const render = (message = '', activity = 'idle', focusAction = '') => {
     const menuOpen = root.querySelector('[data-cat-menu]')?.open;
     const simulatorOpen = root.querySelector('[data-cat-simulator]')?.open;
@@ -550,9 +557,6 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
     const companion = companionIndex === null ? null : cats[companionIndex];
     const sample = surpriseQuestions[(day - 1) % surpriseQuestions.length];
     const question = state.question || { prompt: sample[0], options: sample[1].map(text => ({ text })) };
-    const escapeText = value => String(value || '').replace(/[&<>"']/g, c => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    })[c]);
     const questionImage = (url, alt) => /^https:\/\/[^\s]+$/i.test(url || '')
       ? `<img class="cat-preview-question-image" src="${escapeText(url)}" alt="${alt}">` : '';
     const activeCat = cats[selected];
@@ -565,6 +569,8 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
     const collectionCatIndex = collectionIndex ?? selected;
     const collectionCat = cats[collectionCatIndex];
     const collectionOwned = collectionCatIndex < bonds.length;
+    const renameAvailable = !requestRoom || Number.isInteger(state.renameCards);
+    const renameCards = state.renameCards ?? 0;
     const adoptionAvailable = !requestRoom || (Array.isArray(state.catalogIds)
       ? state.catalogIds.includes(collectionCat.art)
       : starterCatalog.includes(collectionCat));
@@ -586,13 +592,13 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
 
     root.innerHTML = `
       <details class="cat-preview" data-cat-menu ${menuOpen ? 'open' : ''}>
-        <summary class="cat-preview-scene ${message ? 'cat-preview-has-reaction' : ''}" data-activity="${activity}" data-facing="${activeCat.rightFacing ? 'right' : 'left'}" aria-label="${activeCat.name}，${activeCat.coat}，親密度 ${bond}/100，成就 ${trophyCount}/${trophies.length}，獎盃總數 ${totalTrophies}，已領養動物 ${bonds.length} 隻，開啟寵物收藏與互動${message ? `，${message}` : ''}">
+        <summary class="cat-preview-scene ${message ? 'cat-preview-has-reaction' : ''}" data-activity="${activity}" data-facing="${activeCat.rightFacing ? 'right' : 'left'}" aria-label="${escapeText(petName(activeCat))}，${activeCat.coat}，親密度 ${bond}/100，成就 ${trophyCount}/${trophies.length}，獎盃總數 ${totalTrophies}，已領養動物 ${bonds.length} 隻，開啟寵物收藏與互動${message ? `，${escapeText(message)}` : ''}">
           <span class="cat-preview-avatar">
             <span data-sprite></span>
             ${activity === 'nap' ? '<span class="cat-preview-nap-mark" aria-hidden="true">Z z</span>' : ''}
           </span>
           <span class="cat-preview-profile">
-            <span class="cat-preview-profile-heading"><strong>${activeCat.name}</strong><small>${activeCat.coat}</small></span>
+            <span class="cat-preview-profile-heading"><strong>${escapeText(petName(activeCat))}</strong><small>${activeCat.coat}</small></span>
             <span class="cat-preview-bond-label"><span>親密度</span><span>${bond}/100</span></span>
             <progress aria-label="親密度" value="${bond}" max="100"></progress>
             <small>${surprise ? '發現隱藏任務' : activity === 'nap' ? '正在打盹' : fed ? '今日已餵食' : bond === 100 ? '已達最高親密度' : '今日可餵食'}</small>
@@ -602,7 +608,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
             <span class="cat-preview-trophy-icons">${trophyIcons(selected)}</span>
             <small class="cat-preview-adopted-count">已領養動物 ${bonds.length} 隻</small>
           </span>
-          ${message ? `<span class="cat-preview-reaction" role="status">${message}</span>` : ''}
+          ${message ? `<span class="cat-preview-reaction" role="status">${escapeText(message)}</span>` : ''}
           <span class="cat-preview-chevron" aria-hidden="true"></span>
         </summary>
         <div class="cat-preview-panel">
@@ -621,15 +627,22 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
             ${requestRoom ? `<p data-cat-sync-status role="status">${syncStatus()}</p>` : ''}
             ${activity === 'playdate' && companion ? `<div class="cat-preview-playdate">
               <span data-playdate-host></span><span data-playdate-guest></span>
-              <p>${activeCat.name}和${companion.name}一起玩。</p>
+              <p>${escapeText(petName(activeCat))}和${escapeText(petName(companion))}一起玩。</p>
             </div>` : ''}
             ${surprise ? `<section class="cat-preview-surprise" aria-label="隱藏任務">
               <h3>隱藏任務 · ${surprise.length > 1 ? '好朋友的挑戰' : '寵物的考驗'}</h3>
-              <p>${surprise.map(index => cats[index].name).join('、')}邀請你答一道生物題，答對可獲得最多 ${surpriseReward} 親密度。</p>
+              <p>${escapeText(surprise.map(index => petName(cats[index])).join('、'))}邀請你答一道生物題，答對可獲得最多 ${surpriseReward} 親密度。</p>
               <p><strong>${escapeText(question.prompt)}</strong></p>
               ${questionImage(question.image, '題目圖片')}
               <div class="cat-preview-actions">
                 ${question.options.map((option, i) => button('answer-' + i, `${'ABCD'[i]}. ${escapeText(option.text)}${questionImage(option.image, '選項 ' + 'ABCD'[i])}`)).join('')}
+              </div>
+            </section>` : ''}
+            ${renameAvailable ? `<section class="cat-preview-rename-shop" aria-label="改名卡">
+              <h3>改名卡</h3>
+              <div class="cat-preview-actions">
+                ${button('buyrename', `購買改名卡 · ${renameCardCost} 金幣`, coins >= renameCardCost)}
+                <span>持有 ${renameCards} 張</span>
               </div>
             </section>` : ''}
             <h3 id="cat-preview-collection-label">寵物收藏</h3>
@@ -638,21 +651,29 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
             <div class="cat-preview-portraits" role="group" aria-labelledby="cat-preview-collection-label" ${bonds.length < cats.length ? 'aria-describedby="cat-preview-collection-hint"' : ''}>
               ${cats.map((cat, i) => {
                 const locked = i >= bonds.length;
-                const label = `${cat.name} · ${locked ? '待領養' : '已領養'}`;
+                const label = `${escapeText(petName(cat))} · ${locked ? '待領養' : '已領養'}`;
                 return `<button type="button" data-action="portrait-${i}" data-portrait="${i}" data-locked="${locked}" aria-label="${label}" title="${label}" aria-pressed="${i === collectionCatIndex}">${locked ? '<span class="cat-preview-lock-badge" aria-hidden="true">🔒</span>' : ''}</button>`;
               }).join('')}
             </div>
             <div class="cat-preview-cat" data-locked="${!collectionOwned}">
               <span data-collection-sprite></span>
-              <span class="cat-preview-cat-name"><strong>${collectionCat.name}${collectionOwned ? '' : ' <span class="cat-preview-locked-label">待領養</span>'}</strong><small>${collectionCat.coat}</small></span>
+              <span class="cat-preview-cat-name"><strong>${escapeText(petName(collectionCat))}${collectionOwned ? '' : ' <span class="cat-preview-locked-label">待領養</span>'}</strong><small>${collectionCat.coat}</small></span>
               ${collectionOwned
                 ? button('select-' + collectionCatIndex, selected === collectionCatIndex ? '探望中' : '探望', selected !== collectionCatIndex)
                 : button('adopt-' + collectionCatIndex, adoptionAvailable ? `領養 · ${adoptionCost}` : '即將開放領養', canAdopt)}
             </div>
             ${!collectionOwned && adoptionAvailable && atPetLimit ? `<p>已達領養上限。升至 Lv.${bonds.length + 1} 可再領養一隻。</p>` : ''}
             ${!collectionOwned && adoptionAvailable && !atPetLimit && !canAdopt ? `<p>需達到 100 親密度及 ${adoptionCost} 金幣（目前 ${latestBond}/100 · ${coins}/${adoptionCost}）。</p>` : ''}
-            <section class="cat-preview-achievements" aria-label="${collectionCat.name}的成就">
-              <h3>${collectionCat.name}的成就</h3>
+            ${renameAvailable && collectionOwned && renameCards > 0 ? `<form class="cat-preview-rename-form" data-pet-rename>
+              <label for="cat-preview-new-name">為${escapeText(petName(collectionCat))}改名</label>
+              <div class="cat-preview-actions">
+                <input id="cat-preview-new-name" name="petName" required maxlength="32" placeholder="輸入新名字">
+                <button type="submit">使用 1 張改名卡</button>
+              </div>
+              <p data-rename-status role="status"></p>
+            </form>` : ''}
+            <section class="cat-preview-achievements" aria-label="${escapeText(petName(collectionCat))}的成就">
+              <h3>${escapeText(petName(collectionCat))}的成就</h3>
               <p>${collectionOwned ? `最高親密度 ${peakBond(collectionCatIndex)}/100` : '領養後可解鎖成就'}</p>
               <div class="cat-preview-trophy-icons">${trophyIcons(collectionCatIndex)}</div>
             </section>
@@ -689,22 +710,22 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
 
   let closed = false;
   let ready = !requestRoom;
-  const syncRoom = async (action = 'get') => {
+  const syncRoom = async (action = 'get', rename = null) => {
     if (closed || syncing) return;
     syncing = true;
     const [command, argument] = action.split('-');
-    buyPending = command === 'buy';
+    buyPending = command === 'buy' || command === 'buyrename' ? command : '';
     showBuyPending();
     if (command !== 'get') showSyncStatus(syncStatus());
-    const petId = ['select', 'adopt'].includes(command) ? cats[Number(argument)]?.art : undefined;
+    const petId = rename?.petId ?? (['select', 'adopt'].includes(command) ? cats[Number(argument)]?.art : undefined);
     const previousCoins = state.coins;
     const focusedArt = cats[collectionIndex]?.art;
     try {
-      const response = await requestRoom({ command, petId,
+      const response = await requestRoom({ command, petId, newName: rename?.name,
         answer: command === 'answer' ? Number(argument) : undefined,
         questionId: command === 'answer' ? state.question?.id : undefined, version: state.version });
       if (closed) return;
-      buyPending = false;
+      buyPending = '';
       const { room, message, applied } = response;
       const owned = room.owned.map(id => catalog.find(cat => cat.art === id));
       if (owned.some(cat => !cat)) throw new Error('寵物資料版本不相容。');
@@ -715,14 +736,14 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
       ready = true;
       const care = Object.hasOwn(careActions, command) ? careActions[command] : null;
       const activity = applied && (care || ['feed', 'nap', 'playdate'].includes(command)) ? command : 'idle';
-      const reaction = applied && care ? cats[state.selected].name + care[1]
-        : applied && command === 'playdate' ? `${cats[state.selected].name}和${cats[(state.selected + 1) % owned.length].name}一起玩得很開心！` : '';
-      const adoptMessage = applied && command === 'adopt' ? `歡迎${cats[state.selected].name}加入溫馨小家！` : '';
+      const reaction = applied && care ? petName(cats[state.selected]) + care[1]
+        : applied && command === 'playdate' ? `${petName(cats[state.selected])}和${petName(cats[(state.selected + 1) % owned.length])}一起玩得很開心！` : '';
+      const adoptMessage = applied && command === 'adopt' ? `歡迎${petName(cats[state.selected])}加入溫馨小家！` : '';
       render([reaction, adoptMessage, message].filter(Boolean).join(' '), activity, action === 'get' ? '' : action);
       if (action !== 'get' && previousCoins !== room.coins) onWalletChange?.();
     } catch {
       if (closed) return;
-      buyPending = false;
+      buyPending = '';
       const waiting = pendingCare.length;
       pendingCare.length = 0;
       const message = '暫時無法同步寵物。請重試或重新登入。' +
@@ -751,7 +772,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
         collectionIndex = Number(action.split('-')[1]);
         render('', 'idle', action);
       } else if (action === 'nap' || action === 'wake') {
-        render(action === 'nap' ? `${cats[state.selected].name}正在打盹。` : `${cats[state.selected].name}醒來了。`,
+        render(action === 'nap' ? `${petName(cats[state.selected])}正在打盹。` : `${petName(cats[state.selected])}醒來了。`,
           action === 'nap' ? 'nap' : 'idle', action === 'nap' ? 'wake' : 'nap');
       } else if (syncing) {
         if (Object.hasOwn(careActions, action) || action === 'playdate') {
@@ -778,6 +799,10 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
       state.coins += 2;
       state.reviewed++;
       message = '掌握一道新錯題，獲得 2 金幣。';
+    } else if (action === 'buyrename') {
+      state.coins -= renameCardCost;
+      state.renameCards = (state.renameCards ?? 0) + 1;
+      message = '已購買一張改名卡。';
     } else if (action === 'buy') {
       state.coins -= foodCost;
       state.food++;
@@ -793,8 +818,8 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
         ? [state.selected, (state.selected + 1) % state.bonds.length]
         : [state.selected];
       message = careAction
-        ? cats[state.selected].name + careAction[1]
-        : participants.map(index => cats[index].name).join('和') + '一起玩得很開心！';
+        ? petName(cats[state.selected]) + careAction[1]
+        : participants.map(index => petName(cats[index])).join('和') + '一起玩得很開心！';
       state.interactions.add(action);
       const eligible = participants.filter(index => state.bonds[index] < 100);
       if (!state.surpriseUsed && !state.surprise && eligible.length &&
@@ -808,7 +833,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
         const rewards = state.surprise.map(index => {
           const points = Math.min(surpriseReward, 100 - state.bonds[index]);
           state.bonds[index] += points;
-          return `${cats[index].name} +${points} 親密度`;
+          return `${petName(cats[index])} +${points} 親密度`;
         });
         state.surprise = null;
         state.surpriseUsed = true;
@@ -817,9 +842,9 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
         message = '再想一想，可以重試。';
       }
     } else if (action === 'nap') {
-      message = `${cats[state.selected].name}正在打盹。`;
+      message = `${petName(cats[state.selected])}正在打盹。`;
     } else if (action === 'wake') {
-      message = `${cats[state.selected].name}醒來了。`;
+      message = `${petName(cats[state.selected])}醒來了。`;
     } else if (action === 'next' || action === 'skip-day') {
       message = advanceDays(action === 'next' ? 1 : 2) || '新一天開始，可以再次答題賺金幣和照顧寵物。';
     } else if (action === 'reset') {
@@ -848,7 +873,32 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
     save();
     render(message, activity, action === 'nap' ? 'wake' : action === 'wake' ? 'nap' : action);
   };
+  const onRename = event => {
+    const form = event.target.closest('[data-pet-rename]');
+    if (!form || !root.contains(form)) return;
+    event.preventDefault();
+    const name = form.elements.petName.value.trim();
+    const status = form.querySelector('[data-rename-status]');
+    const index = collectionIndex ?? state.selected;
+    const pet = cats[index];
+    if (syncing) {
+      status.textContent = '請等候同步完成，再試一次。';
+    } else if (!validPetName(name) || name === petName(pet)) {
+      status.textContent = '請輸入 1 至 32 字元的新名字。';
+    } else if (index < state.bonds.length && state.renameCards > 0) {
+      if (requestRoom) {
+        status.textContent = '正在儲存新名字…';
+        void syncRoom('rename', { petId: pet.art, name });
+      } else {
+        state.petNames = { ...state.petNames, [pet.art]: name };
+        state.renameCards--;
+        save();
+        render('已為寵物改名。');
+      }
+    }
+  };
   root.addEventListener('click', onClick);
+  root.addEventListener('submit', onRename);
   const refresh = () => { if (requestRoom) void syncRoom(); };
   if (requestRoom) {
     root.innerHTML = '<div role="status">正在同步寵物資料…</div>';
@@ -861,6 +911,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
   return () => {
     closed = true;
     root.removeEventListener('click', onClick);
+    root.removeEventListener('submit', onRename);
     if (requestRoom) window.removeEventListener('focus', refresh);
   };
 }

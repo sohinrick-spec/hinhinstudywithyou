@@ -2,6 +2,7 @@
 const PET_ROOM_COLUMN_ = 10;
 const PET_ROOM_HEADER_ = 'PetRoomV1';
 const PET_FOOD_COST_ = 40;
+const PET_RENAME_CARD_COST_ = 3000;
 const PET_ADOPTION_COST_ = 1500;
 const PET_CATALOG_IDS_ = [
   'mochi', 'mikan', 'goma', 'sakura', 'sora', 'daifuku', 'azuki', 'yuki',
@@ -137,7 +138,30 @@ function handlePetRoom_(sheet, payload, pool) {
       applied = true;
       const at = state.selected;
       const bond = state.bonds[at];
-      if (command === 'buy' && coins >= PET_FOOD_COST_) {
+      if (command === 'buyrename') {
+        if (coins < PET_RENAME_CARD_COST_) {
+          applied = false;
+          message = '購買改名卡需要 3000 金幣。';
+        } else {
+          coins -= PET_RENAME_CARD_COST_;
+          state.renameCards = (state.renameCards ?? 0) + 1;
+          message = '已購買一張改名卡。';
+          dirty = true;
+        }
+      } else if (command === 'rename') {
+        const name = typeof payload.newName === 'string' ? payload.newName.trim() : '';
+        if (!state.owned.includes(payload.petId) || !(state.renameCards > 0) ||
+            !name || name.length > 32 || /[\x00-\x1f\x7f]/.test(name) ||
+            state.petNames?.[payload.petId] === name) {
+          applied = false;
+          message = '請選擇已領養的寵物，使用一張改名卡並輸入 1 至 32 字元的新名字。';
+        } else {
+          state.petNames = { ...state.petNames, [payload.petId]: name };
+          state.renameCards--;
+          message = '已為寵物改名。';
+          dirty = true;
+        }
+      } else if (command === 'buy' && coins >= PET_FOOD_COST_) {
         coins -= PET_FOOD_COST_;
         state.food++;
         message = '已購買一份食物。';
@@ -219,5 +243,5 @@ function handlePetRoom_(sheet, payload, pool) {
 
   const { subject, loginDay, challenge, lastQuestionId, ...room } = state;
   const question = challenge ? { id: challenge.id, prompt: challenge.prompt, image: challenge.image, options: challenge.options } : null;
-  return jsonOut({ result: 'success', room: { ...room, catalogIds: PET_CATALOG_IDS_, petLimit, coins, question }, message, applied });
+  return jsonOut({ result: 'success', room: { ...room, catalogIds: PET_CATALOG_IDS_, renameCards: state.renameCards ?? 0, petLimit, coins, question }, message, applied });
 }
