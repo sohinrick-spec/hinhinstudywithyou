@@ -427,7 +427,11 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
     { name: '蜜糖', art: 'hamster-honey', species: '倉鼠', rightFacing: true, coat: '金黃倉鼠' },
     { name: '草莓', art: 'rabbit-berry', species: '兔', rightFacing: true, coat: '粉紅垂耳兔' },
     { name: '栗子', art: 'fox-chestnut', species: '狐狸', rightFacing: true, coat: '橘白小狐狸' },
-    { name: '豆腐', art: 'dog-tofu', dog: true, rightFacing: true, coat: '雪白貴婦狗' }
+    { name: '豆腐', art: 'dog-tofu', dog: true, rightFacing: true, coat: '雪白貴婦狗' },
+    { name: '焦糖', art: 'otter-mochacream', species: '水獺', rightFacing: true, coat: '焦糖色水獺' },
+    { name: '琥珀', art: 'snake-amber', species: '蛇', rightFacing: true, coat: '琥珀橙小蛇' },
+    { name: '胡椒', art: 'raccoon-pepper', species: '浣熊', rightFacing: true, coat: '銀灰環尾浣熊' },
+    { name: '雪球', art: 'penguin-snow', species: '企鵝', rightFacing: true, coat: '藍黑小企鵝' }
   ];
   const careActions = {
     pet: ['摸摸', '開心地搖尾巴！'],
