@@ -441,6 +441,8 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
   let state;
   let cats;
   let collectionIndex;
+  const pendingCare = [];
+  let syncing = false;
   const reset = () => {
     cats = catalog.slice();
     collectionIndex = null;
@@ -516,6 +518,14 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
     return sprite;
   };
 
+  const syncStatus = () => pendingCare.length
+    ? `正在處理互動，另有 ${pendingCare.length} 個等候中…`
+    : syncing ? '正在同步寵物…' : '';
+  const showSyncStatus = message => {
+    const status = root.querySelector('[data-cat-sync-status]');
+    if (status) status.textContent = message;
+  };
+
   const render = (message = '', activity = 'idle', focusAction = '') => {
     const menuOpen = root.querySelector('[data-cat-menu]')?.open;
     const simulatorOpen = root.querySelector('[data-cat-simulator]')?.open;
@@ -586,6 +596,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
               ${companion ? button('playdate', '一起玩') : ''}
               ${button(activity === 'nap' ? 'wake' : 'nap', activity === 'nap' ? '叫醒寵物' : '打個盹')}
             </div>
+            ${requestRoom ? `<p data-cat-sync-status role="status">${syncStatus()}</p>` : ''}
             ${activity === 'playdate' && companion ? `<div class="cat-preview-playdate">
               <span data-playdate-host></span><span data-playdate-guest></span>
               <p>${activeCat.name}和${companion.name}一起玩。</p>
@@ -652,13 +663,12 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
   };
 
   let closed = false;
-  let syncing = false;
   let ready = !requestRoom;
   const syncRoom = async (action = 'get') => {
     if (closed || syncing) return;
     syncing = true;
-    root.setAttribute('aria-busy', 'true');
     const [command, argument] = action.split('-');
+    if (command !== 'get') showSyncStatus(syncStatus());
     const petId = ['select', 'adopt'].includes(command) ? cats[Number(argument)]?.art : undefined;
     const previousCoins = state.coins;
     const focusedArt = cats[collectionIndex]?.art;
@@ -677,18 +687,29 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
       ready = true;
       const care = Object.hasOwn(careActions, command) ? careActions[command] : null;
       const activity = applied && (care || ['feed', 'nap', 'playdate'].includes(command)) ? command : 'idle';
-      const reaction = applied && care ? cats[state.selected].name + care[1] : '';
+      const reaction = applied && care ? cats[state.selected].name + care[1]
+        : applied && command === 'playdate' ? `${cats[state.selected].name}和${cats[(state.selected + 1) % owned.length].name}一起玩得很開心！` : '';
       const adoptMessage = applied && command === 'adopt' ? `歡迎${cats[state.selected].name}加入溫馨小家！` : '';
       render([reaction, adoptMessage, message].filter(Boolean).join(' '), activity, action === 'get' ? '' : action);
       if (action !== 'get' && previousCoins !== room.coins) onWalletChange?.();
     } catch {
       if (closed) return;
-      const message = '暫時無法同步寵物。請重試或重新登入。';
+      const waiting = pendingCare.length;
+      pendingCare.length = 0;
+      const message = '暫時無法同步寵物。請重試或重新登入。' +
+        (waiting ? '等候中的互動已取消。' : '');
       if (ready) render(message);
       else root.innerHTML = `<div role="status">${message} <button type="button" data-action="get">重試</button></div>`;
     } finally {
       syncing = false;
-      if (!closed) root.removeAttribute('aria-busy');
+      if (!closed) {
+        const next = pendingCare.shift();
+        if (next && next.pet === cats[state.selected].art) void syncRoom(next.action);
+        else if (next) {
+          pendingCare.length = 0;
+          showSyncStatus('探望中的寵物已變更，請重新選擇互動。');
+        } else showSyncStatus('');
+      }
     }
   };
 
@@ -697,13 +718,22 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
     if (!target || target.disabled || !root.contains(target)) return;
     const action = target.dataset.action;
     if (requestRoom) {
-      if (syncing) return;
       if (action.startsWith('portrait-')) {
         collectionIndex = Number(action.split('-')[1]);
         render('', 'idle', action);
       } else if (action === 'nap' || action === 'wake') {
         render(action === 'nap' ? `${cats[state.selected].name}正在打盹。` : `${cats[state.selected].name}醒來了。`,
           action === 'nap' ? 'nap' : 'idle', action === 'nap' ? 'wake' : 'nap');
+      } else if (syncing) {
+        if (Object.hasOwn(careActions, action) || action === 'playdate') {
+          if (pendingCare.length >= 4) showSyncStatus('已有 4 個互動等候中，請稍候。');
+          else {
+            pendingCare.push({ action, pet: cats[state.selected].art });
+            showSyncStatus(syncStatus());
+          }
+        } else {
+          showSyncStatus('請等候同步完成，再試一次。');
+        }
       } else {
         void syncRoom(action);
       }
