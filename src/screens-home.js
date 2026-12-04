@@ -600,15 +600,17 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
               </div>
             </section>` : ''}
             <h3 id="cat-preview-collection-label">寵物收藏</h3>
-            <div class="cat-preview-portraits" role="group" aria-labelledby="cat-preview-collection-label">
+            ${bonds.length < cats.length ? '<p id="cat-preview-collection-hint" class="cat-preview-collection-hint"><span aria-hidden="true">🔒</span> 有鎖的寵物尚未領養，點選頭像查看領養條件。</p>' : ''}
+            <div class="cat-preview-portraits" role="group" aria-labelledby="cat-preview-collection-label" ${bonds.length < cats.length ? 'aria-describedby="cat-preview-collection-hint"' : ''}>
               ${cats.map((cat, i) => {
-                const label = `${cat.name} · ${i < bonds.length ? '已領養' : '待領養'}`;
-                return `<button type="button" data-action="portrait-${i}" data-portrait="${i}" data-locked="${i >= bonds.length}" aria-label="${label}" title="${label}" aria-pressed="${i === collectionCatIndex}"></button>`;
+                const locked = i >= bonds.length;
+                const label = `${cat.name} · ${locked ? '待領養' : '已領養'}`;
+                return `<button type="button" data-action="portrait-${i}" data-portrait="${i}" data-locked="${locked}" aria-label="${label}" title="${label}" aria-pressed="${i === collectionCatIndex}">${locked ? '<span class="cat-preview-lock-badge" aria-hidden="true">🔒</span>' : ''}</button>`;
               }).join('')}
             </div>
             <div class="cat-preview-cat" data-locked="${!collectionOwned}">
               <span data-collection-sprite></span>
-              <span class="cat-preview-cat-name"><strong>${collectionCat.name}</strong><small>${collectionCat.coat}</small></span>
+              <span class="cat-preview-cat-name"><strong>${collectionCat.name}${collectionOwned ? '' : ' <span class="cat-preview-locked-label">待領養</span>'}</strong><small>${collectionCat.coat}</small></span>
               ${collectionOwned
                 ? button('select-' + collectionCatIndex, selected === collectionCatIndex ? '探望中' : '探望', selected !== collectionCatIndex)
                 : button('adopt-' + collectionCatIndex, `領養 · ${adoptionCost}`, canAdopt)}
