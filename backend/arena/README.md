@@ -4,6 +4,10 @@ The revision home screen opens the arena for signed-in students. Both choose an 
 
 The client preloads both sprites and estimates server time before enabling Ready. For picture questions, both clients decode the question and option images before the server schedules the countdown. If either device has not loaded the images after 12 seconds, the server skips the question for both players without deducting HP. The server publishes the same start time to both devices two seconds in advance. Answer acceptance and HP changes happen in one synchronous state update. Browsers receive results through a persistent event stream and reconnect to the same room on a temporary network outage. The server measures the race by arrival time, so different connections can still affect close calls.
 
+## Render preview
+
+This branch includes a Render Blueprint at `render.yaml`. It deploys a single Node service from `codex/quiz-battle`, uses `/time` for its health check, and supplies the published revision app and MCQ URLs. Enter a randomly generated `PET_ARENA_SECRET` during Blueprint setup and use that same value in Apps Script. The free service is intended for verification and can sleep between sessions. Leave the frontend on its current release until the preview backend passes a two-player check.
+
 ## Deploy
 
 1. Run `node backend/arena/server.mjs` on a Node.js host that supports long-lived HTTP connections. Use one instance since rooms live in memory. Serve it over HTTPS on an origin reachable by student devices. The reverse proxy must forward `/live` without response buffering. The server defaults to port 8787 and recognizes `HOST` and `PORT`.

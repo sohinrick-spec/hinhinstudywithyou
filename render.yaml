@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: hinhin-quiz-battle
+    runtime: node
+    plan: free
+    branch: codex/quiz-battle
+    buildCommand: node --check backend/arena/server.mjs
+    startCommand: node backend/arena/server.mjs
+    healthCheckPath: /time
+    envVars:
+      - key: NODE_VERSION
+        value: 24.16.0
+      - key: PET_ARENA_ORIGIN
+        value: https://sohinrick-spec.github.io
+      - key: PET_ARENA_APP_URL
+        value: https://sohinrick-spec.github.io/hinhinstudywithyou/
+      - key: PET_ARENA_MCQ_FEED
+        value: https://script.google.com/macros/s/AKfycbykunoXUXnsCsjqzvHHsOGs4sG-B74Ia5Qz4eip-cNkfkilxZago15Vpe7u_LODtfqBEg/exec
+      - key: PET_ARENA_SECRET
+        sync: false
