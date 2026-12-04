@@ -257,9 +257,8 @@ const [mySkipCards, setMySkipCards] = useState(0);
     let uploaded = false;
     try {
       while (scoreQueue.pending.length && activeScoreQueue.current === scoreQueue) {
-        const credential = getGoogleCredential_();
-        const profile = credential && decodeJwtResponse(credential);
-        if (profile?.name !== userName) break;
+        const profile = getAppAuth_();
+        if (profile?.name?.trim() !== userName.trim()) break;
         const payload = scoreQueue.pending[0];
         try {
           await api.submitGame(payload);

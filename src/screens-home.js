@@ -117,6 +117,11 @@ function StartScreen({
           {!userName ? (
             <div className="w-full">
               <div id="googleSignInDiv" className="w-full flex justify-center mt-1 min-h-11"></div>
+              {!petRoomDemo && appSessionEndpoint_ && (
+                <label className="mt-2 flex items-center justify-center gap-2 text-sm text-gray-700 dark:text-gray-200">
+                  <input id="keep-google-signin" type="checkbox" /> 保持登入 30 日
+                </label>
+              )}
               <div className="flex items-center justify-center space-x-2 my-4">
                 <div className="h-px bg-gray-300 dark:bg-slate-500 flex-1"></div>
                 <span className="text-gray-400 dark:text-gray-500 text-sm">或</span>
@@ -148,6 +153,11 @@ function StartScreen({
               {profileNeedsLogin && (
                 <div className="mt-3 text-center">
                   <div id="googleSignInDiv" className="flex justify-center min-h-11"></div>
+                  {!petRoomDemo && appSessionEndpoint_ && (
+                <label className="mt-2 flex items-center justify-center gap-2 text-sm text-gray-700 dark:text-gray-200">
+                  <input id="keep-google-signin" type="checkbox" /> 保持登入 30 日
+                </label>
+              )}
                 </div>
               )}
               {isSignedInProfile && !isGuest && !isProfileLoading && !isProfileError ? (

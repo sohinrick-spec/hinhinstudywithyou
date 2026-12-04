@@ -61,6 +61,21 @@ function usePersistedUser() {
   }, []);
 
   useEffect(() => {
+    let active = true;
+    const useRememberedName = () => {
+      const name = rememberedAppSession_?.name;
+      if (active && name) setAndPersist(name);
+    };
+    if (pendingAppSession_) void pendingAppSession_.then(useRememberedName);
+    else useRememberedName();
+    window.addEventListener("google-authenticated", useRememberedName);
+    return () => {
+      active = false;
+      window.removeEventListener("google-authenticated", useRememberedName);
+    };
+  }, [setAndPersist]);
+
+  useEffect(() => {
     const syncAccount = event => {
       if (event.key === CONFIG.STORAGE.username || event.key === null) {
         setUserName(event.newValue || "");
@@ -139,8 +154,7 @@ function useWrongBook(userName, leaderboardData, isOnline, refetchLeaderboard) {
     store.syncing = true;
     try {
       while (activeStoreRef.current === store && store.pending.length) {
-        const credential = getGoogleCredential_();
-        const profile = credential && decodeJwtResponse(credential);
+        const profile = getAppAuth_();
         if (!profile?.name || getCanonicalName(profile.name) !== getCanonicalName(userName)) return;
         const response = await postMainApi_(store.pending[0]);
         const result = await response.json();
@@ -253,14 +267,15 @@ function useLeaderboard(userName) {
       setSnapshot(null);
       return;
     }
-    const credential = getGoogleCredential_();
-    if (!credential || String(decodeJwtResponse(credential).name || "").trim() !== userName.trim()) {
+    if (pendingAppSession_) return pendingAppSession_.then(() => refetch({ fresh }));
+    const auth = getAppAuth_();
+    if (!auth || String(auth.name || "").trim() !== userName.trim()) {
       requestRef.current = null;
       setSnapshot({ userName, data: null, error: googleSignInRequired_(), loading: false });
       return;
     }
-    if (!fresh && requestRef.current?.credential === credential) return requestRef.current.promise;
-    const request = { credential };
+    if (!fresh && requestRef.current?.credential === auth.key) return requestRef.current.promise;
+    const request = { credential: auth.key };
     requestRef.current = request;
     setSnapshot(previous => ({
       userName,
@@ -345,6 +360,7 @@ function useGoogleSignIn(userName, onSignIn, needsLogin) {
   useEffect(() => {
     if (userName && !needsLogin) return;
     let attempts = 0;
+    let signingIn = false;
     const tryInit = () => {
       const identity = window.google?.accounts?.id;
       const button = document.getElementById("googleSignInDiv");
@@ -357,18 +373,27 @@ function useGoogleSignIn(userName, onSignIn, needsLogin) {
         client_id: CONFIG.GOOGLE_CLIENT_ID,
         hd: CONFIG.ALLOWED_EMAIL_DOMAIN.replace('@', ''),
         auto_select: true,
-        callback: (response) => {
+        callback: async (response) => {
           const { credential } = response;
-          if (!credential) return;
+          if (!credential || signingIn) return;
           const profile = decodeJwtResponse(credential);
           const email = String(profile.email || '').toLowerCase();
           if (!profile.name || !email.endsWith(CONFIG.ALLOWED_EMAIL_DOMAIN.toLowerCase())) {
             toast(`請使用學校的 ${CONFIG.ALLOWED_EMAIL_DOMAIN} 帳戶登入。`, "warning", 5000);
             return;
           }
+          signingIn = true;
           const verifiedName = profile.name.trim();
+          if (appSessionEndpoint_ && document.getElementById('keep-google-signin')?.checked) {
+            try {
+              await api.rememberGoogleSignIn(credential);
+            } catch (_) {
+              toast('暫時無法保持登入，本次仍可繼續。', 'warning', 5000);
+            }
+          }
           api.setGoogleCredential(response.credential);
           if (userName !== verifiedName) onSignIn(verifiedName);
+          signingIn = false;
         }
       });
       identity.renderButton(button, { theme: "outline", size: "large", text: "continue_with" });

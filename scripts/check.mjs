@@ -30,7 +30,7 @@ if (!fs.existsSync(backendPath)) {
 } else {
   const backend = fs.readFileSync(backendPath, "utf8");
   const petRoom = fs.readFileSync("backend/PetRoom.gs", "utf8");
-  const syntax = spawnSync(process.execPath, ["--check"], { input: backend + "\n" + petRoom, encoding: "utf8" });
+  const syntax = spawnSync(process.execPath, ["--check"], { input: backend + "\n" + petRoom + "\n" + fs.readFileSync("backend/AppSessions.gs", "utf8"), encoding: "utf8" });
   if (syntax.status !== 0) fail(`Backend syntax check failed: ${syntax.stderr || syntax.stdout}`);
 
   const post = backend.slice(backend.indexOf("function doPost(e)"), backend.indexOf("\nfunction ", backend.indexOf("function doPost(e)") + 10));

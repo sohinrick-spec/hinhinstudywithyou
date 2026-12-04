@@ -8,6 +8,44 @@ let __ADMIN_TOKEN__ = null;
 const GOOGLE_CREDENTIAL_KEY = "hinhin_google_credential";
 
 let inMemoryGoogleCredential_ = null;
+const appSessionEndpoint_ = document.querySelector('meta[name="hinhin-session-proxy"][content="enabled"]') ? '/api/study' : null;
+const APP_SESSION_STATE_KEY_ = 'hinhin_app_session_state';
+let rememberedAppSession_ = null;
+let pendingAppSession_ = null;
+let appSessionGeneration_ = 0;
+
+function appSessionRequest_(action, fields = {}) {
+  return fetch(appSessionEndpoint_, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, ...fields }),
+    signal: AbortSignal.timeout(10000)
+  }).then(response => response.json());
+}
+
+function restoreAppSession_() {
+  if (!appSessionEndpoint_) return null;
+  if (pendingAppSession_) return pendingAppSession_;
+  try { if (localStorage.getItem(APP_SESSION_STATE_KEY_) === 'signed-out') return null; } catch (_) {}
+  const generation = appSessionGeneration_;
+  const pending = appSessionRequest_('get_app_session').then(data => {
+    if (generation === appSessionGeneration_ && data.result === 'success') rememberedAppSession_ = data;
+  }).catch(() => {}).finally(() => {
+    if (pendingAppSession_ === pending) pendingAppSession_ = null;
+  });
+  pendingAppSession_ = pending;
+  return pending;
+}
+
+function getAppAuth_() {
+  if (rememberedAppSession_?.expiresAt > Date.now()) {
+    return { key: rememberedAppSession_, name: rememberedAppSession_.name, remembered: true };
+  }
+  const token = getGoogleCredential_();
+  return token ? { key: token, name: decodeJwtResponse(token).name, googleCredential: token } : null;
+}
+
+restoreAppSession_();
 
 function clearStoredGoogleCredential_() {
   inMemoryGoogleCredential_ = null;
@@ -24,10 +62,12 @@ function getGoogleCredential_() {
   try {
     const payload = decodeJwtResponse(token);
     if (Number(payload.exp) * 1000 > Date.now()) {
-      try {
-        localStorage.setItem(GOOGLE_CREDENTIAL_KEY, token);
-        sessionStorage.removeItem(GOOGLE_CREDENTIAL_KEY);
-      } catch (_) {}
+      if (!appSessionEndpoint_) {
+        try {
+          localStorage.setItem(GOOGLE_CREDENTIAL_KEY, token);
+          sessionStorage.removeItem(GOOGLE_CREDENTIAL_KEY);
+        } catch (_) {}
+      }
       return token;
     }
   } catch (_) {}
@@ -42,20 +82,23 @@ function googleSignInRequired_() {
 }
 
 async function postMainApi_(payload) {
-  const googleCredential = getGoogleCredential_();
-  if (!googleCredential) throw googleSignInRequired_();
-  const response = await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
+  if (pendingAppSession_) await pendingAppSession_;
+  const auth = getAppAuth_();
+  if (!auth) throw googleSignInRequired_();
+  const response = await fetch(auth.remembered ? appSessionEndpoint_ : CONFIG.GOOGLE_SCRIPT_URL, {
     method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ ...payload, googleCredential })
+    headers: { "Content-Type": auth.remembered ? "application/json" : "text/plain;charset=utf-8" },
+    body: JSON.stringify({ ...payload, googleCredential: auth.googleCredential })
   });
   const result = await response.clone().json().catch(() => null);
-  if (result?.authRequired && googleCredential === getGoogleCredential_()) {
-    clearStoredGoogleCredential_();
-    __ADMIN_TOKEN__ = null;
+  if (result?.authRequired) {
+    if (auth.key === getAppAuth_()?.key) {
+      if (auth.remembered) rememberedAppSession_ = null;
+      else clearStoredGoogleCredential_();
+      __ADMIN_TOKEN__ = null;
+    }
     throw googleSignInRequired_();
   }
-  if (result?.authRequired) throw googleSignInRequired_();
   return response;
 }
 
@@ -72,6 +115,21 @@ async function postCheckedMainApi_(payload) {
 }
 
 window.addEventListener('storage', event => {
+  if (appSessionEndpoint_ && event.key === APP_SESSION_STATE_KEY_) {
+    appSessionGeneration_++;
+    rememberedAppSession_ = null;
+    pendingAppSession_ = null;
+    if (event.newValue === 'signed-out') {
+      clearStoredGoogleCredential_();
+      __ADMIN_TOKEN__ = null;
+      window.dispatchEvent(new CustomEvent("google-auth-cleared"));
+    } else {
+      void restoreAppSession_()?.then(() => {
+        if (rememberedAppSession_) window.dispatchEvent(new CustomEvent("google-authenticated"));
+      });
+    }
+    return;
+  }
   if (event.key !== GOOGLE_CREDENTIAL_KEY && event.key !== null) return;
   inMemoryGoogleCredential_ = null;
   __ADMIN_TOKEN__ = null;
@@ -83,17 +141,33 @@ const api = {
   setGoogleCredential(token) {
     if (!token) return;
     inMemoryGoogleCredential_ = token;
-    try { localStorage.setItem(GOOGLE_CREDENTIAL_KEY, token); } catch (_) {
+    try {
+      if (appSessionEndpoint_) sessionStorage.setItem(GOOGLE_CREDENTIAL_KEY, token);
+      else localStorage.setItem(GOOGLE_CREDENTIAL_KEY, token);
+    } catch (_) {
       try { sessionStorage.setItem(GOOGLE_CREDENTIAL_KEY, token); } catch (_) {}
     }
     window.dispatchEvent(new CustomEvent("google-authenticated"));
   },
   hasGoogleCredential() {
-    return !!getGoogleCredential_();
+    return !!getAppAuth_();
+  },
+  async rememberGoogleSignIn(credential) {
+    const data = await appSessionRequest_('create_app_session', { googleCredential: credential });
+    if (data.result !== 'success') throw new Error(data.message || '無法保持登入。');
+    rememberedAppSession_ = data;
+    try { localStorage.setItem(APP_SESSION_STATE_KEY_, 'signed-in:' + Date.now()); } catch (_) {}
   },
   clearGoogleCredential() {
+    appSessionGeneration_++;
+    rememberedAppSession_ = null;
+    pendingAppSession_ = null;
     clearStoredGoogleCredential_();
     __ADMIN_TOKEN__ = null;
+    if (appSessionEndpoint_) {
+      try { localStorage.setItem(APP_SESSION_STATE_KEY_, 'signed-out'); } catch (_) {}
+      void appSessionRequest_('revoke_app_session').catch(() => {});
+    }
     window.dispatchEvent(new CustomEvent("google-auth-cleared"));
   },
   async verifyAdmin(password) {

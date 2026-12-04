@@ -175,7 +175,10 @@ function doPost(e) {
   try {
     const payload = JSON.parse(e.postData.contents);
     const action = payload.action || 'submit_game';
-    const verifiedUser = verifyGoogleCredential_(payload.googleCredential);
+    const googleLogin = action === 'create_app_session' || !payload.appSession;
+    const verifiedUser = googleLogin
+      ? verifyGoogleCredential_(payload.googleCredential)
+      : verifyAppSession_(payload.appSession);
     if (!verifiedUser) {
       return jsonOut({ result: "error", success: false, authRequired: true, error: "請重新使用學校 Google 帳號登入。" });
     }
@@ -183,6 +186,11 @@ function doPost(e) {
     payload.name = verifiedUser.name;
     if (Object.prototype.hasOwnProperty.call(payload, 'studentName')) payload.studentName = verifiedUser.name;
 
+
+    if (action === 'get_app_session') {
+      if (googleLogin) return jsonOut({ result: 'error', authRequired: true });
+      return jsonOut({ result: 'success', name: verifiedUser.name, expiresAt: verifiedUser.expiresAt });
+    }
 
     // Password checks and external AI scoring do not write to Sheets.
     // Keep them outside the global write lock so they cannot block submissions.
@@ -205,6 +213,14 @@ function doPost(e) {
           error: "系統繁忙，請稍後重試。"
         });
       }
+    }
+
+    if (action === 'create_app_session') {
+      return createAppSession_(verifiedUser, payload.newSession, payload.previousSession);
+    }
+    if (action === 'revoke_app_session') {
+      if (!googleLogin) PropertiesService.getScriptProperties().deleteProperty(appSessionKey_(payload.appSession));
+      return jsonOut({ result: 'success' });
     }
 
     const doc = SpreadsheetApp.openById(SHEET_ID);
