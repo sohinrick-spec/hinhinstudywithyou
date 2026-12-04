@@ -403,7 +403,7 @@ function StartScreen({
 function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
   const foodCost = 40;
   const adoptionCost = 1500;
-  const catalog = [
+  const starterCatalog = [
     { name: '糯米', art: 'mochi', coat: '奶油白貓' },
     { name: '蜜柑', art: 'mikan', coat: '橘色虎斑' },
     { name: '黑芝麻', art: 'goma', coat: '紫黑貓' },
@@ -420,6 +420,13 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
     { name: '麻糬', art: 'dog-mallow', dog: true, coat: '黑棕垂耳狗' },
     { name: '曲奇', art: 'dog-cookie', dog: true, coat: '奶油斑點狗' },
     { name: '蜜桃', art: 'dog-peach', dog: true, coat: '金橘柯基' }
+  ];
+  const catalog = [
+    ...starterCatalog,
+    { name: '蜜糖', art: 'hamster-honey', species: '倉鼠', rightFacing: true, coat: '金黃倉鼠' },
+    { name: '草莓', art: 'rabbit-berry', species: '兔', rightFacing: true, coat: '粉紅垂耳兔' },
+    { name: '栗子', art: 'fox-chestnut', species: '狐狸', rightFacing: true, coat: '橘白小狐狸' },
+    { name: '豆腐', art: 'dog-tofu', dog: true, rightFacing: true, coat: '雪白貴婦狗' }
   ];
   const careActions = {
     pet: ['摸摸', '開心地搖尾巴！'],
@@ -479,15 +486,15 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));
       const orderedCats = saved?.order.map(art => catalog.find(cat => cat.art === art));
-      if (orderedCats?.length === catalog.length && orderedCats.every(Boolean) &&
-          new Set(orderedCats).size === catalog.length &&
+      if (orderedCats?.length >= starterCatalog.length && orderedCats.every(Boolean) &&
+          new Set(orderedCats).size === orderedCats.length &&
           Number.isInteger(saved.lastLoginDay) && Array.isArray(saved.state.bonds) &&
-          saved.state.bonds.length > 0 && saved.state.bonds.length <= catalog.length &&
+          saved.state.bonds.length > 0 && saved.state.bonds.length <= orderedCats.length &&
           saved.state.bonds.every(bond => Number.isInteger(bond) && bond >= 0 && bond <= 100) &&
           Number.isInteger(saved.state.selected) && saved.state.selected >= 0 &&
           saved.state.selected < saved.state.bonds.length) {
         const interactions = new Set(saved.state.interactions);
-        cats = orderedCats;
+        cats = [...orderedCats, ...catalog.filter(cat => !orderedCats.includes(cat))];
         const peakBonds = saved.state.peakBonds ?? saved.state.bonds.map((bond, i, bonds) =>
           i < bonds.length - 1 ? 100 : bond);
         state = { ...saved.state, interactions, peakBonds };
@@ -540,7 +547,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
     const questionImage = (url, alt) => /^https:\/\/[^\s]+$/i.test(url || '')
       ? `<img class="cat-preview-question-image" src="${escapeText(url)}" alt="${alt}">` : '';
     const activeCat = cats[selected];
-    const animalLabel = activeCat.dog ? '狗' : '貓';
+    const animalLabel = activeCat.species ?? (activeCat.dog ? '狗' : '貓');
     const bond = bonds[selected];
     const latestBond = bonds[bonds.length - 1];
     const canFeed = food > 0 && !fed && bond < 100;
@@ -681,7 +688,10 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
       const { room, message, applied } = response;
       const owned = room.owned.map(id => catalog.find(cat => cat.art === id));
       if (owned.some(cat => !cat)) throw new Error('寵物資料版本不相容。');
-      cats = [...owned, ...catalog.filter(cat => !room.owned.includes(cat.art))];
+      const available = Array.isArray(room.catalogIds)
+        ? catalog.filter(cat => room.catalogIds.includes(cat.art))
+        : starterCatalog;
+      cats = [...owned, ...available.filter(cat => !room.owned.includes(cat.art))];
       state = { ...room, interactions: new Set(room.interactions) };
       collectionIndex = command === 'adopt' && applied ? null : cats.findIndex(cat => cat.art === focusedArt);
       if (collectionIndex < 0) collectionIndex = null;

@@ -5,7 +5,8 @@ const PET_FOOD_COST_ = 40;
 const PET_ADOPTION_COST_ = 1500;
 const PET_CATALOG_IDS_ = [
   'mochi', 'mikan', 'goma', 'sakura', 'sora', 'daifuku', 'azuki', 'yuki',
-  'anzu', 'sumire', 'kinako', 'ramune', 'dog-chacha', 'dog-mallow', 'dog-cookie', 'dog-peach'
+  'anzu', 'sumire', 'kinako', 'ramune', 'dog-chacha', 'dog-mallow', 'dog-cookie', 'dog-peach',
+  'hamster-honey', 'rabbit-berry', 'fox-chestnut', 'dog-tofu'
 ];
 const PET_CARE_ACTIONS_ = ['pet', 'brush', 'toy', 'call', 'playdate'];
 
@@ -203,5 +204,5 @@ function handlePetRoom_(sheet, payload, pool) {
 
   const { subject, loginDay, challenge, lastQuestionId, ...room } = state;
   const question = challenge ? { id: challenge.id, prompt: challenge.prompt, image: challenge.image, options: challenge.options } : null;
-  return jsonOut({ result: 'success', room: { ...room, coins, question }, message, applied });
+  return jsonOut({ result: 'success', room: { ...room, catalogIds: PET_CATALOG_IDS_, coins, question }, message, applied });
 }
