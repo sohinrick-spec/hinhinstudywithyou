@@ -565,7 +565,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
 
     root.innerHTML = `
       <details class="cat-preview" data-cat-menu ${menuOpen ? 'open' : ''}>
-        <summary class="cat-preview-scene ${message ? 'cat-preview-has-reaction' : ''}" data-activity="${activity}" data-facing="${activeCat.rightFacing ? 'right' : 'left'}" aria-label="${activeCat.name}，${activeCat.coat}，親密度 ${bond}/100，成就 ${trophyCount}/${trophies.length}，獎盃總數 ${totalTrophies}，開啟寵物收藏與互動${message ? `，${message}` : ''}">
+        <summary class="cat-preview-scene ${message ? 'cat-preview-has-reaction' : ''}" data-activity="${activity}" data-facing="${activeCat.rightFacing ? 'right' : 'left'}" aria-label="${activeCat.name}，${activeCat.coat}，親密度 ${bond}/100，成就 ${trophyCount}/${trophies.length}，獎盃總數 ${totalTrophies}，已領養動物 ${bonds.length} 隻，開啟寵物收藏與互動${message ? `，${message}` : ''}">
           <span class="cat-preview-avatar">
             <span data-sprite></span>
             ${activity === 'nap' ? '<span class="cat-preview-nap-mark" aria-hidden="true">Z z</span>' : ''}
@@ -579,6 +579,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
           <span class="cat-preview-trophy-preview" aria-hidden="true">
             <small>成就 ${trophyCount}/${trophies.length} · 總計 ${totalTrophies}</small>
             <span class="cat-preview-trophy-icons">${trophyIcons(selected)}</span>
+            <small class="cat-preview-adopted-count">已領養動物 ${bonds.length} 隻</small>
           </span>
           ${message ? `<span class="cat-preview-reaction" role="status">${message}</span>` : ''}
           <span class="cat-preview-chevron" aria-hidden="true"></span>
