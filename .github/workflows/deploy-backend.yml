@@ -1,0 +1,57 @@
+name: Deploy Apps Script backend
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apps-script-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check backend source
+        run: node --check --input-type=commonjs < MainBackend_Unified.gs
+
+      - name: Update existing Apps Script deployment
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          GAS_SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
+          GAS_DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+        run: |
+          : "${CLASPRC_JSON:?Missing CLASPRC_JSON}"
+          : "${GAS_SCRIPT_ID:?Missing GAS_SCRIPT_ID}"
+          : "${GAS_DEPLOYMENT_ID:?Missing GAS_DEPLOYMENT_ID}"
+
+          umask 077
+          printf '%s\n' "$CLASPRC_JSON" > ~/.clasprc.json
+          source_file="$PWD/MainBackend_Unified.gs"
+          staging_dir=$(mktemp -d)
+          cd "$staging_dir"
+          npx --yes --package=@google/clasp@3 clasp clone-script "$GAS_SCRIPT_ID"
+          test -s appsscript.json
+          test -f Code.js
+          cp "$source_file" Code.js
+
+          npx --yes --package=@google/clasp@3 clasp push --force
+          npx --yes --package=@google/clasp@3 clasp update-deployment "$GAS_DEPLOYMENT_ID" \
+            --description "GitHub ${GITHUB_SHA}"
