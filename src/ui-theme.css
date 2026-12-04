@@ -661,3 +661,37 @@ html.dark .cat-preview-sprite { filter: drop-shadow(0 0 1px #b7c8d4); }
 }
 .cat-preview-surprise p,
 .cat-preview-surprise button { white-space: pre-line; }
+
+.cat-preview button:enabled:active,
+html.dark .cat-preview button:enabled:active {
+  transform: scale(.96);
+  background: var(--ui-brand-strong);
+  border-color: var(--ui-brand-strong);
+  color: var(--ui-bg);
+}
+.cat-preview button[aria-busy="true"],
+html.dark .cat-preview button[aria-busy="true"] {
+  background: var(--ui-brand-tint);
+  border-color: var(--ui-brand);
+  color: var(--ui-ink);
+  opacity: 1;
+  cursor: wait;
+}
+.cat-preview button[aria-busy="true"]::before {
+  content: '';
+  display: inline-block;
+  width: .75em;
+  height: .75em;
+  margin-inline-end: .4em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: cat-preview-purchase-spin .7s linear infinite;
+}
+@keyframes cat-preview-purchase-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-preview button:enabled:active { transform: none; }
+  .cat-preview button[aria-busy="true"]::before { animation: none; }
+}

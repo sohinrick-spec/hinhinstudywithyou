@@ -38,6 +38,17 @@ function pickPetQuestion_(pool, previousId) {
   return choices.length ? choices[Math.floor(Math.random() * choices.length)] : null;
 }
 
+function petRoomLimit_(totalQuestions) {
+  // Match CONFIG.LEVEL and getLevelInfo in the browser.
+  let level = 1;
+  let nextBoundary = 40;
+  while (level < PET_CATALOG_IDS_.length && totalQuestions >= nextBoundary) {
+    level++;
+    nextBoundary += 40 + (level - 1) * 20;
+  }
+  return level;
+}
+
 function handlePetRoom_(sheet, payload, pool) {
   const user = payload.authUser;
   if (!user || !user.sub) {
@@ -91,6 +102,7 @@ function handlePetRoom_(sheet, payload, pool) {
   const hadPeaks = Array.isArray(state.peakBonds);
   const previousPeaks = state.peakBonds ?? state.bonds.map((bond, i) =>
     i < state.bonds.length - 1 ? 100 : bond);
+  const petLimit = petRoomLimit_(Number.parseInt(rows[index][1], 10) || 0);
   let coins = Number(rows[index][4]) || 0;
   const originalCoins = coins;
   let message = '';
@@ -140,6 +152,9 @@ function handlePetRoom_(sheet, payload, pool) {
       } else if (command === 'select' && state.owned.includes(payload.petId)) {
         state.selected = state.owned.indexOf(payload.petId);
         dirty = state.selected !== at;
+      } else if (command === 'adopt' && state.owned.length >= petLimit) {
+        applied = false;
+        message = `已達領養上限。升至 Lv.${state.owned.length + 1} 可再領養一隻。`;
       } else if (command === 'adopt' && PET_CATALOG_IDS_.includes(payload.petId) &&
           !state.owned.includes(payload.petId) && state.bonds[state.bonds.length - 1] === 100 &&
           coins >= PET_ADOPTION_COST_) {
@@ -204,5 +219,5 @@ function handlePetRoom_(sheet, payload, pool) {
 
   const { subject, loginDay, challenge, lastQuestionId, ...room } = state;
   const question = challenge ? { id: challenge.id, prompt: challenge.prompt, image: challenge.image, options: challenge.options } : null;
-  return jsonOut({ result: 'success', room: { ...room, catalogIds: PET_CATALOG_IDS_, coins, question }, message, applied });
+  return jsonOut({ result: 'success', room: { ...room, catalogIds: PET_CATALOG_IDS_, petLimit, coins, question }, message, applied });
 }

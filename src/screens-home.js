@@ -151,7 +151,7 @@ function StartScreen({
                 </div>
               )}
               {isSignedInProfile && !isGuest && !isProfileLoading && !isProfileError ? (
-                <PetRoom key={userName} userName={userName} demo={petRoomDemo} onWalletChange={onRetryProfile} />
+                <PetRoom key={userName} userName={userName} demo={petRoomDemo} profileLevel={levelInfo.level} onWalletChange={onRetryProfile} />
               ) : null}
               {canAccessAdmin ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3" aria-label="教師工具">
@@ -400,7 +400,7 @@ function StartScreen({
   );
 }
 
-function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
+function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getProfileLevel = () => 1) {
   const foodCost = 40;
   const adoptionCost = 1500;
   const starterCatalog = [
@@ -450,6 +450,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
   let collectionIndex;
   const pendingCare = [];
   let syncing = false;
+  let buyPending = false;
   const reset = () => {
     cats = catalog.slice();
     collectionIndex = null;
@@ -525,7 +526,15 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
     return sprite;
   };
 
-  const syncStatus = () => pendingCare.length
+  const showBuyPending = () => {
+    if (!buyPending) return;
+    const buy = root.querySelector('[data-action="buy"]');
+    if (!buy) return;
+    buy.disabled = true;
+    buy.setAttribute('aria-busy', 'true');
+    buy.textContent = '正在購買食物…';
+  };
+  const syncStatus = () => buyPending ? '正在購買食物，請稍候…' : pendingCare.length
     ? `正在處理互動，另有 ${pendingCare.length} 個等候中…`
     : syncing ? '正在同步寵物…' : '';
   const showSyncStatus = message => {
@@ -551,7 +560,9 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
     const bond = bonds[selected];
     const latestBond = bonds[bonds.length - 1];
     const canFeed = food > 0 && !fed && bond < 100;
-    const canAdopt = latestBond === 100 && coins >= adoptionCost;
+    const petLimit = state.petLimit ?? Math.min(getProfileLevel(), cats.length);
+    const atPetLimit = bonds.length >= petLimit;
+    const canAdopt = !atPetLimit && latestBond === 100 && coins >= adoptionCost;
     const collectionCatIndex = collectionIndex ?? selected;
     const collectionCat = cats[collectionCatIndex];
     const collectionOwned = collectionCatIndex < bonds.length;
@@ -619,6 +630,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
               </div>
             </section>` : ''}
             <h3 id="cat-preview-collection-label">寵物收藏</h3>
+            <p class="cat-preview-pet-limit">已領養 ${bonds.length} 隻 · 等級上限 ${petLimit} 隻</p>
             ${bonds.length < cats.length ? '<p id="cat-preview-collection-hint" class="cat-preview-collection-hint"><span aria-hidden="true">🔒</span> 有鎖的寵物尚未領養，點選頭像查看領養條件。</p>' : ''}
             <div class="cat-preview-portraits" role="group" aria-labelledby="cat-preview-collection-label" ${bonds.length < cats.length ? 'aria-describedby="cat-preview-collection-hint"' : ''}>
               ${cats.map((cat, i) => {
@@ -634,7 +646,8 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
                 ? button('select-' + collectionCatIndex, selected === collectionCatIndex ? '探望中' : '探望', selected !== collectionCatIndex)
                 : button('adopt-' + collectionCatIndex, `領養 · ${adoptionCost}`, canAdopt)}
             </div>
-            ${!collectionOwned && !canAdopt ? `<p>需達到 100 親密度及 ${adoptionCost} 金幣（目前 ${latestBond}/100 · ${coins}/${adoptionCost}）。</p>` : ''}
+            ${!collectionOwned && atPetLimit ? `<p>已達領養上限。升至 Lv.${bonds.length + 1} 可再領養一隻。</p>` : ''}
+            ${!collectionOwned && !atPetLimit && !canAdopt ? `<p>需達到 100 親密度及 ${adoptionCost} 金幣（目前 ${latestBond}/100 · ${coins}/${adoptionCost}）。</p>` : ''}
             <section class="cat-preview-achievements" aria-label="${collectionCat.name}的成就">
               <h3>${collectionCat.name}的成就</h3>
               <p>${collectionOwned ? `最高親密度 ${peakBond(collectionCatIndex)}/100` : '領養後可解鎖成就'}</p>
@@ -654,6 +667,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
         </details>`}
         </div>
       </details>`;
+    showBuyPending();
     root.querySelector('[data-sprite]').append(drawCat(activeCat));
     if (activity === 'playdate' && companion) {
       root.querySelector('[data-playdate-host]').append(drawCat(activeCat));
@@ -676,6 +690,8 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
     if (closed || syncing) return;
     syncing = true;
     const [command, argument] = action.split('-');
+    buyPending = command === 'buy';
+    showBuyPending();
     if (command !== 'get') showSyncStatus(syncStatus());
     const petId = ['select', 'adopt'].includes(command) ? cats[Number(argument)]?.art : undefined;
     const previousCoins = state.coins;
@@ -685,6 +701,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
         answer: command === 'answer' ? Number(argument) : undefined,
         questionId: command === 'answer' ? state.question?.id : undefined, version: state.version });
       if (closed) return;
+      buyPending = false;
       const { room, message, applied } = response;
       const owned = room.owned.map(id => catalog.find(cat => cat.art === id));
       if (owned.some(cat => !cat)) throw new Error('寵物資料版本不相容。');
@@ -705,6 +722,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
       if (action !== 'get' && previousCoins !== room.coins) onWalletChange?.();
     } catch {
       if (closed) return;
+      buyPending = false;
       const waiting = pendingCare.length;
       pendingCare.length = 0;
       const message = '暫時無法同步寵物。請重試或重新登入。' +
@@ -743,7 +761,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
             showSyncStatus(syncStatus());
           }
         } else {
-          showSyncStatus('請等候同步完成，再試一次。');
+          showSyncStatus(buyPending ? syncStatus() : '請等候同步完成，再試一次。');
         }
       } else {
         void syncRoom(action);
@@ -847,13 +865,15 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
   };
 }
 
-function PetRoom({ userName, demo, onWalletChange }) {
+function PetRoom({ userName, demo, profileLevel, onWalletChange }) {
   const root = React.useRef(null);
   const refreshWallet = React.useRef(onWalletChange);
+  const currentLevel = React.useRef(profileLevel);
+  currentLevel.current = profileLevel;
   refreshWallet.current = onWalletChange;
   React.useEffect(() => {
     const requestRoom = demo ? null : payload => postCheckedMainApi_({ action: 'pet_room', ...payload });
-    return mountCatRoomPreview(root.current, userName, requestRoom, () => refreshWallet.current?.());
+    return mountCatRoomPreview(root.current, userName, requestRoom, () => refreshWallet.current?.(), () => currentLevel.current);
   }, [demo, userName]);
   return <div ref={root} />;
 }
