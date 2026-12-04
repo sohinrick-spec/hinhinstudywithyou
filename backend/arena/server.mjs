@@ -1,0 +1,277 @@
+import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { createServer } from 'node:http';
+import { loadQuestionPool } from './question-pool.mjs';
+
+const { PET_ARENA_SECRET: secret, PET_ARENA_ORIGIN: origin } = process.env;
+if (!secret || !origin) throw new Error('Set PET_ARENA_SECRET and PET_ARENA_ORIGIN.');
+const poolConfig = {
+  appUrl: new URL(process.env.PET_ARENA_APP_URL || '/', origin).href.replace(/\/?$/, '/'),
+  feedUrl: process.env.PET_ARENA_MCQ_FEED,
+  fixturePath: process.env.PET_ARENA_QUESTIONS
+};
+let questions = [];
+async function refreshPool() {
+  const pool = await loadQuestionPool(poolConfig);
+  if (pool.length < 39) throw new Error('The arena requires at least 39 playable MCQs.');
+  questions = pool;
+}
+await refreshPool();
+if (!poolConfig.fixturePath) {
+  setInterval(() => refreshPool().catch(error => console.error('MCQ refresh failed:', error.message)), 5 * 60_000).unref();
+}
+
+const rooms = new Map();
+const sessions = new Map();
+const ROOM_TTL = 30 * 60_000;
+setInterval(() => {
+  for (const room of rooms.values()) {
+    if (Date.now() >= room.expires) {
+      clearTimeout(room.timer);
+      room.phase = 'cancelled';
+      publish(room);
+      closeRoom(room);
+    }
+  }
+}, 30_000).unref();
+const ROUND_MS = 15_000;
+
+function verify(ticket) {
+  if (typeof ticket !== 'string') return null;
+  const [body, signature, extra] = ticket.split('.');
+  if (!body || !signature || extra !== undefined) return null;
+  const expected = createHmac('sha256', secret).update(body).digest();
+  const actual = Buffer.from(signature, 'base64url');
+  if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return null;
+  const profile = JSON.parse(Buffer.from(body, 'base64url'));
+  return profile.expires > Date.now() ? profile : null;
+}
+
+function snapshot(room, index) {
+  const { phase, round, opens, closes, players, code, result, winner } = room;
+  const q = round && room.deck[round - 1];
+  return {
+    code, phase, round, opens, closes, you: index, result, winner,
+    serverNow: Date.now(),
+    players: players.map(({ pet, hp, ready, attempted }) => ({ pet, hp, ready, attempted })),
+    question: q ? { text: q.text, image: q.image, options: q.options, optionImages: q.optionImages } : null
+  };
+}
+
+function publish(room) {
+  room.players.forEach((player, index) => {
+    if (!player.stream) return;
+    if (player.stream.writableLength > 64_000) player.stream.destroy();
+    else player.stream.write('data: ' + JSON.stringify(snapshot(room, index)) + '\n\n');
+  });
+}
+
+function nextRound(room) {
+  room.round++;
+  if (!room.deck[room.round - 1]) {
+    room.phase = 'finished';
+    const [a, b] = room.players.map(player => player.hp);
+    room.winner = a === b ? null : a > b ? 0 : 1;
+    room.round--;
+    publish(room);
+    return;
+  }
+  const question = room.deck[room.round - 1];
+  room.result = null;
+  room.players.forEach(player => {
+    player.attempted = false;
+    player.imagesReady = false;
+  });
+  if (question.image || question.optionImages.some(Boolean)) {
+    room.phase = 'loading';
+    room.opens = room.closes = null;
+    room.timer = setTimeout(() => {
+      room.phase = 'skipped';
+      publish(room);
+      room.timer = setTimeout(() => nextRound(room), 2_000);
+    }, 12_000);
+    publish(room);
+  } else {
+    openRound(room);
+  }
+}
+
+function openRound(room) {
+  clearTimeout(room.timer);
+  room.phase = 'round';
+  room.opens = Date.now() + 2_000;
+  room.closes = room.opens + ROUND_MS;
+  room.timer = setTimeout(() => settle(room, null), room.closes - Date.now());
+  publish(room);
+}
+
+function settle(room, winner) {
+  clearTimeout(room.timer);
+  room.result = { winner, correct: room.deck[room.round - 1].correct };
+  if (winner !== null) room.players[1 - winner].hp--;
+  room.phase = 'reveal';
+  if (winner !== null && room.players[1 - winner].hp === 0) {
+    room.phase = 'finished';
+    room.winner = winner;
+  } else {
+    room.timer = setTimeout(() => nextRound(room), 2_500);
+  }
+  publish(room);
+}
+
+function admit(room, profile, pet) {
+  let index = room.players.findIndex(player => player.sub === profile.sub);
+  if (index < 0) {
+    if (room.players.length === 2) return null;
+    index = room.players.length;
+    room.players.push({ sub: profile.sub, pet, hp: 20, ready: false, attempted: false });
+  }
+  const player = room.players[index];
+  if (room.phase === 'lobby' && player.pet.id !== pet.id) {
+    player.pet = pet;
+    player.ready = false;
+  }
+  player.stream?.end();
+  sessions.delete(player.token);
+  player.token = randomBytes(24).toString('base64url');
+  sessions.set(player.token, { room, index });
+  publish(room);
+  return { token: player.token, state: snapshot(room, index) };
+}
+
+function shuffle(items) {
+  const deck = [...items];
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+function createRoom(profile, pet) {
+  const existing = [...rooms.values()].find(room => room.phase === 'lobby' && room.players[0]?.sub === profile.sub);
+  if (existing) return admit(existing, profile, pet);
+  if (rooms.size >= 100) return null;
+  let code;
+  do { code = String(randomInt(100000, 1000000)); } while (rooms.has(code));
+  const room = { code, players: [], round: 0, phase: 'lobby', deck: shuffle(questions),
+    expires: Date.now() + ROOM_TTL };
+  rooms.set(code, room);
+  return admit(room, profile, pet);
+}
+
+function closeRoom(room) {
+  clearTimeout(room.timer);
+  room.players.forEach(player => {
+    player.stream?.end();
+    sessions.delete(player.token);
+  });
+  rooms.delete(room.code);
+}
+
+setInterval(() => {
+  for (const room of rooms.values()) {
+    if (room.expires < Date.now()) closeRoom(room);
+    else room.players.forEach(player => player.stream?.write(': heartbeat\n\n'));
+  }
+}, 10_000).unref();
+
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  const send = (status, body) => {
+    res.writeHead(status, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(body));
+  };
+  if (req.headers.origin && req.headers.origin !== origin) return send(403, {});
+  res.setHeader('Access-Control-Allow-Origin', origin);
+  res.setHeader('Vary', 'Origin');
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'GET' && url.pathname === '/time') return send(200, { now: Date.now() });
+  if (req.method === 'GET' && url.pathname === '/live') {
+    const session = sessions.get(url.searchParams.get('session'));
+    if (!session) return res.writeHead(204).end();
+    const { room, index } = session;
+    const player = room.players[index];
+    player.stream?.end();
+    player.stream = res;
+    res.writeHead(200, { 'Content-Type': 'text/event-stream', 'X-Accel-Buffering': 'no' });
+    res.write('retry: 750\ndata: ' + JSON.stringify(snapshot(room, index)) + '\n\n');
+    if (room.phase === 'lobby' && room.players.length === 2 && room.players.every(p => p.ready && p.stream)) nextRound(room);
+    if (room.phase === 'loading' && room.players.every(p => p.imagesReady && p.stream)) openRound(room);
+    const heartbeat = setInterval(() => {
+      if (res.writableLength > 64_000) res.destroy();
+      else res.write(': heartbeat\n\n');
+    }, 10_000);
+    res.on('close', () => {
+      clearInterval(heartbeat);
+      if (player.stream === res) player.stream = null;
+    });
+    return;
+  }
+  if (req.method !== 'POST' || url.pathname !== '/action') return send(404, {});
+  try {
+    const chunks = [];
+    let size = 0;
+    for await (const chunk of req) {
+      size += chunk.length;
+      if (size > 8192) return send(413, {});
+      chunks.push(chunk);
+    }
+    const input = JSON.parse(Buffer.concat(chunks));
+    if (input.type === 'create' || input.type === 'join') {
+      const profile = verify(input.ticket);
+      const pet = profile?.pets.find(p => p.id === input.pet);
+      if (!pet) return send(401, { error: '請重新登入並選擇已領養的寵物。' });
+      const room = rooms.get(input.code);
+      const admitted = input.type === 'create' ? createRoom(profile, pet)
+        : room && (room.phase === 'lobby' || room.players.some(p => p.sub === profile.sub))
+          ? admit(room, profile, pet) : null;
+      return admitted ? send(200, admitted) : send(409, {
+        error: input.type === 'create' ? '已有等候中的房間，或對戰伺服器已滿。' : '找不到房間，或房間已滿。'
+      });
+    }
+    const session = sessions.get(input.token);
+    if (!session) return send(401, { error: '房間已關閉，請重新加入。' });
+    const { room, index } = session;
+    const player = room.players[index];
+    if (input.type === 'leave') {
+      if (room.phase === 'lobby') {
+        room.phase = 'cancelled';
+        publish(room);
+        closeRoom(room);
+      } else if (room.phase !== 'finished') {
+        clearTimeout(room.timer);
+        room.phase = 'finished';
+        room.winner = 1 - index;
+        room.result = null;
+        publish(room);
+      }
+      return send(200, {});
+    }
+    if (input.type === 'ready' && room.phase === 'lobby') {
+      player.ready = true;
+      if (room.players.length === 2 && room.players.every(p => p.ready && p.stream)) nextRound(room);
+      else publish(room);
+      return send(200, {});
+    }
+    if (input.type === 'images-ready' && room.phase === 'loading' && input.round === room.round) {
+      player.imagesReady = true;
+      if (room.players.every(p => p.imagesReady && p.stream)) openRound(room);
+      return send(200, {});
+    }
+    const now = Date.now();
+    const q = room.deck[room.round - 1];
+    if (input.type !== 'answer' || room.phase !== 'round' || input.round !== room.round ||
+        now < room.opens || now >= room.closes || player.attempted || !Number.isInteger(input.choice) ||
+        input.choice < 0 || input.choice >= q.options.length) {
+      return send(409, { error: '這題目前無法提交答案。' });
+    }
+    player.attempted = true;
+    const correct = input.choice === q.correct;
+    if (correct || room.players.every(p => p.attempted)) settle(room, correct ? index : null);
+    else publish(room);
+    return send(200, { correct, round: room.round });
+  } catch {
+    return send(400, { error: '對戰要求格式有誤。' });
+  }
+});
+server.listen(Number(process.env.PORT || 8787), process.env.HOST || '0.0.0.0');

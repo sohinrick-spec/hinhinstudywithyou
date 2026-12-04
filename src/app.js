@@ -674,12 +674,12 @@ const [mySkipCards, setMySkipCards] = useState(0);
 
       
 
-      <button className="theme-toggle" aria-label={isDark ? '切換淺色模式' : '切換深色模式'} aria-pressed={isDark} title={isDark ? '切換淺色模式' : '切換深色模式'} onClick={() => setIsDark(!isDark)}
-        className="fixed top-4 right-4 z-[999] w-10 h-10 rounded-full bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-yellow-400 flex items-center justify-center transition-all hover:scale-110">
+      {gameState !== 'pet-arena' && <button aria-label={isDark ? '切換淺色模式' : '切換深色模式'} aria-pressed={isDark} title={isDark ? '切換淺色模式' : '切換深色模式'} onClick={() => setIsDark(!isDark)}
+        className="theme-toggle fixed top-4 right-4 z-[999] w-10 h-10 rounded-full bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-yellow-400 flex items-center justify-center transition-all hover:scale-110">
         {isDark ? <i className="fas fa-sun text-lg"></i> : <i className="fas fa-moon text-lg"></i>}
-      </button>
+      </button>}
 
-      {gameState !== 'start' && gameState !== 'playing' && (
+      {gameState !== 'start' && gameState !== 'playing' && gameState !== 'pet-arena' && (
   <button
   onClick={() => setGameState('flipped')}
   title="反轉課堂" aria-label="反轉課堂"
@@ -688,7 +688,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
 </button>
 )}
 
-{gameState !== 'start' && gameState !== 'playing' && (
+{gameState !== 'start' && gameState !== 'playing' && gameState !== 'pet-arena' && (
   <button
   onClick={() => setGameState('simulation')}
   title="互動模擬" aria-label="互動模擬"
@@ -785,6 +785,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
               onRetryProfile={refetchLeaderboard}
               userName={userName} setUserName={setUserName}
               isGuest={isGuest} setIsGuest={setIsGuest}
+              onShowPetArena={() => setGameState('pet-arena')}
               onShowShop={() => setGameState('shop')}
               onShowLeaderboard={() => setGameState('leaderboard')}
               onShowStats={() => setGameState('stats')}
@@ -804,6 +805,10 @@ const [mySkipCards, setMySkipCards] = useState(0);
               onStartAssignment={(a) => startSession(a)}
             />
           </motion.div>
+        )}
+
+        {gameState === 'pet-arena' && (
+          <PetArena key="pet-arena" signedIn={Boolean(userName && !isGuest && userName !== "訪客 (未登入)")} onBack={() => setGameState('start')} />
         )}
 
         {gameState === 'leaderboard' && (

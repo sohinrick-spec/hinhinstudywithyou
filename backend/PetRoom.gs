@@ -81,7 +81,7 @@ function handlePetRoom_(sheet, payload, pool) {
       return jsonOut({ result: 'error', message: '有重複的帳戶資料，請聯絡管理員。' });
     }
     index = matches[0] ?? -1;
-    if (index < 0 && ownedRow < 0 && (!payload.command || payload.command === 'get')) {
+    if (index < 0 && ownedRow < 0 && (!payload.command || ['get', 'arena_ticket'].includes(payload.command))) {
       index = rows.length;
       const newRow = [user.name, 0, '', 0, 0, 0, 0, 0, 0, ''];
       sheet.appendRow(newRow);
@@ -100,6 +100,23 @@ function handlePetRoom_(sheet, payload, pool) {
     day: 1, bonds: [0], owned: ['mochi'], fed: false, interactions: [],
     surprise: null, surpriseUsed: false
   };
+  if (payload.command === 'arena_ticket') {
+    const properties = PropertiesService.getScriptProperties();
+    const secret = properties.getProperty('PET_ARENA_SECRET');
+    const arenaUrl = properties.getProperty('PET_ARENA_URL');
+    if (!secret || !arenaUrl) {
+      return jsonOut({ result: 'error', message: '問答對戰伺服器尚未設定。' });
+    }
+    const pets = state.owned.filter(id => PET_CATALOG_IDS_.includes(id)).map(id => ({
+      id, name: state.petNames?.[id] || ''
+    }));
+    const encode = bytes => Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, '');
+    const body = encode(Utilities.newBlob(JSON.stringify({
+      sub: user.sub, pets, expires: Date.now() + 15 * 60 * 1000
+    })).getBytes());
+    const signature = encode(Utilities.computeHmacSha256Signature(body, secret));
+    return jsonOut({ result: 'success', arenaUrl, pets, ticket: body + '.' + signature });
+  }
   let dirty = !cells[index];
   const hadPeaks = Array.isArray(state.peakBonds);
   const previousPeaks = state.peakBonds ?? state.bonds.map((bond, i) =>

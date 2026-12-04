@@ -11,7 +11,7 @@ function StartScreen({
   myAssignments, onStartAssignment, onShowAssignmentAdmin,
   cumulativeCorrect, onShowWrongBook, wrongBookCount,
   isAdminUnlocked,
-  profileLoading = false, profileError = null, onRetryProfile, petRoomDemo = false
+  onShowPetArena, profileLoading = false, profileError = null, onRetryProfile, petRoomDemo = false
 }) {
   const [scopeOpen, setScopeOpen] = React.useState(false);
   React.useEffect(() => { setScopeOpen(false); }, [userName]);
@@ -93,7 +93,7 @@ function StartScreen({
           </div>
         </div>
 
-        <div className="study-home-shortcuts grid grid-cols-3 gap-2 sm:gap-3 mb-5" aria-label="其他學習工具">
+        <div className="study-home-shortcuts grid grid-cols-4 gap-2 sm:gap-3 mb-5" aria-label="其他學習工具">
           <button type="button" onClick={onShowFlipped} aria-label="反轉課堂" className="aspect-square min-h-0 p-2 sm:aspect-auto sm:min-h-16 sm:p-3 rounded-2xl text-center sm:text-left border border-indigo-200 dark:border-indigo-800 bg-indigo-50/80 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 active:scale-[0.99] transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
             <span className="study-home-shortcut-icon w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl" aria-hidden="true">🎬</span>
             <span><span className="block text-[11px] leading-tight sm:text-base font-bold text-gray-800 dark:text-gray-100">反轉課堂</span><span className="hidden sm:block text-xs text-gray-500 dark:text-gray-400">影片與預習</span></span>
@@ -105,6 +105,10 @@ function StartScreen({
           <button type="button" onClick={onShowReflection} aria-label="課堂學習心得" className="aspect-square min-h-0 p-2 sm:aspect-auto sm:min-h-16 sm:p-3 rounded-2xl text-center sm:text-left border border-sky-200 dark:border-sky-800 bg-sky-50/80 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/60 active:scale-[0.99] transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
             <span className="study-home-shortcut-icon w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 rounded-xl bg-sky-600 text-white flex items-center justify-center text-xl" aria-hidden="true">📝</span>
             <span><span className="block text-[11px] leading-tight sm:text-base font-bold text-gray-800 dark:text-gray-100">課堂學習心得</span><span className="hidden sm:block text-xs text-gray-500 dark:text-gray-400">LessonReflection</span></span>
+          </button>
+          <button type="button" onClick={onShowPetArena} aria-label="問答對戰" className="aspect-square min-h-0 p-2 sm:aspect-auto sm:min-h-16 sm:p-3 rounded-2xl text-center sm:text-left border border-rose-200 dark:border-rose-800 bg-rose-50/80 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 active:scale-[0.99] transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+            <span className="study-home-shortcut-icon w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 rounded-xl bg-rose-600 text-white flex items-center justify-center text-xl" aria-hidden="true">⚔️</span>
+            <span><span className="block text-[11px] leading-tight sm:text-base font-bold text-gray-800 dark:text-gray-100">問答對戰</span><span className="hidden sm:block text-xs text-gray-500 dark:text-gray-400">即時問答</span></span>
           </button>
         </div>
 
@@ -400,39 +404,41 @@ function StartScreen({
   );
 }
 
+const starterCatalog = [
+  { name: '糯米', art: 'mochi', coat: '奶油白貓' },
+  { name: '蜜柑', art: 'mikan', coat: '橘色虎斑' },
+  { name: '黑芝麻', art: 'goma', coat: '紫黑貓' },
+  { name: '櫻花', art: 'sakura', coat: '三花貓' },
+  { name: '小空', art: 'sora', coat: '薄荷綠虎斑' },
+  { name: '大福', art: 'daifuku', coat: '薰衣草紫貓' },
+  { name: '紅豆', art: 'azuki', rightFacing: true, coat: '赤豆紅白貓' },
+  { name: '雪花', art: 'yuki', rightFacing: true, coat: '冰藍單斑貓' },
+  { name: '杏子', art: 'anzu', rightFacing: true, coat: '蜜桃斑點貓' },
+  { name: '紫菫', art: 'sumire', rightFacing: true, coat: '靛紫背心貓' },
+  { name: '黃豆粉', art: 'kinako', rightFacing: true, coat: '金黃虎斑貓' },
+  { name: '波子汽水', art: 'ramune', rightFacing: true, coat: '汽水藍雙色貓' },
+  { name: '茶茶', art: 'dog-chacha', dog: true, coat: '赤柴犬' },
+  { name: '麻糬', art: 'dog-mallow', dog: true, coat: '黑棕垂耳狗' },
+  { name: '曲奇', art: 'dog-cookie', dog: true, coat: '奶油斑點狗' },
+  { name: '蜜桃', art: 'dog-peach', dog: true, coat: '金橘柯基' }
+];
+const petRoomCatalog = [
+  ...starterCatalog,
+  { name: '蜜糖', art: 'hamster-honey', species: '倉鼠', rightFacing: true, coat: '金黃倉鼠' },
+  { name: '草莓', art: 'rabbit-berry', species: '兔', rightFacing: true, coat: '粉紅垂耳兔' },
+  { name: '栗子', art: 'fox-chestnut', species: '狐狸', rightFacing: true, coat: '橘白小狐狸' },
+  { name: '豆腐', art: 'dog-tofu', dog: true, rightFacing: true, coat: '雪白貴婦狗' },
+  { name: '焦糖', art: 'otter-mochacream', species: '水獺', rightFacing: true, coat: '焦糖色水獺' },
+  { name: '琥珀', art: 'snake-amber', species: '蛇', rightFacing: true, coat: '琥珀橙小蛇' },
+  { name: '胡椒', art: 'raccoon-pepper', species: '浣熊', rightFacing: true, coat: '銀灰環尾浣熊' },
+  { name: '雪球', art: 'penguin-snow', species: '企鵝', rightFacing: true, coat: '藍黑小企鵝' }
+];
+
 function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getProfileLevel = () => 1) {
   const foodCost = 40;
   const adoptionCost = 1500;
   const renameCardCost = 3000;
-  const starterCatalog = [
-    { name: '糯米', art: 'mochi', coat: '奶油白貓' },
-    { name: '蜜柑', art: 'mikan', coat: '橘色虎斑' },
-    { name: '黑芝麻', art: 'goma', coat: '紫黑貓' },
-    { name: '櫻花', art: 'sakura', coat: '三花貓' },
-    { name: '小空', art: 'sora', coat: '薄荷綠虎斑' },
-    { name: '大福', art: 'daifuku', coat: '薰衣草紫貓' },
-    { name: '紅豆', art: 'azuki', rightFacing: true, coat: '赤豆紅白貓' },
-    { name: '雪花', art: 'yuki', rightFacing: true, coat: '冰藍單斑貓' },
-    { name: '杏子', art: 'anzu', rightFacing: true, coat: '蜜桃斑點貓' },
-    { name: '紫菫', art: 'sumire', rightFacing: true, coat: '靛紫背心貓' },
-    { name: '黃豆粉', art: 'kinako', rightFacing: true, coat: '金黃虎斑貓' },
-    { name: '波子汽水', art: 'ramune', rightFacing: true, coat: '汽水藍雙色貓' },
-    { name: '茶茶', art: 'dog-chacha', dog: true, coat: '赤柴犬' },
-    { name: '麻糬', art: 'dog-mallow', dog: true, coat: '黑棕垂耳狗' },
-    { name: '曲奇', art: 'dog-cookie', dog: true, coat: '奶油斑點狗' },
-    { name: '蜜桃', art: 'dog-peach', dog: true, coat: '金橘柯基' }
-  ];
-  const catalog = [
-    ...starterCatalog,
-    { name: '蜜糖', art: 'hamster-honey', species: '倉鼠', rightFacing: true, coat: '金黃倉鼠' },
-    { name: '草莓', art: 'rabbit-berry', species: '兔', rightFacing: true, coat: '粉紅垂耳兔' },
-    { name: '栗子', art: 'fox-chestnut', species: '狐狸', rightFacing: true, coat: '橘白小狐狸' },
-    { name: '豆腐', art: 'dog-tofu', dog: true, rightFacing: true, coat: '雪白貴婦狗' },
-    { name: '焦糖', art: 'otter-mochacream', species: '水獺', rightFacing: true, coat: '焦糖色水獺' },
-    { name: '琥珀', art: 'snake-amber', species: '蛇', rightFacing: true, coat: '琥珀橙小蛇' },
-    { name: '胡椒', art: 'raccoon-pepper', species: '浣熊', rightFacing: true, coat: '銀灰環尾浣熊' },
-    { name: '雪球', art: 'penguin-snow', species: '企鵝', rightFacing: true, coat: '藍黑小企鵝' }
-  ];
+  const catalog = petRoomCatalog;
   const careActions = {
     pet: ['摸摸', '開心地搖尾巴！'],
     brush: ['梳毛', '梳完毛，舒服地伸了個懶腰。'],
@@ -931,4 +937,272 @@ function PetRoom({ userName, demo, profileLevel, onWalletChange }) {
     return mountCatRoomPreview(root.current, userName, requestRoom, () => refreshWallet.current?.(), () => currentLevel.current);
   }, [demo, userName]);
   return <div ref={root} />;
+}
+
+function PetArena({ onBack, signedIn }) {
+  const [access, setAccess] = React.useState(null);
+  const [pet, setPet] = React.useState('');
+  const [code, setCode] = React.useState('');
+  const [session, setSession] = React.useState('');
+  const [state, setState] = React.useState(null);
+  const [connected, setConnected] = React.useState(false);
+  const [clock, setClock] = React.useState(null);
+  const [now, setNow] = React.useState(Date.now());
+  const [pending, setPending] = React.useState(false);
+  const [error, setError] = React.useState('');
+  const [feedback, setFeedback] = React.useState(null);
+  const [loadedPets, setLoadedPets] = React.useState('');
+  const busy = React.useRef(false);
+  const zoom = React.useRef(null);
+  const [zoomImage, setZoomImage] = React.useState('');
+  const petLabel = item => item.name || petRoomCatalog.find(entry => entry.art === item.id)?.name || item.id;
+  const spriteUrl = id => `src/cat-room-art/${id}.png`;
+
+  React.useEffect(() => {
+    if (!signedIn) return;
+    let active = true;
+    postCheckedMainApi_({ action: 'pet_room', command: 'arena_ticket' }).then(data => {
+      if (!active) return;
+      const url = new URL(data.arenaUrl);
+      const local = ['localhost', '127.0.0.1'].includes(url.hostname);
+      if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) throw new Error('對戰伺服器需要 HTTPS。');
+      setAccess({ ...data, arenaUrl: url.href.replace(/\/$/, '') });
+      setPet(data.pets[0]?.id || '');
+    }).catch(err => { if (active) setError(err.message || '無法載入寵物。'); });
+    return () => { active = false; };
+  }, [signedIn]);
+
+  React.useEffect(() => {
+    if (!session || !access) return;
+    const stream = new EventSource(`${access.arenaUrl}/live?session=${encodeURIComponent(session)}`);
+    stream.onmessage = event => {
+      setState(JSON.parse(event.data));
+      setConnected(true);
+    };
+    stream.onerror = () => setConnected(false);
+    const controller = new AbortController();
+    let active = true;
+    const syncClock = async () => {
+      const samples = await Promise.allSettled(Array.from({ length: 3 }, async () => {
+        const sent = Date.now();
+        const response = await fetch(access.arenaUrl + '/time', { signal: controller.signal });
+        const { now: serverTime } = await response.json();
+        const received = Date.now();
+        return { rtt: received - sent, offset: serverTime - (sent + received) / 2 };
+      }));
+      const best = samples.filter(sample => sample.status === 'fulfilled')
+        .map(sample => sample.value).sort((a, b) => a.rtt - b.rtt)[0];
+      if (active && best) setClock(best);
+    };
+    void syncClock();
+    const clockTimer = setInterval(syncClock, 15_000);
+    const timer = setInterval(() => setNow(Date.now()), 50);
+    return () => {
+      active = false;
+      controller.abort();
+      stream.close();
+      clearInterval(timer);
+      clearInterval(clockTimer);
+    };
+  }, [access, session]);
+
+  const sprites = state?.players.map(player => player.pet.id).join(',') || '';
+  React.useEffect(() => {
+    if (!sprites) return;
+    let active = true;
+    const images = sprites.split(',').map(id => {
+      const image = new Image();
+      image.src = spriteUrl(id);
+      return image.decode();
+    });
+    Promise.allSettled(images).then(() => { if (active) setLoadedPets(sprites); });
+    return () => { active = false; };
+  }, [sprites]);
+
+  async function send(type, details = {}) {
+    if (busy.current || !access) return;
+    busy.current = true;
+    setPending(true);
+    setError('');
+    try {
+      const response = await fetch(access.arenaUrl + '/action', {
+        method: 'POST',
+        body: JSON.stringify({ type, token: session, ...details }),
+        signal: AbortSignal.timeout(6500)
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || '未能連接對戰伺服器。');
+      if (data.token) {
+        setClock(null);
+        setSession(data.token);
+        setState(data.state);
+        setConnected(false);
+      }
+      if (type === 'answer') setFeedback(data);
+    } catch (err) {
+      setError(err.message || '未能連接對戰伺服器。');
+    } finally {
+      busy.current = false;
+      setPending(false);
+    }
+  }
+
+  const phase = state?.phase;
+  const round = state?.round;
+  const roundImages = JSON.stringify([state?.question?.image, ...(state?.question?.optionImages ?? [])].filter(Boolean));
+  const clockReady = clock !== null;
+  React.useEffect(() => {
+    if (phase !== 'loading' || !connected || !clockReady || !session || !access) return;
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        await Promise.all(JSON.parse(roundImages).map(url => {
+          const image = new Image();
+          image.src = url;
+          return image.decode();
+        }));
+        for (let attempt = 0; attempt < 3 && !controller.signal.aborted; attempt++) {
+          const response = await fetch(access.arenaUrl + '/action', {
+            method: 'POST', signal: controller.signal,
+            body: JSON.stringify({ type: 'images-ready', token: session, round })
+          }).catch(() => null);
+          if (response?.ok || response?.status === 409) break;
+        }
+      } catch {
+        // The server skips unplayable rounds for both students after the loading window.
+      }
+    };
+    void load();
+    return () => controller.abort();
+  }, [phase, round, roundImages, connected, clockReady, session, access]);
+
+  React.useEffect(() => {
+    zoom.current?.close();
+    setZoomImage('');
+  }, [round, phase === 'finished']);
+
+  const openImage = url => {
+    setZoomImage(url);
+    zoom.current?.showModal();
+  };
+  const leave = () => {
+    if (session && state?.phase !== 'finished' && state?.phase !== 'cancelled') void send('leave');
+    onBack();
+  };
+  const serverTime = now + (clock?.offset ?? 0);
+  const roundOpen = state?.phase === 'round' && clock && serverTime >= state.opens && serverTime < state.closes;
+  const showQuestion = state?.question && ((phase === 'round' && clock && serverTime >= state.opens) ||
+    ((phase === 'reveal' || phase === 'finished') && state.result));
+  const me = state?.players[state.you];
+  const hit = state?.result?.winner;
+  const hasHit = Number.isInteger(hit);
+  let status = '';
+  if (state?.phase === 'cancelled') status = '房間已關閉';
+  else if (state?.phase === 'finished') status = state.winner === null ? '平手！' : state.winner === state.you ? '你贏了！' : '對手獲勝！';
+  else if (state && !connected) status = '正在重新連線…';
+  else if (state?.phase === 'lobby') status = state.players.length < 2 ? '等待對手加入' : '雙方準備後開始';
+  else if (phase === 'loading') status = '等待雙方載入題目圖片…';
+  else if (phase === 'skipped') status = '圖片載入逾時，跳過本題';
+  else if (state?.phase === 'reveal') status = !hasHit ? '本題無人得分' : hit === state.you ? '答對！對手 −1 HP' : '對手先答對！你 −1 HP';
+  else if (state?.phase === 'round') {
+    if (!clock) status = '正在同步倒數…';
+    else if (serverTime < state.opens) status = `準備 · ${Math.ceil((state.opens - serverTime) / 1000)}`;
+    else if (serverTime >= state.closes) status = '時間到！';
+    else if (pending) status = '正在提交…';
+    else if (feedback?.round === state.round && !feedback.correct) status = '答錯了，等待對手作答';
+    else if (me.attempted || feedback?.round === state.round) status = '答案已鎖定，等待結果';
+    else status = '搶答開始！';
+  }
+
+  return (
+    <main className="pet-arena">
+      <header className="pet-arena-header">
+        <button type="button" onClick={leave} disabled={pending}>← 返回</button>
+        <h1>問答對戰</h1>
+        {state && <span>房間 {state.code}</span>}
+      </header>
+      {!state ? (
+        <div className="pet-arena-lobby">
+          <h2>選擇出戰寵物</h2>
+          {!access && !error && <p role="status">{signedIn ? '正在載入你的寵物…' : '請返回首頁並登入學校 Google 帳戶。'}</p>}
+          <div className="pet-arena-pick">
+            {access?.pets.map(item => (
+              <button key={item.id} type="button" aria-pressed={pet === item.id} disabled={pending}
+                onClick={() => setPet(item.id)}>
+                <span className="pet-arena-sprite" style={{ backgroundImage: `url(${spriteUrl(item.id)})` }} />
+                {petLabel(item)}
+              </button>
+            ))}
+          </div>
+          <button type="button" disabled={!pet || pending}
+            onClick={() => send('create', { ticket: access.ticket, pet })}>建立房間</button>
+          <form onSubmit={event => { event.preventDefault(); void send('join', { ticket: access.ticket, pet, code }); }}>
+            <label htmlFor="arena-code">房間代碼</label>
+            <input id="arena-code" inputMode="numeric" autoComplete="off" maxLength={6} value={code}
+              onChange={event => setCode(event.target.value.replace(/\D/g, ''))} />
+            <button disabled={!pet || code.length !== 6 || pending}>加入房間</button>
+          </form>
+        </div>
+      ) : (
+        <>
+          <div className="pet-arena-stage" key={`${state.round}:${hasHit}`}>
+            {[0, 1].map(index => {
+              const fighter = state.players[index];
+              const action = hasHit ? hit === index ? ' is-attacking' : ' is-hit' : '';
+              return <div className={`pet-arena-fighter fighter-${index}${action}`} key={index}>
+                <div className="pet-arena-fighter-hud">
+                  <strong>{fighter ? petLabel(fighter.pet) : '等待對手'}{index === state.you ? ' · 你' : ''}</strong>
+                  <span>{fighter ? `${fighter.hp} / 20 HP` : '—'}</span>
+                  {fighter && <meter aria-label={`${petLabel(fighter.pet)} HP`} min={0} max={20} value={fighter.hp} />}
+                </div>
+                {fighter && <span className="pet-arena-combatant">
+                  <span className="pet-arena-sprite" style={{ backgroundImage: `url(${spriteUrl(fighter.pet.id)})`,
+                    '--face': (index === 0) === !!petRoomCatalog.find(item => item.art === fighter.pet.id)?.rightFacing ? 1 : -1 }} />
+                  {hasHit && hit !== index && <span className="pet-arena-impact" aria-hidden="true">−1</span>}
+                </span>}
+              </div>;
+            })}
+          </div>
+          <div className="pet-arena-round">
+            <strong role="status">{status}</strong>
+            {clock && connected && <small title="往返連線時間">{clock.rtt} ms</small>}
+            {state.phase === 'lobby' && <button type="button"
+              disabled={!connected || !clock || state.players.length !== 2 || loadedPets !== sprites || pending || me.ready}
+              onClick={() => send('ready')}>{me.ready ? '已準備' : '準備'}</button>}
+            {state.phase === 'round' && clock && serverTime >= state.opens && (
+              <span className="pet-arena-clock" aria-label="剩餘秒數">{Math.max(0, Math.ceil((state.closes - serverTime) / 1000))} 秒</span>
+            )}
+          </div>
+          {showQuestion && <section className="pet-arena-question" aria-label={`第 ${state.round} 題`}>
+            {state.question.text && <h2>{formatText(state.question.text)}</h2>}
+            {state.question.image && <button type="button" className="pet-arena-question-image"
+              onClick={() => openImage(state.question.image)}>
+              <img alt="題目圖片" src={state.question.image} />
+              <span>＋ 放大圖片</span>
+            </button>}
+            <div className="pet-arena-answers">
+              {state.question.options.map((option, index) => (
+                <button type="button" key={index} className={state.result?.correct === index ? 'is-correct' : ''}
+                  disabled={!roundOpen || !connected || pending || me.attempted || feedback?.round === state.round}
+                  onClick={() => send('answer', { round: state.round, choice: index })}>
+                  <span>{String.fromCharCode(65 + index)}</span>
+                  <span className="pet-arena-option-content">
+                    {formatText(option)}
+                    {state.question.optionImages?.[index] &&
+                      <img src={state.question.optionImages[index]} alt={`選項 ${String.fromCharCode(65 + index)} 圖片`} />}
+                  </span>
+                  {state.result?.correct === index && <span aria-label="正確答案">✓</span>}
+                </button>
+              ))}
+            </div>
+          </section>}
+        </>
+      )}
+      <dialog ref={zoom} className="pet-arena-image-dialog" aria-label="題目圖片">
+        <form method="dialog"><button>關閉圖片 ×</button></form>
+        {zoomImage && <img src={zoomImage} alt="放大的題目圖片" />}
+      </dialog>
+      {error && <p className="pet-arena-error" role="alert">{error}</p>}
+    </main>
+  );
 }
