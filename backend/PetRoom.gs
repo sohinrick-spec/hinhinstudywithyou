@@ -87,6 +87,9 @@ function handlePetRoom_(sheet, payload, pool) {
     surprise: null, surpriseUsed: false
   };
   let dirty = !cells[index];
+  const hadPeaks = Array.isArray(state.peakBonds);
+  const previousPeaks = state.peakBonds ?? state.bonds.map((bond, i) =>
+    i < state.bonds.length - 1 ? 100 : bond);
   let coins = Number(rows[index][4]) || 0;
   const originalCoins = coins;
   let message = '';
@@ -180,7 +183,8 @@ function handlePetRoom_(sheet, payload, pool) {
     }
   }
 
-  if (dirty) {
+  state.peakBonds = state.bonds.map((bond, i) => Math.max(bond, previousPeaks[i] ?? 0));
+  if (dirty || !hadPeaks) {
     state.version++;
     if (coins !== originalCoins) {
       // Commit the debit and pet state together in one range write, preserving F:I.

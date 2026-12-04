@@ -428,6 +428,11 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
     call: ['叫名字', '聽到名字，快步跑過來了。']
   };
   const surpriseReward = 10;
+  const trophies = [
+    [20, '初次結伴', '🥉'],
+    [50, '默契夥伴', '🥈'],
+    [100, '最佳拍檔', '🏆']
+  ];
   const surpriseQuestions = [
     ['哪種細胞構造負責進行光合作用？', ['細胞核', '葉綠體', '核糖體'], 1],
     ['哪種血細胞主要負責運送氧氣？', ['紅血球', '白血球', '血小板'], 0],
@@ -481,7 +486,9 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
           saved.state.selected < saved.state.bonds.length) {
         const interactions = new Set(saved.state.interactions);
         cats = orderedCats;
-        state = { ...saved.state, interactions };
+        const peakBonds = saved.state.peakBonds ?? saved.state.bonds.map((bond, i, bonds) =>
+          i < bonds.length - 1 ? 100 : bond);
+        state = { ...saved.state, interactions, peakBonds };
         if (today > saved.lastLoginDay) welcomeMessage = advanceDays(today - saved.lastLoginDay);
         lastLoginDay = Math.max(today, saved.lastLoginDay);
       }
@@ -531,12 +538,24 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
     const collectionCatIndex = collectionIndex ?? selected;
     const collectionCat = cats[collectionCatIndex];
     const collectionOwned = collectionCatIndex < bonds.length;
+    const peakBond = index => Math.max(
+      bonds[index] ?? 0, state.peakBonds?.[index] ?? 0, index < bonds.length - 1 ? 100 : 0
+    );
+    const trophyCounts = bonds.map((_, index) =>
+      trophies.filter(([goal]) => peakBond(index) >= goal).length);
+    const trophyCount = trophyCounts[selected];
+    const totalTrophies = trophyCounts.reduce((sum, count) => sum + count, 0);
+    const trophyIcons = index => trophies.map(([goal, name, icon]) => {
+      const earned = peakBond(index) >= goal;
+      const status = earned ? '已獲得' : '未獲得';
+      return `<span class="cat-preview-trophy" data-earned="${earned}" title="${name} · 親密度 ${goal} · ${status}"><span aria-hidden="true">${icon}</span><span class="cat-preview-trophy-label"><strong>${name}</strong><small>${status} · ${goal}</small></span></span>`;
+    }).join('');
     const button = (action, text, enabled = true) =>
       `<button type="button" data-action="${action}" ${enabled ? '' : 'disabled'}>${text}</button>`;
 
     root.innerHTML = `
       <details class="cat-preview" data-cat-menu ${menuOpen ? 'open' : ''}>
-        <summary class="cat-preview-scene ${message ? 'cat-preview-has-reaction' : ''}" data-activity="${activity}" data-facing="${activeCat.rightFacing ? 'right' : 'left'}" aria-label="${activeCat.name}，${activeCat.coat}，親密度 ${bond}/100，開啟寵物收藏與互動${message ? `，${message}` : ''}">
+        <summary class="cat-preview-scene ${message ? 'cat-preview-has-reaction' : ''}" data-activity="${activity}" data-facing="${activeCat.rightFacing ? 'right' : 'left'}" aria-label="${activeCat.name}，${activeCat.coat}，親密度 ${bond}/100，成就 ${trophyCount}/${trophies.length}，獎盃總數 ${totalTrophies}，開啟寵物收藏與互動${message ? `，${message}` : ''}">
           <span class="cat-preview-avatar">
             <span data-sprite></span>
             ${activity === 'nap' ? '<span class="cat-preview-nap-mark" aria-hidden="true">Z z</span>' : ''}
@@ -546,6 +565,10 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
             <span class="cat-preview-bond-label"><span>親密度</span><span>${bond}/100</span></span>
             <progress aria-label="親密度" value="${bond}" max="100"></progress>
             <small>${surprise ? '發現隱藏任務' : activity === 'nap' ? '正在打盹' : fed ? '今日已餵食' : bond === 100 ? '已達最高親密度' : '今日可餵食'}</small>
+          </span>
+          <span class="cat-preview-trophy-preview" aria-hidden="true">
+            <small>成就 ${trophyCount}/${trophies.length} · 總計 ${totalTrophies}</small>
+            <span class="cat-preview-trophy-icons">${trophyIcons(selected)}</span>
           </span>
           ${message ? `<span class="cat-preview-reaction" role="status">${message}</span>` : ''}
           <span class="cat-preview-chevron" aria-hidden="true"></span>
@@ -580,10 +603,10 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
             <div class="cat-preview-portraits" role="group" aria-labelledby="cat-preview-collection-label">
               ${cats.map((cat, i) => {
                 const label = `${cat.name} · ${i < bonds.length ? '已領養' : '待領養'}`;
-                return `<button type="button" data-action="portrait-${i}" data-portrait="${i}" aria-label="${label}" title="${label}" aria-pressed="${i === collectionCatIndex}"></button>`;
+                return `<button type="button" data-action="portrait-${i}" data-portrait="${i}" data-locked="${i >= bonds.length}" aria-label="${label}" title="${label}" aria-pressed="${i === collectionCatIndex}"></button>`;
               }).join('')}
             </div>
-            <div class="cat-preview-cat">
+            <div class="cat-preview-cat" data-locked="${!collectionOwned}">
               <span data-collection-sprite></span>
               <span class="cat-preview-cat-name"><strong>${collectionCat.name}</strong><small>${collectionCat.coat}</small></span>
               ${collectionOwned
@@ -591,6 +614,11 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
                 : button('adopt-' + collectionCatIndex, `領養 · ${adoptionCost}`, canAdopt)}
             </div>
             ${!collectionOwned && !canAdopt ? `<p>需達到 100 親密度及 ${adoptionCost} 金幣（目前 ${latestBond}/100 · ${coins}/${adoptionCost}）。</p>` : ''}
+            <section class="cat-preview-achievements" aria-label="${collectionCat.name}的成就">
+              <h3>${collectionCat.name}的成就</h3>
+              <p>${collectionOwned ? `最高親密度 ${peakBond(collectionCatIndex)}/100` : '領養後可解鎖成就'}</p>
+              <div class="cat-preview-trophy-icons">${trophyIcons(collectionCatIndex)}</div>
+            </section>
           </div>
         ${requestRoom ? '' : `<details class="cat-preview-test" data-cat-simulator ${simulatorOpen ? 'open' : ''}>
           <summary>模擬練習</summary>
@@ -755,6 +783,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange) {
       }
     }
     const activity = careAction || ['feed', 'nap', 'playdate'].includes(action) ? action : 'idle';
+    state.peakBonds = state.bonds.map((bond, i) => Math.max(bond, state.peakBonds?.[i] ?? 0));
     save();
     render(message, activity, action === 'nap' ? 'wake' : action === 'wake' ? 'nap' : action);
   };
