@@ -113,7 +113,7 @@ const api = {
     return !!__ADMIN_TOKEN__;
   },
   async fetchQuestions() {
-    const [liveResponse, pastPaperQuestions, imageCorrections] = await Promise.all([
+    const [liveResponse, pastPaperQuestions, questionCorrections] = await Promise.all([
       fetch(CONFIG.QUESTION_API_URL),
       fetch('./assets/past-paper-mcq/questions.json')
         .then(response => {
@@ -134,16 +134,17 @@ const api = {
 
     // The deployed question feed can lag behind MCQ_Pool. Prefer live rows when present.
     const liveIds = new Set(liveQuestions.map(question => String(question.id)));
-    const corrections = new Map(imageCorrections.map(correction => [correction.id, correction]));
-    const correctedLive = liveQuestions.map(question => {
+    const corrections = new Map(questionCorrections.map(correction => [correction.id, correction]));
+    const applyCorrection = question => {
       const correction = corrections.get(question.id);
       if (!correction) return question;
-      const imageUpdates = Object.fromEntries(Object.entries(correction.after).filter(
+      const updates = Object.fromEntries(Object.entries(correction.after).filter(
         ([field]) => question[field] === correction.before[field]
       ));
-      return { ...question, ...imageUpdates };
-    });
-    return correctedLive.concat(pastPaperQuestions.filter(question => !liveIds.has(String(question.id))));
+      return { ...question, ...updates };
+    };
+    return liveQuestions.concat(pastPaperQuestions.filter(question => !liveIds.has(String(question.id))))
+      .map(applyCorrection);
   },
   async fetchLeaderboard() {
     const res = await postMainApi_({ action: "get_home_data", adminToken: __ADMIN_TOKEN__ });

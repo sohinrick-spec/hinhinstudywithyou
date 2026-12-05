@@ -353,12 +353,11 @@ const [mySkipCards, setMySkipCards] = useState(0);
       setActiveAssignment(null);
 
       // 🆕 間隔重複：暗中植入錯題簿題目（最多 2~3 題）
-      const selectedIds = new Set(selected.map(getQuestionId));
-      const questionById = new Map(questionPool.map(q => [getQuestionId(q), q]));
+      const selectedIds = new Set(selected.map(q => String(getQuestionId(q))));
+      const scopedQuestions = new Map(filtered.map(q => [String(getQuestionId(q)), q]));
       const wrongEntries = Object.entries(wrongBook)
-        .filter(([id]) => !selectedIds.has(id))
-        .map(([id, entry]) => ({ ...entry, question: questionById.get(id) || entry.question }))
-        .filter(entry => entry.question && isQuestionComplete(entry.question));
+        .filter(([id]) => scopedQuestions.has(id) && !selectedIds.has(id))
+        .map(([id, entry]) => ({ ...entry, question: scopedQuestions.get(id) }));
       if (wrongEntries.length > 0) {
         // 優先選 correctStreak 較低（尚未掌握）的錯題
         const sortedWrong = wrongEntries
