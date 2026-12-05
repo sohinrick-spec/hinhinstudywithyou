@@ -1275,7 +1275,7 @@ function PetArena({ onBack, signedIn }) {
           {reward && <div aria-live="polite">
             {rewardStatus === 'saving' || rewardStatus === null ? '正在儲存親密度獎勵…'
               : rewardStatus === 'error' ? <button type="button" onClick={() => setRewardRetry(attempt => attempt + 1)}>重試領取親密度</button>
-              : rewardStatus === 0 ? '出戰寵物的親密度已達上限' : `${petLabel(me.pet)} 親密度 +${rewardStatus}`}
+              : rewardStatus === 0 ? '出戰寵物的親密度或對戰獎勵已達上限' : `${petLabel(me.pet)} 親密度 +${rewardStatus}`}
           </div>}
           <button type="button" onClick={onBack}>返回首頁</button>
         </section>

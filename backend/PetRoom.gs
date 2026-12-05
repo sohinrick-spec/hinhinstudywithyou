@@ -186,7 +186,11 @@ function handlePetRoom_(sheet, payload, pool) {
     if (previous) {
       rewardPoints = previous.points;
     } else {
-      rewardPoints = Math.min(2, 100 - state.bonds[at]);
+      const battleEarned = state.arenaBondEarned ?? {};
+      const earned = battleEarned[reward.pet] ?? 0;
+      rewardPoints = Math.max(0, Math.min(2, 100 - state.bonds[at], 10 - earned));
+      battleEarned[reward.pet] = earned + rewardPoints;
+      state.arenaBondEarned = battleEarned;
       state.bonds[at] += rewardPoints;
       receipts.push({ match: reward.match, expires: reward.expires, points: rewardPoints });
       state.arenaRewards = receipts;
@@ -303,7 +307,7 @@ function handlePetRoom_(sheet, payload, pool) {
     SpreadsheetApp.flush();
   }
 
-  const { subject, loginDay, arenaRewards, challenge, lastQuestionId, ...room } = state;
+  const { subject, loginDay, arenaRewards, arenaBondEarned, challenge, lastQuestionId, ...room } = state;
   const question = challenge ? { id: challenge.id, prompt: challenge.prompt, image: challenge.image, options: challenge.options } : null;
   return jsonOut({ result: 'success', room: { ...room, catalogIds: PET_CATALOG_IDS_, renameCards: state.renameCards ?? 0, petLimit, coins, question }, message, applied, rewardPoints });
 }

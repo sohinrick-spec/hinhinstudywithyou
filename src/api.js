@@ -1,13 +1,66 @@
 /* ============================================================================
  * API SERVICE
  * Authenticated calls to the main Apps Script endpoint.
- * The Google credential is shared by tabs until Google’s original expiry.
+ * A verified school sign-in can issue a revocable 30-day app session.
  * ============================================================================ */
 
 let __ADMIN_TOKEN__ = null;
 const GOOGLE_CREDENTIAL_KEY = "hinhin_google_credential";
 
 let inMemoryGoogleCredential_ = null;
+const APP_SESSION_KEY = "hinhin_app_session_v1";
+let pendingAppSession_ = null;
+let nextSessionAttemptAt_ = 0;
+
+function getAppSession_() {
+  try {
+    const session = JSON.parse(localStorage.getItem(APP_SESSION_KEY));
+    if (/^[a-f0-9]{64}$/.test(session?.token) && session.expiresAt > Date.now()) return session;
+  } catch (_) {}
+  return null;
+}
+
+function clearAppSession_(token) {
+  try {
+    const session = JSON.parse(localStorage.getItem(APP_SESSION_KEY));
+    if (session?.token === token) localStorage.removeItem(APP_SESSION_KEY);
+  } catch (_) {}
+}
+
+function sendMainApi_(payload, keepalive = false) {
+  return fetch(CONFIG.GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload),
+    keepalive
+  });
+}
+
+function revokeAppSession_(token) {
+  if (!token) return;
+  void sendMainApi_({ action: "revoke_app_session", appSession: token }, true).catch(() => {});
+}
+
+function rememberSchoolSignIn_(googleCredential) {
+  if (pendingAppSession_ || getAppSession_() || Date.now() < nextSessionAttemptAt_) return;
+  nextSessionAttemptAt_ = Date.now() + 30_000;
+  const token = [...crypto.getRandomValues(new Uint8Array(32))]
+    .map(byte => byte.toString(16).padStart(2, '0')).join('');
+  pendingAppSession_ = sendMainApi_({ action: "create_app_session", googleCredential, newSession: token })
+    .then(async response => {
+      const data = await response.json();
+      if (!response.ok || data.result !== "success" || !(data.expiresAt > Date.now())) return;
+      if (getGoogleCredential_() === googleCredential) {
+        try {
+          localStorage.setItem(APP_SESSION_KEY, JSON.stringify({ token, expiresAt: data.expiresAt }));
+          return;
+        } catch (_) { /* Use the current Google credential if storage is unavailable. */ }
+      }
+      revokeAppSession_(token);
+    })
+    .catch(() => {})
+    .finally(() => { pendingAppSession_ = null; });
+}
 
 function clearStoredGoogleCredential_() {
   inMemoryGoogleCredential_ = null;
@@ -42,18 +95,24 @@ function googleSignInRequired_() {
 }
 
 async function postMainApi_(payload) {
+  const appSession = getAppSession_();
+  if (appSession) {
+    const response = await sendMainApi_({ ...payload, appSession: appSession.token });
+    const result = await response.clone().json().catch(() => null);
+    if (!result?.authRequired) return response;
+    clearAppSession_(appSession.token);
+    const replacement = getAppSession_();
+    if (replacement) return sendMainApi_({ ...payload, appSession: replacement.token });
+  }
+
   const googleCredential = getGoogleCredential_();
   if (!googleCredential) throw googleSignInRequired_();
-  const response = await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ ...payload, googleCredential })
-  });
+  rememberSchoolSignIn_(googleCredential);
+  const response = await sendMainApi_({ ...payload, googleCredential });
   const result = await response.clone().json().catch(() => null);
   if (result?.authRequired && googleCredential === getGoogleCredential_()) {
     clearStoredGoogleCredential_();
     __ADMIN_TOKEN__ = null;
-    throw googleSignInRequired_();
   }
   if (result?.authRequired) throw googleSignInRequired_();
   return response;
@@ -72,26 +131,38 @@ async function postCheckedMainApi_(payload) {
 }
 
 window.addEventListener('storage', event => {
-  if (event.key !== GOOGLE_CREDENTIAL_KEY && event.key !== null) return;
-  inMemoryGoogleCredential_ = null;
+  if (![APP_SESSION_KEY, GOOGLE_CREDENTIAL_KEY, null].includes(event.key)) return;
+  if (event.key !== APP_SESSION_KEY) {
+    inMemoryGoogleCredential_ = null;
+    try { sessionStorage.removeItem(GOOGLE_CREDENTIAL_KEY); } catch (_) {}
+  }
   __ADMIN_TOKEN__ = null;
-  try { sessionStorage.removeItem(GOOGLE_CREDENTIAL_KEY); } catch (_) {}
-  window.dispatchEvent(new CustomEvent(getGoogleCredential_() ? "google-authenticated" : "google-auth-cleared"));
+  window.dispatchEvent(new CustomEvent(getAppSession_() || getGoogleCredential_() ? "google-authenticated" : "google-auth-cleared"));
 });
 
 const api = {
   setGoogleCredential(token) {
     if (!token) return;
+    const previous = getAppSession_();
+    if (previous) {
+      clearAppSession_(previous.token);
+      revokeAppSession_(previous.token);
+    }
+    nextSessionAttemptAt_ = 0;
     inMemoryGoogleCredential_ = token;
     try { localStorage.setItem(GOOGLE_CREDENTIAL_KEY, token); } catch (_) {
       try { sessionStorage.setItem(GOOGLE_CREDENTIAL_KEY, token); } catch (_) {}
     }
+    rememberSchoolSignIn_(token);
     window.dispatchEvent(new CustomEvent("google-authenticated"));
   },
   hasGoogleCredential() {
-    return !!getGoogleCredential_();
+    return !!(getAppSession_() || getGoogleCredential_());
   },
   clearGoogleCredential() {
+    const session = getAppSession_();
+    clearAppSession_(session?.token);
+    revokeAppSession_(session?.token);
     clearStoredGoogleCredential_();
     __ADMIN_TOKEN__ = null;
     window.dispatchEvent(new CustomEvent("google-auth-cleared"));
