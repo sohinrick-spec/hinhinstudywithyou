@@ -268,5 +268,203 @@
     "after": {
       "category": "Ch.16 人體的協調"
     }
+  },
+  {
+    "id": "mcq_ch4_q7",
+    "before": {
+      "category": "Ch.4 酶和新陳代謝"
+    },
+    "after": {
+      "category": "Ch.5 食物和人類"
+    }
+  },
+  {
+    "id": "mcq_9403",
+    "before": {
+      "category": "Ch.5 食物和人類"
+    },
+    "after": {
+      "category": "Ch.6 人的營養"
+    }
+  },
+  {
+    "id": "mcq_ch9_1",
+    "before": {
+      "category": "Ch.9 植物的營養和氣體交換"
+    },
+    "after": {
+      "category": "Ch.20 光合作用"
+    }
+  },
+  {
+    "id": "mcq_ch9_8",
+    "before": {
+      "category": "Ch.9 植物的營養和氣體交換"
+    },
+    "after": {
+      "category": "Ch.20 光合作用"
+    }
+  },
+  {
+    "id": "mcq_ch9_25",
+    "before": {
+      "category": "Ch.9 植物的營養和氣體交換"
+    },
+    "after": {
+      "category": "Ch.20 光合作用"
+    }
+  },
+  {
+    "id": "mcq_9211",
+    "before": {
+      "category": "Ch.9 植物的營養和氣體交換"
+    },
+    "after": {
+      "category": "Ch.5 食物和人類"
+    }
+  },
+  {
+    "id": "mcq_ch15_q4",
+    "before": {
+      "category": "Ch.15 環境狀況的探測"
+    },
+    "after": {
+      "category": "Ch.16 人體的協調"
+    }
+  },
+  {
+    "id": "mcq_ch15_q7",
+    "before": {
+      "category": "Ch.15 環境狀況的探測"
+    },
+    "after": {
+      "category": "Ch.16 人體的協調"
+    }
+  },
+  {
+    "id": "mcq_ch15_q8",
+    "before": {
+      "category": "Ch.15 環境狀況的探測"
+    },
+    "after": {
+      "category": "Ch.16 人體的協調"
+    }
+  },
+  {
+    "id": "mcq_ch15_q10",
+    "before": {
+      "category": "Ch.15 環境狀況的探測"
+    },
+    "after": {
+      "category": "Ch.16 人體的協調"
+    }
+  },
+  {
+    "id": "mcq_ch15_q14",
+    "before": {
+      "category": "Ch.15 環境狀況的探測"
+    },
+    "after": {
+      "category": "Ch.18 體內平衡"
+    }
+  },
+  {
+    "id": "mcq_ch15_q15",
+    "before": {
+      "category": "Ch.15 環境狀況的探測"
+    },
+    "after": {
+      "category": "E1 人類生理學"
+    }
+  },
+  {
+    "id": "mcq_ch15_q18",
+    "before": {
+      "category": "Ch.15 環境狀況的探測"
+    },
+    "after": {
+      "category": "Ch.18 體內平衡"
+    }
+  },
+  {
+    "id": "mcq_ch15_q19",
+    "before": {
+      "category": "Ch.15 環境狀況的探測"
+    },
+    "after": {
+      "category": "Ch.18 體內平衡"
+    }
+  },
+  {
+    "id": "mcq_ch19_4",
+    "before": {
+      "category": "Ch.19 生態系"
+    },
+    "after": {
+      "category": "Ch.30 進化 II"
+    }
+  },
+  {
+    "id": "mcq_0654",
+    "before": {
+      "category": "Ch.26 分子遺傳學"
+    },
+    "after": {
+      "category": "Ch.25 基礎遺傳學"
+    }
+  },
+  {
+    "id": "pastpaper_06_dse1401",
+    "before": {
+      "category": "Ch.6 人的營養"
+    },
+    "after": {
+      "category": "Ch.4 酶和新陳代謝"
+    }
+  },
+  {
+    "id": "pastpaper_11_ce9926",
+    "before": {
+      "category": "Ch.11 細胞週期和分裂"
+    },
+    "after": {
+      "category": "Ch.8 人體內的物質轉運"
+    }
+  },
+  {
+    "id": "pastpaper_18_ce9731",
+    "before": {
+      "category": "Ch.18 體內平衡"
+    },
+    "after": {
+      "category": "Ch.16 人體的協調"
+    }
+  },
+  {
+    "id": "pastpaper_21_ce1121",
+    "before": {
+      "category": "Ch.21 呼吸作用"
+    },
+    "after": {
+      "category": "Ch.2 生命的基本單位"
+    }
+  },
+  {
+    "id": "pastpaper_24_dse1332",
+    "before": {
+      "category": "Ch.24 身體的防禦機制"
+    },
+    "after": {
+      "category": "Ch.23 傳染病"
+    }
+  },
+  {
+    "id": "pastpaper_26_ce0654",
+    "before": {
+      "category": "Ch.26 分子遺傳學"
+    },
+    "after": {
+      "category": "Ch.25 基礎遺傳學"
+    }
   }
 ]
