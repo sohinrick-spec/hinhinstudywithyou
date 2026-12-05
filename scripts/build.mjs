@@ -51,7 +51,7 @@ for (const match of matches) {
   const outputPath = path.join(out, sourcePath);
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, result.code + "\n");
-  html = html.replace(match[0], `<script defer src="${sourcePath}"></script>`);
+  html = html.replace(match[0], `<script defer src="${sourcePath}?v=${version}"></script>`);
 }
 
 fs.writeFileSync(path.join(out, "index.html"), html);
