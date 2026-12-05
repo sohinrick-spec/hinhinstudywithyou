@@ -9,10 +9,12 @@ const poolConfig = {
   feedUrl: process.env.PET_ARENA_MCQ_FEED,
   fixturePath: process.env.PET_ARENA_QUESTIONS
 };
+const MATCH_QUESTIONS = 10;
+const INACTIVE_MS = 60_000;
 let questions = [];
 async function refreshPool() {
   const pool = await loadQuestionPool(poolConfig);
-  if (pool.length < 39) throw new Error('The arena requires at least 39 playable MCQs.');
+  if (pool.length < MATCH_QUESTIONS) throw new Error('The arena requires at least 10 playable MCQs.');
   questions = pool;
 }
 await refreshPool();
@@ -51,6 +53,8 @@ function snapshot(room, index) {
   const q = round && room.deck[round - 1];
   return {
     code, scope: room.scope, phase, round, opens, closes, you: index, result, winner,
+    totalQuestions: MATCH_QUESTIONS, finishReason: room.finishReason,
+    forfeited: room.forfeited, reward: winner === index ? room.reward : undefined,
     serverNow: Date.now(),
     players: players.map(({ pet, hp, ready, attempted }) => ({ pet, hp, ready, attempted })),
     question: q ? { text: q.text, image: q.image, options: q.options, optionImages: q.optionImages } : null
@@ -65,16 +69,44 @@ function publish(room) {
   });
 }
 
+function finish(room, winner, reason, forfeited = null) {
+  if (room.phase === 'finished' || room.phase === 'cancelled') return;
+  clearTimeout(room.timer);
+  room.phase = 'finished';
+  room.winner = winner;
+  room.finishReason = reason;
+  room.forfeited = forfeited;
+  if (winner !== null) {
+    const player = room.players[winner];
+    const body = Buffer.from(JSON.stringify({
+      match: room.id, sub: player.sub, pet: player.pet.id, expires: Date.now() + 24 * 60 * 60_000
+    })).toString('base64url');
+    room.reward = body + '.' + createHmac('sha256', secret).update('arena-reward:' + body).digest('base64url');
+  }
+  publish(room);
+}
+
+function checkPresence(room, now = Date.now()) {
+  if (room.players.length !== 2 || ['finished', 'cancelled'].includes(room.phase)) return;
+  const inactive = room.players.map(player => now - player.lastSeen >= INACTIVE_MS);
+  if (inactive[0] && inactive[1]) finish(room, null, 'inactive');
+  else if (inactive[0] || inactive[1]) {
+    const loser = inactive[0] ? 0 : 1;
+    finish(room, 1 - loser, 'inactive', loser);
+  }
+}
+
+setInterval(() => {
+  for (const room of rooms.values()) checkPresence(room);
+}, 1_000).unref();
+
 function nextRound(room) {
-  room.round++;
-  if (!room.deck[room.round - 1]) {
-    room.phase = 'finished';
+  if (room.round === room.deck.length) {
     const [a, b] = room.players.map(player => player.hp);
-    room.winner = a === b ? null : a > b ? 0 : 1;
-    room.round--;
-    publish(room);
+    finish(room, a === b ? null : a > b ? 0 : 1, 'completed');
     return;
   }
+  room.round++;
   const question = room.deck[room.round - 1];
   room.result = null;
   room.players.forEach(player => {
@@ -109,27 +141,25 @@ function settle(room, winner) {
   room.result = { winner, correct: room.deck[room.round - 1].correct };
   if (winner !== null) room.players[1 - winner].hp--;
   room.phase = 'reveal';
-  if (winner !== null && room.players[1 - winner].hp === 0) {
-    room.phase = 'finished';
-    room.winner = winner;
-  } else {
-    room.timer = setTimeout(() => nextRound(room), 2_500);
-  }
+  room.timer = setTimeout(() => nextRound(room), 2_500);
   publish(room);
 }
 
 function admit(room, profile, pet) {
+  checkPresence(room);
   let index = room.players.findIndex(player => player.sub === profile.sub);
   if (index < 0) {
     if (room.players.length === 2) return null;
     index = room.players.length;
-    room.players.push({ sub: profile.sub, pet, hp: 20, ready: false, attempted: false });
+    room.players.push({ sub: profile.sub, pet, hp: 20, ready: false, attempted: false, lastSeen: Date.now() });
+    if (index === 1) room.players[0].lastSeen = Date.now();
   }
   const player = room.players[index];
   if (room.phase === 'lobby' && player.pet.id !== pet.id) {
     player.pet = pet;
     player.ready = false;
   }
+  player.lastSeen = Date.now();
   player.stream?.end();
   sessions.delete(player.token);
   player.token = randomBytes(24).toString('base64url');
@@ -164,7 +194,8 @@ function createRoom(profile, pet, deck, scope) {
   if (rooms.size >= 100) return null;
   let code;
   do { code = String(randomInt(100000, 1000000)); } while (rooms.has(code));
-  const room = { code, players: [], round: 0, phase: 'lobby', deck: shuffle(deck), scope,
+  const room = { id: randomBytes(16).toString('hex'), code, players: [], round: 0,
+    phase: 'lobby', deck: shuffle(deck).slice(0, MATCH_QUESTIONS), scope,
     expires: Date.now() + ROOM_TTL };
   rooms.set(code, room);
   return admit(room, profile, pet);
@@ -203,6 +234,8 @@ const server = createServer(async (req, res) => {
     if (!session) return res.writeHead(204).end();
     const { room, index } = session;
     const player = room.players[index];
+    checkPresence(room);
+    player.lastSeen = Date.now();
     player.stream?.end();
     player.stream = res;
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'X-Accel-Buffering': 'no' });
@@ -241,6 +274,9 @@ const server = createServer(async (req, res) => {
       }
       const selectedIds = new Set(selected.map(topic => topic.id));
       const deck = selected.length ? questions.filter(q => selectedIds.has(q.topicId)) : questions;
+      if (input.type === 'create' && deck.length < MATCH_QUESTIONS) {
+        return send(400, { error: '所選課題不足 10 題，請多選一些課題。' });
+      }
       const admitted = input.type === 'create' ? createRoom(profile, pet, deck, selected.map(topic => topic.label))
         : room && (room.phase === 'lobby' || room.players.some(p => p.sub === profile.sub))
           ? admit(room, profile, pet) : null;
@@ -252,17 +288,16 @@ const server = createServer(async (req, res) => {
     if (!session) return send(401, { error: '房間已關閉，請重新加入。' });
     const { room, index } = session;
     const player = room.players[index];
+    checkPresence(room);
+    player.lastSeen = Date.now();
+    if (input.type === 'presence') return send(200, {});
     if (input.type === 'leave') {
-      if (room.phase === 'lobby') {
+      if (room.phase === 'lobby' && room.players.length === 1) {
         room.phase = 'cancelled';
         publish(room);
         closeRoom(room);
-      } else if (room.phase !== 'finished') {
-        clearTimeout(room.timer);
-        room.phase = 'finished';
-        room.winner = 1 - index;
-        room.result = null;
-        publish(room);
+      } else {
+        finish(room, 1 - index, 'give-up', index);
       }
       return send(200, {});
     }

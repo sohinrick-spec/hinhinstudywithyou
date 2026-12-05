@@ -21,7 +21,7 @@ function ticket(sub) {
   return body + '.' + createHmac('sha256', secret).update(body).digest('base64url');
 }
 
-test('two live clients share countdown, wrong-answer lock and a single HP deduction', { timeout: 15_000 }, async t => {
+test('two live clients share countdown, wrong-answer lock and a single HP deduction', { timeout: 65_000 }, async t => {
   const dir = await mkdtemp(join(tmpdir(), 'arena-test-'));
   const fixture = join(dir, 'mcq.json');
   await writeFile(fixture, JSON.stringify(questions));
@@ -46,6 +46,8 @@ test('two live clients share countdown, wrong-answer lock and a single HP deduct
   assert.equal((await action({ type: 'create', ticket: ticket('A'), pet: 'mochi', topics: ['missing'] })).status, 400);
   const host = await (await action({ type: 'create', ticket: ticket('A'), pet: 'mochi', topics: ['Ch.2'] })).json();
   assert.deepEqual(host.state.scope, ['Ch.2 Cells']);
+  assert.equal(host.state.totalQuestions, 10);
+  assert.equal((await action({ type: 'create', ticket: ticket('C'), pet: 'mochi', topics: ['Ch.3'] })).status, 400);
   const code = host.state.code;
   assert.equal((await action({ type: 'join', code, ticket: ticket('C'), pet: 'unowned' })).status, 401);
   const guest = await (await action({ type: 'join', code, ticket: ticket('B'), pet: 'mochi' })).json();
@@ -110,4 +112,29 @@ test('two live clients share countdown, wrong-answer lock and a single HP deduct
   assert.deepEqual(responses.map(response => response.status).sort(), [200, 409]);
   const result = await guestState(s => s.round === 2 && s.phase === 'reveal');
   assert.equal(result.players[0].hp + result.players[1].hp, 38);
+
+  for (let round = 3; round <= 10; round++) {
+    await hostState(s => s.round === round && s.phase === 'loading');
+    await Promise.all([host, guest].map(client => acknowledge(client, round)));
+    const active = await hostState(s => s.round === round && s.phase === 'round');
+    await sleep(Math.max(0, active.opens - Date.now()) + 20);
+    assert.equal((await answer(guest, round, 1)).status, 200);
+  }
+  const [lost, won] = await Promise.all([hostState, guestState].map(read => read(s => s.phase === 'finished')));
+  assert.equal(won.round, 10);
+  assert.equal(won.finishReason, 'completed');
+  assert.equal(won.winner, 1);
+  assert.equal(lost.reward, undefined);
+  const [body, signature] = won.reward.split('.');
+  assert.equal(createHmac('sha256', secret).update('arena-reward:' + body).digest('base64url'), signature);
+  assert.equal(JSON.parse(Buffer.from(body, 'base64url')).sub, 'B');
+
+  const nextHost = await (await action({ type: 'create', ticket: ticket('A'), pet: 'mochi' })).json();
+  const nextGuest = await (await action({ type: 'join', ticket: ticket('B'), pet: 'mochi', code: nextHost.state.code })).json();
+  const readOpponent = await stream(nextGuest.token);
+  assert.equal((await action({ type: 'leave', token: nextHost.token })).status, 200);
+  const walkover = await readOpponent(s => s.phase === 'finished');
+  assert.equal(walkover.winner, 1);
+  assert.equal(walkover.finishReason, 'give-up');
+  assert.equal(walkover.forfeited, 0);
 });
