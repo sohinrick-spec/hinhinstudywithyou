@@ -2,6 +2,116 @@
  * 【區塊 7】SCREEN COMPONENTS
  * ============================================================================ */
 
+function QuestionScopeSelector({ settings, setSettings, chapters = ALL_CHAPTERS, electives = CONFIG.ELECTIVES }) {
+  const toggleChapter = useCallback((num) => {
+    setSettings(prev => ({
+      ...prev,
+      selectedChapters: prev.selectedChapters.includes(num)
+        ? prev.selectedChapters.filter(c => c !== num)
+        : [...prev.selectedChapters, num].sort((a, b) => a - b)
+    }));
+  }, [setSettings]);
+
+  const toggleElective = useCallback((code) => {
+    setSettings(prev => ({
+      ...prev,
+      selectedElectives: prev.selectedElectives.includes(code)
+        ? prev.selectedElectives.filter(c => c !== code)
+        : [...prev.selectedElectives, code].sort()
+    }));
+  }, [setSettings]);
+
+  return (
+        <div className="grid gap-3 sm:grid-cols-2">
+
+          <div className={`mb-3 border rounded-xl p-3 transition-all ${settings.enableCore ? 'bg-white dark:bg-gray-800 border-indigo-200 dark:border-indigo-700 shadow-sm' : 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700'}`}>
+            <label className="flex items-center justify-between cursor-pointer mb-2">
+              <div className="flex items-center space-x-2">
+                <input type="checkbox" checked={settings.enableCore}
+                  onChange={(e) => setSettings({ ...settings, enableCore: e.target.checked })}
+                  className="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600"/>
+                <span className="font-bold text-gray-800 dark:text-gray-100">核心課題 (Core)</span>
+              </div>
+              <span className="text-xs bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 px-2 py-1 rounded-full">
+                Ch.{chapters[0]} - {chapters.at(-1)}
+              </span>
+            </label>
+
+            <AnimatePresence>
+              {settings.enableCore && (
+                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                  <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
+                    <div className="flex justify-between items-center mb-3">
+                      <span className={`text-xs ${settings.selectedChapters.length < 1 ? 'text-red-500 dark:text-red-400 font-bold' : 'text-gray-500 dark:text-gray-400'}`}>
+                        已選: {settings.selectedChapters.length} 課 (最少1課)
+                      </span>
+                      <div className="space-x-2">
+                        <button type="button" onClick={() => setSettings(p => ({...p, selectedChapters: [...chapters]}))} className="min-h-11 px-3 rounded-lg text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 focus-visible:ring-2 focus-visible:ring-indigo-500">全選</button>
+                        <span className="text-gray-300 dark:text-gray-600">|</span>
+                        <button type="button" onClick={() => setSettings(p => ({...p, selectedChapters: []}))} className="min-h-11 px-3 rounded-lg text-xs font-semibold text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus-visible:ring-2 focus-visible:ring-indigo-500">清空</button>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-5 gap-2 max-h-48 overflow-y-auto pr-1 custom-scrollbar">
+                      {chapters.map(num => (
+                        <button type="button" key={num} aria-pressed={settings.selectedChapters.includes(num)} onClick={() => toggleChapter(num)}
+                          className={`min-h-11 px-1 text-xs rounded-lg transition-all ${
+                            settings.selectedChapters.includes(num)
+                              ? 'bg-indigo-600 dark:bg-indigo-500 text-white shadow-md transform scale-105'
+                              : 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-500'
+                          }`}>
+                          Ch.{num}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          <div className={`mb-3 border rounded-xl p-3 transition-all ${settings.enableElective ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 shadow-sm' : 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700'}`}>
+            <label className="flex items-center justify-between cursor-pointer mb-2">
+              <div className="flex items-center space-x-2">
+                <input type="checkbox" checked={settings.enableElective}
+                  onChange={(e) => setSettings({ ...settings, enableElective: e.target.checked })}
+                  className="w-5 h-5 text-green-600 rounded focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"/>
+                <span className="font-bold text-gray-800 dark:text-gray-100">選修單元 (Elective)</span>
+              </div>
+              <span className="text-xs bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 px-2 py-1 rounded-full">
+                {electives.join(', ')}
+              </span>
+            </label>
+
+            <AnimatePresence>
+              {settings.enableElective && (
+                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                  <div className="mt-3 pt-3 border-t border-green-200/50 dark:border-green-800/50">
+                    <div className="flex justify-between items-center mb-3">
+                      <span className={`text-xs ${settings.selectedElectives.length < 1 ? 'text-red-500 dark:text-red-400 font-bold' : 'text-gray-500 dark:text-gray-400'}`}>
+                        已選: {settings.selectedElectives.length} 個 (最少1個)
+                      </span>
+                    </div>
+                    <div className="flex gap-2 flex-wrap">
+                      {electives.map(code => (
+                        <button type="button" key={code} aria-pressed={settings.selectedElectives.includes(code)} onClick={() => toggleElective(code)}
+                          className={`min-h-11 text-sm py-2 px-4 rounded-lg transition-all font-medium ${
+                            settings.selectedElectives.includes(code)
+                              ? 'bg-green-600 dark:bg-green-500 text-white shadow-md transform scale-105'
+                              : 'bg-white dark:bg-gray-800 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-400 hover:bg-green-100 dark:hover:bg-slate-600'
+                          }`}>
+                          {code}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+  );
+}
+
 function StartScreen({
   onStart, leaderboardData, userName, setUserName,
   isGuest, setIsGuest, onShowShop, onShowLeaderboard,
@@ -41,24 +151,6 @@ function StartScreen({
     if (!petRoomDemo) api.clearGoogleCredential();
     setUserName("");
   };
-
-  const toggleChapter = useCallback((num) => {
-    setSettings(prev => ({
-      ...prev,
-      selectedChapters: prev.selectedChapters.includes(num)
-        ? prev.selectedChapters.filter(c => c !== num)
-        : [...prev.selectedChapters, num].sort((a, b) => a - b)
-    }));
-  }, [setSettings]);
-
-  const toggleElective = useCallback((code) => {
-    setSettings(prev => ({
-      ...prev,
-      selectedElectives: prev.selectedElectives.includes(code)
-        ? prev.selectedElectives.filter(c => c !== code)
-        : [...prev.selectedElectives, code].sort()
-    }));
-  }, [setSettings]);
 
   const isCoreValid     = !settings.enableCore     || settings.selectedChapters.length >= 1;
   const isElectiveValid = !settings.enableElective || (settings.selectedElectives && settings.selectedElectives.length >= 1);
@@ -187,93 +279,7 @@ function StartScreen({
         <section id="practice-scope" className="space-y-3" hidden={!scopeOpen || !canChooseScope} aria-label="練習範圍">
           <div className="min-w-0">
             <h2 className="mb-3 text-lg font-bold text-gray-800 dark:text-gray-100">選擇練習範圍</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-
-          <div className={`mb-3 border rounded-xl p-3 transition-all ${settings.enableCore ? 'bg-white dark:bg-gray-800 border-indigo-200 dark:border-indigo-700 shadow-sm' : 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700'}`}>
-            <label className="flex items-center justify-between cursor-pointer mb-2">
-              <div className="flex items-center space-x-2">
-                <input type="checkbox" checked={settings.enableCore}
-                  onChange={(e) => setSettings({ ...settings, enableCore: e.target.checked })}
-                  className="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600"/>
-                <span className="font-bold text-gray-800 dark:text-gray-100">核心課題 (Core)</span>
-              </div>
-              <span className="text-xs bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 px-2 py-1 rounded-full">
-                Ch.{CONFIG.CHAPTER_RANGE.start} - {CONFIG.CHAPTER_RANGE.end}
-              </span>
-            </label>
-
-            <AnimatePresence>
-              {settings.enableCore && (
-                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                  <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
-                    <div className="flex justify-between items-center mb-3">
-                      <span className={`text-xs ${settings.selectedChapters.length < 1 ? 'text-red-500 dark:text-red-400 font-bold' : 'text-gray-500 dark:text-gray-400'}`}>
-                        已選: {settings.selectedChapters.length} 課 (最少1課)
-                      </span>
-                      <div className="space-x-2">
-                        <button onClick={() => setSettings(p => ({...p, selectedChapters: [...ALL_CHAPTERS]}))} className="min-h-11 px-3 rounded-lg text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 focus-visible:ring-2 focus-visible:ring-indigo-500">全選</button>
-                        <span className="text-gray-300 dark:text-gray-600">|</span>
-                        <button onClick={() => setSettings(p => ({...p, selectedChapters: []}))} className="min-h-11 px-3 rounded-lg text-xs font-semibold text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus-visible:ring-2 focus-visible:ring-indigo-500">清空</button>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-5 gap-2 max-h-48 overflow-y-auto pr-1 custom-scrollbar">
-                      {ALL_CHAPTERS.map(num => (
-                        <button key={num} onClick={() => toggleChapter(num)}
-                          className={`min-h-11 px-1 text-xs rounded-lg transition-all ${
-                            settings.selectedChapters.includes(num)
-                              ? 'bg-indigo-600 dark:bg-indigo-500 text-white shadow-md transform scale-105'
-                              : 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-500'
-                          }`}>
-                          Ch.{num}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          <div className={`mb-3 border rounded-xl p-3 transition-all ${settings.enableElective ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 shadow-sm' : 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700'}`}>
-            <label className="flex items-center justify-between cursor-pointer mb-2">
-              <div className="flex items-center space-x-2">
-                <input type="checkbox" checked={settings.enableElective}
-                  onChange={(e) => setSettings({ ...settings, enableElective: e.target.checked })}
-                  className="w-5 h-5 text-green-600 rounded focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"/>
-                <span className="font-bold text-gray-800 dark:text-gray-100">選修單元 (Elective)</span>
-              </div>
-              <span className="text-xs bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 px-2 py-1 rounded-full">
-                {CONFIG.ELECTIVES.join(', ')}
-              </span>
-            </label>
-
-            <AnimatePresence>
-              {settings.enableElective && (
-                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                  <div className="mt-3 pt-3 border-t border-green-200/50 dark:border-green-800/50">
-                    <div className="flex justify-between items-center mb-3">
-                      <span className={`text-xs ${settings.selectedElectives.length < 1 ? 'text-red-500 dark:text-red-400 font-bold' : 'text-gray-500 dark:text-gray-400'}`}>
-                        已選: {settings.selectedElectives.length} 個 (最少1個)
-                      </span>
-                    </div>
-                    <div className="flex gap-2 flex-wrap">
-                      {CONFIG.ELECTIVES.map(code => (
-                        <button key={code} onClick={() => toggleElective(code)}
-                          className={`min-h-11 text-sm py-2 px-4 rounded-lg transition-all font-medium ${
-                            settings.selectedElectives.includes(code)
-                              ? 'bg-green-600 dark:bg-green-500 text-white shadow-md transform scale-105'
-                              : 'bg-white dark:bg-gray-800 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-400 hover:bg-green-100 dark:hover:bg-slate-600'
-                          }`}>
-                          {code}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
+            <QuestionScopeSelector settings={settings} setSettings={setSettings} />
 
           </div>
         <button onClick={onStart} disabled={!canStart}
@@ -942,7 +948,17 @@ function PetRoom({ userName, demo, profileLevel, onWalletChange }) {
 function PetArena({ onBack, signedIn }) {
   const [access, setAccess] = React.useState(null);
   const [topics, setTopics] = React.useState(null);
-  const [selectedTopics, setSelectedTopics] = React.useState([]);
+  const [arenaScope, setArenaScope] = React.useState(null);
+  const [extraTopics, setExtraTopics] = React.useState([]);
+  const topicIds = topics?.map(topic => topic.id) ?? [];
+  const chapters = topicIds.filter(id => /^Ch\.\d+$/.test(id)).map(id => Number(id.slice(3)));
+  const electives = topicIds.filter(id => /^E\d+$/.test(id));
+  const otherTopics = topics?.filter(topic => !/^(?:Ch\.|E)\d+$/.test(topic.id)) ?? [];
+  const selectedTopics = [
+    ...(arenaScope?.enableCore ? arenaScope.selectedChapters.map(chapter => `Ch.${chapter}`) : []),
+    ...(arenaScope?.enableElective ? arenaScope.selectedElectives : []),
+    ...extraTopics
+  ];
   const [topicsError, setTopicsError] = React.useState(false);
   const [topicsRetry, setTopicsRetry] = React.useState(0);
   const [pet, setPet] = React.useState('');
@@ -986,7 +1002,15 @@ function PetArena({ onBack, signedIn }) {
       if (!response.ok) throw new Error();
       const data = await response.json();
       if (!Array.isArray(data.topics)) throw new Error();
-      if (!controller.signal.aborted) setTopics(data.topics);
+      if (!controller.signal.aborted) {
+        setTopics(data.topics);
+        const ids = data.topics.map(topic => topic.id);
+        const selectedChapters = ids.filter(id => /^Ch\.\d+$/.test(id)).map(id => Number(id.slice(3)));
+        const selectedElectives = ids.filter(id => /^E\d+$/.test(id));
+        setArenaScope({ enableCore: !!selectedChapters.length, selectedChapters,
+          enableElective: !!selectedElectives.length, selectedElectives });
+        setExtraTopics(ids.filter(id => !/^(?:Ch\.|E)\d+$/.test(id)));
+      }
     }).catch(() => { if (!controller.signal.aborted) setTopicsError(true); });
     return () => controller.abort();
   }, [access, topicsRetry]);
@@ -1142,7 +1166,7 @@ function PetArena({ onBack, signedIn }) {
   const hasHit = phase === 'reveal' && Number.isInteger(hit);
   const selectedCount = topics?.filter(topic => selectedTopics.includes(topic.id))
     .reduce((total, topic) => total + topic.count, 0) ?? 0;
-  const enoughQuestions = !selectedTopics.length || selectedCount >= 10;
+  const enoughQuestions = selectedCount >= 10;
   const won = state && state.winner === state.you;
   const resultHeading = state?.winner === null ? '平手！' : won ? '你勝利了！' : '你輸了！';
   let status = '';
@@ -1187,24 +1211,39 @@ function PetArena({ onBack, signedIn }) {
           {access && <fieldset className="pet-arena-scope" disabled={pending}>
             <legend>題目範圍</legend>
             {topicsError ? <button type="button" onClick={() => setTopicsRetry(retry => retry + 1)}>題目範圍載入失敗，重試</button>
-              : !topics ? <p role="status">正在載入題目範圍…</p>
+              : !topics || !arenaScope ? <p role="status">正在載入題目範圍…</p>
               : <>
-                <p>{selectedTopics.length ? `已選 ${selectedTopics.length} 個課題 · 共 ${selectedCount} 題` : '全部課題 · 勾選可限制範圍'}</p>
-                <div className="pet-arena-topics">
-                  {topics.map(topic => <label key={topic.id}>
-                    <input type="checkbox" checked={selectedTopics.includes(topic.id)}
+                <div className="pet-arena-scope-actions">
+                  <p>已選 {selectedTopics.length} 個課題 · 共 {selectedCount} 題</p>
+                  <button type="button" onClick={() => {
+                    setArenaScope({ enableCore: !!chapters.length, selectedChapters: chapters,
+                      enableElective: !!electives.length, selectedElectives: electives });
+                    setExtraTopics(otherTopics.map(topic => topic.id));
+                  }}>全選課題</button>
+                  <button type="button" onClick={() => {
+                    setArenaScope(scope => ({ ...scope, selectedChapters: [], selectedElectives: [] }));
+                    setExtraTopics([]);
+                  }}>清空課題</button>
+                </div>
+                <div className="pet-arena-scope-selector dark">
+                  <QuestionScopeSelector settings={arenaScope} setSettings={setArenaScope}
+                    chapters={chapters} electives={electives} />
+                </div>
+                {!!otherTopics.length && <div className="pet-arena-topics" aria-label="其他課題">
+                  {otherTopics.map(topic => <label key={topic.id}>
+                    <input type="checkbox" checked={extraTopics.includes(topic.id)}
                       onChange={event => {
                         const { checked } = event.target;
-                        setSelectedTopics(ids => checked ? [...ids, topic.id] : ids.filter(id => id !== topic.id));
+                        setExtraTopics(ids => checked ? [...ids, topic.id] : ids.filter(id => id !== topic.id));
                       }} />
                     <span>{topic.label}（{topic.count} 題）</span>
                   </label>)}
-                </div>
+                </div>}
               </>}
           </fieldset>}
           {!enoughQuestions && <p role="status">請選擇合共至少 10 題的課題。</p>}
           <button type="button" disabled={!pet || !topics || !enoughQuestions || pending}
-            onClick={() => send('create', { ticket: access.ticket, pet, topics: selectedTopics })}>建立房間</button>
+            onClick={() => send('create', { ticket: access.ticket, pet, topics: selectedTopics.length === topicIds.length ? [] : selectedTopics })}>建立房間</button>
           <form onSubmit={event => { event.preventDefault(); void send('join', { ticket: access.ticket, pet, code }); }}>
             <label htmlFor="arena-code">房間代碼</label>
             <input id="arena-code" inputMode="numeric" autoComplete="off" maxLength={6} value={code}
