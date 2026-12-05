@@ -941,6 +941,10 @@ function PetRoom({ userName, demo, profileLevel, onWalletChange }) {
 
 function PetArena({ onBack, signedIn }) {
   const [access, setAccess] = React.useState(null);
+  const [topics, setTopics] = React.useState(null);
+  const [selectedTopics, setSelectedTopics] = React.useState([]);
+  const [topicsError, setTopicsError] = React.useState(false);
+  const [topicsRetry, setTopicsRetry] = React.useState(0);
   const [pet, setPet] = React.useState('');
   const [code, setCode] = React.useState('');
   const [session, setSession] = React.useState('');
@@ -971,6 +975,19 @@ function PetArena({ onBack, signedIn }) {
     }).catch(err => { if (active) setError(err.message || '無法載入寵物。'); });
     return () => { active = false; };
   }, [signedIn]);
+
+  React.useEffect(() => {
+    if (!access) return;
+    const controller = new AbortController();
+    setTopicsError(false);
+    fetch(access.arenaUrl + '/topics', { signal: controller.signal }).then(async response => {
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (!Array.isArray(data.topics)) throw new Error();
+      if (!controller.signal.aborted) setTopics(data.topics);
+    }).catch(() => { if (!controller.signal.aborted) setTopicsError(true); });
+    return () => controller.abort();
+  }, [access, topicsRetry]);
 
   React.useEffect(() => {
     if (!session || !access) return;
@@ -1134,8 +1151,26 @@ function PetArena({ onBack, signedIn }) {
               </button>
             ))}
           </div>
-          <button type="button" disabled={!pet || pending}
-            onClick={() => send('create', { ticket: access.ticket, pet })}>建立房間</button>
+          {access && <fieldset className="pet-arena-scope" disabled={pending}>
+            <legend>題目範圍</legend>
+            {topicsError ? <button type="button" onClick={() => setTopicsRetry(retry => retry + 1)}>題目範圍載入失敗，重試</button>
+              : !topics ? <p role="status">正在載入題目範圍…</p>
+              : <>
+                <p>{selectedTopics.length ? `已選 ${selectedTopics.length} 個課題` : '全部課題 · 勾選可限制範圍'}</p>
+                <div className="pet-arena-topics">
+                  {topics.map(topic => <label key={topic.id}>
+                    <input type="checkbox" checked={selectedTopics.includes(topic.id)}
+                      onChange={event => {
+                        const { checked } = event.target;
+                        setSelectedTopics(ids => checked ? [...ids, topic.id] : ids.filter(id => id !== topic.id));
+                      }} />
+                    <span>{topic.label}（{topic.count} 題）</span>
+                  </label>)}
+                </div>
+              </>}
+          </fieldset>}
+          <button type="button" disabled={!pet || !topics || pending}
+            onClick={() => send('create', { ticket: access.ticket, pet, topics: selectedTopics })}>建立房間</button>
           <form onSubmit={event => { event.preventDefault(); void send('join', { ticket: access.ticket, pet, code }); }}>
             <label htmlFor="arena-code">房間代碼</label>
             <input id="arena-code" inputMode="numeric" autoComplete="off" maxLength={6} value={code}
@@ -1145,6 +1180,9 @@ function PetArena({ onBack, signedIn }) {
         </div>
       ) : (
         <>
+          {phase === 'lobby' && <p className="pet-arena-room-scope">
+            題目範圍：{state.scope?.length ? state.scope.join('、') : '全部課題'}
+          </p>}
           <div className="pet-arena-stage" key={`${state.round}:${hasHit}`}>
             {[0, 1].map(index => {
               const fighter = state.players[index];

@@ -50,7 +50,7 @@ function snapshot(room, index) {
   const { phase, round, opens, closes, players, code, result, winner } = room;
   const q = round && room.deck[round - 1];
   return {
-    code, phase, round, opens, closes, you: index, result, winner,
+    code, scope: room.scope, phase, round, opens, closes, you: index, result, winner,
     serverNow: Date.now(),
     players: players.map(({ pet, hp, ready, attempted }) => ({ pet, hp, ready, attempted })),
     question: q ? { text: q.text, image: q.image, options: q.options, optionImages: q.optionImages } : null
@@ -147,13 +147,24 @@ function shuffle(items) {
   return deck;
 }
 
-function createRoom(profile, pet) {
+function listTopics() {
+  const topics = new Map();
+  for (const { topicId, category } of questions) {
+    if (!topicId) continue;
+    const topic = topics.get(topicId) ?? { id: topicId, label: category, count: 0 };
+    topic.count++;
+    topics.set(topicId, topic);
+  }
+  return [...topics.values()].sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+}
+
+function createRoom(profile, pet, deck, scope) {
   const existing = [...rooms.values()].find(room => room.phase === 'lobby' && room.players[0]?.sub === profile.sub);
   if (existing) return admit(existing, profile, pet);
   if (rooms.size >= 100) return null;
   let code;
   do { code = String(randomInt(100000, 1000000)); } while (rooms.has(code));
-  const room = { code, players: [], round: 0, phase: 'lobby', deck: shuffle(questions),
+  const room = { code, players: [], round: 0, phase: 'lobby', deck: shuffle(deck), scope,
     expires: Date.now() + ROOM_TTL };
   rooms.set(code, room);
   return admit(room, profile, pet);
@@ -185,6 +196,7 @@ const server = createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', origin);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'GET' && url.pathname === '/topics') return send(200, { topics: listTopics() });
   if (req.method === 'GET' && url.pathname === '/time') return send(200, { now: Date.now() });
   if (req.method === 'GET' && url.pathname === '/live') {
     const session = sessions.get(url.searchParams.get('session'));
@@ -222,7 +234,14 @@ const server = createServer(async (req, res) => {
       const pet = profile?.pets.find(p => p.id === input.pet);
       if (!pet) return send(401, { error: '請重新登入並選擇已領養的寵物。' });
       const room = rooms.get(input.code);
-      const admitted = input.type === 'create' ? createRoom(profile, pet)
+      const topics = input.topics ?? [];
+      const selected = listTopics().filter(topic => Array.isArray(topics) && topics.includes(topic.id));
+      if (input.type === 'create' && (!Array.isArray(topics) || selected.length !== new Set(topics).size)) {
+        return send(400, { error: '題目範圍已更新，請重新選擇。' });
+      }
+      const selectedIds = new Set(selected.map(topic => topic.id));
+      const deck = selected.length ? questions.filter(q => selectedIds.has(q.topicId)) : questions;
+      const admitted = input.type === 'create' ? createRoom(profile, pet, deck, selected.map(topic => topic.label))
         : room && (room.phase === 'lobby' || room.players.some(p => p.sub === profile.sub))
           ? admit(room, profile, pet) : null;
       return admitted ? send(200, admitted) : send(409, {
