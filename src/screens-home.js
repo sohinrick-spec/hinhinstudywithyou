@@ -945,17 +945,22 @@ function PetRoom({ userName, demo, profileLevel, onWalletChange }) {
   return <div ref={root} />;
 }
 
+function arenaChapterNumber(value) {
+  const match = value.match(/^(?:Ch\.\s*(\d+)(?!\d)|第\s*(\d+)\s*章)/i);
+  return match ? Number(match[1] || match[2]) : null;
+}
+
 function PetArena({ onBack, signedIn }) {
   const [access, setAccess] = React.useState(null);
   const [topics, setTopics] = React.useState(null);
   const [arenaScope, setArenaScope] = React.useState(null);
   const [extraTopics, setExtraTopics] = React.useState([]);
   const topicIds = topics?.map(topic => topic.id) ?? [];
-  const chapters = topicIds.filter(id => /^Ch\.\d+$/.test(id)).map(id => Number(id.slice(3)));
+  const chapters = [...new Set(topicIds.map(arenaChapterNumber).filter(number => number !== null))].sort((a, b) => a - b);
   const electives = topicIds.filter(id => /^E\d+$/.test(id));
-  const otherTopics = topics?.filter(topic => !/^(?:Ch\.|E)\d+$/.test(topic.id)) ?? [];
+  const otherTopics = topics?.filter(topic => arenaChapterNumber(topic.id) === null && !/^E\d+$/.test(topic.id)) ?? [];
   const selectedTopics = [
-    ...(arenaScope?.enableCore ? arenaScope.selectedChapters.map(chapter => `Ch.${chapter}`) : []),
+    ...(arenaScope?.enableCore ? topicIds.filter(id => arenaScope.selectedChapters.includes(arenaChapterNumber(id))) : []),
     ...(arenaScope?.enableElective ? arenaScope.selectedElectives : []),
     ...extraTopics
   ];
@@ -1005,11 +1010,11 @@ function PetArena({ onBack, signedIn }) {
       if (!controller.signal.aborted) {
         setTopics(data.topics);
         const ids = data.topics.map(topic => topic.id);
-        const selectedChapters = ids.filter(id => /^Ch\.\d+$/.test(id)).map(id => Number(id.slice(3)));
+        const selectedChapters = [...new Set(ids.map(arenaChapterNumber).filter(number => number !== null))];
         const selectedElectives = ids.filter(id => /^E\d+$/.test(id));
         setArenaScope({ enableCore: !!selectedChapters.length, selectedChapters,
           enableElective: !!selectedElectives.length, selectedElectives });
-        setExtraTopics(ids.filter(id => !/^(?:Ch\.|E)\d+$/.test(id)));
+        setExtraTopics(ids.filter(id => arenaChapterNumber(id) === null && !/^E\d+$/.test(id)));
       }
     }).catch(() => { if (!controller.signal.aborted) setTopicsError(true); });
     return () => controller.abort();
@@ -1164,6 +1169,12 @@ function PetArena({ onBack, signedIn }) {
   const me = state?.players[state.you];
   const hit = state?.result?.winner;
   const hasHit = phase === 'reveal' && Number.isInteger(hit);
+  const visibleTopicCount = new Set(selectedTopics.map(id => arenaChapterNumber(id) ?? id)).size;
+  const lobbyTopics = new Map();
+  for (const label of state?.scope ?? []) {
+    const key = arenaChapterNumber(label) ?? label;
+    if (!lobbyTopics.has(key) || /^Ch\./i.test(label)) lobbyTopics.set(key, label);
+  }
   const selectedCount = topics?.filter(topic => selectedTopics.includes(topic.id))
     .reduce((total, topic) => total + topic.count, 0) ?? 0;
   const enoughQuestions = selectedCount >= 10;
@@ -1214,7 +1225,7 @@ function PetArena({ onBack, signedIn }) {
               : !topics || !arenaScope ? <p role="status">正在載入題目範圍…</p>
               : <>
                 <div className="pet-arena-scope-actions">
-                  <p>已選 {selectedTopics.length} 個課題 · 共 {selectedCount} 題</p>
+                  <p>已選 {visibleTopicCount} 個課題 · 共 {selectedCount} 題</p>
                   <button type="button" onClick={() => {
                     setArenaScope({ enableCore: !!chapters.length, selectedChapters: chapters,
                       enableElective: !!electives.length, selectedElectives: electives });
@@ -1271,7 +1282,7 @@ function PetArena({ onBack, signedIn }) {
       ) : (
         <>
           {phase === 'lobby' && <p className="pet-arena-room-scope">
-            題目範圍：{state.scope?.length ? state.scope.join('、') : '全部課題'}
+            題目範圍：{lobbyTopics.size ? [...lobbyTopics.values()].join('、') : '全部課題'}
           </p>}
           <div className="pet-arena-stage" key={`${state.round}:${hasHit}`}>
             {[0, 1].map(index => {
