@@ -10,7 +10,7 @@ import { test } from 'node:test';
 const origin = 'https://revision.example';
 const secret = 'integration-test-only';
 const questions = Array.from({ length: 39 }, (_, index) => ({
-  question: `Question ${index}`, question_img: 'assets/diagram.webp',
+  category: index === 38 ? "Ch.3 Other" : "Ch.2 Cells", question: `Question ${index}`, question_img: 'assets/diagram.webp',
   opt_0: 'First choice', opt_1_img: 'assets/choice.webp', correctIndex: 'B'
 }));
 
@@ -41,7 +41,11 @@ test('two live clients share countdown, wrong-answer lock and a single HP deduct
   assert.ok(running, 'arena server is listening');
   const action = input => fetch(base + '/action', { method: 'POST', headers: { Origin: origin },
     body: JSON.stringify(input) });
-  const host = await (await action({ type: 'create', ticket: ticket('A'), pet: 'mochi' })).json();
+  const { topics } = await (await fetch(base + '/topics')).json();
+  assert.deepEqual(topics.map(({ id, count }) => [id, count]), [['Ch.2', 38], ['Ch.3', 1]]);
+  assert.equal((await action({ type: 'create', ticket: ticket('A'), pet: 'mochi', topics: ['missing'] })).status, 400);
+  const host = await (await action({ type: 'create', ticket: ticket('A'), pet: 'mochi', topics: ['Ch.2'] })).json();
+  assert.deepEqual(host.state.scope, ['Ch.2 Cells']);
   const code = host.state.code;
   assert.equal((await action({ type: 'join', code, ticket: ticket('C'), pet: 'unowned' })).status, 401);
   const guest = await (await action({ type: 'join', code, ticket: ticket('B'), pet: 'mochi' })).json();
@@ -74,6 +78,7 @@ test('two live clients share countdown, wrong-answer lock and a single HP deduct
   const acknowledge = (client, round) => action({ type: 'images-ready', token: client.token, round });
   const loading = await hostState(s => s.phase === 'loading');
   assert.equal(loading.opens, null);
+  assert.notEqual(loading.question.text, 'Question 38');
   assert.equal(loading.question.image, origin + '/assets/diagram.webp');
   assert.deepEqual(loading.question.optionImages, ['', origin + '/assets/choice.webp']);
   assert.equal((await acknowledge(host, loading.round)).status, 200);
@@ -99,6 +104,7 @@ test('two live clients share countdown, wrong-answer lock and a single HP deduct
   await hostState(s => s.round === 2 && s.phase === 'loading');
   await Promise.all([host, guest].map(client => acknowledge(client, 2)));
   const next = await hostState(s => s.round === 2 && s.phase === 'round');
+  assert.notEqual(next.question.text, 'Question 38');
   await sleep(Math.max(0, next.opens - Date.now()) + 20);
   const responses = await Promise.all([host, guest].map(client => answer(client, next.round, 1)));
   assert.deepEqual(responses.map(response => response.status).sort(), [200, 409]);

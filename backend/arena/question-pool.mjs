@@ -38,7 +38,11 @@ function normalize(row, appUrl) {
   }
   if (image === null || choices.some(option => option.image === null) || (!text && !image) ||
       choices.length < 2 || correct < 0) return null;
-  return { text, image, options: choices.map(option => option.text),
+  const category = String(row.category ?? '').trim();
+  const topic = category.match(/^Ch\.\s*(\d+)/i)?.[1];
+  const elective = category.match(/^E\d+\b/i)?.[0].toUpperCase();
+  const topicId = topic ? `Ch.${Number(topic)}` : elective || category;
+  return { text, image, topicId, category, options: choices.map(option => option.text),
     optionImages: choices.map(option => option.image), correct };
 }
 
