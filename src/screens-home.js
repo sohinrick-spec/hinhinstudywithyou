@@ -954,6 +954,8 @@ function PetArena({ onBack, signedIn }) {
   const [now, setNow] = React.useState(Date.now());
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState('');
+  const [rewardStatus, setRewardStatus] = React.useState(null);
+  const [rewardRetry, setRewardRetry] = React.useState(0);
   const [feedback, setFeedback] = React.useState(null);
   const [loadedPets, setLoadedPets] = React.useState('');
   const busy = React.useRef(false);
@@ -1066,6 +1068,28 @@ function PetArena({ onBack, signedIn }) {
 
   const phase = state?.phase;
   const round = state?.round;
+  const reward = state?.reward;
+  React.useEffect(() => {
+    if (!session || !access || phase === 'finished' || phase === 'cancelled') return;
+    const controller = new AbortController();
+    const ping = () => fetch(access.arenaUrl + '/action', {
+      method: 'POST', signal: controller.signal,
+      body: JSON.stringify({ type: 'presence', token: session })
+    }).catch(() => {});
+    const timer = setInterval(ping, 15_000);
+    return () => { clearInterval(timer); controller.abort(); };
+  }, [session, access, phase === 'finished' || phase === 'cancelled']);
+
+  React.useEffect(() => {
+    if (!reward) return;
+    let active = true;
+    setRewardStatus('saving');
+    postCheckedMainApi_({ action: 'pet_room', command: 'arena_reward', reward }).then(response => {
+      if (active) setRewardStatus(response.rewardPoints);
+    }).catch(() => { if (active) setRewardStatus('error'); });
+    return () => { active = false; };
+  }, [reward, rewardRetry]);
+
   const roundImages = JSON.stringify([state?.question?.image, ...(state?.question?.optionImages ?? [])].filter(Boolean));
   const clockReady = clock !== null;
   React.useEffect(() => {
@@ -1103,19 +1127,26 @@ function PetArena({ onBack, signedIn }) {
     zoom.current?.showModal();
   };
   const leave = () => {
-    if (session && state?.phase !== 'finished' && state?.phase !== 'cancelled') void send('leave');
-    onBack();
+    if (session && phase !== 'finished' && phase !== 'cancelled') {
+      void send('leave');
+    } else {
+      onBack();
+    }
   };
   const serverTime = now + (clock?.offset ?? 0);
   const roundOpen = state?.phase === 'round' && clock && serverTime >= state.opens && serverTime < state.closes;
   const showQuestion = state?.question && ((phase === 'round' && clock && serverTime >= state.opens) ||
-    ((phase === 'reveal' || phase === 'finished') && state.result));
+    (phase === 'reveal' && state.result));
   const me = state?.players[state.you];
   const hit = state?.result?.winner;
-  const hasHit = Number.isInteger(hit);
+  const hasHit = phase === 'reveal' && Number.isInteger(hit);
+  const selectedCount = topics?.filter(topic => selectedTopics.includes(topic.id))
+    .reduce((total, topic) => total + topic.count, 0) ?? 0;
+  const enoughQuestions = !selectedTopics.length || selectedCount >= 10;
+  const won = state && state.winner === state.you;
+  const resultHeading = state?.winner === null ? '平手！' : won ? '你勝利了！' : '你輸了！';
   let status = '';
   if (state?.phase === 'cancelled') status = '房間已關閉';
-  else if (state?.phase === 'finished') status = state.winner === null ? '平手！' : state.winner === state.you ? '你贏了！' : '對手獲勝！';
   else if (state && !connected) status = '正在重新連線…';
   else if (state?.phase === 'lobby') status = state.players.length < 2 ? '等待對手加入' : '雙方準備後開始';
   else if (phase === 'loading') status = '等待雙方載入題目圖片…';
@@ -1134,7 +1165,9 @@ function PetArena({ onBack, signedIn }) {
   return (
     <main className="pet-arena">
       <header className="pet-arena-header">
-        <button type="button" onClick={leave} disabled={pending}>← 返回</button>
+        <button type="button" onClick={leave} disabled={pending}>
+          {state && phase !== 'finished' && phase !== 'cancelled' ? '放棄對戰' : '← 返回'}
+        </button>
         <h1>問答對戰</h1>
         {state && <span>房間 {state.code}</span>}
       </header>
@@ -1156,7 +1189,7 @@ function PetArena({ onBack, signedIn }) {
             {topicsError ? <button type="button" onClick={() => setTopicsRetry(retry => retry + 1)}>題目範圍載入失敗，重試</button>
               : !topics ? <p role="status">正在載入題目範圍…</p>
               : <>
-                <p>{selectedTopics.length ? `已選 ${selectedTopics.length} 個課題` : '全部課題 · 勾選可限制範圍'}</p>
+                <p>{selectedTopics.length ? `已選 ${selectedTopics.length} 個課題 · 共 ${selectedCount} 題` : '全部課題 · 勾選可限制範圍'}</p>
                 <div className="pet-arena-topics">
                   {topics.map(topic => <label key={topic.id}>
                     <input type="checkbox" checked={selectedTopics.includes(topic.id)}
@@ -1169,7 +1202,8 @@ function PetArena({ onBack, signedIn }) {
                 </div>
               </>}
           </fieldset>}
-          <button type="button" disabled={!pet || !topics || pending}
+          {!enoughQuestions && <p role="status">請選擇合共至少 10 題的課題。</p>}
+          <button type="button" disabled={!pet || !topics || !enoughQuestions || pending}
             onClick={() => send('create', { ticket: access.ticket, pet, topics: selectedTopics })}>建立房間</button>
           <form onSubmit={event => { event.preventDefault(); void send('join', { ticket: access.ticket, pet, code }); }}>
             <label htmlFor="arena-code">房間代碼</label>
@@ -1178,6 +1212,23 @@ function PetArena({ onBack, signedIn }) {
             <button disabled={!pet || code.length !== 6 || pending}>加入房間</button>
           </form>
         </div>
+      ) : phase === 'finished' ? (
+        <section className="pet-arena-result" aria-label="對戰結果">
+          <h2 role="status">{resultHeading}</h2>
+          <p>{state.finishReason === 'inactive'
+            ? state.forfeited == null ? '雙方超過 1 分鐘沒有回應' : state.forfeited === state.you ? '你超過 1 分鐘沒有回應' : '對手超過 1 分鐘沒有回應'
+            : state.finishReason === 'give-up' ? state.forfeited === state.you ? '你已放棄對戰' : '對手已放棄對戰'
+            : `共 ${state.totalQuestions || 10} 題`}</p>
+          <ul>{state.players.map((player, index) => (
+            <li key={index}>{petLabel(player.pet)}{index === state.you ? '（你）' : ''} · {player.hp} / 20 HP</li>
+          ))}</ul>
+          {reward && <div aria-live="polite">
+            {rewardStatus === 'saving' || rewardStatus === null ? '正在儲存親密度獎勵…'
+              : rewardStatus === 'error' ? <button type="button" onClick={() => setRewardRetry(attempt => attempt + 1)}>重試領取親密度</button>
+              : rewardStatus === 0 ? '出戰寵物的親密度已達上限' : `${petLabel(me.pet)} 親密度 +${rewardStatus}`}
+          </div>}
+          <button type="button" onClick={onBack}>返回首頁</button>
+        </section>
       ) : (
         <>
           {phase === 'lobby' && <p className="pet-arena-room-scope">
@@ -1203,6 +1254,7 @@ function PetArena({ onBack, signedIn }) {
           </div>
           <div className="pet-arena-round">
             <strong role="status">{status}</strong>
+            {round > 0 && <span>第 {round} / {state.totalQuestions || 10} 題</span>}
             {clock && connected && <small title="往返連線時間">{clock.rtt} ms</small>}
             {state.phase === 'lobby' && <button type="button"
               disabled={!connected || !clock || state.players.length !== 2 || loadedPets !== sprites || pending || me.ready}

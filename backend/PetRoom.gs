@@ -51,10 +51,38 @@ function petRoomLimit_(totalQuestions) {
   return level;
 }
 
+function verifyArenaReward_(token, subject) {
+  const secret = PropertiesService.getScriptProperties().getProperty('PET_ARENA_SECRET');
+  if (!secret || typeof token !== 'string' || token.length > 1024) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2 || !parts.every(part => /^[a-zA-Z0-9_-]+$/.test(part))) return null;
+  const [body, signature] = parts;
+  const expected = Utilities.base64EncodeWebSafe(
+    Utilities.computeHmacSha256Signature('arena-reward:' + body, secret)
+  ).replace(/=+$/, '');
+  if (expected.length !== signature.length) return null;
+  let difference = 0;
+  for (let i = 0; i < expected.length; i++) difference |= expected.charCodeAt(i) ^ signature.charCodeAt(i);
+  if (difference) return null;
+  try {
+    const padded = body + '='.repeat((4 - body.length % 4) % 4);
+    const reward = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(padded)).getDataAsString());
+    if (reward.sub !== subject || !/^[a-f0-9]{32}$/.test(reward.match) || !PET_CATALOG_IDS_.includes(reward.pet) ||
+        !Number.isSafeInteger(reward.expires) || reward.expires <= Date.now()) return null;
+    return reward;
+  } catch (_) {
+    return null;
+  }
+}
+
 function handlePetRoom_(sheet, payload, pool) {
   const user = payload.authUser;
   if (!user || !user.sub) {
     return jsonOut({ result: 'error', message: '請登入學校 Google 帳戶以同步寵物。' });
+  }
+  const reward = payload.command === 'arena_reward' ? verifyArenaReward_(payload.reward, user.sub) : null;
+  if (payload.command === 'arena_reward' && !reward) {
+    return jsonOut({ result: 'error', message: '未能驗證對戰獎勵。' });
   }
   const headerCell = sheet.getRange(1, PET_ROOM_COLUMN_);
   const header = headerCell.getValue();
@@ -149,7 +177,23 @@ function handlePetRoom_(sheet, payload, pool) {
     dirty = true;
   }
   let applied = false;
-  if (command !== 'get') {
+  let rewardPoints;
+  if (reward) {
+    const at = state.owned.indexOf(reward.pet);
+    if (at < 0) return jsonOut({ result: 'error', message: '找不到出戰寵物。' });
+    const receipts = (state.arenaRewards || []).filter(receipt => receipt.expires > Date.now());
+    const previous = receipts.find(receipt => receipt.match === reward.match);
+    if (previous) {
+      rewardPoints = previous.points;
+    } else {
+      rewardPoints = Math.min(2, 100 - state.bonds[at]);
+      state.bonds[at] += rewardPoints;
+      receipts.push({ match: reward.match, expires: reward.expires, points: rewardPoints });
+      state.arenaRewards = receipts;
+      dirty = true;
+    }
+    applied = true;
+  } else if (command !== 'get') {
     if (dirty || payload.version !== state.version) {
       message = message || '寵物資料已在其他裝置更新，請再試一次。';
     } else {
@@ -259,7 +303,7 @@ function handlePetRoom_(sheet, payload, pool) {
     SpreadsheetApp.flush();
   }
 
-  const { subject, loginDay, challenge, lastQuestionId, ...room } = state;
+  const { subject, loginDay, arenaRewards, challenge, lastQuestionId, ...room } = state;
   const question = challenge ? { id: challenge.id, prompt: challenge.prompt, image: challenge.image, options: challenge.options } : null;
-  return jsonOut({ result: 'success', room: { ...room, catalogIds: PET_CATALOG_IDS_, renameCards: state.renameCards ?? 0, petLimit, coins, question }, message, applied });
+  return jsonOut({ result: 'success', room: { ...room, catalogIds: PET_CATALOG_IDS_, renameCards: state.renameCards ?? 0, petLimit, coins, question }, message, applied, rewardPoints });
 }
