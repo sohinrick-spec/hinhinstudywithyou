@@ -16,10 +16,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: npm install --ignore-scripts
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm run build
+      - run: node --test backend/arena/server.test.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: production-site
