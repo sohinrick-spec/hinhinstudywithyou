@@ -26,13 +26,15 @@ const CORE_MODULES = [
 
 const SHARED_CORE_EXPORTS = [
   'CONFIG', 'ALL_CHAPTERS', 'CLASS_DIST_BINS', 'FORM_TABS', 'ACHIEVEMENT_TIERS', 'LEVEL_TITLES',
-  'ERROR_TAGS', 'SPACED_REP_DAYS', 'api', 'postMainApi_', 'useToast',
+  'ERROR_TAGS', 'SPACED_REP_DAYS', 'api', 'postMainApi_', 'postCheckedMainApi_', 'useToast',
   'formatText', 'formatTime', 'formatScopeShort', 'shortenName', 'getStudentForm', 'isTeacher',
-  'findUser', 'getLevelInfo', 'getHKDateString', 'calculateActiveStreak', 'getQuestionId',
-  'resolveOptions', 'resolveCorrectIndex', 'isQuestionComplete', 'computeDailyTrend',
+  'findUser', 'getLevelInfo', 'getHKDateString', 'getWeekStartHK', 'calculateActiveStreak',
+  'getQuestionId', 'resolveOptions', 'resolveCorrectIndex', 'isQuestionComplete',
+  'computeDailyTrend', 'computeChapterStats', 'parseScoreTotal', 'extractRecordDateStr',
+  'buildStudentFormMap', 'resolveStudentForm', 'normalizeNameForMatch',
   'getSimulationsForCategory', 'LoadingImage', 'KPICard', 'DonutChart', 'RadarChart',
   'LineChart', 'BarChart', 'MasteryMatrix', 'ChapterMasteryGrid', 'CollapsibleSection',
-  'DailyTrendChart', 'QuestionScopeSelector', 'petRoomCatalog'
+  'DailyTrendChart', 'QuestionScopeSelector', 'StatsScreen', 'petRoomCatalog'
 ];
 
 const LAZY_CHUNKS = {

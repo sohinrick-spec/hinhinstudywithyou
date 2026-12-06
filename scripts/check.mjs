@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
-import { transformFileSync } from "@babel/core";
+import { parseSync, transformFileSync, traverse } from "@babel/core";
 
 const fail = message => { console.error("FAIL:", message); process.exitCode = 1; };
 
@@ -45,6 +45,58 @@ for (const src of frontendModules) {
   } catch (error) {
     fail(`Frontend syntax error in ${src}: ${error.message}`);
   }
+}
+
+// Verify every core symbol referenced by React.lazy chunks is exported in vite.config.js
+try {
+  const viteCfg = fs.readFileSync("vite.config.js", "utf8");
+  const exportBlock = viteCfg.match(/const SHARED_CORE_EXPORTS = \[([\s\S]*?)\];/);
+  const exported = new Set(
+    exportBlock ? [...exportBlock[1].matchAll(/['"]([^'"]+)['"]/g)].map(m => m[1]) : []
+  );
+  const reactImported = new Set([
+    "React", "useState", "useEffect", "useMemo", "useRef", "useCallback", "useContext",
+    "createContext", "memo", "motion", "AnimatePresence"
+  ]);
+  const coreFiles = [
+    "src/config.js", "src/utils.js", "src/api.js", "src/toast.js", "src/hooks.js",
+    "src/components.js", "src/screens-home.js", "src/screens-practice.js",
+    "src/screens-review-shop.js", "src/screens-result.js", "src/daily-quest.js", "src/app.js"
+  ];
+  const coreAst = parseSync(coreFiles.map(f => fs.readFileSync(f, "utf8")).join("\n"), {
+    babelrc: false, configFile: false, presets: ["@babel/preset-react"], sourceType: "script"
+  });
+  const coreDefs = new Set();
+  for (const node of coreAst.program.body) {
+    if (node.type === "FunctionDeclaration" && node.id) coreDefs.add(node.id.name);
+    if (node.type === "VariableDeclaration") {
+      for (const d of node.declarations) {
+        if (d.id.type === "Identifier") coreDefs.add(d.id.name);
+        if (d.id.type === "ObjectPattern") {
+          for (const p of d.id.properties) if (p.value?.type === "Identifier") coreDefs.add(p.value.name);
+        }
+      }
+    }
+  }
+  for (const lazyFile of ["src/screen-arena.js", "src/screens-teacher.js", "src/assignment-screens.js"]) {
+    const ast = parseSync(fs.readFileSync(lazyFile, "utf8"), {
+      babelrc: false, configFile: false, presets: ["@babel/preset-react"], sourceType: "script"
+    });
+    const missing = new Set();
+    traverse(ast, {
+      ReferencedIdentifier(p) {
+        const name = p.node.name;
+        if (!p.scope.hasBinding(name) && coreDefs.has(name) && !reactImported.has(name) && !exported.has(name)) {
+          missing.add(name);
+        }
+      }
+    });
+    if (missing.size > 0) {
+      fail(`Lazy chunk ${lazyFile} references unexported core symbols: ${[...missing].join(", ")}`);
+    }
+  }
+} catch (error) {
+  fail(`Lazy chunk symbol audit failed: ${error.message}`);
 }
 
 const backendPath = "backend/MainBackend_Unified.gs";
