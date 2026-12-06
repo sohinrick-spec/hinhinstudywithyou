@@ -665,6 +665,41 @@ function evictImageCache(url) {
   imageCache.delete(url);
 }
 
+/* 🆕 題目內容指紋與去重（確保單次練習絕不出現重複題目） */
+function getQuestionFingerprint(q) {
+  if (!q || typeof q !== 'object') return '';
+  const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const stem = norm(q.title || q.question);
+  const qImg = norm(q.question_img);
+  const rawOpts = Array.isArray(q.options) && q.options.length
+    ? q.options
+    : [q.opt_0, q.opt_1, q.opt_2, q.opt_3, q.opt_4, q.opt_5];
+  const optTexts = rawOpts.map(norm).filter(Boolean).sort();
+  const optImgs = [0, 1, 2, 3, 4, 5].map(i => norm(q[`opt_${i}_img`])).filter(Boolean).sort();
+  if (!stem && !qImg && optTexts.length === 0 && optImgs.length === 0) return '';
+  return [stem, qImg, optTexts.join('|'), optImgs.join('|')].join('||');
+}
+
+function deduplicateQuestions(list) {
+  if (!Array.isArray(list) || list.length <= 1) return Array.isArray(list) ? list.slice() : [];
+  const seenIds = new Set();
+  const seenFps = new Set();
+  const unique = [];
+  for (let i = 0; i < list.length; i++) {
+    const q = list[i];
+    if (!q) continue;
+    const id = getQuestionId(q);
+    const idKey = id ? String(id) : '';
+    const fp = getQuestionFingerprint(q);
+    if (idKey && seenIds.has(idKey)) continue;
+    if (fp && seenFps.has(fp)) continue;
+    if (idKey) seenIds.add(idKey);
+    if (fp) seenFps.add(fp);
+    unique.push(q);
+  }
+  return unique;
+}
+
 /* 🆕 章節對應互動模擬器（連結至 apps/simulation/） */
 const CHAPTER_SIMULATIONS = {
   'Ch.2':  [{ title: '顯微鏡模擬', path: 'apps/simulation/bio sim ch2 microscope simulation.html' }],

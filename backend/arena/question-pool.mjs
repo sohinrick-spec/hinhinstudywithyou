@@ -46,6 +46,13 @@ function normalize(row, appUrl) {
     optionImages: choices.map(option => option.image), correct };
 }
 
+function questionFingerprint(q) {
+  const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const opts = [...(q.options || [])].map(norm).filter(Boolean).sort().join('|');
+  const optImgs = [...(q.optionImages || [])].map(norm).filter(Boolean).sort().join('|');
+  return [norm(q.text), norm(q.image), opts, optImgs].join('||');
+}
+
 export async function loadQuestionPool({ appUrl, feedUrl, fixturePath }) {
   let rows;
   if (fixturePath) {
@@ -66,5 +73,16 @@ export async function loadQuestionPool({ appUrl, feedUrl, fixturePath }) {
       return { ...row, ...Object.fromEntries(changes) };
     }).concat(past.filter(row => !liveIds.has(String(row.id))));
   }
-  return rows.map(row => normalize(row, appUrl)).filter(Boolean);
+  const seenByTopic = new Set();
+  const normalized = [];
+  for (const row of rows) {
+    const q = normalize(row, appUrl);
+    if (!q) continue;
+    const fp = questionFingerprint(q);
+    const topicKey = `${q.topicId}::${fp}`;
+    if (seenByTopic.has(topicKey)) continue;
+    seenByTopic.add(topicKey);
+    normalized.push({ ...q, fingerprint: fp });
+  }
+  return normalized;
 }

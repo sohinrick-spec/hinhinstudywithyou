@@ -214,8 +214,22 @@ const api = {
       ));
       return { ...question, ...updates };
     };
-    return liveQuestions.concat(pastPaperQuestions.filter(question => !liveIds.has(String(question.id))))
+    const combined = liveQuestions.concat(pastPaperQuestions.filter(question => !liveIds.has(String(question.id))))
       .map(applyCorrection);
+    // Remove duplicate entries within the same chapter while keeping intentional cross-chapter tags
+    const seenByChapter = new Set();
+    const seenIds = new Set();
+    return combined.filter(question => {
+      if (!question) return false;
+      const idKey = question.id != null ? String(question.id) : '';
+      if (idKey && seenIds.has(idKey)) return false;
+      const fp = typeof getQuestionFingerprint === 'function' ? getQuestionFingerprint(question) : '';
+      const chKey = `${String(question.category || '').trim().toLowerCase()}::${fp}`;
+      if (fp && seenByChapter.has(chKey)) return false;
+      if (idKey) seenIds.add(idKey);
+      if (fp) seenByChapter.add(chKey);
+      return true;
+    });
   },
   async fetchLeaderboard() {
     const res = await postMainApi_({ action: "get_home_data", adminToken: __ADMIN_TOKEN__ });

@@ -273,7 +273,14 @@ const server = createServer(async (req, res) => {
         return send(400, { error: '題目範圍已更新，請重新選擇。' });
       }
       const selectedIds = new Set(selected.map(topic => topic.id));
-      const deck = selected.length ? questions.filter(q => selectedIds.has(q.topicId)) : questions;
+      const rawDeck = selected.length ? questions.filter(q => selectedIds.has(q.topicId)) : questions;
+      const seenDeckFps = new Set();
+      const deck = rawDeck.filter(q => {
+        const key = q.fingerprint || q.text;
+        if (seenDeckFps.has(key)) return false;
+        seenDeckFps.add(key);
+        return true;
+      });
       if (input.type === 'create' && deck.length < MATCH_QUESTIONS) {
         return send(400, { error: '所選課題不足 10 題，請多選一些課題。' });
       }

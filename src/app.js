@@ -393,7 +393,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
       const tokens = assignment.scope.split('|')
         .flatMap(p => p.split(',').map(s => s.trim().toUpperCase()))
         .filter(Boolean);
-      const filtered = questionPool.filter(q => {
+      const filtered = deduplicateQuestions(questionPool.filter(q => {
         const cat = (q.category || '').toUpperCase();
         return tokens.some(tok => {
           // 將 tok 中的點轉義（例如 CH.2 變成 CH\.2）
@@ -403,7 +403,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
           const regex = new RegExp(escapedTok + '(?![0-9])');
           return regex.test(cat);
         });
-      });
+      }));
       if (filtered.length === 0) {
         return toast(`找不到符合範圍「${assignment.scope}」的題目！請聯絡老師。`, "warning", 4000);
       }
@@ -411,7 +411,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
       selected = shuffleArray(filtered).slice(0, count);
       setActiveAssignment(assignment);
     } else {
-      const filtered = filterPoolFor(activeCfg);
+      const filtered = deduplicateQuestions(filterPoolFor(activeCfg));
       if (filtered.length === 0) {
         return toast("沒有符合條件的題目！請嘗試選擇更多章節。", "warning", 4000);
       }
@@ -419,11 +419,16 @@ const [mySkipCards, setMySkipCards] = useState(0);
       selected = shuffleArray(filtered).slice(0, count);
       setActiveAssignment(null);
 
-      // 🆕 間隔重複：暗中植入錯題簿題目（最多 2~3 題）
+      // 🆕 間隔重複：暗中植入錯題簿題目（最多 2~3 題），同時比對 ID 與題目內容指紋避免重複
       const selectedIds = new Set(selected.map(q => String(getQuestionId(q))));
+      const selectedFps = new Set(selected.map(getQuestionFingerprint).filter(Boolean));
       const scopedQuestions = new Map(filtered.map(q => [String(getQuestionId(q)), q]));
       const wrongEntries = Object.entries(wrongBook)
-        .filter(([id]) => scopedQuestions.has(id) && !selectedIds.has(id))
+        .filter(([id]) => {
+          if (!scopedQuestions.has(id) || selectedIds.has(id)) return false;
+          const fp = getQuestionFingerprint(scopedQuestions.get(id));
+          return !fp || !selectedFps.has(fp);
+        })
         .map(([id, entry]) => ({ ...entry, question: scopedQuestions.get(id) }));
       if (wrongEntries.length > 0) {
         // 優先選 correctStreak 較低（尚未掌握）的錯題
@@ -457,6 +462,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
       }
     }
 
+    selected = deduplicateQuestions(selected);
     setQuestions(selected);
     setIndex(0);
     setResults([]);
@@ -484,11 +490,13 @@ const [mySkipCards, setMySkipCards] = useState(0);
 
   const startWrongBookSession = useCallback((customQuestions = null, modeLabel = '') => {
     const questionById = new Map((questionPool || []).map(q => [String(getQuestionId(q)), q]));
-    const rawQuestions = customQuestions
-      ? customQuestions.filter(Boolean)
-      : Object.entries(wrongBook)
-          .map(([id, entry]) => questionById.get(id) || entry.question)
-          .filter(q => q && isQuestionComplete(q));
+    const rawQuestions = deduplicateQuestions(
+      customQuestions
+        ? customQuestions.filter(Boolean)
+        : Object.entries(wrongBook)
+            .map(([id, entry]) => questionById.get(id) || entry.question)
+            .filter(q => q && isQuestionComplete(q))
+    );
 
     if (rawQuestions.length === 0) {
       return toast(customQuestions ? "目前篩選條件下沒有可複習的錯題。" : "錯題簿是空的，快去練習累積錯題吧！", "info", 3000);
