@@ -518,7 +518,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
     cats = catalog.slice();
     collectionIndex = null;
     state = {
-      day: 1, coins: 0, food: 0, answered: 0, reviewed: 0, fed: false, bonds: [0],
+      day: 1, coins: 0, food: 0, answered: 0, reviewed: 0, fed: false, fedPets: [], bonds: [0],
       selected: 0, interactions: new Set(), surprise: null, surpriseUsed: false
     };
   };
@@ -539,6 +539,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
     state.answered = 0;
     state.reviewed = 0;
     state.fed = false;
+    state.fedPets = [];
     state.interactions.clear();
     state.surprise = null;
     state.surpriseUsed = false;
@@ -625,7 +626,12 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
     const animalLabel = activeCat.species ?? (activeCat.dog ? '狗' : '貓');
     const bond = bonds[selected];
     const latestBond = bonds[bonds.length - 1];
-    const canFeed = food > 0 && !fed && bond < 100;
+    const fedPetsList = Array.isArray(state.fedPets)
+      ? state.fedPets
+      : (fed ? [activeCat.art] : []);
+    const isCurrentPetFed = fedPetsList.includes(activeCat.art);
+    const fedCountToday = cats.slice(0, bonds.length).filter(cat => fedPetsList.includes(cat.art)).length;
+    const canFeed = food > 0 && !isCurrentPetFed && bond < 100;
     const petLimit = state.petLimit ?? Math.min(getProfileLevel(), cats.length);
     const atPetLimit = bonds.length >= petLimit;
     const collectionCatIndex = collectionIndex ?? selected;
@@ -663,7 +669,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
             <span class="cat-preview-profile-heading"><strong>${escapeText(petName(activeCat))}</strong><small>${activeCat.coat}</small></span>
             <span class="cat-preview-bond-label"><span>親密度</span><span>${bond}/100</span></span>
             <progress aria-label="親密度" value="${bond}" max="100"></progress>
-            <small>${surprise ? '發現隱藏任務' : activity === 'nap' ? '正在打盹' : fed ? '今日已餵食' : bond === 100 ? '已達最高親密度' : '今日可餵食'}</small>
+            <small>${surprise ? '發現隱藏任務' : activity === 'nap' ? '正在打盹' : isCurrentPetFed ? '今日已餵食' : bond === 100 ? '已達最高親密度' : '今日可餵食'}${bonds.length > 1 ? ` · 今日已餵 ${fedCountToday}/${bonds.length} 隻` : ''}</small>
           </span>
           <span class="cat-preview-trophy-preview" aria-hidden="true">
             <small>成就 ${trophyCount}/${trophies.length} · 總計 ${totalTrophies}</small>
@@ -681,7 +687,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
           <div class="cat-preview-collection">
             <div class="cat-preview-actions" aria-label="寵物互動">
               ${button('buy', `買食物 · ${foodCost} 金幣`, coins >= foodCost)}
-              ${button('feed', `餵${animalLabel}`, canFeed)}
+              ${button('feed', isCurrentPetFed ? `今日已餵${animalLabel}` : `餵${animalLabel}`, canFeed)}
               ${Object.entries(careActions).map(([action, [label]]) => button(action, label)).join('')}
               ${companion ? button('playdate', '一起玩') : ''}
               ${button(activity === 'nap' ? 'wake' : 'nap', activity === 'nap' ? '叫醒寵物' : '打個盹')}
@@ -719,7 +725,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
             </div>
             <div class="cat-preview-cat" data-locked="${!collectionOwned}">
               <span data-collection-sprite></span>
-              <span class="cat-preview-cat-name"><strong>${escapeText(petName(collectionCat))}${collectionOwned ? '' : ' <span class="cat-preview-locked-label">待領養</span>'}</strong><small>${collectionCat.coat}</small></span>
+              <span class="cat-preview-cat-name"><strong>${escapeText(petName(collectionCat))}${collectionOwned ? '' : ' <span class="cat-preview-locked-label">待領養</span>'}</strong><small>${collectionCat.coat}${collectionOwned ? (fedPetsList.includes(collectionCat.art) ? ' · 今日已餵 ✓' : (bonds[collectionCatIndex] < 100 ? ' · 今日可餵食' : ' · 親密度滿')) : ''}</small></span>
               ${collectionOwned
                 ? button('select-' + collectionCatIndex, selected === collectionCatIndex ? '探望中' : '探望', selected !== collectionCatIndex)
                 : button('adopt-' + collectionCatIndex, adoptionAvailable ? `領養 · ${adoptionCost}` : '即將開放領養', canAdopt)}
@@ -870,11 +876,18 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
       state.food++;
       message = '已購買一份食物。';
     } else if (action === 'feed') {
-      state.food--;
-      state.fed = true;
-      const points = Math.min(20, 100 - state.bonds[state.selected]);
-      state.bonds[state.selected] += points;
-      message = `餵食成功！親密度 +${points}。`;
+      const activeArt = cats[state.selected].art;
+      const fedPets = Array.isArray(state.fedPets) ? state.fedPets : [];
+      if (!fedPets.includes(activeArt)) {
+        state.food--;
+        state.fedPets = [...fedPets, activeArt];
+        state.fed = cats.slice(0, state.bonds.length).every(cat => state.fedPets.includes(cat.art));
+        const points = Math.min(20, 100 - state.bonds[state.selected]);
+        state.bonds[state.selected] += points;
+        message = `餵食成功！${petName(cats[state.selected])}親密度 +${points}。`;
+      } else {
+        message = `${petName(cats[state.selected])}今天已經餵食過了！`;
+      }
     } else if (careAction || action === 'playdate') {
       const participants = action === 'playdate'
         ? [state.selected, (state.selected + 1) % state.bonds.length]

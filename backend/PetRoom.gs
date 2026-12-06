@@ -125,9 +125,12 @@ function handlePetRoom_(sheet, payload, pool) {
   const dayNumber = Math.floor(Date.parse(date + 'T00:00:00Z') / 86400000);
   const state = cells[index] || {
     subject: user.sub, version: 0, loginDay: dayNumber, food: 0, selected: 0,
-    day: 1, bonds: [0], owned: ['mochi'], fed: false, interactions: [],
+    day: 1, bonds: [0], owned: ['mochi'], fed: false, fedPets: [], interactions: [],
     surprise: null, surpriseUsed: false
   };
+  if (!Array.isArray(state.fedPets)) {
+    state.fedPets = state.fed && state.owned[state.selected] ? [state.owned[state.selected]] : [];
+  }
   if (payload.command === 'arena_ticket') {
     const properties = PropertiesService.getScriptProperties();
     const secret = properties.getProperty('PET_ARENA_SECRET');
@@ -159,6 +162,7 @@ function handlePetRoom_(sheet, payload, pool) {
     state.day += days;
     state.loginDay = dayNumber;
     state.fed = false;
+    state.fedPets = [];
     state.interactions = [];
     state.surprise = null;
     state.challenge = null;
@@ -232,13 +236,20 @@ function handlePetRoom_(sheet, payload, pool) {
         state.food++;
         message = '已購買一份食物。';
         dirty = true;
-      } else if (command === 'feed' && !state.fed && state.food > 0 && bond < 100) {
-        const points = Math.min(20, 100 - bond);
-        state.bonds[at] += points;
-        state.food--;
-        state.fed = true;
-        message = `餵食成功！親密度 +${points}。`;
-        dirty = true;
+      } else if (command === 'feed' && state.food > 0 && bond < 100) {
+        const activePetId = state.owned[at];
+        if (!activePetId || state.fedPets.includes(activePetId)) {
+          applied = false;
+          message = '這隻寵物今天已經餵食過了，換其他寵物或明天再來吧！';
+        } else {
+          const points = Math.min(20, 100 - bond);
+          state.bonds[at] += points;
+          state.food--;
+          state.fedPets.push(activePetId);
+          state.fed = state.owned.every(id => state.fedPets.includes(id));
+          message = `餵食成功！親密度 +${points}。`;
+          dirty = true;
+        }
       } else if (command === 'select' && state.owned.includes(payload.petId)) {
         state.selected = state.owned.indexOf(payload.petId);
         dirty = state.selected !== at;
