@@ -245,16 +245,16 @@ function StartScreen({
               )}
             </div>
 
-            {/* ⚡ One-Tap Quick Start + Custom Practice Bento Card */}
-            <div className="glass-panel p-4 sm:p-5 rounded-3xl shadow-lg border border-white/70 dark:border-slate-700/60 space-y-3.5">
+            {/* ⚡ Compact One-Tap Quick Start + Custom Practice Bento Card */}
+            <div className="glass-panel p-3.5 sm:p-4 rounded-3xl shadow-lg border border-white/70 dark:border-slate-700/60 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="w-7 h-7 rounded-xl bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-sm">
+                  <span className="w-6 h-6 rounded-lg bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-xs">
                     <i className="fas fa-bolt"></i>
                   </span>
-                  <h2 className="text-base font-extrabold text-gray-800 dark:text-gray-100">一鍵開始溫習</h2>
+                  <h2 className="text-sm font-extrabold text-gray-800 dark:text-gray-100">一鍵開始溫習</h2>
                 </div>
-                <span className="text-xs font-medium text-gray-400 dark:text-gray-500">
+                <span className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
                   {mcqCount === 0 && !questionLoadError
                     ? <><i className="fas fa-spinner fa-spin mr-1"></i>載入中...</>
                     : mcqCount === 0 && questionLoadError
@@ -264,78 +264,71 @@ function StartScreen({
               </div>
 
               {questionLoadError && (
-                <div className="p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-xl text-xs sm:text-sm text-red-700 dark:text-red-300 flex items-center justify-between gap-2">
+                <div className="p-2.5 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-xl text-xs text-red-700 dark:text-red-300 flex items-center justify-between gap-2">
                   <span><i className="fas fa-exclamation-triangle mr-1"></i>題庫載入失敗：{questionLoadError}</span>
                   <button onClick={onReloadQuestions}
-                    className="flex-shrink-0 px-3 py-1 bg-red-100 dark:bg-red-900/50 hover:bg-red-200 dark:hover:bg-red-800 text-red-700 dark:text-red-200 rounded-full font-bold border border-red-300 dark:border-red-700">
+                    className="flex-shrink-0 px-2.5 py-1 bg-red-100 dark:bg-red-900/50 hover:bg-red-200 dark:hover:bg-red-800 text-red-700 dark:text-red-200 rounded-full font-bold border border-red-300 dark:border-red-700">
                     <i className="fas fa-rotate-right mr-1"></i>重試
                   </button>
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   disabled={!canChooseScope}
                   onClick={() => onQuickStart?.('warmup10')}
-                  className="group p-3 rounded-2xl text-left border border-indigo-200/80 dark:border-indigo-800/70 bg-gradient-to-br from-indigo-50 to-white dark:from-indigo-950/50 dark:to-slate-800/80 hover:border-indigo-400 hover:shadow-md active:scale-[0.98] transition-all disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="group px-2.5 py-2 rounded-xl text-left border border-indigo-200/80 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/40 hover:border-indigo-400 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/50 active:scale-[0.98] transition-all disabled:opacity-45 disabled:cursor-not-allowed min-w-0"
                 >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-lg">🔥</span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300">10 題</span>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs sm:text-sm font-extrabold text-gray-800 dark:text-gray-100 truncate">🔥 熱身</span>
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/80 text-indigo-700 dark:text-indigo-300 shrink-0">10題</span>
                   </div>
-                  <div className="text-sm font-extrabold text-gray-800 dark:text-gray-100 group-hover:text-indigo-700 dark:group-hover:text-indigo-300">今日熱身</div>
-                  <div className="text-[11px] text-gray-500 dark:text-gray-400 truncate mt-0.5">快速抽題即刻開始</div>
                 </button>
 
                 <button
                   type="button"
                   disabled={!canChooseScope}
                   onClick={() => onQuickStart?.('lastScope')}
-                  className="group p-3 rounded-2xl text-left border border-purple-200/80 dark:border-purple-800/70 bg-gradient-to-br from-purple-50 to-white dark:from-purple-950/40 dark:to-slate-800/80 hover:border-purple-400 hover:shadow-md active:scale-[0.98] transition-all disabled:opacity-45 disabled:cursor-not-allowed"
+                  title={lastSavedScopeLabel || '全核心課題 · 20 題'}
+                  className="group px-2.5 py-2 rounded-xl text-left border border-purple-200/80 dark:border-purple-800/70 bg-purple-50/70 dark:bg-purple-950/40 hover:border-purple-400 hover:bg-purple-100/70 dark:hover:bg-purple-900/50 active:scale-[0.98] transition-all disabled:opacity-45 disabled:cursor-not-allowed min-w-0"
                 >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-lg">⚡</span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/70 text-purple-700 dark:text-purple-300">續溫</span>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs sm:text-sm font-extrabold text-gray-800 dark:text-gray-100 truncate">⚡ 上次</span>
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-purple-100 dark:bg-purple-900/80 text-purple-700 dark:text-purple-300 shrink-0">續溫</span>
                   </div>
-                  <div className="text-sm font-extrabold text-gray-800 dark:text-gray-100 group-hover:text-purple-700 dark:group-hover:text-purple-300">上次範圍繼續</div>
-                  <div className="text-[11px] text-gray-500 dark:text-gray-400 truncate mt-0.5">{lastSavedScopeLabel || '全核心課題 · 20 題'}</div>
                 </button>
 
                 <button
                   type="button"
                   disabled={!canChooseScope}
                   onClick={() => onQuickStart?.(canShowStats && wrongBookCount > 0 ? 'wrongSprint' : 'full20')}
-                  className={`group p-3 rounded-2xl text-left border hover:shadow-md active:scale-[0.98] transition-all disabled:opacity-45 disabled:cursor-not-allowed ${
+                  className={`group px-2.5 py-2 rounded-xl text-left border active:scale-[0.98] transition-all disabled:opacity-45 disabled:cursor-not-allowed min-w-0 ${
                     canShowStats && wrongBookCount > 0
-                      ? 'border-rose-200/80 dark:border-rose-800/70 bg-gradient-to-br from-rose-50 to-white dark:from-rose-950/40 dark:to-slate-800/80 hover:border-rose-400'
-                      : 'border-emerald-200/80 dark:border-emerald-800/70 bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/40 dark:to-slate-800/80 hover:border-emerald-400'
+                      ? 'border-rose-200/80 dark:border-rose-800/70 bg-rose-50/70 dark:bg-rose-950/40 hover:border-rose-400 hover:bg-rose-100/70'
+                      : 'border-emerald-200/80 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/40 hover:border-emerald-400 hover:bg-emerald-100/70'
                   }`}
                 >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-lg">{canShowStats && wrongBookCount > 0 ? '🎯' : '📚'}</span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      canShowStats && wrongBookCount > 0
-                        ? 'bg-rose-100 dark:bg-rose-900/70 text-rose-700 dark:text-rose-300'
-                        : 'bg-emerald-100 dark:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300'
-                    }`}>
-                      {canShowStats && wrongBookCount > 0 ? `${wrongBookCount} 題` : '20 題'}
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs sm:text-sm font-extrabold text-gray-800 dark:text-gray-100 truncate">
+                      {canShowStats && wrongBookCount > 0 ? '🎯 錯題' : '📚 全書'}
                     </span>
-                  </div>
-                  <div className="text-sm font-extrabold text-gray-800 dark:text-gray-100">
-                    {canShowStats && wrongBookCount > 0 ? '錯題衝刺' : '全書挑戰'}
-                  </div>
-                  <div className="text-[11px] text-gray-500 dark:text-gray-400 truncate mt-0.5">
-                    {canShowStats && wrongBookCount > 0 ? '重點清零未掌握錯題' : '混合全核心 DSE 題庫'}
+                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0 ${
+                      canShowStats && wrongBookCount > 0
+                        ? 'bg-rose-100 dark:bg-rose-900/80 text-rose-700 dark:text-rose-300'
+                        : 'bg-emerald-100 dark:bg-emerald-900/80 text-emerald-700 dark:text-emerald-300'
+                    }`}>
+                      {canShowStats && wrongBookCount > 0 ? `${wrongBookCount}題` : '20題'}
+                    </span>
                   </div>
                 </button>
               </div>
 
               <button type="button" onClick={() => setScopeOpen(open => !open)} disabled={!canChooseScope}
                 aria-expanded={scopeOpen && canChooseScope} aria-controls="practice-scope"
-                className="w-full min-h-12 font-bold py-2.5 px-5 rounded-2xl transition-all flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white shadow-md disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed">
-                <i className={`fas ${scopeOpen ? 'fa-chevron-up' : 'fa-sliders'}`}></i>
-                <span>{canChooseScope ? (scopeOpen ? '收起自訂練習設定' : '自訂章節與題數') : startBtnText}</span>
+                className="w-full min-h-10 font-bold py-2 px-4 rounded-xl text-sm transition-all flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed">
+                <i className={`fas ${scopeOpen ? 'fa-chevron-up' : 'fa-sliders'} text-xs`}></i>
+                <span>{canChooseScope ? (scopeOpen ? '收起自訂設定' : '自訂章節與題數') : startBtnText}</span>
               </button>
 
               <section id="practice-scope" className="space-y-3 pt-1" hidden={!scopeOpen || !canChooseScope} aria-label="練習範圍">
