@@ -8,12 +8,23 @@
     root.classList.toggle('dark', Boolean(dark));
     try { localStorage.setItem(KEY, Boolean(dark) ? 'true' : 'false'); } catch (_) {}
   };
+  const isEmbedded = (() => {
+    try { return window.self !== window.top; } catch (_) { return true; }
+  })();
+  if (isEmbedded) root.classList.add('embedded-app');
+
   applyTheme(readTheme());
   window.addEventListener('storage', (event) => {
     if (event.key === KEY) root.classList.toggle('dark', event.newValue === 'true');
   });
+  window.addEventListener('message', (event) => {
+    if (event.origin !== window.location.origin) return;
+    if (event.data && event.data.type === 'hinhin-theme') {
+      root.classList.toggle('dark', Boolean(event.data.isDark));
+    }
+  });
   const addSwitch = () => {
-    if (document.querySelector('.theme-switch')) return;
+    if (isEmbedded || document.querySelector('.theme-switch')) return;
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'theme-switch';
     const update = () => {

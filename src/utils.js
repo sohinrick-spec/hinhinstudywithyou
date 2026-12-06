@@ -664,3 +664,99 @@ function preloadImage(url) {
 function evictImageCache(url) {
   imageCache.delete(url);
 }
+
+/* 🆕 章節對應互動模擬器（連結至 apps/simulation/） */
+const CHAPTER_SIMULATIONS = {
+  'Ch.2':  [{ title: '顯微鏡模擬', path: 'apps/simulation/bio sim ch2 microscope simulation.html' }],
+  'Ch.3':  [
+    { title: '流動鑲嵌膜模型', path: 'apps/simulation/bio sim ch3 membrane fluid mosaic model.html' },
+    { title: '滲透作用（薯條）', path: 'apps/simulation/bio sim ch3 osmosis dialysis potato strip.html' },
+    { title: '滲透作用（透析管）', path: 'apps/simulation/bio sim ch3 osmosis dialysis tubing exp.html' }
+  ],
+  'Ch.4':  [{ title: '酵素反應模擬', path: 'apps/simulation/bio sim ch4 enzymatic reaction.html' }],
+  'Ch.5':  [{ title: '食物試驗模擬', path: 'apps/simulation/bio sim ch5 food test.html' }],
+  'Ch.6':  [{ title: '消化系統 VR', path: 'apps/simulation/Bio sim Ch.6 digestive system VR/index.html' }],
+  'Ch.7':  [{ title: '吸氣與呼氣機制', path: 'apps/simulation/bio sim ch7 inhalation and exhalation.html' }],
+  'Ch.11': [
+    { title: '有絲與減數分裂', path: 'apps/simulation/bio sim ch11 mitosis and meiosis.html' },
+    { title: '染色體與 DNA', path: 'apps/simulation/Bio sim Ch.11 ChromosomeToDNA/index.html' }
+  ],
+  'Ch.12': [{ title: '花的構造與傳粉', path: 'apps/simulation/bio sim ch12 flower simulation.html' }],
+  'Ch.14': [{ title: '次生生長（木質部/韌皮部）', path: 'apps/simulation/bio sim ch14 secondary growth xylem phloem.html' }],
+  'Ch.15': [
+    { title: '瞳孔與晶狀體調節', path: 'apps/simulation/bio sim ch15 pupill and lens.html' },
+    { title: '近視與遠視矯正', path: 'apps/simulation/bio sim ch15 myopia and long sight.html' }
+  ],
+  'Ch.16': [
+    { title: '突觸傳遞機制', path: 'apps/simulation/bio sim ch16 synaptic activity.html' },
+    { title: '屈肌與伸肌拮抗', path: 'apps/simulation/bio sim ch16 flexor and extensor .html' }
+  ],
+  'Ch.18': [{ title: '體內平衡模擬', path: 'apps/simulation/bio sim ch18 homeostasis.html' }],
+  'Ch.20': [{ title: '卡爾文與克雷布斯循環', path: 'apps/simulation/bio sim ch20_21 calvin and kerbs.html' }],
+  'Ch.21': [{ title: '卡爾文與克雷布斯循環', path: 'apps/simulation/bio sim ch20_21 calvin and kerbs.html' }],
+  'Ch.24': [
+    { title: '人體防禦遊戲', path: 'apps/simulation/Bio sim ch24 body defense game.html' },
+    { title: '動脈粥樣硬化視覺化', path: 'apps/simulation/Bio sim Ch.24 atherosclerosis-visualization/index.html' }
+  ],
+  'Ch.25': [{ title: '孟德爾遺傳定律', path: 'apps/simulation/bio sim ch25 mendels law chromosome mendel.html' }],
+  'Ch.26': [
+    { title: '蛋白質合成模擬', path: 'apps/simulation/bio sim ch26 protein synthesis.html' },
+    { title: 'DNA 到胜肽 3D', path: 'apps/simulation/Bio sim ch26 DNAtoPeptideWith3D.html' }
+  ],
+  'Ch.28': [{ title: '3D 病毒模型', path: 'apps/simulation/Bio sim Ch.28 3Dvirus/index.html' }],
+  'Ch.29': [{ title: '演化與自然選擇', path: 'apps/simulation/bio sim ch29 Evolution.html' }],
+  'E1': [
+    { title: '滲透調節 ADH', path: 'apps/simulation/bio sim E1 Ch1 Osmoregulation ADH.html' },
+    { title: '體溫調節', path: 'apps/simulation/bio sim E1 Ch2 Thermoregulation .html' },
+    { title: '心輸出量與呼吸調節', path: 'apps/simulation/bio sim E1 Ch3 Cardiac output and respiratory regulation.html' },
+    { title: '月經週期模擬', path: 'apps/simulation/bio sim E1 Ch4 Menstral cycle.html' }
+  ],
+  'E4': [{ title: '重組 DNA 技術', path: 'apps/simulation/bio sim E4 recombinant DNA.html' }]
+};
+
+function getSimulationsForCategory(category) {
+  if (!category) return [];
+  const str = String(category);
+  const chMatch = str.match(/Ch\.\s*(\d+)/i);
+  if (chMatch) return CHAPTER_SIMULATIONS[`Ch.${Number(chMatch[1])}`] || [];
+  const elMatch = str.match(/^(E\d+)\b/i);
+  if (elMatch) return CHAPTER_SIMULATIONS[elMatch[1].toUpperCase()] || [];
+  return [];
+}
+
+/* 🆕 輕量 Web Audio 音效（零外部音檔依賴） */
+let __quizAudioCtx = null;
+function playQuizSound(kind) {
+  try {
+    if (localStorage.getItem('bio_sound_fx') === 'false') return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!__quizAudioCtx) __quizAudioCtx = new AudioCtx();
+    const ctx = __quizAudioCtx;
+    if (ctx.state === 'suspended') ctx.resume();
+    const now = ctx.currentTime;
+    const playTone = (freq, startOffset, duration, type = 'sine', gainVal = 0.09) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now + startOffset);
+      gain.gain.setValueAtTime(0.0001, now + startOffset);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + startOffset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + startOffset);
+      osc.stop(now + startOffset + duration + 0.02);
+    };
+    if (kind === 'combo') {
+      playTone(523.25, 0, 0.11, 'triangle', 0.10);
+      playTone(659.25, 0.08, 0.12, 'triangle', 0.10);
+      playTone(783.99, 0.16, 0.18, 'triangle', 0.11);
+    } else if (kind === 'correct') {
+      playTone(587.33, 0, 0.10, 'sine', 0.09);
+      playTone(880.0, 0.07, 0.15, 'sine', 0.09);
+    } else if (kind === 'wrong') {
+      playTone(220, 0, 0.18, 'sawtooth', 0.05);
+    }
+  } catch (_) {}
+}

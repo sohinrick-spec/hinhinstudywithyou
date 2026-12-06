@@ -1,3 +1,21 @@
+const TeacherStatsScreen = React.lazy(() => import('virtual:hinhin-teacher'));
+const AssignmentAdminScreen = React.lazy(() =>
+  import('virtual:hinhin-assignments').then((m) => ({ default: m.AssignmentAdminScreen }))
+);
+const AssignmentReportScreen = React.lazy(() =>
+  import('virtual:hinhin-assignments').then((m) => ({ default: m.AssignmentReportScreen }))
+);
+const PetArena = React.lazy(() => import('virtual:hinhin-arena'));
+
+function LazyScreenFallback() {
+  return (
+    <div className="glass-panel p-8 rounded-3xl shadow-lg text-center max-w-sm w-full">
+      <i className="fas fa-spinner fa-spin text-2xl text-indigo-600 dark:text-indigo-300 mb-3"></i>
+      <p className="text-sm font-bold text-gray-700 dark:text-gray-200">正在載入模組...</p>
+    </div>
+  );
+}
+
 function BiologyFlashcardApp() {
 
   const toast = useToast();
@@ -33,14 +51,56 @@ function BiologyFlashcardApp() {
   // 🆕 累計答對題目數（錯題本×2）— 以雲端為唯一真實來源
   const [cumulativeCorrect, setCumulativeCorrect] = useState(0);
 
-  const [settings, setSettings] = useState({
-    enableCore: true,
-    selectedChapters: [...ALL_CHAPTERS],
-    enableElective: false,
-    selectedElectives: [],
-    count: CONFIG.QUESTIONS_PER_SESSION,
-    showHints: true
+  const [settings, setSettings] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('bio_last_scope_v1') || 'null');
+      if (saved && typeof saved === 'object') {
+        return {
+          enableCore: saved.enableCore !== undefined ? Boolean(saved.enableCore) : true,
+          selectedChapters: Array.isArray(saved.selectedChapters) && saved.selectedChapters.length ? saved.selectedChapters : [...ALL_CHAPTERS],
+          enableElective: Boolean(saved.enableElective),
+          selectedElectives: Array.isArray(saved.selectedElectives) ? saved.selectedElectives : [],
+          count: Number(saved.count) || CONFIG.QUESTIONS_PER_SESSION,
+          showHints: saved.showHints !== undefined ? Boolean(saved.showHints) : true
+        };
+      }
+    } catch (_) {}
+    return {
+      enableCore: true,
+      selectedChapters: [...ALL_CHAPTERS],
+      enableElective: false,
+      selectedElectives: [],
+      count: CONFIG.QUESTIONS_PER_SESSION,
+      showHints: true
+    };
   });
+
+  const lastSavedScopeLabel = useMemo(() => {
+    const parts = [];
+    if (settings.enableCore && settings.selectedChapters?.length) {
+      parts.push(
+        settings.selectedChapters.length === ALL_CHAPTERS.length
+          ? '全核心'
+          : settings.selectedChapters.slice(0, 3).map(c => `Ch.${c}`).join(', ') + (settings.selectedChapters.length > 3 ? ` 等${settings.selectedChapters.length}課` : '')
+      );
+    }
+    if (settings.enableElective && settings.selectedElectives?.length) {
+      parts.push(settings.selectedElectives.join(', '));
+    }
+    const scopeTxt = parts.join(' + ') || '全核心';
+    return `${scopeTxt} · ${settings.count || CONFIG.QUESTIONS_PER_SESSION} 題`;
+  }, [settings]);
+
+  // 同步深色模式到整合式子應用 iframe
+  const syncEmbeddedTheme = useCallback((iframeEl) => {
+    try {
+      iframeEl?.contentWindow?.postMessage({ type: 'hinhin-theme', isDark }, window.location.origin);
+    } catch (_) {}
+  }, [isDark]);
+
+  useEffect(() => {
+    document.querySelectorAll('iframe[data-embedded-app="true"]').forEach(syncEmbeddedTheme);
+  }, [isDark, gameState, syncEmbeddedTheme]);
 
   const [questions, setQuestions]   = useState([]);
   const [currentIndex, setIndex]    = useState(0);
@@ -293,30 +353,37 @@ const [mySkipCards, setMySkipCards] = useState(0);
     };
   }, [isOnline, scoreQueue, uploadPendingScores]);
 
-  const filterPool = useCallback(() => {
+  const filterPoolFor = useCallback((cfg) => {
     const out = [];
     for (let i = 0; i < questionPool.length; i++) {
       const q = questionPool[i];
       const cat = q.category || "";
       const isElective = cat.toUpperCase().startsWith("E");
       if (isElective) {
-        if (!settings.enableElective) continue;
+        if (!cfg.enableElective) continue;
         const code = cat.split(' ')[0].toUpperCase();
-        if (settings.selectedElectives.includes(code)) out.push(q);
+        if (cfg.selectedElectives.includes(code)) out.push(q);
         continue;
       }
       const m = cat.match(/Ch\.(\d+)/);
       if (m) {
-        if (!settings.enableCore) continue;
-        if (settings.selectedChapters.includes(parseInt(m[1]))) out.push(q);
+        if (!cfg.enableCore) continue;
+        if (cfg.selectedChapters.includes(parseInt(m[1]))) out.push(q);
       }
     }
     return out;
-  }, [questionPool, settings]);
+  }, [questionPool]);
 
-  const startSession = useCallback((assignment = null) => {
+  const filterPool = useCallback(() => filterPoolFor(settings), [filterPoolFor, settings]);
+
+  const startSession = useCallback((assignment = null, overrideSettings = null) => {
     if (!questionPool || questionPool.length === 0) {
       return toast("題庫是空的或還在載入！請稍等或檢查網路連線。", "warning", 4000);
+    }
+
+    const activeCfg = overrideSettings || settings;
+    if (!assignment && !overrideSettings) {
+      try { localStorage.setItem('bio_last_scope_v1', JSON.stringify(activeCfg)); } catch (_) {}
     }
 
     let selected;
@@ -344,11 +411,11 @@ const [mySkipCards, setMySkipCards] = useState(0);
       selected = shuffleArray(filtered).slice(0, count);
       setActiveAssignment(assignment);
     } else {
-      const filtered = filterPool();
+      const filtered = filterPoolFor(activeCfg);
       if (filtered.length === 0) {
         return toast("沒有符合條件的題目！請嘗試選擇更多章節。", "warning", 4000);
       }
-      count = Math.min(settings.count, filtered.length);
+      count = Math.min(activeCfg.count || CONFIG.QUESTIONS_PER_SESSION, filtered.length);
       selected = shuffleArray(filtered).slice(0, count);
       setActiveAssignment(null);
 
@@ -413,7 +480,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     resetAntiCheat();
     setTimerStart(Date.now());
     setGameState('playing');
-  }, [questionPool, filterPool, settings, wrongBook, currentUser, toast, resetAntiCheat]);
+  }, [questionPool, filterPoolFor, settings, wrongBook, currentUser, toast, resetAntiCheat]);
 
   const startWrongBookSession = useCallback((customQuestions = null) => {
     // 魔王模式傳入 customQuestions（死穴題列表），否則用全部錯題
@@ -449,6 +516,36 @@ const [mySkipCards, setMySkipCards] = useState(0);
       "info", 4000
     );
   }, [questionPool, wrongBook, toast]);
+
+  const startQuickSession = useCallback((preset) => {
+    if (preset === 'wrongSprint') {
+      startWrongBookSession();
+      return;
+    }
+    if (preset === 'warmup10') {
+      startSession(null, {
+        enableCore: true,
+        selectedChapters: settings.selectedChapters?.length ? settings.selectedChapters : [...ALL_CHAPTERS],
+        enableElective: settings.enableElective,
+        selectedElectives: settings.selectedElectives || [],
+        count: 10,
+        showHints: settings.showHints
+      });
+      return;
+    }
+    if (preset === 'full20') {
+      startSession(null, {
+        enableCore: true,
+        selectedChapters: [...ALL_CHAPTERS],
+        enableElective: false,
+        selectedElectives: [],
+        count: 20,
+        showHints: settings.showHints
+      });
+      return;
+    }
+    startSession(null);
+  }, [startSession, startWrongBookSession, settings]);
 
   const submitGameResult = useCallback(async (finalResults, timeUsed, scopeStr) => {
     if (isGuest || userName === "訪客 (未登入)") return;
@@ -666,118 +763,257 @@ const [mySkipCards, setMySkipCards] = useState(0);
 
   const canShowWrongBookBtn = gameState === 'start' && userName && userName !== "訪客 (未登入)";
 
+  const isEmbeddedApp = gameState === 'flipped' || gameState === 'simulation' || gameState === 'reflection';
+  const showAppShell  = gameState !== 'playing' && gameState !== 'pet-arena';
+  const isSignedInReal = Boolean(userName && !isGuest && userName !== "訪客 (未登入)");
+
+  const appTabs = [
+    { id: 'start',      label: '溫習',     mobileLabel: '溫習', icon: 'fa-book-open' },
+    { id: 'flipped',    label: '翻轉課堂', mobileLabel: '課堂', icon: 'fa-film' },
+    { id: 'simulation', label: '互動模擬', mobileLabel: '模擬', icon: 'fa-flask' },
+    { id: 'reflection', label: '課堂心得', mobileLabel: '心得', icon: 'fa-pen-to-square' },
+    { id: 'pet-arena',  label: '問答對戰', mobileLabel: '對戰', icon: 'fa-bolt' }
+  ];
+
+  const isRevisionTabActive = !isEmbeddedApp && gameState !== 'pet-arena';
+
   return (
-    <div className="study-app min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800 transition-colors duration-500 flex items-center justify-center p-3 sm:p-4 relative">
+    <div className={`study-app app-shell-bg min-h-[100dvh] flex flex-col transition-colors duration-300 relative ${showAppShell && !isEmbeddedApp ? 'pb-20 md:pb-6' : ''}`}>
 
       <NetworkStatusToast isOnline={isOnline} justReconnected={justReconnected} />
 
-      
+      {/* 🧭 統一 App 頂部導覽列（測驗 / 對戰全螢幕專注模式時自動隱藏） */}
+      {showAppShell && (
+        <header className="app-topbar sticky top-0 z-[950] w-full">
+          <div className="max-w-7xl mx-auto h-14 px-3 sm:px-5 flex items-center justify-between gap-2">
+            {/* Brand */}
+            <button
+              type="button"
+              onClick={() => setGameState('start')}
+              className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl pr-1"
+            >
+              <img
+                src="https://i.imgur.com/wZLVI47.jpeg"
+                referrerPolicy="no-referrer"
+                alt="軒軒陪你溫Bio"
+                className="w-8 h-8 rounded-xl object-cover shadow-sm group-hover:scale-105 transition-transform"
+              />
+              <div className="text-left leading-tight">
+                <span className="block text-sm sm:text-base font-extrabold tracking-tight text-gray-900 dark:text-white">
+                  軒軒陪你溫Bio
+                </span>
+                <span className="hidden lg:block text-[10px] font-medium text-indigo-600 dark:text-indigo-300 -mt-0.5">
+                  HKDSE Biology Suite
+                </span>
+              </div>
+            </button>
 
-      {gameState !== 'pet-arena' && <button aria-label={isDark ? '切換淺色模式' : '切換深色模式'} aria-pressed={isDark} title={isDark ? '切換淺色模式' : '切換深色模式'} onClick={() => setIsDark(!isDark)}
-        className="theme-toggle fixed top-4 right-4 z-[999] w-10 h-10 rounded-full bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-yellow-400 flex items-center justify-center transition-all hover:scale-110">
-        {isDark ? <i className="fas fa-sun text-lg"></i> : <i className="fas fa-moon text-lg"></i>}
-      </button>}
+            {/* Center App Switcher (Desktop / Tablet) */}
+            <nav aria-label="應用程式切換" className="hidden md:flex items-center gap-1 p-1 rounded-2xl bg-gray-200/70 dark:bg-slate-800/80 border border-gray-300/50 dark:border-slate-700/70">
+              {appTabs.map((tab) => {
+                const active = tab.id === 'start' ? isRevisionTabActive : gameState === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setGameState(tab.id)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`px-3 py-1.5 rounded-xl text-xs lg:text-sm font-bold flex items-center gap-1.5 transition-all ${
+                      active
+                        ? 'bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-200 shadow-sm'
+                        : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/40'
+                    }`}
+                  >
+                    <i className={`fas ${tab.icon} text-xs`}></i>
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
 
-      {gameState !== 'start' && gameState !== 'playing' && gameState !== 'pet-arena' && (
-  <button
-  onClick={() => setGameState('flipped')}
-  title="反轉課堂" aria-label="反轉課堂"
-  className="fixed top-[3.75rem] right-4 z-[999] min-h-11 min-w-11 rounded-full bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 flex items-center justify-center transition-all hover:scale-110 text-xl">
-  🎬
-</button>
-)}
+            {/* Right Utility Controls */}
+            <div className="flex items-center gap-1.5">
+              {gameState === 'simulation' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const iframe = document.querySelector('iframe[title="互動模擬"]');
+                    if (iframe) iframe.src = 'apps/simulation/';
+                  }}
+                  title="模擬器主頁"
+                  className="h-9 px-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-200 border border-indigo-200/70 dark:border-indigo-800 text-xs font-bold flex items-center gap-1.5 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition"
+                >
+                  <i className="fas fa-grid-2"></i>
+                  <span className="hidden sm:inline">目錄</span>
+                </button>
+              )}
 
-{gameState !== 'start' && gameState !== 'playing' && gameState !== 'pet-arena' && (
-  <button
-  onClick={() => setGameState('simulation')}
-  title="互動模擬" aria-label="互動模擬"
-  className="fixed top-[7rem] right-4 z-[999] min-h-11 min-w-11 rounded-full bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 flex items-center justify-center transition-all hover:scale-110 text-xl">
-  🎮
-</button>
-)}
+              {gameState === 'reflection' && (
+                <a
+                  href="apps/lesson-reflection/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="另開分頁"
+                  className="h-9 px-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-200 border border-indigo-200/70 dark:border-indigo-800 text-xs font-bold flex items-center gap-1.5 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition"
+                >
+                  <i className="fas fa-arrow-up-right-from-square"></i>
+                  <span className="hidden sm:inline">另開</span>
+                </a>
+              )}
 
-{/* Admin password entry remains available; the unlocked shortcut now lives in the home task button. */}
-{gameState === 'start' && !isAdmin && (
-  <button
-    onClick={() => setAdminModal({ open: true, target: null, pwd: '', loading: false, error: '' })}
-    title="管理員登入"
-    aria-label="管理員登入"
-    className="fixed top-[10.25rem] right-4 z-[999] w-10 h-10 rounded-full shadow-lg border flex items-center justify-center transition-all hover:scale-110 text-lg bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300">
-    <i className="fas fa-user-shield"></i>
-  </button>
-)}
+              {isEmbeddedApp && (
+                <button
+                  type="button"
+                  onClick={() => setGameState('start')}
+                  className="md:hidden h-9 px-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm"
+                >
+                  <i className="fas fa-arrow-left"></i>
+                  <span>返回</span>
+                </button>
+              )}
 
-{gameState === 'flipped' && (
-  <motion.div key="flipped" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-    className="fixed inset-0 z-[9999] flex flex-col bg-white dark:bg-gray-900">
-    <div className="flex items-center gap-3 px-4 py-2 bg-indigo-600 text-white shadow-md flex-shrink-0">
-      <button onClick={() => setGameState('start')}
-        className="flex items-center gap-1.5 text-sm font-bold hover:bg-white/20 px-3 py-1.5 rounded-lg transition-all">
-        <i className="fas fa-arrow-left"></i> 返回溫習
-      </button>
-      <span className="font-bold text-base">🎬 翻轉課堂</span>
-    </div>
-    <iframe
-      src="apps/flipped-classroom/"
-      className="flex-1 w-full border-0"
-      allow="autoplay; fullscreen"
-      title="翻轉課堂"
-    />
-  </motion.div>
-)}
-{gameState === 'simulation' && (
-  <motion.div key="simulation" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-    className="fixed inset-0 z-[9999] flex flex-col bg-white dark:bg-gray-900">
-   <div className="flex items-center gap-3 px-4 py-2 bg-emerald-600 text-white shadow-md flex-shrink-0">
-  <button onClick={() => setGameState('start')}
-    className="flex items-center gap-1.5 text-sm font-bold hover:bg-white/20 px-3 py-1.5 rounded-lg transition-all">
-    <i className="fas fa-arrow-left"></i> 返回主頁
-  </button>
-  <button onClick={() => {
-    const iframe = document.querySelector('iframe[title="互動模擬"]');
-    if (iframe) iframe.src = 'apps/simulation/';
-  }}
-    className="flex items-center gap-1.5 text-sm font-bold hover:bg-white/20 px-3 py-1.5 rounded-lg transition-all">
-    <i className="fas fa-home"></i> 模擬器主頁
-  </button>
-  <span className="font-bold text-base">🎮 互動模擬</span>
-</div>
-    <iframe
-      src="apps/simulation/"
-      className="flex-1 w-full border-0"
-      allow="autoplay; fullscreen"
-      title="互動模擬"
-    />
-  </motion.div>
-) }
-{gameState === 'reflection' && (
-  <motion.div key="reflection" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-    className="fixed inset-0 z-[9999] flex flex-col bg-white dark:bg-gray-900">
-    <div className="flex items-center gap-3 px-3 sm:px-4 py-2 bg-sky-700 text-white shadow-md flex-shrink-0" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
-      <button onClick={() => setGameState('start')}
-        className="min-h-11 flex items-center gap-1.5 text-sm font-bold hover:bg-white/20 px-3 py-2 rounded-lg transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
-        <i className="fas fa-arrow-left"></i> 返回主頁
-      </button>
-      <span className="font-bold text-sm sm:text-base flex-1 min-w-0 truncate">📝 課堂學習心得</span>
-      <a href="apps/lesson-reflection/" target="_blank" rel="noopener noreferrer"
-        className="min-h-11 flex items-center gap-2 text-sm font-bold hover:bg-white/20 px-3 py-2 rounded-lg transition-all">
-        <i className="fas fa-arrow-up-right-from-square"></i><span className="hidden sm:inline">另開網頁</span>
-      </a>
-    </div>
-    <iframe
-      src="apps/lesson-reflection/"
-      className="flex-1 w-full border-0"
-      title="課堂學習心得"
-      allow="fullscreen"
-    />
-  </motion.div>
-)}
+              {!isEmbeddedApp && (
+                <>
+                  {isSignedInReal && (
+                    <button
+                      type="button"
+                      onClick={() => setGameState('wrongbook')}
+                      title="錯題簿"
+                      aria-label="錯題簿"
+                      className={`flex relative h-9 w-9 rounded-xl items-center justify-center transition ${
+                        gameState === 'wrongbook'
+                          ? 'bg-indigo-600 text-white shadow-sm'
+                          : 'bg-white/80 dark:bg-slate-800 text-gray-600 dark:text-gray-300 border border-gray-200/80 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-slate-700'
+                      }`}
+                    >
+                      <i className="fas fa-book-bookmark text-sm"></i>
+                      {wrongBookCount > 0 && (
+                        <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow">
+                          {wrongBookCount > 99 ? '99+' : wrongBookCount}
+                        </span>
+                      )}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setGameState('leaderboard')}
+                    title="排行榜"
+                    aria-label="排行榜"
+                    className={`flex h-9 w-9 rounded-xl items-center justify-center transition ${
+                      gameState === 'leaderboard'
+                        ? 'bg-indigo-600 text-white shadow-sm'
+                        : 'bg-white/80 dark:bg-slate-800 text-gray-600 dark:text-gray-300 border border-gray-200/80 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    <i className="fas fa-trophy text-sm"></i>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setGameState('shop')}
+                    title="生物補給站"
+                    aria-label="生物補給站"
+                    className={`flex h-9 w-9 rounded-xl items-center justify-center transition ${
+                      gameState === 'shop'
+                        ? 'bg-indigo-600 text-white shadow-sm'
+                        : 'bg-white/80 dark:bg-slate-800 text-gray-600 dark:text-gray-300 border border-gray-200/80 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    <i className="fas fa-store text-sm"></i>
+                  </button>
+                </>
+              )}
 
+              {gameState === 'start' && !isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => setAdminModal({ open: true, target: null, pwd: '', loading: false, error: '' })}
+                  title="管理員登入"
+                  aria-label="管理員登入"
+                  className="h-9 w-9 rounded-xl bg-white/80 dark:bg-slate-800 border border-gray-200/80 dark:border-slate-700 text-gray-600 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-slate-700 flex items-center justify-center transition"
+                >
+                  <i className="fas fa-user-shield text-sm"></i>
+                </button>
+              )}
+
+              <button
+                type="button"
+                aria-label={isDark ? '切換淺色模式' : '切換深色模式'}
+                aria-pressed={isDark}
+                title={isDark ? '切換淺色模式' : '切換深色模式'}
+                onClick={() => setIsDark(!isDark)}
+                className="theme-toggle h-9 w-9 rounded-xl bg-white/80 dark:bg-slate-800 border border-gray-200/80 dark:border-slate-700 text-gray-600 dark:text-yellow-400 hover:bg-indigo-50 dark:hover:bg-slate-700 flex items-center justify-center transition"
+              >
+                {isDark ? <i className="fas fa-sun text-sm"></i> : <i className="fas fa-moon text-sm"></i>}
+              </button>
+            </div>
+          </div>
+        </header>
+      )}
+
+      {/* 測驗專注模式下的精簡夜間模式按鈕 */}
+      {gameState === 'playing' && (
+        <button
+          type="button"
+          aria-label={isDark ? '切換淺色模式' : '切換深色模式'}
+          aria-pressed={isDark}
+          title={isDark ? '切換淺色模式' : '切換深色模式'}
+          onClick={() => setIsDark(!isDark)}
+          className="theme-toggle fixed top-3 right-3 z-[999] w-10 h-10 rounded-full bg-white/90 dark:bg-gray-800/90 backdrop-blur shadow-md border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-yellow-400 flex items-center justify-center transition hover:scale-105"
+        >
+          {isDark ? <i className="fas fa-sun text-base"></i> : <i className="fas fa-moon text-base"></i>}
+        </button>
+      )}
+
+      {/* 📱 整合式子應用畫布（桌面貼齊頂部列；手機自動預留底部導覽列高度） */}
+      {gameState === 'flipped' && (
+        <motion.div key="flipped" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          className="flex-1 flex flex-col w-full h-[calc(100dvh-7.5rem)] md:h-[calc(100dvh-3.5rem)] bg-white dark:bg-gray-900">
+          <iframe
+            src="apps/flipped-classroom/"
+            data-embedded-app="true"
+            onLoad={(e) => syncEmbeddedTheme(e.currentTarget)}
+            className="flex-1 w-full h-full min-h-[calc(100dvh-7.5rem)] md:min-h-[calc(100dvh-3.5rem)] block border-0"
+            allow="autoplay; fullscreen"
+            title="翻轉課堂"
+          />
+        </motion.div>
+      )}
+      {gameState === 'simulation' && (
+        <motion.div key="simulation" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          className="flex-1 flex flex-col w-full h-[calc(100dvh-7.5rem)] md:h-[calc(100dvh-3.5rem)] bg-white dark:bg-gray-900">
+          <iframe
+            src="apps/simulation/"
+            data-embedded-app="true"
+            onLoad={(e) => syncEmbeddedTheme(e.currentTarget)}
+            className="flex-1 w-full h-full min-h-[calc(100dvh-7.5rem)] md:min-h-[calc(100dvh-3.5rem)] block border-0"
+            allow="autoplay; fullscreen"
+            title="互動模擬"
+          />
+        </motion.div>
+      )}
+      {gameState === 'reflection' && (
+        <motion.div key="reflection" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          className="flex-1 flex flex-col w-full h-[calc(100dvh-7.5rem)] md:h-[calc(100dvh-3.5rem)] bg-white dark:bg-gray-900">
+          <iframe
+            src="apps/lesson-reflection/"
+            data-embedded-app="true"
+            onLoad={(e) => syncEmbeddedTheme(e.currentTarget)}
+            className="flex-1 w-full h-full min-h-[calc(100dvh-7.5rem)] md:min-h-[calc(100dvh-3.5rem)] block border-0"
+            title="課堂學習心得"
+            allow="fullscreen"
+          />
+        </motion.div>
+      )}
+
+      <main className={isEmbeddedApp ? 'hidden' : 'flex-1 w-full flex flex-col items-center justify-start sm:justify-center px-2.5 sm:px-4 py-3 sm:py-5'}>
+      <React.Suspense fallback={<LazyScreenFallback />}>
       <AnimatePresence mode="wait">
         {gameState === 'start' && (
           <motion.div key="start" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="w-full flex justify-center">
            <StartScreen
               onStart={() => startSession()}
+              onQuickStart={startQuickSession}
+              lastSavedScopeLabel={lastSavedScopeLabel}
               leaderboardData={leaderboardData}
               profileLoading={loadingRank}
               profileError={leaderboardError}
@@ -959,6 +1195,38 @@ const [mySkipCards, setMySkipCards] = useState(0);
           </motion.div>
         )}
       </AnimatePresence>
+      </React.Suspense>
+      </main>
+
+      {/* 📱 手機底部原生 App 導覽列（桌面版自動隱藏，改由頂部列切換） */}
+      {showAppShell && (
+        <nav
+          aria-label="手機底部導覽列"
+          className="app-bottom-dock md:hidden fixed bottom-0 inset-x-0 z-[950] px-2 pt-1.5"
+        >
+          <div className="max-w-md mx-auto grid grid-cols-5 gap-1">
+            {appTabs.map((tab) => {
+              const active = tab.id === 'start' ? isRevisionTabActive : gameState === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setGameState(tab.id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex flex-col items-center justify-center py-1.5 rounded-2xl transition-all active:scale-95 ${
+                    active
+                      ? 'text-indigo-600 dark:text-indigo-300 bg-indigo-50/90 dark:bg-indigo-950/60 font-bold'
+                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
+                  }`}
+                >
+                  <i className={`fas ${tab.icon} text-base leading-none mb-1`}></i>
+                  <span className="text-[10px] leading-none">{tab.mobileLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
 
       {/* 🔐 管理員登入 Modal */}
       {adminModal.open && (

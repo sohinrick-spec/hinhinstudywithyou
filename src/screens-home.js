@@ -113,7 +113,8 @@ function QuestionScopeSelector({ settings, setSettings, chapters = ALL_CHAPTERS,
 }
 
 function StartScreen({
-  onStart, leaderboardData, userName, setUserName,
+  onStart, onQuickStart, lastSavedScopeLabel = '',
+  leaderboardData, userName, setUserName,
   isGuest, setIsGuest, onShowShop, onShowLeaderboard,
   onShowFlipped, onShowSimulation, onShowReflection,
   onShowStats, onShowTeacherStats,
@@ -167,65 +168,47 @@ function StartScreen({
     : !isElectiveValid ? "選修單元需選至少1個"
     : `確認並開始（${settings.count ?? CONFIG.QUESTIONS_PER_SESSION} 題）`;
 
+  const isLoggedIn = Boolean(userName);
+
   return (
-    <div className="study-home w-full max-w-6xl px-3 sm:px-5 lg:px-6">
-      <div className="glass-panel w-full p-4 pb-6 sm:p-6 sm:pb-7 lg:p-7 rounded-3xl shadow-2xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain custom-scrollbar">
-        <div className="study-home-header flex items-center gap-3 mb-5 pb-4 border-b border-gray-200/70 dark:border-gray-700">
-          <div className="rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 overflow-hidden shadow-md border-2 border-white dark:border-gray-800 w-12 h-12 flex-shrink-0">
-            <LoadingImage
+    <div className={`study-home w-full px-1 sm:px-3 lg:px-4 ${isLoggedIn ? 'max-w-6xl' : 'max-w-xl'}`}>
+      {!isLoggedIn ? (
+        <div className="glass-panel w-full p-5 sm:p-7 rounded-3xl shadow-xl border border-white/70 dark:border-slate-700/60 space-y-5">
+          <div className="text-center space-y-1.5">
+            <img
               src="https://i.imgur.com/wZLVI47.jpeg"
-              alt="Logo"
-              className="w-12 h-12 object-cover"
-              minHeight="min-h-[48px]"
+              referrerPolicy="no-referrer"
+              alt="軒軒陪你溫Bio"
+              className="w-16 h-16 rounded-2xl object-cover shadow-md mx-auto ring-2 ring-indigo-500/20"
             />
+            <h1 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white pt-1">軒軒陪你溫Bio</h1>
+            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">登入學校 Google 帳戶以同步進度、錯題簿、寵物小家與對戰</p>
           </div>
-          <div className="flex-1 min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-800 dark:text-gray-100 leading-tight">軒軒和你溫Bio</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">DSE Biology · 練習、錯題與互動學習</p>
-          </div>
-        </div>
 
-        <div className="study-home-shortcuts grid grid-cols-4 gap-2 sm:gap-3 mb-5" aria-label="其他學習工具">
-          <button type="button" onClick={onShowFlipped} aria-label="反轉課堂" className="aspect-square min-h-0 p-2 sm:aspect-auto sm:min-h-16 sm:p-3 rounded-2xl text-center sm:text-left border border-indigo-200 dark:border-indigo-800 bg-indigo-50/80 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 active:scale-[0.99] transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
-            <span className="study-home-shortcut-icon w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl" aria-hidden="true">🎬</span>
-            <span><span className="block text-[11px] leading-tight sm:text-base font-bold text-gray-800 dark:text-gray-100">反轉課堂</span><span className="hidden sm:block text-xs text-gray-500 dark:text-gray-400">影片與預習</span></span>
-          </button>
-          <button type="button" onClick={onShowSimulation} aria-label="互動模擬" className="aspect-square min-h-0 p-2 sm:aspect-auto sm:min-h-16 sm:p-3 rounded-2xl text-center sm:text-left border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 active:scale-[0.99] transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
-            <span className="study-home-shortcut-icon w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl" aria-hidden="true">🎮</span>
-            <span><span className="block text-[11px] leading-tight sm:text-base font-bold text-gray-800 dark:text-gray-100">互動模擬</span><span className="hidden sm:block text-xs text-gray-500 dark:text-gray-400">探索生物概念</span></span>
-          </button>
-          <button type="button" onClick={onShowReflection} aria-label="課堂學習心得" className="aspect-square min-h-0 p-2 sm:aspect-auto sm:min-h-16 sm:p-3 rounded-2xl text-center sm:text-left border border-sky-200 dark:border-sky-800 bg-sky-50/80 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/60 active:scale-[0.99] transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
-            <span className="study-home-shortcut-icon w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 rounded-xl bg-sky-600 text-white flex items-center justify-center text-xl" aria-hidden="true">📝</span>
-            <span><span className="block text-[11px] leading-tight sm:text-base font-bold text-gray-800 dark:text-gray-100">課堂學習心得</span><span className="hidden sm:block text-xs text-gray-500 dark:text-gray-400">LessonReflection</span></span>
-          </button>
-          <button type="button" onClick={onShowPetArena} aria-label="問答對戰" className="aspect-square min-h-0 p-2 sm:aspect-auto sm:min-h-16 sm:p-3 rounded-2xl text-center sm:text-left border border-rose-200 dark:border-rose-800 bg-rose-50/80 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 active:scale-[0.99] transition flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
-            <span className="study-home-shortcut-icon w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 rounded-xl bg-rose-600 text-white flex items-center justify-center text-xl" aria-hidden="true">⚔️</span>
-            <span><span className="block text-[11px] leading-tight sm:text-base font-bold text-gray-800 dark:text-gray-100">問答對戰</span><span className="hidden sm:block text-xs text-gray-500 dark:text-gray-400">即時問答</span></span>
-          </button>
-        </div>
-
-        <div className="space-y-4">
-        <div className="mb-0">
-          <label className="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2">
-            學生身分驗證 <span className="text-red-500">*</span>
-          </label>
-
-          {!userName ? (
-            <div className="w-full">
-              <div id="googleSignInDiv" className="w-full flex justify-center mt-1 min-h-11"></div>
-              <div className="flex items-center justify-center space-x-2 my-4">
-                <div className="h-px bg-gray-300 dark:bg-slate-500 flex-1"></div>
-                <span className="text-gray-400 dark:text-gray-500 text-sm">或</span>
-                <div className="h-px bg-gray-300 dark:bg-slate-500 flex-1"></div>
-              </div>
-              <button onClick={() => { setIsGuest(true); setUserName("訪客 (未登入)"); }}
-                className="w-full min-h-11 py-2 px-4 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-700 dark:text-gray-200 rounded-lg transition-colors border border-gray-300 dark:border-gray-600 flex justify-center items-center gap-2">
-                <i className="fa-solid fa-user-secret"></i>
-                不登入，以訪客身分開始 (不記錄成績)
-              </button>
+          <div className="w-full">
+            <div id="googleSignInDiv" className="w-full flex justify-center mt-1 min-h-11"></div>
+            <div className="flex items-center justify-center space-x-2 my-4">
+              <div className="h-px bg-gray-300 dark:bg-slate-600 flex-1"></div>
+              <span className="text-gray-400 dark:text-gray-500 text-xs">或</span>
+              <div className="h-px bg-gray-300 dark:bg-slate-600 flex-1"></div>
             </div>
-          ) : (
-            <>
+            <button onClick={() => { setIsGuest(true); setUserName("訪客 (未登入)"); }}
+              className="w-full min-h-11 py-2.5 px-4 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-700 dark:text-gray-200 rounded-xl font-semibold text-sm transition-colors border border-gray-300/80 dark:border-gray-600 flex justify-center items-center gap-2">
+              <i className="fa-solid fa-user-secret"></i>
+              不登入，以訪客身分開始（不記錄成績）
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between text-xs text-gray-400 dark:text-gray-500 pt-2 border-t border-gray-200/70 dark:border-slate-700/70">
+            <span><i className="fas fa-paw mr-1 text-indigo-500"></i>登入後可使用溫馨小家與問答對戰</span>
+            <span>{mcqCount > 0 ? `總題庫 ${mcqCount} 題` : '題庫載入中...'}</span>
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
+          {/* 🧩 Bento Left Column: Profile, Quick Start, Custom Scope, Assignments */}
+          <div className="lg:col-span-7 space-y-4 min-w-0">
+            <div className="glass-panel p-4 sm:p-5 rounded-3xl shadow-lg border border-white/70 dark:border-slate-700/60 space-y-3">
               <UserProfileCard
                 user={user}
                 userName={userName}
@@ -242,169 +225,239 @@ function StartScreen({
                 onShowShop={onShowShop}
               />
               {profileNeedsLogin && (
-                <div className="mt-3 text-center">
+                <div className="pt-1 text-center">
                   <div id="googleSignInDiv" className="flex justify-center min-h-11"></div>
                 </div>
               )}
-              {isSignedInProfile && !isGuest && !isProfileLoading && !isProfileError ? (
-                <PetRoom key={userName} userName={userName} demo={petRoomDemo} profileLevel={levelInfo.level} onWalletChange={onRetryProfile} />
-              ) : null}
-              {canAccessAdmin ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3" aria-label="教師工具">
+              {canAccessAdmin && (
+                <div className="grid grid-cols-2 gap-2.5 pt-1" aria-label="教師工具">
                   <button onClick={onShowTeacherStats}
-                    className="min-h-12 p-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md transition flex items-center justify-center gap-2 text-sm font-bold">
+                    className="min-h-11 p-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-sm transition flex items-center justify-center gap-2 text-xs sm:text-sm font-bold">
                     <i className="fas fa-chalkboard-teacher"></i>
                     <span>教師儀表板</span>
                   </button>
                   <button onClick={onShowAssignmentAdmin}
-                    className="min-h-12 p-3 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white shadow-md transition flex items-center justify-center gap-2 text-sm font-bold">
+                    className="min-h-11 p-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white shadow-sm transition flex items-center justify-center gap-2 text-xs sm:text-sm font-bold">
                     <i className="fas fa-paper-plane"></i>
                     <span>任務管理</span>
-                    <i className="fas fa-clipboard-list"></i>
                   </button>
                 </div>
-              ) : null}
-            </>
-          )}
-        </div>
-
-        {!userName && <section className="cat-preview-entry cat-preview-maintenance" aria-label="貓舍">登入後可使用溫馨小家</section>}
-
-        <button type="button" onClick={() => setScopeOpen(open => !open)} disabled={!canChooseScope}
-          aria-expanded={scopeOpen && canChooseScope} aria-controls="practice-scope"
-          className="w-full min-h-14 font-bold py-3 px-5 rounded-2xl transition-colors bg-indigo-600 hover:bg-indigo-700 text-white disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed">
-          {canChooseScope ? (scopeOpen ? '收起練習設定' : '開始練習') : startBtnText}
-        </button>
-
-        <section id="practice-scope" className="space-y-3" hidden={!scopeOpen || !canChooseScope} aria-label="練習範圍">
-          <div className="min-w-0">
-            <h2 className="mb-3 text-lg font-bold text-gray-800 dark:text-gray-100">選擇練習範圍</h2>
-            <QuestionScopeSelector settings={settings} setSettings={setSettings} />
-
-          </div>
-        <button onClick={onStart} disabled={!canStart}
-          className={`w-full min-h-14 font-bold py-3 px-5 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 ${
-            canStart
-              ? 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white hover:scale-[1.01] active:scale-[0.98]'
-              : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
-          }`}>
-          <span>{startBtnText}</span>
-          {canStart && <i className="fas fa-arrow-right"></i>}
-        </button>
-
-        </section>
-
-        {/* 🆕 待辦任務卡（學生端） */}
-        {userName && userName !== "訪客 (未登入)" && !isTeacherUser &&
-          myAssignments && myAssignments.pending.length > 0 && (
-          <div className="mb-2 p-2 rounded-xl border-2 border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20">
-            <div className="flex items-center gap-2 mb-1">
-              <i className="fas fa-bullhorn text-amber-600 dark:text-amber-400"></i>
-              <span className="font-bold text-amber-700 dark:text-amber-300">
-                當前任務
-              </span>
-              <span className="text-xs bg-amber-200 dark:bg-amber-800 text-amber-800 dark:text-amber-200 px-2 py-0.5 rounded-full font-bold">
-                {myAssignments.pending.length} 份待完成
-              </span>
+              )}
             </div>
-            <div className="space-y-2">
-              {myAssignments.pending.map(a => (
-                <button key={a.id} onClick={() => onStartAssignment(a)}
-                  className="w-full text-left p-3 bg-white dark:bg-gray-800 rounded-lg border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-all hover:scale-[1.01] flex items-center justify-between">
-                  <div className="flex-1 min-w-0">
-                    <div className="font-bold text-gray-800 dark:text-gray-100 truncate">{a.title}</div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate" title={a.scope}>
-  <i className="fas fa-book mr-1"></i>範圍：{formatScopeShort(a.scope, 3)} · {a.questionCount} 題
-                      {a.dueDate && (
-                        <span className="ml-2 text-red-500 dark:text-red-400">
-                          <i className="fas fa-clock mr-0.5"></i>截止 {String(a.dueDate).slice(0, 10)}
-                        </span>
-                      )}
-                    </div>
+
+            {/* ⚡ One-Tap Quick Start + Custom Practice Bento Card */}
+            <div className="glass-panel p-4 sm:p-5 rounded-3xl shadow-lg border border-white/70 dark:border-slate-700/60 space-y-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="w-7 h-7 rounded-xl bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-sm">
+                    <i className="fas fa-bolt"></i>
+                  </span>
+                  <h2 className="text-base font-extrabold text-gray-800 dark:text-gray-100">一鍵開始溫習</h2>
+                </div>
+                <span className="text-xs font-medium text-gray-400 dark:text-gray-500">
+                  {mcqCount === 0 && !questionLoadError
+                    ? <><i className="fas fa-spinner fa-spin mr-1"></i>載入中...</>
+                    : mcqCount === 0 && questionLoadError
+                      ? <span className="text-red-500">載入失敗</span>
+                      : `總題庫 ${mcqCount} 題`}
+                </span>
+              </div>
+
+              {questionLoadError && (
+                <div className="p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-xl text-xs sm:text-sm text-red-700 dark:text-red-300 flex items-center justify-between gap-2">
+                  <span><i className="fas fa-exclamation-triangle mr-1"></i>題庫載入失敗：{questionLoadError}</span>
+                  <button onClick={onReloadQuestions}
+                    className="flex-shrink-0 px-3 py-1 bg-red-100 dark:bg-red-900/50 hover:bg-red-200 dark:hover:bg-red-800 text-red-700 dark:text-red-200 rounded-full font-bold border border-red-300 dark:border-red-700">
+                    <i className="fas fa-rotate-right mr-1"></i>重試
+                  </button>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button
+                  type="button"
+                  disabled={!canChooseScope}
+                  onClick={() => onQuickStart?.('warmup10')}
+                  className="group p-3 rounded-2xl text-left border border-indigo-200/80 dark:border-indigo-800/70 bg-gradient-to-br from-indigo-50 to-white dark:from-indigo-950/50 dark:to-slate-800/80 hover:border-indigo-400 hover:shadow-md active:scale-[0.98] transition-all disabled:opacity-45 disabled:cursor-not-allowed"
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-lg">🔥</span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300">10 題</span>
                   </div>
-                  <i className="fas fa-arrow-right text-amber-500 ml-2"></i>
+                  <div className="text-sm font-extrabold text-gray-800 dark:text-gray-100 group-hover:text-indigo-700 dark:group-hover:text-indigo-300">今日熱身</div>
+                  <div className="text-[11px] text-gray-500 dark:text-gray-400 truncate mt-0.5">快速抽題即刻開始</div>
                 </button>
-              ))}
+
+                <button
+                  type="button"
+                  disabled={!canChooseScope}
+                  onClick={() => onQuickStart?.('lastScope')}
+                  className="group p-3 rounded-2xl text-left border border-purple-200/80 dark:border-purple-800/70 bg-gradient-to-br from-purple-50 to-white dark:from-purple-950/40 dark:to-slate-800/80 hover:border-purple-400 hover:shadow-md active:scale-[0.98] transition-all disabled:opacity-45 disabled:cursor-not-allowed"
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-lg">⚡</span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/70 text-purple-700 dark:text-purple-300">續溫</span>
+                  </div>
+                  <div className="text-sm font-extrabold text-gray-800 dark:text-gray-100 group-hover:text-purple-700 dark:group-hover:text-purple-300">上次範圍繼續</div>
+                  <div className="text-[11px] text-gray-500 dark:text-gray-400 truncate mt-0.5">{lastSavedScopeLabel || '全核心課題 · 20 題'}</div>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={!canChooseScope}
+                  onClick={() => onQuickStart?.(canShowStats && wrongBookCount > 0 ? 'wrongSprint' : 'full20')}
+                  className={`group p-3 rounded-2xl text-left border hover:shadow-md active:scale-[0.98] transition-all disabled:opacity-45 disabled:cursor-not-allowed ${
+                    canShowStats && wrongBookCount > 0
+                      ? 'border-rose-200/80 dark:border-rose-800/70 bg-gradient-to-br from-rose-50 to-white dark:from-rose-950/40 dark:to-slate-800/80 hover:border-rose-400'
+                      : 'border-emerald-200/80 dark:border-emerald-800/70 bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/40 dark:to-slate-800/80 hover:border-emerald-400'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-lg">{canShowStats && wrongBookCount > 0 ? '🎯' : '📚'}</span>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      canShowStats && wrongBookCount > 0
+                        ? 'bg-rose-100 dark:bg-rose-900/70 text-rose-700 dark:text-rose-300'
+                        : 'bg-emerald-100 dark:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300'
+                    }`}>
+                      {canShowStats && wrongBookCount > 0 ? `${wrongBookCount} 題` : '20 題'}
+                    </span>
+                  </div>
+                  <div className="text-sm font-extrabold text-gray-800 dark:text-gray-100">
+                    {canShowStats && wrongBookCount > 0 ? '錯題衝刺' : '全書挑戰'}
+                  </div>
+                  <div className="text-[11px] text-gray-500 dark:text-gray-400 truncate mt-0.5">
+                    {canShowStats && wrongBookCount > 0 ? '重點清零未掌握錯題' : '混合全核心 DSE 題庫'}
+                  </div>
+                </button>
+              </div>
+
+              <button type="button" onClick={() => setScopeOpen(open => !open)} disabled={!canChooseScope}
+                aria-expanded={scopeOpen && canChooseScope} aria-controls="practice-scope"
+                className="w-full min-h-12 font-bold py-2.5 px-5 rounded-2xl transition-all flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white shadow-md disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed">
+                <i className={`fas ${scopeOpen ? 'fa-chevron-up' : 'fa-sliders'}`}></i>
+                <span>{canChooseScope ? (scopeOpen ? '收起自訂練習設定' : '自訂章節與題數') : startBtnText}</span>
+              </button>
+
+              <section id="practice-scope" className="space-y-3 pt-1" hidden={!scopeOpen || !canChooseScope} aria-label="練習範圍">
+                <div className="min-w-0">
+                  <h3 className="mb-2.5 text-sm font-bold text-gray-700 dark:text-gray-200">選擇練習範圍</h3>
+                  <QuestionScopeSelector settings={settings} setSettings={setSettings} />
+                </div>
+                <button onClick={onStart} disabled={!canStart}
+                  className={`w-full min-h-12 font-bold py-3 px-5 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 ${
+                    canStart
+                      ? 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white hover:scale-[1.01] active:scale-[0.98]'
+                      : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
+                  }`}>
+                  <span>{startBtnText}</span>
+                  {canStart && <i className="fas fa-arrow-right"></i>}
+                </button>
+              </section>
             </div>
-            {myAssignments.submitted.length > 0 && (
-              <div className="mt-2 pt-2 border-t border-amber-200 dark:border-amber-800 text-xs text-amber-700 dark:text-amber-400">
-                <i className="fas fa-check-circle mr-1"></i>
-                已完成 {myAssignments.submitted.length} 份任務
+
+            {/* 🆕 待辦任務卡（學生端） */}
+            {userName && userName !== "訪客 (未登入)" && !isTeacherUser &&
+              myAssignments && myAssignments.pending.length > 0 && (
+              <div className="glass-panel p-4 rounded-3xl border-2 border-amber-300 dark:border-amber-700 bg-amber-50/90 dark:bg-amber-900/20 shadow-md">
+                <div className="flex items-center gap-2 mb-2.5">
+                  <i className="fas fa-bullhorn text-amber-600 dark:text-amber-400"></i>
+                  <span className="font-bold text-amber-800 dark:text-amber-300">當前任務</span>
+                  <span className="text-xs bg-amber-200 dark:bg-amber-800 text-amber-800 dark:text-amber-200 px-2 py-0.5 rounded-full font-bold">
+                    {myAssignments.pending.length} 份待完成
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {myAssignments.pending.map(a => (
+                    <button key={a.id} onClick={() => onStartAssignment(a)}
+                      className="w-full text-left p-3 bg-white dark:bg-gray-800 rounded-xl border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-all hover:scale-[1.01] flex items-center justify-between">
+                      <div className="flex-1 min-w-0">
+                        <div className="font-bold text-gray-800 dark:text-gray-100 truncate">{a.title}</div>
+                        <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate" title={a.scope}>
+                          <i className="fas fa-book mr-1"></i>範圍：{formatScopeShort(a.scope, 3)} · {a.questionCount} 題
+                          {a.dueDate && (
+                            <span className="ml-2 text-red-500 dark:text-red-400">
+                              <i className="fas fa-clock mr-0.5"></i>截止 {String(a.dueDate).slice(0, 10)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <i className="fas fa-arrow-right text-amber-500 ml-2"></i>
+                    </button>
+                  ))}
+                </div>
+                {myAssignments.submitted.length > 0 && (
+                  <div className="mt-2 pt-2 border-t border-amber-200 dark:border-amber-800 text-xs text-amber-700 dark:text-amber-400">
+                    <i className="fas fa-check-circle mr-1"></i>
+                    已完成 {myAssignments.submitted.length} 份任務
+                  </div>
+                )}
               </div>
             )}
           </div>
-        )}
 
-        </div>
-        {questionLoadError && (
-          <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg text-sm text-red-700 dark:text-red-300 flex items-center justify-between gap-2">
-            <span><i className="fas fa-exclamation-triangle mr-1"></i>題庫載入失敗：{questionLoadError}</span>
-            <button onClick={onReloadQuestions}
-              className="flex-shrink-0 px-3 py-1 bg-red-100 dark:bg-red-900/50 hover:bg-red-200 dark:hover:bg-red-800 text-red-700 dark:text-red-200 rounded-full font-medium border border-red-300 dark:border-red-700">
-              <i className="fas fa-rotate-right mr-1"></i>重試
-            </button>
-          </div>
-        )}
+          {/* 🧩 Bento Right Column: Interactive Pet Room + Learning Shortcuts */}
+          <div className="lg:col-span-5 space-y-4 min-w-0">
+            <div className="glass-panel p-4 sm:p-5 rounded-3xl shadow-lg border border-white/70 dark:border-slate-700/60">
+              {isSignedInProfile && !isGuest && !isProfileLoading && !isProfileError ? (
+                <PetRoom key={userName} userName={userName} demo={petRoomDemo} profileLevel={levelInfo.level} onWalletChange={onRetryProfile} />
+              ) : (
+                <div className="rounded-2xl p-5 text-center bg-gradient-to-br from-indigo-50/90 to-purple-50/80 dark:from-slate-800/90 dark:to-indigo-950/50 border border-indigo-100 dark:border-slate-700 space-y-2.5">
+                  <div className="text-3xl">🐾</div>
+                  <h3 className="text-sm font-extrabold text-gray-800 dark:text-gray-100">溫馨小家 · 24 隻生物夥伴</h3>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+                    使用學校 Google 帳戶登入後，答題賺取金幣領養寵物、提升親密度，還能帶寵物參加「問答對戰」！
+                  </p>
+                </div>
+              )}
+            </div>
 
-        <div className="mb-3 text-right px-1">
-          <span className="text-xs text-gray-400 dark:text-gray-500">
-            {mcqCount === 0 && !questionLoadError
-              ? <><i className="fas fa-spinner fa-spin mr-1"></i>雲端題庫載入中...</>
-              : mcqCount === 0 && questionLoadError
-                ? <span className="text-red-500">題庫載入失敗</span>
-                : `總題庫: ${mcqCount} 題`}
-          </span>
-        </div>
-
-        <div className="space-y-2">
-          
-
-          <div className="grid grid-cols-3 gap-3">
-            <button onClick={onShowLeaderboard}
-              className="font-bold py-2.5 px-1 rounded-xl border-2 border-indigo-100 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-all flex items-center justify-center gap-1 text-sm">
-              <i className="fas fa-trophy"></i>
-              <span>排行榜</span>
-            </button>
-            {canShowStats ? (
-              <button onClick={onShowStats}
-                className="font-bold py-2.5 px-1 rounded-xl border-2 border-green-200 dark:border-green-800 text-green-600 dark:text-green-400 bg-green-50/50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/40 transition-all flex items-center justify-center gap-1 text-sm">
-                <i className="fas fa-chart-line"></i>
-                <span>統計</span>
-              </button>
-            ) : (
-              <button disabled
-                className="font-bold py-2.5 px-1 rounded-xl border-2 border-gray-100 dark:border-gray-700 text-gray-400 dark:text-gray-600 bg-gray-50 dark:bg-gray-800/50 text-sm flex items-center justify-center gap-1 cursor-not-allowed">
-                <i className="fas fa-chart-line"></i>
-                <span>統計</span>
-              </button>
-            )}
-            {canShowStats && onShowWrongBook ? (
-              <button onClick={onShowWrongBook}
-                className="relative font-bold py-2.5 px-1 rounded-xl border-2 border-red-200 dark:border-red-800 text-red-500 dark:text-red-400 bg-red-50/50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/40 transition-all flex items-center justify-center gap-1 text-sm">
-                <i className="fas fa-book-bookmark"></i>
-                <span>錯題本</span>
-                {wrongBookCount > 0 && (
-                  <span className="bubble-pop absolute -top-1 -right-1 min-w-[18px] h-[18px] px-0.5 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center font-bold border-2 border-white dark:border-gray-800 shadow">
-                    {wrongBookCount > 99 ? '99+' : wrongBookCount}
-                  </span>
+            <div className="glass-panel p-4 rounded-3xl shadow-lg border border-white/70 dark:border-slate-700/60">
+              <div className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2.5 px-1">學習紀錄與工具</div>
+              <div className="grid grid-cols-3 gap-2.5">
+                <button onClick={onShowLeaderboard}
+                  className="font-bold py-3 px-2 rounded-2xl border border-indigo-200/80 dark:border-indigo-800 text-indigo-600 dark:text-indigo-300 bg-indigo-50/60 dark:bg-indigo-950/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-all flex flex-col items-center justify-center gap-1 text-xs">
+                  <i className="fas fa-trophy text-base"></i>
+                  <span>排行榜</span>
+                </button>
+                {canShowStats ? (
+                  <button onClick={onShowStats}
+                    className="font-bold py-3 px-2 rounded-2xl border border-emerald-200/80 dark:border-emerald-800 text-emerald-600 dark:text-emerald-300 bg-emerald-50/60 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-all flex flex-col items-center justify-center gap-1 text-xs">
+                    <i className="fas fa-chart-line text-base"></i>
+                    <span>個人統計</span>
+                  </button>
+                ) : (
+                  <button disabled
+                    className="font-bold py-3 px-2 rounded-2xl border border-gray-200/70 dark:border-gray-700 text-gray-400 dark:text-gray-600 bg-gray-50/70 dark:bg-gray-800/50 text-xs flex flex-col items-center justify-center gap-1 cursor-not-allowed">
+                    <i className="fas fa-chart-line text-base"></i>
+                    <span>個人統計</span>
+                  </button>
                 )}
-              </button>
-            ) : (
-              <button disabled
-                className="font-bold py-2.5 px-1 rounded-xl border-2 border-gray-100 dark:border-gray-700 text-gray-400 dark:text-gray-600 bg-gray-50 dark:bg-gray-800/50 text-sm flex items-center justify-center gap-1 cursor-not-allowed">
-                <i className="fas fa-book-bookmark"></i>
-                <span>錯題本</span>
-              </button>
-            )}
+                {canShowStats && onShowWrongBook ? (
+                  <button onClick={onShowWrongBook}
+                    className="relative font-bold py-3 px-2 rounded-2xl border border-rose-200/80 dark:border-rose-800 text-rose-600 dark:text-rose-300 bg-rose-50/60 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-all flex flex-col items-center justify-center gap-1 text-xs">
+                    <i className="fas fa-book-bookmark text-base"></i>
+                    <span>錯題本</span>
+                    {wrongBookCount > 0 && (
+                      <span className="bubble-pop absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 bg-rose-500 text-white text-[10px] rounded-full flex items-center justify-center font-bold border-2 border-white dark:border-gray-800 shadow">
+                        {wrongBookCount > 99 ? '99+' : wrongBookCount}
+                      </span>
+                    )}
+                  </button>
+                ) : (
+                  <button disabled
+                    className="font-bold py-3 px-2 rounded-2xl border border-gray-200/70 dark:border-gray-700 text-gray-400 dark:text-gray-600 bg-gray-50/70 dark:bg-gray-800/50 text-xs flex flex-col items-center justify-center gap-1 cursor-not-allowed">
+                    <i className="fas fa-book-bookmark text-base"></i>
+                    <span>錯題本</span>
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
-
-
-
         </div>
-      </div>
+      )}
 
-      <p className="text-center text-xs text-gray-400 dark:text-gray-600 mt-4 pb-2">
-        ©  Hinhinstudywithyou. All Rights Reserved.
+      <p className="text-center text-xs text-gray-400 dark:text-gray-600 mt-5 pb-2">
+        © Hinhinstudywithyou. All Rights Reserved.
       </p>
     </div>
   );
@@ -943,406 +996,4 @@ function PetRoom({ userName, demo, profileLevel, onWalletChange }) {
     return mountCatRoomPreview(root.current, userName, requestRoom, () => refreshWallet.current?.(), () => currentLevel.current);
   }, [demo, userName]);
   return <div ref={root} />;
-}
-
-function arenaChapterNumber(value) {
-  const match = value.match(/^(?:Ch\.\s*(\d+)(?!\d)|第\s*(\d+)\s*章)/i);
-  return match ? Number(match[1] || match[2]) : null;
-}
-
-function PetArena({ onBack, signedIn }) {
-  const [access, setAccess] = React.useState(null);
-  const [topics, setTopics] = React.useState(null);
-  const [arenaScope, setArenaScope] = React.useState(null);
-  const [extraTopics, setExtraTopics] = React.useState([]);
-  const topicIds = topics?.map(topic => topic.id) ?? [];
-  const chapters = [...new Set(topicIds.map(arenaChapterNumber).filter(number => number !== null))].sort((a, b) => a - b);
-  const electives = topicIds.filter(id => /^E\d+$/.test(id));
-  const otherTopics = topics?.filter(topic => arenaChapterNumber(topic.id) === null && !/^E\d+$/.test(topic.id)) ?? [];
-  const selectedTopics = [
-    ...(arenaScope?.enableCore ? topicIds.filter(id => arenaScope.selectedChapters.includes(arenaChapterNumber(id))) : []),
-    ...(arenaScope?.enableElective ? arenaScope.selectedElectives : []),
-    ...extraTopics
-  ];
-  const [topicsError, setTopicsError] = React.useState(false);
-  const [topicsRetry, setTopicsRetry] = React.useState(0);
-  const [pet, setPet] = React.useState('');
-  const [code, setCode] = React.useState('');
-  const [session, setSession] = React.useState('');
-  const [state, setState] = React.useState(null);
-  const [connected, setConnected] = React.useState(false);
-  const [clock, setClock] = React.useState(null);
-  const [now, setNow] = React.useState(Date.now());
-  const [pending, setPending] = React.useState(false);
-  const [error, setError] = React.useState('');
-  const [rewardStatus, setRewardStatus] = React.useState(null);
-  const [rewardRetry, setRewardRetry] = React.useState(0);
-  const [feedback, setFeedback] = React.useState(null);
-  const [loadedPets, setLoadedPets] = React.useState('');
-  const busy = React.useRef(false);
-  const zoom = React.useRef(null);
-  const [zoomImage, setZoomImage] = React.useState('');
-  const petLabel = item => item.name || petRoomCatalog.find(entry => entry.art === item.id)?.name || item.id;
-  const spriteUrl = id => `src/cat-room-art/${id}.png`;
-
-  React.useEffect(() => {
-    if (!signedIn) return;
-    let active = true;
-    postCheckedMainApi_({ action: 'pet_room', command: 'arena_ticket' }).then(data => {
-      if (!active) return;
-      const url = new URL(data.arenaUrl);
-      const local = ['localhost', '127.0.0.1'].includes(url.hostname);
-      if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) throw new Error('對戰伺服器需要 HTTPS。');
-      setAccess({ ...data, arenaUrl: url.href.replace(/\/$/, '') });
-      setPet(data.pets[0]?.id || '');
-    }).catch(err => { if (active) setError(err.message || '無法載入寵物。'); });
-    return () => { active = false; };
-  }, [signedIn]);
-
-  React.useEffect(() => {
-    if (!access) return;
-    const controller = new AbortController();
-    setTopicsError(false);
-    fetch(access.arenaUrl + '/topics', { signal: controller.signal }).then(async response => {
-      if (!response.ok) throw new Error();
-      const data = await response.json();
-      if (!Array.isArray(data.topics)) throw new Error();
-      if (!controller.signal.aborted) {
-        setTopics(data.topics);
-        const ids = data.topics.map(topic => topic.id);
-        const selectedChapters = [...new Set(ids.map(arenaChapterNumber).filter(number => number !== null))];
-        const selectedElectives = ids.filter(id => /^E\d+$/.test(id));
-        setArenaScope({ enableCore: !!selectedChapters.length, selectedChapters,
-          enableElective: !!selectedElectives.length, selectedElectives });
-        setExtraTopics(ids.filter(id => arenaChapterNumber(id) === null && !/^E\d+$/.test(id)));
-      }
-    }).catch(() => { if (!controller.signal.aborted) setTopicsError(true); });
-    return () => controller.abort();
-  }, [access, topicsRetry]);
-
-  React.useEffect(() => {
-    if (!session || !access) return;
-    const stream = new EventSource(`${access.arenaUrl}/live?session=${encodeURIComponent(session)}`);
-    stream.onmessage = event => {
-      setState(JSON.parse(event.data));
-      setConnected(true);
-    };
-    stream.onerror = () => setConnected(false);
-    const controller = new AbortController();
-    let active = true;
-    const syncClock = async () => {
-      const samples = await Promise.allSettled(Array.from({ length: 3 }, async () => {
-        const sent = Date.now();
-        const response = await fetch(access.arenaUrl + '/time', { signal: controller.signal });
-        const { now: serverTime } = await response.json();
-        const received = Date.now();
-        return { rtt: received - sent, offset: serverTime - (sent + received) / 2 };
-      }));
-      const best = samples.filter(sample => sample.status === 'fulfilled')
-        .map(sample => sample.value).sort((a, b) => a.rtt - b.rtt)[0];
-      if (active && best) setClock(best);
-    };
-    void syncClock();
-    const clockTimer = setInterval(syncClock, 15_000);
-    const timer = setInterval(() => setNow(Date.now()), 50);
-    return () => {
-      active = false;
-      controller.abort();
-      stream.close();
-      clearInterval(timer);
-      clearInterval(clockTimer);
-    };
-  }, [access, session]);
-
-  const sprites = state?.players.map(player => player.pet.id).join(',') || '';
-  React.useEffect(() => {
-    if (!sprites) return;
-    let active = true;
-    const images = sprites.split(',').map(id => {
-      const image = new Image();
-      image.src = spriteUrl(id);
-      return image.decode();
-    });
-    Promise.allSettled(images).then(() => { if (active) setLoadedPets(sprites); });
-    return () => { active = false; };
-  }, [sprites]);
-
-  async function send(type, details = {}) {
-    if (busy.current || !access) return;
-    busy.current = true;
-    setPending(true);
-    setError('');
-    try {
-      const response = await fetch(access.arenaUrl + '/action', {
-        method: 'POST',
-        body: JSON.stringify({ type, token: session, ...details }),
-        signal: AbortSignal.timeout(6500)
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || '未能連接對戰伺服器。');
-      if (data.token) {
-        setClock(null);
-        setSession(data.token);
-        setState(data.state);
-        setConnected(false);
-      }
-      if (type === 'answer') setFeedback(data);
-    } catch (err) {
-      setError(err.message || '未能連接對戰伺服器。');
-    } finally {
-      busy.current = false;
-      setPending(false);
-    }
-  }
-
-  const phase = state?.phase;
-  const round = state?.round;
-  const reward = state?.reward;
-  React.useEffect(() => {
-    if (!session || !access || phase === 'finished' || phase === 'cancelled') return;
-    const controller = new AbortController();
-    const ping = () => fetch(access.arenaUrl + '/action', {
-      method: 'POST', signal: controller.signal,
-      body: JSON.stringify({ type: 'presence', token: session })
-    }).catch(() => {});
-    const timer = setInterval(ping, 15_000);
-    return () => { clearInterval(timer); controller.abort(); };
-  }, [session, access, phase === 'finished' || phase === 'cancelled']);
-
-  React.useEffect(() => {
-    if (!reward) return;
-    let active = true;
-    setRewardStatus('saving');
-    postCheckedMainApi_({ action: 'pet_room', command: 'arena_reward', reward }).then(response => {
-      if (active) setRewardStatus(response.rewardPoints);
-    }).catch(() => { if (active) setRewardStatus('error'); });
-    return () => { active = false; };
-  }, [reward, rewardRetry]);
-
-  const roundImages = JSON.stringify([state?.question?.image, ...(state?.question?.optionImages ?? [])].filter(Boolean));
-  const clockReady = clock !== null;
-  React.useEffect(() => {
-    if (phase !== 'loading' || !connected || !clockReady || !session || !access) return;
-    const controller = new AbortController();
-    const load = async () => {
-      try {
-        await Promise.all(JSON.parse(roundImages).map(url => {
-          const image = new Image();
-          image.src = url;
-          return image.decode();
-        }));
-        for (let attempt = 0; attempt < 3 && !controller.signal.aborted; attempt++) {
-          const response = await fetch(access.arenaUrl + '/action', {
-            method: 'POST', signal: controller.signal,
-            body: JSON.stringify({ type: 'images-ready', token: session, round })
-          }).catch(() => null);
-          if (response?.ok || response?.status === 409) break;
-        }
-      } catch {
-        // The server skips unplayable rounds for both students after the loading window.
-      }
-    };
-    void load();
-    return () => controller.abort();
-  }, [phase, round, roundImages, connected, clockReady, session, access]);
-
-  React.useEffect(() => {
-    zoom.current?.close();
-    setZoomImage('');
-  }, [round, phase === 'finished']);
-
-  const openImage = url => {
-    setZoomImage(url);
-    zoom.current?.showModal();
-  };
-  const leave = () => {
-    if (session && phase !== 'finished' && phase !== 'cancelled') {
-      void send('leave');
-    } else {
-      onBack();
-    }
-  };
-  const serverTime = now + (clock?.offset ?? 0);
-  const roundOpen = state?.phase === 'round' && clock && serverTime >= state.opens && serverTime < state.closes;
-  const showQuestion = state?.question && ((phase === 'round' && clock && serverTime >= state.opens) ||
-    (phase === 'reveal' && state.result));
-  const me = state?.players[state.you];
-  const hit = state?.result?.winner;
-  const hasHit = phase === 'reveal' && Number.isInteger(hit);
-  const visibleTopicCount = new Set(selectedTopics.map(id => arenaChapterNumber(id) ?? id)).size;
-  const lobbyTopics = new Map();
-  for (const label of state?.scope ?? []) {
-    const key = arenaChapterNumber(label) ?? label;
-    if (!lobbyTopics.has(key) || /^Ch\./i.test(label)) lobbyTopics.set(key, label);
-  }
-  const selectedCount = topics?.filter(topic => selectedTopics.includes(topic.id))
-    .reduce((total, topic) => total + topic.count, 0) ?? 0;
-  const enoughQuestions = selectedCount >= 10;
-  const won = state && state.winner === state.you;
-  const resultHeading = state?.winner === null ? '平手！' : won ? '你勝利了！' : '你輸了！';
-  let status = '';
-  if (state?.phase === 'cancelled') status = '房間已關閉';
-  else if (state && !connected) status = '正在重新連線…';
-  else if (state?.phase === 'lobby') status = state.players.length < 2 ? '等待對手加入' : '雙方準備後開始';
-  else if (phase === 'loading') status = '等待雙方載入題目圖片…';
-  else if (phase === 'skipped') status = '圖片載入逾時，跳過本題';
-  else if (state?.phase === 'reveal') status = !hasHit ? '本題無人得分' : hit === state.you ? '答對！對手 −1 HP' : '對手先答對！你 −1 HP';
-  else if (state?.phase === 'round') {
-    if (!clock) status = '正在同步倒數…';
-    else if (serverTime < state.opens) status = `準備 · ${Math.ceil((state.opens - serverTime) / 1000)}`;
-    else if (serverTime >= state.closes) status = '時間到！';
-    else if (pending) status = '正在提交…';
-    else if (feedback?.round === state.round && !feedback.correct) status = '答錯了，等待對手作答';
-    else if (me.attempted || feedback?.round === state.round) status = '答案已鎖定，等待結果';
-    else status = '搶答開始！';
-  }
-
-  return (
-    <main className="pet-arena">
-      <header className="pet-arena-header">
-        <button type="button" onClick={leave} disabled={pending}>
-          {state && phase !== 'finished' && phase !== 'cancelled' ? '放棄對戰' : '← 返回'}
-        </button>
-        <h1>問答對戰</h1>
-        {state && <span>房間 {state.code}</span>}
-      </header>
-      {!state ? (
-        <div className="pet-arena-lobby">
-          <h2>選擇出戰寵物</h2>
-          {!access && !error && <p role="status">{signedIn ? '正在載入你的寵物…' : '請返回首頁並登入學校 Google 帳戶。'}</p>}
-          <div className="pet-arena-pick">
-            {access?.pets.map(item => (
-              <button key={item.id} type="button" aria-pressed={pet === item.id} disabled={pending}
-                onClick={() => setPet(item.id)}>
-                <span className="pet-arena-sprite" style={{ backgroundImage: `url(${spriteUrl(item.id)})` }} />
-                {petLabel(item)}
-              </button>
-            ))}
-          </div>
-          {access && <fieldset className="pet-arena-scope" disabled={pending}>
-            <legend>題目範圍</legend>
-            {topicsError ? <button type="button" onClick={() => setTopicsRetry(retry => retry + 1)}>題目範圍載入失敗，重試</button>
-              : !topics || !arenaScope ? <p role="status">正在載入題目範圍…</p>
-              : <>
-                <div className="pet-arena-scope-actions">
-                  <p>已選 {visibleTopicCount} 個課題 · 共 {selectedCount} 題</p>
-                  <button type="button" onClick={() => {
-                    setArenaScope({ enableCore: !!chapters.length, selectedChapters: chapters,
-                      enableElective: !!electives.length, selectedElectives: electives });
-                    setExtraTopics(otherTopics.map(topic => topic.id));
-                  }}>全選課題</button>
-                  <button type="button" onClick={() => {
-                    setArenaScope(scope => ({ ...scope, selectedChapters: [], selectedElectives: [] }));
-                    setExtraTopics([]);
-                  }}>清空課題</button>
-                </div>
-                <div className="pet-arena-scope-selector dark">
-                  <QuestionScopeSelector settings={arenaScope} setSettings={setArenaScope}
-                    chapters={chapters} electives={electives} />
-                </div>
-                {!!otherTopics.length && <div className="pet-arena-topics" aria-label="其他課題">
-                  {otherTopics.map(topic => <label key={topic.id}>
-                    <input type="checkbox" checked={extraTopics.includes(topic.id)}
-                      onChange={event => {
-                        const { checked } = event.target;
-                        setExtraTopics(ids => checked ? [...ids, topic.id] : ids.filter(id => id !== topic.id));
-                      }} />
-                    <span>{topic.label}（{topic.count} 題）</span>
-                  </label>)}
-                </div>}
-              </>}
-          </fieldset>}
-          {!enoughQuestions && <p role="status">請選擇合共至少 10 題的課題。</p>}
-          <button type="button" disabled={!pet || !topics || !enoughQuestions || pending}
-            onClick={() => send('create', { ticket: access.ticket, pet, topics: selectedTopics.length === topicIds.length ? [] : selectedTopics })}>建立房間</button>
-          <form onSubmit={event => { event.preventDefault(); void send('join', { ticket: access.ticket, pet, code }); }}>
-            <label htmlFor="arena-code">房間代碼</label>
-            <input id="arena-code" inputMode="numeric" autoComplete="off" maxLength={6} value={code}
-              onChange={event => setCode(event.target.value.replace(/\D/g, ''))} />
-            <button disabled={!pet || code.length !== 6 || pending}>加入房間</button>
-          </form>
-        </div>
-      ) : phase === 'finished' ? (
-        <section className="pet-arena-result" aria-label="對戰結果">
-          <h2 role="status">{resultHeading}</h2>
-          <p>{state.finishReason === 'inactive'
-            ? state.forfeited == null ? '雙方超過 1 分鐘沒有回應' : state.forfeited === state.you ? '你超過 1 分鐘沒有回應' : '對手超過 1 分鐘沒有回應'
-            : state.finishReason === 'give-up' ? state.forfeited === state.you ? '你已放棄對戰' : '對手已放棄對戰'
-            : `共 ${state.totalQuestions || 10} 題`}</p>
-          <ul>{state.players.map((player, index) => (
-            <li key={index}>{petLabel(player.pet)}{index === state.you ? '（你）' : ''} · {player.hp} / 20 HP</li>
-          ))}</ul>
-          {reward && <div aria-live="polite">
-            {rewardStatus === 'saving' || rewardStatus === null ? '正在儲存親密度獎勵…'
-              : rewardStatus === 'error' ? <button type="button" onClick={() => setRewardRetry(attempt => attempt + 1)}>重試領取親密度</button>
-              : rewardStatus === 0 ? '出戰寵物的親密度或對戰獎勵已達上限' : `${petLabel(me.pet)} 親密度 +${rewardStatus}`}
-          </div>}
-          <button type="button" onClick={onBack}>返回首頁</button>
-        </section>
-      ) : (
-        <>
-          {phase === 'lobby' && <p className="pet-arena-room-scope">
-            題目範圍：{lobbyTopics.size ? [...lobbyTopics.values()].join('、') : '全部課題'}
-          </p>}
-          <div className="pet-arena-stage" key={`${state.round}:${hasHit}`}>
-            {[0, 1].map(index => {
-              const fighter = state.players[index];
-              const action = hasHit ? hit === index ? ' is-attacking' : ' is-hit' : '';
-              return <div className={`pet-arena-fighter fighter-${index}${action}`} key={index}>
-                <div className="pet-arena-fighter-hud">
-                  <strong>{fighter ? petLabel(fighter.pet) : '等待對手'}{index === state.you ? ' · 你' : ''}</strong>
-                  <span>{fighter ? `${fighter.hp} / 20 HP` : '—'}</span>
-                  {fighter && <meter aria-label={`${petLabel(fighter.pet)} HP`} min={0} max={20} value={fighter.hp} />}
-                </div>
-                {fighter && <span className="pet-arena-combatant">
-                  <span className="pet-arena-sprite" style={{ backgroundImage: `url(${spriteUrl(fighter.pet.id)})`,
-                    '--face': (index === 0) === !!petRoomCatalog.find(item => item.art === fighter.pet.id)?.rightFacing ? 1 : -1 }} />
-                  {hasHit && hit !== index && <span className="pet-arena-impact" aria-hidden="true">−1</span>}
-                </span>}
-              </div>;
-            })}
-          </div>
-          <div className="pet-arena-round">
-            <strong role="status">{status}</strong>
-            {round > 0 && <span>第 {round} / {state.totalQuestions || 10} 題</span>}
-            {clock && connected && <small title="往返連線時間">{clock.rtt} ms</small>}
-            {state.phase === 'lobby' && <button type="button"
-              disabled={!connected || !clock || state.players.length !== 2 || loadedPets !== sprites || pending || me.ready}
-              onClick={() => send('ready')}>{me.ready ? '已準備' : '準備'}</button>}
-            {state.phase === 'round' && clock && serverTime >= state.opens && (
-              <span className="pet-arena-clock" aria-label="剩餘秒數">{Math.max(0, Math.ceil((state.closes - serverTime) / 1000))} 秒</span>
-            )}
-          </div>
-          {showQuestion && <section className="pet-arena-question" aria-label={`第 ${state.round} 題`}>
-            {state.question.text && <h2>{formatText(state.question.text)}</h2>}
-            {state.question.image && <button type="button" className="pet-arena-question-image"
-              onClick={() => openImage(state.question.image)}>
-              <img alt="題目圖片" src={state.question.image} />
-              <span>＋ 放大圖片</span>
-            </button>}
-            <div className="pet-arena-answers">
-              {state.question.options.map((option, index) => (
-                <button type="button" key={index} className={state.result?.correct === index ? 'is-correct' : ''}
-                  disabled={!roundOpen || !connected || pending || me.attempted || feedback?.round === state.round}
-                  onClick={() => send('answer', { round: state.round, choice: index })}>
-                  <span>{String.fromCharCode(65 + index)}</span>
-                  <span className="pet-arena-option-content">
-                    {formatText(option)}
-                    {state.question.optionImages?.[index] &&
-                      <img src={state.question.optionImages[index]} alt={`選項 ${String.fromCharCode(65 + index)} 圖片`} />}
-                  </span>
-                  {state.result?.correct === index && <span aria-label="正確答案">✓</span>}
-                </button>
-              ))}
-            </div>
-          </section>}
-        </>
-      )}
-      <dialog ref={zoom} className="pet-arena-image-dialog" aria-label="題目圖片">
-        <form method="dialog"><button>關閉圖片 ×</button></form>
-        {zoomImage && <img src={zoomImage} alt="放大的題目圖片" />}
-      </dialog>
-      {error && <p className="pet-arena-error" role="alert">{error}</p>}
-    </main>
-  );
 }

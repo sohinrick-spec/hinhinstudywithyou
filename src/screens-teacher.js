@@ -762,13 +762,3 @@ function TeacherStatsScreen({ onBack, leaderboardData, currentUserName, question
     </div>
   );
 }
-
-const ERROR_TAGS = [
-  { id: 'careless',  label: '#粗心大意', color: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300 border-yellow-300 dark:border-yellow-700' },
-  { id: 'concept',   label: '#概念模糊', color: 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 border-red-300 dark:border-red-700' },
-  { id: 'vocab',     label: '#名詞忘記', color: 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 border-purple-300 dark:border-purple-700' },
-  { id: 'diagram',   label: '#圖表看不懂', color: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700' },
-  { id: 'trap',      label: '#題目陷阱', color: 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 border-orange-300 dark:border-orange-700' },
-];
-
-const SPACED_REP_DAYS = 7; // 超過幾天算記憶衰退

@@ -1,15 +1,28 @@
 {
   "name": "hinhinstudywithyou",
   "private": true,
+  "type": "module",
   "version": "1.0.0",
   "scripts": {
+    "dev": "vite",
+    "preview": "vite preview",
     "check": "node scripts/check.mjs",
-    "build": "node scripts/build.mjs"
+    "build": "vite build"
   },
   "devDependencies": {
     "@babel/core": "7.26.10",
     "@babel/preset-env": "7.26.9",
     "@babel/preset-react": "7.26.3",
-    "terser": "5.39.0"
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.7.1",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^3.4.19",
+    "terser": "5.39.0",
+    "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "framer-motion": "^10.18.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   }
 }

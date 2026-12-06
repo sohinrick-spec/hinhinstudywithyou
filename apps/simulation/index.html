@@ -8,7 +8,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -21,8 +21,11 @@
   
   <style>
     body {
-      background-color: #f3f4f6;
-      font-family: "Noto Sans TC", "Microsoft JhengHei", "微軟正黑體", "Apple LiGothic", "蘋果儷中黑", sans-serif;
+      background:
+        radial-gradient(ellipse 70% 50% at 10% 0%, rgba(31, 138, 141, 0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 45% at 92% 8%, rgba(52, 104, 171, 0.10) 0%, transparent 55%),
+        linear-gradient(180deg, #f4f8f9 0%, #edf4f6 100%);
+      font-family: "Space Grotesk", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
@@ -52,12 +55,12 @@
     
     <div class="text-center mb-4">
       <div class="inline-flex flex-col items-center gap-2 mb-3">
-        <img src="https://i.imgur.com/wZLVI47.jpeg" alt="HinHin Biology Logo" class="w-16 h-16 rounded-full object-cover border-2 border-emerald-100 shadow-md">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 text-xs font-semibold tracking-wide uppercase">
+        <img src="https://i.imgur.com/wZLVI47.jpeg" referrerpolicy="no-referrer" alt="HinHin Biology Logo" class="w-16 h-16 rounded-full object-cover border-2 border-teal-100 shadow-md">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-700 text-xs font-semibold tracking-wide uppercase">
           <i class="fa-solid fa-flask-vial animate-pulse"></i> Interactive Simulation
         </div>
       </div>
-      <h1 class="text-3xl md:text-4xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600">
+      <h1 class="text-3xl md:text-4xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-[#157175] via-[#1f8a8d] to-[#26548f]">
         HinHin 生物學模擬器
       </h1>
       <p class="text-gray-500 text-sm mt-2 font-medium">點擊下方選單進入互動式模擬</p>

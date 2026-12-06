@@ -3,14 +3,37 @@ import { spawnSync } from "node:child_process";
 import { transformFileSync } from "@babel/core";
 
 const fail = message => { console.error("FAIL:", message); process.exitCode = 1; };
-const index = fs.readFileSync("index.html", "utf8");
-const sourceScripts = [...index.matchAll(/<script\b([^>]*\btype=["']text\/babel["'][^>]*)><\/script>/g)];
-if (!sourceScripts.length) fail("index.html should list Babel source scripts for the production compiler");
 
-for (const match of sourceScripts) {
-  const src = match[1].match(/\bsrc=["']([^"']+)["']/)?.[1]?.split("?")[0];
-  if (!src || !fs.existsSync(src)) {
-    fail(`Missing frontend script: ${src || "(no src attribute)"}`);
+const index = fs.readFileSync("index.html", "utf8");
+if (!index.includes('src="/src/main.jsx"')) {
+  fail("index.html should load the Vite entry module /src/main.jsx");
+}
+if (index.includes("@babel/standalone") || index.includes("cdn.tailwindcss.com")) {
+  fail("index.html should not load runtime Babel or Tailwind CDN");
+}
+
+const frontendModules = [
+  "src/config.js",
+  "src/utils.js",
+  "src/api.js",
+  "src/toast.js",
+  "src/hooks.js",
+  "src/components.js",
+  "src/screens-home.js",
+  "src/screen-arena.js",
+  "src/screens-practice.js",
+  "src/screens-teacher.js",
+  "src/screens-review-shop.js",
+  "src/screens-result.js",
+  "src/assignment-screens.js",
+  "src/daily-quest.js",
+  "src/app.js",
+  "apps/flipped-classroom/main.jsx"
+];
+
+for (const src of frontendModules) {
+  if (!fs.existsSync(src)) {
+    fail(`Missing frontend script: ${src}`);
     continue;
   }
   try {
@@ -55,4 +78,4 @@ if (!fs.existsSync(backendPath)) {
   if (recurring.includes("Utilities.sleep(")) fail("Recurring assignments should not sleep between sheet writes");
 }
 
-if (!process.exitCode) console.log(`Checks passed (${sourceScripts.length} frontend scripts and main backend)`);
+if (!process.exitCode) console.log(`Checks passed (${frontendModules.length} frontend modules and main backend)`);

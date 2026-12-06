@@ -1,5 +1,8 @@
 /* Show each update once without interrupting a quiz or a pending submission. */
-let currentAppVersion = document.currentScript?.dataset.appVersion || '';
+let currentAppVersion =
+  (typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '') ||
+  document.currentScript?.dataset.appVersion ||
+  '';
 const announcedVersions = new Set();
 window.__APP_STATE__ = { gameState: 'start' };
 

@@ -16,6 +16,16 @@ function FlashCard({
 
   const [imgRefreshKey, setImgRefreshKey] = useState(0);
   const [isRefreshSpinning, setIsRefreshSpinning] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    try { return localStorage.getItem('bio_sound_fx') !== 'false'; } catch (_) { return true; }
+  });
+  const toggleSound = useCallback(() => {
+    setSoundEnabled(prev => {
+      const next = !prev;
+      try { localStorage.setItem('bio_sound_fx', next ? 'true' : 'false'); } catch (_) {}
+      return next;
+    });
+  }, []);
 
   const shuffledData = useMemo(() => {
     if (!data) return [];
@@ -37,8 +47,11 @@ function FlashCard({
     setShowAnswer(true);
     const isCorrect = item.origIdx === resolveCorrectIndex(data.correctIndex);
     setIsAnswerCorrect(isCorrect);
+    if (soundEnabled) {
+      playQuizSound(isCorrect ? (comboCount >= 2 ? 'combo' : 'correct') : 'wrong');
+    }
     onSubmit(isCorrect, item.text, item.origIdx);
-  }, [showAnswer, isSkipping, data, onSubmit]);
+  }, [showAnswer, isSkipping, data, onSubmit, soundEnabled, comboCount]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -206,6 +219,15 @@ function FlashCard({
               <span className="hidden sm:inline">刷新圖片</span>
             </button>
           )}
+          <button
+            type="button"
+            onClick={toggleSound}
+            title={soundEnabled ? '關閉答題音效' : '開啟答題音效'}
+            aria-label={soundEnabled ? '關閉答題音效' : '開啟答題音效'}
+            className="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-gray-500 dark:text-gray-300 flex items-center justify-center text-xs transition-colors"
+          >
+            <i className={`fas ${soundEnabled ? 'fa-volume-high text-indigo-600 dark:text-indigo-300' : 'fa-volume-xmark'}`}></i>
+          </button>
           <GameTimer startTime={startTime} />
         </div>
         <span className="text-gray-400 dark:text-gray-500 text-xs font-medium flex-shrink-0">{currentIndex + 1} / {totalCount}</span>
@@ -251,11 +273,11 @@ function FlashCard({
                     handleOptionClick(idx, item);
                   }}
                   className={`practice-option text-left p-2.5 sm:p-3 rounded-xl border-2 transition-all flex flex-col items-center justify-center ${cls}`}>
-                  <div className="flex items-start w-full mb-1 text-left">
-                    <span className="w-5 h-5 rounded-full border border-gray-300 dark:border-gray-500 flex items-center justify-center mr-2 mt-0.5 text-[10px] font-black shrink-0 dark:text-gray-200">
+                  <div className="flex items-start w-full mb-1 text-left gap-2">
+                    <kbd className="w-6 h-6 rounded-lg border border-gray-300 dark:border-gray-500 bg-gray-50 dark:bg-gray-700/80 shadow-[0_1px_0_rgba(0,0,0,0.08)] flex items-center justify-center mt-0.5 text-[11px] font-mono font-bold shrink-0 text-gray-700 dark:text-gray-200">
                       {String.fromCharCode(65 + idx)}
-                    </span>
-                    <span className="text-sm text-gray-700 dark:text-gray-200 break-words whitespace-pre-line">
+                    </kbd>
+                    <span className="text-sm text-gray-700 dark:text-gray-200 break-words whitespace-pre-line flex-1">
                       {formatText(item.text)}
                     </span>
                   </div>
