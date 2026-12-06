@@ -1,5 +1,5 @@
 function FlashCard({
-  data, onSubmit, currentIndex, totalCount, startTime,
+  data, onSubmit, onQuit, isGuest = false, currentIndex, totalCount, startTime,
   mySkipCards = 0, onUseSkipCard, isSkipping = false,
   isWrongBookMode = false, wrongBookStreak = 0, onExitWrongBook,
   isSpeedrun = false, speedrunRemainingMs = 0,
@@ -13,6 +13,7 @@ function FlashCard({
   const [selectedIdx, setSelectedIdx] = useState(null);
   const [isAnswerCorrect, setIsAnswerCorrect] = useState(null);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [showQuitConfirm, setShowQuitConfirm] = useState(false);
 
   const [imgRefreshKey, setImgRefreshKey] = useState(0);
   const [isRefreshSpinning, setIsRefreshSpinning] = useState(false);
@@ -55,6 +56,10 @@ function FlashCard({
 
   useEffect(() => {
     const onKey = (e) => {
+      if (showQuitConfirm) {
+        if (e.key === 'Escape') setShowQuitConfirm(false);
+        return;
+      }
       if (showAnswer || !shuffledData.length) return;
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
 
@@ -68,7 +73,7 @@ function FlashCard({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [showAnswer, shuffledData, handleOptionClick]);
+  }, [showQuitConfirm, showAnswer, shuffledData, handleOptionClick]);
 
   const handleRefreshImages = useCallback(() => {
     const urls = collectImageUrls(data);
@@ -206,9 +211,25 @@ function FlashCard({
       })()}
 
       <div className="flex justify-between items-center mb-4 border-b border-gray-100 dark:border-gray-700 pb-3 gap-2">
-        <span className="px-2 py-1 bg-blue-50 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300 rounded text-[10px] font-bold uppercase tracking-wider flex-shrink-0">
-          {categoryText}
-        </span>
+        <div className="flex items-center gap-2 min-w-0">
+          {onQuit && (
+            <button
+              type="button"
+              onClick={() => {
+                if (results.length === 0) onQuit();
+                else setShowQuitConfirm(true);
+              }}
+              title="退出練習並返回主頁"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-rose-50 dark:hover:bg-rose-900/30 text-gray-600 dark:text-gray-300 hover:text-rose-600 dark:hover:text-rose-300 border border-gray-200 dark:border-gray-600 text-xs font-bold transition-colors shrink-0"
+            >
+              <i className="fas fa-home text-[11px]"></i>
+              <span className="hidden sm:inline">返回主頁</span>
+            </button>
+          )}
+          <span className="px-2 py-1 bg-blue-50 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300 rounded text-[10px] font-bold uppercase tracking-wider truncate">
+            {categoryText}
+          </span>
+        </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           {hasAnyImage && (
             <button
@@ -310,6 +331,56 @@ function FlashCard({
       )}
 
       <ImageLightbox src={data.question_img} isOpen={isLightboxOpen} onClose={() => setIsLightboxOpen(false)} />
+
+      {showQuitConfirm && onQuit && (
+        <div
+          className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
+          onClick={() => setShowQuitConfirm(false)}
+        >
+          <div
+            className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 p-5 w-full max-w-sm space-y-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center text-base shrink-0">
+                <i className="fas fa-right-from-bracket"></i>
+              </span>
+              <h3 className="text-base font-extrabold text-gray-800 dark:text-gray-100">確定退出本次練習？</h3>
+            </div>
+            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+              {isWrongBookMode
+                ? '退出後會直接返回主頁，你剛才已完成題目的錯題複習進度會自動保留。'
+                : isGuest
+                  ? '訪客模式退出後不會保留本次練習紀錄。'
+                  : (() => {
+                      const wrongSoFar = results.filter(r => !r.isCorrect && !r.skipped).length;
+                      return wrongSoFar > 0
+                        ? `退出後本次練習不會計算成績或建立練習紀錄，但剛才答錯的 ${wrongSoFar} 題已自動加入錯題本方便日後複習。`
+                        : '退出後本次練習不會計算成績或建立練習紀錄（答錯的題目會保留在錯題本中）。';
+                    })()}
+            </p>
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowQuitConfirm(false)}
+                className="flex-1 py-2.5 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 text-sm font-bold transition"
+              >
+                繼續練習
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowQuitConfirm(false);
+                  onQuit();
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition"
+              >
+                確定返回主頁
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -399,7 +470,10 @@ function LeaderboardScreen({ onBack, leaderboardData, userName, loadingRank }) {
   );
 }
 
-function StatsScreen({ onBack, userName, leaderboardData, wrongBookCount, wrongBook }) {
+function StatsScreen({
+  onBack, userName, leaderboardData, wrongBookCount, wrongBook,
+  questionPool = [], onPracticeChapters, onShowWrongBook
+}) {
   const [timeRange, setTimeRange] = useState(7);
   const isTeacherUser = isTeacher(userName);
   const [selectedStudent, setSelectedStudent] = useState('');
@@ -414,71 +488,338 @@ function StatsScreen({ onBack, userName, leaderboardData, wrongBookCount, wrongB
   }, [leaderboardData, isTeacherUser]);
 
   const viewingUser = isTeacherUser && selectedStudent ? selectedStudent : userName;
+  const isViewingSelf = viewingUser === userName;
+
+  const activeWrongBook = useMemo(() => {
+    if (isTeacherUser && selectedStudent && leaderboardData?.wrongBookAll) {
+      return leaderboardData.wrongBookAll[selectedStudent] || {};
+    }
+    return wrongBook || {};
+  }, [isTeacherUser, selectedStudent, leaderboardData, wrongBook]);
 
   const records = useMemo(
     () => getStudentRecords(leaderboardData?.records, viewingUser),
     [leaderboardData, viewingUser]
   );
-  const user = useMemo(() => findUser(leaderboardData, viewingUser), [leaderboardData, viewingUser]);
 
-  const { totalAttempts, totalCorrect, totalQuestions, avgAccuracy } = useMemo(() => {
-    let totalCorrect = 0, totalQuestions = 0;
+  const metrics = useMemo(() => {
+    let totalCorrect = 0, totalQuestions = 0, totalTimeMs = 0, timedQuestions = 0;
+    const recent14Dates = new Set();
+    const cutoff14 = Date.now() - 14 * 24 * 60 * 60 * 1000;
+    const sessionAccs = [];
+
     for (let i = 0; i < records.length; i++) {
-      const st = parseScoreTotal(records[i]);
+      const r = records[i];
+      const st = parseScoreTotal(r);
       if (!st) continue;
       totalCorrect += st.score;
       totalQuestions += st.total;
+      sessionAccs.push(Math.max(0, Math.min(100, (st.score / st.total) * 100)));
+
+      const tMs = Number(r[4]) || 0;
+      if (tMs > 0 && tMs < st.total * 300000) {
+        totalTimeMs += tMs;
+        timedQuestions += st.total;
+      }
+
+      const ds = extractRecordDateStr(r);
+      if (ds) {
+        const dt = Date.parse(ds + 'T00:00:00Z');
+        if (!isNaN(dt) && dt >= cutoff14) recent14Dates.add(ds);
+      }
     }
-    const avg = totalQuestions > 0
-      ? Math.max(0, Math.min(100, (totalCorrect / totalQuestions * 100)))
+
+    const avgAccuracy = totalQuestions > 0
+      ? Math.max(0, Math.min(100, (totalCorrect / totalQuestions) * 100))
       : 0;
+    const avgSecPerQ = timedQuestions > 0 ? (totalTimeMs / timedQuestions) / 1000 : 0;
+
+    let recentAvg = null;
+    let recentDelta = null;
+    if (sessionAccs.length >= 3) {
+      const recentSlice = sessionAccs.slice(-5);
+      recentAvg = recentSlice.reduce((a, b) => a + b, 0) / recentSlice.length;
+      if (sessionAccs.length >= 6) {
+        const prevSlice = sessionAccs.slice(-10, -5);
+        const prevAvg = prevSlice.reduce((a, b) => a + b, 0) / prevSlice.length;
+        recentDelta = recentAvg - prevAvg;
+      }
+    }
+
     return {
       totalAttempts: records.length,
       totalCorrect,
       totalQuestions,
-      avgAccuracy: avg
+      avgAccuracy,
+      avgSecPerQ,
+      activeDays14: recent14Dates.size,
+      recentAvg,
+      recentDelta
     };
   }, [records]);
 
-const chapterStats = useMemo(() => computeChapterStats(records, wrongBook), [records, wrongBook]);
+  const chapterStats = useMemo(() => computeChapterStats(records, activeWrongBook), [records, activeWrongBook]);
+
   const weakSpots = useMemo(
     () => chapterStats
       .filter(c => c.reliability !== 'low')
-      .slice() // 避免修改原陣列
+      .slice()
       .sort((a, b) => a.accuracy - b.accuracy)
       .slice(0, 3),
     [chapterStats]
   );
+
+  const coverageInfo = useMemo(() => {
+    const practicedNums = new Set();
+    for (const c of chapterStats) {
+      const m = String(c.chapter || '').match(/^Ch\.(\d+)/i);
+      if (m) practicedNums.add(Number(m[1]));
+    }
+    const unpracticed = ALL_CHAPTERS.filter(n => !practicedNums.has(n));
+    return {
+      practicedCount: practicedNums.size,
+      totalCore: ALL_CHAPTERS.length,
+      pct: ALL_CHAPTERS.length > 0 ? Math.round((practicedNums.size / ALL_CHAPTERS.length) * 100) : 0,
+      unpracticed
+    };
+  }, [chapterStats]);
+
+  const wrongAnalysis = useMemo(() => {
+    const entries = Object.values(activeWrongBook || {});
+    const now = Date.now();
+    const decayMs = SPACED_REP_DAYS * 24 * 60 * 60 * 1000;
+    const tagCounts = {};
+    let almostClear = 0, inProgress = 0, untouched = 0, decayed = 0, highWrong = 0;
+
+    for (const e of entries) {
+      const s = e.correctStreak || 0;
+      if (s >= CONFIG.WRONG_BOOK_MASTERY_THRESHOLD - 1) almostClear++;
+      else if (s >= 1) inProgress++;
+      else untouched++;
+
+      const lastRev = e.lastReviewAt || e.addedAt || 0;
+      if (lastRev && now - lastRev > decayMs) decayed++;
+      if ((e.wrongCount || 0) >= 3) highWrong++;
+
+      for (const tid of (e.tags || [])) {
+        tagCounts[tid] = (tagCounts[tid] || 0) + 1;
+      }
+    }
+
+    const totalStars = entries.length * CONFIG.WRONG_BOOK_MASTERY_THRESHOLD;
+    const earnedStars = entries.reduce((sum, e) => sum + Math.min(CONFIG.WRONG_BOOK_MASTERY_THRESHOLD, e.correctStreak || 0), 0);
+    const clearPct = totalStars > 0 ? Math.round((earnedStars / totalStars) * 100) : 100;
+
+    const topTags = ERROR_TAGS
+      .map(t => ({ ...t, count: tagCounts[t.id] || 0 }))
+      .filter(t => t.count > 0)
+      .sort((a, b) => b.count - a.count);
+
+    return {
+      total: entries.length,
+      almostClear,
+      inProgress,
+      untouched,
+      decayed,
+      highWrong,
+      clearPct,
+      topTags
+    };
+  }, [activeWrongBook]);
+
+  const studyRecommendations = useMemo(() => {
+    const tips = [];
+
+    if (metrics.totalAttempts === 0) {
+      tips.push({
+        id: 'first_step',
+        priority: 'high',
+        icon: '🚀',
+        title: '先做一次 10–15 題「單一章節」診斷練習',
+        desc: '聚焦 1–2 課操練可以讓系統精準識別你的強弱章節，並自動把失分題收錄到錯題本。',
+        tone: 'indigo'
+      });
+      return tips;
+    }
+
+    // 1. Weakest chapter precision drill
+    const urgentWeak = weakSpots.filter(w => w.accuracy < 75);
+    if (urgentWeak.length > 0) {
+      const topWeak = urgentWeak[0];
+      const chMatch = String(topWeak.chapter || '').match(/^Ch\.(\d+)/i);
+      const chNum = chMatch ? Number(chMatch[1]) : null;
+      const sims = getSimulationsForCategory(topWeak.chapter);
+      tips.push({
+        id: 'weak_chapter',
+        priority: 'high',
+        icon: '🎯',
+        title: `優先突破弱項：${topWeak.chapter}（正確率 ${topWeak.accuracy}%）`,
+        desc: urgentWeak.length > 1
+          ? `除了 ${topWeak.chapter}，${urgentWeak.slice(1).map(w => `${w.chapter} (${w.accuracy}%)`).join('、')} 亦低於 75%。建議先集中單章操練 15 題，徹底釐清核心定義與因果機制。`
+          : `此課目前低於 75% 穩固線。建議只選 ${topWeak.chapter} 做 15 題專項操練，配合錯題詳解重溫失分點。`,
+        tone: 'rose',
+        actionLabel: isViewingSelf && chNum && onPracticeChapters ? `立即特訓 Ch.${chNum}` : null,
+        onAction: chNum && onPracticeChapters ? () => onPracticeChapters([chNum], 15) : null,
+        simLink: sims[0] || null
+      });
+    }
+
+    // 2. Wrong book urgency (decayed or almost-clear)
+    if (wrongAnalysis.decayed > 0) {
+      tips.push({
+        id: 'decay_review',
+        priority: 'high',
+        icon: '⏰',
+        title: `防止記憶衰退：有 ${wrongAnalysis.decayed} 題錯題超過 ${SPACED_REP_DAYS} 天未複習`,
+        desc: '根據遺忘曲線，超過一週未重溫的錯題很容易在考試再錯。建議今天花 5 分鐘先過一遍這些舊錯題。',
+        tone: 'amber',
+        actionLabel: isViewingSelf && onShowWrongBook ? '前往錯題本複習' : null,
+        onAction: onShowWrongBook || null
+      });
+    } else if (wrongAnalysis.almostClear > 0) {
+      tips.push({
+        id: 'almost_clear',
+        priority: 'medium',
+        icon: '🔥',
+        title: `趁勝追擊：有 ${wrongAnalysis.almostClear} 題只差 1 次答對就能消滅！`,
+        desc: '這些題目你已連續答對 2 次，今天再答對 1 次即可徹底清出錯題本，大幅鞏固長期記憶。',
+        tone: 'emerald',
+        actionLabel: isViewingSelf && onShowWrongBook ? '立即去清零' : null,
+        onAction: onShowWrongBook || null
+      });
+    } else if (wrongAnalysis.total >= 5) {
+      tips.push({
+        id: 'wrong_backlog',
+        priority: 'medium',
+        icon: '📚',
+        title: `累積 ${wrongAnalysis.total} 題待突破錯題，建議「溫舊重於刷新」`,
+        desc: '每消滅 1 題錯題比盲目做 5 題新題更能提升 DSE 分數。建議把錯題本壓低至 5 題以下再擴展新範圍。',
+        tone: 'amber',
+        actionLabel: isViewingSelf && onShowWrongBook ? '打開錯題本' : null,
+        onAction: onShowWrongBook || null
+      });
+    }
+
+    // 3. Speed vs accuracy / trend coaching
+    if (metrics.avgSecPerQ > 0 && metrics.avgSecPerQ < 10 && metrics.avgAccuracy < 72) {
+      tips.push({
+        id: 'pace_fast',
+        priority: 'medium',
+        icon: '🐢',
+        title: `答題偏快（平均 ${metrics.avgSecPerQ.toFixed(1)} 秒/題），小心審題失誤`,
+        desc: 'HKDSE 生物 MC 常見陷阱字眼（如「不正確」、「除……外」、圖表坐標單位）。建議每題多留 5 秒先排除兩個錯誤選項。',
+        tone: 'sky'
+      });
+    } else if (metrics.avgSecPerQ > 35 && metrics.avgAccuracy < 72) {
+      tips.push({
+        id: 'pace_slow',
+        priority: 'medium',
+        icon: '🎬',
+        title: `每題思考時間較長（平均 ${metrics.avgSecPerQ.toFixed(0)} 秒/題）`,
+        desc: '這通常代表概念尚未連結成完整圖像。建議先看「翻轉課堂」短片或玩「互動模擬」建立直覺，再回來刷題速度會快一倍。',
+        tone: 'sky'
+      });
+    } else if (metrics.recentDelta !== null && metrics.recentDelta >= 5) {
+      tips.push({
+        id: 'trend_up',
+        priority: 'low',
+        icon: '📈',
+        title: `近期表現明顯進步（近 5 次正確率 +${metrics.recentDelta.toFixed(1)}%）`,
+        desc: '你的溫習方法正在奏效！保持每週至少 3–4 天的溫習節奏，並逐步加入未操練的章節擴闊覆蓋面。',
+        tone: 'emerald'
+      });
+    } else if (metrics.recentDelta !== null && metrics.recentDelta <= -5) {
+      tips.push({
+        id: 'trend_down',
+        priority: 'medium',
+        icon: '🧭',
+        title: `近 5 次正確率回落 ${Math.abs(metrics.recentDelta).toFixed(1)}%`,
+        desc: '可能剛接觸較難的新課題或溫習疲勞。建議先縮小範圍至單一章節重整基礎，並為錯題加上「錯誤類型標籤」找出癥結。',
+        tone: 'amber'
+      });
+    }
+
+    // 4. Top error tag strategy
+    if (wrongAnalysis.topTags.length > 0) {
+      const top = wrongAnalysis.topTags[0];
+      const tagAdvice = {
+        concept: '建議用自己的話寫下兩個易混概念的比較表（例如：有絲 vs 減數、滲透 vs 主動轉運），並寫進錯題筆記。',
+        careless: '做題時養成用手指或筆點讀關鍵字（NOT / 減少 / 同時）的習慣，答題前先覆核題幹問的是哪個構造。',
+        memory: '專有名詞與路徑容易靠死記遺忘，建議利用「互動模擬」視覺化流程，並隔 1 天、3 天、7 天重溫錯題本。',
+        graph: '閱讀實驗題與圖表時，先看 X/Y 軸單位與對照組（Control），再比較趨勢變化，切忌憑常識跳步作答。'
+      };
+      tips.push({
+        id: 'error_tag',
+        priority: 'medium',
+        icon: '🏷️',
+        title: `最常見失分模式：「${top.label}」（${top.count} 題）`,
+        desc: tagAdvice[top.id] || '持續為錯題分類並寫下反思筆記，可以顯著減少同類錯誤重複出現。',
+        tone: 'purple'
+      });
+    }
+
+    // 5. Coverage gap
+    if (coverageInfo.unpracticed.length > 0 && tips.length < 4) {
+      const nextBatch = coverageInfo.unpracticed.slice(0, 3);
+      tips.push({
+        id: 'coverage_gap',
+        priority: 'low',
+        icon: '🗺️',
+        title: `尚有 ${coverageInfo.unpracticed.length} 課核心課題未操練（已覆蓋 ${coverageInfo.pct}%）`,
+        desc: `未觸及章節包括 ${coverageInfo.unpracticed.slice(0, 6).map(n => `Ch.${n}`).join('、')}${coverageInfo.unpracticed.length > 6 ? ' 等' : ''}。建議每週補齊 1–2 個未溫章節，避免考前留下盲點。`,
+        tone: 'indigo',
+        actionLabel: isViewingSelf && onPracticeChapters ? `操練 ${nextBatch.map(n => `Ch.${n}`).join('·')}` : null,
+        onAction: onPracticeChapters ? () => onPracticeChapters(nextBatch, 15) : null
+      });
+    }
+
+    return tips.slice(0, 4);
+  }, [metrics, weakSpots, wrongAnalysis, coverageInfo, isViewingSelf, onPracticeChapters, onShowWrongBook]);
+
   const growthData = useMemo(() => computeDailyBestBattle(records, timeRange), [records, timeRange]);
 
-  const levelInfo = getLevelInfo(user?.totalQuestions || 0);
-  const totalQ = user?.totalQuestions || 0;
+  const paceLabel = metrics.avgSecPerQ <= 0 ? '—'
+    : metrics.avgSecPerQ < 10 ? (metrics.avgAccuracy >= 75 ? '敏捷熟練' : '略為偏急')
+    : metrics.avgSecPerQ <= 30 ? '節奏理想'
+    : '思考較長';
+
+  const toneStyles = {
+    rose:    'bg-rose-50/90 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/80 text-rose-800 dark:text-rose-200',
+    amber:   'bg-amber-50/90 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/80 text-amber-900 dark:text-amber-200',
+    emerald: 'bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/80 text-emerald-900 dark:text-emerald-200',
+    sky:     'bg-sky-50/90 dark:bg-sky-950/30 border-sky-200 dark:border-sky-800/80 text-sky-900 dark:text-sky-200',
+    purple:  'bg-purple-50/90 dark:bg-purple-950/30 border-purple-200 dark:border-purple-800/80 text-purple-900 dark:text-purple-200',
+    indigo:  'bg-indigo-50/90 dark:bg-indigo-950/30 border-indigo-200 dark:border-indigo-800/80 text-indigo-900 dark:text-indigo-200'
+  };
 
   return (
-    <div className="w-full max-w-5xl px-4 pb-10">
-      <div className="glass-panel p-4 md:p-6 rounded-2xl shadow-xl">
-       <div className="flex items-center justify-between mb-6 border-b border-gray-200 dark:border-gray-700 pb-4">
-          <div className="flex items-center gap-3">
-            <button onClick={onBack} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-slate-500 text-gray-600 dark:text-gray-300 text-sm font-medium transition-colors">
+    <div className="w-full max-w-5xl px-2 sm:px-4 pb-10">
+      <div className="glass-panel p-4 md:p-6 rounded-3xl shadow-xl border border-white/70 dark:border-slate-700/60">
+        <div className="flex items-center justify-between mb-5 border-b border-gray-200 dark:border-gray-700 pb-4 gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <button onClick={onBack} className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 text-sm font-bold transition-colors shrink-0">
               <i className="fas fa-arrow-left"></i>
               <span className="hidden sm:inline">返回</span>
             </button>
-            <h2 className="text-xl md:text-2xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
-              <i className="fas fa-chart-line text-indigo-600 dark:text-indigo-400"></i>
-              {selectedStudent ? `${shortenName(selectedStudent)} 的學習統計` : '我的學習統計'}
-            </h2>
+            <div className="min-w-0">
+              <h2 className="text-lg sm:text-2xl font-extrabold text-gray-800 dark:text-gray-100 flex items-center gap-2 truncate">
+                <i className="fas fa-chart-line text-indigo-600 dark:text-indigo-400"></i>
+                {selectedStudent ? `${shortenName(selectedStudent)} 的學習診斷` : '個人學習統計與診斷'}
+              </h2>
+              <p className="text-xs text-gray-500 dark:text-gray-400 hidden sm:block">聚焦弱項突破、課程覆蓋與答題節奏分析</p>
+            </div>
           </div>
-          <div className="flex flex-col items-end gap-2">
-            <span className="text-xs md:text-sm text-gray-500 dark:text-gray-400">
+          <div className="flex flex-col items-end gap-1.5 shrink-0">
+            <span className="text-xs font-bold text-gray-500 dark:text-gray-400">
               {shortenName(viewingUser)}
             </span>
             {isTeacherUser && (
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-gray-500 dark:text-gray-400">查看學生：</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] text-gray-500 dark:text-gray-400 hidden sm:inline">查看學生：</span>
                 <select
                   value={selectedStudent}
                   onChange={(e) => setSelectedStudent(e.target.value)}
-                  className="text-xs px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200"
+                  className="text-xs px-2.5 py-1.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200"
                 >
                   <option value="">我自己的統計</option>
                   {allStudents.map((student, i) => (
@@ -490,128 +831,217 @@ const chapterStats = useMemo(() => computeChapterStats(records, wrongBook), [rec
           </div>
         </div>
 
-        {totalAttempts === 0 && (
-          <div className="mb-6 p-6 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800 rounded-xl text-center">
-            <i className="fas fa-rocket text-4xl text-indigo-400 dark:text-indigo-300 mb-3"></i>
-            <p className="text-indigo-700 dark:text-indigo-300 font-bold">你還沒有練習記錄！</p>
-            <p className="text-indigo-500 dark:text-indigo-400 text-sm mt-1">完成第一局練習後，這裡就會顯示詳細統計。</p>
-          </div>
-        )}
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-          <KPICard icon="✏️" label="總答題數" value={Math.round(totalQuestions)} color="blue" />
-          <KPICard icon="🎯" label="平均正確率"
-            value={totalQuestions > 0 ? `${avgAccuracy.toFixed(1)}%` : '—'}
-            color={avgAccuracy >= 80 ? 'green' : avgAccuracy >= 60 ? 'orange' : 'red'} />
-          <KPICard icon="📝" label="練習次數" value={totalAttempts} color="purple" />
-          <KPICard icon="⭐" label="當前等級" value={`Lv.${levelInfo.level}`}
-            sub={levelInfo.title.replace(/^Lv\.\d+\s*/, '')} color="orange" />
+        {/* 1. 學習導向 KPI（已移除等級/金幣等遊戲化數據） */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+          <KPICard
+            icon="🎯"
+            label="平均正確率"
+            value={metrics.totalQuestions > 0 ? `${metrics.avgAccuracy.toFixed(1)}%` : '—'}
+            sub={metrics.recentDelta !== null
+              ? `近5次 ${metrics.recentDelta >= 0 ? '↗ +' : '↘ '}${metrics.recentDelta.toFixed(1)}%`
+              : `累計 ${Math.round(metrics.totalQuestions)} 題`}
+            color={metrics.avgAccuracy >= 80 ? 'green' : metrics.avgAccuracy >= 60 ? 'orange' : 'red'}
+          />
+          <KPICard
+            icon="🗺️"
+            label="核心課程覆蓋"
+            value={`${coverageInfo.practicedCount}/${coverageInfo.totalCore}`}
+            sub={`已溫習 ${coverageInfo.pct}% 課題`}
+            color="indigo"
+          />
+          <KPICard
+            icon="⏱️"
+            label="平均每題用時"
+            value={metrics.avgSecPerQ > 0 ? `${metrics.avgSecPerQ.toFixed(1)}s` : '—'}
+            sub={paceLabel}
+            color="blue"
+          />
+          <KPICard
+            icon="📌"
+            label="待清零錯題"
+            value={wrongAnalysis.total}
+            sub={wrongAnalysis.total === 0
+              ? '已全數清零 ✨'
+              : wrongAnalysis.almostClear > 0
+                ? `${wrongAnalysis.almostClear} 題只差 1 次消滅`
+                : `清零進度 ${wrongAnalysis.clearPct}%`}
+            color={wrongAnalysis.total === 0 ? 'green' : wrongAnalysis.decayed > 0 ? 'red' : 'purple'}
+          />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
-            <h3 className="font-bold text-gray-800 dark:text-gray-100 mb-3 flex items-center gap-2">
-              <i className="fas fa-bullseye text-indigo-500"></i>總體答題概況
+        {/* 2. 🎯 個人化學習建議（行動清單） */}
+        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-indigo-100 dark:border-slate-700 p-4 sm:p-5 mb-5 shadow-sm">
+          <div className="flex items-center justify-between mb-3 gap-2">
+            <h3 className="font-extrabold text-gray-800 dark:text-gray-100 flex items-center gap-2 text-base">
+              <i className="fas fa-graduation-cap text-indigo-600 dark:text-indigo-400"></i>
+              個人學習診斷與下一步建議
+            </h3>
+            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300">
+              依你的答題數據即時生成
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {studyRecommendations.map((tip) => (
+              <div key={tip.id} className={`p-3.5 rounded-2xl border flex flex-col justify-between gap-2.5 ${toneStyles[tip.tone] || toneStyles.indigo}`}>
+                <div>
+                  <div className="flex items-start gap-2 mb-1">
+                    <span className="text-lg leading-none mt-0.5">{tip.icon}</span>
+                    <h4 className="text-sm font-extrabold leading-snug">{tip.title}</h4>
+                  </div>
+                  <p className="text-xs opacity-90 leading-relaxed pl-7">{tip.desc}</p>
+                </div>
+                {(tip.actionLabel || tip.simLink) && (
+                  <div className="flex flex-wrap items-center gap-2 pl-7 pt-1">
+                    {tip.actionLabel && tip.onAction && (
+                      <button
+                        type="button"
+                        onClick={tip.onAction}
+                        className="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/70 hover:bg-white dark:hover:bg-slate-900 text-xs font-extrabold shadow-xs border border-current/20 transition active:scale-95 flex items-center gap-1.5"
+                      >
+                        <span>{tip.actionLabel}</span>
+                        <i className="fas fa-arrow-right text-[10px]"></i>
+                      </button>
+                    )}
+                    {tip.simLink && (
+                      <a
+                        href={encodeURI(tip.simLink.path)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-1.5 rounded-xl bg-white/70 dark:bg-slate-900/50 hover:bg-white dark:hover:bg-slate-900 text-[11px] font-bold border border-current/15 transition flex items-center gap-1"
+                      >
+                        <i className="fas fa-flask text-[10px]"></i>
+                        <span>{tip.simLink.title}</span>
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 3. 總體答題概況 + 錯題健康度與失分分析 */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
+            <h3 className="font-bold text-gray-800 dark:text-gray-100 mb-3 flex items-center gap-2 text-sm sm:text-base">
+              <i className="fas fa-bullseye text-indigo-500"></i>答題準確度與學習節奏
             </h3>
             <div className="flex items-center justify-around flex-wrap gap-4">
-              <DonutChart correct={Math.round(totalCorrect)} total={Math.round(totalQuestions)} />
-              <div className="space-y-2 text-sm">
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-green-500"></span>
-                  <span className="text-gray-700 dark:text-gray-200">答對 <b>{Math.round(totalCorrect)}</b> 題</span>
+              <DonutChart correct={Math.round(metrics.totalCorrect)} total={Math.round(metrics.totalQuestions)} />
+              <div className="space-y-2 text-xs sm:text-sm min-w-[150px]">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex items-center gap-2 text-gray-600 dark:text-gray-300"><span className="w-2.5 h-2.5 rounded-full bg-green-500"></span>答對題數</span>
+                  <b className="text-gray-900 dark:text-gray-100">{Math.round(metrics.totalCorrect)}</b>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-red-300"></span>
-                  <span className="text-gray-700 dark:text-gray-200">答錯 <b>{Math.round(totalQuestions - totalCorrect)}</b> 題</span>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex items-center gap-2 text-gray-600 dark:text-gray-300"><span className="w-2.5 h-2.5 rounded-full bg-red-300"></span>答錯題數</span>
+                  <b className="text-gray-900 dark:text-gray-100">{Math.round(metrics.totalQuestions - metrics.totalCorrect)}</b>
                 </div>
-                <div className="flex items-center gap-2 pt-2 border-t border-gray-100 dark:border-gray-700">
-                  <i className="fas fa-book-bookmark text-red-500"></i>
-                  <span className="text-gray-600 dark:text-gray-300 text-xs">錯題簿：<b>{wrongBookCount}</b> 題待複習</span>
+                <div className="flex items-center justify-between gap-3 pt-2 border-t border-gray-100 dark:border-gray-700">
+                  <span className="text-gray-500 dark:text-gray-400">完成練習次數</span>
+                  <b className="text-indigo-600 dark:text-indigo-300">{metrics.totalAttempts} 次</b>
                 </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-gray-500 dark:text-gray-400">近 14 天活躍</span>
+                  <b className="text-emerald-600 dark:text-emerald-400">{metrics.activeDays14} / 14 天</b>
+                </div>
+                {metrics.recentAvg !== null && (
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-gray-500 dark:text-gray-400">近 5 次平均</span>
+                    <b className="text-gray-800 dark:text-gray-100">{metrics.recentAvg.toFixed(1)}%</b>
+                  </div>
+                )}
               </div>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
-            <h3 className="font-bold text-gray-800 dark:text-gray-100 mb-3 flex items-center gap-2">
-              <i className="fas fa-gamepad text-purple-500"></i>遊戲化進度
-            </h3>
-            <div className="space-y-3">
-              <div>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="font-bold text-indigo-600 dark:text-indigo-400">{levelInfo.title}</span>
-                  <span className="text-gray-500 dark:text-gray-400">{levelInfo.currentExp}/{levelInfo.expNeeded} XP</span>
-                </div>
-                <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-3 overflow-hidden">
-                  <div className="bg-gradient-to-r from-indigo-500 to-purple-500 h-3 rounded-full transition-all duration-1000"
-                       style={{ width: `${levelInfo.progressPercent}%` }}></div>
-                </div>
-                <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1 text-right">
-                  距離 Lv.{levelInfo.level + 1} 還差 {levelInfo.questionsToNextLevel} 題
-                </p>
+          <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2 text-sm sm:text-base">
+                  <i className="fas fa-stethoscope text-rose-500"></i>錯題清零與失分結構
+                </h3>
+                {isViewingSelf && onShowWrongBook && wrongAnalysis.total > 0 && (
+                  <button
+                    type="button"
+                    onClick={onShowWrongBook}
+                    className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+                  >
+                    前往錯題本 →
+                  </button>
+                )}
               </div>
-              <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                <div className="bg-yellow-50 dark:bg-yellow-900/30 p-2 rounded-lg border border-yellow-100 dark:border-yellow-800">
-                  <div className="text-xl">🪙</div>
-                  <div className="text-yellow-700 dark:text-yellow-400 font-bold text-base">{user?.coins || 0}</div>
-                  <div className="text-yellow-600 dark:text-yellow-300 text-[10px]">金幣</div>
-                </div>
-                <div className="bg-blue-50 dark:bg-blue-900/30 p-2 rounded-lg border border-blue-100 dark:border-blue-800">
-                  <div className="text-xl">🛡️</div>
-                  <div className="text-blue-700 dark:text-blue-400 font-bold text-base">{user?.shields || 0}</div>
-                  <div className="text-blue-600 dark:text-blue-300 text-[10px]">護盾</div>
-                </div>
-                <div className="bg-green-50 dark:bg-green-900/30 p-2 rounded-lg border border-green-100 dark:border-green-800">
-                  <div className="text-xl">🃏</div>
-                  <div className="text-green-700 dark:text-green-400 font-bold text-base">{user?.skipCards || 0}</div>
-                  <div className="text-green-600 dark:text-green-300 text-[10px]">跳題卡</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 mb-6">
-          <h3 className="font-bold text-gray-800 dark:text-gray-100 mb-3 flex items-center gap-2">
-            <i className="fas fa-award text-amber-500"></i>成就徽章
-          </h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {ACHIEVEMENT_TIERS.map(a => {
-              const unlocked = totalQ >= a.target;
-              const pct = Math.min(100, Math.round(totalQ / a.target * 100));
-              return (
-                <div key={a.id} className={`p-3 rounded-xl border text-center transition-all ${
-                  unlocked
-                    ? 'bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/30 dark:to-orange-900/30 border-amber-300 dark:border-amber-700 shadow-md'
-                    : 'bg-gray-50 dark:bg-gray-700/30 border-gray-200 dark:border-gray-700 opacity-70'
-                }`}>
-                  <div className={`text-3xl mb-1 ${unlocked ? '' : 'grayscale opacity-40'}`}>{a.icon}</div>
-                  <div className="text-xs font-bold text-gray-700 dark:text-gray-200">{a.label}</div>
-                  <div className="text-[10px] text-gray-500 dark:text-gray-400 mb-1">{a.desc}</div>
-                  {unlocked ? (
-                    <span className="text-[10px] bg-amber-200 dark:bg-amber-800 text-amber-800 dark:text-amber-200 px-2 py-0.5 rounded-full font-bold">
-                      ✓ 已解鎖
-                    </span>
-                  ) : (
-                    <div>
-                      <div className="w-full bg-gray-200 dark:bg-slate-500 rounded-full h-1.5 mt-1">
-                        <div className="bg-amber-400 h-1.5 rounded-full" style={{width: `${pct}%`}}></div>
-                      </div>
-                      <span className="text-[10px] text-gray-500 dark:text-gray-400">{totalQ}/{a.target}</span>
+              {wrongAnalysis.total === 0 ? (
+                <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 text-center">
+                  <div className="text-2xl mb-1">🎉</div>
+                  <div className="text-sm font-bold text-emerald-700 dark:text-emerald-300">目前零錯題！</div>
+                  <div className="text-xs text-emerald-600/80 dark:text-emerald-400 mt-0.5">繼續挑戰新章節或高難度題目保持狀態。</div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div>
+                    <div className="flex justify-between text-xs mb-1">
+                      <span className="font-bold text-gray-700 dark:text-gray-200">整體錯題掌握度</span>
+                      <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{wrongAnalysis.clearPct}%</span>
                     </div>
+                    <div className="w-full h-2.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-teal-500 rounded-full transition-all duration-700"
+                        style={{ width: `${wrongAnalysis.clearPct}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                    <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/25 border border-emerald-200/70 dark:border-emerald-800">
+                      <div className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">{wrongAnalysis.almostClear}</div>
+                      <div className="text-[10px] text-emerald-700 dark:text-emerald-300 font-bold">只差1次消滅</div>
+                    </div>
+                    <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-900/25 border border-amber-200/70 dark:border-amber-800">
+                      <div className="text-base font-extrabold text-amber-600 dark:text-amber-400">{wrongAnalysis.inProgress}</div>
+                      <div className="text-[10px] text-amber-700 dark:text-amber-300 font-bold">進度 1/3</div>
+                    </div>
+                    <div className="p-2 rounded-xl bg-rose-50 dark:bg-rose-900/25 border border-rose-200/70 dark:border-rose-800">
+                      <div className="text-base font-extrabold text-rose-600 dark:text-rose-400">{wrongAnalysis.untouched}</div>
+                      <div className="text-[10px] text-rose-700 dark:text-rose-300 font-bold">待突破 0/3</div>
+                    </div>
+                  </div>
+
+                  {wrongAnalysis.topTags.length > 0 ? (
+                    <div className="pt-2 border-t border-gray-100 dark:border-gray-700 space-y-1.5">
+                      <div className="text-[11px] font-bold text-gray-500 dark:text-gray-400">已標記失分原因分布</div>
+                      {wrongAnalysis.topTags.slice(0, 3).map(tag => {
+                        const pct = Math.round((tag.count / wrongAnalysis.total) * 100);
+                        return (
+                          <div key={tag.id} className="flex items-center gap-2 text-xs">
+                            <span className="w-20 truncate text-gray-600 dark:text-gray-300 font-medium">{tag.label}</span>
+                            <div className="flex-1 h-2 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                              <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${Math.max(8, pct)}%` }} />
+                            </div>
+                            <span className="w-10 text-right font-mono text-[11px] text-gray-500 dark:text-gray-400">{tag.count} 題</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-gray-400 dark:text-gray-500 pt-1">
+                      💡 小貼士：在錯題本為題目標記「錯誤類型」（如概念混淆、審題失誤），這裡會自動分析你的主要失分原因。
+                    </p>
                   )}
                 </div>
-              );
-            })}
+              )}
+            </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 mb-6">
+        {/* 4. 知識點掌握圖譜 + 弱項一鍵特訓 */}
+        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4 mb-5">
           <h3 className="font-bold text-gray-800 dark:text-gray-100 mb-2 flex items-center gap-2">
             <i className="fas fa-compass text-green-500"></i>知識點掌握圖譜
           </h3>
           <p className="text-[11px] text-gray-500 dark:text-gray-400 mb-3">
-            ※ 每格代表一個章節；<b>格內數字 = 正確率</b>，<b>顏色深淺 = 可信度</b>。範圍越窄的練習（如只選 Ch.5）提供越可靠的章節資訊（1.0 分）；一次選 10 章平均分則每章僅 0.1 分。
+            ※ 每格代表一個章節；<b>格內數字 = 正確率</b>，<b>顏色深淺 = 可信度</b>。單章專注練習可提供最高精準度的學習診斷。
           </p>
 
           {chapterStats.length === 0 ? (
@@ -623,32 +1053,69 @@ const chapterStats = useMemo(() => computeChapterStats(records, wrongBook), [rec
               <div className="flex-1 min-w-0">
                 <ChapterMasteryGrid data={chapterStats} />
               </div>
-              <div className="md:w-60 flex-shrink-0">
-                <h4 className="font-bold text-sm text-red-600 dark:text-red-400 mb-2">
-                  <i className="fas fa-exclamation-triangle mr-1"></i>需要加強的章節（Top 3）
-                </h4>
-                <p className="text-[11px] text-gray-500 dark:text-gray-400 mb-2">
-                  ※ 僅列出可信度「中」或「高」的章節，避免被低可信度資料誤導
-                </p>
-                {weakSpots.length === 0 ? (
-                  <div className="text-sm text-gray-500 dark:text-gray-400 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-100 dark:border-green-800">
-                    <i className="fas fa-check-circle text-green-500 mr-1"></i>
-                    目前尚未累積足夠可信的章節資料。請多做「單一章節」的專注練習！
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {weakSpots.map((w, i) => (
-                      <div key={i} className="flex items-center gap-2 p-2 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/50">
-                        <span className="text-sm font-bold text-red-700 dark:text-red-400">#{i + 1}</span>
-                        <div className="flex-1">
-                          <div className="text-sm text-gray-700 dark:text-gray-200 font-medium">{w.chapter}</div>
-                          <div className="text-[10px] text-gray-500 dark:text-gray-400">
-                            ≈{w.total} 題 · 可信度 {w.reliability === 'high' ? '高' : '中'}
+              <div className="md:w-64 flex-shrink-0 space-y-3">
+                <div>
+                  <h4 className="font-bold text-sm text-rose-600 dark:text-rose-400 mb-2">
+                    <i className="fas fa-exclamation-triangle mr-1"></i>需要優先加強（Top 3）
+                  </h4>
+                  {weakSpots.length === 0 ? (
+                    <div className="text-xs text-gray-500 dark:text-gray-400 p-3 bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-100 dark:border-green-800">
+                      <i className="fas fa-check-circle text-green-500 mr-1"></i>
+                      尚未累積足夠可信的單章數據，建議多做「單一章節」專注操練！
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {weakSpots.map((w, i) => {
+                        const chM = String(w.chapter || '').match(/^Ch\.(\d+)/i);
+                        const chNum = chM ? Number(chM[1]) : null;
+                        return (
+                          <div key={i} className="flex items-center gap-2 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200/70 dark:border-rose-900/50">
+                            <span className="text-xs font-extrabold text-rose-700 dark:text-rose-400">#{i + 1}</span>
+                            <div className="flex-1 min-w-0">
+                              <div className="text-sm text-gray-800 dark:text-gray-100 font-bold truncate">{w.chapter}</div>
+                              <div className="text-[10px] text-gray-500 dark:text-gray-400">
+                                ≈{w.total} 題 · 可信度 {w.reliability === 'high' ? '高' : '中'}
+                              </div>
+                            </div>
+                            <span className="text-sm font-extrabold text-rose-600 dark:text-rose-400">{w.accuracy}%</span>
+                            {isViewingSelf && chNum && onPracticeChapters && (
+                              <button
+                                type="button"
+                                onClick={() => onPracticeChapters([chNum], 15)}
+                                title={`特訓 Ch.${chNum}`}
+                                className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold shrink-0 transition"
+                              >
+                                特訓
+                              </button>
+                            )}
                           </div>
-                        </div>
-                        <span className="text-sm font-bold text-red-600 dark:text-red-400 w-12 text-right">{w.accuracy}%</span>
-                      </div>
-                    ))}
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {coverageInfo.unpracticed.length > 0 && (
+                  <div className="p-2.5 rounded-xl bg-gray-50 dark:bg-gray-900/40 border border-gray-200 dark:border-gray-700">
+                    <div className="text-[11px] font-bold text-gray-600 dark:text-gray-300 mb-1.5">
+                      未操練課題（{coverageInfo.unpracticed.length} 課）
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {coverageInfo.unpracticed.slice(0, 12).map(n => (
+                        <button
+                          key={n}
+                          type="button"
+                          disabled={!isViewingSelf || !onPracticeChapters}
+                          onClick={() => onPracticeChapters?.([n], 10)}
+                          className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition disabled:cursor-default"
+                        >
+                          Ch.{n}
+                        </button>
+                      ))}
+                      {coverageInfo.unpracticed.length > 12 && (
+                        <span className="text-[10px] text-gray-400 self-center px-1">+{coverageInfo.unpracticed.length - 12}</span>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
@@ -656,18 +1123,19 @@ const chapterStats = useMemo(() => computeChapterStats(records, wrongBook), [rec
           )}
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 mb-6">
+        {/* 5. 成長曲線 */}
+        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4 mb-5">
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
             <h3 className="font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
-              <i className="fas fa-chart-line text-indigo-500"></i>成長曲線
+              <i className="fas fa-chart-line text-indigo-500"></i>表現成長曲線
             </h3>
             <div className="flex gap-1">
               {[7, 30].map(d => (
                 <button key={d} onClick={() => setTimeRange(d)}
-                  className={`px-3 py-1 text-xs rounded-lg font-medium transition ${
+                  className={`px-3 py-1 text-xs rounded-lg font-bold transition ${
                     timeRange === d
                       ? 'bg-indigo-600 text-white'
-                      : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-500'
+                      : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-600'
                   }`}>
                   過去 {d} 天
                 </button>
@@ -676,15 +1144,13 @@ const chapterStats = useMemo(() => computeChapterStats(records, wrongBook), [rec
           </div>
           <LineChart data={growthData} />
           <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-2 text-center">
-            💡 每個資料點顯示當日所有練習中<b>最高戰況分數</b>，懸停可查看正確率與練習次數
+            💡 每個資料點顯示當日最佳表現，懸停可查看當日正確率與練習次數
           </p>
         </div>
 
-        <button onClick={onBack} className="w-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-slate-500 text-gray-700 dark:text-gray-200 font-bold py-3 rounded-xl transition-colors">
+        <button onClick={onBack} className="w-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-700 dark:text-gray-200 font-bold py-3 rounded-2xl transition-colors">
           <i className="fas fa-arrow-left mr-2"></i>返回主頁
         </button>
-
-
       </div>
     </div>
   );

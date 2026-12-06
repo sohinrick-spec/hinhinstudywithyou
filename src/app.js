@@ -482,8 +482,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     setGameState('playing');
   }, [questionPool, filterPoolFor, settings, wrongBook, currentUser, toast, resetAntiCheat]);
 
-  const startWrongBookSession = useCallback((customQuestions = null) => {
-    // 魔王模式傳入 customQuestions（死穴題列表），否則用全部錯題
+  const startWrongBookSession = useCallback((customQuestions = null, modeLabel = '') => {
     const questionById = new Map((questionPool || []).map(q => [String(getQuestionId(q)), q]));
     const rawQuestions = customQuestions
       ? customQuestions.filter(Boolean)
@@ -492,7 +491,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
           .filter(q => q && isQuestionComplete(q));
 
     if (rawQuestions.length === 0) {
-      return toast(customQuestions ? "目前沒有符合條件的死穴題！答錯 3 次以上的題目才會出現。" : "錯題簿是空的，快去練習累積錯題吧！", "info", 3000);
+      return toast(customQuestions ? "目前篩選條件下沒有可複習的錯題。" : "錯題簿是空的，快去練習累積錯題吧！", "info", 3000);
     }
     const qs = shuffleArray(rawQuestions);
     setQuestions(qs);
@@ -510,9 +509,9 @@ const [mySkipCards, setMySkipCards] = useState(0);
     setTimerStart(Date.now());
     setGameState('playing');
     toast(
-      customQuestions
-        ? `💀 魔王特訓開始！共 ${qs.length} 題死穴題，連續答對 ${CONFIG.WRONG_BOOK_MASTERY_THRESHOLD} 次才能消滅！`
-        : `開始複習 ${qs.length} 題錯題！連續答對 ${CONFIG.WRONG_BOOK_MASTERY_THRESHOLD} 次即可移除。`,
+      modeLabel
+        ? `${modeLabel}（共 ${qs.length} 題），連續答對 ${CONFIG.WRONG_BOOK_MASTERY_THRESHOLD} 次即可消滅！`
+        : `開始複習 ${qs.length} 題錯題！連續答對 ${CONFIG.WRONG_BOOK_MASTERY_THRESHOLD} 次即可消滅。`,
       "info", 4000
     );
   }, [questionPool, wrongBook, toast]);
@@ -725,6 +724,49 @@ const [mySkipCards, setMySkipCards] = useState(0);
     lastSubmittedIndexRef.current = Infinity;
     setGameState('wrongbook');
   }, []);
+
+  const handleQuitSession = useCallback(() => {
+    clearTimeout(answerAdvanceTimerRef.current);
+    speedrunEndedRef.current = true;
+    const wrongCount = results.filter(r => !r.isCorrect && !r.skipped).length;
+    const wasWrongBook = isWrongBookMode;
+
+    setActiveAssignment(null);
+    setIsWrongBookMode(false);
+    setComboCount(0);
+    setShowComboEffect(null);
+    setQuestions([]);
+    setResults([]);
+    setIndex(0);
+    skipRequestRef.current = null;
+    setIsSkipping(false);
+    lastSubmittedIndexRef.current = -1;
+    if (leaderboardData && typeof leaderboardData.cumulativeCorrect === 'number') {
+      setCumulativeCorrect(leaderboardData.cumulativeCorrect);
+    }
+
+    if (!wasWrongBook && wrongCount > 0 && !isGuest && userName && userName !== "訪客 (未登入)") {
+      toast(`已返回主頁（不記錄本次成績；${wrongCount} 題答錯題目已加入錯題本）`, "info", 3800);
+    } else if (wasWrongBook) {
+      toast("已返回主頁（已完成題目的錯題複習進度已保留）", "info", 3000);
+    } else {
+      toast("已退出練習（本次不記錄成績）", "info", 2800);
+    }
+    setGameState('start');
+  }, [results, isWrongBookMode, isGuest, userName, leaderboardData, toast]);
+
+  const startChapterDrill = useCallback((chapterNumbers, count = 15) => {
+    const validChapters = (chapterNumbers || []).map(Number).filter(n => !isNaN(n));
+    if (!validChapters.length) return;
+    startSession(null, {
+      enableCore: true,
+      selectedChapters: validChapters,
+      enableElective: false,
+      selectedElectives: [],
+      count,
+      showHints: settings.showHints
+    });
+  }, [startSession, settings.showHints]);
 
   const handleRestart = useCallback(() => {
     setGameState('start');
@@ -1065,6 +1107,9 @@ const [mySkipCards, setMySkipCards] = useState(0);
               leaderboardData={leaderboardData}
               wrongBookCount={wrongBookCount}
               wrongBook={wrongBook}
+              questionPool={questionPool}
+              onPracticeChapters={startChapterDrill}
+              onShowWrongBook={() => setGameState('wrongbook')}
             />
           </motion.div>
         )}
@@ -1154,6 +1199,8 @@ const [mySkipCards, setMySkipCards] = useState(0);
               key={currentIndex}
               data={questions[currentIndex]}
               onSubmit={handleQuestionSubmit}
+              onQuit={handleQuitSession}
+              isGuest={isGuest || userName === "訪客 (未登入)"}
               currentIndex={currentIndex}
               totalCount={questions.length}
               startTime={timerStart}
