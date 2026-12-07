@@ -137,3 +137,34 @@ body.logged-in .S97_PB-IFa7d {
 .combo-border-rainbow {
   animation: rainbow-glow 1.6s linear infinite;
 }
+
+/* 3D Flashcard flip (with WebKit/Safari support) */
+.fc-scene {
+  perspective: 1400px;
+  -webkit-perspective: 1400px;
+}
+.fc-card-3d {
+  position: relative;
+  width: 100%;
+  min-height: 360px;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fc-card-3d.is-flipped {
+  transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg);
+}
+.fc-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(0deg);
+}
+.fc-face-back {
+  transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg);
+}

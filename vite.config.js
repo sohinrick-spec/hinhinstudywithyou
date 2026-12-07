@@ -34,7 +34,8 @@ const SHARED_CORE_EXPORTS = [
   'buildStudentFormMap', 'resolveStudentForm', 'normalizeNameForMatch',
   'getSimulationsForCategory', 'LoadingImage', 'KPICard', 'DonutChart', 'RadarChart',
   'LineChart', 'BarChart', 'MasteryMatrix', 'ChapterMasteryGrid', 'CollapsibleSection',
-  'DailyTrendChart', 'QuestionScopeSelector', 'StatsScreen', 'petRoomCatalog'
+  'DailyTrendChart', 'QuestionScopeSelector', 'StatsScreen', 'petRoomCatalog',
+  'shuffleArray', 'preloadImage', 'playQuizSound'
 ];
 
 const LAZY_CHUNKS = {
@@ -52,6 +53,11 @@ const LAZY_CHUNKS = {
     resolved: path.resolve(__dirname, 'src/__lazy_arena__.jsx'),
     source: 'src/screen-arena.js',
     exports: 'export default PetArena;'
+  },
+  'virtual:hinhin-flashcards': {
+    resolved: path.resolve(__dirname, 'src/__lazy_flashcards__.jsx'),
+    source: 'src/screen-flashcards.js',
+    exports: 'export default FlashcardDeckScreen;'
   }
 };
 

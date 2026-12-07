@@ -21,6 +21,7 @@ const frontendModules = [
   "src/components.js",
   "src/screens-home.js",
   "src/screen-arena.js",
+  "src/screen-flashcards.js",
   "src/screens-practice.js",
   "src/screens-teacher.js",
   "src/screens-review-shop.js",
@@ -78,7 +79,7 @@ try {
       }
     }
   }
-  for (const lazyFile of ["src/screen-arena.js", "src/screens-teacher.js", "src/assignment-screens.js"]) {
+  for (const lazyFile of ["src/screen-arena.js", "src/screen-flashcards.js", "src/screens-teacher.js", "src/assignment-screens.js"]) {
     const ast = parseSync(fs.readFileSync(lazyFile, "utf8"), {
       babelrc: false, configFile: false, presets: ["@babel/preset-react"], sourceType: "script"
     });
@@ -105,7 +106,8 @@ if (!fs.existsSync(backendPath)) {
 } else {
   const backend = fs.readFileSync(backendPath, "utf8");
   const petRoom = fs.readFileSync("backend/PetRoom.gs", "utf8");
-  const syntax = spawnSync(process.execPath, ["--check"], { input: backend + "\n" + petRoom, encoding: "utf8" });
+  const flashcardsGs = fs.readFileSync("backend/Flashcards.gs", "utf8");
+  const syntax = spawnSync(process.execPath, ["--check"], { input: backend + "\n" + petRoom + "\n" + flashcardsGs, encoding: "utf8" });
   if (syntax.status !== 0) fail(`Backend syntax check failed: ${syntax.stderr || syntax.stdout}`);
 
   const post = backend.slice(backend.indexOf("function doPost(e)"), backend.indexOf("\nfunction ", backend.indexOf("function doPost(e)") + 10));
@@ -122,7 +124,7 @@ if (!fs.existsSync(backendPath)) {
 
   if (!post.includes("lock.tryLock(10000)") || !post.includes("if (lockAcquired)") || !post.includes("finally {\n        lock.releaseLock();")) fail("doPost must guard lock acquisition and release");
   if (!(post.indexOf("action === 'verify_admin'") < post.indexOf("lock.tryLock(10000)"))) fail("verify_admin should run before taking the write lock");
-  if (!(post.indexOf("if (action !== 'get_assignment_report')") < post.indexOf("lock.tryLock(10000)"))) fail("read-only assignment reports should run before taking the write lock");
+  if (!(post.indexOf("if (action !== 'get_assignment_report'") < post.indexOf("lock.tryLock(10000)"))) fail("read-only assignment reports should run before taking the write lock");
   if (!post.includes('return handlePetRoom_(userSheet, payload,') || post.indexOf('lock.tryLock(10000)') > post.indexOf("action === 'pet_room'")) fail("Pet room writes must use the shared quiz wallet lock");
   if (!petRoom.includes('!user.sub') || !petRoom.includes('state.subject === user.sub')) fail("Pet room must use verified Google account ownership");
   if (!recurring.includes("if (!lock.tryLock(30000))")) fail("Recurring assignment job must stop when the lock is unavailable");

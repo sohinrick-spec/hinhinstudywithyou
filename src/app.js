@@ -6,6 +6,7 @@ const AssignmentReportScreen = React.lazy(() =>
   import('virtual:hinhin-assignments').then((m) => ({ default: m.AssignmentReportScreen }))
 );
 const PetArena = React.lazy(() => import('virtual:hinhin-arena'));
+const FlashcardDeckScreen = React.lazy(() => import('virtual:hinhin-flashcards'));
 
 function LazyScreenFallback() {
   return (
@@ -20,6 +21,7 @@ function BiologyFlashcardApp() {
 
   const toast = useToast();
   const [gameState, setGameState] = useState('start');
+  const [flashcardLaunchConfig, setFlashcardLaunchConfig] = useState({ direction: 'term-to-def', autoStart: false });
   const [userName, setUserName]   = usePersistedUser();
   const [isGuest, setIsGuest]     = useState(false);
   const [isDark, setIsDark]       = useDarkMode();
@@ -814,7 +816,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
   const canShowWrongBookBtn = gameState === 'start' && userName && userName !== "訪客 (未登入)";
 
   const isEmbeddedApp = gameState === 'flipped' || gameState === 'simulation' || gameState === 'reflection';
-  const showAppShell  = gameState !== 'playing' && gameState !== 'pet-arena';
+  const showAppShell  = gameState !== 'playing' && gameState !== 'pet-arena' && gameState !== 'flashcards';
   const isSignedInReal = Boolean(userName && !isGuest && userName !== "訪客 (未登入)");
 
   const appTabs = [
@@ -1000,8 +1002,8 @@ const [mySkipCards, setMySkipCards] = useState(0);
         </header>
       )}
 
-      {/* 測驗專注模式下的精簡夜間模式按鈕 */}
-      {gameState === 'playing' && (
+      {/* 測驗 / 閃卡專注模式下的精簡夜間模式按鈕 */}
+      {(gameState === 'playing' || gameState === 'flashcards') && (
         <button
           type="button"
           aria-label={isDark ? '切換淺色模式' : '切換深色模式'}
@@ -1060,9 +1062,16 @@ const [mySkipCards, setMySkipCards] = useState(0);
       <AnimatePresence mode="wait">
         {gameState === 'start' && (
           <motion.div key="start" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="w-full flex justify-center">
-           <StartScreen
+            <StartScreen
               onStart={() => startSession()}
               onQuickStart={startQuickSession}
+              onShowFlashcards={(opts = {}) => {
+                setFlashcardLaunchConfig({
+                  direction: opts.direction || 'term-to-def',
+                  autoStart: Boolean(opts.autoStart)
+                });
+                setGameState('flashcards');
+              }}
               lastSavedScopeLabel={lastSavedScopeLabel}
               leaderboardData={leaderboardData}
               profileLoading={loadingRank}
@@ -1094,6 +1103,21 @@ const [mySkipCards, setMySkipCards] = useState(0);
 
         {gameState === 'pet-arena' && (
           <PetArena key="pet-arena" signedIn={Boolean(userName && !isGuest && userName !== "訪客 (未登入)")} onBack={() => setGameState('start')} />
+        )}
+
+        {gameState === 'flashcards' && (
+          <motion.div key="flashcards" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} className="w-full flex justify-center">
+            <FlashcardDeckScreen
+              userName={userName}
+              isGuest={isGuest || userName === "訪客 (未登入)"}
+              isOnline={isOnline}
+              initialSettings={settings}
+              initialDirection={flashcardLaunchConfig.direction}
+              autoStart={flashcardLaunchConfig.autoStart}
+              onBack={() => setGameState('start')}
+              onWalletChange={refetchLeaderboard}
+            />
+          </motion.div>
         )}
 
         {gameState === 'leaderboard' && (

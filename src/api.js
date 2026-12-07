@@ -279,5 +279,32 @@ const api = {
   async updateAssignment(payload) {
     const res = await postMainApi_({ action: "update_assignment", token: __ADMIN_TOKEN__, ...payload });
     return res.json();
+  },
+  async fetchFlashcards() {
+    if (this._flashcardDeckPromise) return this._flashcardDeckPromise;
+    this._flashcardDeckPromise = fetch('./assets/flashcards/deck.json')
+      .then(async (response) => {
+        if (!response.ok) throw new Error('閃卡題庫載入失敗');
+        const data = await response.json();
+        if (!data || !Array.isArray(data.cards)) throw new Error('閃卡資料格式異常');
+        return data;
+      })
+      .catch((err) => {
+        this._flashcardDeckPromise = null;
+        throw err;
+      });
+    return this._flashcardDeckPromise;
+  },
+  async getFlashcardProgress() {
+    return postCheckedMainApi_({ action: "flashcard_get" });
+  },
+  async syncFlashcardReviews({ reviews, completeRound = false, scope = '', durationMs = 0 }) {
+    return postCheckedMainApi_({
+      action: "flashcard_sync",
+      reviews,
+      completeRound,
+      scope,
+      durationMs
+    });
   }
 };

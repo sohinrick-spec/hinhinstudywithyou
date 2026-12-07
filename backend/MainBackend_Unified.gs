@@ -203,7 +203,7 @@ function doPost(e) {
 
     // Reports are read-only. Every other route can write and must serialize
     // its read-modify-write work against concurrent submissions.
-    if (action !== 'get_assignment_report' && action !== 'get_home_data') {
+    if (action !== 'get_assignment_report' && action !== 'get_home_data' && action !== 'flashcard_get') {
       lock = LockService.getScriptLock();
       lockAcquired = lock.tryLock(10000);
       if (!lockAcquired) {
@@ -242,6 +242,12 @@ function doPost(e) {
     
     if (action === 'pet_room') {
       return handlePetRoom_(userSheet, payload, doc.getSheetByName("MCQ_Pool"));
+    }
+
+    if (action === 'flashcard_get') {
+      return handleFlashcardGet_(doc, payload);
+    } else if (action === 'flashcard_sync') {
+      return handleFlashcardSync_(doc, userSheet, payload);
     }
 
     if (action === 'get_home_data') {

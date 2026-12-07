@@ -113,7 +113,7 @@ function QuestionScopeSelector({ settings, setSettings, chapters = ALL_CHAPTERS,
 }
 
 function StartScreen({
-  onStart, onQuickStart, lastSavedScopeLabel = '',
+  onStart, onQuickStart, onShowFlashcards, lastSavedScopeLabel = '',
   leaderboardData, userName, setUserName,
   isGuest, setIsGuest, onShowShop, onShowLeaderboard,
   onShowFlipped, onShowSimulation, onShowReflection,
@@ -124,8 +124,19 @@ function StartScreen({
   isAdminUnlocked,
   onShowPetArena, profileLoading = false, profileError = null, onRetryProfile, petRoomDemo = false
 }) {
-  const [scopeOpen, setScopeOpen] = React.useState(false);
-  React.useEffect(() => { setScopeOpen(false); }, [userName]);
+  const [revisionMethod, setRevisionMethod] = React.useState(null); // null | 'flashcards' | 'mcq'
+  const [fcDirection, setFcDirection] = React.useState(() => {
+    try {
+      return localStorage.getItem('bio_flashcard_dir_v1') || 'term-to-def';
+    } catch (_) {
+      return 'term-to-def';
+    }
+  });
+  const selectFcDirection = useCallback((dir) => {
+    setFcDirection(dir);
+    try { localStorage.setItem('bio_flashcard_dir_v1', dir); } catch (_) {}
+  }, []);
+  React.useEffect(() => { setRevisionMethod(null); }, [userName]);
   const user = useMemo(() => findUser(leaderboardData, userName), [leaderboardData, userName]);
   const levelInfo = getLevelInfo(user?.totalQuestions || 0);
   const isSignedInProfile = !!userName && userName !== "訪客 (未登入)";
@@ -153,20 +164,29 @@ function StartScreen({
     setUserName("");
   };
 
-  const isCoreValid     = !settings.enableCore     || settings.selectedChapters.length >= 1;
-  const isElectiveValid = !settings.enableElective || (settings.selectedElectives && settings.selectedElectives.length >= 1);
-  const isAnyMode       = settings.enableCore || settings.enableElective;
-  const questionPoolReady = mcqCount > 0;
-  const canChooseScope  = !!userName && questionPoolReady && !questionLoadError;
-  const canStart        = canChooseScope && isAnyMode && isCoreValid && isElectiveValid;
+  const isCoreValid           = !settings.enableCore     || settings.selectedChapters.length >= 1;
+  const isElectiveValid       = !settings.enableElective || (settings.selectedElectives && settings.selectedElectives.length >= 1);
+  const isAnyMode             = settings.enableCore || settings.enableElective;
+  const questionPoolReady     = mcqCount > 0;
+  const canChooseScope        = !!userName && questionPoolReady && !questionLoadError;
+  const isScopeSelectionValid = isAnyMode && isCoreValid && isElectiveValid;
+  const canStartMcq           = canChooseScope && isScopeSelectionValid;
+  const canStartFlashcards    = !!userName && isScopeSelectionValid;
+  const sessionQCount         = settings.count ?? CONFIG.QUESTIONS_PER_SESSION;
 
-  const startBtnText = !userName ? "請先驗證學生身分"
+  const mcqStartBtnText = !userName ? "請先驗證學生身分"
     : questionLoadError ? "題庫載入失敗，請重試"
     : !questionPoolReady ? "題庫載入中..."
     : !isAnyMode ? "請選擇至少一種模式"
     : !isCoreValid ? "核心課題需選至少1課"
     : !isElectiveValid ? "選修單元需選至少1個"
-    : `確認並開始（${settings.count ?? CONFIG.QUESTIONS_PER_SESSION} 題）`;
+    : `開始 MC題目溫習（${sessionQCount} 題）`;
+
+  const fcStartBtnText = !userName ? "請先驗證學生身分"
+    : !isAnyMode ? "請選擇至少一種模式"
+    : !isCoreValid ? "核心課題需選至少1課"
+    : !isElectiveValid ? "選修單元需選至少1個"
+    : "開始 Flash card 關鍵字溫習（20 張／輪）";
 
   const isLoggedIn = Boolean(userName);
 
@@ -245,8 +265,8 @@ function StartScreen({
               )}
             </div>
 
-            {/* ⚡ Compact One-Tap Quick Start + Custom Practice Bento Card */}
-            <div className="glass-panel p-3.5 sm:p-4 rounded-3xl shadow-lg border border-white/70 dark:border-slate-700/60 space-y-2.5">
+            {/* ⚡ One-Tap Quick Start: Step 1 Choose Method -> Step 2 Select Scope -> Start */}
+            <div className="glass-panel p-3.5 sm:p-4 rounded-3xl shadow-lg border border-white/70 dark:border-slate-700/60 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="w-6 h-6 rounded-lg bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-xs">
@@ -273,78 +293,219 @@ function StartScreen({
                 </div>
               )}
 
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  disabled={!canChooseScope}
-                  onClick={() => onQuickStart?.('warmup10')}
-                  className="group px-2.5 py-2 rounded-xl text-left border border-indigo-200/80 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/40 hover:border-indigo-400 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/50 active:scale-[0.98] transition-all disabled:opacity-45 disabled:cursor-not-allowed min-w-0"
-                >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs sm:text-sm font-extrabold text-gray-800 dark:text-gray-100 truncate">🔥 熱身</span>
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/80 text-indigo-700 dark:text-indigo-300 shrink-0">10題</span>
-                  </div>
-                </button>
+              {/* Step 1: Choose Revision Method */}
+              <div className="space-y-1.5">
+                <div className="text-xs font-bold text-gray-500 dark:text-gray-400">
+                  1. 選擇溫習方式
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {onShowFlashcards && (
+                    <button
+                      type="button"
+                      disabled={!userName}
+                      aria-pressed={revisionMethod === 'flashcards'}
+                      aria-controls="practice-scope"
+                      onClick={() => setRevisionMethod((m) => (m === 'flashcards' ? null : 'flashcards'))}
+                      className={`p-3 rounded-2xl text-left border-2 transition-all active:scale-[0.99] disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-between gap-2.5 ${
+                        revisionMethod === 'flashcards'
+                          ? 'border-sky-500 dark:border-sky-400 bg-gradient-to-br from-sky-50 via-emerald-50/70 to-rose-50/70 dark:from-sky-950/60 dark:via-emerald-950/40 dark:to-rose-950/40 ring-2 ring-sky-400/30 shadow-md'
+                          : 'border-amber-200/80 dark:border-slate-700 bg-gradient-to-br from-sky-50/70 via-emerald-50/50 to-rose-50/70 dark:from-slate-800/80 dark:to-slate-800/70 hover:border-sky-400 dark:hover:border-sky-500'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-gray-200/70 dark:border-slate-600 flex items-center justify-center text-sky-600 dark:text-sky-300 shrink-0">
+                          <i className="fas fa-layer-group text-sm"></i>
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-xs sm:text-sm font-extrabold text-gray-800 dark:text-gray-100 truncate">
+                            Flash card 關鍵字溫習
+                          </div>
+                          <div className="flex items-center gap-1.5 text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                            <span className="inline-flex items-center gap-0.5 shrink-0" aria-hidden="true">
+                              <span className="w-2 h-2 rounded-full bg-sky-500"></span>
+                              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                              <span className="w-2 h-2 rounded-full bg-violet-500"></span>
+                              <span className="w-2 h-2 rounded-full bg-rose-500"></span>
+                            </span>
+                            <span className="truncate">Leitner 記憶法 · 20 張／輪</span>
+                          </div>
+                        </div>
+                      </div>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                        revisionMethod === 'flashcards'
+                          ? 'bg-sky-600 text-white'
+                          : 'bg-white/90 dark:bg-slate-700 text-gray-600 dark:text-gray-200 border border-gray-200/70 dark:border-slate-600'
+                      }`}>
+                        {revisionMethod === 'flashcards' ? '已選擇' : '選擇'}
+                      </span>
+                    </button>
+                  )}
 
-                <button
-                  type="button"
-                  disabled={!canChooseScope}
-                  onClick={() => onQuickStart?.('lastScope')}
-                  title={lastSavedScopeLabel || '全核心課題 · 20 題'}
-                  className="group px-2.5 py-2 rounded-xl text-left border border-purple-200/80 dark:border-purple-800/70 bg-purple-50/70 dark:bg-purple-950/40 hover:border-purple-400 hover:bg-purple-100/70 dark:hover:bg-purple-900/50 active:scale-[0.98] transition-all disabled:opacity-45 disabled:cursor-not-allowed min-w-0"
-                >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs sm:text-sm font-extrabold text-gray-800 dark:text-gray-100 truncate">⚡ 上次</span>
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-purple-100 dark:bg-purple-900/80 text-purple-700 dark:text-purple-300 shrink-0">續溫</span>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={!canChooseScope}
-                  onClick={() => onQuickStart?.(canShowStats && wrongBookCount > 0 ? 'wrongSprint' : 'full20')}
-                  className={`group px-2.5 py-2 rounded-xl text-left border active:scale-[0.98] transition-all disabled:opacity-45 disabled:cursor-not-allowed min-w-0 ${
-                    canShowStats && wrongBookCount > 0
-                      ? 'border-rose-200/80 dark:border-rose-800/70 bg-rose-50/70 dark:bg-rose-950/40 hover:border-rose-400 hover:bg-rose-100/70'
-                      : 'border-emerald-200/80 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/40 hover:border-emerald-400 hover:bg-emerald-100/70'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs sm:text-sm font-extrabold text-gray-800 dark:text-gray-100 truncate">
-                      {canShowStats && wrongBookCount > 0 ? '🎯 錯題' : '📚 全書'}
-                    </span>
-                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0 ${
-                      canShowStats && wrongBookCount > 0
-                        ? 'bg-rose-100 dark:bg-rose-900/80 text-rose-700 dark:text-rose-300'
-                        : 'bg-emerald-100 dark:bg-emerald-900/80 text-emerald-700 dark:text-emerald-300'
+                  <button
+                    type="button"
+                    disabled={!userName}
+                    aria-pressed={revisionMethod === 'mcq'}
+                    aria-controls="practice-scope"
+                    onClick={() => setRevisionMethod((m) => (m === 'mcq' ? null : 'mcq'))}
+                    className={`p-3 rounded-2xl text-left border-2 transition-all active:scale-[0.99] disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-between gap-2.5 ${
+                      revisionMethod === 'mcq'
+                        ? 'border-indigo-500 dark:border-indigo-400 bg-gradient-to-br from-indigo-50 to-purple-50/80 dark:from-indigo-950/60 dark:to-purple-950/40 ring-2 ring-indigo-400/30 shadow-md'
+                        : 'border-indigo-200/80 dark:border-slate-700 bg-indigo-50/60 dark:bg-slate-800/80 hover:border-indigo-400 dark:hover:border-indigo-500'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-gray-200/70 dark:border-slate-600 flex items-center justify-center text-indigo-600 dark:text-indigo-300 shrink-0">
+                        <i className="fas fa-list-check text-sm"></i>
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-xs sm:text-sm font-extrabold text-gray-800 dark:text-gray-100 truncate">
+                          MC題目溫習
+                        </div>
+                        <div className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 truncate">
+                          DSE 選擇題 · 即時詳解
+                        </div>
+                      </div>
+                    </div>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                      revisionMethod === 'mcq'
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-white/90 dark:bg-slate-700 text-gray-600 dark:text-gray-200 border border-gray-200/70 dark:border-slate-600'
                     }`}>
-                      {canShowStats && wrongBookCount > 0 ? `${wrongBookCount}題` : '20題'}
+                      {revisionMethod === 'mcq' ? '已選擇' : '選擇'}
                     </span>
-                  </div>
-                </button>
+                  </button>
+                </div>
               </div>
 
-              <button type="button" onClick={() => setScopeOpen(open => !open)} disabled={!canChooseScope}
-                aria-expanded={scopeOpen && canChooseScope} aria-controls="practice-scope"
-                className="w-full min-h-10 font-bold py-2 px-4 rounded-xl text-sm transition-all flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed">
-                <i className={`fas ${scopeOpen ? 'fa-chevron-up' : 'fa-sliders'} text-xs`}></i>
-                <span>{canChooseScope ? (scopeOpen ? '收起自訂設定' : '自訂章節與題數') : startBtnText}</span>
-              </button>
+              {!revisionMethod && (
+                <p className="text-xs text-center text-gray-500 dark:text-gray-400 py-1">
+                  點選上方溫習方式後，即可選擇章節範圍並開始溫習
+                </p>
+              )}
 
-              <section id="practice-scope" className="space-y-3 pt-1" hidden={!scopeOpen || !canChooseScope} aria-label="練習範圍">
+              {/* Step 2: Select Scope & Step 3: Start */}
+              <section id="practice-scope" className="space-y-3 pt-2 border-t border-gray-200/70 dark:border-slate-700/70" hidden={!revisionMethod} aria-label="練習範圍">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-200">
+                    2. 選擇練習範圍
+                  </h3>
+                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                    revisionMethod === 'flashcards'
+                      ? 'bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-200'
+                      : 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-200'
+                  }`}>
+                    {revisionMethod === 'flashcards' ? 'Flash card 關鍵字溫習' : 'MC題目溫習'}
+                  </span>
+                </div>
+
                 <div className="min-w-0">
-                  <h3 className="mb-2.5 text-sm font-bold text-gray-700 dark:text-gray-200">選擇練習範圍</h3>
                   <QuestionScopeSelector settings={settings} setSettings={setSettings} />
                 </div>
-                <button onClick={onStart} disabled={!canStart}
-                  className={`w-full min-h-12 font-bold py-3 px-5 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 ${
-                    canStart
-                      ? 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white hover:scale-[1.01] active:scale-[0.98]'
-                      : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
-                  }`}>
-                  <span>{startBtnText}</span>
-                  {canStart && <i className="fas fa-arrow-right"></i>}
-                </button>
+
+                {revisionMethod === 'mcq' && (
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-bold text-gray-600 dark:text-gray-300">題數：</span>
+                        {[10, 20].map((cnt) => (
+                          <button
+                            key={cnt}
+                            type="button"
+                            onClick={() => setSettings((p) => ({ ...p, count: cnt }))}
+                            className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
+                              sessionQCount === cnt
+                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                                : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700'
+                            }`}
+                          >
+                            {cnt} 題
+                          </button>
+                        ))}
+                      </div>
+                      {canShowStats && wrongBookCount > 0 && (
+                        <button
+                          type="button"
+                          disabled={!canChooseScope}
+                          onClick={() => onQuickStart?.('wrongSprint')}
+                          className="px-3 py-1 rounded-lg text-xs font-bold border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition disabled:opacity-45"
+                        >
+                          🎯 直接溫習錯題 ({wrongBookCount}題)
+                        </button>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={onStart}
+                      disabled={!canStartMcq}
+                      className={`w-full min-h-12 font-bold py-3 px-5 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 ${
+                        canStartMcq
+                          ? 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white hover:scale-[1.01] active:scale-[0.98]'
+                          : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
+                      }`}
+                    >
+                      <span>{mcqStartBtnText}</span>
+                      {canStartMcq && <i className="fas fa-arrow-right"></i>}
+                    </button>
+                  </div>
+                )}
+
+                {revisionMethod === 'flashcards' && (
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                      <span className="text-xs font-bold text-gray-600 dark:text-gray-300">翻卡方向：</span>
+                      <div className="inline-flex flex-wrap gap-1.5">
+                        {[
+                          { id: 'term-to-def', label: '術語 → 解釋' },
+                          { id: 'def-to-term', label: '解釋 → 術語' },
+                          { id: 'mixed', label: '雙向混合' }
+                        ].map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => selectFcDirection(opt.id)}
+                            className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                              fcDirection === opt.id
+                                ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
+                                : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5 px-1 text-[11px] font-bold">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-200 border border-sky-200 dark:border-sky-800">
+                        <span className="w-2 h-2 rounded-full bg-sky-500"></span>細胞與生命分子
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500"></span>生物與環境
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-200 border border-violet-200 dark:border-violet-800">
+                        <span className="w-2 h-2 rounded-full bg-violet-500"></span>遺傳與進化
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-200 border border-rose-200 dark:border-rose-800">
+                        <span className="w-2 h-2 rounded-full bg-rose-500"></span>健康與疾病
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onShowFlashcards?.({ direction: fcDirection, autoStart: true })}
+                      disabled={!canStartFlashcards}
+                      className={`w-full min-h-12 font-bold py-3 px-5 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 ${
+                        canStartFlashcards
+                          ? 'bg-gradient-to-r from-sky-600 to-emerald-600 hover:from-sky-700 hover:to-emerald-700 text-white hover:scale-[1.01] active:scale-[0.98]'
+                          : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
+                      }`}
+                    >
+                      <span>{fcStartBtnText}</span>
+                      {canStartFlashcards && <i className="fas fa-arrow-right"></i>}
+                    </button>
+                  </div>
+                )}
               </section>
             </div>
 
