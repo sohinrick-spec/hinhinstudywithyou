@@ -105,10 +105,25 @@ if (!fs.existsSync(backendPath)) {
   fail(`Missing backend source: ${backendPath}`);
 } else {
   const backend = fs.readFileSync(backendPath, "utf8");
+  const appSessions = fs.readFileSync("backend/AppSessions.gs", "utf8");
   const petRoom = fs.readFileSync("backend/PetRoom.gs", "utf8");
   const flashcardsGs = fs.readFileSync("backend/Flashcards.gs", "utf8");
-  const syntax = spawnSync(process.execPath, ["--check"], { input: backend + "\n" + petRoom + "\n" + flashcardsGs, encoding: "utf8" });
+  const syntax = spawnSync(process.execPath, ["--check"], {
+    input: [backend, appSessions, petRoom, flashcardsGs].join("\n"),
+    encoding: "utf8"
+  });
   if (syntax.status !== 0) fail(`Backend syntax check failed: ${syntax.stderr || syntax.stdout}`);
+
+  if (fs.existsSync("apps/lesson-reflection/Code.gs")) {
+    const reflectionCode = fs.readFileSync("apps/lesson-reflection/Code.gs", "utf8");
+    const reflectionSyntax = spawnSync(process.execPath, ["--check"], {
+      input: reflectionCode,
+      encoding: "utf8"
+    });
+    if (reflectionSyntax.status !== 0) {
+      fail(`Lesson reflection syntax check failed: ${reflectionSyntax.stderr || reflectionSyntax.stdout}`);
+    }
+  }
 
   const post = backend.slice(backend.indexOf("function doPost(e)"), backend.indexOf("\nfunction ", backend.indexOf("function doPost(e)") + 10));
   const recurring = backend.slice(backend.indexOf("function processRecurringAssignments()"), backend.indexOf("\nfunction computeNewDueDate", backend.indexOf("function processRecurringAssignments()") + 10));

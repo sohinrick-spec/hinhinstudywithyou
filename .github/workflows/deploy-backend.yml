@@ -1,0 +1,68 @@
+name: Deploy Apps Script backend
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/*.gs'
+      - 'apps/lesson-reflection/Code.gs'
+      - 'scripts/deploy-gas.mjs'
+      - '.github/workflows/deploy-backend.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apps-script-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies and verify backend syntax
+        run: |
+          npm ci --ignore-scripts
+          npm run check
+
+      - name: Check deployment secrets
+        id: secrets
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          GAS_SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
+        run: |
+          if [ -n "$CLASPRC_JSON" ] && [ -n "$GAS_SCRIPT_ID" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "ERROR: Missing required repository secrets for Apps Script deployment:" >&2
+            echo "  - CLASPRC_JSON" >&2
+            echo "  - GAS_SCRIPT_ID" >&2
+            echo "  - (optional) GAS_DEPLOYMENT_ID, GAS_REFLECTION_SCRIPT_ID, GAS_REFLECTION_DEPLOYMENT_ID" >&2
+            exit 1
+          else
+            echo "::notice::Skipping automatic Apps Script deployment because CLASPRC_JSON and GAS_SCRIPT_ID secrets are not configured."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Update existing Apps Script deployment
+        if: steps.secrets.outputs.configured == 'true'
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          GAS_SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
+          GAS_DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+          GAS_REFLECTION_SCRIPT_ID: ${{ secrets.GAS_REFLECTION_SCRIPT_ID }}
+          GAS_REFLECTION_DEPLOYMENT_ID: ${{ secrets.GAS_REFLECTION_DEPLOYMENT_ID }}
+        run: |
+          umask 077
+          printf '%s\n' "$CLASPRC_JSON" > ~/.clasprc.json
+          node scripts/deploy-gas.mjs
