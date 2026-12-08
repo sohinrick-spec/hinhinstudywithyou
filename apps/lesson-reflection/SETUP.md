@@ -7,8 +7,8 @@ by the personal Google account used to create the Apps Script project.
 ## Current backend
 
 - Apps Script project: Lesson Reflection Replies Backend
-- Deployment: executes as the owner; accepts users signed in with a Google account
-- Storage: private spreadsheet, tab “Replies”
+- Deployment: executes as the owner; set **Who has access: Anyone** (required so `fetch` POST from GitHub Pages is not blocked by `accounts.google.com` login redirects / CORS)
+- Storage: private spreadsheet, tab “Replies” (and fallback tab “LessonReflections” in main backend when signed in on the main app)
 - API URL: configured in index.html
 
 The web app only appends validated replies. It does not provide a public route

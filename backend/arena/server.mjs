@@ -10,7 +10,14 @@ const poolConfig = {
   fixturePath: process.env.PET_ARENA_QUESTIONS
 };
 const MATCH_QUESTIONS = 10;
+const STARTING_HP = 20;
+const DEFAULT_WAGER = 5;
+const MAX_WAGER = 10_000;
 const INACTIVE_MS = 60_000;
+const ROUND_MS = 15_000;
+const ROOM_TTL = 30 * 60_000;
+const MODE_TEAM_SIZE = { '1v1': 1, '2v2': 2, '3v3': 3 };
+
 let questions = [];
 async function refreshPool() {
   const pool = await loadQuestionPool(poolConfig);
@@ -24,7 +31,7 @@ if (!poolConfig.fixturePath) {
 
 const rooms = new Map();
 const sessions = new Map();
-const ROOM_TTL = 30 * 60_000;
+
 setInterval(() => {
   for (const room of rooms.values()) {
     if (Date.now() >= room.expires) {
@@ -35,7 +42,27 @@ setInterval(() => {
     }
   }
 }, 30_000).unref();
-const ROUND_MS = 15_000;
+
+function parseMode(raw) {
+  const mode = String(raw || '1v1').trim().toLowerCase();
+  return Object.hasOwn(MODE_TEAM_SIZE, mode) ? mode : '1v1';
+}
+
+function parseWager(raw) {
+  if (raw === undefined || raw === null || raw === '') return DEFAULT_WAGER;
+  const num = Number(raw);
+  if (!Number.isInteger(num) || num < 1 || num > MAX_WAGER) return null;
+  return num;
+}
+
+function extractCoins(profile) {
+  return Number.isFinite(profile?.coins) ? Math.max(0, Math.floor(profile.coins)) : 0;
+}
+
+function extractName(profile) {
+  const raw = typeof profile?.name === 'string' ? profile.name.trim() : '';
+  return raw ? raw.slice(0, 80) : '玩家';
+}
 
 function verify(ticket) {
   if (typeof ticket !== 'string') return null;
@@ -48,15 +75,134 @@ function verify(ticket) {
   return profile.expires > Date.now() ? profile : null;
 }
 
+function shuffle(items) {
+  const deck = [...items];
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+function listTopics() {
+  const topics = new Map();
+  for (const { topicId, category } of questions) {
+    if (!topicId) continue;
+    const topic = topics.get(topicId) ?? { id: topicId, label: category, count: 0 };
+    topic.count++;
+    topics.set(topicId, topic);
+  }
+  return [...topics.values()].sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+}
+
+function buildDeckForTopics(topicIds) {
+  const selectedIds = Array.isArray(topicIds) && topicIds.length ? new Set(topicIds) : null;
+  const rawDeck = selectedIds ? questions.filter(q => selectedIds.has(q.topicId)) : questions;
+  const seenDeckFps = new Set();
+  return rawDeck.filter(q => {
+    const key = q.fingerprint || q.text;
+    if (seenDeckFps.has(key)) return false;
+    seenDeckFps.add(key);
+    return true;
+  });
+}
+
+function listPublicRooms() {
+  const out = [];
+  for (const room of rooms.values()) {
+    if (!room.isPublic || room.phase !== 'lobby' || room.players.length >= room.maxPlayers) continue;
+    const host = room.players.find(p => p.sub === room.hostSub) || room.players[0];
+    out.push({
+      code: room.code,
+      mode: room.mode,
+      teamSize: room.teamSize,
+      maxPlayers: room.maxPlayers,
+      playerCount: room.players.length,
+      wager: room.wager,
+      hostName: host?.name || '房主',
+      scope: room.scope
+    });
+  }
+  return out.sort((a, b) => (b.playerCount / b.maxPlayers) - (a.playerCount / a.maxPlayers));
+}
+
+function rebindRoomSessions(room) {
+  room.players.forEach((p, idx) => {
+    if (p.token && sessions.has(p.token)) {
+      sessions.set(p.token, { room, index: idx });
+    }
+  });
+}
+
+function pickInitialTeam(room) {
+  const redCount = room.players.filter(p => p.team === 'red').length;
+  const blueCount = room.players.filter(p => p.team === 'blue').length;
+  if (redCount < room.teamSize && redCount <= blueCount) return 'red';
+  if (blueCount < room.teamSize) return 'blue';
+  return redCount <= blueCount ? 'red' : 'blue';
+}
+
+function canStartRoom(room) {
+  if (room.phase !== 'lobby' || room.players.length !== room.maxPlayers) return false;
+  const redCount = room.players.filter(p => p.team === 'red').length;
+  const blueCount = room.players.filter(p => p.team === 'blue').length;
+  if (redCount !== room.teamSize || blueCount !== room.teamSize) return false;
+  return room.players.every(p =>
+    (p.wagerConfirmed || p.sub === room.hostSub) &&
+    p.coins > room.wager &&
+    p.ready &&
+    Boolean(p.stream)
+  );
+}
+
 function snapshot(room, index) {
-  const { phase, round, opens, closes, players, code, result, winner } = room;
+  const {
+    phase, round, opens, closes, players, code, result, winner, winningTeam,
+    mode, teamSize, maxPlayers, isPublic, wager, teamHp, hostSub
+  } = room;
   const q = round && room.deck[round - 1];
+  const me = players[index];
   return {
-    code, scope: room.scope, phase, round, opens, closes, you: index, result, winner,
-    totalQuestions: MATCH_QUESTIONS, finishReason: room.finishReason,
-    forfeited: room.forfeited, reward: winner === index ? room.reward : undefined,
+    matchId: room.id,
+    code,
+    mode,
+    teamSize,
+    maxPlayers,
+    isPublic: Boolean(isPublic),
+    wager,
+    teamHp,
+    isHost: me?.sub === hostSub,
+    scope: room.scope,
+    phase,
+    round,
+    opens,
+    closes,
+    you: index,
+    result,
+    winner,
+    winningTeam,
+    totalQuestions: MATCH_QUESTIONS,
+    finishReason: room.finishReason,
+    forfeited: room.forfeited,
+    reward: winner === index ? room.reward : undefined,
+    settlement: phase === 'finished' ? room.settlement : undefined,
     serverNow: Date.now(),
-    players: players.map(({ pet, hp, ready, attempted }) => ({ pet, hp, ready, attempted })),
+    players: players.map((p, i) => ({
+      name: p.name,
+      pet: p.pet,
+      team: p.team,
+      hp: teamHp[p.team] ?? STARTING_HP,
+      coins: i === index ? p.coins : undefined,
+      coinsEligible: p.coins > wager,
+      isHost: p.sub === hostSub,
+      wagerConfirmed: Boolean(p.wagerConfirmed || p.sub === hostSub),
+      ready: Boolean(p.ready),
+      rematchReady: Boolean(p.rematchReady),
+      attempted: Boolean(p.attempted),
+      streak: p.streak || 0,
+      forfeited: Boolean(p.forfeited),
+      lastDelta: phase === 'finished' ? (p.lastDelta ?? 0) : 0
+    })),
     question: q ? { text: q.text, image: q.image, options: q.options, optionImages: q.optionImages } : null
   };
 }
@@ -69,30 +215,193 @@ function publish(room) {
   });
 }
 
-function finish(room, winner, reason, forfeited = null) {
+function signSettlement(room, winningTeam) {
+  const participants = room.players.map(p => ({
+    sub: p.sub,
+    name: p.name,
+    team: p.team,
+    pet: p.pet.id,
+    delta: p.lastDelta ?? 0
+  }));
+  const body = Buffer.from(JSON.stringify({
+    match: room.id,
+    wager: room.wager,
+    winningTeam,
+    participants,
+    expires: Date.now() + 7 * 24 * 60 * 60_000
+  })).toString('base64url');
+  return body + '.' + createHmac('sha256', secret).update('arena-settle:' + body).digest('base64url');
+}
+
+function finish(room, winningTeam, reason, forfeited = null) {
   if (room.phase === 'finished' || room.phase === 'cancelled') return;
   clearTimeout(room.timer);
   room.phase = 'finished';
-  room.winner = winner;
+  room.winningTeam = winningTeam;
   room.finishReason = reason;
   room.forfeited = forfeited;
-  if (winner !== null) {
-    const player = room.players[winner];
+  room.expires = Date.now() + ROOM_TTL;
+
+  if (winningTeam === null) {
+    room.winner = null;
+  } else {
+    const firstWinnerIdx = room.players.findIndex(p => p.team === winningTeam);
+    room.winner = firstWinnerIdx >= 0 ? firstWinnerIdx : null;
+  }
+
+  room.players.forEach(p => {
+    const delta = winningTeam === null ? 0 : p.team === winningTeam ? room.wager : -room.wager;
+    p.lastDelta = delta;
+    p.coins = Math.max(0, p.coins + delta);
+    p.rematchReady = false;
+    p.ready = false;
+  });
+
+  room.settlement = signSettlement(room, winningTeam);
+
+  if (room.winner !== null && room.mode === '1v1') {
+    const player = room.players[room.winner];
     const body = Buffer.from(JSON.stringify({
       match: room.id, sub: player.sub, pet: player.pet.id, expires: Date.now() + 24 * 60 * 60_000
     })).toString('base64url');
     room.reward = body + '.' + createHmac('sha256', secret).update('arena-reward:' + body).digest('base64url');
+  } else {
+    room.reward = undefined;
   }
+
   publish(room);
 }
 
+function resetRoomToLobby(room) {
+  clearTimeout(room.timer);
+  room.id = randomBytes(16).toString('hex');
+  room.phase = 'lobby';
+  room.round = 0;
+  room.opens = null;
+  room.closes = null;
+  room.result = null;
+  room.winner = null;
+  room.winningTeam = null;
+  room.finishReason = null;
+  room.forfeited = null;
+  room.reward = undefined;
+  room.settlement = undefined;
+  room.teamHp = { red: STARTING_HP, blue: STARTING_HP };
+  room.expires = Date.now() + ROOM_TTL;
+  const freshPool = buildDeckForTopics(room.topicIds);
+  if (freshPool.length >= MATCH_QUESTIONS) {
+    room.deck = shuffle(freshPool).slice(0, MATCH_QUESTIONS);
+  }
+  room.players.forEach(p => {
+    p.hp = STARTING_HP;
+    p.ready = false;
+    p.rematchReady = false;
+    p.wagerConfirmed = p.sub === room.hostSub;
+    p.attempted = false;
+    p.imagesReady = false;
+    p.streak = 0;
+    p.forfeited = false;
+    p.lastDelta = 0;
+  });
+  publish(room);
+}
+
+function startRematch(room) {
+  clearTimeout(room.timer);
+  const freshPool = buildDeckForTopics(room.topicIds);
+  const poolToUse = freshPool.length >= MATCH_QUESTIONS ? freshPool : questions;
+  room.id = randomBytes(16).toString('hex');
+  room.deck = shuffle(poolToUse).slice(0, MATCH_QUESTIONS);
+  room.round = 0;
+  room.opens = null;
+  room.closes = null;
+  room.result = null;
+  room.winner = null;
+  room.winningTeam = null;
+  room.finishReason = null;
+  room.forfeited = null;
+  room.reward = undefined;
+  room.settlement = undefined;
+  room.teamHp = { red: STARTING_HP, blue: STARTING_HP };
+  room.expires = Date.now() + ROOM_TTL;
+  room.players.forEach(p => {
+    p.hp = STARTING_HP;
+    p.ready = true;
+    p.rematchReady = false;
+    p.wagerConfirmed = true;
+    p.attempted = false;
+    p.imagesReady = false;
+    p.streak = 0;
+    p.forfeited = false;
+    p.lastDelta = 0;
+    p.lastSeen = Date.now();
+  });
+  nextRound(room);
+}
+
+function removeLobbyPlayer(room, index) {
+  const [removed] = room.players.splice(index, 1);
+  if (removed) {
+    removed.stream?.end();
+    sessions.delete(removed.token);
+  }
+  if (room.players.length === 0) {
+    room.phase = 'cancelled';
+    closeRoom(room);
+    return;
+  }
+  rebindRoomSessions(room);
+  if (!room.players.some(p => p.sub === room.hostSub)) {
+    room.hostSub = room.players[0].sub;
+    room.players[0].wagerConfirmed = true;
+  }
+  if (room.phase === 'finished') {
+    resetRoomToLobby(room);
+  } else {
+    room.players.forEach(p => { p.ready = false; });
+    publish(room);
+  }
+}
+
+function activeMatchPlayers(room) {
+  return room.players.filter(p => !p.forfeited);
+}
+
 function checkPresence(room, now = Date.now()) {
-  if (room.players.length !== 2 || ['finished', 'cancelled'].includes(room.phase)) return;
-  const inactive = room.players.map(player => now - player.lastSeen >= INACTIVE_MS);
-  if (inactive[0] && inactive[1]) finish(room, null, 'inactive');
-  else if (inactive[0] || inactive[1]) {
-    const loser = inactive[0] ? 0 : 1;
-    finish(room, 1 - loser, 'inactive', loser);
+  if (['finished', 'cancelled'].includes(room.phase)) return;
+  if (room.phase === 'lobby') {
+    for (let i = room.players.length - 1; i >= 0; i--) {
+      if (room.players.length > 1 && now - room.players[i].lastSeen >= INACTIVE_MS) {
+        removeLobbyPlayer(room, i);
+      }
+    }
+    return;
+  }
+
+  let changed = false;
+  let lastInactiveIdx = null;
+  room.players.forEach((p, idx) => {
+    if (!p.forfeited && now - p.lastSeen >= INACTIVE_MS) {
+      p.forfeited = true;
+      lastInactiveIdx = idx;
+      changed = true;
+    }
+  });
+  if (!changed) return;
+
+  const redAlive = room.players.some(p => p.team === 'red' && !p.forfeited);
+  const blueAlive = room.players.some(p => p.team === 'blue' && !p.forfeited);
+  if (!redAlive && !blueAlive) {
+    finish(room, null, 'inactive');
+  } else if (!redAlive) {
+    finish(room, 'blue', 'inactive', lastInactiveIdx);
+  } else if (!blueAlive) {
+    finish(room, 'red', 'inactive', lastInactiveIdx);
+  } else {
+    const alive = activeMatchPlayers(room);
+    if (room.phase === 'loading' && alive.every(p => p.imagesReady && p.stream)) openRound(room);
+    else if (room.phase === 'round' && alive.every(p => p.attempted)) settle(room, null);
+    else publish(room);
   }
 }
 
@@ -101,9 +410,9 @@ setInterval(() => {
 }, 1_000).unref();
 
 function nextRound(room) {
-  if (room.round === room.deck.length) {
-    const [a, b] = room.players.map(player => player.hp);
-    finish(room, a === b ? null : a > b ? 0 : 1, 'completed');
+  if (room.teamHp.red <= 0 || room.teamHp.blue <= 0 || room.round >= room.deck.length) {
+    const { red, blue } = room.teamHp;
+    finish(room, red === blue ? null : red > blue ? 'red' : 'blue', 'completed');
     return;
   }
   room.round++;
@@ -136,10 +445,41 @@ function openRound(room) {
   publish(room);
 }
 
-function settle(room, winner) {
+function settle(room, winnerIndex) {
   clearTimeout(room.timer);
-  room.result = { winner, correct: room.deck[room.round - 1].correct };
-  if (winner !== null) room.players[1 - winner].hp--;
+  const correct = room.deck[room.round - 1].correct;
+  if (winnerIndex !== null) {
+    const attacker = room.players[winnerIndex];
+    attacker.streak = (attacker.streak || 0) + 1;
+    room.players.forEach((p, idx) => {
+      if (idx !== winnerIndex) p.streak = 0;
+    });
+    const comboBoost = attacker.streak >= 4;
+    const damage = comboBoost ? 2 : 1;
+    const targetTeam = attacker.team === 'red' ? 'blue' : 'red';
+    room.teamHp[targetTeam] = Math.max(0, room.teamHp[targetTeam] - damage);
+    room.players.forEach(p => { p.hp = room.teamHp[p.team]; });
+    room.result = {
+      winner: winnerIndex,
+      winningTeam: attacker.team,
+      targetTeam,
+      correct,
+      damage,
+      streak: attacker.streak,
+      comboBoost
+    };
+  } else {
+    room.players.forEach(p => { p.streak = 0; });
+    room.result = {
+      winner: null,
+      winningTeam: null,
+      targetTeam: null,
+      correct,
+      damage: 0,
+      streak: 0,
+      comboBoost: false
+    };
+  }
   room.phase = 'reveal';
   room.timer = setTimeout(() => nextRound(room), 2_500);
   publish(room);
@@ -147,17 +487,41 @@ function settle(room, winner) {
 
 function admit(room, profile, pet) {
   checkPresence(room);
+  const coins = extractCoins(profile);
+  const name = extractName(profile);
   let index = room.players.findIndex(player => player.sub === profile.sub);
   if (index < 0) {
-    if (room.players.length === 2) return null;
+    if (room.phase !== 'lobby' || room.players.length >= room.maxPlayers) return null;
     index = room.players.length;
-    room.players.push({ sub: profile.sub, pet, hp: 20, ready: false, attempted: false, lastSeen: Date.now() });
-    if (index === 1) room.players[0].lastSeen = Date.now();
+    const isHost = room.players.length === 0 || room.hostSub === profile.sub;
+    const team = isHost ? 'red' : pickInitialTeam(room);
+    room.players.push({
+      sub: profile.sub,
+      name,
+      coins,
+      pet,
+      team,
+      hp: room.teamHp[team] ?? STARTING_HP,
+      ready: false,
+      wagerConfirmed: isHost,
+      rematchReady: false,
+      attempted: false,
+      imagesReady: false,
+      streak: 0,
+      forfeited: false,
+      lastDelta: 0,
+      lastSeen: Date.now()
+    });
+    room.players.forEach(p => { p.lastSeen = Date.now(); });
   }
   const player = room.players[index];
-  if (room.phase === 'lobby' && player.pet.id !== pet.id) {
-    player.pet = pet;
-    player.ready = false;
+  player.name = name;
+  if (room.phase === 'lobby') {
+    player.coins = coins;
+    if (player.pet.id !== pet.id || player.pet.name !== pet.name) {
+      player.pet = pet;
+      player.ready = false;
+    }
   }
   player.lastSeen = Date.now();
   player.stream?.end();
@@ -168,35 +532,37 @@ function admit(room, profile, pet) {
   return { token: player.token, state: snapshot(room, index) };
 }
 
-function shuffle(items) {
-  const deck = [...items];
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = randomInt(i + 1);
-    [deck[i], deck[j]] = [deck[j], deck[i]];
+function createRoom(profile, pet, deckPool, topicIds, scope, { mode = '1v1', wager = DEFAULT_WAGER, isPublic = false } = {}) {
+  for (const existing of rooms.values()) {
+    if (existing.phase !== 'lobby') continue;
+    if (existing.hostSub === profile.sub && existing.players.length === 1) {
+      closeRoom(existing);
+    } else if (existing.players.some(p => p.sub === profile.sub)) {
+      return admit(existing, profile, pet);
+    }
   }
-  return deck;
-}
-
-function listTopics() {
-  const topics = new Map();
-  for (const { topicId, category } of questions) {
-    if (!topicId) continue;
-    const topic = topics.get(topicId) ?? { id: topicId, label: category, count: 0 };
-    topic.count++;
-    topics.set(topicId, topic);
-  }
-  return [...topics.values()].sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
-}
-
-function createRoom(profile, pet, deck, scope) {
-  const existing = [...rooms.values()].find(room => room.phase === 'lobby' && room.players[0]?.sub === profile.sub);
-  if (existing) return admit(existing, profile, pet);
-  if (rooms.size >= 100) return null;
+  if (rooms.size >= 150) return null;
   let code;
   do { code = String(randomInt(100000, 1000000)); } while (rooms.has(code));
-  const room = { id: randomBytes(16).toString('hex'), code, players: [], round: 0,
-    phase: 'lobby', deck: shuffle(deck).slice(0, MATCH_QUESTIONS), scope,
-    expires: Date.now() + ROOM_TTL };
+  const teamSize = MODE_TEAM_SIZE[mode] || 1;
+  const room = {
+    id: randomBytes(16).toString('hex'),
+    code,
+    mode,
+    teamSize,
+    maxPlayers: teamSize * 2,
+    isPublic: Boolean(isPublic),
+    hostSub: profile.sub,
+    wager,
+    teamHp: { red: STARTING_HP, blue: STARTING_HP },
+    players: [],
+    round: 0,
+    phase: 'lobby',
+    topicIds,
+    deck: shuffle(deckPool).slice(0, MATCH_QUESTIONS),
+    scope,
+    expires: Date.now() + ROOM_TTL
+  };
   rooms.set(code, room);
   return admit(room, profile, pet);
 }
@@ -228,20 +594,26 @@ const server = createServer(async (req, res) => {
   res.setHeader('Vary', 'Origin');
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET' && url.pathname === '/topics') return send(200, { topics: listTopics() });
+  if (req.method === 'GET' && url.pathname === '/rooms') return send(200, { rooms: listPublicRooms() });
   if (req.method === 'GET' && url.pathname === '/time') return send(200, { now: Date.now() });
   if (req.method === 'GET' && url.pathname === '/live') {
     const session = sessions.get(url.searchParams.get('session'));
     if (!session) return res.writeHead(204).end();
     const { room, index } = session;
     const player = room.players[index];
+    if (!player) return res.writeHead(204).end();
     checkPresence(room);
     player.lastSeen = Date.now();
     player.stream?.end();
     player.stream = res;
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'X-Accel-Buffering': 'no' });
     res.write('retry: 750\ndata: ' + JSON.stringify(snapshot(room, index)) + '\n\n');
-    if (room.phase === 'lobby' && room.players.length === 2 && room.players.every(p => p.ready && p.stream)) nextRound(room);
-    if (room.phase === 'loading' && room.players.every(p => p.imagesReady && p.stream)) openRound(room);
+    if (canStartRoom(room)) nextRound(room);
+    else if (room.phase === 'loading' && activeMatchPlayers(room).every(p => p.imagesReady && p.stream)) openRound(room);
+    else if (room.phase === 'finished' && room.players.length === room.maxPlayers &&
+             room.players.every(p => p.rematchReady && p.stream && p.coins > room.wager)) {
+      startRematch(room);
+    }
     const heartbeat = setInterval(() => {
       if (res.writableLength > 64_000) res.destroy();
       else res.write(': heartbeat\n\n');
@@ -258,77 +630,279 @@ const server = createServer(async (req, res) => {
     let size = 0;
     for await (const chunk of req) {
       size += chunk.length;
-      if (size > 8192) return send(413, {});
+      if (size > 16384) return send(413, {});
       chunks.push(chunk);
     }
     const input = JSON.parse(Buffer.concat(chunks));
-    if (input.type === 'create' || input.type === 'join') {
+
+    if (input.type === 'create' || input.type === 'join' || input.type === 'matchmake') {
       const profile = verify(input.ticket);
-      const pet = profile?.pets.find(p => p.id === input.pet);
+      const pet = profile?.pets?.find(p => p.id === input.pet);
       if (!pet) return send(401, { error: '請重新登入並選擇已領養的寵物。' });
-      const room = rooms.get(input.code);
+      const coins = extractCoins(profile);
+
+      if (input.type === 'join') {
+        const room = rooms.get(String(input.code || '').trim());
+        if (!room) return send(409, { error: '找不到房間，或房間已關閉。' });
+        const alreadyIn = room.players.some(p => p.sub === profile.sub);
+        if (!alreadyIn) {
+          if (room.phase !== 'lobby' || room.players.length >= room.maxPlayers) {
+            return send(409, { error: '找不到房間，或房間已滿。' });
+          }
+          if (coins <= room.wager) {
+            return send(400, {
+              error: `本局對戰金額為 ${room.wager} 金幣，參與玩家必須持有大於 ${room.wager} 金幣（目前持有 ${coins} 金幣）。`
+            });
+          }
+        }
+        const admitted = admit(room, profile, pet);
+        return admitted ? send(200, admitted) : send(409, { error: '找不到房間，或房間已滿。' });
+      }
+
+      if (input.type === 'matchmake') {
+        const mode = parseMode(input.mode);
+        if (coins <= DEFAULT_WAGER) {
+          return send(400, {
+            error: `快速配對默認金額為 ${DEFAULT_WAGER} 金幣，參與玩家必須持有大於 ${DEFAULT_WAGER} 金幣（目前持有 ${coins} 金幣）。`
+          });
+        }
+        for (const existing of rooms.values()) {
+          if (existing.phase !== 'lobby') continue;
+          if (existing.players.some(p => p.sub === profile.sub)) {
+            if (existing.mode === mode && existing.isPublic) {
+              return send(200, admit(existing, profile, pet));
+            }
+            if (existing.players.length === 1 && existing.hostSub === profile.sub) {
+              closeRoom(existing);
+            } else {
+              return send(200, admit(existing, profile, pet));
+            }
+          }
+        }
+        const candidates = [...rooms.values()]
+          .filter(r => r.isPublic && r.phase === 'lobby' && r.mode === mode && r.players.length < r.maxPlayers && coins > r.wager)
+          .sort((a, b) => b.players.length - a.players.length);
+        if (candidates.length > 0) {
+          const admitted = admit(candidates[0], profile, pet);
+          if (admitted) return send(200, admitted);
+        }
+        const allTopics = listTopics();
+        const reqTopics = Array.isArray(input.topics) ? input.topics : [];
+        const selected = allTopics.filter(t => reqTopics.includes(t.id));
+        const useSelected = selected.length > 0 && selected.length === new Set(reqTopics).size;
+        let deckPool = useSelected ? buildDeckForTopics(selected.map(t => t.id)) : buildDeckForTopics([]);
+        let scopeLabels = useSelected ? selected.map(t => t.label) : [];
+        let topicIds = useSelected ? selected.map(t => t.id) : [];
+        if (deckPool.length < MATCH_QUESTIONS) {
+          deckPool = buildDeckForTopics([]);
+          scopeLabels = [];
+          topicIds = [];
+        }
+        const created = createRoom(profile, pet, deckPool, topicIds, scopeLabels, {
+          mode,
+          wager: DEFAULT_WAGER,
+          isPublic: true
+        });
+        return created ? send(200, created) : send(409, { error: '對戰伺服器已滿，請稍後再試。' });
+      }
+
+      // input.type === 'create'
+      const mode = parseMode(input.mode);
+      const wager = parseWager(input.wager);
+      if (wager === null) {
+        return send(400, { error: `對局金額須為 1 至 ${MAX_WAGER} 的整數金幣。` });
+      }
+      if (coins <= wager) {
+        return send(400, {
+          error: `參與玩家必須持有大於對局金額（${wager} 金幣）的金幣（目前持有 ${coins} 金幣）。`
+        });
+      }
       const topics = input.topics ?? [];
       const selected = listTopics().filter(topic => Array.isArray(topics) && topics.includes(topic.id));
-      if (input.type === 'create' && (!Array.isArray(topics) || selected.length !== new Set(topics).size)) {
+      if (!Array.isArray(topics) || selected.length !== new Set(topics).size) {
         return send(400, { error: '題目範圍已更新，請重新選擇。' });
       }
-      const selectedIds = new Set(selected.map(topic => topic.id));
-      const rawDeck = selected.length ? questions.filter(q => selectedIds.has(q.topicId)) : questions;
-      const seenDeckFps = new Set();
-      const deck = rawDeck.filter(q => {
-        const key = q.fingerprint || q.text;
-        if (seenDeckFps.has(key)) return false;
-        seenDeckFps.add(key);
-        return true;
-      });
-      if (input.type === 'create' && deck.length < MATCH_QUESTIONS) {
+      const topicIds = selected.map(t => t.id);
+      const deck = buildDeckForTopics(topicIds);
+      if (deck.length < MATCH_QUESTIONS) {
         return send(400, { error: '所選課題不足 10 題，請多選一些課題。' });
       }
-      const admitted = input.type === 'create' ? createRoom(profile, pet, deck, selected.map(topic => topic.label))
-        : room && (room.phase === 'lobby' || room.players.some(p => p.sub === profile.sub))
-          ? admit(room, profile, pet) : null;
-      return admitted ? send(200, admitted) : send(409, {
-        error: input.type === 'create' ? '已有等候中的房間，或對戰伺服器已滿。' : '找不到房間，或房間已滿。'
+      const admitted = createRoom(profile, pet, deck, topicIds, selected.map(topic => topic.label), {
+        mode,
+        wager,
+        isPublic: Boolean(input.isPublic)
       });
+      return admitted ? send(200, admitted) : send(409, { error: '已有等候中的房間，或對戰伺服器已滿。' });
     }
+
     const session = sessions.get(input.token);
     if (!session) return send(401, { error: '房間已關閉，請重新加入。' });
     const { room, index } = session;
     const player = room.players[index];
+    if (!player) return send(401, { error: '房間已關閉，請重新加入。' });
     checkPresence(room);
     player.lastSeen = Date.now();
+
     if (input.type === 'presence') return send(200, {});
+
     if (input.type === 'leave') {
-      if (room.phase === 'lobby' && room.players.length === 1) {
-        room.phase = 'cancelled';
-        publish(room);
-        closeRoom(room);
+      if (room.phase === 'lobby' || room.phase === 'finished') {
+        removeLobbyPlayer(room, index);
       } else {
-        finish(room, 1 - index, 'give-up', index);
+        player.forfeited = true;
+        player.stream?.end();
+        player.stream = null;
+        sessions.delete(player.token);
+        const redAlive = room.players.some(p => p.team === 'red' && !p.forfeited);
+        const blueAlive = room.players.some(p => p.team === 'blue' && !p.forfeited);
+        if (!redAlive) finish(room, 'blue', 'give-up', index);
+        else if (!blueAlive) finish(room, 'red', 'give-up', index);
+        else {
+          const alive = activeMatchPlayers(room);
+          if (room.phase === 'loading' && alive.every(p => p.imagesReady && p.stream)) openRound(room);
+          else if (room.phase === 'round' && alive.every(p => p.attempted)) settle(room, null);
+          else publish(room);
+        }
       }
       return send(200, {});
     }
+
+    if (input.type === 'select-team' && room.phase === 'lobby') {
+      const team = input.team === 'blue' ? 'blue' : input.team === 'red' ? 'red' : null;
+      if (!team) return send(400, { error: '請選擇紅隊或藍隊。' });
+      if (player.team !== team) {
+        player.team = team;
+        room.players.forEach(p => { p.ready = false; });
+        publish(room);
+      }
+      return send(200, {});
+    }
+
+    if (input.type === 'set-mode' && room.phase === 'lobby') {
+      if (player.sub !== room.hostSub) return send(403, { error: '只有房主可以更改對戰人數模式。' });
+      const nextMode = parseMode(input.mode);
+      const nextTeamSize = MODE_TEAM_SIZE[nextMode];
+      const nextMax = nextTeamSize * 2;
+      if (room.players.length > nextMax) {
+        return send(409, { error: `目前房間已有 ${room.players.length} 人，無法切換為 ${nextMode}。` });
+      }
+      room.mode = nextMode;
+      room.teamSize = nextTeamSize;
+      room.maxPlayers = nextMax;
+      room.players.forEach((p, idx) => {
+        p.ready = false;
+        if (nextMode === '1v1') p.team = idx === 0 ? 'red' : 'blue';
+      });
+      publish(room);
+      return send(200, {});
+    }
+
+    if (input.type === 'set-wager' && room.phase === 'lobby') {
+      if (player.sub !== room.hostSub) return send(403, { error: '只有房主可以設定對局金額。' });
+      const nextWager = parseWager(input.wager);
+      if (nextWager === null) {
+        return send(400, { error: `對局金額須為 1 至 ${MAX_WAGER} 的整數金幣。` });
+      }
+      if (player.coins <= nextWager) {
+        return send(400, {
+          error: `房主持有金幣（${player.coins}）必須大於設定的對局金額（${nextWager} 金幣）。`
+        });
+      }
+      room.wager = nextWager;
+      room.players.forEach(p => {
+        p.ready = false;
+        p.wagerConfirmed = p.sub === room.hostSub;
+      });
+      publish(room);
+      return send(200, {});
+    }
+
+    if (input.type === 'confirm-wager' && room.phase === 'lobby') {
+      if (input.wager !== undefined && Number(input.wager) !== room.wager) {
+        return send(409, { error: '房主已更新對局金額，請重新確認最新金額。' });
+      }
+      if (player.coins <= room.wager) {
+        return send(400, {
+          error: `持有金幣不足！參與玩家必須持有大於 ${room.wager} 金幣（目前持有 ${player.coins} 金幣）。`
+        });
+      }
+      player.wagerConfirmed = true;
+      publish(room);
+      return send(200, {});
+    }
+
     if (input.type === 'ready' && room.phase === 'lobby') {
+      if (!player.wagerConfirmed && player.sub !== room.hostSub) {
+        return send(409, { error: '請先確認本局對戰金額後再按準備。' });
+      }
+      if (player.coins <= room.wager) {
+        return send(400, {
+          error: `持有金幣不足！參與玩家必須持有大於 ${room.wager} 金幣（目前持有 ${player.coins} 金幣）。`
+        });
+      }
       player.ready = true;
-      if (room.players.length === 2 && room.players.every(p => p.ready && p.stream)) nextRound(room);
+      if (canStartRoom(room)) nextRound(room);
       else publish(room);
       return send(200, {});
     }
-    if (input.type === 'images-ready' && room.phase === 'loading' && input.round === room.round) {
-      player.imagesReady = true;
-      if (room.players.every(p => p.imagesReady && p.stream)) openRound(room);
+
+    if (input.type === 'rematch' && room.phase === 'finished') {
+      if (input.ticket) {
+        const refreshed = verify(input.ticket);
+        if (refreshed && refreshed.sub === player.sub) {
+          player.coins = extractCoins(refreshed);
+          player.name = extractName(refreshed);
+        }
+      }
+      const redCount = room.players.filter(p => p.team === 'red').length;
+      const blueCount = room.players.filter(p => p.team === 'blue').length;
+      const allPresentAndSolvent =
+        room.players.length === room.maxPlayers &&
+        redCount === room.teamSize &&
+        blueCount === room.teamSize &&
+        room.players.every(p => p.coins > room.wager);
+      if (!allPresentAndSolvent) {
+        resetRoomToLobby(room);
+        return send(200, { movedToLobby: true });
+      }
+      player.rematchReady = true;
+      if (room.players.every(p => p.rematchReady && p.stream)) {
+        startRematch(room);
+      } else {
+        publish(room);
+      }
       return send(200, {});
     }
+
+    if (input.type === 'back-to-lobby' && room.phase === 'finished') {
+      if (input.ticket) {
+        const refreshed = verify(input.ticket);
+        if (refreshed && refreshed.sub === player.sub) {
+          player.coins = extractCoins(refreshed);
+          player.name = extractName(refreshed);
+        }
+      }
+      resetRoomToLobby(room);
+      return send(200, {});
+    }
+
+    if (input.type === 'images-ready' && room.phase === 'loading' && input.round === room.round) {
+      player.imagesReady = true;
+      if (activeMatchPlayers(room).every(p => p.imagesReady && p.stream)) openRound(room);
+      return send(200, {});
+    }
+
     const now = Date.now();
     const q = room.deck[room.round - 1];
     if (input.type !== 'answer' || room.phase !== 'round' || input.round !== room.round ||
-        now < room.opens || now >= room.closes || player.attempted || !Number.isInteger(input.choice) ||
-        input.choice < 0 || input.choice >= q.options.length) {
+        now < room.opens || now >= room.closes || player.attempted || player.forfeited ||
+        !Number.isInteger(input.choice) || input.choice < 0 || input.choice >= q.options.length) {
       return send(409, { error: '這題目前無法提交答案。' });
     }
     player.attempted = true;
     const correct = input.choice === q.correct;
-    if (correct || room.players.every(p => p.attempted)) settle(room, correct ? index : null);
+    if (!correct) player.streak = 0;
+    if (correct || activeMatchPlayers(room).every(p => p.attempted)) settle(room, correct ? index : null);
     else publish(room);
     return send(200, { correct, round: room.round });
   } catch {

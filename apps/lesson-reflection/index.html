@@ -121,6 +121,7 @@
   <script>
     // Set this to the Web App URL after deploying apps/lesson-reflection/Code.gs.
     const API_URL = "https://script.google.com/macros/s/AKfycbzW6wxJZn2yL6vBCR-hbni8wJoqKkRgFphAsYcCKyGeWSdxbTqjG9zF8OfVHij0wLlQrw/exec";
+    const MAIN_API_URL = "https://script.google.com/macros/s/AKfycbxYIREG3e8h7tt0t-bWEPUg17yOAnPhWI99eViAW2pZyOzKYa3FbLlsOVbuDFgRpXpcRQ/exec";
     const form = document.getElementById("replyForm");
     const message = document.getElementById("message");
     const submitButton = document.getElementById("submitButton");
@@ -138,6 +139,43 @@
     function showMessage(text, type) {
       message.textContent = text;
       message.className = "message show " + type;
+    }
+
+    function readMainAuth() {
+      let appSession = null;
+      let googleCredential = null;
+      try {
+        const rawSession = JSON.parse(localStorage.getItem("hinhin_app_session_v1") || "null");
+        if (rawSession && typeof rawSession.token === "string" && rawSession.expiresAt > Date.now()) {
+          appSession = rawSession.token;
+        }
+      } catch {}
+      try {
+        const rawCred = localStorage.getItem("hinhin_google_credential") || sessionStorage.getItem("hinhin_google_credential");
+        if (rawCred) googleCredential = rawCred;
+      } catch {}
+      return { appSession, googleCredential };
+    }
+
+    async function postJsonText(url, bodyObj) {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(bodyObj),
+        signal: AbortSignal.timeout(15000)
+      });
+      if (response.url && response.url.includes("accounts.google.com")) {
+        const authErr = new Error("NEED_GOOGLE_ACCESS");
+        authErr.code = "NEED_GOOGLE_ACCESS";
+        throw authErr;
+      }
+      const contentType = String(response.headers.get("content-type") || "").toLowerCase();
+      if (!response.ok || (!contentType.includes("json") && !contentType.includes("text/plain"))) {
+        const rawErr = new Error("INVALID_ENDPOINT_RESPONSE");
+        rawErr.code = "INVALID_ENDPOINT_RESPONSE";
+        throw rawErr;
+      }
+      return response.json();
     }
 
     const loginName = (() => {
@@ -163,10 +201,6 @@
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       message.className = "message";
-      if (!API_URL.startsWith("https://script.google.com/macros/s/") || !API_URL.endsWith("/exec")) {
-        showMessage("回覆儲存服務尚未連接。請老師完成 Google 試算表部署後再試。", "error");
-        return;
-      }
       const data = new FormData(form);
       const payload = {
         lessonDate: String(data.get("lessonDate") || ""),
@@ -184,51 +218,57 @@
       }
       submitButton.disabled = true;
       submitButton.textContent = "正在安全儲存……";
-      const nonce = (window.crypto && crypto.randomUUID)
-        ? crypto.randomUUID()
-        : String(Date.now()) + Math.random().toString(36).slice(2);
-      const frame = document.createElement("iframe");
-      frame.name = "lesson-reply-" + nonce;
-      frame.title = "回覆提交結果";
-      frame.hidden = true;
-      const postForm = document.createElement("form");
-      postForm.method = "POST";
-      postForm.action = API_URL;
-      postForm.target = frame.name;
-      postForm.hidden = true;
-      const addField = (name, value) => {
-        const input = document.createElement("input");
-        input.type = "hidden";
-        input.name = name;
-        input.value = value;
-        postForm.appendChild(input);
-      };
-      addField("payload", JSON.stringify(payload));
-      addField("nonce", nonce);
-      document.body.append(frame, postForm);
       try {
-        const result = await new Promise((resolve, reject) => {
-          const timeout = window.setTimeout(() => {
-            window.removeEventListener("message", onMessage);
-            reject(new Error("提交逾時。請確認已登入 Google 帳戶，再重試。"));
-          }, 30000);
-          const onMessage = (event) => {
-            if (event.source !== frame.contentWindow || !event.data || event.data.nonce !== nonce) return;
-            window.clearTimeout(timeout);
-            window.removeEventListener("message", onMessage);
-            resolve(event.data);
-          };
-          window.addEventListener("message", onMessage);
-          postForm.submit();
-        });
-        if (result.success !== true) throw new Error(result.message || "儲存失敗，請稍後重試。");
+        let saved = false;
+        let lastError = null;
+
+        // 1) Try dedicated Lesson Reflection endpoint via fetch (no cross-origin iframe postMessage trap)
+        if (API_URL.startsWith("https://script.google.com/macros/s/") && API_URL.endsWith("/exec")) {
+          try {
+            const res = await postJsonText(API_URL, payload);
+            if (res && res.success === true) {
+              saved = true;
+            } else if (res && res.message) {
+              throw new Error(res.message);
+            }
+          } catch (err) {
+            lastError = err;
+          }
+        }
+
+        // 2) Automatic fallback to authenticated main backend using the signed-in school session
+        if (!saved) {
+          const auth = readMainAuth();
+          if (auth.appSession || auth.googleCredential) {
+            const attemptMain = async (credField) => postJsonText(MAIN_API_URL, {
+              action: "submit_lesson_reflection",
+              ...payload,
+              ...credField
+            });
+            let mainRes = await attemptMain(
+              auth.appSession ? { appSession: auth.appSession } : { googleCredential: auth.googleCredential }
+            );
+            if (mainRes?.authRequired && auth.appSession && auth.googleCredential) {
+              mainRes = await attemptMain({ googleCredential: auth.googleCredential });
+            }
+            if (mainRes && (mainRes.success === true || mainRes.result === "success")) {
+              saved = true;
+            } else if (mainRes?.authRequired) {
+              throw new Error("登入憑證已過期，請先返回主頁重新登入學校 Google 帳戶後再提交。");
+            } else {
+              throw new Error(mainRes?.message || mainRes?.error || "儲存失敗，請稍後重試。");
+            }
+          } else if (lastError) {
+            throw new Error("請先返回主頁登入學校 Google 帳戶，再提交課堂心得。");
+          }
+        }
+
+        if (!saved) throw new Error("儲存失敗，請稍後重試。");
         form.hidden = true;
         donePanel.classList.add("show");
       } catch (error) {
         showMessage(error.message || "連線失敗，請檢查網絡後重試。", "error");
       } finally {
-        postForm.remove();
-        frame.remove();
         submitButton.disabled = false;
         submitButton.textContent = "提交課後回覆　→";
       }

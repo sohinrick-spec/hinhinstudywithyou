@@ -118,7 +118,7 @@ function StartScreen({
   isGuest, setIsGuest, onShowShop, onShowLeaderboard,
   onShowFlipped, onShowSimulation, onShowReflection,
   onShowStats, onShowTeacherStats,
-  settings, setSettings, mcqCount, questionLoadError, onReloadQuestions,
+  settings, setSettings, mcqCount, allScopedCount = 0, dseScopedCount = 0, questionLoadError, onReloadQuestions,
   myAssignments, onStartAssignment, onShowAssignmentAdmin,
   cumulativeCorrect, onShowWrongBook, wrongBookCount,
   isAdminUnlocked,
@@ -170,7 +170,8 @@ function StartScreen({
   const questionPoolReady     = mcqCount > 0;
   const canChooseScope        = !!userName && questionPoolReady && !questionLoadError;
   const isScopeSelectionValid = isAnyMode && isCoreValid && isElectiveValid;
-  const canStartMcq           = canChooseScope && isScopeSelectionValid;
+  const hasDseQuestions       = !settings.dseOnly || dseScopedCount > 0;
+  const canStartMcq           = canChooseScope && isScopeSelectionValid && hasDseQuestions;
   const canStartFlashcards    = !!userName && isScopeSelectionValid;
   const sessionQCount         = settings.count ?? CONFIG.QUESTIONS_PER_SESSION;
 
@@ -180,7 +181,8 @@ function StartScreen({
     : !isAnyMode ? "請選擇至少一種模式"
     : !isCoreValid ? "核心課題需選至少1課"
     : !isElectiveValid ? "選修單元需選至少1個"
-    : `開始 MC題目溫習（${sessionQCount} 題）`;
+    : !hasDseQuestions ? "所選範圍暫無 DSE 題目，請增加章節或切換全部題目"
+    : `開始 ${settings.dseOnly ? 'DSE ' : ''}MC題目溫習（${settings.dseOnly ? Math.min(sessionQCount, dseScopedCount) : sessionQCount} 題）`;
 
   const fcStartBtnText = !userName ? "請先驗證學生身分"
     : !isAnyMode ? "請選擇至少一種模式"
@@ -405,6 +407,36 @@ function StartScreen({
                 {revisionMethod === 'mcq' && (
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-xs font-bold text-gray-600 dark:text-gray-300">題目類型：</span>
+                        <button
+                          type="button"
+                          aria-pressed={!settings.dseOnly}
+                          onClick={() => setSettings((p) => ({ ...p, dseOnly: false }))}
+                          className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
+                            !settings.dseOnly
+                              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                              : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700'
+                          }`}
+                        >
+                          📚 全部題目{allScopedCount > 0 ? ` (${allScopedCount}題)` : ''}
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={Boolean(settings.dseOnly)}
+                          onClick={() => setSettings((p) => ({ ...p, dseOnly: true }))}
+                          className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
+                            settings.dseOnly
+                              ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
+                              : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700'
+                          }`}
+                        >
+                          🎓 只做 DSE 題目 ({dseScopedCount}題)
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs font-bold text-gray-600 dark:text-gray-300">題數：</span>
                         {[10, 20].map((cnt) => (
@@ -452,6 +484,36 @@ function StartScreen({
 
                 {revisionMethod === 'flashcards' && (
                   <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-xs font-bold text-gray-600 dark:text-gray-300">題目類型：</span>
+                        <button
+                          type="button"
+                          aria-pressed={!settings.dseOnly}
+                          onClick={() => setSettings((p) => ({ ...p, dseOnly: false }))}
+                          className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
+                            !settings.dseOnly
+                              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                              : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700'
+                          }`}
+                        >
+                          📚 全部題目{allScopedCount > 0 ? ` (${allScopedCount}題)` : ''}
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={Boolean(settings.dseOnly)}
+                          onClick={() => setSettings((p) => ({ ...p, dseOnly: true }))}
+                          className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
+                            settings.dseOnly
+                              ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
+                              : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700'
+                          }`}
+                        >
+                          🎓 只做 DSE 題目 ({dseScopedCount}題)
+                        </button>
+                      </div>
+                    </div>
+
                     <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                       <span className="text-xs font-bold text-gray-600 dark:text-gray-300">翻卡方向：</span>
                       <div className="inline-flex flex-wrap gap-1.5">

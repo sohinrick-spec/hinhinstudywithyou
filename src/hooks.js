@@ -474,14 +474,15 @@ function useAntiCheat(gameState, currentIndex, isWrongBookMode) {
     hasWarnedRef.current = false;
   }, []);
 
-  const getCheatReport = useCallback((timeUsed, accuracy) => {
+  const getCheatReport = useCallback((timeUsed, accuracy, questionCount = CONFIG.QUESTIONS_PER_SESSION) => {
   const reasons = [];
   const AC = CONFIG.ANTI_CHEAT;
+  const effectiveMinTimeMs = Math.min(AC.minTimeMs, Math.max(3000, Number(questionCount || 20) * 1500));
 
   // 🆕 [C3 修復] 拆成兩個獨立條件：時間過短「或」正確率過低都算可疑
   //     原本用 && 只在「又快又錯」時才擋；現在「亂蒙到 50% 但 10 秒答完」也會被擋
-  if (timeUsed <= AC.minTimeMs) {
-    reasons.push(`整局時間過短（${(timeUsed/1000).toFixed(1)} 秒，低於最低 ${AC.minTimeMs/1000} 秒門檻）`);
+  if (timeUsed <= effectiveMinTimeMs) {
+    reasons.push(`整局時間過短（${(timeUsed/1000).toFixed(1)} 秒，低於最低 ${(effectiveMinTimeMs/1000).toFixed(1)} 秒門檻）`);
   }
   if (accuracy < AC.minAccuracy) {
     reasons.push(`正確率過低（${(accuracy*100).toFixed(1)}%，低於最低 ${AC.minAccuracy*100}% 門檻）`);

@@ -48,6 +48,17 @@ function getQuestionId(q) {
   return `${q.category || ''}::${String(title).slice(0, 80)}`;
 }
 
+function isDseQuestion(q) {
+  if (!q || typeof q !== 'object') return false;
+  const id = String(q.id || '');
+  const stem = String(q.title || q.question || '');
+  const src = String(q.source || '');
+  return /(?:^|[_\-\s])(?:hk)?dse(?:[_\-\s]|\d|$)/i.test(id)
+    || /\b(?:HK)?DSE[\s\-_]*(?:20)?\d{2}/i.test(stem)
+    || /\((?:HK)?DSE[^)]*\)/i.test(stem)
+    || /\b(?:HK)?DSE\b/i.test(src);
+}
+
 function shortenName(fullName) {
   if (!fullName) return '';
   return String(fullName)

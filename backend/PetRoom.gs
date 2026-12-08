@@ -75,6 +75,66 @@ function verifyArenaReward_(token, subject) {
   }
 }
 
+function verifyArenaSettlement_(token, subject) {
+  const secret = PropertiesService.getScriptProperties().getProperty('PET_ARENA_SECRET');
+  if (!secret || typeof token !== 'string' || token.length > 4096) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2 || !parts.every(part => /^[a-zA-Z0-9_-]+$/.test(part))) return null;
+  const [body, signature] = parts;
+  const expected = Utilities.base64EncodeWebSafe(
+    Utilities.computeHmacSha256Signature('arena-settle:' + body, secret)
+  ).replace(/=+$/, '');
+  if (expected.length !== signature.length) return null;
+  let difference = 0;
+  for (let i = 0; i < expected.length; i++) difference |= expected.charCodeAt(i) ^ signature.charCodeAt(i);
+  if (difference) return null;
+  try {
+    const padded = body + '='.repeat((4 - body.length % 4) % 4);
+    const settlement = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(padded)).getDataAsString());
+    if (!settlement || !/^[a-f0-9]{32}$/.test(settlement.match) ||
+        !Number.isSafeInteger(settlement.wager) || settlement.wager < 0 || settlement.wager > 10000 ||
+        !Number.isSafeInteger(settlement.expires) || settlement.expires <= Date.now() ||
+        !Array.isArray(settlement.participants) || settlement.participants.length < 2 || settlement.participants.length > 6) {
+      return null;
+    }
+    const validParticipants = settlement.participants.every(p =>
+      p && typeof p.sub === 'string' && p.sub.length > 0 &&
+      Number.isSafeInteger(p.delta) && Math.abs(p.delta) <= settlement.wager
+    );
+    if (!validParticipants || !settlement.participants.some(p => p.sub === subject)) return null;
+    return settlement;
+  } catch (_) {
+    return null;
+  }
+}
+
+function issueArenaTicket_(user, state, rawCoins) {
+  const properties = PropertiesService.getScriptProperties();
+  const secret = properties.getProperty('PET_ARENA_SECRET');
+  const arenaUrl = properties.getProperty('PET_ARENA_URL');
+  if (!secret || !arenaUrl) return null;
+  const coins = Math.max(0, Math.floor(Number(rawCoins) || 0));
+  const pets = (state.owned || []).filter(id => PET_CATALOG_IDS_.includes(id)).map(id => ({
+    id, name: state.petNames?.[id] || ''
+  }));
+  const encode = bytes => Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, '');
+  const body = encode(Utilities.newBlob(JSON.stringify({
+    sub: user.sub, name: user.name, coins, pets, expires: Date.now() + 15 * 60 * 1000
+  })).getBytes());
+  const signature = encode(Utilities.computeHmacSha256Signature(body, secret));
+  return { arenaUrl, pets, coins, playerName: user.name, ticket: body + '.' + signature };
+}
+
+function writePetWalletRow_(sheet, rowIdx0, nextCoins, nextState) {
+  const range = sheet.getRange(rowIdx0 + 1, 5, 1, PET_ROOM_COLUMN_ - 4);
+  const values = range.getValues()[0];
+  const formulas = range.getFormulas()[0];
+  for (let i = 1; i < values.length - 1; i++) if (formulas[i]) values[i] = formulas[i];
+  values[0] = nextCoins;
+  values[values.length - 1] = JSON.stringify(nextState);
+  range.setValues([values]);
+}
+
 function handlePetRoom_(sheet, payload, pool) {
   const user = payload.authUser;
   if (!user || !user.sub) {
@@ -83,6 +143,10 @@ function handlePetRoom_(sheet, payload, pool) {
   const reward = payload.command === 'arena_reward' ? verifyArenaReward_(payload.reward, user.sub) : null;
   if (payload.command === 'arena_reward' && !reward) {
     return jsonOut({ result: 'error', message: '未能驗證對戰獎勵。' });
+  }
+  const settlement = payload.command === 'arena_settle' ? verifyArenaSettlement_(payload.settlement, user.sub) : null;
+  if (payload.command === 'arena_settle' && !settlement) {
+    return jsonOut({ result: 'error', message: '未能驗證對戰結算資料。' });
   }
   const headerCell = sheet.getRange(1, PET_ROOM_COLUMN_);
   const header = headerCell.getValue();
@@ -109,7 +173,7 @@ function handlePetRoom_(sheet, payload, pool) {
       return jsonOut({ result: 'error', message: '有重複的帳戶資料，請聯絡管理員。' });
     }
     index = matches[0] ?? -1;
-    if (index < 0 && ownedRow < 0 && (!payload.command || ['get', 'arena_ticket'].includes(payload.command))) {
+    if (index < 0 && ownedRow < 0 && (!payload.command || ['get', 'arena_ticket', 'arena_settle'].includes(payload.command))) {
       index = rows.length;
       const newRow = [user.name, 0, '', 0, 0, 0, 0, 0, 0, ''];
       sheet.appendRow(newRow);
@@ -132,21 +196,73 @@ function handlePetRoom_(sheet, payload, pool) {
     state.fedPets = state.fed && state.owned[state.selected] ? [state.owned[state.selected]] : [];
   }
   if (payload.command === 'arena_ticket') {
-    const properties = PropertiesService.getScriptProperties();
-    const secret = properties.getProperty('PET_ARENA_SECRET');
-    const arenaUrl = properties.getProperty('PET_ARENA_URL');
-    if (!secret || !arenaUrl) {
+    const ticketInfo = issueArenaTicket_(user, state, rows[index][4]);
+    if (!ticketInfo) {
       return jsonOut({ result: 'error', message: '問答對戰伺服器尚未設定。' });
     }
-    const pets = state.owned.filter(id => PET_CATALOG_IDS_.includes(id)).map(id => ({
-      id, name: state.petNames?.[id] || ''
-    }));
-    const encode = bytes => Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, '');
-    const body = encode(Utilities.newBlob(JSON.stringify({
-      sub: user.sub, pets, expires: Date.now() + 15 * 60 * 1000
-    })).getBytes());
-    const signature = encode(Utilities.computeHmacSha256Signature(body, secret));
-    return jsonOut({ result: 'success', arenaUrl, pets, ticket: body + '.' + signature });
+    if (!cells[index]) {
+      state.version = 1;
+      sheet.getRange(index + 1, PET_ROOM_COLUMN_).setValue(JSON.stringify(state));
+      SpreadsheetApp.flush();
+    }
+    return jsonOut({ result: 'success', ...ticketInfo });
+  }
+  if (payload.command === 'arena_settle') {
+    let anyChanged = false;
+    if (!cells[index]) {
+      cells[index] = state;
+      anyChanged = true;
+    }
+    for (let p = 0; p < settlement.participants.length; p++) {
+      const part = settlement.participants[p];
+      let pIdx = cells.findIndex(st => st && st.subject === part.sub);
+      if (pIdx < 0 && part.name) {
+        const exact = rows.map((row, i) => i > 0 && row[0] === part.name ? i : -1).filter(i => i >= 0);
+        if (exact.length === 1) pIdx = exact[0];
+        else {
+          const pKey = canonicalKey_(part.name);
+          const canon = pKey ? rows.map((row, i) => i > 0 && canonicalKey_(row[0]) === pKey ? i : -1).filter(i => i >= 0) : [];
+          if (canon.length === 1) pIdx = canon[0];
+        }
+      }
+      if (pIdx < 1) continue;
+      if (cells[pIdx] && cells[pIdx].subject && cells[pIdx].subject !== part.sub) continue;
+      const pState = cells[pIdx] || {
+        subject: part.sub, version: 0, loginDay: dayNumber, food: 0, selected: 0,
+        day: 1, bonds: [0], owned: ['mochi'], fed: false, fedPets: [], interactions: [],
+        surprise: null, surpriseUsed: false
+      };
+      const receipts = (pState.arenaSettlements || []).filter(r => r && r.expires > Date.now());
+      if (receipts.some(r => r.match === settlement.match)) continue;
+      const curCoins = Math.max(0, Math.floor(Number(rows[pIdx][4]) || 0));
+      const nextCoins = Math.max(0, curCoins + Number(part.delta || 0));
+      const appliedDelta = nextCoins - curCoins;
+      receipts.push({
+        match: settlement.match,
+        expires: settlement.expires,
+        delta: appliedDelta,
+        wager: settlement.wager
+      });
+      pState.arenaSettlements = receipts;
+      pState.version = (Number(pState.version) || 0) + 1;
+      writePetWalletRow_(sheet, pIdx, nextCoins, pState);
+      rows[pIdx][4] = nextCoins;
+      cells[pIdx] = pState;
+      anyChanged = true;
+    }
+    if (anyChanged) SpreadsheetApp.flush();
+    const myState = cells[index] || state;
+    const myReceipt = (myState.arenaSettlements || []).find(r => r && r.match === settlement.match);
+    const myCoins = Math.max(0, Math.floor(Number(rows[index][4]) || 0));
+    const ticketInfo = issueArenaTicket_(user, myState, myCoins);
+    return jsonOut({
+      result: 'success',
+      coins: myCoins,
+      delta: myReceipt ? myReceipt.delta : 0,
+      wager: settlement.wager,
+      settledMatch: settlement.match,
+      ticket: ticketInfo ? ticketInfo.ticket : null
+    });
   }
   let dirty = !cells[index];
   const hadPeaks = Array.isArray(state.peakBonds);
@@ -318,7 +434,7 @@ function handlePetRoom_(sheet, payload, pool) {
     SpreadsheetApp.flush();
   }
 
-  const { subject, loginDay, arenaRewards, arenaBondEarned, challenge, lastQuestionId, ...room } = state;
+  const { subject, loginDay, arenaRewards, arenaSettlements, arenaBondEarned, challenge, lastQuestionId, ...room } = state;
   const question = challenge ? { id: challenge.id, prompt: challenge.prompt, image: challenge.image, options: challenge.options } : null;
   return jsonOut({ result: 'success', room: { ...room, catalogIds: PET_CATALOG_IDS_, renameCards: state.renameCards ?? 0, petLimit, coins, question }, message, applied, rewardPoints });
 }

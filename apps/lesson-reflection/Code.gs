@@ -32,12 +32,12 @@ function doGet() {
 }
 
 function doPost(event) {
-  let nonce = "";
+  const isIframeForm = Boolean(event && event.parameter && event.parameter.nonce);
+  const nonce = text_(event && event.parameter && event.parameter.nonce, 80);
   try {
     const raw = event && event.parameter && event.parameter.payload
       ? event.parameter.payload
       : event && event.postData && event.postData.contents;
-    nonce = text_(event && event.parameter && event.parameter.nonce, 80);
     if (!raw || raw.length > CONFIG.MAX_BODY_LENGTH) {
       throw new Error("Invalid or oversized request.");
     }
@@ -64,21 +64,24 @@ function doPost(event) {
       lock.releaseLock();
     }
 
-    return replyPage_({ success: true, nonce: nonce });
+    if (isIframeForm) {
+      return replyPage_({ success: true, nonce: nonce });
+    }
+    return json_({ result: "success", success: true });
   } catch (error) {
-    return replyPage_({
-      success: false,
-      nonce: nonce,
-      message: error && error.message ? error.message : "Could not save the reply."
-    });
+    const errMsg = error && error.message ? error.message : "Could not save the reply.";
+    if (isIframeForm) {
+      return replyPage_({ success: false, nonce: nonce, message: errMsg });
+    }
+    return json_({ result: "error", success: false, message: errMsg });
   }
 }
 
 function replyPage_(result) {
   const message = JSON.stringify(result).replace(/</g, "\\u003c");
   return HtmlService.createHtmlOutput(
-    "<!doctype html><meta charset=\"utf-8\"><script>parent.postMessage(" +
-      message + ", '*');</script><p>Reply processed.</p>"
+    "<!doctype html><meta charset=\"utf-8\"><script>(function(){var w=window.parent;for(var i=0;i<6&&w&&w!==window;i++){try{w.postMessage(" +
+      message + ", '*');}catch(_){}if(w===w.parent)break;w=w.parent;}})();</script><p>Reply processed.</p>"
   ).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 

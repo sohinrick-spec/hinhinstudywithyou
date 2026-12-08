@@ -236,7 +236,7 @@ const ReviewItem = memo(function ReviewItem({ idx, res, isExpanded, onToggle, im
   );
 });
 
-function ResultScreen({ results, onRestart, totalTime, leaderboardData, userName, loadingRank, debugInfo, isGuest, pendingSubmitCount, scope, isWrongBookMode, wrongBookRemovedCount, currentRunSubmittedAt }) {
+function ResultScreen({ results, onRestart, totalTime, leaderboardData, userName, loadingRank, debugInfo, isGuest, pendingSubmitCount, scope, isWrongBookMode, wrongBookRemovedCount, wrongBookCoinsEarned = 0, currentRunSubmittedAt }) {
   const [showDebug, setShowDebug] = useState(false);
   const [expanded, setExpanded] = useState(new Set());
   const [imgRefreshKey, setImgRefreshKey] = useState(0);
@@ -328,7 +328,12 @@ function ResultScreen({ results, onRestart, totalTime, leaderboardData, userName
               {wrongBookRemovedCount > 0 && (
                 <div className="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg p-4 mt-4 mb-4 text-green-700 dark:text-green-300">
                   <i className="fas fa-trophy mr-2"></i>
-                  太棒了！本次有 <span className="font-bold text-lg">{wrongBookRemovedCount}</span> 題已完全掌握，從錯題簿移除！
+                  太棒了！本次有 <span className="font-bold text-lg">{wrongBookRemovedCount}</span> 題已完全掌握，從錯題簿移除！（額外 +{wrongBookRemovedCount * 5} 金幣）
+                </div>
+              )}
+              {wrongBookCoinsEarned > 0 && (
+                <div className="bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 rounded-lg p-3 mt-3 mb-3 text-amber-800 dark:text-amber-200 text-sm font-bold">
+                  🪙 本次錯題複習共獲得 <span className="text-lg font-extrabold">{wrongBookCoinsEarned}</span> 金幣（答對每題 +1 金幣，移除錯題每題額外 +5 金幣）
                 </div>
               )}
               <p className="text-gray-600 dark:text-gray-300 text-sm mt-2">

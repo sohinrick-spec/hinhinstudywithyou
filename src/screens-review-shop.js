@@ -147,7 +147,7 @@ function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, quest
               </h2>
               <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 flex items-center gap-1">
                 <i className="fas fa-cloud text-emerald-500"></i>
-                <span>雲端同步 · 每題連對 {threshold} 次自動消滅（答錯則該題進度歸零）</span>
+                <span>雲端同步 · 答對獲 +1 金幣 · 連對 {threshold} 次消滅額外獲 +5 金幣</span>
               </p>
             </div>
           </div>

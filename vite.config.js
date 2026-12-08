@@ -29,7 +29,7 @@ const SHARED_CORE_EXPORTS = [
   'ERROR_TAGS', 'SPACED_REP_DAYS', 'api', 'postMainApi_', 'postCheckedMainApi_', 'useToast',
   'formatText', 'formatTime', 'formatScopeShort', 'shortenName', 'getStudentForm', 'isTeacher',
   'findUser', 'getLevelInfo', 'getHKDateString', 'getWeekStartHK', 'calculateActiveStreak',
-  'getQuestionId', 'resolveOptions', 'resolveCorrectIndex', 'isQuestionComplete',
+  'getQuestionId', 'isDseQuestion', 'resolveOptions', 'resolveCorrectIndex', 'isQuestionComplete',
   'computeDailyTrend', 'computeChapterStats', 'parseScoreTotal', 'extractRecordDateStr',
   'buildStudentFormMap', 'resolveStudentForm', 'normalizeNameForMatch',
   'getSimulationsForCategory', 'LoadingImage', 'KPICard', 'DonutChart', 'RadarChart',

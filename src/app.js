@@ -49,6 +49,7 @@ function BiologyFlashcardApp() {
   const [isWrongBookMode, setIsWrongBookMode] = useState(false);
   const [currentWrongStreak, setCurrentWrongStreak] = useState(0);
   const wrongBookRemovedRef = useRef(0);
+  const wrongBookCoinsRef = useRef(0);
 
   // 🆕 累計答對題目數（錯題本×2）— 以雲端為唯一真實來源
   const [cumulativeCorrect, setCumulativeCorrect] = useState(0);
@@ -63,7 +64,8 @@ function BiologyFlashcardApp() {
           enableElective: Boolean(saved.enableElective),
           selectedElectives: Array.isArray(saved.selectedElectives) ? saved.selectedElectives : [],
           count: Number(saved.count) || CONFIG.QUESTIONS_PER_SESSION,
-          showHints: saved.showHints !== undefined ? Boolean(saved.showHints) : true
+          showHints: saved.showHints !== undefined ? Boolean(saved.showHints) : true,
+          dseOnly: Boolean(saved.dseOnly)
         };
       }
     } catch (_) {}
@@ -73,7 +75,8 @@ function BiologyFlashcardApp() {
       enableElective: false,
       selectedElectives: [],
       count: CONFIG.QUESTIONS_PER_SESSION,
-      showHints: true
+      showHints: true,
+      dseOnly: false
     };
   });
 
@@ -90,7 +93,7 @@ function BiologyFlashcardApp() {
       parts.push(settings.selectedElectives.join(', '));
     }
     const scopeTxt = parts.join(' + ') || '全核心';
-    return `${scopeTxt} · ${settings.count || CONFIG.QUESTIONS_PER_SESSION} 題`;
+    return `${scopeTxt}${settings.dseOnly ? ' · 只做DSE' : ''} · ${settings.count || CONFIG.QUESTIONS_PER_SESSION} 題`;
   }, [settings]);
 
   // 同步深色模式到整合式子應用 iframe
@@ -359,6 +362,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     const out = [];
     for (let i = 0; i < questionPool.length; i++) {
       const q = questionPool[i];
+      if (cfg.dseOnly && !isDseQuestion(q)) continue;
       const cat = q.category || "";
       const isElective = cat.toUpperCase().startsWith("E");
       if (isElective) {
@@ -375,6 +379,13 @@ const [mySkipCards, setMySkipCards] = useState(0);
     }
     return out;
   }, [questionPool]);
+
+  const scopedCounts = useMemo(() => {
+    const baseCfg = { ...settings, dseOnly: false };
+    const allFiltered = deduplicateQuestions(filterPoolFor(baseCfg));
+    const dseFiltered = allFiltered.filter(isDseQuestion);
+    return { allCount: allFiltered.length, dseCount: dseFiltered.length };
+  }, [filterPoolFor, settings]);
 
   const filterPool = useCallback(() => filterPoolFor(settings), [filterPoolFor, settings]);
 
@@ -476,6 +487,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     setIsSkipping(false);
     setIsWrongBookMode(false);
     wrongBookRemovedRef.current = 0;
+    wrongBookCoinsRef.current = 0;
 
     setMySkipCards(currentUser?.skipCards || 0);
 
@@ -516,6 +528,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     setActiveAssignment(null);
     setIsWrongBookMode(true);
     wrongBookRemovedRef.current = 0;
+    wrongBookCoinsRef.current = 0;
     setTimerStart(Date.now());
     setGameState('playing');
     toast(
@@ -622,15 +635,11 @@ const [mySkipCards, setMySkipCards] = useState(0);
       const info = recordReviewAnswer(currentQ, isCorrect);
       if (info.removed) {
         wrongBookRemovedRef.current += 1;
-        toast(`🎉 已掌握！這題已從錯題簿中移除！\n🪙 +2 金幣  ✨ +2 經驗值`, "success", 3500);
-
-        if (userName && userName !== "訪客 (未登入)" && !isGuest) {
-          api.wrongBookReward({ questionId: getQuestionId(currentQ) })
-            .then(() => setTimeout(refetchLeaderboard, 2000))
-            .catch(() => {});
-        }
+        wrongBookCoinsRef.current += 6;
+        toast(`🎉 已掌握！這題已從錯題本中移除！\n🪙 答對 +1 · 移除額外 +5（共 +6 金幣）  ✨ +2 經驗值`, "success", 3800);
       } else if (isCorrect) {
-        toast(`✅ 答對！進度 ${info.newStreak}/${CONFIG.WRONG_BOOK_MASTERY_THRESHOLD}`, "success", 2000);
+        wrongBookCoinsRef.current += 1;
+        toast(`✅ 答對！進度 ${info.newStreak}/${CONFIG.WRONG_BOOK_MASTERY_THRESHOLD}（🪙 +1 金幣）`, "success", 2200);
       } else {
         toast(`❌ 答錯，進度歸零，繼續加油！`, "warning", 2500);
       }
@@ -669,7 +678,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
         const acc = correctCnt / newResults.length;
 
         if (!isWrongBookMode && userName && !isGuest && userName !== "訪客 (未登入)") {
-          const report = getCheatReport(timeUsed, acc);
+          const report = getCheatReport(timeUsed, acc, newResults.length);
           setDebugInfo({ cheatReport: report });
 
           if (report.isSuspicious) {
@@ -786,7 +795,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
 
   const handleRemoveFromBook = useCallback((questionId) => {
     removeFromBook(questionId);
-    toast(`🗑️ 已手動移除！\n🪙 +2 金幣  ✨ +2 經驗值`, "success", 3000);
+    toast(`🗑️ 已手動移除！\n🪙 +5 金幣  ✨ +2 經驗值`, "success", 3000);
     if (userName && userName !== "訪客 (未登入)" && !isGuest) {
       api.wrongBookReward({ questionId })
         .then(() => setTimeout(refetchLeaderboard, 2000))
@@ -1093,6 +1102,8 @@ const [mySkipCards, setMySkipCards] = useState(0);
               wrongBookCount={wrongBookCount}
               settings={settings} setSettings={setSettings}
               mcqCount={questionPool.length}
+              allScopedCount={scopedCounts.allCount}
+              dseScopedCount={scopedCounts.dseCount}
               questionLoadError={questionError}
               onReloadQuestions={reloadQuestions}
               myAssignments={myAssignments}
@@ -1102,7 +1113,14 @@ const [mySkipCards, setMySkipCards] = useState(0);
         )}
 
         {gameState === 'pet-arena' && (
-          <PetArena key="pet-arena" signedIn={Boolean(userName && !isGuest && userName !== "訪客 (未登入)")} onBack={() => setGameState('start')} />
+          <PetArena
+            key="pet-arena"
+            signedIn={Boolean(userName && !isGuest && userName !== "訪客 (未登入)")}
+            userName={userName}
+            initialCoins={currentUser?.coins}
+            onWalletChange={refetchLeaderboard}
+            onBack={() => setGameState('start')}
+          />
         )}
 
         {gameState === 'flashcards' && (
@@ -1269,6 +1287,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
               scope={lastScope}
               isWrongBookMode={isWrongBookMode}
               wrongBookRemovedCount={wrongBookRemovedRef.current}
+              wrongBookCoinsEarned={wrongBookCoinsRef.current}
               currentRunSubmittedAt={currentRunSubmittedAt}
             />
           </motion.div>

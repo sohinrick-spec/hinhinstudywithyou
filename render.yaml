@@ -3,7 +3,7 @@ services:
     name: hinhin-quiz-battle
     runtime: node
     plan: free
-    branch: codex/quiz-battle
+    branch: main
     buildCommand: node --check backend/arena/server.mjs
     startCommand: node backend/arena/server.mjs
     healthCheckPath: /time

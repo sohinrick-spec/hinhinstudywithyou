@@ -248,6 +248,8 @@ function doPost(e) {
       return handleFlashcardGet_(doc, payload);
     } else if (action === 'flashcard_sync') {
       return handleFlashcardSync_(doc, userSheet, payload);
+    } else if (action === 'submit_lesson_reflection') {
+      return handleLessonReflectionSubmit_(doc, payload);
     }
 
     if (action === 'get_home_data') {
@@ -686,48 +688,67 @@ function handleWrongBookReview(sheet, userSheet, payload) {
   const th = Number(threshold) || 3;
   
   const existing = findWrongBookRow(sheet, name, questionId);
-  if (!existing) return jsonOut({ result: "success", removed: false, newStreak: 0 });
+  if (!existing) return jsonOut({ result: "success", removed: false, newStreak: 0, coinsAwarded: 0 });
   
   const now = new Date();
   
   if (isCorrect) {
-    // 錯題本答對：cumulativeCorrect +2
-    addCumulativeToUser(userSheet, name, 2);
-    
     const newStreak = (Number(existing.row[3]) || 0) + 1;
-    if (newStreak >= th) {
+    const removed = newStreak >= th;
+    // 答對錯題本題目獲得 +1 金幣；連對達標移除再額外獲得 +5 金幣（共 +6 金幣）及 +2 經驗值
+    const coinReward = removed ? 6 : 1;
+    const xpReward = removed ? 2 : 0;
+
+    if (removed) {
       sheet.deleteRow(existing.rowIndex);
       addDailyWrongBookRemoval_(payload.authUser, 1);
-      return jsonOut({ result: "success", removed: true, newStreak: newStreak });
     } else {
       sheet.getRange(existing.rowIndex, 4).setValue(newStreak);
       sheet.getRange(existing.rowIndex, 8).setValue(now);
-      return jsonOut({ result: "success", removed: false, newStreak: newStreak });
     }
+    awardWrongBookCoinsAndXp_(userSheet, name, coinReward, xpReward, 2);
+    return jsonOut({ result: "success", removed: removed, newStreak: newStreak, coinsAwarded: coinReward });
   } else {
     const newWrongCount = (Number(existing.row[4]) || 0) + 1;
     sheet.getRange(existing.rowIndex, 4).setValue(0);
     sheet.getRange(existing.rowIndex, 5).setValue(newWrongCount);
     sheet.getRange(existing.rowIndex, 7).setValue(now);
     sheet.getRange(existing.rowIndex, 8).setValue(now);
-    return jsonOut({ result: "success", removed: false, newStreak: 0 });
+    return jsonOut({ result: "success", removed: false, newStreak: 0, coinsAwarded: 0 });
   }
+}
+
+// 內部工具：直接累加金幣、經驗值與 cumulativeCorrect 到 Users 表（跨學年穩定比對）
+function awardWrongBookCoinsAndXp_(userSheet, name, coinDelta, xpDelta, cumulativeInc) {
+  const cDelta = Number(coinDelta) || 0;
+  const xDelta = Number(xpDelta) || 0;
+  const cumInc = Number(cumulativeInc) || 0;
+  if (cDelta <= 0 && xDelta <= 0 && cumInc <= 0) return;
+
+  const data = userSheet.getDataRange().getValues();
+  const rowIdx0 = findUserRow_(userSheet, data, name);
+  if (rowIdx0 !== -1) {
+    const rowIndex = rowIdx0 + 1;
+    if (xDelta > 0) {
+      const curXp = Number(data[rowIdx0][1]) || 0;
+      userSheet.getRange(rowIndex, 2).setValue(curXp + xDelta);
+    }
+    if (cDelta > 0) {
+      const curCoins = Number(data[rowIdx0][4]) || 0;
+      userSheet.getRange(rowIndex, 5).setValue(curCoins + cDelta);
+    }
+    if (cumInc > 0) {
+      const curCum = Number(data[rowIdx0][8]) || 0;
+      userSheet.getRange(rowIndex, 9).setValue(curCum + cumInc);
+    }
+    return;
+  }
+  userSheet.appendRow([name, xDelta, '', 0, cDelta, 0, 0, 0, cumInc]);
 }
 
 // 內部工具：直接累加 cumulativeCorrect 到 Users 表（跨學年穩定比對）
 function addCumulativeToUser(userSheet, name, increment) {
-  const inc = Number(increment) || 0;
-  if (inc <= 0) return;
-  
-  const data = userSheet.getDataRange().getValues();
-  const rowIdx0 = findUserRow_(userSheet, data, name);
-  if (rowIdx0 !== -1) {
-    const current = Number(data[rowIdx0][8]) || 0;
-    userSheet.getRange(rowIdx0 + 1, 9).setValue(current + inc);
-    return;
-  }
-  // 新用戶
-  userSheet.appendRow([name, 0, '', 0, 0, 0, 0, 0, inc]);
+  awardWrongBookCoinsAndXp_(userSheet, name, 0, 0, increment);
 }
 
 function handleWrongBookRemove(sheet, payload) {
@@ -758,7 +779,7 @@ function handleWrongBookClear(sheet, payload) {
 }
 
 // ==========================================
-// 5. 錯題簿移除獎勵（金幣 +2、經驗值 +2）
+// 5. 錯題簿移除獎勵（金幣 +5、經驗值 +2）
 // ==========================================
 
 // A skip card is consumed by the server so clients cannot set their own balance.
@@ -827,27 +848,15 @@ function handleClaimQuestReward(sheet, dataSheet, payload) {
 function handleWrongBookReward(sheet, payload) {
   const name = payload.name;
   if (!name) return jsonOut({ result: "error", message: "缺少 name" });
-  const auth = payload.authUser;
-  const day = Utilities.formatDate(new Date(), "GMT+8", "yyyy-MM-dd");
-  const userKey = Utilities.base64EncodeWebSafe(
-    Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, auth.sub)
-  ).replace(/=+$/g, '').slice(0, 32);
-  const props = PropertiesService.getScriptProperties();
-  const rewardKey = 'WRONGBOOK_REWARD_' + userKey;
-  let state = {};
-  try { state = JSON.parse(props.getProperty(rewardKey) || '{}'); } catch (err) {}
-  const count = state.day === day ? Number(state.count) || 0 : 0;
-  if (count >= 10) return jsonOut({ result: "error", message: "今日錯題獎勵已達上限" });
 
   const data = sheet.getDataRange().getValues();
   const rowIdx0 = findUserRow_(sheet, data, name);
   if (rowIdx0 === -1) return jsonOut({ result: "error", message: "找不到該用戶" });
   const rowIndex = rowIdx0 + 1;
   const newXP = (Number(data[rowIdx0][1]) || 0) + 2;
-  const newCoins = (Number(data[rowIdx0][4]) || 0) + 2;
+  const newCoins = (Number(data[rowIdx0][4]) || 0) + 5;
   sheet.getRange(rowIndex, 2).setValue(newXP);
   sheet.getRange(rowIndex, 5).setValue(newCoins);
-  props.setProperty(rewardKey, JSON.stringify({ day: day, count: count + 1 }));
   return jsonOut({ result: "success", newXP: newXP, newCoins: newCoins });
 }
 
@@ -1521,4 +1530,63 @@ function getHomeData_(userParam, canViewClassData, payload) {
   };
 
   return jsonOut(response);
+}
+
+// ==========================================
+// 9. 課堂心得 (Lesson Reflection) 儲存
+// ==========================================
+function getLessonReflectionSheet_(doc) {
+  let sheet = doc.getSheetByName('LessonReflections');
+  if (!sheet) {
+    sheet = doc.insertSheet('LessonReflections');
+    sheet.appendRow([
+      'SubmittedAt', 'LessonDate', 'Subject', 'LessonTitle',
+      'StudentName', 'StudentEmail', 'Learned', 'Confidence',
+      'OpenQuestion', 'NextStep'
+    ]);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function safeReflectionCell_(value) {
+  const text = String(value == null ? '' : value);
+  return /^[=+@\-]/.test(text) ? "'" + text : text;
+}
+
+function handleLessonReflectionSubmit_(doc, payload) {
+  const user = payload.authUser;
+  const lessonDate = String(payload.lessonDate || '').trim().slice(0, 10);
+  const subject = String(payload.subject || '').trim().slice(0, 80);
+  const lessonTitle = String(payload.lessonTitle || '').trim().slice(0, 160);
+  const learned = String(payload.learned || '').trim().slice(0, 2000);
+  const confidence = Number(payload.confidence);
+  const question = String(payload.question || '').trim().slice(0, 1200);
+  const nextStep = String(payload.nextStep || '').trim().slice(0, 1200);
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(lessonDate)) {
+    return jsonOut({ result: "error", success: false, message: "請提供有效的上課日期。" });
+  }
+  if (!lessonTitle || !learned) {
+    return jsonOut({ result: "error", success: false, message: "請填寫課堂主題與學習收穫。" });
+  }
+  if (!Number.isInteger(confidence) || confidence < 1 || confidence > 5) {
+    return jsonOut({ result: "error", success: false, message: "請選擇 1 至 5 的理解程度。" });
+  }
+
+  const sheet = getLessonReflectionSheet_(doc);
+  sheet.appendRow([
+    new Date(),
+    lessonDate,
+    safeReflectionCell_(subject),
+    safeReflectionCell_(lessonTitle),
+    safeReflectionCell_(user.name),
+    safeReflectionCell_(user.email),
+    safeReflectionCell_(learned),
+    confidence,
+    safeReflectionCell_(question),
+    safeReflectionCell_(nextStep)
+  ]);
+
+  return jsonOut({ result: "success", success: true });
 }
