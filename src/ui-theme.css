@@ -2060,3 +2060,93 @@ html.dark .cat-preview button[aria-busy="true"] {
     padding: .25rem .6rem;
   }
 }
+
+.pet-arena-server-wake {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .7rem .95rem;
+  border-radius: 14px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  color: #fde68a;
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.pet-arena-hud-names {
+  display: grid;
+  gap: .1rem;
+  min-width: 0;
+}
+
+.pet-arena-team-lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: .75rem;
+  padding: .85rem 1.1rem;
+  background: rgba(9, 20, 29, 0.85);
+  border-bottom: 1px solid rgba(116, 192, 194, 0.22);
+}
+
+.pet-arena-team-lobby-card {
+  display: grid;
+  gap: .55rem;
+  padding: .75rem .85rem;
+  border-radius: 14px;
+  background: rgba(15, 31, 43, 0.85);
+  border: 1.5px solid rgba(116, 192, 194, 0.25);
+}
+.pet-arena-team-lobby-card.is-blue { border-color: rgba(56, 189, 248, 0.45); }
+.pet-arena-team-lobby-card.is-red  { border-color: rgba(244, 63, 94, 0.45); }
+
+.pet-arena-team-lobby-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  font-size: .88rem;
+  color: #f8fafc;
+}
+
+.pet-arena-team-member-list {
+  display: grid;
+  gap: .38rem;
+}
+
+.pet-arena-team-member-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  padding: .42rem .6rem;
+  border-radius: 10px;
+  background: rgba(9, 20, 29, 0.72);
+  border: 1px solid rgba(116, 192, 194, 0.18);
+  font-size: .76rem;
+  color: #e2e8f0;
+}
+.pet-arena-team-member-row.is-you {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: rgba(16, 185, 129, 0.12);
+}
+.pet-arena-team-member-row.is-empty {
+  border-style: dashed;
+  color: #64748b;
+  justify-content: center;
+}
+.pet-arena-member-identity {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .28rem;
+  font-weight: 800;
+}
+.pet-arena-member-pet {
+  color: #93c5fd;
+  font-size: .72rem;
+  font-weight: 700;
+}

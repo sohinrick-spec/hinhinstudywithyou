@@ -176,8 +176,9 @@ test('arena supports wagers, coins > wager check, streak +1 ATK on 4th hit, dire
   assert.equal(walkover.finishReason, 'give-up');
   assert.equal(walkover.forfeited, 0);
 
-  // Quick Matchmaking + 2v2 Red/Blue Team Selection
+  // Quick Matchmaking + 2v2 Blue/Red Team Selection (host defaults to blue)
   const m1 = await (await action({ type: 'matchmake', ticket: ticket('T1', 30, 'P1'), pet: 'mochi', mode: '2v2' })).json();
+  assert.equal(m1.state.players[0].team, 'blue');
   const m2 = await (await action({ type: 'matchmake', ticket: ticket('T2', 30, 'P2'), pet: 'mochi', mode: '2v2' })).json();
   assert.equal(m1.state.code, m2.state.code);
   assert.equal(m1.state.mode, '2v2');
@@ -188,7 +189,16 @@ test('arena supports wagers, coins > wager check, streak +1 ATK on 4th hit, dire
   const m4 = await (await action({ type: 'matchmake', ticket: ticket('T4', 30, 'P4'), pet: 'mochi', mode: '2v2' })).json();
   assert.equal(m3.state.code, m1.state.code);
   assert.equal(m4.state.code, m1.state.code);
+  assert.deepEqual(m4.state.players.map(p => p.name), ['P1', 'P2', 'P3', 'P4']);
   // Swap teams freely in 2v2 (T2 -> red, T3 -> blue)
   assert.equal((await action({ type: 'select-team', token: m2.token, team: 'red' })).status, 200);
   assert.equal((await action({ type: 'select-team', token: m3.token, team: 'blue' })).status, 200);
+
+  // Manual 0 wager allows 0-coin players to join, confirm wager, and ready
+  const zHost = await (await action({ type: 'create', ticket: ticket('ZH', 0, 'ZeroHost'), pet: 'mochi', wager: 0, topics: ['Ch.2'] })).json();
+  assert.equal(zHost.state.wager, 0);
+  const zGuest = await (await action({ type: 'join', code: zHost.state.code, ticket: ticket('ZG', 0, 'ZeroGuest'), pet: 'mochi' })).json();
+  assert.equal((await action({ type: 'confirm-wager', token: zGuest.token, wager: 0 })).status, 200);
+  assert.equal((await action({ type: 'ready', token: zHost.token })).status, 200);
+  assert.equal((await action({ type: 'ready', token: zGuest.token })).status, 200);
 });

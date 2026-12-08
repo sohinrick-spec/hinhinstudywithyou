@@ -485,36 +485,6 @@ function StartScreen({
                 {revisionMethod === 'flashcards' && (
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-xs font-bold text-gray-600 dark:text-gray-300">題目類型：</span>
-                        <button
-                          type="button"
-                          aria-pressed={!settings.dseOnly}
-                          onClick={() => setSettings((p) => ({ ...p, dseOnly: false }))}
-                          className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
-                            !settings.dseOnly
-                              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                              : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700'
-                          }`}
-                        >
-                          📚 全部題目{allScopedCount > 0 ? ` (${allScopedCount}題)` : ''}
-                        </button>
-                        <button
-                          type="button"
-                          aria-pressed={Boolean(settings.dseOnly)}
-                          onClick={() => setSettings((p) => ({ ...p, dseOnly: true }))}
-                          className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
-                            settings.dseOnly
-                              ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
-                              : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700'
-                          }`}
-                        >
-                          🎓 只做 DSE 題目 ({dseScopedCount}題)
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                       <span className="text-xs font-bold text-gray-600 dark:text-gray-300">翻卡方向：</span>
                       <div className="inline-flex flex-wrap gap-1.5">
                         {[
@@ -876,7 +846,8 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
     const trophyIcons = index => trophies.map(([goal, name, icon]) => {
       const earned = peakBond(index) >= goal;
       const status = earned ? '已獲得' : '未獲得';
-      return `<span class="cat-preview-trophy" data-earned="${earned}" title="${name} · 親密度 ${goal} · ${status}"><span aria-hidden="true">${icon}</span><span class="cat-preview-trophy-label"><strong>${name}</strong><small>${status} · ${goal}</small></span></span>`;
+      const rewardNote = goal === 100 ? '（達成獲 +200 金幣）' : '';
+      return `<span class="cat-preview-trophy" data-earned="${earned}" title="${name} · 親密度 ${goal}${rewardNote} · ${status}"><span aria-hidden="true">${icon}</span><span class="cat-preview-trophy-label"><strong>${name}</strong><small>${status} · ${goal}</small></span></span>`;
     }).join('');
     const button = (action, text, enabled = true) =>
       `<button type="button" data-action="${action}" ${enabled ? '' : 'disabled'}>${text}</button>`;
@@ -1105,9 +1076,16 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
         state.food--;
         state.fedPets = [...fedPets, activeArt];
         state.fed = cats.slice(0, state.bonds.length).every(cat => state.fedPets.includes(cat.art));
-        const points = Math.min(20, 100 - state.bonds[state.selected]);
+        const prevBond = state.bonds[state.selected];
+        const prevPeak = state.peakBonds?.[state.selected] ?? prevBond;
+        const points = Math.min(20, 100 - prevBond);
         state.bonds[state.selected] += points;
         message = `餵食成功！${petName(cats[state.selected])}親密度 +${points}。`;
+        if (prevPeak < 100 && state.bonds[state.selected] >= 100) {
+          state.coins += 200;
+          state.peakBonds = state.bonds.map((b, i) => Math.max(b, state.peakBonds?.[i] ?? 0));
+          message += ' 🎉 達成 100 親密度，獲得 200 金幣！';
+        }
       } else {
         message = `${petName(cats[state.selected])}今天已經餵食過了！`;
       }
@@ -1129,9 +1107,17 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
       const correctAnswer = surpriseQuestions[(state.day - 1) % surpriseQuestions.length][2];
       if (Number(action.slice('answer-'.length)) === correctAnswer) {
         const rewards = state.surprise.map(index => {
-          const points = Math.min(surpriseReward, 100 - state.bonds[index]);
+          const prevBond = state.bonds[index];
+          const prevPeak = state.peakBonds?.[index] ?? prevBond;
+          const points = Math.min(surpriseReward, 100 - prevBond);
           state.bonds[index] += points;
-          return `${petName(cats[index])} +${points} 親密度`;
+          let bonus = '';
+          if (prevPeak < 100 && state.bonds[index] >= 100) {
+            state.coins += 200;
+            state.peakBonds = state.bonds.map((b, i) => Math.max(b, state.peakBonds?.[i] ?? 0));
+            bonus = '（達成 100 親密度 +200 金幣）';
+          }
+          return `${petName(cats[index])} +${points} 親密度${bonus}`;
         });
         state.surprise = null;
         state.surpriseUsed = true;

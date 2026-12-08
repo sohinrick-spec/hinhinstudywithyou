@@ -51,17 +51,26 @@ function parseMode(raw) {
 function parseWager(raw) {
   if (raw === undefined || raw === null || raw === '') return DEFAULT_WAGER;
   const num = Number(raw);
-  if (!Number.isInteger(num) || num < 1 || num > MAX_WAGER) return null;
+  if (!Number.isInteger(num) || num < 0 || num > MAX_WAGER) return null;
   return num;
 }
 
-function extractCoins(profile) {
-  return Number.isFinite(profile?.coins) ? Math.max(0, Math.floor(profile.coins)) : 0;
+function isCoinsEligible(coins, wager) {
+  if (coins === null) return true;
+  return wager === 0 ? coins >= 0 : coins > wager;
 }
 
-function extractName(profile) {
-  const raw = typeof profile?.name === 'string' ? profile.name.trim() : '';
-  return raw ? raw.slice(0, 80) : '玩家';
+function extractCoins(profile, clientCoins) {
+  if (Number.isFinite(profile?.coins)) return Math.max(0, Math.floor(profile.coins));
+  if (Number.isFinite(clientCoins)) return Math.max(0, Math.floor(clientCoins));
+  return null;
+}
+
+function extractName(profile, clientName) {
+  const signed = typeof profile?.name === 'string' ? profile.name.trim() : '';
+  if (signed) return signed.slice(0, 80);
+  const fallback = typeof clientName === 'string' ? clientName.trim() : '';
+  return fallback ? fallback.slice(0, 80) : '玩家';
 }
 
 function verify(ticket) {
@@ -135,11 +144,13 @@ function rebindRoomSessions(room) {
 }
 
 function pickInitialTeam(room) {
-  const redCount = room.players.filter(p => p.team === 'red').length;
   const blueCount = room.players.filter(p => p.team === 'blue').length;
-  if (redCount < room.teamSize && redCount <= blueCount) return 'red';
-  if (blueCount < room.teamSize) return 'blue';
-  return redCount <= blueCount ? 'red' : 'blue';
+  const redCount = room.players.filter(p => p.team === 'red').length;
+  if (room.mode === '1v1') return redCount === 0 ? 'red' : 'blue';
+  if (redCount < room.teamSize && redCount < blueCount) return 'red';
+  if (blueCount < room.teamSize && blueCount <= redCount) return 'blue';
+  if (redCount < room.teamSize) return 'red';
+  return blueCount <= redCount ? 'blue' : 'red';
 }
 
 function canStartRoom(room) {
@@ -149,7 +160,7 @@ function canStartRoom(room) {
   if (redCount !== room.teamSize || blueCount !== room.teamSize) return false;
   return room.players.every(p =>
     (p.wagerConfirmed || p.sub === room.hostSub) &&
-    p.coins > room.wager &&
+    isCoinsEligible(p.coins, room.wager) &&
     p.ready &&
     Boolean(p.stream)
   );
@@ -193,7 +204,7 @@ function snapshot(room, index) {
       team: p.team,
       hp: teamHp[p.team] ?? STARTING_HP,
       coins: i === index ? p.coins : undefined,
-      coinsEligible: p.coins > wager,
+      coinsEligible: isCoinsEligible(p.coins, wager),
       isHost: p.sub === hostSub,
       wagerConfirmed: Boolean(p.wagerConfirmed || p.sub === hostSub),
       ready: Boolean(p.ready),
@@ -250,9 +261,9 @@ function finish(room, winningTeam, reason, forfeited = null) {
   }
 
   room.players.forEach(p => {
-    const delta = winningTeam === null ? 0 : p.team === winningTeam ? room.wager : -room.wager;
+    const delta = (winningTeam === null || room.wager === 0) ? 0 : p.team === winningTeam ? room.wager : -room.wager;
     p.lastDelta = delta;
-    p.coins = Math.max(0, p.coins + delta);
+    if (p.coins !== null) p.coins = Math.max(0, p.coins + delta);
     p.rematchReady = false;
     p.ready = false;
   });
@@ -485,16 +496,16 @@ function settle(room, winnerIndex) {
   publish(room);
 }
 
-function admit(room, profile, pet) {
+function admit(room, profile, pet, meta = {}) {
   checkPresence(room);
-  const coins = extractCoins(profile);
-  const name = extractName(profile);
+  const coins = extractCoins(profile, meta.clientCoins);
+  const name = extractName(profile, meta.clientName);
   let index = room.players.findIndex(player => player.sub === profile.sub);
   if (index < 0) {
     if (room.phase !== 'lobby' || room.players.length >= room.maxPlayers) return null;
     index = room.players.length;
     const isHost = room.players.length === 0 || room.hostSub === profile.sub;
-    const team = isHost ? 'red' : pickInitialTeam(room);
+    const team = isHost ? (room.mode === '1v1' ? 'red' : 'blue') : pickInitialTeam(room);
     room.players.push({
       sub: profile.sub,
       name,
@@ -515,9 +526,9 @@ function admit(room, profile, pet) {
     room.players.forEach(p => { p.lastSeen = Date.now(); });
   }
   const player = room.players[index];
-  player.name = name;
+  if (name !== '玩家' || !player.name) player.name = name;
   if (room.phase === 'lobby') {
-    player.coins = coins;
+    if (coins !== null) player.coins = coins;
     if (player.pet.id !== pet.id || player.pet.name !== pet.name) {
       player.pet = pet;
       player.ready = false;
@@ -532,13 +543,13 @@ function admit(room, profile, pet) {
   return { token: player.token, state: snapshot(room, index) };
 }
 
-function createRoom(profile, pet, deckPool, topicIds, scope, { mode = '1v1', wager = DEFAULT_WAGER, isPublic = false } = {}) {
+function createRoom(profile, pet, deckPool, topicIds, scope, { mode = '1v1', wager = DEFAULT_WAGER, isPublic = false } = {}, meta = {}) {
   for (const existing of rooms.values()) {
     if (existing.phase !== 'lobby') continue;
     if (existing.hostSub === profile.sub && existing.players.length === 1) {
       closeRoom(existing);
     } else if (existing.players.some(p => p.sub === profile.sub)) {
-      return admit(existing, profile, pet);
+      return admit(existing, profile, pet, meta);
     }
   }
   if (rooms.size >= 150) return null;
@@ -564,7 +575,7 @@ function createRoom(profile, pet, deckPool, topicIds, scope, { mode = '1v1', wag
     expires: Date.now() + ROOM_TTL
   };
   rooms.set(code, room);
-  return admit(room, profile, pet);
+  return admit(room, profile, pet, meta);
 }
 
 function closeRoom(room) {
@@ -611,7 +622,7 @@ const server = createServer(async (req, res) => {
     if (canStartRoom(room)) nextRound(room);
     else if (room.phase === 'loading' && activeMatchPlayers(room).every(p => p.imagesReady && p.stream)) openRound(room);
     else if (room.phase === 'finished' && room.players.length === room.maxPlayers &&
-             room.players.every(p => p.rematchReady && p.stream && p.coins > room.wager)) {
+             room.players.every(p => p.rematchReady && p.stream && isCoinsEligible(p.coins, room.wager))) {
       startRematch(room);
     }
     const heartbeat = setInterval(() => {
@@ -639,7 +650,8 @@ const server = createServer(async (req, res) => {
       const profile = verify(input.ticket);
       const pet = profile?.pets?.find(p => p.id === input.pet);
       if (!pet) return send(401, { error: '請重新登入並選擇已領養的寵物。' });
-      const coins = extractCoins(profile);
+      const meta = { clientCoins: input.clientCoins, clientName: input.clientName };
+      const coins = extractCoins(profile, meta.clientCoins);
 
       if (input.type === 'join') {
         const room = rooms.get(String(input.code || '').trim());
@@ -649,19 +661,19 @@ const server = createServer(async (req, res) => {
           if (room.phase !== 'lobby' || room.players.length >= room.maxPlayers) {
             return send(409, { error: '找不到房間，或房間已滿。' });
           }
-          if (coins <= room.wager) {
+          if (!isCoinsEligible(coins, room.wager)) {
             return send(400, {
               error: `本局對戰金額為 ${room.wager} 金幣，參與玩家必須持有大於 ${room.wager} 金幣（目前持有 ${coins} 金幣）。`
             });
           }
         }
-        const admitted = admit(room, profile, pet);
+        const admitted = admit(room, profile, pet, meta);
         return admitted ? send(200, admitted) : send(409, { error: '找不到房間，或房間已滿。' });
       }
 
       if (input.type === 'matchmake') {
         const mode = parseMode(input.mode);
-        if (coins <= DEFAULT_WAGER) {
+        if (!isCoinsEligible(coins, DEFAULT_WAGER)) {
           return send(400, {
             error: `快速配對默認金額為 ${DEFAULT_WAGER} 金幣，參與玩家必須持有大於 ${DEFAULT_WAGER} 金幣（目前持有 ${coins} 金幣）。`
           });
@@ -670,20 +682,20 @@ const server = createServer(async (req, res) => {
           if (existing.phase !== 'lobby') continue;
           if (existing.players.some(p => p.sub === profile.sub)) {
             if (existing.mode === mode && existing.isPublic) {
-              return send(200, admit(existing, profile, pet));
+              return send(200, admit(existing, profile, pet, meta));
             }
             if (existing.players.length === 1 && existing.hostSub === profile.sub) {
               closeRoom(existing);
             } else {
-              return send(200, admit(existing, profile, pet));
+              return send(200, admit(existing, profile, pet, meta));
             }
           }
         }
         const candidates = [...rooms.values()]
-          .filter(r => r.isPublic && r.phase === 'lobby' && r.mode === mode && r.players.length < r.maxPlayers && coins > r.wager)
+          .filter(r => r.isPublic && r.phase === 'lobby' && r.mode === mode && r.players.length < r.maxPlayers && isCoinsEligible(coins, r.wager))
           .sort((a, b) => b.players.length - a.players.length);
         if (candidates.length > 0) {
-          const admitted = admit(candidates[0], profile, pet);
+          const admitted = admit(candidates[0], profile, pet, meta);
           if (admitted) return send(200, admitted);
         }
         const allTopics = listTopics();
@@ -702,7 +714,7 @@ const server = createServer(async (req, res) => {
           mode,
           wager: DEFAULT_WAGER,
           isPublic: true
-        });
+        }, meta);
         return created ? send(200, created) : send(409, { error: '對戰伺服器已滿，請稍後再試。' });
       }
 
@@ -710,9 +722,9 @@ const server = createServer(async (req, res) => {
       const mode = parseMode(input.mode);
       const wager = parseWager(input.wager);
       if (wager === null) {
-        return send(400, { error: `對局金額須為 1 至 ${MAX_WAGER} 的整數金幣。` });
+        return send(400, { error: `對局金額須為 0 至 ${MAX_WAGER} 的整數金幣。` });
       }
-      if (coins <= wager) {
+      if (!isCoinsEligible(coins, wager)) {
         return send(400, {
           error: `參與玩家必須持有大於對局金額（${wager} 金幣）的金幣（目前持有 ${coins} 金幣）。`
         });
@@ -731,7 +743,7 @@ const server = createServer(async (req, res) => {
         mode,
         wager,
         isPublic: Boolean(input.isPublic)
-      });
+      }, meta);
       return admitted ? send(200, admitted) : send(409, { error: '已有等候中的房間，或對戰伺服器已滿。' });
     }
 
@@ -789,9 +801,17 @@ const server = createServer(async (req, res) => {
       room.mode = nextMode;
       room.teamSize = nextTeamSize;
       room.maxPlayers = nextMax;
+      let otherIdx = 0;
       room.players.forEach((p, idx) => {
         p.ready = false;
-        if (nextMode === '1v1') p.team = idx === 0 ? 'red' : 'blue';
+        if (nextMode === '1v1') {
+          p.team = idx === 0 ? 'red' : 'blue';
+        } else if (p.sub === room.hostSub) {
+          p.team = 'blue';
+        } else {
+          p.team = otherIdx % 2 === 0 ? 'red' : 'blue';
+          otherIdx++;
+        }
       });
       publish(room);
       return send(200, {});
@@ -801,9 +821,9 @@ const server = createServer(async (req, res) => {
       if (player.sub !== room.hostSub) return send(403, { error: '只有房主可以設定對局金額。' });
       const nextWager = parseWager(input.wager);
       if (nextWager === null) {
-        return send(400, { error: `對局金額須為 1 至 ${MAX_WAGER} 的整數金幣。` });
+        return send(400, { error: `對局金額須為 0 至 ${MAX_WAGER} 的整數金幣。` });
       }
-      if (player.coins <= nextWager) {
+      if (!isCoinsEligible(player.coins, nextWager)) {
         return send(400, {
           error: `房主持有金幣（${player.coins}）必須大於設定的對局金額（${nextWager} 金幣）。`
         });
@@ -818,10 +838,16 @@ const server = createServer(async (req, res) => {
     }
 
     if (input.type === 'confirm-wager' && room.phase === 'lobby') {
+      if (player.coins === null && Number.isFinite(input.clientCoins)) {
+        player.coins = Math.max(0, Math.floor(input.clientCoins));
+      }
+      if (player.name === '玩家' && typeof input.clientName === 'string' && input.clientName.trim()) {
+        player.name = input.clientName.trim().slice(0, 80);
+      }
       if (input.wager !== undefined && Number(input.wager) !== room.wager) {
         return send(409, { error: '房主已更新對局金額，請重新確認最新金額。' });
       }
-      if (player.coins <= room.wager) {
+      if (!isCoinsEligible(player.coins, room.wager)) {
         return send(400, {
           error: `持有金幣不足！參與玩家必須持有大於 ${room.wager} 金幣（目前持有 ${player.coins} 金幣）。`
         });
@@ -832,10 +858,16 @@ const server = createServer(async (req, res) => {
     }
 
     if (input.type === 'ready' && room.phase === 'lobby') {
+      if (player.coins === null && Number.isFinite(input.clientCoins)) {
+        player.coins = Math.max(0, Math.floor(input.clientCoins));
+      }
+      if (player.name === '玩家' && typeof input.clientName === 'string' && input.clientName.trim()) {
+        player.name = input.clientName.trim().slice(0, 80);
+      }
       if (!player.wagerConfirmed && player.sub !== room.hostSub) {
         return send(409, { error: '請先確認本局對戰金額後再按準備。' });
       }
-      if (player.coins <= room.wager) {
+      if (!isCoinsEligible(player.coins, room.wager)) {
         return send(400, {
           error: `持有金幣不足！參與玩家必須持有大於 ${room.wager} 金幣（目前持有 ${player.coins} 金幣）。`
         });
@@ -850,8 +882,10 @@ const server = createServer(async (req, res) => {
       if (input.ticket) {
         const refreshed = verify(input.ticket);
         if (refreshed && refreshed.sub === player.sub) {
-          player.coins = extractCoins(refreshed);
-          player.name = extractName(refreshed);
+          const nextCoins = extractCoins(refreshed, input.clientCoins);
+          if (nextCoins !== null) player.coins = nextCoins;
+          const nextName = extractName(refreshed, input.clientName);
+          if (nextName !== '玩家' || !player.name) player.name = nextName;
         }
       }
       const redCount = room.players.filter(p => p.team === 'red').length;
@@ -860,7 +894,7 @@ const server = createServer(async (req, res) => {
         room.players.length === room.maxPlayers &&
         redCount === room.teamSize &&
         blueCount === room.teamSize &&
-        room.players.every(p => p.coins > room.wager);
+        room.players.every(p => isCoinsEligible(p.coins, room.wager));
       if (!allPresentAndSolvent) {
         resetRoomToLobby(room);
         return send(200, { movedToLobby: true });
@@ -878,8 +912,10 @@ const server = createServer(async (req, res) => {
       if (input.ticket) {
         const refreshed = verify(input.ticket);
         if (refreshed && refreshed.sub === player.sub) {
-          player.coins = extractCoins(refreshed);
-          player.name = extractName(refreshed);
+          const nextCoins = extractCoins(refreshed, input.clientCoins);
+          if (nextCoins !== null) player.coins = nextCoins;
+          const nextName = extractName(refreshed, input.clientName);
+          if (nextName !== '玩家' || !player.name) player.name = nextName;
         }
       }
       resetRoomToLobby(room);

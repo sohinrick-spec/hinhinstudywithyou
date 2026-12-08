@@ -4,6 +4,7 @@ const PET_ROOM_HEADER_ = 'PetRoomV1';
 const PET_FOOD_COST_ = 40;
 const PET_RENAME_CARD_COST_ = 3000;
 const PET_ADOPTION_COST_ = 1500;
+const PET_BOND_100_REWARD_ = 200;
 const PET_CATALOG_IDS_ = [
   'mochi', 'mikan', 'goma', 'sakura', 'sora', 'daifuku', 'azuki', 'yuki',
   'anzu', 'sumire', 'kinako', 'ramune', 'dog-chacha', 'dog-mallow', 'dog-cookie', 'dog-peach',
@@ -268,6 +269,10 @@ function handlePetRoom_(sheet, payload, pool) {
   const hadPeaks = Array.isArray(state.peakBonds);
   const previousPeaks = state.peakBonds ?? state.bonds.map((bond, i) =>
     i < state.bonds.length - 1 ? 100 : bond);
+  const hadBond100List = Array.isArray(state.bond100Rewarded);
+  const bond100Rewarded = hadBond100List
+    ? state.bond100Rewarded.slice()
+    : state.owned.filter((id, i) => (previousPeaks[i] ?? 0) >= 100);
   const petLimit = petRoomLimit_(Number.parseInt(rows[index][1], 10) || 0);
   let coins = Number(rows[index][4]) || 0;
   const originalCoins = coins;
@@ -416,8 +421,23 @@ function handlePetRoom_(sheet, payload, pool) {
     }
   }
 
+  const newlyMaxed = [];
+  state.owned.forEach((petId, i) => {
+    if ((state.bonds[i] ?? 0) >= 100 && !bond100Rewarded.includes(petId)) {
+      bond100Rewarded.push(petId);
+      coins += PET_BOND_100_REWARD_;
+      newlyMaxed.push(state.petNames?.[petId] || petId);
+      dirty = true;
+    }
+  });
+  state.bond100Rewarded = bond100Rewarded;
+  if (newlyMaxed.length) {
+    const bonusMsg = `🎉 恭喜達成 100 親密度！獲得 ${newlyMaxed.length * PET_BOND_100_REWARD_} 金幣獎勵！`;
+    message = message ? `${message} ${bonusMsg}` : bonusMsg;
+  }
+
   state.peakBonds = state.bonds.map((bond, i) => Math.max(bond, previousPeaks[i] ?? 0));
-  if (dirty || !hadPeaks) {
+  if (dirty || !hadPeaks || !hadBond100List) {
     state.version++;
     if (coins !== originalCoins) {
       // Commit the debit and pet state together in one range write, preserving F:I.
@@ -434,7 +454,7 @@ function handlePetRoom_(sheet, payload, pool) {
     SpreadsheetApp.flush();
   }
 
-  const { subject, loginDay, arenaRewards, arenaSettlements, arenaBondEarned, challenge, lastQuestionId, ...room } = state;
+  const { subject, loginDay, arenaRewards, arenaSettlements, arenaBondEarned, bond100Rewarded: _b100, challenge, lastQuestionId, ...room } = state;
   const question = challenge ? { id: challenge.id, prompt: challenge.prompt, image: challenge.image, options: challenge.options } : null;
   return jsonOut({ result: 'success', room: { ...room, catalogIds: PET_CATALOG_IDS_, renameCards: state.renameCards ?? 0, petLimit, coins, question }, message, applied, rewardPoints });
 }
