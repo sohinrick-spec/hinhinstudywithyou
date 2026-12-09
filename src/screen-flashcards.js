@@ -3,6 +3,8 @@
  * ============================================================================ */
 
 const FC_ROUND_SIZE = 20;
+const FC_MAX_DUE_RATIO = 0.25;
+const FC_RECENT_LIMIT = 60;
 const FC_BOX_DAYS = { 1: 1, 2: 2, 3: 4, 4: 7, 5: 14 };
 const FC_BOX_LABELS = {
   0: '新卡',
@@ -133,10 +135,78 @@ function filterFlashcardsByScope(cards, cfg) {
   });
 }
 
-function selectLeitnerRound(scopedCards, progressMap, todayStr, limit = FC_ROUND_SIZE) {
+function readRecentFlashcardIds(storageKey) {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(`${storageKey}:recent`) || '[]');
+    return Array.isArray(raw) ? raw.filter((id) => typeof id === 'string') : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveRecentFlashcardIds(storageKey, ids) {
+  try {
+    sessionStorage.setItem(`${storageKey}:recent`, JSON.stringify(ids.slice(-FC_RECENT_LIMIT)));
+  } catch (_) {}
+}
+
+function mergeProgressMaps(localMap, remoteMap) {
+  const merged = { ...(localMap || {}) };
+  if (!remoteMap || typeof remoteMap !== 'object') return merged;
+  const keys = Object.keys(remoteMap);
+  for (let i = 0; i < keys.length; i++) {
+    const id = keys[i];
+    const remoteEntry = remoteMap[id];
+    const localEntry = merged[id];
+    if (!Array.isArray(remoteEntry)) continue;
+    if (!Array.isArray(localEntry)) {
+      merged[id] = remoteEntry;
+      continue;
+    }
+    const localReviews = Number(localEntry[2]) || 0;
+    const remoteReviews = Number(remoteEntry[2]) || 0;
+    if (remoteReviews > localReviews) {
+      merged[id] = remoteEntry;
+    } else if (remoteReviews === localReviews && String(remoteEntry[4] || '') > String(localEntry[4] || '')) {
+      merged[id] = remoteEntry;
+    }
+  }
+  return merged;
+}
+
+function balanceByChapter(cards) {
+  const byChapter = new Map();
+  shuffleArray(cards).forEach((card) => {
+    const k = card.chapterKey || 'other';
+    if (!byChapter.has(k)) byChapter.set(k, []);
+    byChapter.get(k).push(card);
+  });
+  const queues = shuffleArray([...byChapter.values()]);
+  const balanced = [];
+  let added = true;
+  while (added) {
+    added = false;
+    for (let i = 0; i < queues.length; i++) {
+      if (queues[i].length > 0) {
+        balanced.push(queues[i].shift());
+        added = true;
+      }
+    }
+  }
+  return balanced;
+}
+
+function selectLeitnerRound(scopedCards, progressMap, todayStr, limit = FC_ROUND_SIZE, recentIds = []) {
   if (!scopedCards.length) return [];
+  const recentSet = new Set(Array.isArray(recentIds) ? recentIds : []);
+  const recentRank = new Map();
+  if (Array.isArray(recentIds)) {
+    recentIds.forEach((id, idx) => recentRank.set(id, idx));
+  }
+
   const due = [];
-  const unseen = [];
+  const unseenFresh = [];
+  const unseenRecent = [];
   const upcoming = [];
 
   for (let i = 0; i < scopedCards.length; i++) {
@@ -144,59 +214,112 @@ function selectLeitnerRound(scopedCards, progressMap, todayStr, limit = FC_ROUND
     const entry = progressMap[card.id];
     const box = Array.isArray(entry) ? (Number(entry[0]) || 0) : 0;
     const nextReview = Array.isArray(entry) ? String(entry[1] || '') : '';
+    const lastReviewed = Array.isArray(entry) ? String(entry[4] || '') : '';
+    const isRecent = recentSet.has(card.id);
     if (box <= 0 || !nextReview) {
-      unseen.push(card);
+      if (isRecent) unseenRecent.push(card);
+      else unseenFresh.push(card);
     } else if (nextReview <= todayStr) {
-      due.push({ card, box, nextReview });
+      due.push({ card, box, nextReview, isRecent });
     } else {
-      upcoming.push({ card, box, nextReview });
+      upcoming.push({
+        card,
+        box,
+        nextReview,
+        lastReviewed,
+        isRecent,
+        rank: isRecent ? (recentRank.get(card.id) ?? 0) : -1
+      });
     }
   }
 
-  // Group due cards by box (1..5), shuffle inside each box, sort oldest due first
-  const dueShuffled = shuffleArray(due).sort((a, b) => {
+  const dueSorted = shuffleArray(due).sort((a, b) => {
+    if (a.isRecent !== b.isRecent) return a.isRecent ? 1 : -1;
     if (a.box !== b.box) return a.box - b.box;
     return a.nextReview.localeCompare(b.nextReview);
   });
 
-  // Balance unseen cards across chapters & sections so a multi-chapter round feels diverse
-  const unseenByChapter = new Map();
-  shuffleArray(unseen).forEach((card) => {
-    const k = card.chapterKey || 'other';
-    if (!unseenByChapter.has(k)) unseenByChapter.set(k, []);
-    unseenByChapter.get(k).push(card);
-  });
-  const chapterQueues = shuffleArray([...unseenByChapter.values()]);
-  const balancedUnseen = [];
-  let added = true;
-  while (added) {
-    added = false;
-    for (let i = 0; i < chapterQueues.length; i++) {
-      if (chapterQueues[i].length > 0) {
-        balancedUnseen.push(chapterQueues[i].shift());
-        added = true;
-      }
-    }
-  }
+  const balancedUnseen = [
+    ...balanceByChapter(unseenFresh),
+    ...balanceByChapter(unseenRecent)
+  ];
 
+  // Rotate upcoming cards by least-recently-seen first so single-chapter practice doesn't repeat the same Box 1 subset
   const upcomingSorted = shuffleArray(upcoming).sort((a, b) => {
+    if (a.isRecent !== b.isRecent) return a.isRecent ? 1 : -1;
+    if (a.lastReviewed !== b.lastReviewed) return a.lastReviewed.localeCompare(b.lastReviewed);
+    if (a.rank !== b.rank) return a.rank - b.rank;
     if (a.box !== b.box) return a.box - b.box;
     return a.nextReview.localeCompare(b.nextReview);
   });
 
   const picked = [];
+  const deferredPriority = [];
+  const deferredUpcoming = [];
   const seenIds = new Set();
-  const pushCard = (card) => {
-    if (!card || seenIds.has(card.id) || picked.length >= limit) return;
-    seenIds.add(card.id);
-    picked.push(card);
+  const seenTerms = new Set();
+  const seenTermsEn = new Set();
+
+  const hasOverlapInRound = (card) => {
+    const t = String(card.term || '').trim().toLowerCase();
+    const te = String(card.termEn || '').trim().toLowerCase();
+    if (t && seenTerms.has(t)) return true;
+    if (te && seenTermsEn.has(te)) return true;
+    if (t.length >= 2) {
+      for (let i = 0; i < picked.length; i++) {
+        const p = picked[i];
+        if (p.chapterKey !== card.chapterKey) continue;
+        const pt = String(p.term || '').trim().toLowerCase();
+        if (pt.length >= 2 && (t.includes(pt) || pt.includes(t))) return true;
+      }
+    }
+    return false;
   };
 
-  dueShuffled.forEach((item) => pushCard(item.card));
-  balancedUnseen.forEach((card) => pushCard(card));
-  upcomingSorted.forEach((item) => pushCard(item.card));
+  const tryPush = (card, allowNearOverlap, deferredList = deferredPriority) => {
+    if (!card || seenIds.has(card.id) || picked.length >= limit) return false;
+    if (!allowNearOverlap && hasOverlapInRound(card)) {
+      deferredList.push(card);
+      return false;
+    }
+    seenIds.add(card.id);
+    const t = String(card.term || '').trim().toLowerCase();
+    const te = String(card.termEn || '').trim().toLowerCase();
+    if (t) seenTerms.add(t);
+    if (te) seenTermsEn.add(te);
+    picked.push(card);
+    return true;
+  };
 
-  return picked;
+  // Cap repeating due cards to <= 25% of round while unseen cards remain
+  const maxInitialDue = balancedUnseen.length > 0
+    ? Math.min(dueSorted.length, Math.max(1, Math.floor(limit * FC_MAX_DUE_RATIO)))
+    : dueSorted.length;
+
+  let duePicked = 0;
+  let dueCursor = 0;
+  for (; dueCursor < dueSorted.length && duePicked < maxInitialDue && picked.length < limit; dueCursor++) {
+    if (tryPush(dueSorted[dueCursor].card, false, deferredPriority)) duePicked++;
+  }
+
+  for (let i = 0; i < balancedUnseen.length && picked.length < limit; i++) {
+    tryPush(balancedUnseen[i], false, deferredPriority);
+  }
+  for (; dueCursor < dueSorted.length && picked.length < limit; dueCursor++) {
+    tryPush(dueSorted[dueCursor].card, false, deferredPriority);
+  }
+  for (let i = 0; i < deferredPriority.length && picked.length < limit; i++) {
+    tryPush(deferredPriority[i], true, deferredPriority);
+  }
+  for (let i = 0; i < upcomingSorted.length && picked.length < limit; i++) {
+    tryPush(upcomingSorted[i].card, false, deferredUpcoming);
+  }
+  for (let i = 0; i < deferredUpcoming.length && picked.length < limit; i++) {
+    tryPush(deferredUpcoming[i], true, deferredUpcoming);
+  }
+
+  // Mix due review cards naturally among new cards instead of putting all repeats at the start
+  return shuffleArray(picked);
 }
 
 function readLocalFlashcardState(storageKey) {
@@ -258,6 +381,15 @@ function FlashcardDeckScreen({
   const [pendingQueue, setPendingQueue] = useState(() => readLocalFlashcardState(storageKey).pending);
   const [cloudStats, setCloudStats] = useState(() => readLocalFlashcardState(storageKey).stats);
   const [syncStatus, setSyncStatus] = useState(isGuest ? 'guest' : 'idle'); // 'guest' | 'idle' | 'syncing' | 'synced' | 'local-only'
+  const [initialSyncDone, setInitialSyncDone] = useState(() => (
+    isGuest || !userName || userName === '訪客 (未登入)' || !isOnline ||
+    Object.keys(readLocalFlashcardState(storageKey).cards).length > 0
+  ));
+  const recentIdsRef = useRef(readRecentFlashcardIds(storageKey));
+
+  useEffect(() => {
+    recentIdsRef.current = readRecentFlashcardIds(storageKey);
+  }, [storageKey]);
 
   // Active round states
   const [roundCards, setRoundCards] = useState([]);
@@ -338,15 +470,20 @@ function FlashcardDeckScreen({
 
     if (isGuest || !userName || userName === '訪客 (未登入)') {
       setSyncStatus('guest');
+      setInitialSyncDone(true);
       return;
     }
     if (!isOnline) {
       setSyncStatus('local-only');
+      setInitialSyncDone(true);
       return;
     }
 
     let cancelled = false;
     setSyncStatus('syncing');
+    const syncTimeout = setTimeout(() => {
+      if (!cancelled) setInitialSyncDone(true);
+    }, 1200);
 
     const syncInitial = async () => {
       try {
@@ -356,29 +493,39 @@ function FlashcardDeckScreen({
             completeRound: false
           });
           if (cancelled) return;
-          const merged = { ...localCards, ...(res.cards || {}) };
-          setProgressMap(merged);
+          setProgressMap((prev) => {
+            const merged = mergeProgressMaps(prev, res.cards);
+            persistLocal(merged, [], res.stats || localStats);
+            return merged;
+          });
           setPendingQueue([]);
           if (res.stats) setCloudStats(res.stats);
-          persistLocal(merged, [], res.stats || localStats);
           setSyncStatus('synced');
           return;
         }
         const res = await api.getFlashcardProgress();
         if (cancelled) return;
-        const merged = { ...localCards, ...(res.cards || {}) };
-        setProgressMap(merged);
+        setProgressMap((prev) => {
+          const merged = mergeProgressMaps(prev, res.cards);
+          persistLocal(merged, localPending, res.stats || localStats);
+          return merged;
+        });
         if (res.stats) setCloudStats(res.stats);
-        persistLocal(merged, localPending, res.stats || localStats);
         setSyncStatus('synced');
       } catch (err) {
         if (!cancelled) {
           setSyncStatus('local-only');
         }
+      } finally {
+        clearTimeout(syncTimeout);
+        if (!cancelled) setInitialSyncDone(true);
       }
     };
     syncInitial();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      clearTimeout(syncTimeout);
+    };
   }, [storageKey, userName, isGuest, isOnline, persistLocal]);
 
   const todayStr = getHKDateString();
@@ -448,28 +595,36 @@ function FlashcardDeckScreen({
     setRoundStartMs(Date.now());
     setPhase('playing');
 
+    const pickedSet = new Set(cardsList.map((c) => c.id));
+    const nextRecent = [
+      ...recentIdsRef.current.filter((id) => !pickedSet.has(id)),
+      ...cardsList.map((c) => c.id)
+    ].slice(-FC_RECENT_LIMIT);
+    recentIdsRef.current = nextRecent;
+    saveRecentFlashcardIds(storageKey, nextRecent);
+
     // Preload first 3 diagrams
     for (let i = 0; i < Math.min(3, cardsList.length); i++) {
       if (cardsList[i].image) preloadImage(cardsList[i].image);
     }
-  }, [flipDirection, toast]);
+  }, [flipDirection, toast, storageKey]);
 
   const handleStartRound = useCallback(() => {
-    const picked = selectLeitnerRound(scopedCards, progressMap, todayStr, FC_ROUND_SIZE);
+    const picked = selectLeitnerRound(scopedCards, progressMap, todayStr, FC_ROUND_SIZE, recentIdsRef.current);
     startRoundWithCards(picked);
   }, [scopedCards, progressMap, todayStr, startRoundWithCards]);
 
   // Auto-start round immediately when scope was already chosen on the homepage
   useEffect(() => {
-    if (!autoStart || autoStartedRef.current || loadingDeck || !deck) return;
+    if (!autoStart || autoStartedRef.current || loadingDeck || !deck || !initialSyncDone) return;
     autoStartedRef.current = true;
-    const picked = selectLeitnerRound(scopedCards, progressMap, todayStr, FC_ROUND_SIZE);
+    const picked = selectLeitnerRound(scopedCards, progressMap, todayStr, FC_ROUND_SIZE, recentIdsRef.current);
     if (picked.length > 0) {
       startRoundWithCards(picked);
     } else {
       toast('找不到符合條件的閃卡，請調整範圍。', 'warning', 3000);
     }
-  }, [autoStart, loadingDeck, deck, scopedCards, progressMap, todayStr, startRoundWithCards, toast]);
+  }, [autoStart, loadingDeck, deck, initialSyncDone, scopedCards, progressMap, todayStr, startRoundWithCards, toast]);
 
   // Preload upcoming diagram images as student advances
   useEffect(() => {
