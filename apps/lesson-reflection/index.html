@@ -98,16 +98,21 @@
     .pulse-col-fill{width:100%;border-radius:5px 5px 2px 2px;min-height:4px;transition:height .35s ease}
     .pulse-col-lbl{font-size:10px;font-weight:800;color:var(--muted);line-height:1}
 
+    /* Form level tabs (single form view at once) */
+    .form-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px}
+    .form-tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:12px;padding:7px 14px;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+    .form-tab:hover{border-color:var(--blue);color:var(--ink)}
+    .form-tab.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(21,113,117,.24)}
+    .form-tab-count{font-size:11px;font-weight:850;padding:1px 7px;border-radius:999px;background:rgba(15,41,43,.08);color:inherit}
+    .form-tab.active .form-tab-count{background:rgba(255,255,255,.24);color:#fff}
+    html.dark .form-tab{background:#1e293b;border-color:#334155;color:#cbd5e1}
+    html.dark .form-tab:hover{border-color:#40a3a6;color:#fff}
+    html.dark .form-tab.active{background:#157175;border-color:#40a3a6;color:#fff}
+
     /* Sticky notes canvas */
     .notes-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:18px;margin-top:20px;align-items:start}
-    .notes-wall.is-grouped{display:flex;flex-direction:column;gap:22px}
-    .class-group{display:flex;flex-direction:column;gap:14px}
-    .class-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:rgba(21,113,117,.10);border:1px solid rgba(21,113,117,.18)}
-    .class-group-title{font-size:15px;font-weight:850;color:var(--blue);display:inline-flex;align-items:center;gap:8px}
-    .class-group-meta{font-size:12px;font-weight:750;color:var(--muted);display:inline-flex;align-items:center;gap:10px}
-    .class-group-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:18px;align-items:start}
-    html.dark .class-group-head{background:rgba(21,113,117,.22);border-color:rgba(116,192,194,.28)}
-    html.dark .class-group-title{color:#a9d9da}
+    .note-hide-btn{border:1px solid rgba(15,23,42,.12);background:rgba(255,255,255,.68);color:#475569;width:24px;height:24px;border-radius:999px;padding:0;display:grid;place-items:center;font-size:12px;font-weight:900;line-height:1;cursor:pointer;transition:.15s;flex-shrink:0}
+    .note-hide-btn:hover{background:#ef4444;border-color:#ef4444;color:#fff;transform:scale(1.08)}
     .sticky-note{position:relative;border-radius:4px 18px 18px 18px;padding:18px 18px 16px;color:#1e293b;box-shadow:0 10px 24px rgba(15,23,42,.10),0 2px 5px rgba(15,23,42,.06);border:1px solid rgba(15,23,42,.08);cursor:pointer;transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s ease;transform:rotate(var(--tilt,0deg));display:flex;flex-direction:column;gap:10px;word-break:break-word}
     .sticky-note::before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(var(--tape-tilt,-2deg));width:66px;height:18px;border-radius:3px;background:rgba(255,255,255,.62);border:1px solid rgba(15,23,42,.07);box-shadow:0 1px 3px rgba(0,0,0,.07);pointer-events:none}
     .sticky-note::after{content:"";position:absolute;right:0;bottom:0;width:22px;height:22px;background:linear-gradient(135deg,transparent 48%,rgba(15,23,42,.10) 50%,rgba(255,255,255,.55) 100%);border-radius:0 0 18px 0;pointer-events:none}
@@ -288,10 +293,10 @@
               🙈 已隱藏學生姓名
             </button>
             <button type="button" class="pill-btn" id="toggleRecent30Btn" aria-pressed="false" title="只顯示最近 30 分鐘內提交的便利貼（適合課堂即時查看本節班級）">
-              ⏱️ 只看最近 30 分鐘
+              ⏱️ 最近 30 分鐘 (0)
             </button>
-            <button type="button" class="pill-btn" id="toggleGroupClassBtn" aria-pressed="false" title="將便利貼按學生班級分組排列">
-              🏫 按班級排列
+            <button type="button" class="pill-btn" id="restoreHiddenBtn" hidden title="恢復所有剛才暫時隱藏的便利貼（後台試算表紀錄一直完整保留）">
+              👁️ 恢復已隱藏 (0)
             </button>
             <button type="button" class="pill-btn" id="toggleColorModeBtn" aria-pressed="false" title="切換多彩便利貼或按理解程度分色">
               🎨 多彩便利貼
@@ -311,9 +316,6 @@
         <div class="board-filters">
           <div class="filter-selects">
             <select id="filterDateSelect" aria-label="篩選上課日期"></select>
-            <select id="filterClassSelect" aria-label="篩選班級">
-              <option value="all">🏫 全部班級</option>
-            </select>
             <select id="filterLessonSelect" aria-label="篩選課堂主題">
               <option value="all">全部課堂主題</option>
             </select>
@@ -324,6 +326,8 @@
             <button type="button" class="chip" data-quick="low">🆘 把握度 1–2</button>
           </div>
         </div>
+
+        <div class="form-tabs" id="formFilterTabs" role="tablist" aria-label="按級別檢視"></div>
 
         <div class="pulse-bar" id="pulseBar">
           <div class="pulse-stat">
@@ -368,7 +372,10 @@
           <button type="button" class="spotlight-btn" id="spotlightPrev">← 上一張</button>
           <button type="button" class="spotlight-btn" id="spotlightNextBtn">下一張 →</button>
         </div>
-        <button type="button" class="spotlight-btn" id="spotlightClose">關閉 ✕</button>
+        <div class="spotlight-nav">
+          <button type="button" class="spotlight-btn" id="spotlightHideBtn" title="暫時從畫面移除這張便利貼（不會刪除後台紀錄）">🙈 移除顯示</button>
+          <button type="button" class="spotlight-btn" id="spotlightClose">關閉 ✕</button>
+        </div>
       </div>
     </div>
   </div>
@@ -584,14 +591,14 @@
     const tabTeacherBoard = document.getElementById("tabTeacherBoard");
     const toggleAnonBtn = document.getElementById("toggleAnonBtn");
     const toggleRecent30Btn = document.getElementById("toggleRecent30Btn");
-    const toggleGroupClassBtn = document.getElementById("toggleGroupClassBtn");
+    const restoreHiddenBtn = document.getElementById("restoreHiddenBtn");
     const toggleColorModeBtn = document.getElementById("toggleColorModeBtn");
     const toggleLiveBtn = document.getElementById("toggleLiveBtn");
     const refreshBoardBtn = document.getElementById("refreshBoardBtn");
     const fullscreenBtn = document.getElementById("fullscreenBtn");
     const filterDateSelect = document.getElementById("filterDateSelect");
-    const filterClassSelect = document.getElementById("filterClassSelect");
     const filterLessonSelect = document.getElementById("filterLessonSelect");
+    const formFilterTabs = document.getElementById("formFilterTabs");
     const boardError = document.getElementById("boardError");
     const notesWall = document.getElementById("notesWall");
     const boardEmpty = document.getElementById("boardEmpty");
@@ -600,18 +607,36 @@
     const tabLiveDot = document.getElementById("tabLiveDot");
 
     const RECENT_WINDOW_MS = 30 * 60 * 1000;
+    const HIDDEN_STORAGE_KEY = "hinhin_reflection_hidden_ids_v1";
+    const FORM_LABELS = { "1": "中一", "2": "中二", "3": "中三", "4": "中四", "5": "中五", "6": "中六", other: "其他" };
+
+    function loadHiddenIds() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(HIDDEN_STORAGE_KEY) || "[]");
+        return new Set(Array.isArray(arr) ? arr.filter(id => typeof id === "string") : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveHiddenIds(set) {
+      try {
+        const list = Array.from(set).slice(-500);
+        localStorage.setItem(HIDDEN_STORAGE_KEY, JSON.stringify(list));
+      } catch {}
+    }
 
     const boardState = {
       active: false,
       live: true,
       hideNames: true, // Default ON for safe classroom projection
       recent30Only: false,
-      groupByClass: false,
       colorByConfidence: false,
       selectedDate: params.get("date") && /^\d{4}-\d{2}-\d{2}$/.test(params.get("date")) ? params.get("date") : todayStr,
-      selectedClass: "all",
+      selectedForm: "all",
       selectedLesson: "all",
       quickFilter: "all",
+      hiddenIds: loadHiddenIds(),
       allReflections: [],
       visibleReflections: [],
       dates: [],
@@ -623,10 +648,28 @@
       spotlightIndex: -1
     };
 
-    function extractClassCode(studentName) {
+    function extractFormLevel(studentName) {
       const text = String(studentName || "").trim();
-      const match = text.match(/\b([1-6][A-Z])\d{1,2}\b/i) || text.match(/^([1-6][A-Z])(?:\b|\s)/i);
-      return match ? match[1].toUpperCase() : "未分班";
+      const match = text.match(/\b([1-6])[A-Z]\d{1,2}\b/i) || text.match(/^([1-6])[A-Z](?:\b|\s)/i);
+      return match ? match[1] : "other";
+    }
+
+    function hideNoteById(id) {
+      if (!id) return;
+      boardState.hiddenIds.add(id);
+      saveHiddenIds(boardState.hiddenIds);
+      renderNotesWall();
+    }
+
+    function restoreHiddenNotes() {
+      const loadedIds = new Set(boardState.allReflections.map((it) => it.id));
+      let removedAny = false;
+      for (const id of loadedIds) {
+        if (boardState.hiddenIds.delete(id)) removedAny = true;
+      }
+      if (!removedAny) boardState.hiddenIds.clear();
+      saveHiddenIds(boardState.hiddenIds);
+      renderNotesWall();
     }
 
     function isWithinLast30Min(item, nowMs = Date.now()) {
@@ -699,32 +742,51 @@
       }
       filterLessonSelect.value = boardState.lessons.includes(prevLesson) ? prevLesson : "all";
       boardState.selectedLesson = filterLessonSelect.value;
+    }
 
-      // Populate class filter from loaded reflections
-      const classCounts = new Map();
-      for (const item of boardState.allReflections) {
-        const cls = extractClassCode(item.studentName);
-        classCounts.set(cls, (classCounts.get(cls) || 0) + 1);
+    function renderFormTabs(unhiddenBase) {
+      const counts = new Map();
+      for (const item of unhiddenBase) {
+        const f = extractFormLevel(item.studentName);
+        counts.set(f, (counts.get(f) || 0) + 1);
       }
-      const sortedClasses = Array.from(classCounts.keys()).sort((a, b) => {
-        if (a === "未分班") return 1;
-        if (b === "未分班") return -1;
-        return a.localeCompare(b, undefined, { numeric: true });
-      });
-      const prevClass = boardState.selectedClass;
-      filterClassSelect.innerHTML = "";
-      const optAllClasses = document.createElement("option");
-      optAllClasses.value = "all";
-      optAllClasses.textContent = "🏫 全部班級";
-      filterClassSelect.appendChild(optAllClasses);
-      for (const cls of sortedClasses) {
-        const opt = document.createElement("option");
-        opt.value = cls;
-        opt.textContent = `🏫 ${cls === "未分班" ? cls : cls + " 班"} (${classCounts.get(cls)})`;
-        filterClassSelect.appendChild(opt);
+
+      const defaultForms = ["4", "5", "6"];
+      const extraForms = Array.from(counts.keys()).filter((f) => !defaultForms.includes(f) && f !== "other").sort();
+      const formOrder = [...extraForms, ...defaultForms];
+      if (counts.has("other")) formOrder.push("other");
+
+      if (boardState.selectedForm !== "all" && !formOrder.includes(boardState.selectedForm)) {
+        boardState.selectedForm = "all";
       }
-      filterClassSelect.value = sortedClasses.includes(prevClass) ? prevClass : "all";
-      boardState.selectedClass = filterClassSelect.value;
+
+      formFilterTabs.innerHTML = "";
+      const makeTab = (id, label, count) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "form-tab" + (boardState.selectedForm === id ? " active" : "");
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", String(boardState.selectedForm === id));
+        const textSpan = document.createElement("span");
+        textSpan.textContent = label;
+        const countSpan = document.createElement("span");
+        countSpan.className = "form-tab-count";
+        countSpan.textContent = String(count);
+        btn.append(textSpan, countSpan);
+        btn.addEventListener("click", () => {
+          boardState.selectedForm = id;
+          closeSpotlight();
+          renderNotesWall();
+        });
+        return btn;
+      };
+
+      formFilterTabs.appendChild(makeTab("all", "🏫 全部級別", unhiddenBase.length));
+      for (const f of formOrder) {
+        const cnt = counts.get(f) || 0;
+        const label = f === "other" ? "其他" : `${FORM_LABELS[f] || ("F." + f)} (F.${f})`;
+        formFilterTabs.appendChild(makeTab(f, label, cnt));
+      }
     }
 
     function renderPulseStats(list) {
@@ -803,6 +865,19 @@
       confPill.className = "note-conf-pill";
       confPill.textContent = `把握度 ${item.confidence || "—"}/5`;
       badges.appendChild(confPill);
+
+      const hideBtn = document.createElement("button");
+      hideBtn.type = "button";
+      hideBtn.className = "note-hide-btn";
+      hideBtn.textContent = "✕";
+      hideBtn.title = "暫時移除此便利貼的顯示（不會刪除後台紀錄）";
+      hideBtn.setAttribute("aria-label", "暫時移除此便利貼的顯示");
+      hideBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        hideNoteById(item.id);
+      });
+      badges.appendChild(hideBtn);
+
       head.append(authorEl, badges);
 
       const meta = document.createElement("div");
@@ -846,14 +921,25 @@
 
     function renderNotesWall(newIds = new Set()) {
       const nowMs = Date.now();
-      const recentCount = boardState.allReflections.filter((item) => isWithinLast30Min(item, nowMs)).length;
+      const hiddenInCurrent = boardState.allReflections.filter((item) => boardState.hiddenIds.has(item.id)).length;
+      restoreHiddenBtn.hidden = hiddenInCurrent === 0;
+      restoreHiddenBtn.textContent = `👁️ 恢復已隱藏 (${hiddenInCurrent})`;
+
+      const unhiddenAll = boardState.allReflections.filter((item) => !boardState.hiddenIds.has(item.id));
+      const recentCount = unhiddenAll.filter((item) => isWithinLast30Min(item, nowMs)).length;
       toggleRecent30Btn.textContent = boardState.recent30Only
         ? `⏱️ 只看最近 30 分鐘 (${recentCount})`
         : `⏱️ 最近 30 分鐘 (${recentCount})`;
 
-      const baseList = boardState.allReflections.filter((item) => {
+      const timeFiltered = unhiddenAll.filter((item) => {
         if (boardState.recent30Only && !isWithinLast30Min(item, nowMs)) return false;
-        if (boardState.selectedClass !== "all" && extractClassCode(item.studentName) !== boardState.selectedClass) return false;
+        return true;
+      });
+
+      renderFormTabs(timeFiltered);
+
+      const baseList = timeFiltered.filter((item) => {
+        if (boardState.selectedForm !== "all" && extractFormLevel(item.studentName) !== boardState.selectedForm) return false;
         return true;
       });
 
@@ -866,15 +952,21 @@
       renderPulseStats(baseList);
 
       notesWall.innerHTML = "";
-      notesWall.classList.toggle("is-grouped", boardState.groupByClass);
       boardEmpty.hidden = list.length > 0;
       if (!list.length) {
         boardState.visibleReflections = [];
         const emptyTitle = boardEmpty.querySelector("h3");
         const emptyDesc = boardEmpty.querySelector("p");
-        if (boardState.recent30Only) {
-          emptyTitle.textContent = "最近 30 分鐘內未有新便利貼";
-          emptyDesc.textContent = "目前只顯示最近半小時提交的回覆；學生提交後會自動彈出，或可關閉「只看最近 30 分鐘」檢視全天紀錄。";
+        if (hiddenInCurrent > 0 && unhiddenAll.length === 0) {
+          emptyTitle.textContent = `已暫時隱藏全部 ${hiddenInCurrent} 張便利貼`;
+          emptyDesc.textContent = "後台試算表紀錄完整保留，可點擊上方「恢復已隱藏」重新顯示。";
+        } else if (boardState.recent30Only) {
+          emptyTitle.textContent = "最近 30 分鐘內未有符合條件的便利貼";
+          emptyDesc.textContent = "學生提交後會自動彈出，或可切換級別／關閉「只看最近 30 分鐘」檢視更多紀錄。";
+        } else if (boardState.selectedForm !== "all") {
+          const fLabel = FORM_LABELS[boardState.selectedForm] || ("F." + boardState.selectedForm);
+          emptyTitle.textContent = `${fLabel} 暫時未有便利貼`;
+          emptyDesc.textContent = "此級別的同學提交課後回饋後會即時顯示在這裡。";
         } else {
           emptyTitle.textContent = "正在等候同學張貼便利貼……";
           emptyDesc.textContent = "學生提交課後小回饋後，不同顏色的便利貼會在幾秒內自動貼上這面牆。";
@@ -882,70 +974,11 @@
         return;
       }
 
-      if (!boardState.groupByClass) {
-        boardState.visibleReflections = list;
-        const frag = document.createDocumentFragment();
-        list.forEach((item, idx) => {
-          frag.appendChild(createStickyCardElement(item, idx, list.length, newIds));
-        });
-        notesWall.appendChild(frag);
-        return;
-      }
-
-      // Grouped by class (e.g. 4A, 4B, 5C...)
-      const groups = new Map();
-      for (const item of list) {
-        const cls = extractClassCode(item.studentName);
-        if (!groups.has(cls)) groups.set(cls, []);
-        groups.get(cls).push(item);
-      }
-      const sortedClassKeys = Array.from(groups.keys()).sort((a, b) => {
-        if (a === "未分班") return 1;
-        if (b === "未分班") return -1;
-        return a.localeCompare(b, undefined, { numeric: true });
-      });
-
-      const orderedVisible = [];
+      boardState.visibleReflections = list;
       const frag = document.createDocumentFragment();
-      for (const cls of sortedClassKeys) {
-        const items = groups.get(cls);
-        const section = document.createElement("section");
-        section.className = "class-group";
-        section.setAttribute("aria-label", cls === "未分班" ? "未分班便利貼" : `${cls} 班便利貼`);
-
-        let confSum = 0, confCnt = 0, qCnt = 0;
-        for (const it of items) {
-          const c = Number(it.confidence);
-          if (c >= 1 && c <= 5) { confSum += c; confCnt++; }
-          if (hasMeaningfulQuestion(it.question)) qCnt++;
-        }
-
-        const head = document.createElement("div");
-        head.className = "class-group-head";
-        const title = document.createElement("div");
-        title.className = "class-group-title";
-        title.textContent = cls === "未分班" ? "🏫 未分班／其他" : `🏫 ${cls} 班`;
-        const meta = document.createElement("div");
-        meta.className = "class-group-meta";
-        meta.textContent = [
-          `${items.length} 份便利貼`,
-          confCnt > 0 ? `平均把握度 ${(confSum / confCnt).toFixed(1)}/5` : "",
-          qCnt > 0 ? `${qCnt} 個疑問` : ""
-        ].filter(Boolean).join(" · ");
-        head.append(title, meta);
-
-        const grid = document.createElement("div");
-        grid.className = "class-group-grid";
-        items.forEach((item) => {
-          const flatIndex = orderedVisible.length;
-          orderedVisible.push(item);
-          grid.appendChild(createStickyCardElement(item, flatIndex, list.length, newIds));
-        });
-
-        section.append(head, grid);
-        frag.appendChild(section);
-      }
-      boardState.visibleReflections = orderedVisible;
+      list.forEach((item, idx) => {
+        frag.appendChild(createStickyCardElement(item, idx, list.length, newIds));
+      });
       notesWall.appendChild(frag);
     }
 
@@ -1011,6 +1044,17 @@
     }
 
     document.getElementById("spotlightClose").addEventListener("click", closeSpotlight);
+    document.getElementById("spotlightHideBtn").addEventListener("click", () => {
+      const current = boardState.visibleReflections[boardState.spotlightIndex];
+      if (!current) return;
+      const prevIdx = boardState.spotlightIndex;
+      hideNoteById(current.id);
+      if (boardState.visibleReflections.length === 0) {
+        closeSpotlight();
+      } else {
+        openSpotlight(Math.min(prevIdx, boardState.visibleReflections.length - 1));
+      }
+    });
     document.getElementById("spotlightBackdrop").addEventListener("click", (e) => {
       if (e.target.id === "spotlightBackdrop") closeSpotlight();
     });
@@ -1118,19 +1162,9 @@
         renderNotesWall();
       });
 
-      toggleGroupClassBtn.addEventListener("click", () => {
-        boardState.groupByClass = !boardState.groupByClass;
-        toggleGroupClassBtn.setAttribute("aria-pressed", String(boardState.groupByClass));
-        toggleGroupClassBtn.classList.toggle("active", boardState.groupByClass);
-        toggleGroupClassBtn.textContent = boardState.groupByClass ? "🏫 已按班級分組" : "🏫 按班級排列";
+      restoreHiddenBtn.addEventListener("click", () => {
         closeSpotlight();
-        renderNotesWall();
-      });
-
-      filterClassSelect.addEventListener("change", () => {
-        boardState.selectedClass = filterClassSelect.value;
-        closeSpotlight();
-        renderNotesWall();
+        restoreHiddenNotes();
       });
 
       toggleColorModeBtn.addEventListener("click", () => {
@@ -1171,7 +1205,6 @@
 
       filterDateSelect.addEventListener("change", () => {
         boardState.selectedDate = filterDateSelect.value;
-        boardState.selectedClass = "all";
         boardState.selectedLesson = "all";
         boardState.initialized = false;
         boardState.seenIds.clear();
