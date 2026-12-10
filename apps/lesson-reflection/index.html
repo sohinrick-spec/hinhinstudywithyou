@@ -100,6 +100,14 @@
 
     /* Sticky notes canvas */
     .notes-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:18px;margin-top:20px;align-items:start}
+    .notes-wall.is-grouped{display:flex;flex-direction:column;gap:22px}
+    .class-group{display:flex;flex-direction:column;gap:14px}
+    .class-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:rgba(21,113,117,.10);border:1px solid rgba(21,113,117,.18)}
+    .class-group-title{font-size:15px;font-weight:850;color:var(--blue);display:inline-flex;align-items:center;gap:8px}
+    .class-group-meta{font-size:12px;font-weight:750;color:var(--muted);display:inline-flex;align-items:center;gap:10px}
+    .class-group-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:18px;align-items:start}
+    html.dark .class-group-head{background:rgba(21,113,117,.22);border-color:rgba(116,192,194,.28)}
+    html.dark .class-group-title{color:#a9d9da}
     .sticky-note{position:relative;border-radius:4px 18px 18px 18px;padding:18px 18px 16px;color:#1e293b;box-shadow:0 10px 24px rgba(15,23,42,.10),0 2px 5px rgba(15,23,42,.06);border:1px solid rgba(15,23,42,.08);cursor:pointer;transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s ease;transform:rotate(var(--tilt,0deg));display:flex;flex-direction:column;gap:10px;word-break:break-word}
     .sticky-note::before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(var(--tape-tilt,-2deg));width:66px;height:18px;border-radius:3px;background:rgba(255,255,255,.62);border:1px solid rgba(15,23,42,.07);box-shadow:0 1px 3px rgba(0,0,0,.07);pointer-events:none}
     .sticky-note::after{content:"";position:absolute;right:0;bottom:0;width:22px;height:22px;background:linear-gradient(135deg,transparent 48%,rgba(15,23,42,.10) 50%,rgba(255,255,255,.55) 100%);border-radius:0 0 18px 0;pointer-events:none}
@@ -279,6 +287,12 @@
             <button type="button" class="pill-btn anon-on" id="toggleAnonBtn" aria-pressed="true" title="投影時可隱藏學生姓名">
               🙈 已隱藏學生姓名
             </button>
+            <button type="button" class="pill-btn" id="toggleRecent30Btn" aria-pressed="false" title="只顯示最近 30 分鐘內提交的便利貼（適合課堂即時查看本節班級）">
+              ⏱️ 只看最近 30 分鐘
+            </button>
+            <button type="button" class="pill-btn" id="toggleGroupClassBtn" aria-pressed="false" title="將便利貼按學生班級分組排列">
+              🏫 按班級排列
+            </button>
             <button type="button" class="pill-btn" id="toggleColorModeBtn" aria-pressed="false" title="切換多彩便利貼或按理解程度分色">
               🎨 多彩便利貼
             </button>
@@ -297,6 +311,9 @@
         <div class="board-filters">
           <div class="filter-selects">
             <select id="filterDateSelect" aria-label="篩選上課日期"></select>
+            <select id="filterClassSelect" aria-label="篩選班級">
+              <option value="all">🏫 全部班級</option>
+            </select>
             <select id="filterLessonSelect" aria-label="篩選課堂主題">
               <option value="all">全部課堂主題</option>
             </select>
@@ -566,11 +583,14 @@
     const tabStudentForm = document.getElementById("tabStudentForm");
     const tabTeacherBoard = document.getElementById("tabTeacherBoard");
     const toggleAnonBtn = document.getElementById("toggleAnonBtn");
+    const toggleRecent30Btn = document.getElementById("toggleRecent30Btn");
+    const toggleGroupClassBtn = document.getElementById("toggleGroupClassBtn");
     const toggleColorModeBtn = document.getElementById("toggleColorModeBtn");
     const toggleLiveBtn = document.getElementById("toggleLiveBtn");
     const refreshBoardBtn = document.getElementById("refreshBoardBtn");
     const fullscreenBtn = document.getElementById("fullscreenBtn");
     const filterDateSelect = document.getElementById("filterDateSelect");
+    const filterClassSelect = document.getElementById("filterClassSelect");
     const filterLessonSelect = document.getElementById("filterLessonSelect");
     const boardError = document.getElementById("boardError");
     const notesWall = document.getElementById("notesWall");
@@ -579,12 +599,17 @@
     const liveStatusText = document.getElementById("liveStatusText");
     const tabLiveDot = document.getElementById("tabLiveDot");
 
+    const RECENT_WINDOW_MS = 30 * 60 * 1000;
+
     const boardState = {
       active: false,
       live: true,
       hideNames: true, // Default ON for safe classroom projection
+      recent30Only: false,
+      groupByClass: false,
       colorByConfidence: false,
       selectedDate: params.get("date") && /^\d{4}-\d{2}-\d{2}$/.test(params.get("date")) ? params.get("date") : todayStr,
+      selectedClass: "all",
       selectedLesson: "all",
       quickFilter: "all",
       allReflections: [],
@@ -597,6 +622,20 @@
       pollTimer: null,
       spotlightIndex: -1
     };
+
+    function extractClassCode(studentName) {
+      const text = String(studentName || "").trim();
+      const match = text.match(/\b([1-6][A-Z])\d{1,2}\b/i) || text.match(/^([1-6][A-Z])(?:\b|\s)/i);
+      return match ? match[1].toUpperCase() : "未分班";
+    }
+
+    function isWithinLast30Min(item, nowMs = Date.now()) {
+      if (!item || !item.submittedAt) return false;
+      const ts = Date.parse(item.submittedAt);
+      if (Number.isNaN(ts)) return false;
+      const diff = nowMs - ts;
+      return diff >= -60000 && diff <= RECENT_WINDOW_MS;
+    }
 
     function hasMeaningfulQuestion(q) {
       const s = String(q || "").trim();
@@ -660,6 +699,32 @@
       }
       filterLessonSelect.value = boardState.lessons.includes(prevLesson) ? prevLesson : "all";
       boardState.selectedLesson = filterLessonSelect.value;
+
+      // Populate class filter from loaded reflections
+      const classCounts = new Map();
+      for (const item of boardState.allReflections) {
+        const cls = extractClassCode(item.studentName);
+        classCounts.set(cls, (classCounts.get(cls) || 0) + 1);
+      }
+      const sortedClasses = Array.from(classCounts.keys()).sort((a, b) => {
+        if (a === "未分班") return 1;
+        if (b === "未分班") return -1;
+        return a.localeCompare(b, undefined, { numeric: true });
+      });
+      const prevClass = boardState.selectedClass;
+      filterClassSelect.innerHTML = "";
+      const optAllClasses = document.createElement("option");
+      optAllClasses.value = "all";
+      optAllClasses.textContent = "🏫 全部班級";
+      filterClassSelect.appendChild(optAllClasses);
+      for (const cls of sortedClasses) {
+        const opt = document.createElement("option");
+        opt.value = cls;
+        opt.textContent = `🏫 ${cls === "未分班" ? cls : cls + " 班"} (${classCounts.get(cls)})`;
+        filterClassSelect.appendChild(opt);
+      }
+      filterClassSelect.value = sortedClasses.includes(prevClass) ? prevClass : "all";
+      boardState.selectedClass = filterClassSelect.value;
     }
 
     function renderPulseStats(list) {
@@ -704,98 +769,183 @@
       });
     }
 
+    function createStickyCardElement(item, flatIndex, displayTotal, newIds) {
+      const card = document.createElement("article");
+      const colorCls = getNoteColorClass(item);
+      const isFresh = newIds.has(item.id);
+      card.className = `sticky-note ${colorCls}${isFresh ? " is-new" : ""}`;
+      card.style.setProperty("--tilt", `${getNoteTilt(item)}deg`);
+      card.style.setProperty("--tape-tilt", `${(getNoteTilt(item) * -1.4).toFixed(1)}deg`);
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", "點擊放大檢視便利貼");
+      card.addEventListener("click", () => openSpotlight(flatIndex));
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSpotlight(flatIndex); }
+      });
+
+      const head = document.createElement("div");
+      head.className = "note-head";
+      const authorInfo = getDisplayAuthor(item, flatIndex, displayTotal);
+      const authorEl = document.createElement("span");
+      authorEl.className = "note-author" + (authorInfo.isAnon ? " is-anon" : "");
+      authorEl.textContent = (authorInfo.isAnon ? "🙈 " : "👤 ") + authorInfo.text;
+
+      const badges = document.createElement("div");
+      badges.className = "note-badges";
+      if (isFresh) {
+        const newTag = document.createElement("span");
+        newTag.className = "note-new-tag";
+        newTag.textContent = "NEW";
+        badges.appendChild(newTag);
+      }
+      const confPill = document.createElement("span");
+      confPill.className = "note-conf-pill";
+      confPill.textContent = `把握度 ${item.confidence || "—"}/5`;
+      badges.appendChild(confPill);
+      head.append(authorEl, badges);
+
+      const meta = document.createElement("div");
+      meta.className = "note-lesson-tag";
+      const lessonSpan = document.createElement("span");
+      lessonSpan.textContent = [item.subject, item.lessonTitle].filter(Boolean).join(" · ") || item.lessonDate;
+      const timeSpan = document.createElement("span");
+      timeSpan.textContent = item.submittedTime || item.lessonDate;
+      meta.append(lessonSpan, timeSpan);
+
+      const body = document.createElement("p");
+      body.className = "note-body";
+      body.textContent = item.learned || "（未填寫學習收穫）";
+
+      card.append(head, meta, body);
+
+      if (hasMeaningfulQuestion(item.question)) {
+        const qBox = document.createElement("div");
+        qBox.className = "note-question";
+        const qLabel = document.createElement("strong");
+        qLabel.textContent = "❓ 疑問／想再練習";
+        const qText = document.createElement("span");
+        qText.textContent = item.question;
+        qBox.append(qLabel, qText);
+        card.appendChild(qBox);
+      }
+
+      if (item.nextStep) {
+        const nBox = document.createElement("div");
+        nBox.className = "note-next";
+        const nLabel = document.createElement("strong");
+        nLabel.textContent = "👉 下一步：";
+        const nText = document.createElement("span");
+        nText.textContent = item.nextStep;
+        nBox.append(nLabel, nText);
+        card.appendChild(nBox);
+      }
+
+      return card;
+    }
+
     function renderNotesWall(newIds = new Set()) {
-      const list = boardState.allReflections.filter((item) => {
+      const nowMs = Date.now();
+      const recentCount = boardState.allReflections.filter((item) => isWithinLast30Min(item, nowMs)).length;
+      toggleRecent30Btn.textContent = boardState.recent30Only
+        ? `⏱️ 只看最近 30 分鐘 (${recentCount})`
+        : `⏱️ 最近 30 分鐘 (${recentCount})`;
+
+      const baseList = boardState.allReflections.filter((item) => {
+        if (boardState.recent30Only && !isWithinLast30Min(item, nowMs)) return false;
+        if (boardState.selectedClass !== "all" && extractClassCode(item.studentName) !== boardState.selectedClass) return false;
+        return true;
+      });
+
+      const list = baseList.filter((item) => {
         if (boardState.quickFilter === "questions") return hasMeaningfulQuestion(item.question);
         if (boardState.quickFilter === "low") return Number(item.confidence) > 0 && Number(item.confidence) <= 2;
         return true;
       });
-      boardState.visibleReflections = list;
-      renderPulseStats(boardState.allReflections);
+
+      renderPulseStats(baseList);
 
       notesWall.innerHTML = "";
+      notesWall.classList.toggle("is-grouped", boardState.groupByClass);
       boardEmpty.hidden = list.length > 0;
-      if (!list.length) return;
+      if (!list.length) {
+        boardState.visibleReflections = [];
+        const emptyTitle = boardEmpty.querySelector("h3");
+        const emptyDesc = boardEmpty.querySelector("p");
+        if (boardState.recent30Only) {
+          emptyTitle.textContent = "最近 30 分鐘內未有新便利貼";
+          emptyDesc.textContent = "目前只顯示最近半小時提交的回覆；學生提交後會自動彈出，或可關閉「只看最近 30 分鐘」檢視全天紀錄。";
+        } else {
+          emptyTitle.textContent = "正在等候同學張貼便利貼……";
+          emptyDesc.textContent = "學生提交課後小回饋後，不同顏色的便利貼會在幾秒內自動貼上這面牆。";
+        }
+        return;
+      }
 
-      const frag = document.createDocumentFragment();
-      list.forEach((item, idx) => {
-        const card = document.createElement("article");
-        const colorCls = getNoteColorClass(item);
-        const isFresh = newIds.has(item.id);
-        card.className = `sticky-note ${colorCls}${isFresh ? " is-new" : ""}`;
-        card.style.setProperty("--tilt", `${getNoteTilt(item)}deg`);
-        card.style.setProperty("--tape-tilt", `${(getNoteTilt(item) * -1.4).toFixed(1)}deg`);
-        card.tabIndex = 0;
-        card.setAttribute("role", "button");
-        card.setAttribute("aria-label", "點擊放大檢視便利貼");
-        card.addEventListener("click", () => openSpotlight(idx));
-        card.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSpotlight(idx); }
+      if (!boardState.groupByClass) {
+        boardState.visibleReflections = list;
+        const frag = document.createDocumentFragment();
+        list.forEach((item, idx) => {
+          frag.appendChild(createStickyCardElement(item, idx, list.length, newIds));
         });
+        notesWall.appendChild(frag);
+        return;
+      }
 
-        // Header: author (or anonymous) + confidence pill
-        const head = document.createElement("div");
-        head.className = "note-head";
-        const authorInfo = getDisplayAuthor(item, idx, list.length);
-        const authorEl = document.createElement("span");
-        authorEl.className = "note-author" + (authorInfo.isAnon ? " is-anon" : "");
-        authorEl.textContent = (authorInfo.isAnon ? "🙈 " : "👤 ") + authorInfo.text;
-
-        const badges = document.createElement("div");
-        badges.className = "note-badges";
-        if (isFresh) {
-          const newTag = document.createElement("span");
-          newTag.className = "note-new-tag";
-          newTag.textContent = "NEW";
-          badges.appendChild(newTag);
-        }
-        const confPill = document.createElement("span");
-        confPill.className = "note-conf-pill";
-        confPill.textContent = `把握度 ${item.confidence || "—"}/5`;
-        badges.appendChild(confPill);
-        head.append(authorEl, badges);
-
-        // Lesson + Time
-        const meta = document.createElement("div");
-        meta.className = "note-lesson-tag";
-        const lessonSpan = document.createElement("span");
-        lessonSpan.textContent = [item.subject, item.lessonTitle].filter(Boolean).join(" · ") || item.lessonDate;
-        const timeSpan = document.createElement("span");
-        timeSpan.textContent = item.submittedTime || item.lessonDate;
-        meta.append(lessonSpan, timeSpan);
-
-        // Main Reflection
-        const body = document.createElement("p");
-        body.className = "note-body";
-        body.textContent = item.learned || "（未填寫學習收穫）";
-
-        card.append(head, meta, body);
-
-        if (hasMeaningfulQuestion(item.question)) {
-          const qBox = document.createElement("div");
-          qBox.className = "note-question";
-          const qLabel = document.createElement("strong");
-          qLabel.textContent = "❓ 疑問／想再練習";
-          const qText = document.createElement("span");
-          qText.textContent = item.question;
-          qBox.append(qLabel, qText);
-          card.appendChild(qBox);
-        }
-
-        if (item.nextStep) {
-          const nBox = document.createElement("div");
-          nBox.className = "note-next";
-          const nLabel = document.createElement("strong");
-          nLabel.textContent = "👉 下一步：";
-          const nText = document.createElement("span");
-          nText.textContent = item.nextStep;
-          nBox.append(nLabel, nText);
-          card.appendChild(nBox);
-        }
-
-        frag.appendChild(card);
+      // Grouped by class (e.g. 4A, 4B, 5C...)
+      const groups = new Map();
+      for (const item of list) {
+        const cls = extractClassCode(item.studentName);
+        if (!groups.has(cls)) groups.set(cls, []);
+        groups.get(cls).push(item);
+      }
+      const sortedClassKeys = Array.from(groups.keys()).sort((a, b) => {
+        if (a === "未分班") return 1;
+        if (b === "未分班") return -1;
+        return a.localeCompare(b, undefined, { numeric: true });
       });
 
+      const orderedVisible = [];
+      const frag = document.createDocumentFragment();
+      for (const cls of sortedClassKeys) {
+        const items = groups.get(cls);
+        const section = document.createElement("section");
+        section.className = "class-group";
+        section.setAttribute("aria-label", cls === "未分班" ? "未分班便利貼" : `${cls} 班便利貼`);
+
+        let confSum = 0, confCnt = 0, qCnt = 0;
+        for (const it of items) {
+          const c = Number(it.confidence);
+          if (c >= 1 && c <= 5) { confSum += c; confCnt++; }
+          if (hasMeaningfulQuestion(it.question)) qCnt++;
+        }
+
+        const head = document.createElement("div");
+        head.className = "class-group-head";
+        const title = document.createElement("div");
+        title.className = "class-group-title";
+        title.textContent = cls === "未分班" ? "🏫 未分班／其他" : `🏫 ${cls} 班`;
+        const meta = document.createElement("div");
+        meta.className = "class-group-meta";
+        meta.textContent = [
+          `${items.length} 份便利貼`,
+          confCnt > 0 ? `平均把握度 ${(confSum / confCnt).toFixed(1)}/5` : "",
+          qCnt > 0 ? `${qCnt} 個疑問` : ""
+        ].filter(Boolean).join(" · ");
+        head.append(title, meta);
+
+        const grid = document.createElement("div");
+        grid.className = "class-group-grid";
+        items.forEach((item) => {
+          const flatIndex = orderedVisible.length;
+          orderedVisible.push(item);
+          grid.appendChild(createStickyCardElement(item, flatIndex, list.length, newIds));
+        });
+
+        section.append(head, grid);
+        frag.appendChild(section);
+      }
+      boardState.visibleReflections = orderedVisible;
       notesWall.appendChild(frag);
     }
 
@@ -960,6 +1110,29 @@
         if (boardState.spotlightIndex >= 0) openSpotlight(boardState.spotlightIndex);
       });
 
+      toggleRecent30Btn.addEventListener("click", () => {
+        boardState.recent30Only = !boardState.recent30Only;
+        toggleRecent30Btn.setAttribute("aria-pressed", String(boardState.recent30Only));
+        toggleRecent30Btn.classList.toggle("active", boardState.recent30Only);
+        closeSpotlight();
+        renderNotesWall();
+      });
+
+      toggleGroupClassBtn.addEventListener("click", () => {
+        boardState.groupByClass = !boardState.groupByClass;
+        toggleGroupClassBtn.setAttribute("aria-pressed", String(boardState.groupByClass));
+        toggleGroupClassBtn.classList.toggle("active", boardState.groupByClass);
+        toggleGroupClassBtn.textContent = boardState.groupByClass ? "🏫 已按班級分組" : "🏫 按班級排列";
+        closeSpotlight();
+        renderNotesWall();
+      });
+
+      filterClassSelect.addEventListener("change", () => {
+        boardState.selectedClass = filterClassSelect.value;
+        closeSpotlight();
+        renderNotesWall();
+      });
+
       toggleColorModeBtn.addEventListener("click", () => {
         boardState.colorByConfidence = !boardState.colorByConfidence;
         toggleColorModeBtn.setAttribute("aria-pressed", String(boardState.colorByConfidence));
@@ -998,6 +1171,7 @@
 
       filterDateSelect.addEventListener("change", () => {
         boardState.selectedDate = filterDateSelect.value;
+        boardState.selectedClass = "all";
         boardState.selectedLesson = "all";
         boardState.initialized = false;
         boardState.seenIds.clear();
