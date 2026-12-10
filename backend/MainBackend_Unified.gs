@@ -203,7 +203,7 @@ function doPost(e) {
 
     // Reports are read-only. Every other route can write and must serialize
     // its read-modify-write work against concurrent submissions.
-    if (action !== 'get_assignment_report' && action !== 'get_home_data' && action !== 'flashcard_get') {
+    if (action !== 'get_assignment_report' && action !== 'get_home_data' && action !== 'flashcard_get' && action !== 'get_lesson_reflections') {
       lock = LockService.getScriptLock();
       lockAcquired = lock.tryLock(10000);
       if (!lockAcquired) {
@@ -250,6 +250,8 @@ function doPost(e) {
       return handleFlashcardSync_(doc, userSheet, payload);
     } else if (action === 'submit_lesson_reflection') {
       return handleLessonReflectionSubmit_(doc, payload);
+    } else if (action === 'get_lesson_reflections') {
+      return handleGetLessonReflections_(doc, verifiedUser, payload);
     }
 
     if (action === 'get_home_data') {
@@ -1589,4 +1591,88 @@ function handleLessonReflectionSubmit_(doc, payload) {
   ]);
 
   return jsonOut({ result: "success", success: true });
+}
+
+function handleGetLessonReflections_(doc, verifiedUser, payload) {
+  const canView = Boolean(verifiedUser && verifiedUser.isTeacher) || verifyAdminToken_(payload.adminToken);
+  if (!canView) {
+    return jsonOut({ result: "error", success: false, message: "僅限老師檢視課堂即時便利貼牆。" });
+  }
+
+  const sheet = doc.getSheetByName('LessonReflections');
+  const tz = 'Asia/Hong_Kong';
+  const serverTime = Utilities.formatDate(new Date(), tz, 'HH:mm:ss');
+  if (!sheet || sheet.getLastRow() < 2) {
+    return jsonOut({
+      result: "success",
+      success: true,
+      reflections: [],
+      dates: [],
+      lessons: [],
+      serverTime: serverTime
+    });
+  }
+
+  const filterDate = String(payload.lessonDate || '').trim();
+  const filterLesson = String(payload.lessonTitle || '').trim();
+  const limit = Math.min(200, Math.max(10, Number(payload.limit) || 120));
+
+  const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 10).getValues();
+  const dateSet = new Set();
+  const lessonSet = new Set();
+  const rows = [];
+
+  for (let i = 0; i < values.length; i++) {
+    const r = values[i];
+    const submittedRaw = r[0];
+    const submittedDate = submittedRaw instanceof Date ? submittedRaw : new Date(submittedRaw);
+    const submittedIso = !isNaN(submittedDate.getTime()) ? submittedDate.toISOString() : '';
+    const submittedTime = !isNaN(submittedDate.getTime())
+      ? Utilities.formatDate(submittedDate, tz, 'HH:mm')
+      : '';
+    const lessonDateRaw = r[1];
+    const lessonDate = lessonDateRaw instanceof Date
+      ? Utilities.formatDate(lessonDateRaw, tz, 'yyyy-MM-dd')
+      : String(lessonDateRaw || '').trim().slice(0, 10);
+    const subject = String(r[2] || '').trim();
+    const lessonTitle = String(r[3] || '').trim();
+    const studentName = String(r[4] || '').trim();
+    const learned = String(r[6] || '').trim();
+    const confidence = Number(r[7]) || 0;
+    const question = String(r[8] || '').trim();
+    const nextStep = String(r[9] || '').trim();
+
+    if (!learned && !question && !nextStep) continue;
+    if (lessonDate) dateSet.add(lessonDate);
+    if (!filterDate || filterDate === 'all' || lessonDate === filterDate) {
+      if (lessonTitle) lessonSet.add(lessonTitle);
+    }
+
+    if (filterDate && filterDate !== 'all' && lessonDate !== filterDate) continue;
+    if (filterLesson && filterLesson !== 'all' && lessonTitle !== filterLesson) continue;
+
+    rows.push({
+      id: 'ref_' + (i + 2) + '_' + (submittedIso || i),
+      submittedAt: submittedIso,
+      submittedTime: submittedTime,
+      lessonDate: lessonDate,
+      subject: subject,
+      lessonTitle: lessonTitle,
+      studentName: studentName,
+      learned: learned,
+      confidence: confidence,
+      question: question,
+      nextStep: nextStep
+    });
+  }
+
+  rows.reverse();
+  return jsonOut({
+    result: "success",
+    success: true,
+    reflections: rows.slice(0, limit),
+    dates: Array.from(dateSet).sort().reverse(),
+    lessons: Array.from(lessonSet),
+    serverTime: serverTime
+  });
 }
