@@ -18,12 +18,14 @@
     .brand{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;background:var(--blue);color:#fff;font-size:21px;box-shadow:0 8px 18px #15717533;flex-shrink:0}
     .brand-title{font-size:15px;font-weight:800;letter-spacing:.02em}.brand-sub{font-size:12px;color:var(--muted)}
 
-    /* Mode switcher (teacher only) */
-    .mode-switch{display:none;align-items:center;gap:4px;padding:4px;border-radius:14px;background:rgba(21,113,117,.1);border:1px solid var(--line)}
-    .mode-switch.show{display:inline-flex}
+    /* Mode switcher (students: form & my history; teachers: + live board) */
+    .mode-switch{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:14px;background:rgba(21,113,117,.1);border:1px solid var(--line);flex-wrap:wrap}
+    .mode-btn[hidden]{display:none}
     .mode-btn{border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:750;padding:8px 14px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.16s}
     .mode-btn:hover{color:var(--ink)}
     .mode-btn.active{background:var(--paper);color:var(--blue);box-shadow:0 3px 10px rgba(15,41,43,.1)}
+    .mode-badge{font-size:11px;font-weight:850;padding:1px 6px;border-radius:999px;background:#ef4444;color:#fff;line-height:1.3}
+    .mode-badge[hidden]{display:none}
     .live-dot{width:8px;height:8px;border-radius:999px;background:#10b981;display:inline-block;box-shadow:0 0 0 0 rgba(16,185,129,.6);animation:livePulse 1.8s infinite}
     .live-dot.paused{background:#94a3b8;animation:none}
     @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.55)}70%{box-shadow:0 0 0 7px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
@@ -31,6 +33,13 @@
     main{max-width:760px;margin:0 auto;padding:20px 18px 48px;transition:max-width .2s}
     body.board-mode main{max-width:1320px;padding:12px 20px 52px}
     .hero{padding:20px 4px 18px}
+    .hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .hero-history-btn{border:1px solid rgba(21,113,117,.28);background:#fff;color:var(--blue);border-radius:14px;padding:10px 16px;font-size:14px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(21,113,117,.10);transition:.16s}
+    .hero-history-btn:hover{background:#e6f5f5;border-color:var(--blue);transform:translateY(-1px)}
+    .done-actions{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .done-actions .reset{margin-top:0}
+    .reset.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+    .reset.primary:hover{background:var(--blue-dark)}
     .eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
     h1{font-size:clamp(26px,6vw,36px);line-height:1.2;letter-spacing:-.03em;margin:8px 0 10px}
     .hero p{margin:0;color:var(--muted);max-width:560px}
@@ -62,10 +71,63 @@
     body.board-mode footer{max-width:1320px}
 
     /* ============================================================
+     * 📖 Student Past Reflections & Self-Check View
+     * ============================================================ */
+    #studentHistoryView{display:none}
+    body.history-mode #studentView{display:none}
+    body.history-mode #studentHistoryView{display:block}
+    body.history-mode #teacherBoard{display:none}
+
+    .history-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+    .history-head h2{margin:0 0 4px;font-size:clamp(20px,3vw,25px);font-weight:850;letter-spacing:-.02em}
+    .history-head p{margin:0;font-size:13px;color:var(--muted)}
+    .history-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+    .history-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 16px}
+    .history-stat{padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(21,113,117,.08),rgba(38,84,143,.06));border:1px solid rgba(21,113,117,.14)}
+    .history-stat.is-warn{background:linear-gradient(135deg,rgba(244,63,94,.08),rgba(251,146,60,.08));border-color:rgba(244,63,94,.2)}
+    .history-stat.is-good{background:linear-gradient(135deg,rgba(16,185,129,.09),rgba(20,184,166,.08));border-color:rgba(16,185,129,.22)}
+    .history-stat-label{font-size:11px;font-weight:800;color:var(--muted)}
+    .history-stat-val{font-size:22px;font-weight:850;color:var(--ink);margin-top:2px;line-height:1.2}
+
+    .history-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    .history-list{display:flex;flex-direction:column;gap:14px}
+    .history-card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:0 8px 24px rgba(15,41,43,.06);display:flex;flex-direction:column;gap:11px;transition:border-color .16s,box-shadow .16s}
+    .history-card.needs-check{border-left:4px solid #f43f5e}
+    .history-card.is-mastered{border-left:4px solid #10b981;background:linear-gradient(180deg,#f8fffc 0%,#fff 100%)}
+    .history-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .history-lesson{font-size:16px;font-weight:850;color:var(--ink);line-height:1.35}
+    .history-date{font-size:12px;color:var(--muted);font-weight:700;margin-top:2px}
+    .history-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .h-pill{font-size:11px;font-weight:850;padding:3px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+    .h-pill.conf-low{background:#ffe4e6;color:#be123c;border-color:#fda4af}
+    .h-pill.conf-mid{background:#fef3c7;color:#b45309;border-color:#fcd34d}
+    .h-pill.conf-high{background:#d1fae5;color:#047857;border-color:#6ee7b7}
+    .h-pill.status-todo{background:#fff1f2;color:#be123c;border-color:#fecdd3}
+    .h-pill.status-done{background:#dcfce7;color:#15803d;border-color:#86efac}
+
+    .history-block{font-size:14px;line-height:1.6;color:var(--ink);white-space:pre-wrap;margin:0}
+    .history-block-title{display:block;font-size:11px;font-weight:850;color:var(--muted);margin-bottom:3px}
+    .history-question-box{background:#fff1f2;border:1px solid #fecdd3;border-left:3px solid #e11d48;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55;color:#881337;white-space:pre-wrap}
+    .history-card.is-mastered .history-question-box{background:#f0fdf4;border-color:#bbf7d0;border-left-color:#16a34a;color:#166534}
+    .history-question-box strong{display:block;font-size:11px;margin-bottom:3px}
+    .history-next-box{background:#f4fafa;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.5;color:#334155;white-space:pre-wrap}
+    .history-next-box strong{font-size:11px;color:var(--blue)}
+
+    .history-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid rgba(21,113,117,.1)}
+    .history-check-hint{font-size:12px;color:var(--muted);font-weight:700}
+    .mastery-btn{border:1px solid #10b981;background:#10b981;color:#fff;border-radius:12px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+    .mastery-btn:hover{background:#059669;border-color:#059669}
+    .mastery-btn:disabled{opacity:.6;cursor:wait}
+    .mastery-btn.is-undo{background:#fff;border-color:var(--line);color:var(--muted)}
+    .mastery-btn.is-undo:hover{border-color:var(--blue);color:var(--ink);background:#f0fafa}
+
+    /* ============================================================
      * 🗒️ Teacher Real-Time Sticky Notes Board
      * ============================================================ */
     #teacherBoard{display:none}
     body.board-mode #studentView{display:none}
+    body.board-mode #studentHistoryView{display:none}
     body.board-mode #teacherBoard{display:block}
 
     .board-shell{background:rgba(255,255,255,.78);backdrop-filter:blur(14px);border:1px solid rgba(21,113,117,.14);border-radius:26px;padding:18px 20px 26px;box-shadow:0 20px 54px rgba(15,41,43,.09)}
@@ -181,6 +243,21 @@
     html.dark .board-empty{background:rgba(15,23,42,.5);border-color:rgba(148,163,184,.25)}
     html.dark .board-empty h3{color:#f1f5f9}
     html.dark .sticky-note{box-shadow:0 14px 28px rgba(0,0,0,.38)}
+    html.dark .hero-history-btn{background:#1e293b;border-color:#334155;color:#7ad6cf}
+    html.dark .hero-history-btn:hover{background:#263549;border-color:#40a3a6}
+    html.dark .history-stat{background:rgba(30,41,59,.78);border-color:rgba(148,163,184,.2)}
+    html.dark .history-stat.is-warn{background:rgba(127,29,29,.25);border-color:rgba(248,113,113,.3)}
+    html.dark .history-stat.is-good{background:rgba(6,78,59,.28);border-color:rgba(52,211,153,.3)}
+    html.dark .history-stat-val,html.dark .history-lesson,html.dark .history-block{color:#f1f5f9}
+    html.dark .history-card{background:#13212c;border-color:#263b47}
+    html.dark .history-card.is-mastered{background:linear-gradient(180deg,#112925 0%,#13212c 100%)}
+    html.dark .history-question-box{background:rgba(136,19,55,.28);border-color:rgba(244,63,94,.35);color:#fecdd3}
+    html.dark .history-card.is-mastered .history-question-box{background:rgba(6,78,59,.32);border-color:rgba(52,211,153,.35);color:#bbf7d0}
+    html.dark .history-next-box{background:rgba(30,41,59,.7);border-color:#334155;color:#cbd5e1}
+    html.dark .history-next-box strong{color:#7ad6cf}
+    html.dark .history-card-foot{border-top-color:rgba(148,163,184,.16)}
+    html.dark .mastery-btn.is-undo{background:#1e293b;border-color:#334155;color:#cbd5e1}
+    html.dark .mastery-btn.is-undo:hover{border-color:#40a3a6;color:#fff}
 
     @media(max-width:560px){
       .top{padding:14px 14px 4px}
@@ -192,6 +269,8 @@
       .board-shell{padding:14px;border-radius:20px}
       .confidence{gap:6px}.confidence span{min-height:50px;font-size:14px}
       .notes-wall{grid-template-columns:1fr;gap:14px}
+      .history-summary{grid-template-columns:1fr}
+      .history-card{padding:15px 16px}
     }
   </style>
   <link rel="stylesheet" href="../../src/ui-theme.css">
@@ -202,9 +281,13 @@
       <div class="brand" aria-hidden="true">✦</div>
       <div><div class="brand-title">HinHin Study With You</div><div class="brand-sub">課堂即時回饋與便利貼牆</div></div>
     </div>
-    <div class="mode-switch" id="teacherModeSwitch" role="tablist" aria-label="檢視模式">
-      <button type="button" class="mode-btn active" id="tabStudentForm" role="tab" aria-selected="true">✏️ 學生表單</button>
-      <button type="button" class="mode-btn" id="tabTeacherBoard" role="tab" aria-selected="false">
+    <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="檢視模式">
+      <button type="button" class="mode-btn active" id="tabStudentForm" role="tab" aria-selected="true">✏️ 填寫心得</button>
+      <button type="button" class="mode-btn" id="tabMyHistory" role="tab" aria-selected="false">
+        <span>📖 我的心得</span>
+        <span class="mode-badge" id="myPendingBadge" hidden>0</span>
+      </button>
+      <button type="button" class="mode-btn" id="tabTeacherBoard" role="tab" aria-selected="false" hidden>
         <span class="live-dot" id="tabLiveDot" aria-hidden="true"></span>
         <span>🗒️ 即時便利貼牆</span>
       </button>
@@ -218,6 +301,9 @@
         <div class="eyebrow">End-of-lesson check-in</div>
         <h1>下課前，整理一下今天的學習</h1>
         <p>用一兩分鐘記下你的收穫、理解程度和仍想了解的問題。老師會在課堂上即時查看大家的分享。</p>
+        <div class="hero-actions">
+          <button type="button" class="hero-history-btn" id="openMyHistoryBtn">📖 查看我以往的心得與疑問</button>
+        </div>
       </section>
       <section class="card" aria-labelledby="formHeading">
         <form id="replyForm">
@@ -272,10 +358,58 @@
           <div class="done-icon" aria-hidden="true">✓</div>
           <h2>回覆已記錄</h2>
           <p>謝謝你認真整理今天的學習。</p>
-          <button class="reset" id="anotherReply" type="button">填寫另一節課</button>
+          <div class="done-actions">
+            <button class="reset" id="anotherReply" type="button">填寫另一節課</button>
+            <button class="reset primary" id="doneViewHistoryBtn" type="button">📖 查看我的以往心得</button>
+          </div>
         </div>
       </section>
     </div>
+
+    <!-- 📖 學生個人以往心得與疑問追蹤 -->
+    <section id="studentHistoryView" aria-label="我的以往心得紀錄">
+      <div class="card">
+        <div class="history-head">
+          <div>
+            <h2>📖 我的課後心得與疑問追蹤</h2>
+            <p>翻看你以往記下的重點與不懂的地方，溫習後確認明白了，可以按「我已經學會了」作紀錄。</p>
+          </div>
+          <div class="history-actions">
+            <button type="button" class="pill-btn" id="refreshHistoryBtn">🔄 重新整理</button>
+            <button type="button" class="pill-btn active" id="backToFormBtn">✏️ 返回填寫心得</button>
+          </div>
+        </div>
+
+        <div class="history-summary">
+          <div class="history-stat">
+            <div class="history-stat-label">累計心得紀錄</div>
+            <div class="history-stat-val" id="histTotalCount">0 篇</div>
+          </div>
+          <div class="history-stat is-warn">
+            <div class="history-stat-label">待確認／曾有疑問</div>
+            <div class="history-stat-val" id="histPendingCount">0 項</div>
+          </div>
+          <div class="history-stat is-good">
+            <div class="history-stat-label">已確認學會</div>
+            <div class="history-stat-val" id="histMasteredCount">0 項</div>
+          </div>
+        </div>
+
+        <div class="history-filters" role="group" aria-label="篩選個人心得">
+          <button type="button" class="chip active" data-hist-filter="all">全部心得</button>
+          <button type="button" class="chip" data-hist-filter="needs_check">❓ 待確認／有疑問</button>
+          <button type="button" class="chip" data-hist-filter="mastered">✅ 已確認學會</button>
+        </div>
+
+        <div class="board-error" id="historyError" role="alert"></div>
+        <div class="history-list" id="historyList" aria-live="polite"></div>
+        <div class="board-empty" id="historyEmpty" hidden>
+          <div class="board-empty-icon">📖</div>
+          <h3>暫時未有心得紀錄</h3>
+          <p>提交你的第一篇課後小回饋後，這裡會自動整理你的學習足跡與曾寫下的疑問。</p>
+        </div>
+      </div>
+    </section>
 
     <!-- 🗒️ 老師即時便利貼牆 -->
     <section id="teacherBoard" aria-label="老師即時便利貼牆">
@@ -561,6 +695,7 @@
         if (!saved) {
           throw lastError || new Error("請先返回主頁登入學校 Google 帳戶，再提交課堂心得。");
         }
+        historyState.dirty = true;
         form.hidden = true;
         donePanel.classList.add("show");
       } catch (error) {
@@ -583,12 +718,29 @@
     });
 
     // ================================================================
-    // 🗒️ Teacher Real-Time Sticky Notes Wall
+    // 🗒️ View Switching & Student Past Reflections
     // ================================================================
     const canShowTeacherToggle = isTeacherLogin(loginName) || params.get("teacher") === "1";
-    const modeSwitch = document.getElementById("teacherModeSwitch");
     const tabStudentForm = document.getElementById("tabStudentForm");
+    const tabMyHistory = document.getElementById("tabMyHistory");
+    const myPendingBadge = document.getElementById("myPendingBadge");
     const tabTeacherBoard = document.getElementById("tabTeacherBoard");
+    const openMyHistoryBtn = document.getElementById("openMyHistoryBtn");
+    const doneViewHistoryBtn = document.getElementById("doneViewHistoryBtn");
+    const refreshHistoryBtn = document.getElementById("refreshHistoryBtn");
+    const backToFormBtn = document.getElementById("backToFormBtn");
+    const historyError = document.getElementById("historyError");
+    const historyList = document.getElementById("historyList");
+    const historyEmpty = document.getElementById("historyEmpty");
+
+    const historyState = {
+      items: [],
+      filter: "all",
+      loaded: false,
+      dirty: false,
+      fetching: false
+    };
+
     const toggleAnonBtn = document.getElementById("toggleAnonBtn");
     const toggleRecent30Btn = document.getElementById("toggleRecent30Btn");
     const restoreHiddenBtn = document.getElementById("restoreHiddenBtn");
@@ -1122,14 +1274,232 @@
       }
     }
 
-    function setBoardMode(enabled) {
-      boardState.active = enabled;
-      document.body.classList.toggle("board-mode", enabled);
-      tabStudentForm.classList.toggle("active", !enabled);
-      tabStudentForm.setAttribute("aria-selected", String(!enabled));
-      tabTeacherBoard.classList.toggle("active", enabled);
-      tabTeacherBoard.setAttribute("aria-selected", String(enabled));
-      if (enabled) {
+    function reflectionNeedsCheck(item) {
+      if (!item || item.resolvedAt) return false;
+      return hasMeaningfulQuestion(item.question) || (Number(item.confidence) > 0 && Number(item.confidence) <= 3);
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso).slice(0, 10);
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(d);
+      const p = (t) => parts.find((x) => x.type === t)?.value || "";
+      return `${p("year")}-${p("month")}-${p("day")}`;
+    }
+
+    function renderStudentHistory() {
+      const items = historyState.items;
+      const pendingCount = items.filter(reflectionNeedsCheck).length;
+      const masteredCount = items.filter((it) => Boolean(it.resolvedAt)).length;
+
+      document.getElementById("histTotalCount").textContent = `${items.length} 篇`;
+      document.getElementById("histPendingCount").textContent = `${pendingCount} 項`;
+      document.getElementById("histMasteredCount").textContent = `${masteredCount} 項`;
+
+      myPendingBadge.hidden = pendingCount === 0;
+      myPendingBadge.textContent = String(pendingCount);
+
+      const filtered = items.filter((item) => {
+        if (historyState.filter === "needs_check") return reflectionNeedsCheck(item);
+        if (historyState.filter === "mastered") return Boolean(item.resolvedAt);
+        return true;
+      });
+
+      historyList.innerHTML = "";
+      historyEmpty.hidden = filtered.length > 0;
+      if (!filtered.length) {
+        const emptyTitle = historyEmpty.querySelector("h3");
+        const emptyDesc = historyEmpty.querySelector("p");
+        if (historyState.fetching) {
+          emptyTitle.textContent = "正在載入你以往的心得紀錄……";
+          emptyDesc.textContent = "請稍候片刻。";
+        } else if (items.length === 0) {
+          emptyTitle.textContent = "暫時未有心得紀錄";
+          emptyDesc.textContent = "提交你的第一篇課後小回饋後，這裡會自動整理你的學習足跡與曾寫下的疑問。";
+        } else if (historyState.filter === "needs_check") {
+          emptyTitle.textContent = "太棒了！暫時沒有未解決的疑問 🎉";
+          emptyDesc.textContent = "你之前記下的疑問或較低把握度的課題都已經確認學會了。";
+        } else {
+          emptyTitle.textContent = "暫時未有已標記「已學會」的紀錄";
+          emptyDesc.textContent = "切換至「全部心得」或「待確認／有疑問」，溫習後可以逐項打勾確認。";
+        }
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      for (const item of filtered) {
+        const isMastered = Boolean(item.resolvedAt);
+        const needsCheck = reflectionNeedsCheck(item);
+        const card = document.createElement("article");
+        card.className = "history-card" + (isMastered ? " is-mastered" : needsCheck ? " needs-check" : "");
+
+        const top = document.createElement("div");
+        top.className = "history-card-top";
+        const titleWrap = document.createElement("div");
+        const titleEl = document.createElement("div");
+        titleEl.className = "history-lesson";
+        titleEl.textContent = [item.subject, item.lessonTitle].filter(Boolean).join(" · ") || "課後小回饋";
+        const dateEl = document.createElement("div");
+        dateEl.className = "history-date";
+        dateEl.textContent = `📅 ${item.lessonDate || "未註明日期"}${item.submittedTime ? " · " + item.submittedTime + " 提交" : ""}`;
+        titleWrap.append(titleEl, dateEl);
+
+        const pills = document.createElement("div");
+        pills.className = "history-pills";
+        const confNum = Number(item.confidence) || 0;
+        const confPill = document.createElement("span");
+        confPill.className = "h-pill " + (confNum <= 2 ? "conf-low" : confNum === 3 ? "conf-mid" : "conf-high");
+        confPill.textContent = `當時把握度 ${confNum || "—"}/5`;
+        pills.appendChild(confPill);
+
+        if (isMastered) {
+          const donePill = document.createElement("span");
+          donePill.className = "h-pill status-done";
+          donePill.textContent = "✅ 已學會";
+          pills.appendChild(donePill);
+        } else if (needsCheck) {
+          const todoPill = document.createElement("span");
+          todoPill.className = "h-pill status-todo";
+          todoPill.textContent = "📌 待確認是否學會";
+          pills.appendChild(todoPill);
+        }
+        top.append(titleWrap, pills);
+        card.appendChild(top);
+
+        const learnedP = document.createElement("p");
+        learnedP.className = "history-block";
+        const learnedLbl = document.createElement("span");
+        learnedLbl.className = "history-block-title";
+        learnedLbl.textContent = "💡 當時記下的學習重點";
+        const learnedTxt = document.createElement("span");
+        learnedTxt.textContent = item.learned || "（未填寫）";
+        learnedP.append(learnedLbl, learnedTxt);
+        card.appendChild(learnedP);
+
+        if (hasMeaningfulQuestion(item.question)) {
+          const qBox = document.createElement("div");
+          qBox.className = "history-question-box";
+          const qLbl = document.createElement("strong");
+          qLbl.textContent = isMastered ? "✅ 曾經不明白的地方（現已學會）" : "❓ 當時的疑問／想再練習的地方";
+          const qTxt = document.createElement("span");
+          qTxt.textContent = item.question;
+          qBox.append(qLbl, qTxt);
+          card.appendChild(qBox);
+        }
+
+        if (item.nextStep) {
+          const nBox = document.createElement("div");
+          nBox.className = "history-next-box";
+          const nLbl = document.createElement("strong");
+          nLbl.textContent = "👉 當時訂下的下一步：";
+          const nTxt = document.createElement("span");
+          nTxt.textContent = item.nextStep;
+          nBox.append(nLbl, nTxt);
+          card.appendChild(nBox);
+        }
+
+        const foot = document.createElement("div");
+        foot.className = "history-card-foot";
+        const hint = document.createElement("span");
+        hint.className = "history-check-hint";
+        if (isMastered) {
+          hint.textContent = `🎉 已於 ${formatShortDate(item.resolvedAt)} 確認掌握`;
+        } else if (needsCheck) {
+          hint.textContent = "重新看看上面的疑問或概念，現在是否已經明白？";
+        } else {
+          hint.textContent = "這節課當時已有一定把握，也可按需要標記溫習完成。";
+        }
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "mastery-btn" + (isMastered ? " is-undo" : "");
+        toggleBtn.textContent = isMastered ? "↩️ 改回仍需溫習" : "✅ 我已經學會了！";
+        toggleBtn.addEventListener("click", () => void toggleReflectionMastered(item, !isMastered, toggleBtn));
+
+        foot.append(hint, toggleBtn);
+        card.appendChild(foot);
+        frag.appendChild(card);
+      }
+      historyList.appendChild(frag);
+    }
+
+    async function fetchMyReflections(force = false) {
+      if (historyState.fetching) return;
+      if (historyState.loaded && !historyState.dirty && !force) {
+        renderStudentHistory();
+        return;
+      }
+      historyState.fetching = true;
+      historyError.classList.remove("show");
+      refreshHistoryBtn.disabled = true;
+      refreshHistoryBtn.textContent = "⏳ 載入中…";
+      renderStudentHistory();
+
+      try {
+        const res = await postAuthenticatedMain({ action: "get_my_lesson_reflections" });
+        if (!res || res.success !== true) {
+          throw new Error(res?.message || res?.error || "未能讀取你的心得紀錄，請先確認已登入學校 Google 帳戶。");
+        }
+        historyState.items = Array.isArray(res.reflections) ? res.reflections : [];
+        historyState.loaded = true;
+        historyState.dirty = false;
+      } catch (err) {
+        historyError.textContent = "⚠️ " + (err.message || "連線失敗，請稍後重試。");
+        historyError.classList.add("show");
+      } finally {
+        historyState.fetching = false;
+        refreshHistoryBtn.disabled = false;
+        refreshHistoryBtn.textContent = "🔄 重新整理";
+        renderStudentHistory();
+      }
+    }
+
+    async function toggleReflectionMastered(item, nextResolved, btn) {
+      if (!item || !item.rowNumber) return;
+      btn.disabled = true;
+      btn.textContent = "⏳ 儲存中…";
+      historyError.classList.remove("show");
+      try {
+        const res = await postAuthenticatedMain({
+          action: "toggle_reflection_resolved",
+          rowNumber: item.rowNumber,
+          submittedAt: item.submittedAt || "",
+          resolved: nextResolved
+        });
+        if (!res || res.success !== true) {
+          throw new Error(res?.message || res?.error || "無法更新學習狀態，請重新整理後再試。");
+        }
+        item.resolvedAt = res.resolvedAt || "";
+        renderStudentHistory();
+      } catch (err) {
+        historyError.textContent = "⚠️ " + (err.message || "更新失敗，請稍後重試。");
+        historyError.classList.add("show");
+        btn.disabled = false;
+        btn.textContent = item.resolvedAt ? "↩️ 改回仍需溫習" : "✅ 我已經學會了！";
+      }
+    }
+
+    function setActiveView(view) {
+      const target = view === "board" && !canShowTeacherToggle ? "form" : view;
+      const isBoard = target === "board";
+      const isHistory = target === "history";
+      const isForm = target === "form";
+
+      boardState.active = isBoard;
+      document.body.classList.toggle("board-mode", isBoard);
+      document.body.classList.toggle("history-mode", isHistory);
+
+      tabStudentForm.classList.toggle("active", isForm);
+      tabStudentForm.setAttribute("aria-selected", String(isForm));
+      tabMyHistory.classList.toggle("active", isHistory);
+      tabMyHistory.setAttribute("aria-selected", String(isHistory));
+      tabTeacherBoard.classList.toggle("active", isBoard);
+      tabTeacherBoard.setAttribute("aria-selected", String(isBoard));
+
+      if (isBoard) {
         renderDateAndLessonOptions();
         renderNotesWall();
         void fetchLiveReflections(true);
@@ -1138,12 +1508,35 @@
         stopPolling();
         closeSpotlight();
       }
+
+      if (isHistory) {
+        void fetchMyReflections(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    tabStudentForm.addEventListener("click", () => setActiveView("form"));
+    tabMyHistory.addEventListener("click", () => setActiveView("history"));
+    openMyHistoryBtn.addEventListener("click", () => setActiveView("history"));
+    doneViewHistoryBtn.addEventListener("click", () => setActiveView("history"));
+    backToFormBtn.addEventListener("click", () => setActiveView("form"));
+    refreshHistoryBtn.addEventListener("click", () => void fetchMyReflections(true));
+
+    document.querySelectorAll(".chip[data-hist-filter]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        historyState.filter = chip.dataset.histFilter;
+        document.querySelectorAll(".chip[data-hist-filter]").forEach((c) => c.classList.toggle("active", c === chip));
+        renderStudentHistory();
+      });
+    });
+
+    if (params.get("mode") === "history") {
+      setActiveView("history");
     }
 
     if (canShowTeacherToggle) {
-      modeSwitch.classList.add("show");
-      tabStudentForm.addEventListener("click", () => setBoardMode(false));
-      tabTeacherBoard.addEventListener("click", () => setBoardMode(true));
+      tabTeacherBoard.hidden = false;
+      tabTeacherBoard.addEventListener("click", () => setActiveView("board"));
 
       toggleAnonBtn.addEventListener("click", () => {
         boardState.hideNames = !boardState.hideNames;
@@ -1227,7 +1620,7 @@
       });
 
       if (params.get("mode") === "board") {
-        setBoardMode(true);
+        setActiveView("board");
       }
     }
   </script>
