@@ -203,7 +203,7 @@ function doPost(e) {
 
     // Reports are read-only. Every other route can write and must serialize
     // its read-modify-write work against concurrent submissions.
-    if (action !== 'get_assignment_report' && action !== 'get_home_data' && action !== 'flashcard_get' && action !== 'get_lesson_reflections') {
+    if (action !== 'get_assignment_report' && action !== 'get_home_data' && action !== 'flashcard_get' && action !== 'get_lesson_reflections' && action !== 'get_my_lesson_reflections') {
       lock = LockService.getScriptLock();
       lockAcquired = lock.tryLock(10000);
       if (!lockAcquired) {
@@ -252,6 +252,10 @@ function doPost(e) {
       return handleLessonReflectionSubmit_(doc, payload);
     } else if (action === 'get_lesson_reflections') {
       return handleGetLessonReflections_(doc, verifiedUser, payload);
+    } else if (action === 'get_my_lesson_reflections') {
+      return handleGetMyLessonReflections_(doc, verifiedUser, payload);
+    } else if (action === 'toggle_reflection_resolved') {
+      return handleToggleReflectionResolved_(doc, verifiedUser, payload);
     }
 
     if (action === 'get_home_data') {
@@ -1544,7 +1548,7 @@ function getLessonReflectionSheet_(doc) {
     sheet.appendRow([
       'SubmittedAt', 'LessonDate', 'Subject', 'LessonTitle',
       'StudentName', 'StudentEmail', 'Learned', 'Confidence',
-      'OpenQuestion', 'NextStep'
+      'OpenQuestion', 'NextStep', 'ResolvedAt'
     ]);
     sheet.setFrozenRows(1);
   }
@@ -1674,5 +1678,118 @@ function handleGetLessonReflections_(doc, verifiedUser, payload) {
     dates: Array.from(dateSet).sort().reverse(),
     lessons: Array.from(lessonSet),
     serverTime: serverTime
+  });
+}
+
+function reflectionBelongsToUser_(rowName, rowEmail, verifiedUser) {
+  if (!verifiedUser) return false;
+  const userEmail = String(verifiedUser.email || '').trim().toLowerCase();
+  const cellEmail = String(rowEmail || '').trim().toLowerCase();
+  if (userEmail && cellEmail) {
+    return userEmail === cellEmail;
+  }
+  const userName = String(verifiedUser.name || '').trim();
+  const cellName = String(rowName || '').trim();
+  if (!userName || !cellName) return false;
+  return cellName === userName || sameStudent_(cellName, userName);
+}
+
+function parseReflectionTimestampIso_(raw) {
+  if (raw == null || raw === '') return '';
+  const d = raw instanceof Date ? raw : new Date(raw);
+  return !isNaN(d.getTime()) ? d.toISOString() : String(raw || '').trim();
+}
+
+function handleGetMyLessonReflections_(doc, verifiedUser, payload) {
+  const sheet = doc.getSheetByName('LessonReflections');
+  const tz = 'Asia/Hong_Kong';
+  if (!sheet || sheet.getLastRow() < 2) {
+    return jsonOut({ result: "success", success: true, reflections: [] });
+  }
+
+  const limit = Math.min(200, Math.max(10, Number(payload.limit) || 150));
+  const colCount = Math.min(11, Math.max(10, sheet.getLastColumn()));
+  const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, colCount).getValues();
+  const rows = [];
+
+  for (let i = 0; i < values.length; i++) {
+    const r = values[i];
+    const studentName = String(r[4] || '').trim();
+    const studentEmail = String(r[5] || '').trim();
+    if (!reflectionBelongsToUser_(studentName, studentEmail, verifiedUser)) continue;
+
+    const learned = String(r[6] || '').trim();
+    const question = String(r[8] || '').trim();
+    const nextStep = String(r[9] || '').trim();
+    if (!learned && !question && !nextStep) continue;
+
+    const submittedRaw = r[0];
+    const submittedDate = submittedRaw instanceof Date ? submittedRaw : new Date(submittedRaw);
+    const submittedIso = !isNaN(submittedDate.getTime()) ? submittedDate.toISOString() : '';
+    const submittedTime = !isNaN(submittedDate.getTime())
+      ? Utilities.formatDate(submittedDate, tz, 'HH:mm')
+      : '';
+    const lessonDateRaw = r[1];
+    const lessonDate = lessonDateRaw instanceof Date
+      ? Utilities.formatDate(lessonDateRaw, tz, 'yyyy-MM-dd')
+      : String(lessonDateRaw || '').trim().slice(0, 10);
+    const resolvedIso = colCount >= 11 ? parseReflectionTimestampIso_(r[10]) : '';
+
+    rows.push({
+      id: 'ref_' + (i + 2) + '_' + (submittedIso || i),
+      rowNumber: i + 2,
+      submittedAt: submittedIso,
+      submittedTime: submittedTime,
+      lessonDate: lessonDate,
+      subject: String(r[2] || '').trim(),
+      lessonTitle: String(r[3] || '').trim(),
+      learned: learned,
+      confidence: Number(r[7]) || 0,
+      question: question,
+      nextStep: nextStep,
+      resolvedAt: resolvedIso
+    });
+  }
+
+  rows.reverse();
+  return jsonOut({
+    result: "success",
+    success: true,
+    reflections: rows.slice(0, limit)
+  });
+}
+
+function handleToggleReflectionResolved_(doc, verifiedUser, payload) {
+  const sheet = doc.getSheetByName('LessonReflections');
+  const rowNumber = Number(payload.rowNumber);
+  const resolved = Boolean(payload.resolved);
+  const expectedSubmittedAt = String(payload.submittedAt || '').trim();
+
+  if (!sheet || !Number.isInteger(rowNumber) || rowNumber < 2 || rowNumber > sheet.getLastRow()) {
+    return jsonOut({ result: "error", success: false, message: "找不到對應的心得紀錄。" });
+  }
+
+  const colCount = Math.min(11, Math.max(10, sheet.getLastColumn()));
+  const r = sheet.getRange(rowNumber, 1, 1, colCount).getValues()[0];
+  if (!reflectionBelongsToUser_(r[4], r[5], verifiedUser)) {
+    return jsonOut({ result: "error", success: false, message: "無法修改其他同學的心得紀錄。" });
+  }
+
+  const actualSubmittedIso = parseReflectionTimestampIso_(r[0]);
+  if (expectedSubmittedAt && actualSubmittedIso && expectedSubmittedAt !== actualSubmittedIso) {
+    return jsonOut({ result: "error", success: false, message: "紀錄位置已更新，請重新整理後再試。" });
+  }
+
+  if (!String(sheet.getRange(1, 11).getValue() || '').trim()) {
+    sheet.getRange(1, 11).setValue('ResolvedAt');
+  }
+  const resolvedAt = resolved ? new Date().toISOString() : '';
+  sheet.getRange(rowNumber, 11).setValue(resolvedAt);
+
+  return jsonOut({
+    result: "success",
+    success: true,
+    rowNumber: rowNumber,
+    resolvedAt: resolvedAt
   });
 }
