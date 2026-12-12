@@ -101,7 +101,63 @@
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto p-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <style>
+#bench{box-sizing:border-box;width:min(100%,1080px);margin:16px auto;background:#f2f7f6;color:#163d44;border:1px solid #b8d6d2;border-radius:15px;padding:16px;font:15px/1.5 system-ui;text-align:left}
+#bench button,#bench select{font:inherit;cursor:pointer;background:#09695e;border:0;border-radius:9px;padding:8px 12px;color:white;margin:4px}
+#bench label{display:inline-block;margin:6px 12px 6px 0}
+#bench input{width:70px;border:1px solid #acbfc0;padding:6px;background:white;color:#163d44;border-radius:7px}
+#bench summary{cursor:pointer;font-weight:700}
+#bench table{color:#163d44;background:white;font:14px system-ui;border-collapse:collapse;width:100%;text-align:center}
+#bench td,#bench th{border-bottom:1px solid #d3e0df;padding:6px}
+#bench #pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));align-items:center;gap:10px}
+</style>
+<details id="bench" open><summary>探究實驗 · 澱粉酶與碘液終點</summary>
+<div id="settingsB"><label>温度 °C <input required type="number" id="xB" min="0" max="80" step="1" value="37"></label><label>pH <input required type="number" id="phB" min="3" max="11" step="0.5" value="7"></label><label>酶量 × <input required type="number" id="eB" min="0" max="2" step="0.25" value="1"></label></div>
+<button id="recordB">記錄一次</button><button id="groupB">整組比較</button><button id="clearB">清除</button><button id="fileB">匯出 CSV</button>
+<div id="pair"><svg id="chartB" viewBox="0 0 470 235" style="width:100%"></svg><div id="dataB" style="max-height:240px;overflow:auto"></div></div>
+<small id="footB"></small></details>
+<script>
+(()=>{
+const potato=false, get=id=>document.getElementById(id),value=id=>Number(get(id).value)
+let rows=[]
+function measureB(x,m,t,ph,e,z){
+ if(potato){
+ const pct=(z-x)*(x<z?1.2:1.5)*(1-Math.exp(-t/25))/(1-Math.exp(-60/25))
+ return [x,m,t,+(m*(1+pct/100)).toFixed(3),+pct.toFixed(2)]
+ }
+ const activity=50*e*2**(Math.min(x-37,0)/10)*Math.exp(-(((Math.max(x-37,0)/11)**2)+((ph-7)/1.8)**2))
+ return [x,ph,e,activity>=10?+(3000/activity).toFixed(1):'>300',activity>=10?+activity.toFixed(2):null]
+}
+function run(all){
+ let fields=[...get('settingsB').querySelectorAll('input')]
+ if(!fields.every(el=>el.reportValidity()))return
+ const xs=all?(potato?[0,4,8,12,16,20]:[10,20,30,37,40,45,50,60]):[value('xB')]
+ for(let x of xs)rows.push(measureB(x,...(potato?[value('mB'),value('tB'),0,0,value('zB')]:[0,0,value('phB'),value('eB'),0])))
+ draw()
+}
+const headers=potato?['蔗糖 %','初重 g','分鐘','終重 g','變化 %']:['温度 °C','pH','酶量 ×','終點 s','活性 %']
+function draw(){
+ const last=rows.at(-1), lo=potato?-25:0,hi=potato?25:100, max=potato?20:80
+ const X=x=>45+x/max*394,Y=y=>182-(y-lo)/(hi-lo)*146
+ const points=rows.filter(r=>r[4]!=null&&r[1]===last[1]&&r[2]===last[2]).sort((a,b)=>a[0]-b[0])
+ let h='<g fill="#254954" font-size="14"><text x="8" y="19">'+(potato?'質量變化 (%)':'相對活性 (%)')+'</text>'
+ for(let j=0;j<=4;j++){
+ let v=lo+j*(hi-lo)/4
+ h+=`<path d="M45 ${Y(v)}H439" stroke="${v===0?'#206960':'#c8dcd8'}"/><text x="39" y="${Y(v)+5}" text-anchor="end">${v}</text><text text-anchor="middle" x="${X(max*j/4)}" y="203">${max*j/4}</text>`
+ }
+ get('chartB').innerHTML=h+'<text x="235" y="228" text-anchor="middle">'+(potato?'蔗糖濃度 (%)':'温度 (°C)')+'</text></g><polyline stroke="#0d7267" stroke-width="3" fill="none" points="'+points.map(r=>X(r[0])+','+Y(r[4])).join(' ')+'"/>'+points.map(r=>`<circle cx="${X(r[0])}" cy="${Y(r[4])}" r="4" fill="#b65e28"/>`).join('')
+ get('dataB').innerHTML=rows.length?'<table>'+[headers,...rows.slice().reverse()].map(r=>'<tr>'+r.map(v=>'<td>'+(v??'—')+'</td>').join('')+'</tr>').join('')+'</table>':'選「整組比較」繪製曲線。'
+ get('footB').textContent=(potato?'以相同初重及時間找出零交點。下方動畫為標準樣本 A。':'獨立的澱粉酶模型。以碘液測試不再變藍黑為終點，30 秒相當於 100%。超過 300 秒不繪點，並不代表活性為零。')+' 圖中只顯示與最後一次相同控制條件的數據。數值為教學模擬。'
+ get('fileB').disabled=!rows.length
+}
+get('recordB').onclick=()=>run(false);get('groupB').onclick=()=>run(true)
+get('clearB').onclick=()=>{rows=[];draw()}
+get('fileB').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[headers,...rows].map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download=potato?'osmosis.csv':'amylase.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+if(potato)get('zB').onchange=get('clearB').onclick
+draw()
+})()
+</script>
+<main class="max-w-7xl mx-auto p-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
         
         <div class="lg:col-span-2 flex flex-col gap-4">
             <div class="relative bg-white p-4 rounded-sm border border-gray-300">
@@ -125,7 +181,7 @@
                 </div>
                 <div class="bg-white p-3 rounded-sm border border-gray-300">
                     <p class="text-[10px] uppercase font-bold tracking-wider text-gray-400">實驗耗時</p>
-                    <p id="stat-timer" class="text-2xl mono-metric text-blue-700 mt-1">0.0 <span class="text-xs font-normal text-gray-400">s</span></p>
+                    <small id="earlyRate" style="font-size:12px"></small><p id="stat-timer" class="text-2xl mono-metric text-blue-700 mt-1">0.0 <span class="text-xs font-normal text-gray-400">s</span></p>
                 </div>
             </div>
         </div>
@@ -433,7 +489,10 @@
             }
         }
 
+        let rateSamples=[];
         function resetSimulation() {
+            rateSamples=[];
+            document.getElementById('earlyRate').textContent='量度首 5 秒…';
             enzymes = []; substrates = []; products = [];
             productsCount = 0;
             startTime = Date.now();
@@ -905,6 +964,11 @@
             }
             document.getElementById('stat-substrate').innerText = substrates.filter(s => !s.isBound).length;
             document.getElementById('stat-product').innerText = productsCount;
+            const elapsed=(Date.now()-startTime)/1000;
+            if(!rateSamples.length&&elapsed>=5){
+             rateSamples.push(productsCount/elapsed);
+             document.getElementById('earlyRate').textContent='初段平均 '+rateSamples[0].toFixed(2)+' 個產物／秒';
+            }
 
             updateAndDrawEnergyChart();
         }
@@ -914,7 +978,7 @@
             ids.forEach(id => {
                 document.getElementById(`slide-${id}`).addEventListener('input', () => {
                     updateUIValues();
-                    if(id === 'enzyme' || id === 'substrate') {
+                    {
                         resetSimulation();
                     }
                 });

@@ -62,7 +62,7 @@ input[type=range].c-rose::-webkit-slider-thumb   { background:#c62828; }
       <span>🌡️</span>人體體溫調節機制模擬器 - HinHin Biology
       <span class="font-mono font-medium text-[#4a5a70] bg-[#e4e9f0] border border-[#d4dbe6] px-1 rounded" style="font-size:8px; margin-left:6px;">負反饋調節</span>
     </h1>
-    <p class="text-[#4a5a70]" style="font-size:8px; margin-top:1px;">高中生物學 · 體溫調節 / 皮膚結構 / 下丘腦負反饋路徑</p>
+    <p class="text-[#4a5a70]" style="font-size:8px; margin-top:1px;">加速模型 · 熱流為相對值 · 體溫調節 / 皮膚結構 / 下丘腦負反饋路徑</p>
   </div>
   <button id="btn-reset" class="bg-white hover:bg-[#f4f6f9] text-[#c62828] font-bold rounded border border-[#c62828] transition-colors flex-shrink-0" style="font-size:10px; padding:4px 10px; border-radius:4px;">🔄 重設</button>
 </header>
@@ -261,7 +261,7 @@ input[type=range].c-rose::-webkit-slider-thumb   { background:#c62828; }
         <div id="thyroid-box" class="rounded border border-[#d4dbe6] bg-white" style="padding:10px; border-radius:4px;">
           <div class="flex justify-between items-start">
             <h3 class="font-bold text-[#1a2332]" style="font-size:9.5px;">🦋 内分泌：甲狀腺</h3>
-            <span id="thyroid-timer" class="font-mono text-[#5e35b1] font-bold" style="font-size:8px;">TIMER: 0s</span>
+            <span id="thyroid-timer" class="font-mono text-[#5e35b1] font-bold" style="font-size:8px;">動畫： 0s</span>
           </div>
           <p id="thyroid-status" class="font-bold mt-1" style="font-size:8.5px; color:#4a5a70;">狀態：基礎分泌量</p>
           <p id="thyroid-detail" class="mt-1" style="font-size:8px; color:#8a9ab0; line-height:1.4;">未受長期寒冷刺激，維持基礎代謝率（BMR）。</p>
@@ -417,7 +417,7 @@ function renderGaugeRow(){
       </div>
       <div class="flex items-center gap-3 flex-shrink-0 border-l border-[#d4dbe6] pl-4">
         <div class="flex flex-col min-w-[55px]">
-          <span class="text-[7px] uppercase tracking-wider text-[#8a9ab0] font-bold">HEAT FLOW (W)</span>
+          <span class="text-[7px] uppercase tracking-wider text-[#8a9ab0] font-bold">熱流率（相對單位）</span>
           <div class="flex justify-between mt-0.5" style="font-size:8px; font-family:'IBM Plex Mono'; font-weight:700;">
             <span id="heatloss-val" class="text-[#1976d2]">散:0.0</span>
             <span id="netheat-val" class="text-[#4a5a70]">淨:0.0</span>
@@ -441,7 +441,7 @@ function renderSliders(){
           <span class="text-[9px] font-medium text-[#1a2332]">🌡️ 環境溫度</span>
           <span id="val-envTemp" class="text-[9px] text-[#e65100] font-bold font-mono">25°C</span>
         </div>
-        <input type="range" id="input-envTemp" min="-10" max="50" step="1" value="25" class="c-orange">
+        <div style="display:flex;gap:6px;font-size:12px;margin:4px 0"><button onclick="presetClimate(-10)">寒冷 −10°C</button><button onclick="presetClimate(25)">室温 25°C</button><button onclick="presetClimate(40)">炎熱 40°C</button></div><input type="range" id="input-envTemp" min="-10" max="50" step="1" value="25" class="c-orange">
         <div class="flex justify-between font-mono" style="margin-top:2px; font-size:7.5px; color:#8a9ab0;"><span>-10°C</span><span>50°C</span></div>
       </div>
       <div>
@@ -848,7 +848,7 @@ function updateSkinAnatomy(){
   const env=state.envTemp;
 
   if(ts&&td&&tb&&tt){
-    tt.textContent='TIMER: '+state.thyroidTimer.toFixed(1)+'s';
+    tt.textContent='動畫： '+state.thyroidTimer.toFixed(1)+'s';
     if(state.thyroidActive){
       ts.textContent='🔥 分泌增加：甲狀腺素↑';
       tb.className='rounded border border-[#5e35b1] bg-white';
@@ -859,7 +859,7 @@ function updateSkinAnatomy(){
       ts.textContent='⏳ 寒冷調適中... 釋放路徑啟動';
       tb.className='rounded border border-[#e65100] bg-white';
       ts.style.color='#e65100';
-      td.textContent='神經中樞偵測到持續寒冷，正刺激內分泌軸線。需持續寒冷刺激 5 秒以完全活化激素效應。';
+      td.textContent='神經中樞偵測到持續寒冷，正刺激內分泌軸線。模型以 5 秒動畫代表較長的調節過程，並非真實分泌時間。';
       td.style.color='#4a5a70';
     } else{
       ts.textContent='狀態：基礎分泌量';
@@ -904,5 +904,5 @@ document.getElementById('btn-reset').addEventListener('click',resetSimulation);
 // ── RUN LOOP ──────────────────────────────────────────────────────────────
 setInterval(stepSimulation,40);
 </script>
-</body>
+<script>function presetClimate(v){const el=document.getElementById('input-envTemp');el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}</script></body>
 </html>

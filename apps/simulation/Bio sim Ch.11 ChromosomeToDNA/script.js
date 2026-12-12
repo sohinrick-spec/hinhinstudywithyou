@@ -507,6 +507,7 @@ function transitionToLevel(targetLevel, targetPoint) {
             targetGroupToHide.visible = false; // 動畫結束後徹底隱藏舊群組
             isTransitioning = false;
             updateInfo();
+            refreshNavigation();
             console.log(`Transition complete. Current level: ${currentLevel}`);
             // 恢復目標群組的透明度
             prepareGroupForTransition(targetGroupToShow, 1);
@@ -620,3 +621,15 @@ function animate() {
 
 // --- 啟動 ---
 init();
+let desiredLevel=null
+function refreshNavigation(){
+ document.querySelectorAll('[data-zoom]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.zoom===currentLevel)))
+ if(!desiredLevel||isTransitioning)return
+ if(desiredLevel===currentLevel){desiredLevel=null;return}
+ if(currentLevel==='chromosome')transitionToLevel('nucleosome',findClosestPointOnChromosome(controls.target))
+ else if(currentLevel==='dna')transitionToLevel('nucleosome',findNucleosomeForDNA(controls.target))
+ else if(desiredLevel==='dna')transitionToLevel('dna',findClosestNucleosome(controls.target).position)
+ else transitionToLevel('chromosome',new THREE.Vector3(0,0,0))
+}
+document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{desiredLevel=b.dataset.zoom;refreshNavigation()})
+refreshNavigation()

@@ -255,7 +255,7 @@
 <body>
 
     <h1>眼球調節與瞳孔反射整合模擬器</h1>
-    <p class="subtitle">模擬人眼在不同「環境光線強度」與「物體距離」下的精密生理生理調節機制</p>
+    <p class="subtitle">模擬人眼在不同「環境光線強度」與「物體距離」下的精密生理調節機制</p>
 
     <div class="dashboard">
         <div class="card visualization-card">
@@ -301,7 +301,7 @@
             <div class="telemetry-grid">
                 <div class="stat-block">
                     <div class="stat-label">目標物體距離</div>
-                    <div id="distance-value" class="stat-value">中等距離</div>
+                    <div id="distance-value" class="stat-value">中距離（1 至 < 6 m）</div>
                 </div>
                 <div class="stat-block">
                     <div class="stat-label">睫狀肌狀態</div>
@@ -335,10 +335,10 @@
 
             <div class="control-group">
                 <div class="control-header">
-                    <label for="distance-slider">觀察目標距離 (Object Distance)</label>
-                    <span id="distance-display" class="slider-value-display">50 m</span>
+                    <label for="distance-slider">物距 · 調節需求（D）</label>
+                    <span id="distance-display" class="slider-value-display">1 m</span>
                 </div>
-                <input type="range" id="distance-slider" min="5" max="105" value="55">
+                <input type="range" id="distance-slider" min="0" max="6" step="1" value="2"><small>25 cm　·　50 cm　·　1 m　·　3 m　·　6 m　·　10 m　·　∞<br>正視眼相對無窮遠的調節需求約為 1 ÷ 物距（米）。光路及距離分組為示意。</small>
             </div>
 
             <div class="explanation">
@@ -386,10 +386,10 @@
 
         function updateSimulation() {
             const light = parseInt(lightSlider.value);
-            const distance = parseInt(distanceSlider.value);
+            const distance = [0.25,0.5,1,3,6,10,Infinity][Number(distanceSlider.value)];
 
             lightDisplay.innerText = light + '%';
-            distanceDisplay.innerText = distance > 100 ? '無窮遠' : distance + ' m';
+            distanceDisplay.innerText = (isFinite(distance)?distance+' m':'∞')+' · '+(1/distance).toFixed(2)+' D';
 
             // 1. 瞳孔大小連動邏輯
             const pupilRadius = 45 - (light * 0.33);
@@ -410,8 +410,8 @@
             }
 
             // 2. 晶狀體與睫狀體連動邏輯
-            const isNear = distance < 40;
-            const isFar = distance > 70;
+            const isNear = distance < 1;
+            const isFar = distance >= 6;
 
             let rx, ciliaryOffset, ligColor, ligThick;
 
@@ -464,6 +464,13 @@
                 document.getElementById('refraction-status').innerText = '適中';
             }
 
+            const effort=0.25/distance;
+            rx=18+14*effort; ciliaryOffset=8+10*effort;
+            const y=58+42*effort;
+            ray1In.setAttribute('d',`M 10,${y} L 55,${(58+y)/2} L 100,58`);
+            ray2In.setAttribute('d',`M 10,${200-y} L 55,${171-y/2} L 100,142`);
+            ray1Out.setAttribute('d','M 100,58 L 145,79 L 190,100');
+            ray2Out.setAttribute('d','M 100,142 L 145,121 L 190,100');
             lens.setAttribute('rx', rx);
 
             // 更新動態睫狀肌弧度
@@ -512,10 +519,10 @@
                 bLines[i+3].setAttribute('fill', 'none');
             }
 
-            document.getElementById('distance-value').innerText = distance < 40 ? '近距離 (< 6公尺)' : (distance > 70 ? '遠距離 (> 6公尺)' : '中等距離');
-            document.getElementById('ciliary-status').innerText = distance < 40 ? '收縮 (向內靠攏)' : (distance > 70 ? '舒張 (向外退開)' : '適中');
-            document.getElementById('ligament-status').innerText = distance < 40 ? '鬆弛 (張力低)' : (distance > 70 ? '緊繃 (張力高)' : '適中');
-            document.getElementById('lens-status').innerText = distance < 40 ? '變厚/變凸' : (distance > 70 ? '變扁/變平' : '微凸');
+            document.getElementById('distance-value').innerText = distance < 1 ? '近距離（< 1 m）' : (distance >= 6 ? '遠距離（≥ 6 m）' : '中距離（1 至 < 6 m）');
+            document.getElementById('ciliary-status').innerText = distance < 1 ? '收縮 (向內靠攏)' : (distance >= 6 ? '舒張 (向外退開)' : '適中');
+            document.getElementById('ligament-status').innerText = distance < 1 ? '鬆弛 (張力低)' : (distance >= 6 ? '緊繃 (張力高)' : '適中');
+            document.getElementById('lens-status').innerText = distance < 1 ? '變厚/變凸' : (distance >= 6 ? '變扁/變平' : '微凸');
         }
 
         lightSlider.addEventListener('input', updateSimulation);
