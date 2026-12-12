@@ -11,7 +11,7 @@
             --panel-bg: #ffffff;           /* Pure White main panels */
             --text-main: #1a2332;          /* Primary text: Deep Navy */
             --text-sub: #4a5a70;           /* Secondary text: Slate Blue */
-            --text-muted: #8a9ab0;         /* Dim/Muted labels: Gray */
+            --text-muted: #506379;         /* Dim/Muted labels: Gray */
             
             /* Semantic Accent Colors mapped precisely to specification */
             --primary: #1976d2;            /* Primary Cyan for general active states */
@@ -98,7 +98,7 @@
 
         .control-label {
             font-weight: 600;
-            font-size: 11px;
+            font-size: 12px;
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -253,6 +253,7 @@
     </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
+<link rel="stylesheet" href="readability.css">
 </head>
 <body>
 
@@ -290,7 +291,7 @@
             <div class="control-group">
                 <span class="control-label">4. 鏡片曲率 / 度數 (Lens Power)</span>
                 <input type="range" id="lens-power" min="1" max="10" value="5" oninput="updateSimulation()">
-                <div style="display: flex; justify-content: space-between; font-size: 11px; font-family: var(--font-mono); font-weight: bold; color: var(--text-muted); padding: 0 2px;">
+                <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); font-weight: bold; color: var(--text-muted); padding: 0 2px;">
                     <span>弱</span>
                     <span>強</span>
                 </div>

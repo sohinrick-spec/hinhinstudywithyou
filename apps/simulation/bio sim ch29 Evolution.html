@@ -41,6 +41,7 @@
     </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
+<link rel="stylesheet" href="readability.css">
 </head>
 <body class="w-full h-screen p-4 overflow-hidden flex flex-col justify-between gap-3">
 
@@ -74,12 +75,12 @@
                     <button id="btnReset" class="py-2 px-2 rounded-lg bg-rose-700 hover:bg-rose-600 font-medium text-white text-xs transition-all">🔄 重置系統</button>
                 </div>
                 <div class="flex flex-col gap-1 mt-1">
-                    <label class="text-[11px] font-medium text-slate-400">演化時間流速</label>
+                    <label class="text-[12px] font-medium text-slate-400">演化時間流速</label>
                     <div class="grid grid-cols-4 gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800">
-                        <button class="btnSpeed py-1 text-[11px] rounded font-medium text-slate-400" data-speed="1">1×</button>
-                        <button class="btnSpeed py-1 text-[11px] rounded font-medium text-slate-400" data-speed="2">2×</button>
-                        <button class="btnSpeed py-1 text-[11px] rounded font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" data-speed="5">5×</button>
-                        <button class="btnSpeed py-1 text-[11px] rounded font-medium text-slate-400" data-speed="10">10×</button>
+                        <button class="btnSpeed py-1 text-[12px] rounded font-medium text-slate-400" data-speed="1">1×</button>
+                        <button class="btnSpeed py-1 text-[12px] rounded font-medium text-slate-400" data-speed="2">2×</button>
+                        <button class="btnSpeed py-1 text-[12px] rounded font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" data-speed="5">5×</button>
+                        <button class="btnSpeed py-1 text-[12px] rounded font-medium text-slate-400" data-speed="10">10×</button>
                     </div>
                 </div>
             </div>
@@ -92,7 +93,7 @@
                         <span id="valSliderA" class="text-xs font-bold text-slate-200">3.5 m</span>
                     </div>
                     <input id="sliderTreeA" type="range" min="3.0" max="7.0" step="0.1" value="3.5" class="w-full">
-                    <p class="text-[10px] text-slate-400 leading-tight mt-1">
+                    <p class="text-[12px] text-slate-400 leading-tight mt-1">
                         <label><input type="checkbox" id="fixedN"> 固定 40 隻（至少兩隻存活）</label><div id="alleles">等位基因頻率</div></div>
             </div>
         </section>
@@ -102,19 +103,19 @@
             <!-- HUD Stats -->
             <div class="grid grid-cols-4 gap-3 shrink-0">
                 <div class="glass-panel p-2.5 rounded-xl text-center">
-                    <span class="block text-[10px] text-slate-400">當前世代</span>
+                    <span class="block text-[12px] text-slate-400">當前世代</span>
                     <span id="statGen" class="text-lg font-bold text-emerald-400">1</span>
                 </div>
                 <div class="glass-panel p-2.5 rounded-xl text-center">
-                    <span class="block text-[10px] text-slate-400">族群數量</span>
+                    <span class="block text-[12px] text-slate-400">族群數量</span>
                     <span id="statPop" class="text-lg font-bold text-slate-100">0 隻</span>
                 </div>
                 <div class="glass-panel p-2.5 rounded-xl text-center">
-                    <span class="block text-[10px] text-slate-400">平均頸長</span>
+                    <span class="block text-[12px] text-slate-400">平均頸長</span>
                     <span id="statMean" class="text-lg font-bold text-amber-400">0.00m</span>
                 </div>
                 <div class="glass-panel p-2.5 rounded-xl text-center">
-                    <span class="block text-[10px] text-slate-400">頸長標準差 (m)</span>
+                    <span class="block text-[12px] text-slate-400">頸長標準差 (m)</span>
                     <span id="statDev" class="text-lg font-bold text-cyan-400">0.000</span>
                 </div>
             </div>
@@ -138,8 +139,8 @@
             <div class="relative w-full h-full"><canvas id="chartHistory"></canvas></div>
         </div>
         <div class="col-span-1 glass-panel p-3 rounded-xl flex flex-col h-full overflow-hidden">
-            <h3 class="text-[11px] font-bold text-slate-400 border-b border-slate-800 pb-1 mb-1">📜 種羣紀錄</h3>
-            <div id="eventLogger" class="flex-1 overflow-y-auto text-[10px] font-mono space-y-1 text-slate-400">
+            <h3 class="text-[12px] font-bold text-slate-400 border-b border-slate-800 pb-1 mb-1">📜 種羣紀錄</h3>
+            <div id="eventLogger" class="flex-1 overflow-y-auto text-[12px] font-mono space-y-1 text-slate-400">
                 <div>[系統初始化] 起始種羣 40 隻。</div>
             </div>
         </div>
@@ -248,8 +249,8 @@
                 
                 document.querySelectorAll(".btnSpeed").forEach(b => {
                     b.onclick = (e) => {
-                        document.querySelectorAll(".btnSpeed").forEach(x => x.className = "btnSpeed py-1 text-[11px] rounded font-medium text-slate-400");
-                        e.target.className = "btnSpeed py-1 text-[11px] rounded font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+                        document.querySelectorAll(".btnSpeed").forEach(x => x.className = "btnSpeed py-1 text-[12px] rounded font-medium text-slate-400");
+                        e.target.className = "btnSpeed py-1 text-[12px] rounded font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
                         this.speed = parseInt(e.target.dataset.speed);
                     }
                 });

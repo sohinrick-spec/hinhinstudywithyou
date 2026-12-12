@@ -16,7 +16,7 @@
       --bg-screen:     #111622;   /* instrument display surround */
       --text-primary:  #1a2332;
       --text-secondary:#4a5a70;
-      --text-muted:    #8a9ab0;
+      --text-muted:    #506379;
       --border:        #d4dbe6;
       --border-light:  #e8edf4;
       --cyan:          #1565c0;
@@ -59,7 +59,7 @@
     .chart-title {
       font-family: var(--font-mono);
       color: #5a6a85;
-      font-size: 10px; font-weight: 600;
+      font-size: 12px; font-weight: 600;
       margin-bottom: 12px;
       letter-spacing: 3px; text-transform: uppercase;
     }
@@ -87,7 +87,7 @@
     /* Screen annotation strip below chart */
     .screen-legend {
       display: flex; gap: 20px; margin-top: 10px;
-      font-family: var(--font-mono); font-size: 10px; color: #3d4e66; letter-spacing: 1.5px;
+      font-family: var(--font-mono); font-size: 12px; color: #3d4e66; letter-spacing: 1.5px;
     }
     .screen-legend span { display: flex; align-items: center; gap: 5px; }
     .leg-dot { width: 8px; height: 2px; border-radius: 1px; }
@@ -107,7 +107,7 @@
     /* Header strip */
     .brand-title {
       font-family: var(--font-mono);
-      font-size: 11px; font-weight: 700; text-align: center;
+      font-size: 12px; font-weight: 700; text-align: center;
       color: var(--text-primary);
       border-bottom: 1px solid var(--border);
       padding: 13px 16px;
@@ -134,7 +134,7 @@
       font-family: var(--font-ui);
       font-weight: 500;
       color: var(--text-muted);
-      font-size: 10px;
+      font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 1px;
     }
@@ -214,7 +214,7 @@
 
     .bar-labels {
       font-family: var(--font-mono);
-      font-size: 10px; color: var(--text-muted);
+      font-size: 12px; color: var(--text-muted);
       margin-top: 5px;
       display: flex; justify-content: space-between;
     }
@@ -228,7 +228,7 @@
     }
     .threat-label {
       font-family: var(--font-ui);
-      font-size: 10px; color: var(--text-muted);
+      font-size: 12px; color: var(--text-muted);
       text-transform: uppercase; letter-spacing: 1px;
       min-width: 30px;
     }
@@ -297,7 +297,7 @@
 
     .hint-row {
       font-family: var(--font-ui);
-      font-size: 11px; color: var(--text-muted);
+      font-size: 12px; color: var(--text-muted);
       text-align: center; margin-top: 10px; margin-bottom: 14px;
       line-height: 1.65; padding: 0 4px;
       border-top: 1px solid var(--border-light);
@@ -306,7 +306,7 @@
 
     .score-breakdown {
       font-family: var(--font-mono);
-      font-size: 11px; color: var(--text-muted);
+      font-size: 12px; color: var(--text-muted);
       text-align: center; padding: 6px 16px 8px;
       border-top: 1px solid var(--border-light);
     }
@@ -411,6 +411,11 @@
   </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
+<link rel="stylesheet" href="readability.css">
+<style>
+body .theme-switch { z-index:2147483601 }
+#reg article > .strip:first-child { padding-inline-end:56px }
+</style>
 </head>
 <body>
 
@@ -467,7 +472,7 @@
           <div class="threat-bar-bg">
             <div class="threat-bar-fill" id="threatBar"></div>
           </div>
-          <span id="threatPct" style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8a9ab0;min-width:52px;text-align:right;">→ 穩定</span>
+          <span id="threatPct" style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8a9ab0;min-width:52px;text-align:right;">→ 穩定</span>
         </div>
 
         <!-- Score -->
@@ -514,7 +519,7 @@
 <!-- ── START MODAL ── -->
 <div class="modal-overlay active" id="startModal">
   <div class="modal-content">
-    <h2>🩸 血糖調節挑戰<br><small style="font-family:'IBM Plex Sans',sans-serif;font-size:11px;color:#b71c1c;letter-spacing:3px;font-weight:600;">HARD MODE</small></h2>
+    <h2>🩸 血糖調節挑戰<br><small style="font-family:'IBM Plex Sans',sans-serif;font-size:12px;color:#b71c1c;letter-spacing:3px;font-weight:600;">HARD MODE</small></h2>
     <p>
       操控兩種虛構訊號，盡量令指數接近 90。訊號有延遲和冷卻時間。<br>超出 55 至 145 即結束本局。這些只是遊戲規則，並非血糖安全界線或用藥指示。</p>
     <button onclick="location.reload()" style="color:#086859;background:white;padding:8px">← 返回負反饋模型</button>

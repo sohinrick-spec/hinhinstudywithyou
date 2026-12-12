@@ -11,7 +11,7 @@ body{font-family:'Microsoft JhengHei','PingFang TC',sans-serif;background:#06101
 .tab-active{background:linear-gradient(135deg,#b91c1c,#ef4444);color:#fff;box-shadow:0 4px 18px rgba(239,68,68,.45)}
 .tab-inactive{background:rgba(255,255,255,.06);color:#94a3b8;border:1px solid rgba(255,255,255,.08)}
 .panel-card{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.085);border-radius:13px;backdrop-filter:blur(10px)}
-.panel-title{font-size:.7rem;font-weight:700;color:#60a5fa;letter-spacing:1.8px;border-bottom:1px solid rgba(96,165,250,.18);padding-bottom:6px;margin-bottom:9px}
+.panel-title{font-size:0.75rem;font-weight:700;color:#60a5fa;letter-spacing:1.8px;border-bottom:1px solid rgba(96,165,250,.18);padding-bottom:6px;margin-bottom:9px}
 input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.1);outline:none;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);cursor:pointer;box-shadow:0 0 7px rgba(59,130,246,.6)}
 .btn{border:none;padding:5px 10px;border-radius:7px;cursor:pointer;font-size:.75rem;font-family:inherit;transition:all .18s;font-weight:600}
@@ -20,7 +20,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
 .btn-gray{background:rgba(255,255,255,.08);color:#94a3b8;border:1px solid rgba(255,255,255,.1)}
 .btn-amber{background:linear-gradient(135deg,#b45309,#d97706);color:#fff}
 .phase-badge{display:inline-block;padding:4px 10px;border-radius:18px;font-weight:700;font-size:.78rem;text-align:center;width:100%}
-.pbtn{font-size:.62rem;line-height:1.35;border-radius:8px;padding:6px 4px;text-align:center;cursor:pointer;transition:all .15s;border:1.5px solid transparent;font-weight:600;color:#cbd5e1;background:rgba(255,255,255,.045)}
+.pbtn{font-size:0.75rem;line-height:1.35;border-radius:8px;padding:6px 4px;text-align:center;cursor:pointer;transition:all .15s;border:1.5px solid transparent;font-weight:600;color:#cbd5e1;background:rgba(255,255,255,.045)}
 .pbtn.active{color:#fff;box-shadow:0 0 12px rgba(0,0,0,.4)}
 .pbtn:hover{filter:brightness(1.25)}
 canvas{display:block}
@@ -28,13 +28,14 @@ canvas{display:block}
 ::-webkit-scrollbar-thumb{background:rgba(99,102,241,.4);border-radius:2px}
 .data-box{border-radius:8px;padding:7px 10px}
 .bar-fill{height:4px;border-radius:2px;transition:width .5s}
-.vs{font-size:.65rem;font-weight:700;padding:2px 5px;border-radius:8px}
-.pgauge-row{display:flex;align-items:center;gap:5px;font-size:.6rem}
+.vs{font-size:0.75rem;font-weight:700;padding:2px 5px;border-radius:8px}
+.pgauge-row{display:flex;align-items:center;gap:5px;font-size:0.75rem}
 .pgauge-track{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.07);position:relative;overflow:hidden}
 .pgauge-fill{position:absolute;left:0;top:0;height:100%;border-radius:4px;transition:width .12s linear}
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
+<link rel="stylesheet" href="readability.css">
 </head>
 <body>
 
@@ -61,34 +62,34 @@ canvas{display:block}
       <button class="btn btn-gray" onclick="stepPhase()" title="下一相位">⏭</button>
     </div>
     <button id="cycle-mode-btn" class="btn btn-blue w-full" onclick="setCycleMode()">▶ 完整週期播放中</button>
-    <div style="font-size:.62rem;color:#64748b;text-align:center">標準靜息心率 75 BPM（每週期 0.8 秒）</div>
+    <div style="font-size:0.75rem;color:#64748b;text-align:center">標準靜息心率 75 BPM（每週期 0.8 秒）</div>
 
     <div>
-      <div style="font-size:.65rem;color:#94a3b8;margin-bottom:5px">🔎 點選相位深入觀察（循環放慢播放）</div>
+      <div style="font-size:0.75rem;color:#94a3b8;margin-bottom:5px">🔎 點選相位深入觀察（循環放慢播放）</div>
       <div class="grid grid-cols-2 gap-1.5" id="phase-buttons"></div>
     </div>
 
     <div>
-      <div style="font-size:.65rem;color:#94a3b8;margin-bottom:4px">目前相位</div>
+      <div style="font-size:0.75rem;color:#94a3b8;margin-bottom:4px">目前相位</div>
       <div id="phase-badge" class="phase-badge">心房收縮期</div>
     </div>
     <div>
-      <div style="font-size:.65rem;color:#94a3b8;margin-bottom:3px">週期進度</div>
+      <div style="font-size:0.75rem;color:#94a3b8;margin-bottom:3px">週期進度</div>
       <div class="w-full rounded-full" style="height:6px;background:rgba(255,255,255,.08)">
         <div id="cycle-prog" style="height:6px;border-radius:3px;width:0%;background:linear-gradient(90deg,#fb923c,#ef4444,#dc2626,#3b82f6,#60a5fa,#93c5fd);transition:width .1s"></div>
       </div>
     </div>
     <div class="space-y-1">
-      <div style="font-size:.68rem;font-weight:600;color:#cbd5e1">心音指示</div>
-      <div id="sound-lub" class="text-center" style="font-size:.68rem;padding:5px;border-radius:7px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.28);color:#ef4444;transition:all .15s">S1「立」LUB－房室瓣關閉</div>
-      <div id="sound-dub" class="text-center" style="font-size:.68rem;padding:5px;border-radius:7px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.28);color:#3b82f6;transition:all .15s">S2「答」DUB－半月瓣關閉</div>
+      <div style="font-size:0.75rem;font-weight:600;color:#cbd5e1">心音指示</div>
+      <div id="sound-lub" class="text-center" style="font-size:0.75rem;padding:5px;border-radius:7px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.28);color:#ef4444;transition:all .15s">S1「立」LUB－房室瓣關閉</div>
+      <div id="sound-dub" class="text-center" style="font-size:0.75rem;padding:5px;border-radius:7px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.28);color:#3b82f6;transition:all .15s">S2「答」DUB－半月瓣關閉</div>
     </div>
     <div class="space-y-1">
-      <div style="font-size:.68rem;font-weight:600;color:#cbd5e1">瓣膜狀態（解剖正確瓣尖數）</div>
-      <div class="flex justify-between items-center" style="font-size:.65rem"><span class="text-slate-400">二尖瓣 Mitral（2瓣尖）</span><span id="v-bic" class="vs text-green-400" style="background:rgba(34,197,94,.15)">開</span></div>
-      <div class="flex justify-between items-center" style="font-size:.65rem"><span class="text-slate-400">三尖瓣 Tricuspid（3瓣尖）</span><span id="v-tri" class="vs text-green-400" style="background:rgba(34,197,94,.15)">開</span></div>
-      <div class="flex justify-between items-center" style="font-size:.65rem"><span class="text-slate-400">主動脈瓣（3瓣尖）</span><span id="v-ao" class="vs text-red-400" style="background:rgba(239,68,68,.15)">關</span></div>
-      <div class="flex justify-between items-center" style="font-size:.65rem"><span class="text-slate-400">肺動脈瓣（3瓣尖）</span><span id="v-pu" class="vs text-red-400" style="background:rgba(239,68,68,.15)">關</span></div>
+      <div style="font-size:0.75rem;font-weight:600;color:#cbd5e1">瓣膜狀態（解剖正確瓣尖數）</div>
+      <div class="flex justify-between items-center" style="font-size:0.75rem"><span class="text-slate-400">二尖瓣 Mitral（2瓣尖）</span><span id="v-bic" class="vs text-green-400" style="background:rgba(34,197,94,.15)">開</span></div>
+      <div class="flex justify-between items-center" style="font-size:0.75rem"><span class="text-slate-400">三尖瓣 Tricuspid（3瓣尖）</span><span id="v-tri" class="vs text-green-400" style="background:rgba(34,197,94,.15)">開</span></div>
+      <div class="flex justify-between items-center" style="font-size:0.75rem"><span class="text-slate-400">主動脈瓣（3瓣尖）</span><span id="v-ao" class="vs text-red-400" style="background:rgba(239,68,68,.15)">關</span></div>
+      <div class="flex justify-between items-center" style="font-size:0.75rem"><span class="text-slate-400">肺動脈瓣（3瓣尖）</span><span id="v-pu" class="vs text-red-400" style="background:rgba(239,68,68,.15)">關</span></div>
     </div>
   </div>
 
@@ -103,30 +104,30 @@ canvas{display:block}
   <!-- Right Status -->
   <div class="panel-card p-3 flex flex-col gap-2.5 overflow-y-auto" style="width:240px;min-width:240px">
     <div class="panel-title">📊 心動週期即時狀態</div>
-    <div id="phase-desc" style="font-size:.69rem;line-height:1.7;color:#cbd5e1;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.055);border-radius:8px;padding:9px;min-height:118px"></div>
+    <div id="phase-desc" style="font-size:0.75rem;line-height:1.7;color:#cbd5e1;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.055);border-radius:8px;padding:9px;min-height:118px"></div>
 
     <div>
-      <div style="font-size:.68rem;font-weight:600;color:#94a3b8;margin-bottom:5px">相對壓力比較（說明瓣膜開闔原理）</div>
+      <div style="font-size:0.75rem;font-weight:600;color:#94a3b8;margin-bottom:5px">相對壓力比較（說明瓣膜開闔原理）</div>
       <div class="pgauge-row"><span style="width:30px;color:#c4b5fd">心房</span><div class="pgauge-track"><div id="pg-a" class="pgauge-fill" style="background:#a78bfa;width:20%"></div></div></div>
       <div class="pgauge-row" style="margin-top:3px"><span style="width:30px;color:#fca5a5">心室</span><div class="pgauge-track"><div id="pg-v" class="pgauge-fill" style="background:#f87171;width:10%"></div></div></div>
       <div class="pgauge-row" style="margin-top:3px"><span style="width:30px;color:#93c5fd">動脈</span><div class="pgauge-track"><div id="pg-ar" class="pgauge-fill" style="background:#60a5fa;width:65%"></div></div></div>
     </div>
 
     <div>
-      <div style="font-size:.68rem;font-weight:600;color:#94a3b8;margin-bottom:5px">心電圖 ECG</div>
+      <div style="font-size:0.75rem;font-weight:600;color:#94a3b8;margin-bottom:5px">心電圖 ECG</div>
       <canvas id="ecg-canvas" style="width:100%;height:72px;display:block;border-radius:6px;background:#000810;border:1px solid rgba(34,197,94,.2)"></canvas>
-      <div class="flex justify-between" style="font-size:.58rem;color:#4b5563;margin-top:2px"><span>P波</span><span>QRS複合波</span><span>T波</span></div>
+      <div class="flex justify-between" style="font-size:0.75rem;color:#4b5563;margin-top:2px"><span>P波</span><span>QRS複合波</span><span>T波</span></div>
     </div>
     <div>
-      <div style="font-size:.68rem;font-weight:600;color:#cbd5e1;margin-bottom:6px">電訊號傳導狀態</div>
+      <div style="font-size:0.75rem;font-weight:600;color:#cbd5e1;margin-bottom:6px">電訊號傳導狀態</div>
       <div class="space-y-1.5">
-        <div class="flex justify-between items-center" style="font-size:.65rem"><span class="text-slate-400">竇房結 SA node</span><div id="s-sa" style="width:9px;height:9px;border-radius:50%;background:#1e293b;transition:all .2s;flex-shrink:0"></div></div>
-        <div class="flex justify-between items-center" style="font-size:.65rem"><span class="text-slate-400">房室結 AV node</span><div id="s-av" style="width:9px;height:9px;border-radius:50%;background:#1e293b;transition:all .2s;flex-shrink:0"></div></div>
-        <div class="flex justify-between items-center" style="font-size:.65rem"><span class="text-slate-400">房室束 Bundle of His</span><div id="s-boh" style="width:9px;height:9px;border-radius:50%;background:#1e293b;transition:all .2s;flex-shrink:0"></div></div>
-        <div class="flex justify-between items-center" style="font-size:.65rem"><span class="text-slate-400">蒲金耶氏纖維</span><div id="s-pk" style="width:9px;height:9px;border-radius:50%;background:#1e293b;transition:all .2s;flex-shrink:0"></div></div>
+        <div class="flex justify-between items-center" style="font-size:0.75rem"><span class="text-slate-400">竇房結 SA node</span><div id="s-sa" style="width:9px;height:9px;border-radius:50%;background:#1e293b;transition:all .2s;flex-shrink:0"></div></div>
+        <div class="flex justify-between items-center" style="font-size:0.75rem"><span class="text-slate-400">房室結 AV node</span><div id="s-av" style="width:9px;height:9px;border-radius:50%;background:#1e293b;transition:all .2s;flex-shrink:0"></div></div>
+        <div class="flex justify-between items-center" style="font-size:0.75rem"><span class="text-slate-400">房室束 Bundle of His</span><div id="s-boh" style="width:9px;height:9px;border-radius:50%;background:#1e293b;transition:all .2s;flex-shrink:0"></div></div>
+        <div class="flex justify-between items-center" style="font-size:0.75rem"><span class="text-slate-400">蒲金耶氏纖維</span><div id="s-pk" style="width:9px;height:9px;border-radius:50%;background:#1e293b;transition:all .2s;flex-shrink:0"></div></div>
       </div>
     </div>
-    <div style="font-size:.6rem;color:#64748b;line-height:1.6;background:rgba(255,255,255,.02);border-radius:6px;padding:7px;border:1px solid rgba(255,255,255,.05)">
+    <div style="font-size:0.75rem;color:#64748b;line-height:1.6;background:rgba(255,255,255,.02);border-radius:6px;padding:7px;border:1px solid rgba(255,255,255,.05)">
       💡 傳導路徑：竇房結→沿心房外壁與房室中隔→房室結→（延遲）→房室束沿心室中隔下行至心尖→蒲金耶氏纖維由心尖向上傳導至心室壁基部。<br>
       💡 血流路徑已與瓣膜分開繪製：房室瓣位於心房與心室之間（中央），半月瓣位於左右心室**外側的獨立流出道**，故收縮期噴出的血流不會穿越二尖瓣／三尖瓣。<br>
       💡 左心室壁明顯厚於右心室壁，因左心室需克服較高的體循環阻力。
@@ -142,23 +143,23 @@ canvas{display:block}
     <div class="panel-card p-3 flex flex-col gap-2.5 overflow-y-auto" style="width:205px;min-width:205px">
       <div class="panel-title">🎛 生理因素控制</div>
       <div>
-        <div class="flex justify-between mb-1"><span style="font-size:.7rem;color:#e2e8f0">🔴 血液CO₂濃度</span><span style="font-size:.7rem;font-weight:700;color:#facc15" id="co2-display">40 mmHg</span></div>
+        <div class="flex justify-between mb-1"><span style="font-size:0.75rem;color:#e2e8f0">🔴 血液CO₂濃度</span><span style="font-size:0.75rem;font-weight:700;color:#facc15" id="co2-display">40 mmHg</span></div>
         <input type="range" min="20" max="60" value="40" id="co2-slider" oninput="updateFeedback()">
-        <div class="flex justify-between" style="font-size:.6rem;color:#4b5563;margin-top:2px"><span>20低</span><span>正常:40(置中)</span><span>60高</span></div>
-        <span id="co2-status" style="font-size:.65rem" class="text-green-400">● 正常範圍</span>
+        <div class="flex justify-between" style="font-size:0.75rem;color:#4b5563;margin-top:2px"><span>20低</span><span>正常:40(置中)</span><span>60高</span></div>
+        <span id="co2-status" style="font-size:0.75rem" class="text-green-400">● 正常範圍</span>
       </div>
       <div>
-        <div class="flex justify-between mb-1"><span style="font-size:.7rem;color:#e2e8f0">🏃 運動強度</span><span style="font-size:.7rem;font-weight:700;color:#facc15" id="ex-display">0%</span></div>
+        <div class="flex justify-between mb-1"><span style="font-size:0.75rem;color:#e2e8f0">🏃 運動強度</span><span style="font-size:0.75rem;font-weight:700;color:#facc15" id="ex-display">0%</span></div>
         <input type="range" min="0" max="100" value="0" id="ex-slider" oninput="updateFeedback()">
-        <div class="flex justify-between" style="font-size:.6rem;color:#4b5563;margin-top:2px"><span>靜息</span><span>最大強度</span></div>
+        <div class="flex justify-between" style="font-size:0.75rem;color:#4b5563;margin-top:2px"><span>靜息</span><span>最大強度</span></div>
       </div>
       <div>
-        <div class="flex justify-between mb-1"><span style="font-size:.7rem;color:#e2e8f0">😰 情緒壓力/恐懼</span><span style="font-size:.7rem;font-weight:700;color:#facc15" id="str-display">0%</span></div>
+        <div class="flex justify-between mb-1"><span style="font-size:0.75rem;color:#e2e8f0">😰 情緒壓力/恐懼</span><span style="font-size:0.75rem;font-weight:700;color:#facc15" id="str-display">0%</span></div>
         <input type="range" min="0" max="100" value="0" id="str-slider" oninput="updateFeedback()">
-        <div class="flex justify-between" style="font-size:.6rem;color:#4b5563;margin-top:2px"><span>平靜</span><span>極度緊張</span></div>
+        <div class="flex justify-between" style="font-size:0.75rem;color:#4b5563;margin-top:2px"><span>平靜</span><span>極度緊張</span></div>
       </div>
-      <button class="btn btn-blue" style="font-size:.7rem" onclick="resetFeedback()">🔄 重設至正常值</button>
-      <div style="font-size:.63rem" class="space-y-1">
+      <button class="btn btn-blue" style="font-size:0.75rem" onclick="resetFeedback()">🔄 重設至正常值</button>
+      <div style="font-size:0.75rem" class="space-y-1">
         <div class="font-semibold text-slate-400">圖例</div>
         <div class="flex items-center gap-1.5"><div style="width:9px;height:9px;border-radius:50%;background:#60a5fa;flex-shrink:0"></div><span class="text-slate-500">乙醯膽鹼 ACh（迷走神經）</span></div>
         <div class="flex items-center gap-1.5"><div style="width:9px;height:9px;border-radius:50%;background:#fb923c;flex-shrink:0"></div><span class="text-slate-500">去甲腎上腺素 NE（交感神經）</span></div>
@@ -166,17 +167,17 @@ canvas{display:block}
         <div class="flex items-center gap-1.5"><div style="width:12px;height:4px;border-radius:2px;background:#10b981;flex-shrink:0"></div><span class="text-slate-500">化學感受器訊號（隨CO₂連續變化）</span></div>
       </div>
       <div class="space-y-1.5">
-        <div style="font-size:.68rem;font-weight:600;color:#cbd5e1">自主神經活性</div>
+        <div style="font-size:0.75rem;font-weight:600;color:#cbd5e1">自主神經活性</div>
         <div>
-          <div class="flex justify-between" style="font-size:.63rem;margin-bottom:2px"><span style="color:#fb923c">交感神經（NE）</span><span style="color:#fb923c" id="symp-pct">20%</span></div>
+          <div class="flex justify-between" style="font-size:0.75rem;margin-bottom:2px"><span style="color:#fb923c">交感神經（NE）</span><span style="color:#fb923c" id="symp-pct">20%</span></div>
           <div class="w-full rounded-full" style="height:4px;background:rgba(255,255,255,.08)"><div id="symp-bar" class="bar-fill" style="width:20%;background:#fb923c"></div></div>
         </div>
         <div>
-          <div class="flex justify-between" style="font-size:.63rem;margin-bottom:2px"><span style="color:#60a5fa">迷走神經（ACh）</span><span style="color:#60a5fa" id="vagus-pct">80%</span></div>
+          <div class="flex justify-between" style="font-size:0.75rem;margin-bottom:2px"><span style="color:#60a5fa">迷走神經（ACh）</span><span style="color:#60a5fa" id="vagus-pct">80%</span></div>
           <div class="w-full rounded-full" style="height:4px;background:rgba(255,255,255,.08)"><div id="vagus-bar" class="bar-fill" style="width:80%;background:#60a5fa"></div></div>
         </div>
         <div>
-          <div class="flex justify-between" style="font-size:.63rem;margin-bottom:2px"><span style="color:#a855f7">腎上腺素（血液）</span><span style="color:#a855f7" id="adr-pct">0%</span></div>
+          <div class="flex justify-between" style="font-size:0.75rem;margin-bottom:2px"><span style="color:#a855f7">腎上腺素（血液）</span><span style="color:#a855f7" id="adr-pct">0%</span></div>
           <div class="w-full rounded-full" style="height:4px;background:rgba(255,255,255,.08)"><div id="adr-bar" class="bar-fill" style="width:0%;background:#a855f7"></div></div>
         </div>
       </div>
@@ -187,17 +188,17 @@ canvas{display:block}
       <div class="panel-title px-3 pt-3">🫁 呼吸循環系統模擬 ／ CO₂負反饋路徑圖</div>
       <div class="flex gap-2 px-2" style="height:200px;flex-shrink:0">
         <div class="flex-1 flex flex-col">
-          <div class="text-center mb-0.5" style="font-size:.65rem;font-weight:700;color:#14b8a6">呼吸與胸腔結構</div>
+          <div class="text-center mb-0.5" style="font-size:0.75rem;font-weight:700;color:#14b8a6">呼吸與胸腔結構</div>
           <div class="flex-1 relative" id="resp-cont"><canvas id="resp-canvas" style="border-radius:8px;border:1px solid rgba(20,184,166,.22)"></canvas></div>
         </div>
         <div class="flex-1 flex flex-col">
-          <div class="text-center mb-0.5" style="font-size:.65rem;font-weight:700;color:#f43f5e">SA結與心肌：ACh／NE神經傳導物質作用</div>
-          <div class="text-center" style="font-size:.56rem;color:#64748b;margin-bottom:2px">藍點=ACh→M2受體→K⁺↑→心跳↓；橙點=NE→β1受體→Ca²⁺↑→心跳與收縮力↑</div>
+          <div class="text-center mb-0.5" style="font-size:0.75rem;font-weight:700;color:#f43f5e">SA結與心肌：ACh／NE神經傳導物質作用</div>
+          <div class="text-center" style="font-size:0.75rem;color:#64748b;margin-bottom:2px">藍點=ACh→M2受體→K⁺↑→心跳↓；橙點=NE→β1受體→Ca²⁺↑→心跳與收縮力↑</div>
           <div class="flex-1 relative" id="cardiac2-cont"><canvas id="cardiac2-canvas" style="border-radius:8px;border:1px solid rgba(244,63,94,.22)"></canvas></div>
         </div>
       </div>
       <div style="height:1px;background:rgba(255,255,255,.06);flex-shrink:0;margin:2px 8px"></div>
-      <div class="text-center" style="font-size:.65rem;font-weight:700;color:#93c5fd;flex-shrink:0;padding:2px">CO₂濃度負反饋調節路徑圖（活動強度隨CO₂連續變化）</div>
+      <div class="text-center" style="font-size:0.75rem;font-weight:700;color:#93c5fd;flex-shrink:0;padding:2px">CO₂濃度負反饋調節路徑圖（活動強度隨CO₂連續變化）</div>
       <div class="flex-1 px-2 pb-2" style="min-height:0;position:relative" id="pathway-cont">
         <canvas id="pathway-canvas" style="border-radius:10px;border:1px solid rgba(96,165,250,.12)"></canvas>
       </div>
@@ -207,29 +208,29 @@ canvas{display:block}
     <div class="panel-card p-3 flex flex-col gap-2 overflow-y-auto" style="width:182px;min-width:182px">
       <div class="panel-title">📈 即時生理數據</div>
       <div class="data-box" style="background:rgba(20,184,166,.1);border:1px solid rgba(20,184,166,.22)">
-        <div style="font-size:.65rem;font-weight:700;color:#14b8a6;margin-bottom:2px">呼吸速率</div>
+        <div style="font-size:0.75rem;font-weight:700;color:#14b8a6;margin-bottom:2px">呼吸速率</div>
         <div style="font-size:1.45rem;font-weight:700;color:#5eead4" id="d-br">15</div>
-        <div style="font-size:.62rem;color:#4b5563">次 / 分鐘</div>
+        <div style="font-size:0.75rem;color:#4b5563">次 / 分鐘</div>
       </div>
       <div class="data-box" style="background:rgba(20,184,166,.1);border:1px solid rgba(20,184,166,.22)">
-        <div style="font-size:.65rem;font-weight:700;color:#14b8a6;margin-bottom:2px">呼吸深度</div>
+        <div style="font-size:0.75rem;font-weight:700;color:#14b8a6;margin-bottom:2px">呼吸深度</div>
         <div style="font-size:1.45rem;font-weight:700;color:#5eead4" id="d-bd">100</div>
-        <div style="font-size:.62rem;color:#4b5563">% 相對基準</div>
+        <div style="font-size:0.75rem;color:#4b5563">% 相對基準</div>
       </div>
       <div class="data-box" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.28)">
-        <div style="font-size:.65rem;font-weight:700;color:#f87171;margin-bottom:2px">心跳速率</div>
+        <div style="font-size:0.75rem;font-weight:700;color:#f87171;margin-bottom:2px">心跳速率</div>
         <div style="font-size:1.45rem;font-weight:700;color:#fca5a5" id="d-hr">72</div>
-        <div style="font-size:.62rem;color:#4b5563">BPM</div>
+        <div style="font-size:0.75rem;color:#4b5563">BPM</div>
       </div>
       <div class="data-box" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.28)">
-        <div style="font-size:.65rem;font-weight:700;color:#f87171;margin-bottom:2px">心肌收縮力</div>
+        <div style="font-size:0.75rem;font-weight:700;color:#f87171;margin-bottom:2px">心肌收縮力</div>
         <div style="font-size:1.45rem;font-weight:700;color:#fca5a5" id="d-ct">100</div>
-        <div style="font-size:.62rem;color:#4b5563">% 相對基準</div>
+        <div style="font-size:0.75rem;color:#4b5563">% 相對基準</div>
       </div>
       <div class="data-box" style="background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.28)">
-        <div style="font-size:.65rem;font-weight:700;color:#818cf8;margin-bottom:2px">心輸出量</div>
+        <div style="font-size:0.75rem;font-weight:700;color:#818cf8;margin-bottom:2px">心輸出量</div>
         <div style="font-size:1.45rem;font-weight:700;color:#a5b4fc" id="d-co">5.0</div>
-        <div style="font-size:.62rem;color:#4b5563">升 / 分鐘</div>
+        <div style="font-size:0.75rem;color:#4b5563">升 / 分鐘</div>
       </div>
     </div>
   </div>
@@ -237,7 +238,7 @@ canvas{display:block}
   <!-- Bottom Explanation -->
   <div class="panel-card p-2.5" style="flex-shrink:0">
     <div class="panel-title" style="margin-bottom:4px">📋 神經與激素協調機制動態反饋說明</div>
-    <div id="expl-box" style="font-size:.7rem;line-height:1.72;color:#94a3b8;background:rgba(3,12,28,.85);border:1px solid rgba(99,102,241,.2);border-radius:6px;padding:8px;max-height:80px;overflow-y:auto">正在載入...</div>
+    <div id="expl-box" style="font-size:0.75rem;line-height:1.72;color:#94a3b8;background:rgba(3,12,28,.85);border:1px solid rgba(99,102,241,.2);border-radius:6px;padding:8px;max-height:80px;overflow-y:auto">正在載入...</div>
   </div>
 </div>
 

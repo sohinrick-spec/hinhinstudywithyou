@@ -15,7 +15,7 @@
             --bg-canvas: #0b111e;
             --text-primary: #1a2332;
             --text-secondary: #4a5a70;
-            --text-muted: #8a9ab0;
+            --text-muted: #506379;
             --border-color: #d4dbe6;
             --accent-primary: #1976d2;
             --accent-rose: #c62828;
@@ -78,6 +78,7 @@
     </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
+<link rel="stylesheet" href="readability.css">
 </head>
 <body class="min-h-screen antialiased">
 
@@ -162,7 +163,7 @@ draw()
         <div class="lg:col-span-2 flex flex-col gap-4">
             <div class="relative bg-white p-4 rounded-sm border border-gray-300">
                 
-                <div id="dynamic-legend" class="bg-gray-50 text-[10px] md:text-[11px] font-semibold text-gray-600 p-1.5 rounded-sm border border-gray-200 flex flex-wrap gap-3.5 mb-3 justify-center items-center">
+                <div id="dynamic-legend" class="bg-gray-50 text-[12px] md:text-[12px] font-semibold text-gray-600 p-1.5 rounded-sm border border-gray-200 flex flex-wrap gap-3.5 mb-3 justify-center items-center">
                 </div>
                 
                 <div class="w-full flex justify-center">
@@ -172,15 +173,15 @@ draw()
 
             <div class="grid grid-cols-3 gap-4">
                 <div class="bg-white p-3 rounded-sm border border-gray-300">
-                    <p class="text-[10px] uppercase font-bold tracking-wider text-gray-400">受質濃度</p>
+                    <p class="text-[12px] uppercase font-bold tracking-wider text-gray-400">受質濃度</p>
                     <p id="stat-substrate" class="text-2xl mono-metric text-purple-700 mt-1">0</p>
                 </div>
                 <div class="bg-white p-3 rounded-sm border border-gray-300">
-                    <p class="text-[10px] uppercase font-bold tracking-wider text-gray-400">已催化生成產物</p>
+                    <p class="text-[12px] uppercase font-bold tracking-wider text-gray-400">已催化生成產物</p>
                     <p id="stat-product" class="text-2xl mono-metric text-green-700 mt-1">0</p>
                 </div>
                 <div class="bg-white p-3 rounded-sm border border-gray-300">
-                    <p class="text-[10px] uppercase font-bold tracking-wider text-gray-400">實驗耗時</p>
+                    <p class="text-[12px] uppercase font-bold tracking-wider text-gray-400">實驗耗時</p>
                     <small id="earlyRate" style="font-size:12px"></small><p id="stat-timer" class="text-2xl mono-metric text-blue-700 mt-1">0.0 <span class="text-xs font-normal text-gray-400">s</span></p>
                 </div>
             </div>
@@ -216,7 +217,7 @@ draw()
                     <span id="val-temp" class="mono-text text-orange-700 font-bold">37 °C</span>
                 </div>
                 <input type="range" id="slide-temp" min="5" max="75" value="37" class="w-full py-1">
-                <div class="flex justify-between text-[10px] text-gray-400 font-medium">
+                <div class="flex justify-between text-[12px] text-gray-400 font-medium">
                     <span>5°C (低動能)</span>
                     <span class="text-orange-700 font-semibold">37°C 最適</span>
                     <span>75°C (變性失活)</span>
@@ -240,12 +241,12 @@ draw()
                 <div class="flex justify-between items-center">
                     <div>
                         <h4 class="text-xs font-bold uppercase tracking-wider text-gray-900 flex items-center gap-1">📊 代謝能量與活化能圖解</h4>
-                        <p id="energy-chart-title" class="text-[10px] text-gray-500 mt-0.5">當前：分解反應曲線 (放能)</p>
+                        <p id="energy-chart-title" class="text-[12px] text-gray-500 mt-0.5">當前：分解反應曲線 (放能)</p>
                     </div>
                     <div class="flex bg-gray-100 p-0.5 rounded border border-gray-200">
-                        <button id="btn-energy-play" class="hover:bg-white text-gray-700 font-semibold px-1.5 py-0.5 rounded text-[10px] transition-all flex items-center">▶</button>
-                        <button id="btn-energy-pause" class="hover:bg-white text-gray-700 font-semibold px-1.5 py-0.5 rounded text-[10px] transition-all flex items-center">❚❚</button>
-                        <button id="btn-energy-replay" class="hover:bg-white text-gray-700 font-semibold px-1.5 py-0.5 rounded text-[10px] transition-all flex items-center">🔄</button>
+                        <button id="btn-energy-play" class="hover:bg-white text-gray-700 font-semibold px-1.5 py-0.5 rounded text-[12px] transition-all flex items-center">▶</button>
+                        <button id="btn-energy-pause" class="hover:bg-white text-gray-700 font-semibold px-1.5 py-0.5 rounded text-[12px] transition-all flex items-center">❚❚</button>
+                        <button id="btn-energy-replay" class="hover:bg-white text-gray-700 font-semibold px-1.5 py-0.5 rounded text-[12px] transition-all flex items-center">🔄</button>
                     </div>
                 </div>
                 <div class="w-full bg-gray-50 p-1.5 rounded-sm border border-gray-200 flex justify-center">

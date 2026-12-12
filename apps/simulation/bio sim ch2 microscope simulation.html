@@ -17,7 +17,7 @@
   --inset-bg:  #f0f3f7;
   --primary:   #1a2332;
   --secondary: #4a5a70;
-  --muted:     #8a9ab0;
+  --muted:     #506379;
   --border:    #d4dbe6;
   --cyan:      #1976d2;
   --danger:    #c62828;
@@ -49,19 +49,19 @@ body {
 }
 #hdr .h-icon { font-size: 1.35rem; line-height: 1; }
 #hdr .h-title { font-size: 0.98rem; font-weight: 600; line-height: 1.25; color: var(--primary); }
-#hdr .h-sub   { font-size: 0.68rem; color: var(--muted); }
+#hdr .h-sub   { font-size: 0.75rem; color: var(--muted); }
 #hdr .h-tools { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 #hdr .h-badge {
   padding: 3px 12px;
   background: var(--cyan); color: #fff;
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.72rem; font-weight: 700;
+  font-size: 0.75rem; font-weight: 700;
   border-radius: var(--rb); letter-spacing: 0.07em;
 }
 .icon-btn {
   border: 1px solid var(--border); background: var(--panel-bg);
   color: var(--secondary); border-radius: var(--rb);
-  font-size: 0.7rem; font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem; font-family: 'IBM Plex Mono', monospace;
   padding: 4px 9px; cursor: pointer; transition: .12s;
 }
 .icon-btn:hover { border-color: var(--cyan); color: var(--cyan); background: var(--inset-bg); }
@@ -90,7 +90,7 @@ body {
 
 /* ======================== SECTION LABEL ======================== */
 .slbl {
-  font-size: 0.6rem; font-weight: 700;
+  font-size: 0.75rem; font-weight: 700;
   text-transform: uppercase; letter-spacing: 0.1em;
   color: var(--muted);
   margin-bottom: 7px; padding-bottom: 4px;
@@ -103,7 +103,7 @@ body {
   border-radius: var(--r); padding: 8px 10px; text-align: center;
 }
 .stat .sl {
-  display: block; font-size: 0.56rem; font-weight: 700;
+  display: block; font-size: 0.75rem; font-weight: 700;
   text-transform: uppercase; letter-spacing: 0.08em;
   color: var(--muted); margin-bottom: 2px;
 }
@@ -111,7 +111,7 @@ body {
   display: block; font-family: 'IBM Plex Mono', monospace;
   font-size: 1.45rem; font-weight: 700; line-height: 1.1;
 }
-.stat .su { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--muted); }
+.stat .su { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--muted); }
 .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 .sgrid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
 
@@ -131,7 +131,7 @@ body {
 .btn.on     { background: var(--cyan); border-color: var(--cyan); color: #fff; }
 .btn:focus-visible, .sb:focus-visible, .icon-btn:focus-visible,
 select:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
-.btn .bsub { float: right; font-weight: 400; opacity: .72; font-size: .68rem; }
+.btn .bsub { float: right; font-weight: 400; opacity: .72; font-size: 0.75rem; }
 
 /* =========================== SELECT ========================== */
 select {
@@ -165,10 +165,10 @@ input[type="range"]::-moz-range-thumb {
 }
 .sval {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.72rem; font-weight: 700;
+  font-size: 0.75rem; font-weight: 700;
   min-width: 46px; text-align: right; color: var(--cyan);
 }
-.sname { font-size: .62rem; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+.sname { font-size: 0.75rem; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
 
 /* ====================== APERTURE BUTTONS ====================== */
 .abr { display: flex; gap: 5px; }
@@ -191,7 +191,7 @@ input[type="range"]::-moz-range-thumb {
   transition: background .1s, color .1s, border-color .1s; font-family: inherit;
 }
 .sb:hover { background: var(--cyan); border-color: var(--cyan); color: #fff; }
-.sb.ctr { font-size: 0.52rem; font-weight: 700; color: var(--secondary); letter-spacing: 0.02em; }
+.sb.ctr { font-size: 0.75rem; font-weight: 700; color: var(--secondary); letter-spacing: 0.02em; }
 .sb.ctr:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
 .sb.emp { border: none; background: transparent; pointer-events: none; }
 
@@ -229,55 +229,55 @@ input[type="range"]::-moz-range-thumb {
 }
 .ep-warn.on { opacity: 1; }
 .ep-meta { display: flex; justify-content: space-between; align-items: center; width: var(--ep); padding: 0 3px; }
-.ep-m { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; font-weight: 700; color: var(--cyan); }
-.ep-s { font-family: 'IBM Plex Mono', monospace; font-size: 0.67rem; color: var(--muted); }
+.ep-m { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; font-weight: 700; color: var(--cyan); }
+.ep-s { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--muted); }
 .tbar { display: flex; gap: 4px; width: var(--ep); }
-.tbar .btn { text-align: center; font-size: .68rem; padding: 5px 3px; }
+.tbar .btn { text-align: center; font-size: 0.75rem; padding: 5px 3px; }
 
 /* ======================= FOCUS INDICATOR ====================== */
 .fs-row { display: flex; align-items: center; gap: 6px; }
 .fd { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); animation: blink 1s infinite; flex-shrink: 0; }
 .fd.sharp { background: var(--green); animation: none; }
 @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.18} }
-.ft { font-family: 'IBM Plex Mono', monospace; font-size: 0.67rem; color: var(--secondary); }
+.ft { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--secondary); }
 @media (prefers-reduced-motion: reduce) { .fd { animation: none } }
 
 /* ========================= INFO NOTE ========================== */
 .inote {
   background: #e8f0fe; border: 1px solid #b3c5ef;
   border-radius: var(--r); padding: 5px 10px;
-  font-size: 0.65rem; color: #1a3978; margin-top: 6px; line-height: 1.6;
+  font-size: 0.75rem; color: #1a3978; margin-top: 6px; line-height: 1.6;
 }
 
 /* ======================= KEYBOARD HINT ======================= */
 .khint {
   background: var(--inset-bg); border: 1px solid var(--border);
   border-radius: var(--r); padding: 9px 10px;
-  font-size: 0.63rem; color: var(--muted); line-height: 2;
+  font-size: 0.75rem; color: var(--muted); line-height: 2;
 }
 kbd {
   display: inline-block; background: var(--panel-bg);
   border: 1px solid var(--border); border-radius: 3px; padding: 1px 5px;
-  font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--primary);
+  font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--primary);
 }
 
 /* ===================== v2 ADDITIONS (同色系) ==================== */
 .kv {
   display: flex; justify-content: space-between; gap: 6px;
-  font-family: 'IBM Plex Mono', monospace; font-size: .655rem;
+  font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem;
   color: var(--muted); padding: 3px 0; border-bottom: 1px dashed var(--border);
 }
 .kv b { color: var(--secondary); font-weight: 700; }
 .kv.hi b { color: var(--cyan); }
 .chip {
   display: inline-block; font-family: 'IBM Plex Mono', monospace;
-  font-size: .62rem; font-weight: 700; padding: 1px 7px;
+  font-size: 0.75rem; font-weight: 700; padding: 1px 7px;
   border: 1px solid var(--border); border-radius: 999px; color: var(--secondary);
 }
 .chip.ok   { color: var(--green);  border-color: var(--green); }
 .chip.warn { color: var(--amber);  border-color: var(--amber); }
 .chip.bad  { color: var(--danger); border-color: var(--danger); }
-.tasks { list-style: none; font-size: .655rem; line-height: 1.55; }
+.tasks { list-style: none; font-size: 0.75rem; line-height: 1.55; }
 .tasks li { display: flex; gap: 5px; color: var(--muted); padding: 2px 0; }
 .tasks li b { font-family: 'IBM Plex Mono', monospace; }
 .tasks li.done { color: var(--green); text-decoration: line-height; }
@@ -289,7 +289,7 @@ kbd {
 .toast {
   position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(8px);
   background: var(--primary); color: #fff; padding: 8px 15px; border-radius: var(--r);
-  font-size: .72rem; z-index: 90; opacity: 0; transition: .25s; pointer-events: none; max-width: 84vw;
+  font-size: 0.75rem; z-index: 90; opacity: 0; transition: .25s; pointer-events: none; max-width: 84vw;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .modal {
@@ -302,14 +302,14 @@ kbd {
   width: 100%; max-width: 660px; max-height: 84vh; overflow: auto; padding: 16px 18px;
 }
 .modal h3 { font-size: .92rem; margin-bottom: 4px; }
-.modal p, .modal li { font-size: .72rem; color: var(--secondary); line-height: 1.85; }
+.modal p, .modal li { font-size: 0.75rem; color: var(--secondary); line-height: 1.85; }
 .modal ul { margin: 4px 0 10px 16px; }
 .mhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .mhead .icon-btn { margin-left: auto; }
 .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 9px; }
 .gal figure { border: 1px solid var(--border); border-radius: var(--rb); overflow: hidden; background: var(--inset-bg); }
 .gal img { width: 100%; display: block; }
-.gal figcaption { font-family: 'IBM Plex Mono', monospace; font-size: .58rem; color: var(--muted); padding: 4px 6px; display: flex; justify-content: space-between; }
+.gal figcaption { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--muted); padding: 4px 6px; display: flex; justify-content: space-between; }
 .gal a { color: var(--cyan); text-decoration: none; font-weight: 700; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
@@ -324,6 +324,7 @@ kbd {
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
+<link rel="stylesheet" href="readability.css">
 </head>
 <body>
 
@@ -425,10 +426,10 @@ kbd {
     <div class="mv-card">
       <div class="slbl" style="border:none;padding-bottom:3px">巨觀視角（載物台 · 真實方向）</div>
       <canvas id="macro-canvas" aria-label="載物台巨觀視角"></canvas>
-      <div style="text-align:center;font-size:.62rem;color:var(--muted);margin-top:5px">
+      <div style="text-align:center;font-size:0.75rem;color:var(--muted);margin-top:5px">
         中央圓圈 = 目前物鏡視野範圍（倍率越高圈越小）
       </div>
-      <div style="text-align:center;font-size:.62rem;color:var(--muted)">拖曳 = 移動玻片　滾輪 = 換物鏡</div>
+      <div style="text-align:center;font-size:0.75rem;color:var(--muted)">拖曳 = 移動玻片　滾輪 = 換物鏡</div>
       <div class="inote">顯微鏡影像方向與玻片<b>相反</b>：玻片往右 → 視野中的像往左。</div>
     </div>
 
@@ -463,8 +464,8 @@ kbd {
         <canvas id="ref-canvas" aria-label="標準參考圖"></canvas>
         <svg id="ref-svg" viewBox="0 0 200 130" preserveAspectRatio="none" aria-hidden="true"></svg>
       </div>
-      <div style="text-align:center;font-size:.62rem;color:var(--muted);margin-top:5px" id="ref-caption"></div>
-      <button class="btn" data-act="svg" style="margin-top:6px;text-align:center;font-size:.68rem">匯出 SVG 標註圖</button>
+      <div style="text-align:center;font-size:0.75rem;color:var(--muted);margin-top:5px" id="ref-caption"></div>
+      <button class="btn" data-act="svg" style="margin-top:6px;text-align:center;font-size:0.75rem">匯出 SVG 標註圖</button>
     </div>
   </div>
 
@@ -484,7 +485,7 @@ kbd {
         <button class="sb" data-act="mv" data-val="0,1" aria-label="下">↓</button>
         <div class="sb emp"></div>
       </div>
-      <div class="inote" style="font-size:.6rem">按鍵移動的是「視野」，巨觀圖中的玻片會往反方向走 — 這就是真實顯微鏡的操作感。</div>
+      <div class="inote" style="font-size:0.75rem">按鍵移動的是「視野」，巨觀圖中的玻片會往反方向走 — 這就是真實顯微鏡的操作感。</div>
     </div>
 
     <div class="dv"></div>
@@ -509,8 +510,8 @@ kbd {
 
     <div>
       <div class="slbl">量測紀錄</div>
-      <div id="ruler-box" style="font-family:'IBM Plex Mono',monospace;font-size:.63rem;color:var(--secondary);line-height:1.7"></div>
-      <button class="btn" data-act="clearRuler" style="margin-top:5px;text-align:center;font-size:.68rem;color:var(--danger);border-color:var(--border)">清除量測</button>
+      <div id="ruler-box" style="font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:var(--secondary);line-height:1.7"></div>
+      <button class="btn" data-act="clearRuler" style="margin-top:5px;text-align:center;font-size:0.75rem;color:var(--danger);border-color:var(--border)">清除量測</button>
     </div>
 
     <div class="dv"></div>

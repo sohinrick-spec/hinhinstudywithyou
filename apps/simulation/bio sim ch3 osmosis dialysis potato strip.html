@@ -14,7 +14,7 @@
   --border: #d4dbe6;
   --text: #1a2332;
   --text-muted: #4a5a70;
-  --text-dim: #8a9ab0;
+  --text-dim: #506379;
   
   /* Precision Instrument Semantic Mapping */
   --hypo-color: #1976d2;  /* Primary Cyan / Blue */
@@ -79,7 +79,7 @@ h1::before {
   flex-wrap: wrap;
 }
 .ctrl-label {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-muted);
   font-family: var(--font-mono);
@@ -174,7 +174,7 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
   padding: 1.25rem;
 }
 .panel-title {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-family: var(--font-mono);
   color: var(--text-dim);
   text-transform: uppercase;
@@ -188,7 +188,7 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
 .panel-title::before {
   content: '■';
   color: var(--hypo-color);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
 }
 
 .tubes-row {
@@ -207,7 +207,7 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
   line-height: 1.4;
 }
 .tube-conc {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-family: var(--font-mono);
   color: var(--text-dim);
   font-weight: 500;
@@ -236,12 +236,12 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   border-right: 1px solid #e2e8f0;
 }
 .stat-line:last-child { border-right: none; }
 .stat-line span:first-child {
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   color: var(--text-dim);
   font-weight: 600;
@@ -258,7 +258,7 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
 
 .texture-chip {
   display: inline-block;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   padding: 2px 6px;
   border-radius: 3px;
   font-weight: 600;
@@ -276,7 +276,7 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
 .chart-wrap + div > div {
   font-family: var(--font-mono) !important;
   color: var(--text-muted) !important;
-  font-size: 0.7rem !important;
+  font-size: 0.75rem !important;
   font-weight: 500;
 }
 .chart-wrap + div > div:nth-child(1) span { background-color: #1976d2 !important; border-radius: 0px !important; }
@@ -305,7 +305,7 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
 }
 .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
 .info-card-label { font-size: 0.78rem; font-weight: 700; }
-.info-card-body { font-size: 0.72rem; color: var(--text-muted); line-height: 1.6; }
+.info-card-body { font-size: 0.75rem; color: var(--text-muted); line-height: 1.6; }
 
 .osmosis-note {
   background: var(--surface);
@@ -367,6 +367,13 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
+<link rel="stylesheet" href="readability.css">
+<style>
+.stat-line { font-size:13px; min-width:0 }
+.stat-line span:first-child { font-size:13px }
+.stat-line span:last-child { font-size:14px }
+
+</style>
 </head>
 <body>
 
@@ -574,21 +581,37 @@ const chart = new Chart(ctx, {
       x: {
         type: 'linear',
         min: 0, max: 60,
-        title: { display: true, text: '時間 (分鐘)', color: '#7a8099', font: { family: 'DM Mono', size: 11 } },
-        ticks: { color: '#7a8099', font: { family: 'DM Mono', size: 10 }, stepSize: 10 },
+        title: { display: true, text: '時間 (分鐘)', color: '#7a8099', font: { family: 'DM Mono', size: 12 } },
+        ticks: { color: '#7a8099', font: { family: 'DM Mono', size: 12 }, stepSize: 10 },
         grid: { color: 'rgba(255,255,255,0.05)' },
         border: { color: 'rgba(255,255,255,0.12)' },
       },
       y: {
-        title: { display: true, text: '質量改變 (%)', color: '#7a8099', font: { family: 'DM Mono', size: 11 } },
+        title: { display: true, text: '質量改變 (%)', color: '#7a8099', font: { family: 'DM Mono', size: 12 } },
         min: -20, max: 18,
-        ticks: { color: '#7a8099', font: { family: 'DM Mono', size: 10 }, callback: v => v+'%' },
+        ticks: { color: '#7a8099', font: { family: 'DM Mono', size: 12 }, callback: v => v+'%' },
         grid: { color: 'rgba(255,255,255,0.05)' },
         border: { color: 'rgba(255,255,255,0.12)' },
       }
     }
   }
 });
+function syncChartTheme() {
+  const dark = document.documentElement.classList.contains('dark');
+  const ink = dark ? '#c6d6db' : '#435e68';
+  for (const axis of Object.values(chart.options.scales)) {
+    axis.ticks.color = ink;
+    axis.title.color = ink;
+    axis.grid.color = dark ? '#38515e' : '#d5e1e6';
+  }
+  if (chart.options.plugins.legend?.labels) chart.options.plugins.legend.labels.color = ink;
+  chart.update('none');
+}
+new MutationObserver(syncChartTheme).observe(document.documentElement, {
+  attributes:true, attributeFilter:['class']
+});
+syncChartTheme();
+
 
 // Add vertical time marker annotation manually via afterDraw plugin
 const markerPlugin = {
@@ -759,7 +782,7 @@ function buildLegend() {
   wrap.style.cssText = 'display:flex;gap:14px;justify-content:center;margin-top:8px;flex-wrap:wrap';
   CONFIGS.forEach(cfg => {
     const item = document.createElement('div');
-    item.style.cssText = 'display:flex;align-items:center;gap:5px;font-size:11px;color:#7a8099;font-family:"DM Mono",monospace';
+    item.style.cssText = 'display:flex;align-items:center;gap:5px;font-size:12px;color:#7a8099;font-family:"DM Mono",monospace';
     item.innerHTML = `<span style="width:20px;height:2px;background:${cfg.color};border-radius:1px;display:inline-block"></span>${cfg.name}`;
     wrap.appendChild(item);
   });

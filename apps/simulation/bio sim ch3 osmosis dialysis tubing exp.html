@@ -17,7 +17,7 @@
   
   --tx-primary: #1a2332;
   --tx-secondary: #4a5a70;
-  --tx-muted: #8a9ab0;
+  --tx-muted: #506379;
   --border-color: #d4dbe6;
   
   /* Semantic Accents */
@@ -63,7 +63,7 @@ header h1 {
   color: var(--tx-primary);
 }
 header p {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--tx-secondary);
   margin-top: 4px;
   font-family: var(--font-mono);
@@ -103,7 +103,7 @@ header p {
   background: var(--accent-success);
 }
 .met .ml {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--tx-muted);
   text-transform: uppercase;
@@ -119,7 +119,7 @@ header p {
 }
 .met .mu {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--tx-secondary);
   text-transform: uppercase;
@@ -154,7 +154,7 @@ header p {
 }
 .app-tag {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   padding: 3px 8px;
   border-radius: var(--radius);
@@ -191,7 +191,7 @@ svg text {
   padding: 16px;
 }
 .ctrl-card h3, .chart-card h3 {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   margin-bottom: 14px;
   color: var(--tx-primary);
@@ -210,7 +210,7 @@ svg text {
   margin-bottom: 14px;
 }
 .sl {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--tx-secondary);
   width: 112px;
@@ -273,7 +273,7 @@ input[type=range]:hover::-moz-range-thumb {
 
 .sv {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--tx-primary);
   min-width: 56px;
@@ -331,7 +331,7 @@ button.bd:hover {
   border-left: 3px solid var(--accent-primary);
   border-radius: 0 var(--radius) var(--radius) 0;
   padding: 10px 12px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--tx-secondary);
   line-height: 1.6;
   min-height: 52px;
@@ -364,13 +364,13 @@ button.bd:hover {
   padding: 12px;
 }
 .prin .pt {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   margin-bottom: 4px;
   color: var(--tx-primary);
 }
 .prin .pb {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--tx-secondary);
   line-height: 1.5;
 }
@@ -383,6 +383,7 @@ button.bd:hover {
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
+<link rel="stylesheet" href="readability.css">
 </head>
 <body>
 <div class="wrap">
@@ -663,9 +664,9 @@ function updateLabels() {
 
 // ── Chart ─────────────────────────────────────────────────────────────────────
 function initChart() {
-  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const dark = document.documentElement.classList.contains('dark');
   const grid = dark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)';
-  const tick = '#888780';
+  const tick = dark ? '#c6d6db' : '#435e68';
   chart = new Chart(document.getElementById('cc').getContext('2d'), {
     type: 'line',
     data: { labels: chartLabels, datasets: [dsE, dsC] },
@@ -677,18 +678,18 @@ function initChart() {
       plugins: {
         legend: {
           display: true,
-          labels: { color: tick, font: { size: 11 }, boxWidth: 12, padding: 10 }
+          labels: { color: tick, font: { size: 12 }, boxWidth: 12, padding: 10 }
         }
       },
       scales: {
         x: {
-          title: { display: true, text: '時間（分鐘）', color: tick, font: { size: 11 } },
-          ticks: { color: tick, font: { size: 10 }, maxTicksLimit: 10 },
+          title: { display: true, text: '時間（分鐘）', color: tick, font: { size: 12 } },
+          ticks: { color: tick, font: { size: 12 }, maxTicksLimit: 10 },
           grid: { color: grid }
         },
         y: {
-          title: { display: true, text: '液面高度（cm）', color: tick, font: { size: 11 } },
-          ticks: { color: tick, font: { size: 10 } },
+          title: { display: true, text: '液面高度（cm）', color: tick, font: { size: 12 } },
+          ticks: { color: tick, font: { size: 12 } },
           grid: { color: grid }
         }
       }
@@ -784,6 +785,22 @@ sliders.forEach(id => document.getElementById(id).addEventListener('input', () =
 }));
 
 initChart();
+function syncChartTheme() {
+  const dark = document.documentElement.classList.contains('dark');
+  const ink = dark ? '#c6d6db' : '#435e68';
+  for (const axis of Object.values(chart.options.scales)) {
+    axis.ticks.color = ink;
+    axis.title.color = ink;
+    axis.grid.color = dark ? '#38515e' : '#d5e1e6';
+  }
+  if (chart.options.plugins.legend?.labels) chart.options.plugins.legend.labels.color = ink;
+  chart.update('none');
+}
+new MutationObserver(syncChartTheme).observe(document.documentElement, {
+  attributes:true, attributeFilter:['class']
+});
+syncChartTheme();
+
 updateLabels();
 updateApparatus('e', 0, 20, 0, 1);
 updateApparatus('c', 0, 0, 0, 1);
