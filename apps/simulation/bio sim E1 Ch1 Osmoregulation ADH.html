@@ -1,713 +1,158 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>人體水份調節互動模擬器</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <style>
-        * { box-sizing: border-box; }
-        html, body {
-            font-family: 'Noto Sans TC', sans-serif;
-            height: 100%;
-            overflow: hidden;
-            background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
-        }
-        .glass {
-            background: rgba(255,255,255,0.80);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.5);
-        }
-        @keyframes flow { 0%{stroke-dashoffset:28} 100%{stroke-dashoffset:0} }
-        .blood-flow { stroke-dasharray:8,6; animation:flow 1.8s linear infinite; }
-        @keyframes pulseglow {
-            0%,100%{ filter:drop-shadow(0 0 4px rgba(59,130,246,.8)); }
-            50%{ filter:drop-shadow(0 0 16px rgba(59,130,246,1)); }
-        }
-        .adh-glow { animation:pulseglow 1.8s ease-in-out infinite; }
-        input[type=range]{ cursor:pointer; }
-    </style>
-<link rel="stylesheet" href="../../src/ui-theme.css">
-<script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
+<!doctype html><html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>水分調節與 ADH · HinHin 生物學</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f7f5;color:#193933;font:15px/1.6 system-ui,"PingFang HK",sans-serif;--soft:color-mix(in srgb,var(--c) 9%,white)}main{width:min(1180px,94%);margin:auto;padding-bottom:32px}header,.row,.tools,.tabs,nav,.choices{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.row,nav{justify-content:space-between}header{border-bottom:1px solid #dce6df;padding:16px 0}a{text-decoration:none;color:inherit}header a{font-weight:700}header a:first-child{font-size:18px}small,.sub{font-size:13px;color:#526d68}nav{margin:22px 0}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,34px);line-height:1.3;margin-bottom:5px}h2{font-size:18px}h3{font-size:15px}b,output{color:var(--c);font-weight:700}button,select,.link{border-radius:10px;background:white;color:#284942;border:1px solid #d9e4df;padding:8px 13px;line-height:1.55;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}button:hover,.link:hover,button.active{background:var(--soft);border-color:var(--c);color:var(--c)}button.primary,.primary{color:white;background:var(--c);border-color:var(--c)}button:disabled{opacity:.48;cursor:default}.tag{background:var(--soft);color:var(--c);border-radius:24px;padding:5px 12px;font-size:13px;font-weight:bold}.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(316px,1fr);gap:18px;align-items:start}section,aside,article,details{background:white;border-radius:19px;border:1px solid #dce6df;overflow:hidden;box-shadow:0 6px 24px #14372f04}aside,article,details,.pad{padding:20px}aside>*+*,article>*+*,details p{margin-top:14px}.tabs{padding:14px 18px}.tabs button{flex:1}.stage{background:linear-gradient(155deg,var(--soft),#fbfdfc);overflow:auto}svg{display:block;width:100%;font:600 16px system-ui,sans-serif;fill:#22423e}.tools{padding:14px 18px}.tools input{flex:1;min-width:100px}.tools select{max-width:120px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;padding:0 16px 16px}.stats div{background:#f5f8f7;border-radius:12px;padding:10px 12px}.stats b{font-size:20px;display:block;line-height:1.4;font-variant-numeric:tabular-nums}.choices>*{flex:1;padding:8px 6px}input{accent-color:var(--c);width:100%;margin:7px 0 0;cursor:pointer}input[type=checkbox]{width:17px;height:17px;margin:0 7px 0 0;vertical-align:middle}label{display:block;font-weight:600}.hint{background:var(--soft);border-radius:13px;padding:13px;font-size:14px}.bottom{margin:16px 0;grid-template-columns:1.4fr 1fr;align-items:stretch}.path{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.path span{background:var(--soft);padding:5px 10px;border-radius:8px;font-weight:600;font-size:14px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}summary{cursor:pointer;font-weight:700}details{margin-top:14px}table{width:100%;border-collapse:collapse;font-size:14px;text-align:center}td,th{padding:6px;border-bottom:1px solid #edf0ef}tr.active{background:var(--soft)}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.cards a{display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid #dae5df;border-radius:18px;background:white}.cards a:hover{border-color:var(--c);box-shadow:0 10px 34px #1236}.cards svg{border-radius:12px;background:var(--soft)}.cards b{margin-top:auto}.foot{margin-top:18px}.scroll{overflow:auto}.scroll svg{min-width:520px}#extra:empty{display:none}@media(max-width:940px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,1fr)}.stage svg{min-width:530px}.stage:after{content:"左右滑動查看全圖";display:block;font-size:12px;color:#56736c;padding:4px 15px}header small{display:none}}@media(max-width:580px){.cards{grid-template-columns:1fr}.tools,.tabs,aside,article{padding:12px}.tools button,.tabs button{padding:8px}.choices{gap:5px}.choices button{font-size:13px}.grid{gap:12px}.tabs button{white-space:nowrap}nav{margin:14px 0}.stage svg{min-width:490px}}@media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}.stage svg{min-width:0}.stage:after{display:none}.stage:has(#ref2) svg,.stage:has(#ref1) svg{min-width:630px}.stage:has(#ref2):after,.stage:has(#ref1):after{display:block}.tabs button{white-space:normal;min-width:72px}.tabs{gap:4px}.tabs button{font-size:13px;padding:7px 3px}.stats{padding:0 10px 12px}.choices{flex-wrap:wrap}.choices>*{min-width:48px}.stage:fullscreen{display:grid;place-items:center}}@media(max-width:550px){.stage svg{font-size:19px}.stage{padding:4px 0}.tools small{display:none}}
+.stage{background:linear-gradient(145deg,#fbfdfd,var(--soft));border-block:1px solid #e4ece9}
+.stage svg text{font-family:system-ui,"PingFang HK",sans-serif;font-weight:600}
+.steam{animation:rise 1.75s infinite ease-out}
+@keyframes rise{from{transform:translateY(10px);opacity:.1}40%{opacity:.9}to{transform:translateY(-15px);opacity:0}}
+.view{display:flex;gap:12px;justify-content:flex-end;padding:8px 16px 0}.view button{border:0;background:transparent;color:var(--c);padding:2px 5px;font-size:13px}
+.stage.hide svg text,.stage.hide svg .pointer{display:none}.stage.zoom svg{min-width:1050px}.stage.zoom{max-height:75vh}
+.cards svg{background:linear-gradient(145deg,#f9fbfb,var(--soft))}.cards a{padding:12px 12px 18px}.cards a>*:not(svg){margin-inline:7px}.cards a:hover{box-shadow:0 10px 30px #1232}
+@media(max-width:600px){.stage.zoom svg{min-width:730px}.tabs{padding-bottom:6px}}</style><link rel="stylesheet" href="../../src/ui-theme.css"><script defer src="../../src/ui-theme.js"></script><link rel="stylesheet" href="readability.css">
 <style>
-html.dark,html.dark body {background:#0c151c}
-html.dark .glass {background:#14232c; border-color:#40606b}
-</style>
-</head>
-<body class="p-2 flex flex-col text-slate-800" style="height:100vh;">
-
-<header class="flex-shrink-0 mb-1.5">
-    <h1 class="text-base font-bold text-slate-900 flex items-center gap-2">
-        <span class="text-blue-600 text-lg">💧</span>人體水份調節與滲透調節模擬器
-    </h1>
-    <p class="text-[12px] text-slate-500 mt-0.5">腎臟和水份調節 - HinHin Biology</p>
-</header>
-
-<div class="flex-1 grid gap-2 min-h-0 overflow-hidden" style="grid-template-columns:5fr 7fr;">
-
-    <!-- ═════ LEFT PANEL ═════ -->
-    <div class="flex flex-col gap-2 min-h-0 overflow-hidden">
-        <div class="glass rounded-xl shadow-md flex-shrink-0 p-2.5">
-            <h2 class="text-xs font-bold text-slate-800 border-b border-slate-200 pb-1 mb-2">⚙️ 生理參數輸入</h2>
-            <div class="mb-1.5">
-                <div class="flex justify-between items-center mb-0.5">
-                    <label class="text-xs font-medium text-slate-700">水分攝取量</label>
-                    <span class="text-blue-600 font-bold bg-blue-50 px-2 py-0.5 rounded-full text-[12px]" id="val-water">1.2 升</span>
-                </div>
-                <input type="range" id="input-water" min="0" max="3" step="0.1" value="1.2" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none accent-blue-600">
-                <div class="flex justify-between text-[12px] text-slate-400 mt-0.5"><span>0升 缺水</span><span>1.5升 適中</span><span>3升 過多</span></div>
-            </div>
-            <div class="mb-1.5">
-                <div class="flex justify-between items-center mb-0.5">
-                    <label class="text-xs font-medium text-slate-700">排汗量</label>
-                    <span class="text-orange-600 font-bold bg-orange-50 px-2 py-0.5 rounded-full text-[12px]" id="val-sweat">正常狀態</span>
-                </div>
-                <input type="range" id="input-sweat" min="0" max="2" step="1" value="0" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none accent-orange-500">
-                <div class="flex justify-between text-[12px] text-slate-400 mt-0.5"><span>正常靜止</span><span>運動出汗</span><span>高溫多汗 🔥</span></div>
-            </div>
-            <div class="mb-1.5">
-                <div class="flex justify-between items-center mb-0.5">
-                    <label class="text-xs font-medium text-slate-700">咖啡因攝入</label>
-                    <span class="text-amber-700 font-bold bg-amber-50 px-2 py-0.5 rounded-full text-[12px]" id="val-caffeine">無</span>
-                </div>
-                <input type="range" id="input-caffeine" min="0" max="2" step="1" value="0" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none accent-amber-700">
-                <div class="flex justify-between text-[12px] text-slate-400 mt-0.5"><span>無</span><span>輕度 ☕</span><span>高度 ☕☕</span></div>
-            </div>
-            <div>
-                <div class="flex justify-between items-center mb-0.5">
-                    <label class="text-xs font-medium text-slate-700">酒精攝入</label>
-                    <span class="text-purple-600 font-bold bg-purple-50 px-2 py-0.5 rounded-full text-[12px]" id="val-alcohol">無</span>
-                </div>
-                <input type="range" id="input-alcohol" min="0" max="2" step="1" value="0" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none accent-purple-600">
-                <div class="flex justify-between text-[12px] text-slate-400 mt-0.5"><span>無</span><span>微醺 🍺</span><span>酩酊 🍺🍺</span></div>
-            </div>
-        </div>
-
-        <div class="glass rounded-xl shadow-md flex-1 min-h-0 overflow-hidden flex flex-col p-2.5">
-            <h2 class="text-xs font-bold text-slate-800 border-b border-slate-200 pb-1 mb-2 flex-shrink-0">📊 體內核心生理指標</h2>
-            <div class="mb-2 flex-shrink-0">
-                <div class="flex justify-between items-center mb-1">
-                    <span class="text-xs font-medium text-slate-700">血液水勢</span>
-                    <span id="status-wp" class="text-xs font-bold text-emerald-600">正常</span>
-                </div>
-                <div class="w-full bg-slate-200 rounded-full h-3.5 relative overflow-hidden">
-                    <div id="bar-wp" class="h-3.5 bg-emerald-500 transition-all duration-500" style="width:50%"></div>
-                    <div class="absolute inset-0 flex justify-between px-2 text-[12px] text-slate-600 font-bold items-center pointer-events-none">
-                        <span>↓ 脫水</span><span>正常</span><span>↑ 過高</span>
-                    </div>
-                </div>
-            </div>
-            <div class="p-1.5 rounded-lg mb-2 text-[12px] font-medium transition-all duration-300 flex-shrink-0" id="box-osmoreceptor">
-                🧠 下丘腦滲壓感受器：<span id="text-osmoreceptor">偵測中...</span>
-            </div>
-            <div class="mb-2 flex-shrink-0">
-                <div class="flex justify-between items-center mb-1">
-                    <span class="text-xs font-medium text-slate-700">垂體釋放抗利尿激素（ADH）</span>
-                    <span id="val-adh" class="text-xs font-bold text-blue-600">50%</span>
-                </div>
-                <div class="w-full bg-slate-200 rounded-full h-2.5">
-                    <div id="bar-adh" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width:50%"></div>
-                </div>
-            </div>
-            <div class="flex items-start gap-3 mb-2 flex-shrink-0">
-                <div class="relative border-4 border-slate-400 border-t-0 rounded-b-xl flex items-end overflow-hidden bg-slate-50/50 shadow-inner flex-shrink-0" style="width:46px;height:62px;">
-                    <div id="urine-fluid" class="w-full transition-all duration-500 ease-out" style="height:40%;background-color:#FFFBE6"></div>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <p class="text-[12px] font-bold text-slate-700 mb-0.5">尿液輸出狀態</p>
-                    <p class="text-[12px] text-slate-600">排出量：<span id="urine-volume-txt" class="font-bold text-slate-800">正常</span></p>
-                    <p class="text-[12px] text-slate-600">濃縮度：<span id="urine-conc-txt" class="font-bold text-slate-800">正常</span></p>
-                </div>
-            </div>
-            <div class="flex-1 min-h-0 flex flex-col overflow-hidden">
-                <h3 class="text-[12px] font-bold text-slate-800 mb-1 flex-shrink-0">🧠 當前生理協調狀態</h3>
-                <div id="explanation-box" class="flex-1 text-[12px] leading-relaxed text-slate-700 bg-white/60 p-2 rounded-lg border border-slate-200 overflow-y-auto">計算中...</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ═════ RIGHT PANEL ═════ -->
-    <div class="flex flex-col bg-white rounded-xl shadow-lg border border-slate-200 min-h-0 overflow-hidden">
-        <div class="flex border-b border-slate-200 bg-slate-50 flex-shrink-0">
-            <button id="tab-macro-btn" class="flex-1 py-2 px-2 text-[12px] font-bold text-blue-600 border-b-2 border-blue-600 transition-all focus:outline-none" onclick="switchTab('macro')"> 腎臟結構圖</button>
-            <button id="tab-micro-btn" class="flex-1 py-2 px-2 text-[12px] font-bold text-slate-500 hover:text-slate-700 transition-all focus:outline-none" onclick="switchTab('micro')"> 腎元動態圖</button>
-        </div>
-
-        <!-- ═══ MACRO TAB ═══ -->
-        <div id="tab-macro" class="flex-1 min-h-0 flex flex-col p-2 overflow-hidden">
-            <svg viewBox="0 0 560 502" class="flex-1 min-h-0 w-full" style="font-family:'Noto Sans TC',sans-serif;" preserveAspectRatio="xMidYMid meet">
-                <defs>
-                    <clipPath id="lkClip">
-                        <path d="M112,108 C88,106 58,122 46,155 C34,188 38,232 56,260 C72,282 96,293 122,291 C144,289 162,274 170,253 C177,238 179,221 175,213 L170,207 C167,203 164,197 166,193 C168,189 173,183 177,177 L181,170 C186,153 182,126 167,115 C155,106 134,106 112,108 Z"/>
-                    </clipPath>
-                    <clipPath id="rkClip">
-                        <path d="M448,108 C472,106 502,122 514,155 C526,188 522,232 504,260 C488,282 464,293 438,291 C416,289 398,274 390,253 C383,238 381,221 385,213 L390,207 C393,203 396,197 394,193 C392,189 387,183 383,177 L379,170 C374,153 378,126 393,115 C405,106 426,106 448,108 Z"/>
-                    </clipPath>
-                </defs>
-                <!-- LEFT KIDNEY -->
-                <path d="M112,108 C88,106 58,122 46,155 C34,188 38,232 56,260 C72,282 96,293 122,291 C144,289 162,274 170,253 C177,238 179,221 175,213 L170,207 C167,203 164,197 166,193 C168,189 173,183 177,177 L181,170 C186,153 182,126 167,115 C155,106 134,106 112,108 Z" fill="#B91C1C" stroke="#7F1D1D" stroke-width="2"/>
-                <ellipse cx="110" cy="198" rx="50" ry="78" fill="#7F1D1D" clip-path="url(#lkClip)"/>
-                <polygon points="76,129 114,119 152,161" fill="#5C1515" clip-path="url(#lkClip)"/>
-                <polygon points="60,160 76,129 150,170" fill="#5C1515" clip-path="url(#lkClip)"/>
-                <polygon points="58,188 60,160 150,179" fill="#5C1515" clip-path="url(#lkClip)"/>
-                <polygon points="60,218 58,188 152,198" fill="#5C1515" clip-path="url(#lkClip)"/>
-                <polygon points="72,246 60,218 153,215" fill="#5C1515" clip-path="url(#lkClip)"/>
-                <polygon points="98,267 72,246 154,230" fill="#5C1515" clip-path="url(#lkClip)"/>
-                <ellipse cx="158" cy="196" rx="20" ry="37" fill="#7F2424" clip-path="url(#lkClip)"/>
-                <ellipse cx="160" cy="196" rx="12" ry="28" fill="#FEF3C7" stroke="#FCD34D" stroke-width="1" clip-path="url(#lkClip)"/>
-                <!-- RIGHT KIDNEY -->
-                <path d="M448,108 C472,106 502,122 514,155 C526,188 522,232 504,260 C488,282 464,293 438,291 C416,289 398,274 390,253 C383,238 381,221 385,213 L390,207 C393,203 396,197 394,193 C392,189 387,183 383,177 L379,170 C374,153 378,126 393,115 C405,106 426,106 448,108 Z" fill="#B91C1C" stroke="#7F1D1D" stroke-width="2"/>
-                <ellipse cx="450" cy="198" rx="50" ry="78" fill="#7F1D1D" clip-path="url(#rkClip)"/>
-                <polygon points="484,129 446,119 408,161" fill="#5C1515" clip-path="url(#rkClip)"/>
-                <polygon points="500,160 484,129 410,170" fill="#5C1515" clip-path="url(#rkClip)"/>
-                <polygon points="502,188 500,160 410,179" fill="#5C1515" clip-path="url(#rkClip)"/>
-                <polygon points="500,218 502,188 408,198" fill="#5C1515" clip-path="url(#rkClip)"/>
-                <polygon points="488,246 500,218 407,215" fill="#5C1515" clip-path="url(#rkClip)"/>
-                <polygon points="462,267 488,246 406,230" fill="#5C1515" clip-path="url(#rkClip)"/>
-                <ellipse cx="402" cy="196" rx="20" ry="37" fill="#7F2424" clip-path="url(#rkClip)"/>
-                <ellipse cx="400" cy="196" rx="12" ry="28" fill="#FEF3C7" stroke="#FCD34D" stroke-width="1" clip-path="url(#rkClip)"/>
-                <!-- CENTRAL VESSELS -->
-                <rect x="268" y="20" width="11" height="355" rx="5.5" fill="#991B1B"/>
-                <rect x="282" y="20" width="11" height="355" rx="5.5" fill="#1D4ED8"/>
-                <line x1="273" y1="20" x2="273" y2="375" stroke="#FCA5A5" stroke-width="3" stroke-dasharray="8,6" style="animation:flow 1.8s linear infinite"/>
-                <line x1="287" y1="375" x2="287" y2="20" stroke="#93C5FD" stroke-width="2.5" stroke-dasharray="8,6" style="animation:flow 1.8s linear infinite"/>
-                <!-- RENAL VESSELS LEFT -->
-                <path d="M268,162 C244,156 218,159 192,177" stroke="#991B1B" stroke-width="8" fill="none" stroke-linecap="round"/>
-                <path d="M268,162 C244,156 218,159 192,177" stroke="#FCA5A5" stroke-width="2" fill="none" stroke-dasharray="5,4" style="animation:flow 1.8s linear infinite"/>
-                <path d="M192,215 C218,222 246,220 282,214" stroke="#1D4ED8" stroke-width="9" fill="none" stroke-linecap="round"/>
-                <path d="M192,215 C218,222 246,220 282,214" stroke="#93C5FD" stroke-width="2.5" fill="none" stroke-dasharray="5,4" style="animation:flow 1.8s linear infinite"/>
-                <!-- RENAL VESSELS RIGHT -->
-                <path d="M279,162 C304,156 330,159 368,177" stroke="#991B1B" stroke-width="8" fill="none" stroke-linecap="round"/>
-                <path d="M279,162 C304,156 330,159 368,177" stroke="#FCA5A5" stroke-width="2" fill="none" stroke-dasharray="5,4" style="animation:flow 1.8s linear infinite"/>
-                <path d="M368,215 C338,222 314,220 293,214" stroke="#1D4ED8" stroke-width="9" fill="none" stroke-linecap="round"/>
-                <path d="M368,215 C338,222 314,220 293,214" stroke="#93C5FD" stroke-width="2.5" fill="none" stroke-dasharray="5,4" style="animation:flow 1.8s linear infinite"/>
-                <!-- URETERS -->
-                <path d="M192,234 C198,278 222,348 245,394" stroke="#FDE047" stroke-width="4" fill="none" stroke-linecap="round"/>
-                <path d="M368,234 C362,278 338,348 315,394" stroke="#FDE047" stroke-width="4" fill="none" stroke-linecap="round"/>
-                <!-- BLADDER -->
-                <path d="M245,394 C238,384 225,391 220,409 C215,427 221,449 237,461 C250,471 267,477 280,477 C293,477 310,471 323,461 C339,449 345,427 340,409 C335,391 322,384 315,394 C306,382 293,376 280,376 C267,376 254,382 245,394 Z" fill="#FDA4AF" stroke="#E11D48" stroke-width="2.5"/>
-                <ellipse cx="280" cy="477" rx="17" ry="8" fill="none" stroke="#BE123C" stroke-width="3"/>
-                <rect x="273" y="485" width="14" height="14" rx="7" fill="#FDA4AF" stroke="#E11D48" stroke-width="1.5"/>
-                <!-- MACRO LABELS (REVISED) -->
-                <!-- 腹主動脈：觸碰主動脈左緣 (268,44)，文字延伸至左上空白 -->
-                <line x1="268" y1="44" x2="202" y2="38" stroke="#FCA5A5" stroke-width="1.2"/>
-                <text x="152" y="41" fill="#FCA5A5" font-size="9.5" font-weight="bold">腹主動脈</text>
-                <!-- 下腔靜脈：觸碰靜脈右緣 (293,44)，文字延伸至右上空白 -->
-                <line x1="293" y1="44" x2="357" y2="38" stroke="#93C5FD" stroke-width="1.2"/>
-                <text x="359" y="41" fill="#93C5FD" font-size="9.5" font-weight="bold">下腔靜脈</text>
-                <!-- 左腎：觸碰腎頂 (92,110)，文字於左側短距 -->
-                <line x1="92" y1="110" x2="56" y2="92" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="4" y="95" fill="#FECACA" font-size="11" font-weight="bold">左腎</text>
-                <!-- 皮質（左）：觸碰皮質左緣 (47,152)，文字緊貼左側 -->
-                <line x1="47" y1="152" x2="8" y2="150" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="4" y="148" fill="#FECACA" font-size="9.5" font-weight="bold">皮質</text>
-                <!-- 髓質（左）：觸碰髓質橢圓左緣 (60,200)，文字緊貼左側 -->
-                <line x1="60" y1="200" x2="8" y2="198" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="4" y="196" fill="#F87171" font-size="9.5" font-weight="bold">髓質</text>
-                <!-- 腎盂（左）：觸碰腎盂右緣 (172,196) 經腎門向右，文字在腎門右側空白 -->
-                <line x1="172" y1="196" x2="194" y2="196" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="196" y="199" fill="#FDE68A" font-size="9.5" font-weight="bold">腎盂</text>
-                <!-- 腎動脈（左）：觸碰動脈弧中段 (236,160)，文字於上方 Zone B -->
-                <line x1="236" y1="160" x2="212" y2="145" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="185" y="143" fill="#FCA5A5" font-size="9" font-weight="bold">腎動脈</text>
-                <!-- 腎靜脈（左）：觸碰靜脈弧中段 (224,219)，文字於下方 Zone B -->
-                <line x1="224" y1="219" x2="205" y2="232" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="178" y="240" fill="#93C5FD" font-size="9" font-weight="bold">腎靜脈</text>
-                <!-- 右腎：觸碰腎頂 (468,110)，文字於右側短距 -->
-                <line x1="468" y1="110" x2="508" y2="92" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="512" y="95" fill="#FECACA" font-size="11" font-weight="bold">右腎</text>
-                <!-- 皮質（右）：觸碰皮質右緣 (513,152)，文字緊貼右側 -->
-                <line x1="513" y1="152" x2="529" y2="150" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="531" y="148" fill="#FECACA" font-size="9.5" font-weight="bold">皮質</text>
-                <!-- 髓質（右）：觸碰髓質橢圓右緣 (500,200)，文字緊貼右側 -->
-                <line x1="500" y1="200" x2="529" y2="198" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="531" y="196" fill="#F87171" font-size="9.5" font-weight="bold">髓質</text>
-                <!-- 腎盂（右）：觸碰腎盂左緣 (388,196) 經腎門向左，文字在腎門左側空白 -->
-                <line x1="388" y1="196" x2="366" y2="196" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="330" y="199" fill="#FDE68A" font-size="9.5" font-weight="bold">腎盂</text>
-                <!-- 腎動脈（右）：觸碰動脈弧中段 (320,160)，文字於上方 Zone C -->
-                <line x1="320" y1="160" x2="344" y2="145" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="316" y="143" fill="#FCA5A5" font-size="9" font-weight="bold">腎動脈</text>
-                <!-- 腎靜脈（右）：觸碰靜脈弧中段 (336,219)，文字於下方 Zone C -->
-                <line x1="336" y1="219" x2="355" y2="232" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="329" y="240" fill="#93C5FD" font-size="9" font-weight="bold">腎靜脈</text>
-                <!-- 左輸尿管：觸碰輸尿管中段 (209,304)，水平向左至空白區 -->
-                <line x1="209" y1="304" x2="150" y2="304" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="118" y="307" fill="#FDE047" font-size="9.5" font-weight="bold">輸尿管</text>
-                <!-- 右輸尿管：觸碰輸尿管中段 (351,304)，水平向右至空白區 -->
-                <line x1="351" y1="304" x2="410" y2="304" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="412" y="307" fill="#FDE047" font-size="9.5" font-weight="bold">輸尿管</text>
-                <!-- 膀胱：觸碰膀胱左壁 (233,408)，文字延伸至左上空白 -->
-                <line x1="233" y1="408" x2="196" y2="396" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="160" y="399" fill="#881337" font-size="10" font-weight="bold">膀胱</text>
-                <!-- 尿道：觸碰尿道頸 (274,490)，水平向左至空白 -->
-                <line x1="274" y1="490" x2="242" y2="490" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="196" y="493" fill="#6B7280" font-size="9" font-weight="bold">尿道</text>
-            </svg>
-        </div>
-
-        <!-- ═══ MICRO TAB ═══ -->
-        <div id="tab-micro" class="flex-1 min-h-0 flex flex-col min-h-0 overflow-hidden" style="display:none;">
-            <svg id="micro-svg" viewBox="0 0 800 520"
-                 style="font-family:'Noto Sans TC',sans-serif; background:white;"
-                 preserveAspectRatio="xMidYMid meet"
-                 class="flex-1 min-h-0 w-full">
-
-                <!-- ══ WHITE BACKGROUND ══ -->
-                <rect width="800" height="520" fill="white"/>
-
-                <!-- ══ CORTEX / MEDULLA ZONE ══ -->
-                <line x1="0" y1="248" x2="800" y2="248" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="8,4"/>
-                <text x="8" y="242" fill="#CBD5E1" font-size="9" font-weight="bold">皮 質</text>
-                <text x="8" y="264" fill="#CBD5E1" font-size="9" font-weight="bold">髓 質</text>
-
-                <!-- ════════════════════════
-                     LAYER 1 — BLOOD VESSELS (all red, connected)
-                     ════════════════════════ -->
-
-                <!-- 1a. Afferent arteriole -->
-                <path d="M 0,450 C 24,430 48,400 68,370
-                               C 84,344 96,314 106,282
-                               C 112,260 115,240 116,222
-                               C 117,212 114,206 108,203
-                               C 100,199 92,198 86,200"
-                      stroke="#DC2626" stroke-width="10" fill="none" stroke-linecap="round"/>
-                <path d="M 0,450 C 24,430 48,400 68,370
-                               C 84,344 96,314 106,282
-                               C 112,260 115,240 116,222
-                               C 117,212 114,206 108,203
-                               C 100,199 92,198 86,200"
-                      stroke="#FCA5A5" stroke-width="2.5" fill="none"
-                      stroke-dasharray="7,5" class="blood-flow"/>
-
-                <!-- 1b. Efferent arteriole → PCT peritubular capillary -->
-                <path d="M 150,178
-                         C 165,160 183,152 205,158
-                         C 227,164 233,212 261,218
-                         C 289,224 289,96 319,92
-                         C 349,88 359,214 385,218
-                         C 401,220 404,192 405,248"
-                      stroke="#DC2626" stroke-width="8" fill="none" stroke-linecap="round"/>
-                <path d="M 150,178
-                         C 165,160 183,152 205,158
-                         C 227,164 233,212 261,218
-                         C 289,224 289,96 319,92
-                         C 349,88 359,214 385,218
-                         C 401,220 404,192 405,248"
-                      stroke="#FCA5A5" stroke-width="2" fill="none"
-                      stroke-dasharray="6,5" class="blood-flow"/>
-
-                <!-- 1c. Vasa recta (descending + U-turn + ascending) -->
-                <path d="M 405,248
-                         C 395,254 382,260 380,272
-                         L 380,494
-                         C 380,512 484,512 484,494
-                         L 484,272
-                         C 484,260 484,252 484,248"
-                      stroke="#DC2626" stroke-width="8" fill="none"
-                      stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M 405,248 C 395,254 382,260 380,272 L 380,494"
-                      stroke="#FCA5A5" stroke-width="2" fill="none"
-                      stroke-dasharray="6,5" class="blood-flow"/>
-                <path d="M 484,494 L 484,272 C 484,260 484,252 484,248"
-                      stroke="#FCA5A5" stroke-width="2" fill="none"
-                      stroke-dasharray="6,5" class="blood-flow"
-                      style="animation-direction:reverse"/>
-
-                <!-- 1d. DCT peritubular capillary -->
-                <path d="M 484,248
-                         C 484,230 484,210 484,198
-                         C 484,186 498,162 522,196
-                         C 546,212 546,96 574,92
-                         C 602,88 606,210 632,214
-                         C 658,218 668,160 680,142"
-                      stroke="#DC2626" stroke-width="8" fill="none" stroke-linecap="round"/>
-                <path d="M 484,248
-                         C 484,230 484,210 484,198
-                         C 484,186 498,162 522,196
-                         C 546,212 546,96 574,92
-                         C 602,88 606,210 632,214
-                         C 658,218 668,160 680,142"
-                      stroke="#FCA5A5" stroke-width="2" fill="none"
-                      stroke-dasharray="6,5" class="blood-flow"/>
-
-                <!-- 1e. Venule toward renal vein -->
-                <path d="M 680,142 C 698,118 726,90 752,62 C 762,50 768,40 770,32"
-                      stroke="#DC2626" stroke-width="10" fill="none" stroke-linecap="round"/>
-                <path d="M 680,142 C 698,118 726,90 752,62 C 762,50 768,40 770,32"
-                      stroke="#FCA5A5" stroke-width="2.5" fill="none"
-                      stroke-dasharray="7,5" class="blood-flow"/>
-
-                <!-- ════════════════════════
-                     LAYER 2 — BOWMAN'S CAPSULE
-                     ════════════════════════ -->
-                <ellipse cx="132" cy="196" rx="46" ry="42"
-                         fill="rgba(217,119,6,0.05)" stroke="#B45309" stroke-width="2.5"/>
-
-                <!-- ════════════════════════
-                     LAYER 2b — GLOMERULUS
-                     ════════════════════════ -->
-                <path d="M 118,205 C 112,195 108,185 114,175
-                               C 120,165 130,165 136,173
-                               C 142,181 142,194 136,203
-                               C 130,212 118,210 114,200
-                               C 110,190 114,179 122,177
-                               C 130,175 138,179 140,191"
-                      stroke="#EF4444" stroke-width="4" fill="none" stroke-linecap="round"/>
-
-                <!-- ════════════════════════
-                     LAYER 3 — TUBULE PATHS
-                     ════════════════════════ -->
-
-                <!-- PCT (2 humps) -->
-                <path id="pct-tube"
-                      d="M 178,196
-                         C 192,196 202,88 230,88
-                         C 258,88 268,196 292,196
-                         C 316,196 326,88 354,88
-                         C 382,88 390,196 404,196
-                         L 404,248"
-                      stroke="#D97706" stroke-width="9" fill="none"
-                      stroke-linecap="round" stroke-linejoin="round"/>
-
-                <!-- Loop descending limb -->
-                <path d="M 404,248 L 404,492"
-                      stroke="#D97706" stroke-width="8" fill="none" stroke-linecap="round"/>
-
-                <!-- Loop U-turn bottom -->
-                <path d="M 404,492 C 404,510 464,510 464,492"
-                      stroke="#D97706" stroke-width="8" fill="none" stroke-linecap="round"/>
-
-                <!-- Loop ascending limb -->
-                <path d="M 464,492 L 464,248"
-                      stroke="#D97706" stroke-width="8" fill="none" stroke-linecap="round"/>
-
-                <!-- DCT (2 humps) -->
-                <path id="dct-tube"
-                      d="M 464,248 L 464,196
-                         C 478,196 488,88 516,88
-                         C 544,88 554,196 578,196
-                         C 602,196 612,88 640,88
-                         C 668,88 676,168 682,186"
-                      stroke="#D97706" stroke-width="9" fill="none"
-                      stroke-linecap="round" stroke-linejoin="round"/>
-
-                <!-- DCT → CD connector -->
-                <path d="M 682,186 C 692,172 702,148 718,144"
-                      stroke="#D97706" stroke-width="9" fill="none" stroke-linecap="round"/>
-
-                <!-- Collecting Duct -->
-                <path id="cd-tube"
-                      d="M 718,36 L 718,514"
-                      stroke="#D97706" stroke-width="13" fill="none" stroke-linecap="round"/>
-
-                <!-- ════════════════════════
-                     LAYER 4 — FLOW ARROWS
-                     ════════════════════════ -->
-                <path d="M 224,82 L 234,88 L 224,94 Z" fill="#92400E" opacity="0.85"/>
-                <path d="M 348,82 L 358,88 L 348,94 Z" fill="#92400E" opacity="0.85"/>
-                <path d="M 398,215 L 404,227 L 410,215 Z" fill="#92400E" opacity="0.85"/>
-                <path d="M 398,370 L 404,382 L 410,370 Z" fill="#92400E" opacity="0.85"/>
-                <path d="M 428,503 L 438,510 L 428,517 Z" fill="#92400E" opacity="0.85"/>
-                <path d="M 458,382 L 464,370 L 470,382 Z" fill="#92400E" opacity="0.85"/>
-                <path d="M 510,82 L 520,88 L 510,94 Z" fill="#92400E" opacity="0.85"/>
-                <path d="M 634,82 L 644,88 L 634,94 Z" fill="#92400E" opacity="0.85"/>
-                <path d="M 712,195 L 718,207 L 724,195 Z" fill="#92400E" opacity="0.85"/>
-                <path d="M 712,360 L 718,372 L 724,360 Z" fill="#92400E" opacity="0.85"/>
-                <path d="M 712,460 L 718,472 L 724,460 Z" fill="#92400E" opacity="0.85"/>
-
-                <!-- ════════════════════════
-                     LAYER 5 — PCT WATER MOLECULES (SVG-native animation)
-                     ════════════════════════ -->
-                <g>
-                    <animateTransform attributeName="transform" type="translate"
-                        values="292,196; 292,106" dur="2.6s" repeatCount="indefinite" calcMode="linear"/>
-                    <circle r="5.5" fill="#3B82F6">
-                        <animate attributeName="opacity" values="0;1;1;0"
-                            keyTimes="0;0.1;0.82;1" dur="2.6s" repeatCount="indefinite"/>
-                    </circle>
-                    <text x="8" y="4" font-size="8" fill="#1D4ED8" font-weight="bold">H₂O
-                        <animate attributeName="opacity" values="0;1;1;0"
-                            keyTimes="0;0.1;0.82;1" dur="2.6s" repeatCount="indefinite"/>
-                    </text>
-                </g>
-                <g>
-                    <animateTransform attributeName="transform" type="translate"
-                        values="354,88; 354,214" dur="2.6s" begin="1.3s" repeatCount="indefinite" calcMode="linear"/>
-                    <circle r="5.5" fill="#3B82F6">
-                        <animate attributeName="opacity" values="0;1;1;0"
-                            keyTimes="0;0.1;0.82;1" dur="2.6s" begin="1.3s" repeatCount="indefinite"/>
-                    </circle>
-                    <text x="8" y="4" font-size="8" fill="#1D4ED8" font-weight="bold">H₂O
-                        <animate attributeName="opacity" values="0;1;1;0"
-                            keyTimes="0;0.1;0.82;1" dur="2.6s" begin="1.3s" repeatCount="indefinite"/>
-                    </text>
-                </g>
-
-                <!-- ════════════════════════
-                     LAYER 6 — ANNOTATION LINES
-                     每條線：一端觸碰結構，一端延伸至附近文字
-                     線條互不交叉
-                     ════════════════════════ -->
-
-                <!-- 1. 腎小球：觸碰腎小球線圈頂部 (120,166) → 文字於囊體左上方 -->
-                <line x1="120" y1="166" x2="88" y2="150" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="20" y="152" fill="#DC2626" font-size="9.5" font-weight="bold">腎小球</text>
-
-                <!-- 2. 鮑曼氏囊：觸碰囊體左緣 (86,196) → 文字於囊體左側 -->
-                <line x1="86" y1="196" x2="66" y2="196" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="6" y="199" fill="#B45309" font-size="9.5" font-weight="bold">鮑曼氏囊</text>
-
-                <!-- 3. 輸出小動脈：觸碰輸出動脈 (155,166) → 文字於囊體右上 -->
-                <line x1="155" y1="166" x2="188" y2="143" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="148" y="140" fill="#DC2626" font-size="9.5" font-weight="bold">輸出小動脈</text>
-
-                <!-- 4. 圍管微血管：觸碰PCT微血管起點 (205,158) → 文字於其右上 -->
-                <line x1="205" y1="158" x2="225" y2="136" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="224" y="133" fill="#DC2626" font-size="9.5" font-weight="bold">圍管微血管</text>
-
-                <!-- 5. 輸入小動脈：觸碰輸入動脈路徑 (68,370) → 文字於其右方空白處 -->
-                <line x1="68" y1="370" x2="92" y2="362" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="94" y="360" fill="#DC2626" font-size="9.5" font-weight="bold">輸入小動脈</text>
-                <text x="94" y="372" fill="#6B7280" font-size="8">（來自腎動脈）</text>
-
-                <!-- 6. 近曲小管：觸碰PCT第1峰頂 (230,88) → 文字於峰頂上方 -->
-                <line x1="230" y1="88" x2="214" y2="62" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="160" y="58" fill="#D97706" font-size="9.5" font-weight="bold">近曲小管</text>
-                <text x="160" y="70" fill="#6B7280" font-size="7.5">葡萄糖、鹽重吸收</text>
-
-                <!-- 7. 遠曲小管 ★ADH：觸碰DCT第1峰頂 (516,88) → 文字於峰頂上方 -->
-                <line x1="516" y1="88" x2="512" y2="58" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="458" y="55" fill="#D97706" font-size="9.5" font-weight="bold">遠曲小管 ★ADH</text>
-                <text x="458" y="67" fill="#6B7280" font-size="7.5">ADH↑：水重吸收↑</text>
-
-                <!-- 8. 往腎靜脈：觸碰靜脈路徑 (750,64) → 文字於其左上 -->
-                <line x1="750" y1="64" x2="724" y2="44" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="688" y="42" fill="#DC2626" font-size="9.5" font-weight="bold">往腎靜脈</text>
-
-                <!-- 9. 集尿管 ★ADH：觸碰集尿管右緣 (725,300) → 文字於右側 -->
-                <line x1="725" y1="300" x2="742" y2="296" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="744" y="292" fill="#D97706" font-size="9" font-weight="bold">集尿管</text>
-                <text x="744" y="304" fill="#2563EB" font-size="8.5">★ ADH</text>
-
-                <!-- 10. 直小血管：觸碰上行直小血管右緣 (488,375) → 文字於右側 -->
-                <line x1="488" y1="375" x2="504" y2="375" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="506" y="379" fill="#DC2626" font-size="9.5" font-weight="bold">直小血管</text>
-
-                <!-- 11. 亨利氏套：觸碰管袢底部中心 (434,506) → 文字於左下方空白區 -->
-                <line x1="434" y1="506" x2="300" y2="513" stroke="#94A3B8" stroke-width="1.2"/>
-                <text x="216" y="517" fill="#D97706" font-size="9.5" font-weight="bold">亨利氏套</text>
-
-                <!-- 超濾小標注 (近囊體下方，無需連線) -->
-                <text x="150" y="238" fill="#059669" font-size="8" font-weight="bold">超濾↓</text>
-
-                <!-- 集尿管末端 -->
-                <text x="724" y="512" fill="#92400E" font-size="8.5" font-weight="bold">↓往腎盂</text>
-
-                <!-- ════════════════════════
-                     LEGEND BOX (右下髓質空白區)
-                     ════════════════════════ -->
-                <rect x="526" y="382" width="180" height="130" rx="6"
-                      fill="white" stroke="#E2E8F0" stroke-width="1.2"/>
-                <text x="534" y="397" fill="#1E293B" font-size="12" font-weight="bold">圖 例</text>
-                <rect x="534" y="403" width="14" height="5" rx="2" fill="#D97706"/>
-                <text x="551" y="409" fill="#92400E" font-size="12">腎小管（PCT / DCT / 集尿管）</text>
-                <rect x="534" y="414" width="14" height="5" rx="2" fill="#DC2626"/>
-                <text x="551" y="420" fill="#DC2626" font-size="12">血管（動脈・微血管・靜脈）</text>
-                <circle cx="541" cy="430" r="4.5" fill="#3B82F6"/>
-                <text x="551" y="434" fill="#1D4ED8" font-size="12">水分子（PCT 重吸收）</text>
-                <circle cx="541" cy="444" r="4.5" fill="#60A5FA"/>
-                <text x="551" y="448" fill="#2563EB" font-size="12">水分子（ADH 依賴重吸收）</text>
-                <path d="M 534,456 L 541,460 L 534,464 Z" fill="#92400E"/>
-                <text x="551" y="463" fill="#92400E" font-size="12">管內液體流動方向</text>
-                <text x="534" y="477" fill="#EF4444" font-size="10">酒精→抑制垂體→ADH↓→大量稀釋尿</text>
-                <text x="534" y="488" fill="#B45309" font-size="10">咖啡因→腎小球濾過率↑→尿量↑</text>
-
-            </svg>
-        </div>
-    </div>
-</div>
-
-<script>
-const inputWater    = document.getElementById('input-water');
-const inputSweat    = document.getElementById('input-sweat');
-const inputCaffeine = document.getElementById('input-caffeine');
-const inputAlcohol  = document.getElementById('input-alcohol');
-const valWater      = document.getElementById('val-water');
-const valSweat      = document.getElementById('val-sweat');
-const valCaffeine   = document.getElementById('val-caffeine');
-const valAlcohol    = document.getElementById('val-alcohol');
-const statusWp      = document.getElementById('status-wp');
-const barWp         = document.getElementById('bar-wp');
-const boxOsmo       = document.getElementById('box-osmoreceptor');
-const txtOsmo       = document.getElementById('text-osmoreceptor');
-const valAdh        = document.getElementById('val-adh');
-const barAdh        = document.getElementById('bar-adh');
-const urineFluid    = document.getElementById('urine-fluid');
-const urineVolTxt   = document.getElementById('urine-volume-txt');
-const urineConcTxt  = document.getElementById('urine-conc-txt');
-const explainBox    = document.getElementById('explanation-box');
-const dctTube       = document.getElementById('dct-tube');
-const cdTube        = document.getElementById('cd-tube');
-const microSvg      = document.getElementById('micro-svg');
-
-const sweatMap   = ["正常狀態","運動出汗","高溫多汗 🔥"];
-const cafMap     = ["無","輕度 ☕","高度 ☕☕"];
-const alcMap     = ["無","微醺 🍺","酩酊 🍺🍺"];
-
-/* ADH-dependent water molecules */
-const adhMolDefs = [
-    { x0:516, y0:88,  ex:  0, ey:110, dur:2300, delay:   0 },
-    { x0:640, y0:88,  ex:  0, ey:126, dur:2300, delay: 767 },
-    { x0:712, y0:248, ex:-26, ey:  0, dur:2300, delay:   0 },
-    { x0:712, y0:365, ex:-26, ey:  0, dur:2300, delay: 767 },
-    { x0:712, y0:460, ex:-26, ey:  0, dur:2300, delay:1534 },
-];
-let adhActive   = false;
-let animStartTs = null;
-const ns = 'http://www.w3.org/2000/svg';
-const adhElems = adhMolDefs.map(() => {
-    const g = document.createElementNS(ns, 'g');
-    g.setAttribute('opacity','0');
-    const c = document.createElementNS(ns, 'circle');
-    c.setAttribute('r','5.5'); c.setAttribute('fill','#60A5FA');
-    const t = document.createElementNS(ns, 'text');
-    t.setAttribute('x','8'); t.setAttribute('y','4');
-    t.setAttribute('font-size','8'); t.setAttribute('fill','#1D4ED8');
-    t.setAttribute('font-weight','bold'); t.textContent='H₂O';
-    g.appendChild(c); g.appendChild(t);
-    microSvg.appendChild(g);
-    return g;
-});
-function animFrame(ts) {
-    if (!animStartTs) animStartTs = ts;
-    const elapsed = ts - animStartTs;
-    adhMolDefs.forEach((m, i) => {
-        const el = adhElems[i];
-        if (!adhActive) { el.setAttribute('opacity','0'); return; }
-        const cycle = ((elapsed + m.delay) % m.dur + m.dur) % m.dur;
-        const prog  = cycle / m.dur;
-        let opacity;
-        if      (prog < 0.10) opacity = prog / 0.10;
-        else if (prog > 0.80) opacity = (1 - prog) / 0.20;
-        else                  opacity = 1;
-        el.setAttribute('transform', `translate(${m.x0 + m.ex * prog},${m.y0 + m.ey * prog})`);
-        el.setAttribute('opacity', opacity.toFixed(3));
-    });
-    requestAnimationFrame(animFrame);
+html.dark body{--soft:color-mix(in srgb,var(--c) 23%,#14232c);--accent:color-mix(in srgb,var(--c) 42%,white)}
+html.dark :is(section,aside,article,details,button,.link,.stats div){background:#14232c;color:#edf6f7;border-color:#39545c}
+html.dark :is(.stats div,button.active,button:hover,.hint,.tag,.path span){background:var(--soft)}
+html.dark :is(b,output,.tag,button.active,.view button,button:hover){color:var(--accent)}
+html.dark :is(small,.sub,#extra){color:#bdcfd3!important}
+html.dark :is(.stage,.stage table){background:#f4f8f7;color:#193933;--soft:#d6eee8}
+html.dark .stage .sub{color:#355a57!important}
+html.dark :is(.legend,.stage,header,td,th){border-color:#39545c}
+html.dark button.primary{background:var(--c);color:white}
+html.dark details a{color:var(--accent)!important}
+</style></head><body style="--c:#116fa2"><main><header><a href="index.html">🌿 HinHin 生物學　<small>/　模擬器　/　E1 調節與控制</small></a><a class="tag" href="index.html">返回模擬器</a></header><nav><div><small>第 1 章　/　E1 · 01</small><h1>水分調節與 ADH</h1><p>改變攝水量和排汗量，觀察集尿管如何調節尿量。</p></div><button onclick="reset()">↺　重設實驗</button></nav>
+ <div class="grid"><section><div class="tabs" id="tabs"></div><div class="stage" id="scene"></div><div class="view"><button onclick="this.textContent=$('scene').classList.toggle('zoom')?'− 還原大小':'＋ 放大圖像'">＋ 放大圖像</button><button onclick="this.textContent=$('scene').classList.toggle('hide')?'顯示標籤':'隱藏標籤'">隱藏標籤</button></div><div id="tools"><div class="tools"><button class="primary" id="play" onclick="play()">▶ 開始</button><button id="next" onclick="next()"></button><select id="speed" aria-label="播放速度" onchange="if(timer){pause();play()}"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><small>持續調節</small></div></div><div class="stats" id="stats"></div><div id="extra" style="padding:0 18px 16px;font-size:13px;color:#496965"></div></section>
+ <aside><h2>實驗設定</h2><article style="border:0;padding:0;box-shadow:none" id="controls"></article><div id="hint" class="hint"></div></aside></div>
+ <div class="grid bottom"><article><h2>觀察與解釋</h2><div class="path" id="path"></div><p id="reason"></p></article><article><h2>試一試</h2><p>水分不足時，集尿管對水的通透性會怎樣改變？</p><div class="choices"><button onclick="answer(0)">增加</button><button onclick="answer(1)">減少</button><button onclick="answer(2)">不變</button></div><div id="result" aria-live="polite"></div></article></div>
+ <details><summary>模型假設與延伸閱讀</summary><p>攝水量及排汗量以同一示意時段比較。ADH、尿量與水通道數量使用相對尺度，省略血容量和其他激素的影響。泌尿系統和腎元頁為結構參考圖。 數據僅供生物學教學，不作個人健康預測。</p>
+ <a style="color:#116fa2;text-decoration:underline" href="https://openstax.org/books/anatomy-and-physiology-2e/pages/25-8-endocrine-regulation-of-kidney-function">OpenStax · 水分調節與 ADH ↗</a>　<a style="color:#116fa2;text-decoration:underline" href="https://pressbooks-dev.oer.hawaii.edu/anatomyandphysiology2021/chapter/25-urinary-system/">解剖圖參考 · University of Hawaiʻi ↗</a></details>
+ <div class="row foot"><a class="link" href="index.html">← 全部模擬器</a><a class="link" href="bio sim E1 Ch1 Osmoregulation reabsorption.html">超濾與選擇性重吸收 →</a></div>
+ 
+ <script>const meta=["1","水分調節與 ADH","改變攝水量和排汗量，觀察集尿管如何調節尿量。","#116fa2","水分不足時，集尿管對水的通透性會怎樣改變？",["增加","減少","不變"],0,"ADH 促使更多水通道蛋白嵌入管壁細胞膜，水經滲透作用返回組織液，再進入血液。"]
+ const $=id=>document.getElementById(id), put=(id,v)=>$(id).innerHTML=v, round=Math.round,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v))
+const c=meta[3],blue='#247eb4',red='#c04853',gold='#bc711d',green='#087966',purple='#8959b4'
+const txt=(x,y,v,color='#24443f',size=16)=>`<text x="${x}" y="${y}" fill="${color}" font-size="${size}" text-anchor="middle">${v}</text>`
+const rect=(x,y,w,h,col,r=13)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" rx="${r}"/>`
+const dot=(x,y,r,col,stroke='none',sw=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="${stroke}" stroke-width="${sw}"/>`
+const line=(d,col,w=3,fill='none',attr='')=>`<path d="${d}" stroke="${col}" stroke-width="${w}" fill="${fill}" stroke-linecap="round" stroke-linejoin="round" ${attr}/>`
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const svg=(body,h=365)=>`<svg viewBox="0 0 720 ${h}" role="img" aria-label="${meta[1]} 示意圖">${body}</svg>`
+const flow=(d,color,n=4,r=5,duration=2)=>repeat(n,i=>`<circle r="${r}" fill="${color}"><animateMotion path="${d}" dur="${duration}s" begin="-${i*duration/n}s" repeatCount="indefinite"/></circle>`)
+const legend=items=>`<div class="legend">${items.map(([label,col])=>`<span><i style="background:${col}"></i>${label}</span>`).join('')}</div>`
+let tab=0, timer=null, state={}, initial={},draw,step,period=900,tabNames=[],time=0
+function set(key,value){state[key]=value;render()}
+function slider(key,title,min,max,step=1,unit='',format=null){
+ return `<label><span class="row">${title}<output id="out${key}">${format?format(state[key]):state[key]+unit}</output></span><input type="range" min="${min}" max="${max}" step="${step}" value="${state[key]}" aria-label="${title}" oninput="set('${key}',+this.value)" id="s${key}"></label>`
 }
-requestAnimationFrame(animFrame);
-
-function switchTab(tab) {
-    const macroTab = document.getElementById('tab-macro');
-    const microTab = document.getElementById('tab-micro');
-    const macroBtn = document.getElementById('tab-macro-btn');
-    const microBtn = document.getElementById('tab-micro-btn');
-    const on  = "flex-1 py-2 px-2 text-[12px] font-bold text-blue-600 border-b-2 border-blue-600 transition-all focus:outline-none";
-    const off = "flex-1 py-2 px-2 text-[12px] font-bold text-slate-500 hover:text-slate-700 transition-all focus:outline-none";
-    if (tab === 'macro') {
-        macroTab.style.display = 'flex'; microTab.style.display = 'none';
-        macroBtn.className = on; microBtn.className = off;
-    } else {
-        macroTab.style.display = 'none'; microTab.style.display = 'flex';
-        macroBtn.className = off; microBtn.className = on;
-    }
+function buttons(key,names){return `<div class="choices">${names.map((n,i)=>`<button class="${state[key]===i?'active':''}" aria-pressed="${state[key]===i}" onclick="set('${key}',${i})">${n}</button>`).join('')}</div>`}
+function toggle(key,title){return `<label><input type="checkbox" ${state[key]?'checked':''} onchange="set('${key}',this.checked)">${title}</label>`}
+function preset(o){pause();Object.assign(state,o);time=0;render()}
+function reset(){tab=0;pause();time=0;state={...initial};$('speed').value='1';render();answer(-1)}
+function changeTab(i){if(meta[0]==='3')pause();tab=i;render()}
+function pause(){clearInterval(timer);timer=null;$('play').textContent='▶ 開始'}
+function play(){if(timer){pause();return}timer=setInterval(()=>{step();render()},period/$('speed').value);$('play').textContent='Ⅱ 暫停'}
+function next(){pause();step();render()}
+function answer(i){
+ put('result',i<0?'':`<div class="hint"><b>${i===meta[6]?'答對了！':'再想一想。'}</b>${meta[7]}</div>`)
 }
-
-function updateSimulation() {
-    const water    = parseFloat(inputWater.value);
-    const sweat    = parseInt(inputSweat.value);
-    const caffeine = parseInt(inputCaffeine.value);
-    const alcohol  = parseInt(inputAlcohol.value);
-    valWater.innerText    = `${water.toFixed(1)} 升`;
-    valSweat.innerText    = sweatMap[sweat];
-    valCaffeine.innerText = cafMap[caffeine];
-    valAlcohol.innerText  = alcMap[alcohol];
-
-    let wp = 100 + (water - 1.2)*35 - sweat*25 - caffeine*3 - alcohol*5;
-    wp = Math.max(20, Math.min(180, wp));
-    barWp.style.width = `${((wp-20)/160)*100}%`;
-
-    const baseClass = "p-1.5 rounded-lg mb-2 text-[12px] font-medium transition-all duration-300 flex-shrink-0 ";
-    if (wp < 85) {
-        statusWp.className = "text-xs font-bold text-red-600";
-        statusWp.innerText = `偏低（脫水 ${Math.round(wp)}）`;
-        barWp.className    = "h-3.5 bg-red-500 transition-all duration-500";
-        boxOsmo.className  = baseClass + "bg-red-50 text-red-700 border border-red-200 animate-pulse";
-        txtOsmo.innerText  = "刺激！偵測到細胞外液水勢過低（滲透壓升高）。";
-    } else if (wp > 115) {
-        statusWp.className = "text-xs font-bold text-blue-500";
-        statusWp.innerText = `過高（水份過剩 ${Math.round(wp)}）`;
-        barWp.className    = "h-3.5 bg-cyan-400 transition-all duration-500";
-        boxOsmo.className  = baseClass + "bg-blue-50 text-blue-700 border border-blue-200";
-        txtOsmo.innerText  = "抑制！偵測到細胞外液水勢過高（滲透壓降低）。";
-    } else {
-        statusWp.className = "text-xs font-bold text-emerald-600";
-        statusWp.innerText = `正常（${Math.round(wp)}）`;
-        barWp.className    = "h-3.5 bg-emerald-500 transition-all duration-500";
-        boxOsmo.className  = baseClass + "bg-emerald-50 text-emerald-700 border border-emerald-200";
-        txtOsmo.innerText  = "正常。細胞外液滲透壓維持穩態。";
-    }
-
-    let baseAdh = wp < 110 ? (110 - wp)*1.4 : 5;
-    baseAdh = Math.max(5, Math.min(100, baseAdh));
-    const alcMult  = alcohol===1 ? 0.4 : alcohol===2 ? 0.15 : 1.0;
-    const finalAdh = baseAdh * alcMult;
-    valAdh.innerText   = `${Math.round(finalAdh)}%`;
-    barAdh.style.width = `${finalAdh}%`;
-
-    adhActive = finalAdh > 40;
-    if (adhActive) {
-        dctTube.setAttribute('stroke','#3B82F6');
-        cdTube.setAttribute('stroke','#3B82F6');
-        dctTube.classList.add('adh-glow');
-        cdTube.classList.add('adh-glow');
-    } else {
-        dctTube.setAttribute('stroke','#D97706');
-        cdTube.setAttribute('stroke','#D97706');
-        dctTube.classList.remove('adh-glow');
-        cdTube.classList.remove('adh-glow');
-    }
-
-    const rr  = finalAdh / 100;
-    const raw = (3.5 - rr*2.8) * (1 + caffeine*0.3) * (water/1.2);
-    const bh  = Math.max(10, Math.min(98, raw*25));
-    urineFluid.style.height = `${bh}%`;
-    if (bh < 25) {
-        urineFluid.style.backgroundColor = "#E6A23C";
-        urineVolTxt.innerText  = "極少（濃縮）";
-        urineConcTxt.innerText = "極高";
-    } else if (bh < 55) {
-        urineFluid.style.backgroundColor = "#FCD34D";
-        urineVolTxt.innerText  = "正常";
-        urineConcTxt.innerText = "正常";
-    } else {
-        urineFluid.style.backgroundColor = bh>75 ? "#FEFCE8" : "#FAF0A3";
-        urineVolTxt.innerText  = "大量（稀釋）";
-        urineConcTxt.innerText = "極低";
-    }
-
-    let html = "";
-    if (alcohol > 0 && wp < 85) {
-        html = `<strong class="text-red-600">🚨 脫水危險：</strong>排汗使血液水勢極低，本應大量釋放ADH，但<span class="bg-purple-100 px-1 font-bold text-purple-700 rounded">酒精抑制垂體</span>，ADH僅剩${Math.round(finalAdh)}%，大量稀釋尿排出，<strong>持續脫水！</strong>`;
-    } else if (wp < 85) {
-        html = `<strong class="text-amber-600">⚠️ 負反饋代償：</strong>血液水勢偏低，下丘腦滲壓感受器活化，<strong class="text-blue-600">垂體後葉大量釋放ADH（${Math.round(finalAdh)}%）</strong>，遠曲小管與集尿管水通道蛋白開啟，排出少量濃縮尿。`;
-    } else if (wp > 115) {
-        html = `<strong class="text-cyan-600">🌊 排除多餘水分：</strong>大量飲水使水勢升高，<strong class="text-slate-500">ADH分泌抑制</strong>，集尿管透性降低，排出大量稀釋尿液恢復穩態。`;
-    } else {
-        html = `<strong class="text-emerald-600">✅ 生理穩態正常：</strong>水分攝取與流失平衡，ADH分泌適中（${Math.round(finalAdh)}%），腎小管正常水分重吸收，尿液量與濃度均正常。`;
-    }
-    if (caffeine > 0) html += ` <span class="text-amber-700">（咖啡因：腎小球濾過率↑，尿量增加。）</span>`;
-    explainBox.innerHTML = html;
+function report(stats,path,reason,hint,extra=''){
+ put('stats',stats.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join(''))
+ put('path',path.map(v=>`<span>${v}</span>`).join(' → '))
+ put('reason',reason);put('hint',hint);put('extra',extra)
 }
-
-['input-water','input-sweat','input-caffeine','input-alcohol'].forEach(id =>
-    document.getElementById(id).addEventListener('input', updateSimulation)
-);
-window.onload = updateSimulation;
-</script>
-</body>
-</html>
+function render(){
+ const focus=document.activeElement
+ put('tabs',tabNames.map((v,i)=>`<button class="${tab===i?'active':''}" aria-pressed="${tab===i}" onclick="changeTab(${i})">${v}</button>`).join(''))
+ draw()
+ if(focus?.id && $(focus.id)!==focus)$(focus.id)?.focus({preventScroll:true})
+}
+function controls(html){
+ const p=$('controls')
+ if(p.contains(document.activeElement)&&document.activeElement.type==='range'&&document.activeElement.matches(':active')){
+ const tpl=document.createElement('template');tpl.innerHTML=html
+ for(const node of tpl.content.querySelectorAll('output'))if($(node.id))put(node.id,node.textContent)
+ Array.from(tpl.content.children).forEach((node,i)=>{if(!p.children[i].contains(document.activeElement))p.children[i].replaceWith(node.cloneNode(true))});delete p.dataset.last
+ return
+ }
+ if(p.dataset.last!==html){p.innerHTML=html;p.dataset.last=html}
+}
+function setup(data,tabs,label,ms,advance,show){
+ initial=data;tabNames=tabs;period=ms;step=advance;draw=show;put('next',label)
+ if(!advance)$('tools').hidden=true
+ reset()
+}
+const pal={artery:['#9f2a44','#f97878','#cf334c','#8b1e3e'],vein:['#244e92','#69bbef','#3584cf','#264d92'],duct:['#af652f','#ffe2a2','#f5b958','#bf732e'],aqua:['#085084','#6ee1f5','#22acd7','#1463a0'],muscle:['#f69786','#d95357','#9b2c47'],wall:['#ffcbc1','#f78881','#be4661'],ovary:['#ffe7ca','#f6b896','#ce7068'],tissue:['#ffdec1','#ffc19e','#e5997a'],fat:['#fff6bf','#ffda74','#edac44'],nucleus:['#dea2dc','#9960a6','#623872'],golden:['#fff6a6','#efb440','#cd6b1c'],oxy:['#fff0eb','#ffa69a','#ec6162'],deoxy:['#e4f7ff','#92ceed','#4b8ed0'],plasma:['#ffe7e0','#ffb3ad','#f88486'],water:['#fff','#61d5fa','#0877bc']}
+const paint=k=>`url(#${k})`
+const grad=Object.entries(pal).map(([k,v])=>{
+ let radial=['water','fat','nucleus','golden','ovary','oxy','deoxy'].includes(k),g=radial?'radialGradient':'linearGradient'
+ return `<${g} id="${k}" ${radial?'cx=".35" cy=".26" r=".85"':'x2="0" y2="1"'}>${v.map((color,i)=>`<stop offset="${i/(v.length-1)}" stop-color="${color}"/>`).join('')}</${g}>`
+}).join('')
+const defs=`<defs>${grad}<filter id="shadow" x="-30%" width="160%" y="-30%" height="170%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#673343" flood-opacity=".15"/></filter><pattern id="dots" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".95" fill="#557a87" opacity=".13"/></pattern></defs>`
+const plate=(art,h=412)=>svg(defs+rect(0,0,720,h,paint('dots'),0)+art,h)
+const group=(art,a='')=>`<g ${a}>${art}</g>`
+const shadow=art=>group(art,'filter="url(#shadow)"')
+const blob=(path,key,border='#943947',w=1.7)=>line(path,border,w,paint(key))
+const ellipse=(x,y,w,h,fill,angle=0,border='none',sw=1)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${fill}" stroke="${border}" stroke-width="${sw}" transform="rotate(${angle} ${x} ${y})"/>`
+const tube=(d,key,w)=>line(d,pal[key][0],w+2)+line(d,pal[key][2],w)+line(d,pal[key][1],w*.62)+group(line(d,'white',w*.16),'opacity=".36" transform="translate(0 -1)"')
+const tag=(x,y,s,col='#21443f',w=s.length*16+22)=>group(rect(x-w/2,y-14,w,28,'#ffffffed',9)+txt(x,y+5,s,col,15),'class="pointer"')
+const pin=(x,y,u,v,s,col='#294644',w=s.length*16+20)=>group(line(`M${x} ${y}L${u+(x<u?-1:1)*w*.72} ${v}H${u}`,'white',3.7)+line(`M${x} ${y}L${u+(x<u?-1:1)*w*.72} ${v}H${u}`,col,1.35)+dot(x,y,3.6,col,'white',1.5)+tag(u,v,s,col,w),'class="pointer"')
+const cell=(x,y,a=0,r=10)=>ellipse(x,y,r,r*.7,'#be3349',a,'#a12440')+ellipse(x,y,r*.85,r*.54,'#fb7670',a)+ellipse(x,y,r*.49,r*.29,'#cf374a',a)
+const move=(d,shape,n=3,duration=3)=>repeat(n,i=>`<g>${shape}<animateMotion path="${d}" dur="${duration}s" begin="-${i*duration/n}s" repeatCount="indefinite" rotate="auto"/></g>`)
+const droplet=(x,y,r)=>group(blob('M0 -13Q-15 5 -6 10Q0 15 6 10Q15 5 0 -13Z','water','#178ac1',1)+ellipse(-3,3,2,3,'white',28),`transform="translate(${x} ${y}) scale(${r/10})"`)
+ ;(function(){
+function systemView(){
+ let art=tube('M348 30V230M348 230L300 274','vein',18)+tube('M374 30V230L419 274','artery',18)
+ for(const sign of [-1,1]){
+ let organ=tube('M8 119L99 119','artery',11)+tube('M-10 139L102 139','vein',11)+tube('M107 146Q61 177 64 228T25 330','duct',10)
+ organ+=shadow(blob('M92 107C48 70 106 24 159 43C231 68 217 194 159 219C115 242 61 208 89 176Q116 144 92 107Z','muscle','#902c3d',2))
+ if(sign===1){
+ organ+=blob('M113 106C70 58 150 39 177 86Q220 159 161 199Q114 228 103 183Q134 135 113 106Z','ovary','#f1bc9b')
+ organ+=repeat(6,i=>group(blob('M13 0Q27 -12 54 -17Q68 0 54 17Q27 12 13 0Z','wall','#bb6051',1)+repeat(4,j=>line(`M16 0L52 ${j*7-10}`,'#bb6254',1)),`transform="translate(129 134) rotate(${i*40-98})"`))
+ organ+=blob('M125 112Q151 131 125 160L89 169L96 142Z','duct','#b67542')
+ }else organ+=line('M188 100Q207 168 153 200','#e47e71',3)
+ art+=group(organ,`transform="translate(360 ${sign<0?12:0}) scale(${sign} 1)"`)
+ }
+ art+=tube('M360 335V396','duct',13)+shadow(blob('M302 312Q360 288 418 312Q428 355 360 371Q292 355 302 312Z','wall','#aa5453'))+ellipse(360,334,44,18,paint('duct'))
+ return plate(art+pin(348,54,264,24,'下腔靜脈',blue)+pin(374,53,467,24,'腹主動脈',red)+pin(198,110,99,85,'右腎')+pin(547,97,642,69,'皮質')+pin(521,160,640,139,'髓質')+pin(476,145,632,220,'腎盂')+pin(296,245,170,271,'輸尿管',gold)+pin(384,327,502,313,'膀胱')+pin(360,387,450,385,'尿道')+pin(317,131,100,191,'腎動脈',red)+pin(318,151,109,231,'腎靜脈',blue))
+}
+function nephron(n){
+ const tub='M198 135C231 129 204 55 252 66S247 152 288 126Q299 116 299 185V330Q325 389 352 330V118Q352 63 392 72T419 129T473 104L531 104'
+ const blood='M154 101C77 39 250 19 284 41Q317 57 317 154V322Q331 351 335 321V166Q335 148 401 153T588 137L588 367'
+ let art=rect(14,13,692,163,'#ffeada',16)+rect(14,180,692,215,'#f8dfd3',16)+txt(66,44,'皮質',gold)+txt(66,209,'髓質',gold)
+ art+=tube(tub,'duct',21)+tube('M536 53V378','duct',26)+tube(blood,'vein',9)+tube('M154 101C77 39 250 19 284 41','artery',10)
+ art+=dot(153,120,54,paint('ovary'),'#c48759',2)+dot(153,120,44,'#fff4d2')+tube('M39 111H143','artery',13)+repeat(4,i=>group(tube('M-25 6C-45 -23 11 -46 22 -10S-12 35 -21 21Q-35 11 2 -8','artery',8),`transform="translate(151 115) rotate(${i*65})"`))
+ art+=flow(tub,'#fffce6',16,3.5,9)+flow('M536 70V375','#fff',6,4,4)+repeat(n,i=>move(`M539 ${193+i*155/n}h49`,dot(0,0,4,paint('water')),1,2.1+i*.06))
+ return plate(art+pin(120,108,79,75,'腎小球',red)+pin(165,168,164,228,'鮑曼氏囊')+pin(267,96,233,188,'近曲小管',gold)+pin(395,74,381,28,'遠曲小管',gold)+pin(322,354,215,357,'亨利氏套')+pin(534,100,622,67,'集尿管',gold)+pin(589,295,650,330,'微血管',blue)+tag(477,242,'水重吸收',blue)+tag(543,394,'往腎盂 ↓',gold))
+}
+const levels=v=>v<.32?'偏低':v>.68?'偏高':'正常'
+setup({water:1.5,sweat:0,coffee:0,alcohol:0,balance:0},['集尿管與水通道','泌尿系統','腎元結構'],'下一步',1200,()=>{
+ const load=state.water-1.5-.5*state.sweat-.13*state.coffee
+ const adh=clamp(.5+clamp(-.27*load-.53*state.balance,-.5,.5)-.23*state.alcohol)
+ state.balance=clamp(state.balance+.13*(load+1.65*(adh-.5)-.52*state.balance),-1,1);time++
+},()=>{
+ const {water,sweat,coffee,alcohol,balance}=state
+ const load=water-1.5-.5*sweat-.13*coffee
+ const deficit=clamp(-.27*load-.53*balance,-.5,.5)
+ const adh=clamp(.5+deficit-.23*alcohol),channels=round(2+adh*10),volume=clamp(1-adh+.07*coffee)
+ controls(`<div class="choices"><button onclick="preset({...initial,sweat:2,water:.7})">大量出汗</button><button onclick="preset({...initial,water:2.8})">大量飲水</button></div>`+slider('water','攝水量',0,3,.1,' L')+'<h3>排汗量</h3>'+buttons('sweat',['一般','運動','大量'])+'<h3>咖啡因</h3>'+buttons('coffee',['無','少','多'])+'<h3>酒精</h3>'+buttons('alcohol',['無','少','多']))
+ let art=shadow(rect(55,60,609,292,'#ffefd8',23))+rect(55,60,147,292,'#ceeff9',18)+rect(540,60,124,292,paint('plasma'),22)
+ art+=repeat(4,i=>{
+ const y=64+i*71
+ return rect(197,y,228,67,'#d79162',14)+rect(200,y+3,221,61,paint('ovary'),12)+ellipse(357,y+34,24,22,paint('nucleus'),0,'#9d538c',1.5)+dot(363,y+29,7,'#804b87')+repeat(3,j=>ellipse(247+j*38,y+19+25*(j%2),12,6,paint('wall'),i*23+j*55,'#cd7759'))+repeat(10,j=>dot(206+j*19,y+8+(j*27)%47,1.7,'#c27b55'))
+ })
+ art+=repeat(50,i=>dot(439+i*43%93,71+i*61%271,i%2?3:2,i%2?'#b89c66':'#e6c376'))+repeat(2,j=>repeat(4,i=>rect(538+j*119,62+i*72,9,70,'#d9666a',5)+ellipse(543+j*119,96+i*72,6,12,'#b55267')))+repeat(12,i=>cell(568+i*39%74,81+i*67%255,i*49,14))
+ art+=repeat(10,i=>dot(83+i*37%96,80+i*53%252,6,paint('water')))
+ art+=repeat(channels,i=>{
+ const y=76+254*(i+.5)/channels
+ return rect(184,y-9,38,18,'#126093',6)+rect(184,y-4,38,8,'#daf7ff',3)+rect(409,y-6,26,12,'#368dae',3)+rect(409,y-2,26,4,'white')+move(`M${78+i*33%86} ${y}H614`,dot(0,0,5,paint('water'),'#24799d',.8),3,4.8-i%3*.6)
+ })
+ art+=flow('M111 69V343','#fff',4+round(volume*9),5,3-volume*1.5)
+ art+=tag(126,34,'集尿管管腔',blue)+tag(313,34,'管壁上皮細胞',gold)+tag(479,34,'組織液',gold)+tag(603,34,'微血管',red)+pin(199,320,238,380,'水通道蛋白',blue)+tag(100,380,'↓ 尿液',blue)+tag(519,380,'水分回到血液 →',blue)
+ const signature=[tab,channels,round(volume*9)].join('-')
+ if($('scene').dataset.signature!==signature){put('scene',tab===1?systemView():tab===2?nephron(channels):plate(art));$('scene').dataset.signature=signature}
+ const potential=levels(.5-deficit)
+ report([['血液水勢',potential],['ADH 相對水平',round(adh*100)+'%'],['尿量',levels(volume)],['尿液濃度',volume>.68?'稀釋':volume<.32?'濃縮':'一般']],
+ ['血液水勢'+potential,'下丘腦滲透感受器','垂體後葉釋放 ADH '+levels(adh),'水重吸收'+levels(adh)],
+ (alcohol?'酒精抑制 ADH 釋放，令水分流失增加。':'')+(coffee?'這裏假設咖啡因有輕微利尿作用，個體反應會有差異。':'')+'水分不足時，下丘腦合成的 ADH 經垂體後葉釋放，增加集尿管對水的通透性，有助血液水勢回升。',
+ '藍點代表水。比較兩個情境下的水通道數量，再按開始觀察持續攝水或失水的影響。',`第 ${time} 步 · 水通道示意數 ${channels}　｜　相對水平並非實測濃度。`)
+})
+})()
+ </script></main></body></html>

@@ -1,486 +1,133 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>腎臟過濾與重吸收模型</title>
-    <style>
-        /* CSS 內容 */
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f0f4f8;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .container {
-            background-color: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            max-width: 900px;
-            width: 100%;
-        }
-
-        h1 {
-            text-align: center;
-            color: #2c3e50;
-        }
-
-        .controls {
-            display: flex;
-            flex-direction: row;
-            justify-content: flex-start;
-            align-items: center;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .pathology-group {
-            display: flex;
-            gap: 8px;
-        }
-
-        .pathology-btn {
-            background-color: #8e44ad;
-        }
-
-        .pathology-btn:hover {
-            background-color: #732d91;
-        }
-
-        .pathology-btn.active {
-            background-color: #d35400;
-            box-shadow: 0 0 0 2px rgba(211,84,0,0.3);
-        }
-
-        button {
-            padding: 10px 20px;
-            font-size: 16px;
-            cursor: pointer;
-            background-color: #3498db;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            transition: background-color 0.3s;
-        }
-
-        button:hover {
-            background-color: #2980b9;
-        }
-
-        .legend {
-            display: flex;
-            gap: 15px;
-            font-size: 14px;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-
-        .water { background-color: #3498db; }
-        .salt { background-color: #e74c3c; }
-        .urea { background-color: #f1c40f; }
-        .protein { background-color: #9b59b6; }
-        .glucose { background-color: #2ecc71; }
-
-        .visualization {
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            overflow: hidden;
-            background-color: #fff;
-        }
-
-        #nephron-svg {
-            width: 100%;
-            height: auto;
-            background-color: #fafafa;
-        }
-
-        .info-panel {
-            margin-top: 20px;
-            padding: 15px;
-            background-color: #e8f6f3;
-            border-left: 5px solid #1abc9c;
-            border-radius: 3px;
-            transition: all 0.3s ease;
-        }
-
-        #info-text {
-            margin: 0;
-            font-size: 16px;
-            color: #2c3e50;
-        }
-
-        /* SVG Styles */
-        .tubule {
-            fill: none;
-            stroke: #e67e22;
-            stroke-width: 40;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            opacity: 0.3;
-        }
-
-        .glomerulus {
-            fill: #c0392b;
-            opacity: 0.6;
-        }
-
-        .bowman-capsule {
-            fill: none;
-            stroke: #e67e22;
-            stroke-width: 40;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            opacity: 0.3;
-        }
-
-        .capillary {
-            fill: none;
-            stroke: #e74c3c;
-            stroke-width: 15;
-            opacity: 0.4;
-        }
-
-        .particle {
-            transition: transform 0.1s linear;
-            pointer-events: none;
-        }
-
-        .label-text {
-            font-size: 14px;
-            font-weight: bold;
-            fill: #34495e;
-            pointer-events: none;
-        }
-
-        .interactive-region {
-            fill: rgba(52, 152, 219, 0.1);
-            stroke: rgba(52, 152, 219, 0.3);
-            stroke-width: 2;
-            transition: all 0.3s ease;
-            pointer-events: all;
-        }
-
-        .interactive-region:hover,
-        .interactive-region.region-hover {
-            fill: rgba(52, 152, 219, 0.25);
-            stroke: rgba(52, 152, 219, 0.6);
-            stroke-width: 3;
-        }
-
-        .floating-tooltip {
-            position: absolute;
-            background-color: white;
-            border: 2px solid #1abc9c;
-            border-radius: 8px;
-            padding: 12px 16px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            max-width: 250px;
-            z-index: 1000;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .floating-tooltip.visible {
-            opacity: 1;
-        }
-
-        .floating-tooltip.always-show {
-            opacity: 0.9;
-            display: block !important;
-        }
-
-        .tooltip-content {
-            font-size: 14px;
-            line-height: 1.6;
-            color: #2c3e50;
-        }
-
-        .tooltip-content strong {
-            display: block;
-            margin-bottom: 6px;
-            color: #1abc9c;
-            font-size: 15px;
-        }
-
-        .particle-label {
-            pointer-events: none;
-            user-select: none;
-        }
-    </style>
-<link rel="stylesheet" href="../../src/ui-theme.css">
-<script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
-</head>
-
-<body>
-    <div class="container">
-        <h1>腎臟過濾與重吸收</h1>
-        <div class="controls">
-            <button id="startBtn">開始</button>
-            <button id="resetBtn">重置</button>
-            <button id="toggleLabelsBtn">顯示分子標籤</button>
-            <button id="toggleTooltipsBtn">總是顯示說明</button>
-            <div class="pathology-group">
-                <button id="hyperglycemiaBtn" class="pathology-btn" title="高血糖：葡萄糖載體飽和，出現葡萄糖尿">高血糖</button>
-                <button id="proteinuriaBtn" class="pathology-btn" title="蛋白尿：過濾障壁受損，蛋白質漏出至濾液">蛋白尿</button>
-            </div>
-            <div class="legend">
-                <div class="legend-item"><span class="dot water"></span>水分子 (H₂O)</div>
-                <div class="legend-item"><span class="dot salt"></span>鹽類 (Salts)</div>
-                <div class="legend-item"><span class="dot urea"></span>尿素 (Urea)</div>
-                <div class="legend-item"><span class="dot protein"></span>蛋白質 (Protein)</div>
-                <div class="legend-item"><span class="dot glucose"></span>葡萄糖 (Glucose)</div>
-            </div>
-        </div>
-        <div class="info-panel"><p id="info-text">點擊「開始」以啟動模擬。</p></div>
-        <div class="visualization">
-            <svg id="nephron-svg" viewBox="0 0 800 600">
-                <defs>
-                    <marker id="arrow" markerWidth="10" markerHeight="10" refX="0" refY="3" orient="auto"
-                        markerUnits="strokeWidth">
-                        <path d="M0,0 L0,6 L9,3 z" fill="#f00" />
-                    </marker>
-                </defs>
-                <g id="structure-layer"></g>
-                <g id="path-layer"></g>
-                <g id="particle-layer"></g>
-                <g id="label-layer"></g>
-            </svg>
-        </div>
-    </div>
-
-    <script>
-        /* JS 內容 */
-        document.addEventListener('DOMContentLoaded', () => {
-            const svg = document.getElementById('nephron-svg');
-            const structureLayer = document.getElementById('structure-layer');
-            const particleLayer = document.getElementById('particle-layer');
-            const labelLayer = document.getElementById('label-layer');
-            const startBtn = document.getElementById('startBtn');
-            const resetBtn = document.getElementById('resetBtn');
-            const toggleLabelsBtn = document.getElementById('toggleLabelsBtn');
-            const hyperglycemiaBtn = document.getElementById('hyperglycemiaBtn');
-            const proteinuriaBtn = document.getElementById('proteinuriaBtn');
-            const toggleTooltipsBtn = document.getElementById('toggleTooltipsBtn');
-            const infoText = document.getElementById('info-text');
-
-            let isRunning = false;
-            let particles = [];
-            let animationId;
-            let spawnTimer = 0;
-            let showParticleLabels = false;
-            let alwaysShowTooltips = false;
-            let pathology = { hyperglycemia: false, proteinuria: false };
-
-            function updatePathologyInfo() {
-                const active = [];
-                if (pathology.hyperglycemia) active.push('高血糖：近曲小管葡萄糖載體飽和，部分葡萄糖出現於尿液');
-                if (pathology.proteinuria) active.push('蛋白尿：過濾障壁受損，蛋白質進入濾液');
-                if (active.length === 0) {
-                    if (isRunning) infoText.textContent = '過濾與再吸收進行中';
-                    else infoText.textContent = '點擊「開始」以啟動模擬。';
-                    return;
-                }
-                infoText.textContent = active.join('；');
-            }
-
-            const nephronPathData = "M 190 150 C 220 150, 250 100, 280 150 S 230 250, 280 300 L 280 450 C 280 500, 380 500, 380 450 L 380 300 C 410 250, 450 250, 480 300 S 530 250, 580 300 L 580 550";
-            const bloodPathData = "m 50,140 h 60 c 10,-20 36.41243,-20.55193 46.41243,-0.55193 10,20 -38.279,40.48673 -38.279,10.48673 0,-20 35.39871,-22.59502 30.27597,6.96437 -3.03564,17.5163 -30.61713,11.99696 -38.68537,-4.35027 L 83.896133,152.27293 C 65.958293,152.80968 57.74672,180.81272 180,320 200,600 440,550 440,400 400,300 500,300 600,300 h 150";
-            const glomerulusPathData = "M 115 140 C 115 110, 155 110, 155 140 C 155 170, 115 170, 115 140 C 115 120, 175 120, 175 150 C 175 180, 135 180, 135 150 C 135 130, 165 130, 165 140";
-            const bowmanPathData = "M 110 120 A 45 45 0 1 1 110 180";
-
-            const interactiveRegions = [
-                { id: 'glomerulus-region', shape: 'circle', cx: 145, cy: 150, r: 50, title: '腎小球', description: '血液在此進行過濾作用。小分子（水、葡萄糖、鹽類、尿素）可通過，大分子（蛋白質）被阻擋。' },
-                { id: 'pct-region', shape: 'rect', x: 220, y: 120, width: 100, height: 200, title: '近曲小管', description: '主要的再吸收區域。葡萄糖被完全再吸收，大部分的水和鹽類也在此回收。' },
-                { id: 'loop-region', shape: 'rect', x: 250, y: 400, width: 150, height: 150, title: '亨利氏套', description: '下降支：水分再吸收。上升支：鹽類再吸收。此處建立滲透壓梯度，幫助尿液濃縮。' },
-                { id: 'dct-region', shape: 'rect', x: 430, y: 220, width: 150, height: 120, title: '遠曲小管', description: '精細調節水分和鹽類平衡，受荷爾蒙（如醛固酮、抗利尿激素）調控。' }
-            ];
-
-            function drawStructures() {
-                const nephron = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                nephron.setAttribute("d", nephronPathData);
-                nephron.setAttribute("class", "tubule");
-                structureLayer.appendChild(nephron);
-
-                const bowman = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                bowman.setAttribute("d", bowmanPathData);
-                bowman.setAttribute("class", "bowman-capsule");
-                structureLayer.appendChild(bowman);
-
-                const glomerulus = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                glomerulus.setAttribute("d", glomerulusPathData);
-                glomerulus.setAttribute("class", "glomerulus");
-                glomerulus.setAttribute("fill", "none");
-                glomerulus.setAttribute("stroke", "#c0392b");
-                glomerulus.setAttribute("stroke-width", "8");
-                structureLayer.appendChild(glomerulus);
-
-                const capillary = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                capillary.setAttribute("d", bloodPathData);
-                capillary.setAttribute("class", "capillary");
-                structureLayer.appendChild(capillary);
-
-                interactiveRegions.forEach(region => {
-                    let element;
-                    if (region.shape === 'circle') {
-                        element = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                        element.setAttribute("cx", region.cx); element.setAttribute("cy", region.cy); element.setAttribute("r", region.r);
-                    } else {
-                        element = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-                        element.setAttribute("x", region.x); element.setAttribute("y", region.y);
-                        element.setAttribute("width", region.width); element.setAttribute("height", region.height); element.setAttribute("rx", 10);
-                    }
-                    element.setAttribute("class", "interactive-region");
-                    element.setAttribute("id", region.id);
-                    element.style.cursor = 'pointer';
-                    
-                    const tooltip = document.createElement('div');
-                    tooltip.className = 'floating-tooltip region-tooltip';
-                    tooltip.innerHTML = `<div class="tooltip-content"><strong>${region.title}</strong>${region.description}</div>`;
-                    document.body.appendChild(tooltip);
-                    
-                    const showTooltip = () => {
-                        requestAnimationFrame(() => {
-                            let tooltipX = region.shape === 'circle' ? region.cx + region.r / 2 : region.x + region.width + 10;
-                            let tooltipY = region.shape === 'circle' ? region.cy - region.r * 3 : region.y + region.height / 2;
-                            const pt = svg.createSVGPoint(); pt.x = tooltipX; pt.y = tooltipY;
-                            const screenPoint = pt.matrixTransform(svg.getScreenCTM());
-                            tooltip.style.left = screenPoint.x + 'px'; tooltip.style.top = screenPoint.y + 'px';
-                            tooltip.style.display = 'block';
-                            tooltip.offsetHeight; tooltip.classList.add('visible');
-                            element.classList.add('region-hover');
-                        });
-                    };
-                    
-                    element._showTooltip = showTooltip;
-                    element._tooltip = tooltip;
-                    
-                    element.addEventListener('mouseenter', () => { if (!alwaysShowTooltips) showTooltip(); });
-                    element.addEventListener('mouseleave', () => { if (!alwaysShowTooltips) { tooltip.classList.remove('visible'); setTimeout(() => tooltip.style.display = 'none', 300); element.classList.remove('region-hover'); } });
-                    structureLayer.appendChild(element);
-                });
-
-                addLabel(100, 80, "鮑氏囊"); addLabel(100, 200, "腎絲球"); addLabel(280, 200, "近曲小管"); addLabel(330, 520, "亨利氏套"); addLabel(530, 250, "遠曲小管"); addLabel(610, 500, "集尿管"); addLabel(30, 130, "小動脈"); addLabel(700, 280, "腎靜脈");
-            }
-
-            function addLabel(x, y, text) {
-                const textEl = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                textEl.setAttribute("x", x); textEl.setAttribute("y", y); textEl.setAttribute("class", "label-text");
-                textEl.textContent = text;
-                labelLayer.appendChild(textEl);
-            }
-
-            class Particle {
-                constructor() {
-                    const types = [
-                        { type: 'water', color: '#3498db', radius: 4, label: '水' },
-                        { type: 'salt', color: '#e74c3c', radius: 4, label: '鹽' },
-                        { type: 'urea', color: '#f1c40f', radius: 4, label: '尿素' },
-                        { type: 'protein', color: '#9b59b6', radius: 6, label: '蛋白質' },
-                        { type: 'glucose', color: '#2ecc71', radius: 5, label: '葡萄糖' }
-                    ];
-                    let typeData = types[Math.floor(Math.random() * types.length)];
-                    if (pathology.hyperglycemia && Math.random() < 0.4) typeData = types[4];
-                    this.type = typeData.type; this.color = typeData.color; this.radius = typeData.radius; this.label = typeData.label;
-                    this.element = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                    this.element.setAttribute("r", this.radius); this.element.setAttribute("fill", this.color); this.element.setAttribute("class", "particle");
-                    particleLayer.appendChild(this.element);
-                    this.labelElement = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                    this.labelElement.setAttribute("class", "particle-label"); this.labelElement.setAttribute("font-size", "10"); this.labelElement.setAttribute("font-weight", "bold");
-                    this.labelElement.textContent = this.label; this.labelElement.style.display = showParticleLabels ? 'block' : 'none';
-                    particleLayer.appendChild(this.labelElement);
-                    this.path = 'blood'; this.progress = 0; this.speed = 0.002 + Math.random() * 0.001;
-                    this.bloodPathEl = document.createElementNS("http://www.w3.org/2000/svg", "path"); this.bloodPathEl.setAttribute("d", bloodPathData);
-                    this.nephronPathEl = document.createElementNS("http://www.w3.org/2000/svg", "path"); this.nephronPathEl.setAttribute("d", nephronPathData);
-                    this.bloodLength = this.bloodPathEl.getTotalLength(); this.nephronLength = this.nephronPathEl.getTotalLength();
-                }
-                update() {
-                    if (this.isReabsorbing) {
-                        const targetPoint = this.bloodPathEl.getPointAtLength(this.reabsorbTargetProgress * this.bloodLength);
-                        const dx = targetPoint.x - this.currentX; const dy = targetPoint.y - this.currentY;
-                        if (Math.sqrt(dx * dx + dy * dy) < 5) { this.isReabsorbing = false; this.path = 'blood'; this.progress = this.reabsorbTargetProgress; }
-                        else { this.currentX += dx * 0.1; this.currentY += dy * 0.1; this.element.setAttribute("cx", this.currentX); this.element.setAttribute("cy", this.currentY); return true; }
-                    }
-                    this.progress += this.speed;
-                    if (this.path === 'blood' && this.progress > 0.15 && this.progress < 0.25 && !this.filtered) {
-                        this.filtered = true;
-                        if (this.type !== 'protein' || (pathology.proteinuria && Math.random() < 0.5)) { this.path = 'nephron'; this.progress = 0; }
-                    }
-                    if (this.path === 'nephron' && !this.isReabsorbing) {
-                        if (this.progress >= 0.12 && this.progress < 0.3 && !this.checkedPCT) {
-                            this.checkedPCT = true;
-                            if (this.type === 'glucose') { if (!pathology.hyperglycemia || Math.random() < 0.9) this.startReabsorption(0.35); }
-                            else if (Math.random() < 0.6) this.startReabsorption(0.35 + Math.random() * 0.1);
-                        }
-                    }
-                    let point = (this.path === 'blood' ? this.bloodPathEl : this.nephronPathEl).getPointAtLength(this.progress * (this.path === 'blood' ? this.bloodLength : this.nephronLength));
-                    if (this.progress >= 1) { this.remove(); return false; }
-                    this.currentX = point.x; this.currentY = point.y;
-                    this.element.setAttribute("cx", this.currentX); this.element.setAttribute("cy", this.currentY);
-                    this.labelElement.setAttribute("x", this.currentX + this.radius + 3); this.labelElement.setAttribute("y", this.currentY + 4);
-                    return true;
-                }
-                startReabsorption(target) { this.isReabsorbing = true; this.reabsorbTargetProgress = target; }
-                remove() { if (this.element.parentNode) this.element.parentNode.removeChild(this.element); if (this.labelElement.parentNode) this.labelElement.parentNode.removeChild(this.labelElement); }
-            }
-
-            function animate() {
-                if (!isRunning) return;
-                if (++spawnTimer > 20) { particles.push(new Particle()); spawnTimer = 0; }
-                particles = particles.filter(p => p.update());
-                animationId = requestAnimationFrame(animate);
-            }
-
-            startBtn.addEventListener('click', () => {
-                isRunning = !isRunning;
-                startBtn.textContent = isRunning ? "暫停" : "繼續";
-                if (isRunning) { updatePathologyInfo(); animate(); } else cancelAnimationFrame(animationId);
-            });
-
-            resetBtn.addEventListener('click', () => {
-                isRunning = false; startBtn.textContent = "開始"; cancelAnimationFrame(animationId);
-                particles.forEach(p => p.remove()); particles = []; infoText.textContent = "點擊「開始」以啟動模擬。";
-            });
-
-            toggleLabelsBtn.addEventListener('click', () => {
-                showParticleLabels = !showParticleLabels;
-                toggleLabelsBtn.textContent = showParticleLabels ? '隱藏分子標籤' : '顯示分子標籤';
-                particles.forEach(p => p.labelElement.style.display = showParticleLabels ? 'block' : 'none');
-            });
-
-            hyperglycemiaBtn.addEventListener('click', () => { pathology.hyperglycemia = !pathology.hyperglycemia; hyperglycemiaBtn.classList.toggle('active'); updatePathologyInfo(); });
-            proteinuriaBtn.addEventListener('click', () => { pathology.proteinuria = !pathology.proteinuria; proteinuriaBtn.classList.toggle('active'); updatePathologyInfo(); });
-
-            toggleTooltipsBtn.addEventListener('click', () => {
-                alwaysShowTooltips = !alwaysShowTooltips;
-                toggleTooltipsBtn.textContent = alwaysShowTooltips ? '滑鼠顯示說明' : '總是顯示說明';
-                document.querySelectorAll('.interactive-region').forEach(el => {
-                    if (alwaysShowTooltips) { el._showTooltip(); el._tooltip.classList.add('always-show'); }
-                    else { el._tooltip.classList.remove('always-show', 'visible'); setTimeout(() => el._tooltip.style.display = 'none', 300); el.classList.remove('region-hover'); }
-                });
-            });
-
-            drawStructures();
-        });
-    </script>
-</body>
-</html>
+<!doctype html><html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>超濾與選擇性重吸收 · HinHin 生物學</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f7f5;color:#193933;font:15px/1.6 system-ui,"PingFang HK",sans-serif;--soft:color-mix(in srgb,var(--c) 9%,white)}main{width:min(1180px,94%);margin:auto;padding-bottom:32px}header,.row,.tools,.tabs,nav,.choices{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.row,nav{justify-content:space-between}header{border-bottom:1px solid #dce6df;padding:16px 0}a{text-decoration:none;color:inherit}header a{font-weight:700}header a:first-child{font-size:18px}small,.sub{font-size:13px;color:#526d68}nav{margin:22px 0}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,34px);line-height:1.3;margin-bottom:5px}h2{font-size:18px}h3{font-size:15px}b,output{color:var(--c);font-weight:700}button,select,.link{border-radius:10px;background:white;color:#284942;border:1px solid #d9e4df;padding:8px 13px;line-height:1.55;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}button:hover,.link:hover,button.active{background:var(--soft);border-color:var(--c);color:var(--c)}button.primary,.primary{color:white;background:var(--c);border-color:var(--c)}button:disabled{opacity:.48;cursor:default}.tag{background:var(--soft);color:var(--c);border-radius:24px;padding:5px 12px;font-size:13px;font-weight:bold}.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(316px,1fr);gap:18px;align-items:start}section,aside,article,details{background:white;border-radius:19px;border:1px solid #dce6df;overflow:hidden;box-shadow:0 6px 24px #14372f04}aside,article,details,.pad{padding:20px}aside>*+*,article>*+*,details p{margin-top:14px}.tabs{padding:14px 18px}.tabs button{flex:1}.stage{background:linear-gradient(155deg,var(--soft),#fbfdfc);overflow:auto}svg{display:block;width:100%;font:600 16px system-ui,sans-serif;fill:#22423e}.tools{padding:14px 18px}.tools input{flex:1;min-width:100px}.tools select{max-width:120px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;padding:0 16px 16px}.stats div{background:#f5f8f7;border-radius:12px;padding:10px 12px}.stats b{font-size:20px;display:block;line-height:1.4;font-variant-numeric:tabular-nums}.choices>*{flex:1;padding:8px 6px}input{accent-color:var(--c);width:100%;margin:7px 0 0;cursor:pointer}input[type=checkbox]{width:17px;height:17px;margin:0 7px 0 0;vertical-align:middle}label{display:block;font-weight:600}.hint{background:var(--soft);border-radius:13px;padding:13px;font-size:14px}.bottom{margin:16px 0;grid-template-columns:1.4fr 1fr;align-items:stretch}.path{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.path span{background:var(--soft);padding:5px 10px;border-radius:8px;font-weight:600;font-size:14px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}summary{cursor:pointer;font-weight:700}details{margin-top:14px}table{width:100%;border-collapse:collapse;font-size:14px;text-align:center}td,th{padding:6px;border-bottom:1px solid #edf0ef}tr.active{background:var(--soft)}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.cards a{display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid #dae5df;border-radius:18px;background:white}.cards a:hover{border-color:var(--c);box-shadow:0 10px 34px #1236}.cards svg{border-radius:12px;background:var(--soft)}.cards b{margin-top:auto}.foot{margin-top:18px}.scroll{overflow:auto}.scroll svg{min-width:520px}#extra:empty{display:none}@media(max-width:940px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,1fr)}.stage svg{min-width:530px}.stage:after{content:"左右滑動查看全圖";display:block;font-size:12px;color:#56736c;padding:4px 15px}header small{display:none}}@media(max-width:580px){.cards{grid-template-columns:1fr}.tools,.tabs,aside,article{padding:12px}.tools button,.tabs button{padding:8px}.choices{gap:5px}.choices button{font-size:13px}.grid{gap:12px}.tabs button{white-space:nowrap}nav{margin:14px 0}.stage svg{min-width:490px}}@media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}.stage svg{min-width:0}.stage:after{display:none}.stage:has(#ref2) svg,.stage:has(#ref1) svg{min-width:630px}.stage:has(#ref2):after,.stage:has(#ref1):after{display:block}.tabs button{white-space:normal;min-width:72px}.tabs{gap:4px}.tabs button{font-size:13px;padding:7px 3px}.stats{padding:0 10px 12px}.choices{flex-wrap:wrap}.choices>*{min-width:48px}.stage:fullscreen{display:grid;place-items:center}}@media(max-width:550px){.stage svg{font-size:19px}.stage{padding:4px 0}.tools small{display:none}}
+.stage{background:linear-gradient(145deg,#fbfdfd,var(--soft));border-block:1px solid #e4ece9}
+.stage svg text{font-family:system-ui,"PingFang HK",sans-serif;font-weight:600}
+.steam{animation:rise 1.75s infinite ease-out}
+@keyframes rise{from{transform:translateY(10px);opacity:.1}40%{opacity:.9}to{transform:translateY(-15px);opacity:0}}
+.view{display:flex;gap:12px;justify-content:flex-end;padding:8px 16px 0}.view button{border:0;background:transparent;color:var(--c);padding:2px 5px;font-size:13px}
+.stage.hide svg text,.stage.hide svg .pointer{display:none}.stage.zoom svg{min-width:1050px}.stage.zoom{max-height:75vh}
+.cards svg{background:linear-gradient(145deg,#f9fbfb,var(--soft))}.cards a{padding:12px 12px 18px}.cards a>*:not(svg){margin-inline:7px}.cards a:hover{box-shadow:0 10px 30px #1232}
+@media(max-width:600px){.stage.zoom svg{min-width:730px}.tabs{padding-bottom:6px}}</style><link rel="stylesheet" href="../../src/ui-theme.css"><script defer src="../../src/ui-theme.js"></script><link rel="stylesheet" href="readability.css">
+<style>
+html.dark body{--soft:color-mix(in srgb,var(--c) 23%,#14232c);--accent:color-mix(in srgb,var(--c) 42%,white)}
+html.dark :is(section,aside,article,details,button,.link,.stats div){background:#14232c;color:#edf6f7;border-color:#39545c}
+html.dark :is(.stats div,button.active,button:hover,.hint,.tag,.path span){background:var(--soft)}
+html.dark :is(b,output,.tag,button.active,.view button,button:hover){color:var(--accent)}
+html.dark :is(small,.sub,#extra){color:#bdcfd3!important}
+html.dark :is(.stage,.stage table){background:#f4f8f7;color:#193933;--soft:#d6eee8}
+html.dark .stage .sub{color:#355a57!important}
+html.dark :is(.legend,.stage,header,td,th){border-color:#39545c}
+html.dark button.primary{background:var(--c);color:white}
+html.dark details a{color:var(--accent)!important}
+</style></head><body style="--c:#097e76"><main><header><a href="index.html">🌿 HinHin 生物學　<small>/　模擬器　/　E1 調節與控制</small></a><a class="tag" href="index.html">返回模擬器</a></header><nav><div><small>第 1 章　/　E1 · 02</small><h1>超濾與選擇性重吸收</h1><p>追蹤五種物質，找出葡萄糖或蛋白質出現在尿液中的原因。</p></div><button onclick="reset()">↺　重設實驗</button></nav>
+ <div class="grid"><section><div class="tabs" id="tabs"></div><div class="stage" id="scene"></div><div class="view"><button onclick="this.textContent=$('scene').classList.toggle('zoom')?'− 還原大小':'＋ 放大圖像'">＋ 放大圖像</button><button onclick="this.textContent=$('scene').classList.toggle('hide')?'顯示標籤':'隱藏標籤'">隱藏標籤</button></div><div id="tools"><div class="tools"><button class="primary" id="play" onclick="play()">▶ 開始</button><button id="next" onclick="next()"></button><select id="speed" aria-label="播放速度" onchange="if(timer){pause();play()}"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><small>逐段追蹤</small></div></div><div class="stats" id="stats"></div><div id="extra" style="padding:0 18px 16px;font-size:13px;color:#496965"></div></section>
+ <aside><h2>實驗設定</h2><article style="border:0;padding:0;box-shadow:none" id="controls"></article><div id="hint" class="hint"></div></aside></div>
+ <div class="grid bottom"><article><h2>觀察與解釋</h2><div class="path" id="path"></div><p id="reason"></p></article><article><h2>試一試</h2><p>腎小球過濾屏障正常，為甚麼高血糖仍可能引致糖尿？</p><div class="choices"><button onclick="answer(0)">葡萄糖變小</button><button onclick="answer(1)">載體飽和</button><button onclick="answer(2)">蛋白質流失</button></div><div id="result" aria-live="polite"></div></article></div>
+ <details><summary>模型假設與延伸閱讀</summary><p>相對單位不代表實際濃度。模型分開顯示超濾、重吸收及排出，真實腎元會連續運作。忽略分泌及少量蛋白質的重吸收。 數據僅供生物學教學，不作個人健康預測。</p>
+ <a style="color:#097e76;text-decoration:underline" href="https://openstax.org/books/anatomy-and-physiology/pages/25-6-tubular-reabsorption">OpenStax · 超濾與選擇性重吸收 ↗</a>　<a style="color:#097e76;text-decoration:underline" href="https://pressbooks-dev.oer.hawaii.edu/janetwanglee/chapter/the-kidneys-and-osmoregulatory-organs/">解剖圖參考 · University of Hawaiʻi ↗</a></details>
+ <div class="row foot"><a class="link" href="index.html">← 全部模擬器</a><a class="link" href="bio sim E1 Ch2 Thermoregulation .html">體溫調節 →</a></div>
+ 
+ <script>const meta=["1","超濾與選擇性重吸收","追蹤五種物質，找出葡萄糖或蛋白質出現在尿液中的原因。","#097e76","腎小球過濾屏障正常，為甚麼高血糖仍可能引致糖尿？",["葡萄糖變小","載體飽和","蛋白質流失"],1,"葡萄糖本來就通過過濾屏障。當濾液中的葡萄糖負荷超出近曲小管的重吸收上限，多餘部分便隨尿液排出。"]
+ const $=id=>document.getElementById(id), put=(id,v)=>$(id).innerHTML=v, round=Math.round,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v))
+const c=meta[3],blue='#247eb4',red='#c04853',gold='#bc711d',green='#087966',purple='#8959b4'
+const txt=(x,y,v,color='#24443f',size=16)=>`<text x="${x}" y="${y}" fill="${color}" font-size="${size}" text-anchor="middle">${v}</text>`
+const rect=(x,y,w,h,col,r=13)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" rx="${r}"/>`
+const dot=(x,y,r,col,stroke='none',sw=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="${stroke}" stroke-width="${sw}"/>`
+const line=(d,col,w=3,fill='none',attr='')=>`<path d="${d}" stroke="${col}" stroke-width="${w}" fill="${fill}" stroke-linecap="round" stroke-linejoin="round" ${attr}/>`
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const svg=(body,h=365)=>`<svg viewBox="0 0 720 ${h}" role="img" aria-label="${meta[1]} 示意圖">${body}</svg>`
+const flow=(d,color,n=4,r=5,duration=2)=>repeat(n,i=>`<circle r="${r}" fill="${color}"><animateMotion path="${d}" dur="${duration}s" begin="-${i*duration/n}s" repeatCount="indefinite"/></circle>`)
+const legend=items=>`<div class="legend">${items.map(([label,col])=>`<span><i style="background:${col}"></i>${label}</span>`).join('')}</div>`
+let tab=0, timer=null, state={}, initial={},draw,step,period=900,tabNames=[],time=0
+function set(key,value){state[key]=value;render()}
+function slider(key,title,min,max,step=1,unit='',format=null){
+ return `<label><span class="row">${title}<output id="out${key}">${format?format(state[key]):state[key]+unit}</output></span><input type="range" min="${min}" max="${max}" step="${step}" value="${state[key]}" aria-label="${title}" oninput="set('${key}',+this.value)" id="s${key}"></label>`
+}
+function buttons(key,names){return `<div class="choices">${names.map((n,i)=>`<button class="${state[key]===i?'active':''}" aria-pressed="${state[key]===i}" onclick="set('${key}',${i})">${n}</button>`).join('')}</div>`}
+function toggle(key,title){return `<label><input type="checkbox" ${state[key]?'checked':''} onchange="set('${key}',this.checked)">${title}</label>`}
+function preset(o){pause();Object.assign(state,o);time=0;render()}
+function reset(){tab=0;pause();time=0;state={...initial};$('speed').value='1';render();answer(-1)}
+function changeTab(i){if(meta[0]==='3')pause();tab=i;render()}
+function pause(){clearInterval(timer);timer=null;$('play').textContent='▶ 開始'}
+function play(){if(timer){pause();return}timer=setInterval(()=>{step();render()},period/$('speed').value);$('play').textContent='Ⅱ 暫停'}
+function next(){pause();step();render()}
+function answer(i){
+ put('result',i<0?'':`<div class="hint"><b>${i===meta[6]?'答對了！':'再想一想。'}</b>${meta[7]}</div>`)
+}
+function report(stats,path,reason,hint,extra=''){
+ put('stats',stats.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join(''))
+ put('path',path.map(v=>`<span>${v}</span>`).join(' → '))
+ put('reason',reason);put('hint',hint);put('extra',extra)
+}
+function render(){
+ const focus=document.activeElement
+ put('tabs',tabNames.map((v,i)=>`<button class="${tab===i?'active':''}" aria-pressed="${tab===i}" onclick="changeTab(${i})">${v}</button>`).join(''))
+ draw()
+ if(focus?.id && $(focus.id)!==focus)$(focus.id)?.focus({preventScroll:true})
+}
+function controls(html){
+ const p=$('controls')
+ if(p.contains(document.activeElement)&&document.activeElement.type==='range'&&document.activeElement.matches(':active')){
+ const tpl=document.createElement('template');tpl.innerHTML=html
+ for(const node of tpl.content.querySelectorAll('output'))if($(node.id))put(node.id,node.textContent)
+ Array.from(tpl.content.children).forEach((node,i)=>{if(!p.children[i].contains(document.activeElement))p.children[i].replaceWith(node.cloneNode(true))});delete p.dataset.last
+ return
+ }
+ if(p.dataset.last!==html){p.innerHTML=html;p.dataset.last=html}
+}
+function setup(data,tabs,label,ms,advance,show){
+ initial=data;tabNames=tabs;period=ms;step=advance;draw=show;put('next',label)
+ if(!advance)$('tools').hidden=true
+ reset()
+}
+const pal={artery:['#9f2a44','#f97878','#cf334c','#8b1e3e'],vein:['#244e92','#69bbef','#3584cf','#264d92'],duct:['#af652f','#ffe2a2','#f5b958','#bf732e'],aqua:['#085084','#6ee1f5','#22acd7','#1463a0'],muscle:['#f69786','#d95357','#9b2c47'],wall:['#ffcbc1','#f78881','#be4661'],ovary:['#ffe7ca','#f6b896','#ce7068'],tissue:['#ffdec1','#ffc19e','#e5997a'],fat:['#fff6bf','#ffda74','#edac44'],nucleus:['#dea2dc','#9960a6','#623872'],golden:['#fff6a6','#efb440','#cd6b1c'],oxy:['#fff0eb','#ffa69a','#ec6162'],deoxy:['#e4f7ff','#92ceed','#4b8ed0'],plasma:['#ffe7e0','#ffb3ad','#f88486'],water:['#fff','#61d5fa','#0877bc']}
+const paint=k=>`url(#${k})`
+const grad=Object.entries(pal).map(([k,v])=>{
+ let radial=['water','fat','nucleus','golden','ovary','oxy','deoxy'].includes(k),g=radial?'radialGradient':'linearGradient'
+ return `<${g} id="${k}" ${radial?'cx=".35" cy=".26" r=".85"':'x2="0" y2="1"'}>${v.map((color,i)=>`<stop offset="${i/(v.length-1)}" stop-color="${color}"/>`).join('')}</${g}>`
+}).join('')
+const defs=`<defs>${grad}<filter id="shadow" x="-30%" width="160%" y="-30%" height="170%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#673343" flood-opacity=".15"/></filter><pattern id="dots" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".95" fill="#557a87" opacity=".13"/></pattern></defs>`
+const plate=(art,h=412)=>svg(defs+rect(0,0,720,h,paint('dots'),0)+art,h)
+const group=(art,a='')=>`<g ${a}>${art}</g>`
+const shadow=art=>group(art,'filter="url(#shadow)"')
+const blob=(path,key,border='#943947',w=1.7)=>line(path,border,w,paint(key))
+const ellipse=(x,y,w,h,fill,angle=0,border='none',sw=1)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${fill}" stroke="${border}" stroke-width="${sw}" transform="rotate(${angle} ${x} ${y})"/>`
+const tube=(d,key,w)=>line(d,pal[key][0],w+2)+line(d,pal[key][2],w)+line(d,pal[key][1],w*.62)+group(line(d,'white',w*.16),'opacity=".36" transform="translate(0 -1)"')
+const tag=(x,y,s,col='#21443f',w=s.length*16+22)=>group(rect(x-w/2,y-14,w,28,'#ffffffed',9)+txt(x,y+5,s,col,15),'class="pointer"')
+const pin=(x,y,u,v,s,col='#294644',w=s.length*16+20)=>group(line(`M${x} ${y}L${u+(x<u?-1:1)*w*.72} ${v}H${u}`,'white',3.7)+line(`M${x} ${y}L${u+(x<u?-1:1)*w*.72} ${v}H${u}`,col,1.35)+dot(x,y,3.6,col,'white',1.5)+tag(u,v,s,col,w),'class="pointer"')
+const cell=(x,y,a=0,r=10)=>ellipse(x,y,r,r*.7,'#be3349',a,'#a12440')+ellipse(x,y,r*.85,r*.54,'#fb7670',a)+ellipse(x,y,r*.49,r*.29,'#cf374a',a)
+const move=(d,shape,n=3,duration=3)=>repeat(n,i=>`<g>${shape}<animateMotion path="${d}" dur="${duration}s" begin="-${i*duration/n}s" repeatCount="indefinite" rotate="auto"/></g>`)
+const droplet=(x,y,r)=>group(blob('M0 -13Q-15 5 -6 10Q0 15 6 10Q15 5 0 -13Z','water','#178ac1',1)+ellipse(-3,3,2,3,'white',28),`transform="translate(${x} ${y}) scale(${r/10})"`)
+ ;(function(){
+const names=['水','鹽類','尿素','蛋白質','葡萄糖'],cols=[blue,purple,gold,red,green],stages=['超濾','重吸收','排出']
+setup({glucose:100,capacity:125,damage:false,labels:true,focus:4},['物質移動','物質收支表'],'下一階段',3200,()=>time=(time+1)%3,()=>{
+ const {glucose,capacity,damage,labels}=state
+ const incoming=[100,100,100,100,glucose],filtered=[100,100,100,damage?12:0,glucose],back=[99,98,50,0,Math.min(capacity,glucose)],out=filtered.map((v,i)=>v-back[i])
+ controls(`<div class="choices"><button onclick="reset()">正常</button><button onclick="preset({...initial,glucose:190})">高血糖</button><button onclick="preset({...initial,damage:true,focus:3})">蛋白尿</button></div>`+slider('glucose','葡萄糖過濾負荷',40,220,5)+slider('capacity','葡萄糖重吸收上限',50,200,5)+toggle('damage','腎小球過濾屏障受損')+toggle('labels','顯示分子名稱')+'<h3>追蹤物質</h3>'+buttons('focus',names))
+ const f=state.focus??4
+ const table=`<table><thead><tr><th>物質</th><th>進入濾液</th><th>重吸收</th><th>排出</th></tr></thead><tbody>${names.map((v,i)=>`<tr class="${i===f?'active':''}"><td style="color:${cols[i]}">${v}</td><td>${filtered[i]}</td><td>${back[i]}</td><td>${out[i]}</td></tr>`).join('')}</tbody></table>`
+ let art=repeat(3,i=>rect(22+232*i,13,211,34,time===i?c:'#fff')+txt(127+232*i,36,`${i+1}　${stages[i]}`,time===i?'white':c))
+ const tubule='M222 247C306 280 248 138 339 194S354 330 430 317S434 173 499 194S492 321 582 295L649 274V355'
+ art+=shadow(tube(tubule,'duct',47)+dot(163,211,94,paint('ovary'),'#bd7439',3)+dot(163,211,81,'#fff1cd','#ecae65',4))
+ art+=tube('M41 190Q88 181 145 198','artery',21)+tube('M143 170Q45 135 108 102T247 102Q301 132 354 110T468 110T615 104','artery',14)
+ art+=tube('M343 117Q375 159 424 144T530 144T659 125','vein',16)+repeat(6,i=>tube(`M${375+i*43} 113q-24 29 3 35`,'vein',5))
+ art+=repeat(6,i=>group(tube('M-24 20C-95 36 -51 -42 -12 -11S45 -86 47 -18S-23 26 -24 20','artery',11),`transform="translate(158 201) rotate(${i*46}) scale(${1-i*.061})"`))
+ art+=line('M105 247Q170 313 231 221',damage?'#b74a49':'#ba8660',4,'none',`stroke-dasharray="5 ${damage?13:3}"`)
+ const bead=i=>dot(0,0,i===3?8:i===f?6:4,cols[i],'white',1.5)
+ art+=repeat(5,i=>{
+ const x=108+i*23
+ return group(bead(i),`transform="translate(${x} 204)"`)+(filtered[i]?group(bead(i),`transform="translate(${254+i*8} ${234-i*7})"`):'')+
+ (time===0&&filtered[i]?move(`M${x} 220Q${x+12} 313 251 248`,bead(i),2,3+i*.29):'')+
+ (time===1&&back[i]?move(`M${326+i*16} ${190+i*18}L${356+i*33} 144`,bead(i),3,2.5+i*.24):'')+
+ (time===2&&out[i]?move(`M508 199Q526 325 582 295L649 274V355`,bead(i),2,2.8+i*.3):'')+
+ (out[i]?group(bead(i),`transform="translate(${641+15*(i%2)} ${302+i*11})"`):'')
+ })
+ art+=pin(153,176,184,72,'腎小球',red)+pin(125,291,106,342,'鮑曼氏囊',gold)+pin(419,314,412,373,'腎小管',gold)+pin(568,139,501,75,'圍管微血管',blue)+tag(646,385,'尿液 ↓',gold)+tag(116,382,damage?'屏障受損':'過濾屏障正常',damage?red:green)
+ if(labels)art+=tag(347,77,'追蹤 '+names[f],cols[f])
+ put('scene',tab?`<div class="pad">${table}<p class="sub">各列使用獨立的相對單位，僅比較同一種物質。</p></div>`:plate(art))
+ const why=['水因滲透作用被大量重吸收。','腎小管按身體需要重吸收鹽類。','部分尿素會被重吸收，其餘經尿液排出。',damage?'屏障受損，較多蛋白質通過並隨尿液排出。':'正常過濾屏障阻擋大部分血漿蛋白質。',out[4]?'過濾負荷超過載體容量，多餘葡萄糖留在尿液中。':'近曲小管能重吸收這次濾出的全部葡萄糖。']
+ report([['目前階段',stages[time]],['追蹤物質',names[f]],['尿糖',out[4]?'有':'無'],['尿蛋白',damage?'有':'無']],
+ [`${names[f]}濾出 ${filtered[f]}`,`重吸收 ${back[f]}`,`排出 ${out[f]}`],why[f]+' '+['腎小球的血壓推動水和小分子進入鮑曼氏囊。','有用物質經管壁返回血液，各種物質的重吸收比例不同。','此模型忽略腎小管分泌，排出量等於過濾量減去重吸收量。'][time],
+ '逐步播放時，移動的圓點表示該階段的運輸方向。圓點數量不代表物質的份量。',legend(names.map((v,i)=>[v,cols[i]])))
+})
+})()
+ </script></main></body></html>
