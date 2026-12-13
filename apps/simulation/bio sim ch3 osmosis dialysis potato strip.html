@@ -14,7 +14,7 @@
   --border: #d4dbe6;
   --text: #1a2332;
   --text-muted: #4a5a70;
-  --text-dim: #8a9ab0;
+  --text-dim: #506379;
   
   /* Precision Instrument Semantic Mapping */
   --hypo-color: #1976d2;  /* Primary Cyan / Blue */
@@ -79,7 +79,7 @@ h1::before {
   flex-wrap: wrap;
 }
 .ctrl-label {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-muted);
   font-family: var(--font-mono);
@@ -174,7 +174,7 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
   padding: 1.25rem;
 }
 .panel-title {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-family: var(--font-mono);
   color: var(--text-dim);
   text-transform: uppercase;
@@ -188,7 +188,7 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
 .panel-title::before {
   content: '■';
   color: var(--hypo-color);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
 }
 
 .tubes-row {
@@ -207,7 +207,7 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
   line-height: 1.4;
 }
 .tube-conc {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-family: var(--font-mono);
   color: var(--text-dim);
   font-weight: 500;
@@ -236,12 +236,12 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   border-right: 1px solid #e2e8f0;
 }
 .stat-line:last-child { border-right: none; }
 .stat-line span:first-child {
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   color: var(--text-dim);
   font-weight: 600;
@@ -258,7 +258,7 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
 
 .texture-chip {
   display: inline-block;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   padding: 2px 6px;
   border-radius: 3px;
   font-weight: 600;
@@ -276,7 +276,7 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
 .chart-wrap + div > div {
   font-family: var(--font-mono) !important;
   color: var(--text-muted) !important;
-  font-size: 0.7rem !important;
+  font-size: 0.75rem !important;
   font-weight: 500;
 }
 .chart-wrap + div > div:nth-child(1) span { background-color: #1976d2 !important; border-radius: 0px !important; }
@@ -305,7 +305,7 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
 }
 .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
 .info-card-label { font-size: 0.78rem; font-weight: 700; }
-.info-card-body { font-size: 0.72rem; color: var(--text-muted); line-height: 1.6; }
+.info-card-body { font-size: 0.75rem; color: var(--text-muted); line-height: 1.6; }
 
 .osmosis-note {
   background: var(--surface);
@@ -367,6 +367,13 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
+<link rel="stylesheet" href="readability.css">
+<style>
+.stat-line { font-size:13px; min-width:0 }
+.stat-line span:first-child { font-size:13px }
+.stat-line span:last-child { font-size:14px }
+
+</style>
 </head>
 <body>
 
@@ -402,12 +409,68 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
 
 </div>
 
+<style>
+#bench{box-sizing:border-box;width:min(100%,1080px);margin:16px auto;background:#f2f7f6;color:#163d44;border:1px solid #b8d6d2;border-radius:15px;padding:16px;font:15px/1.5 system-ui;text-align:left}
+#bench button,#bench select{font:inherit;cursor:pointer;background:#09695e;border:0;border-radius:9px;padding:8px 12px;color:white;margin:4px}
+#bench label{display:inline-block;margin:6px 12px 6px 0}
+#bench input{width:70px;border:1px solid #acbfc0;padding:6px;background:white;color:#163d44;border-radius:7px}
+#bench summary{cursor:pointer;font-weight:700}
+#bench table{color:#163d44;background:white;font:14px system-ui;border-collapse:collapse;width:100%;text-align:center}
+#bench td,#bench th{border-bottom:1px solid #d3e0df;padding:6px}
+#bench #pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));align-items:center;gap:10px}
+</style>
+<details id="bench" open><summary>探究實驗 · 蔗糖濃度與質量變化</summary>
+<div id="settingsB"><label>蔗糖 % <input required type="number" id="xB" min="0" max="20" step="1" value="5"></label><label>初重 g <input required type="number" id="mB" min="2" max="10" step="0.5" value="5"></label><label>分鐘 <input required type="number" id="tB" min="10" max="60" step="5" value="60"></label><select aria-label="樣本（切換會清除數據）" id="zB"><option value="10">標準樣本 A</option><option value="11.5">未知樣本 B</option><option value="8.5">未知樣本 C</option></select> 切換樣本會清除紀錄</div>
+<button id="recordB">記錄一次</button><button id="groupB">整組比較</button><button id="clearB">清除</button><button id="fileB">匯出 CSV</button>
+<div id="pair"><svg id="chartB" viewBox="0 0 470 235" style="width:100%"></svg><div id="dataB" style="max-height:240px;overflow:auto"></div></div>
+<small id="footB"></small></details>
+<script>
+(()=>{
+const potato=true, get=id=>document.getElementById(id),value=id=>Number(get(id).value)
+let rows=[]
+function measureB(x,m,t,ph,e,z){
+ if(potato){
+ const pct=(z-x)*(x<z?1.2:1.5)*(1-Math.exp(-t/25))/(1-Math.exp(-60/25))
+ return [x,m,t,+(m*(1+pct/100)).toFixed(3),+pct.toFixed(2)]
+ }
+ const activity=50*e*2**(Math.min(x-37,0)/10)*Math.exp(-(((Math.max(x-37,0)/11)**2)+((ph-7)/1.8)**2))
+ return [x,ph,e,activity>=10?+(3000/activity).toFixed(1):'>300',activity>=10?+activity.toFixed(2):null]
+}
+function run(all){
+ let fields=[...get('settingsB').querySelectorAll('input')]
+ if(!fields.every(el=>el.reportValidity()))return
+ const xs=all?(potato?[0,4,8,12,16,20]:[10,20,30,37,40,45,50,60]):[value('xB')]
+ for(let x of xs)rows.push(measureB(x,...(potato?[value('mB'),value('tB'),0,0,value('zB')]:[0,0,value('phB'),value('eB'),0])))
+ draw()
+}
+const headers=potato?['蔗糖 %','初重 g','分鐘','終重 g','變化 %']:['温度 °C','pH','酶量 ×','終點 s','活性 %']
+function draw(){
+ const last=rows.at(-1), lo=potato?-25:0,hi=potato?25:100, max=potato?20:80
+ const X=x=>45+x/max*394,Y=y=>182-(y-lo)/(hi-lo)*146
+ const points=rows.filter(r=>r[4]!=null&&r[1]===last[1]&&r[2]===last[2]).sort((a,b)=>a[0]-b[0])
+ let h='<g fill="#254954" font-size="14"><text x="8" y="19">'+(potato?'質量變化 (%)':'相對活性 (%)')+'</text>'
+ for(let j=0;j<=4;j++){
+ let v=lo+j*(hi-lo)/4
+ h+=`<path d="M45 ${Y(v)}H439" stroke="${v===0?'#206960':'#c8dcd8'}"/><text x="39" y="${Y(v)+5}" text-anchor="end">${v}</text><text text-anchor="middle" x="${X(max*j/4)}" y="203">${max*j/4}</text>`
+ }
+ get('chartB').innerHTML=h+'<text x="235" y="228" text-anchor="middle">'+(potato?'蔗糖濃度 (%)':'温度 (°C)')+'</text></g><polyline stroke="#0d7267" stroke-width="3" fill="none" points="'+points.map(r=>X(r[0])+','+Y(r[4])).join(' ')+'"/>'+points.map(r=>`<circle cx="${X(r[0])}" cy="${Y(r[4])}" r="4" fill="#b65e28"/>`).join('')
+ get('dataB').innerHTML=rows.length?'<table>'+[headers,...rows.slice().reverse()].map(r=>'<tr>'+r.map(v=>'<td>'+(v??'—')+'</td>').join('')+'</tr>').join('')+'</table>':'選「整組比較」繪製曲線。'
+ get('footB').textContent=(potato?'以相同初重及時間找出零交點。原動畫為標準樣本 A。':'獨立的澱粉酶模型。以碘液測試不再變藍黑為終點，30 秒相當於 100%。超過 300 秒不繪點，並不代表活性為零。')+' 圖中只顯示與最後一次相同控制條件的數據。數值為教學模擬。'
+ get('fileB').disabled=!rows.length
+}
+get('recordB').onclick=()=>run(false);get('groupB').onclick=()=>run(true)
+get('clearB').onclick=()=>{rows=[];draw()}
+get('fileB').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[headers,...rows].map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download=potato?'osmosis.csv':'amylase.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+if(potato)get('zB').onchange=get('clearB').onclick
+draw()
+})()
+</script>
 <div class="info-row" id="infoRow"></div>
 
 <div class="osmosis-note">
   <strong>滲透原理：</strong>
   水分子從<strong>低濃度</strong>（水較多）側，穿越半透膜淨移動至<strong>高濃度</strong>（水較少）側。
-  馬鈴薯細胞液濃度約相當於 <strong>10% 蔗糖溶液</strong>（等滲），故浸於蒸餾水時水流入、浸於 20% 蔗糖時水流出、浸於 10% 時幾乎無淨移動。
+  標準樣本 A 在此模型的等滲濃度為 <strong>10% 蔗糖溶液</strong>（等滲），故浸於蒸餾水時水流入、浸於 20% 蔗糖時水流出、浸於 10% 時幾乎無淨移動。
 </div>
 
 <script>
@@ -462,7 +525,7 @@ let animTimer = null;
 /* ── Easing ─────────────────────────────────────── */
 function ease(t) {
   const p = Math.min(t / 60, 1);
-  return p < 0.5 ? 2*p*p : -1+(4-2*p)*p;
+  return (1-Math.exp(-p*60/25))/(1-Math.exp(-60/25));
 }
 
 /* ── Chart.js setup ─────────────────────────────── */
@@ -518,21 +581,37 @@ const chart = new Chart(ctx, {
       x: {
         type: 'linear',
         min: 0, max: 60,
-        title: { display: true, text: '時間 (分鐘)', color: '#7a8099', font: { family: 'DM Mono', size: 11 } },
-        ticks: { color: '#7a8099', font: { family: 'DM Mono', size: 10 }, stepSize: 10 },
+        title: { display: true, text: '時間 (分鐘)', color: '#7a8099', font: { family: 'DM Mono', size: 12 } },
+        ticks: { color: '#7a8099', font: { family: 'DM Mono', size: 12 }, stepSize: 10 },
         grid: { color: 'rgba(255,255,255,0.05)' },
         border: { color: 'rgba(255,255,255,0.12)' },
       },
       y: {
-        title: { display: true, text: '質量改變 (%)', color: '#7a8099', font: { family: 'DM Mono', size: 11 } },
+        title: { display: true, text: '質量改變 (%)', color: '#7a8099', font: { family: 'DM Mono', size: 12 } },
         min: -20, max: 18,
-        ticks: { color: '#7a8099', font: { family: 'DM Mono', size: 10 }, callback: v => v+'%' },
+        ticks: { color: '#7a8099', font: { family: 'DM Mono', size: 12 }, callback: v => v+'%' },
         grid: { color: 'rgba(255,255,255,0.05)' },
         border: { color: 'rgba(255,255,255,0.12)' },
       }
     }
   }
 });
+function syncChartTheme() {
+  const dark = document.documentElement.classList.contains('dark');
+  const ink = dark ? '#c6d6db' : '#435e68';
+  for (const axis of Object.values(chart.options.scales)) {
+    axis.ticks.color = ink;
+    axis.title.color = ink;
+    axis.grid.color = dark ? '#38515e' : '#d5e1e6';
+  }
+  if (chart.options.plugins.legend?.labels) chart.options.plugins.legend.labels.color = ink;
+  chart.update('none');
+}
+new MutationObserver(syncChartTheme).observe(document.documentElement, {
+  attributes:true, attributeFilter:['class']
+});
+syncChartTheme();
+
 
 // Add vertical time marker annotation manually via afterDraw plugin
 const markerPlugin = {
@@ -703,7 +782,7 @@ function buildLegend() {
   wrap.style.cssText = 'display:flex;gap:14px;justify-content:center;margin-top:8px;flex-wrap:wrap';
   CONFIGS.forEach(cfg => {
     const item = document.createElement('div');
-    item.style.cssText = 'display:flex;align-items:center;gap:5px;font-size:11px;color:#7a8099;font-family:"DM Mono",monospace';
+    item.style.cssText = 'display:flex;align-items:center;gap:5px;font-size:12px;color:#7a8099;font-family:"DM Mono",monospace';
     item.innerHTML = `<span style="width:20px;height:2px;background:${cfg.color};border-radius:1px;display:inline-block"></span>${cfg.name}`;
     wrap.appendChild(item);
   });

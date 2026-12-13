@@ -31,6 +31,11 @@
     </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
+<link rel="stylesheet" href="readability.css">
+<style>
+html.dark,html.dark body {background:#0c151c}
+html.dark .glass {background:#14232c; border-color:#40606b}
+</style>
 </head>
 <body class="p-2 flex flex-col text-slate-800" style="height:100vh;">
 
@@ -38,7 +43,7 @@
     <h1 class="text-base font-bold text-slate-900 flex items-center gap-2">
         <span class="text-blue-600 text-lg">💧</span>人體水份調節與滲透調節模擬器
     </h1>
-    <p class="text-[10px] text-slate-500 mt-0.5">腎臟和水份調節 - HinHin Biology</p>
+    <p class="text-[12px] text-slate-500 mt-0.5">腎臟和水份調節 - HinHin Biology</p>
 </header>
 
 <div class="flex-1 grid gap-2 min-h-0 overflow-hidden" style="grid-template-columns:5fr 7fr;">
@@ -50,34 +55,34 @@
             <div class="mb-1.5">
                 <div class="flex justify-between items-center mb-0.5">
                     <label class="text-xs font-medium text-slate-700">水分攝取量</label>
-                    <span class="text-blue-600 font-bold bg-blue-50 px-2 py-0.5 rounded-full text-[11px]" id="val-water">1.2 升</span>
+                    <span class="text-blue-600 font-bold bg-blue-50 px-2 py-0.5 rounded-full text-[12px]" id="val-water">1.2 升</span>
                 </div>
                 <input type="range" id="input-water" min="0" max="3" step="0.1" value="1.2" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none accent-blue-600">
-                <div class="flex justify-between text-[9px] text-slate-400 mt-0.5"><span>0升 缺水</span><span>1.5升 適中</span><span>3升 過多</span></div>
+                <div class="flex justify-between text-[12px] text-slate-400 mt-0.5"><span>0升 缺水</span><span>1.5升 適中</span><span>3升 過多</span></div>
             </div>
             <div class="mb-1.5">
                 <div class="flex justify-between items-center mb-0.5">
                     <label class="text-xs font-medium text-slate-700">排汗量</label>
-                    <span class="text-orange-600 font-bold bg-orange-50 px-2 py-0.5 rounded-full text-[11px]" id="val-sweat">正常狀態</span>
+                    <span class="text-orange-600 font-bold bg-orange-50 px-2 py-0.5 rounded-full text-[12px]" id="val-sweat">正常狀態</span>
                 </div>
                 <input type="range" id="input-sweat" min="0" max="2" step="1" value="0" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none accent-orange-500">
-                <div class="flex justify-between text-[9px] text-slate-400 mt-0.5"><span>正常靜止</span><span>運動出汗</span><span>高溫多汗 🔥</span></div>
+                <div class="flex justify-between text-[12px] text-slate-400 mt-0.5"><span>正常靜止</span><span>運動出汗</span><span>高溫多汗 🔥</span></div>
             </div>
             <div class="mb-1.5">
                 <div class="flex justify-between items-center mb-0.5">
                     <label class="text-xs font-medium text-slate-700">咖啡因攝入</label>
-                    <span class="text-amber-700 font-bold bg-amber-50 px-2 py-0.5 rounded-full text-[11px]" id="val-caffeine">無</span>
+                    <span class="text-amber-700 font-bold bg-amber-50 px-2 py-0.5 rounded-full text-[12px]" id="val-caffeine">無</span>
                 </div>
                 <input type="range" id="input-caffeine" min="0" max="2" step="1" value="0" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none accent-amber-700">
-                <div class="flex justify-between text-[9px] text-slate-400 mt-0.5"><span>無</span><span>輕度 ☕</span><span>高度 ☕☕</span></div>
+                <div class="flex justify-between text-[12px] text-slate-400 mt-0.5"><span>無</span><span>輕度 ☕</span><span>高度 ☕☕</span></div>
             </div>
             <div>
                 <div class="flex justify-between items-center mb-0.5">
                     <label class="text-xs font-medium text-slate-700">酒精攝入</label>
-                    <span class="text-purple-600 font-bold bg-purple-50 px-2 py-0.5 rounded-full text-[11px]" id="val-alcohol">無</span>
+                    <span class="text-purple-600 font-bold bg-purple-50 px-2 py-0.5 rounded-full text-[12px]" id="val-alcohol">無</span>
                 </div>
                 <input type="range" id="input-alcohol" min="0" max="2" step="1" value="0" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none accent-purple-600">
-                <div class="flex justify-between text-[9px] text-slate-400 mt-0.5"><span>無</span><span>微醺 🍺</span><span>酩酊 🍺🍺</span></div>
+                <div class="flex justify-between text-[12px] text-slate-400 mt-0.5"><span>無</span><span>微醺 🍺</span><span>酩酊 🍺🍺</span></div>
             </div>
         </div>
 
@@ -90,12 +95,12 @@
                 </div>
                 <div class="w-full bg-slate-200 rounded-full h-3.5 relative overflow-hidden">
                     <div id="bar-wp" class="h-3.5 bg-emerald-500 transition-all duration-500" style="width:50%"></div>
-                    <div class="absolute inset-0 flex justify-between px-2 text-[8px] text-slate-600 font-bold items-center pointer-events-none">
+                    <div class="absolute inset-0 flex justify-between px-2 text-[12px] text-slate-600 font-bold items-center pointer-events-none">
                         <span>↓ 脫水</span><span>正常</span><span>↑ 過高</span>
                     </div>
                 </div>
             </div>
-            <div class="p-1.5 rounded-lg mb-2 text-[11px] font-medium transition-all duration-300 flex-shrink-0" id="box-osmoreceptor">
+            <div class="p-1.5 rounded-lg mb-2 text-[12px] font-medium transition-all duration-300 flex-shrink-0" id="box-osmoreceptor">
                 🧠 下丘腦滲壓感受器：<span id="text-osmoreceptor">偵測中...</span>
             </div>
             <div class="mb-2 flex-shrink-0">
@@ -112,14 +117,14 @@
                     <div id="urine-fluid" class="w-full transition-all duration-500 ease-out" style="height:40%;background-color:#FFFBE6"></div>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <p class="text-[11px] font-bold text-slate-700 mb-0.5">尿液輸出狀態</p>
-                    <p class="text-[11px] text-slate-600">排出量：<span id="urine-volume-txt" class="font-bold text-slate-800">正常</span></p>
-                    <p class="text-[11px] text-slate-600">濃縮度：<span id="urine-conc-txt" class="font-bold text-slate-800">正常</span></p>
+                    <p class="text-[12px] font-bold text-slate-700 mb-0.5">尿液輸出狀態</p>
+                    <p class="text-[12px] text-slate-600">排出量：<span id="urine-volume-txt" class="font-bold text-slate-800">正常</span></p>
+                    <p class="text-[12px] text-slate-600">濃縮度：<span id="urine-conc-txt" class="font-bold text-slate-800">正常</span></p>
                 </div>
             </div>
             <div class="flex-1 min-h-0 flex flex-col overflow-hidden">
-                <h3 class="text-[11px] font-bold text-slate-800 mb-1 flex-shrink-0">🧠 當前生理協調狀態</h3>
-                <div id="explanation-box" class="flex-1 text-[10px] leading-relaxed text-slate-700 bg-white/60 p-2 rounded-lg border border-slate-200 overflow-y-auto">計算中...</div>
+                <h3 class="text-[12px] font-bold text-slate-800 mb-1 flex-shrink-0">🧠 當前生理協調狀態</h3>
+                <div id="explanation-box" class="flex-1 text-[12px] leading-relaxed text-slate-700 bg-white/60 p-2 rounded-lg border border-slate-200 overflow-y-auto">計算中...</div>
             </div>
         </div>
     </div>
@@ -127,8 +132,8 @@
     <!-- ═════ RIGHT PANEL ═════ -->
     <div class="flex flex-col bg-white rounded-xl shadow-lg border border-slate-200 min-h-0 overflow-hidden">
         <div class="flex border-b border-slate-200 bg-slate-50 flex-shrink-0">
-            <button id="tab-macro-btn" class="flex-1 py-2 px-2 text-[11px] font-bold text-blue-600 border-b-2 border-blue-600 transition-all focus:outline-none" onclick="switchTab('macro')"> 腎臟結構圖</button>
-            <button id="tab-micro-btn" class="flex-1 py-2 px-2 text-[11px] font-bold text-slate-500 hover:text-slate-700 transition-all focus:outline-none" onclick="switchTab('micro')"> 腎元動態圖</button>
+            <button id="tab-macro-btn" class="flex-1 py-2 px-2 text-[12px] font-bold text-blue-600 border-b-2 border-blue-600 transition-all focus:outline-none" onclick="switchTab('macro')"> 腎臟結構圖</button>
+            <button id="tab-micro-btn" class="flex-1 py-2 px-2 text-[12px] font-bold text-slate-500 hover:text-slate-700 transition-all focus:outline-none" onclick="switchTab('micro')"> 腎元動態圖</button>
         </div>
 
         <!-- ═══ MACRO TAB ═══ -->
@@ -601,8 +606,8 @@ function switchTab(tab) {
     const microTab = document.getElementById('tab-micro');
     const macroBtn = document.getElementById('tab-macro-btn');
     const microBtn = document.getElementById('tab-micro-btn');
-    const on  = "flex-1 py-2 px-2 text-[11px] font-bold text-blue-600 border-b-2 border-blue-600 transition-all focus:outline-none";
-    const off = "flex-1 py-2 px-2 text-[11px] font-bold text-slate-500 hover:text-slate-700 transition-all focus:outline-none";
+    const on  = "flex-1 py-2 px-2 text-[12px] font-bold text-blue-600 border-b-2 border-blue-600 transition-all focus:outline-none";
+    const off = "flex-1 py-2 px-2 text-[12px] font-bold text-slate-500 hover:text-slate-700 transition-all focus:outline-none";
     if (tab === 'macro') {
         macroTab.style.display = 'flex'; microTab.style.display = 'none';
         macroBtn.className = on; microBtn.className = off;
@@ -626,7 +631,7 @@ function updateSimulation() {
     wp = Math.max(20, Math.min(180, wp));
     barWp.style.width = `${((wp-20)/160)*100}%`;
 
-    const baseClass = "p-1.5 rounded-lg mb-2 text-[11px] font-medium transition-all duration-300 flex-shrink-0 ";
+    const baseClass = "p-1.5 rounded-lg mb-2 text-[12px] font-medium transition-all duration-300 flex-shrink-0 ";
     if (wp < 85) {
         statusWp.className = "text-xs font-bold text-red-600";
         statusWp.innerText = `偏低（脫水 ${Math.round(wp)}）`;

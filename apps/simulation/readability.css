@@ -1,0 +1,65 @@
+/* Simulator controls and text. Keep specimen and diagram colours independent. */
+html:not(.dark) {
+  --text-dim:#506379;
+  --tx-muted:#506379;
+  --txt-dim:#506379;
+  --ink-dim:#506379;
+}
+html.dark {
+  --surface2:#1d303b;
+  --bg-hover:#243946;
+  --primary-bg:#0c151c;
+  --lab-bg:#0c151c;
+  --text-dim:#b6cbd2;
+  --text-muted:#b6cbd2;
+  --muted:#b6cbd2;
+  --tx-muted:#b6cbd2;
+  --txt-dim:#b6cbd2;
+  --ink-dim:#b6cbd2;
+}
+.simulation-library .menu-item-card p.text-gray-400,
+.simulation-library .text-center.text-gray-400 {
+  color:#506379;
+  font-size:.875rem;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+html.dark .simulation-library .menu-item-card p.text-gray-400,
+html.dark .simulation-library .text-center.text-gray-400 { color:#b6cbd2 !important }
+.simulation-library .menu-item-card > div { min-width:0 }
+:where(button,select,input,a,summary):focus-visible {
+  outline:3px solid #0b847e;
+  outline-offset:2px;
+}
+html.dark :where(button,select,input,a,summary):focus-visible { outline-color:#5eead4 }
+#bench, #reg, .stat-line { font-variant-numeric:tabular-nums }
+#bench #dataB { overflow:auto; min-width:0 }
+#bench #pair > * { min-width:0 }
+#bench :is(button,select,input), #reg :is(button,select) { min-height:40px; max-width:100% }
+#bench #chartB, #reg .plot svg {
+  background:#f8fafc;
+  color:#163d44;
+  border-radius:8px;
+}
+html.dark #bench, html.dark #reg {
+  background:#14232c;
+  color:#edf6f7;
+  border-color:#40606b;
+}
+html.dark #bench table, html.dark #reg :is(.tile,.plot,button:not(.on)) {
+  background:#1d303b;
+  color:#edf6f7;
+  border-color:#40606b;
+}
+html.dark #bench :is(td,th) { border-color:#40606b }
+html.dark #reg small { color:#b6cbd2 }
+html.dark #reg button.on, html.dark #bench button { background:#08776d; color:white }
+html.dark .stat-line .val-pos { color:#86efac !important }
+html.dark .stat-line .val-neg { color:#fda4af !important }
+html.dark .stat-line { border-color:#40606b }
+@media (max-width:600px) {
+  #bench { padding:10px }
+  #bench label { margin-inline-end:6px }
+  #reg .plot { overflow:auto }
+  #reg .plot svg { min-width:560px }
+}

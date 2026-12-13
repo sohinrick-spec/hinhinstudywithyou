@@ -28,6 +28,7 @@
     </style>
 <link rel="stylesheet" href="../../../src/ui-theme.css">
 <script defer src="../../../src/ui-theme.js"></script>
+<link rel="stylesheet" href="../readability.css">
 </head>
 <body>
     <div id="info">
@@ -37,7 +38,7 @@
         目前觀察層級: <span id="level-text">染色體</span>
     </div>
     <div id="loading">載入中...</div>
-    <div id="container"></div>
+    <style>#levels{display:flex;position:fixed;bottom:8%;left:50%;transform:translateX(-50%);z-index:100;gap:4px;padding:6px;border-radius:20px;background:#15253e}#levels button{white-space:nowrap;padding:10px 14px;border:none;border-radius:15px;color:white;background:transparent;font-size:15px;cursor:pointer}#levels button[aria-pressed=true]{background:#157771}</style><nav id="levels"><button data-zoom="chromosome">染色體</button><button data-zoom="nucleosome">核小體</button><button data-zoom="dna">DNA</button></nav><div id="container"></div>
 
     <!-- 引入 Three.js 庫 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

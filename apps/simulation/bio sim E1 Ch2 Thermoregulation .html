@@ -53,6 +53,19 @@ input[type=range].c-rose::-webkit-slider-thumb   { background:#c62828; }
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
+<link rel="stylesheet" href="readability.css">
+<style>
+html.dark .glass { background:#14232c; border-color:#40606b !important }
+html.dark [class~="text-[#1a2332]"] {color:#edf6f7}
+html.dark [class~="text-[#4a5a70]"],html.dark [class~="text-[#8a9ab0]"] {color:#b6cbd2}
+html:not(.dark) [class~="text-[#8a9ab0]"] {color:#506379}
+html.dark [class~="bg-[#f4f6f9]"],html.dark [class~="bg-[#e4e9f0]"] {background:#1d303b}
+html.dark [class~="text-[#c62828]"] {color:#fda4af}
+html.dark [class~="text-[#1976d2]"] {color:#93c5fd}
+html.dark [class~="text-[#5e35b1]"] {color:#c4b5fd}
+.glass.overflow-hidden { overflow:auto }
+
+</style>
 </head>
 <body class="flex flex-col" style="height:100dvh; min-height:560px; padding:6px 8px;">
 
@@ -60,11 +73,11 @@ input[type=range].c-rose::-webkit-slider-thumb   { background:#c62828; }
   <div>
     <h1 class="font-bold text-[#1a2332] flex items-center gap-1.5" style="font-size:14px; letter-spacing: -0.025em;">
       <span>🌡️</span>人體體溫調節機制模擬器 - HinHin Biology
-      <span class="font-mono font-medium text-[#4a5a70] bg-[#e4e9f0] border border-[#d4dbe6] px-1 rounded" style="font-size:8px; margin-left:6px;">負反饋調節</span>
+      <span class="font-mono font-medium text-[#4a5a70] bg-[#e4e9f0] border border-[#d4dbe6] px-1 rounded" style="font-size:12px; margin-left:6px;">負反饋調節</span>
     </h1>
-    <p class="text-[#4a5a70]" style="font-size:8px; margin-top:1px;">高中生物學 · 體溫調節 / 皮膚結構 / 下丘腦負反饋路徑</p>
+    <p class="text-[#4a5a70]" style="font-size:12px; margin-top:1px;">加速模型 · 熱流為相對值 · 體溫調節 / 皮膚結構 / 下丘腦負反饋路徑</p>
   </div>
-  <button id="btn-reset" class="bg-white hover:bg-[#f4f6f9] text-[#c62828] font-bold rounded border border-[#c62828] transition-colors flex-shrink-0" style="font-size:10px; padding:4px 10px; border-radius:4px;">🔄 重設</button>
+  <button id="btn-reset" class="bg-white hover:bg-[#f4f6f9] text-[#c62828] font-bold rounded border border-[#c62828] transition-colors flex-shrink-0" style="font-size:12px; padding:4px 10px; border-radius:4px;">🔄 重設</button>
 </header>
 
 <div class="flex-1 min-h-0 grid" style="gap:6px; grid-template-columns:1fr 1fr;">
@@ -74,7 +87,7 @@ input[type=range].c-rose::-webkit-slider-thumb   { background:#c62828; }
     <div id="gauge-row" class="glass rounded border border-[#d4dbe6] flex-shrink-0" style="padding:6px 10px; border-radius:4px;"></div>
 
     <div class="glass rounded flex-shrink-0 flex flex-col overflow-hidden" style="height:200px; padding:6px; border-radius:4px; border:1px solid #d4dbe6;">
-      <h2 class="font-bold text-[#1a2332] flex-shrink-0" style="font-size:9px; border-bottom:1px solid #d4dbe6; padding-bottom:4px; margin-bottom:4px; text-transform: uppercase; letter-spacing: 0.05em;">
+      <h2 class="font-bold text-[#1a2332] flex-shrink-0" style="font-size:12px; border-bottom:1px solid #d4dbe6; padding-bottom:4px; margin-bottom:4px; text-transform: uppercase; letter-spacing: 0.05em;">
         🧠 下丘腦體溫調節中樞 — 負反饋循環路徑圖
       </h2>
       <svg id="flowchart-svg" viewBox="0 0 500 238" class="flex-1 w-full min-h-0"
@@ -134,14 +147,14 @@ input[type=range].c-rose::-webkit-slider-thumb   { background:#c62828; }
     <div id="sliders-panel" class="glass rounded border border-[#d4dbe6]" style="padding:10px 12px; border-radius:4px;"></div>
 
     <div class="glass rounded border border-[#d4dbe6]" style="padding:8px 11px; border-radius:4px;">
-      <p class="font-bold" style="font-size:10px; color:#1a2332; margin-bottom:3px;">📘 學習提示</p>
-      <p style="font-size:8.5px; color:#4a5a70; line-height:1.6;">
+      <p class="font-bold" style="font-size:12px; color:#1a2332; margin-bottom:3px;">📘 學習提示</p>
+      <p style="font-size:12px; color:#4a5a70; line-height:1.6;">
         拖動滑桿，觀察皮膚血管、汗腺、豎毛肌、顫抖及甲狀腺素如何透過
         <strong style="color:#e65100;">負反饋</strong>機制維持核心體溫於
         <strong style="color:#2e7d32; font-family:'IBM Plex Mono'; font-weight:700;">37°C</strong> 調定點。
         升高環境溫度 → 散熱中樞啟動；降低溫度 → 產熱中樞啟動。
       </p>
-      <p style="font-size:8.5px; color:#c62828; font-weight:700; margin-top:3px;">
+      <p style="font-size:12px; color:#c62828; font-weight:700; margin-top:3px;">
         ⚠️ 極低溫（≤−5°C）配合強風和輕薄衣物時，負反饋機制無法維持熱平衡，體溫將持續下降。
       </p>
     </div>
@@ -149,7 +162,7 @@ input[type=range].c-rose::-webkit-slider-thumb   { background:#c62828; }
   </div><div class="flex flex-col min-h-0 overflow-y-auto" style="gap:6px;">
 
     <div class="glass rounded flex-shrink-0 flex flex-col overflow-hidden" style="height:218px; padding:6px; border-radius:4px; border:1px solid #d4dbe6;">
-      <h2 class="font-bold text-[#1a2332] flex-shrink-0" style="font-size:9px; border-bottom:1px solid #d4dbe6; padding-bottom:4px; margin-bottom:4px; text-transform: uppercase; letter-spacing: 0.05em;">
+      <h2 class="font-bold text-[#1a2332] flex-shrink-0" style="font-size:12px; border-bottom:1px solid #d4dbe6; padding-bottom:4px; margin-bottom:4px; text-transform: uppercase; letter-spacing: 0.05em;">
         🔬 皮膚橫切面 — 動態生理反應
       </h2>
       <svg id="skin-svg" viewBox="0 0 420 215" class="flex-1 w-full min-h-0"
@@ -247,30 +260,30 @@ input[type=range].c-rose::-webkit-slider-thumb   { background:#c62828; }
 
     <div class="glass rounded flex-1 min-h-0 overflow-y-auto" style="padding:10px; border-radius:4px; border:1px solid #d4dbe6;">
       <div class="flex items-center justify-between flex-shrink-0" style="margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #d4dbe6;">
-        <span style="font-size:10px; color:#4a5a70; font-weight:600; text-transform: uppercase; letter-spacing: 0.05em;">⚡ 生理調節機制</span>
-        <span id="physio-state-badge" style="font-size:9px; font-weight:700; padding:2px 8px; border-radius:4px; background:#f4f6f9; color:#2e7d32; border:1px solid #d4dbe6;">✅ 平衡</span>
+        <span style="font-size:12px; color:#4a5a70; font-weight:600; text-transform: uppercase; letter-spacing: 0.05em;">⚡ 生理調節機制</span>
+        <span id="physio-state-badge" style="font-size:12px; font-weight:700; padding:2px 8px; border-radius:4px; background:#f4f6f9; color:#2e7d32; border:1px solid #d4dbe6;">✅ 平衡</span>
       </div>
       <div class="grid grid-cols-2 gap-3" style="margin-bottom:8px;">
         <div id="muscle-box" class="rounded border border-[#d4dbe6] bg-white" style="padding:10px; border-radius:4px;">
           <div class="flex justify-between items-start">
-            <h3 class="font-bold text-[#1a2332]" style="font-size:9.5px;">🦴 骨骼肌反應</h3>
+            <h3 class="font-bold text-[#1a2332]" style="font-size:12px;">🦴 骨骼肌反應</h3>
           </div>
-          <p id="muscle-status" class="font-bold mt-1" style="font-size:8.5px; color:#4a5a70;">狀態：正常張力</p>
-          <p id="muscle-detail" class="mt-1" style="font-size:8px; color:#8a9ab0; line-height:1.4;">未觸發顫抖。肌肉維持基礎代謝產熱。</p>
+          <p id="muscle-status" class="font-bold mt-1" style="font-size:12px; color:#4a5a70;">狀態：正常張力</p>
+          <p id="muscle-detail" class="mt-1" style="font-size:12px; color:#8a9ab0; line-height:1.4;">未觸發顫抖。肌肉維持基礎代謝產熱。</p>
         </div>
         <div id="thyroid-box" class="rounded border border-[#d4dbe6] bg-white" style="padding:10px; border-radius:4px;">
           <div class="flex justify-between items-start">
-            <h3 class="font-bold text-[#1a2332]" style="font-size:9.5px;">🦋 内分泌：甲狀腺</h3>
-            <span id="thyroid-timer" class="font-mono text-[#5e35b1] font-bold" style="font-size:8px;">TIMER: 0s</span>
+            <h3 class="font-bold text-[#1a2332]" style="font-size:12px;">🦋 内分泌：甲狀腺</h3>
+            <span id="thyroid-timer" class="font-mono text-[#5e35b1] font-bold" style="font-size:12px;">動畫： 0s</span>
           </div>
-          <p id="thyroid-status" class="font-bold mt-1" style="font-size:8.5px; color:#4a5a70;">狀態：基礎分泌量</p>
-          <p id="thyroid-detail" class="mt-1" style="font-size:8px; color:#8a9ab0; line-height:1.4;">未受長期寒冷刺激，維持基礎代謝率（BMR）。</p>
+          <p id="thyroid-status" class="font-bold mt-1" style="font-size:12px; color:#4a5a70;">狀態：基礎分泌量</p>
+          <p id="thyroid-detail" class="mt-1" style="font-size:12px; color:#8a9ab0; line-height:1.4;">未受長期寒冷刺激，維持基礎代謝率（BMR）。</p>
         </div>
       </div>
       <div id="longterm-box" class="rounded border border-[#d4dbe6] bg-white" style="padding:8px 10px; border-radius:4px;">
-        <h3 class="font-bold text-[#1a2332]" style="font-size:9px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom:4px;">⏳ 長期環境適應機制（生理學延伸）</h3>
-        <p id="fat-adapt-html" class="font-medium text-[#4a5a70]" style="font-size:8.5px;">🥩 皮下脂肪：無顯著變化（環境溫度正常範圍）</p>
-        <p style="font-size:8.5px; color:#8a9ab0; line-height:1.6; margin-top:2px;">即時：神經（血管 · 汗腺）。長期：激素（甲狀腺素↑ 提升 BMR）。</p>
+        <h3 class="font-bold text-[#1a2332]" style="font-size:12px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom:4px;">⏳ 長期環境適應機制（生理學延伸）</h3>
+        <p id="fat-adapt-html" class="font-medium text-[#4a5a70]" style="font-size:12px;">🥩 皮下脂肪：無顯著變化（環境溫度正常範圍）</p>
+        <p style="font-size:12px; color:#8a9ab0; line-height:1.6; margin-top:2px;">即時：神經（血管 · 汗腺）。長期：激素（甲狀腺素↑ 提升 BMR）。</p>
       </div>
     </div>
 
@@ -399,10 +412,10 @@ function renderGaugeRow(){
     <div class="flex items-center justify-between gap-4 w-full">
       <div class="flex items-center gap-4 flex-1">
         <div class="flex flex-col">
-          <span class="text-[8px] uppercase tracking-wider text-[#8a9ab0] font-bold">CORE TEMP</span>
+          <span class="text-[12px] uppercase tracking-wider text-[#8a9ab0] font-bold">CORE TEMP</span>
           <div class="flex items-baseline gap-0.5">
             <span id="core-temp-val" class="text-xl font-bold monospace-metrics text-[#1976d2]">37.00</span>
-            <span class="text-[9px] font-bold text-[#4a5a70]">°C</span>
+            <span class="text-[12px] font-bold text-[#4a5a70]">°C</span>
           </div>
         </div>
         <div class="flex-1 px-1 flex flex-col justify-center">
@@ -410,23 +423,23 @@ function renderGaugeRow(){
             <div id="core-temp-bar" class="bg-[#1976d2] h-full rounded transition-all duration-300" style="width:50%; border-radius:2px;"></div>
             <div class="absolute border-l border-[#c62828] h-3 top-1/2 -translate-y-1/2" style="left:50.0%;"></div>
           </div>
-          <div class="flex justify-between text-[7px] text-[#8a9ab0] font-mono mt-0.5">
+          <div class="flex justify-between text-[12px] text-[#8a9ab0] font-mono mt-0.5">
             <span>34°C</span><span>37°C</span><span>41°C</span>
           </div>
         </div>
       </div>
       <div class="flex items-center gap-3 flex-shrink-0 border-l border-[#d4dbe6] pl-4">
         <div class="flex flex-col min-w-[55px]">
-          <span class="text-[7px] uppercase tracking-wider text-[#8a9ab0] font-bold">HEAT FLOW (W)</span>
-          <div class="flex justify-between mt-0.5" style="font-size:8px; font-family:'IBM Plex Mono'; font-weight:700;">
+          <span class="text-[12px] uppercase tracking-wider text-[#8a9ab0] font-bold">熱流率（相對單位）</span>
+          <div class="flex justify-between mt-0.5" style="font-size:12px; font-family:'IBM Plex Mono'; font-weight:700;">
             <span id="heatloss-val" class="text-[#1976d2]">散:0.0</span>
             <span id="netheat-val" class="text-[#4a5a70]">淨:0.0</span>
             <span id="heatgain-val" class="text-[#e65100]">產:0.0</span>
           </div>
         </div>
         <div id="health-status-box" class="flex-shrink-0 border rounded bg-white border-[#2e7d32]" style="min-width:116px; padding:4px 8px; border-radius:4px;">
-          <p id="health-status-title" style="font-size:10px;" class="font-bold text-[#2e7d32]">✅ 體溫正常</p>
-          <p id="health-status-desc" style="font-size:7.5px;" class="text-[#4a5a70] mt-0.5">正常範圍 36.5–37.5°C</p>
+          <p id="health-status-title" style="font-size:12px;" class="font-bold text-[#2e7d32]">✅ 體溫正常</p>
+          <p id="health-status-desc" style="font-size:12px;" class="text-[#4a5a70] mt-0.5">正常範圍 36.5–37.5°C</p>
         </div>
       </div>
     </div>`;
@@ -438,46 +451,46 @@ function renderSliders(){
     <div class="grid" style="grid-template-columns:1fr 1fr 1fr; gap:6px 14px;">
       <div>
         <div class="flex justify-between items-baseline" style="margin-bottom:2px;">
-          <span class="text-[9px] font-medium text-[#1a2332]">🌡️ 環境溫度</span>
-          <span id="val-envTemp" class="text-[9px] text-[#e65100] font-bold font-mono">25°C</span>
+          <span class="text-[12px] font-medium text-[#1a2332]">🌡️ 環境溫度</span>
+          <span id="val-envTemp" class="text-[12px] text-[#e65100] font-bold font-mono">25°C</span>
         </div>
-        <input type="range" id="input-envTemp" min="-10" max="50" step="1" value="25" class="c-orange">
-        <div class="flex justify-between font-mono" style="margin-top:2px; font-size:7.5px; color:#8a9ab0;"><span>-10°C</span><span>50°C</span></div>
+        <div style="display:flex;gap:6px;font-size:12px;margin:4px 0"><button onclick="presetClimate(-10)">寒冷 −10°C</button><button onclick="presetClimate(25)">室温 25°C</button><button onclick="presetClimate(40)">炎熱 40°C</button></div><input type="range" id="input-envTemp" min="-10" max="50" step="1" value="25" class="c-orange">
+        <div class="flex justify-between font-mono" style="margin-top:2px; font-size:12px; color:#8a9ab0;"><span>-10°C</span><span>50°C</span></div>
       </div>
       <div>
         <div class="flex justify-between items-baseline" style="margin-bottom:2px;">
-          <span class="text-[9px] font-medium text-[#1a2332]">💧 空氣濕度</span>
-          <span id="val-humidity" class="text-[9px] text-[#1976d2] font-bold font-mono">50%</span>
+          <span class="text-[12px] font-medium text-[#1a2332]">💧 空氣濕度</span>
+          <span id="val-humidity" class="text-[12px] text-[#1976d2] font-bold font-mono">50%</span>
         </div>
         <input type="range" id="input-humidity" min="0" max="100" step="1" value="50" class="c-blue">
-        <div class="flex justify-between font-mono" style="margin-top:2px; font-size:7.5px; color:#8a9ab0;"><span>乾燥</span><span>潮濕</span></div>
+        <div class="flex justify-between font-mono" style="margin-top:2px; font-size:12px; color:#8a9ab0;"><span>乾燥</span><span>潮濕</span></div>
       </div>
       <div>
         <div class="flex justify-between items-baseline" style="margin-bottom:2px;">
-          <span class="text-[9px] font-medium text-[#1a2332]">🍃 風速</span>
-          <span id="val-wind" class="text-[9px] text-[#1976d2] font-bold font-mono">1 m/s</span>
+          <span class="text-[12px] font-medium text-[#1a2332]">🍃 風速</span>
+          <span id="val-wind" class="text-[12px] text-[#1976d2] font-bold font-mono">1 m/s</span>
         </div>
         <input type="range" id="input-wind" min="0" max="15" step="0.5" value="1" class="c-cyan">
-        <div class="flex justify-between font-mono" style="margin-top:2px; font-size:7.5px; color:#8a9ab0;"><span>靜止</span><span>15 m/s</span></div>
+        <div class="flex justify-between font-mono" style="margin-top:2px; font-size:12px; color:#8a9ab0;"><span>靜止</span><span>15 m/s</span></div>
       </div>
       <div>
         <div class="flex justify-between items-baseline" style="margin-bottom:2px;">
-          <span class="text-[9px] font-medium text-[#1a2332]">🧥 衣物</span>
-          <span id="val-clothing" class="text-[9px] text-[#2e7d32] font-bold font-mono">正常</span>
+          <span class="text-[12px] font-medium text-[#1a2332]">🧥 衣物</span>
+          <span id="val-clothing" class="text-[12px] text-[#2e7d32] font-bold font-mono">正常</span>
         </div>
         <input type="range" id="input-clothing" min="0" max="2" step="1" value="1" class="c-green">
-        <div class="flex justify-between font-mono" style="margin-top:2px; font-size:7.5px; color:#8a9ab0;"><span>輕薄</span><span>厚重</span></div>
+        <div class="flex justify-between font-mono" style="margin-top:2px; font-size:12px; color:#8a9ab0;"><span>輕薄</span><span>厚重</span></div>
       </div>
       <div>
         <div class="flex justify-between items-baseline" style="margin-bottom:2px;">
-          <span class="text-[9px] font-medium text-[#1a2332]">🏃 運動量</span>
-          <span id="val-activity" class="text-[9px] text-[#c62828] font-bold font-mono">休息</span>
+          <span class="text-[12px] font-medium text-[#1a2332]">🏃 運動量</span>
+          <span id="val-activity" class="text-[12px] text-[#c62828] font-bold font-mono">休息</span>
         </div>
         <input type="range" id="input-activity" min="0" max="4" step="1" value="0" class="c-rose">
-        <div class="flex justify-between font-mono" style="margin-top:2px; font-size:7.5px; color:#8a9ab0;"><span>休息</span><span>極限</span></div>
+        <div class="flex justify-between font-mono" style="margin-top:2px; font-size:12px; color:#8a9ab0;"><span>休息</span><span>極限</span></div>
       </div>
       <div class="flex items-center justify-center rounded bg-[#f4f6f9] border border-[#d4dbe6]" style="padding:4px; border-radius:4px;">
-        <p style="font-size:8px; color:#4a5a70; text-align:center; line-height:1.5;">調整五項<br>環境與<br>生理參數</p>
+        <p style="font-size:12px; color:#4a5a70; text-align:center; line-height:1.5;">調整五項<br>環境與<br>生理參數</p>
       </div>
     </div>`;
 
@@ -848,7 +861,7 @@ function updateSkinAnatomy(){
   const env=state.envTemp;
 
   if(ts&&td&&tb&&tt){
-    tt.textContent='TIMER: '+state.thyroidTimer.toFixed(1)+'s';
+    tt.textContent='動畫： '+state.thyroidTimer.toFixed(1)+'s';
     if(state.thyroidActive){
       ts.textContent='🔥 分泌增加：甲狀腺素↑';
       tb.className='rounded border border-[#5e35b1] bg-white';
@@ -859,7 +872,7 @@ function updateSkinAnatomy(){
       ts.textContent='⏳ 寒冷調適中... 釋放路徑啟動';
       tb.className='rounded border border-[#e65100] bg-white';
       ts.style.color='#e65100';
-      td.textContent='神經中樞偵測到持續寒冷，正刺激內分泌軸線。需持續寒冷刺激 5 秒以完全活化激素效應。';
+      td.textContent='神經中樞偵測到持續寒冷，正刺激內分泌軸線。模型以 5 秒動畫代表較長的調節過程，並非真實分泌時間。';
       td.style.color='#4a5a70';
     } else{
       ts.textContent='狀態：基礎分泌量';
@@ -904,5 +917,5 @@ document.getElementById('btn-reset').addEventListener('click',resetSimulation);
 // ── RUN LOOP ──────────────────────────────────────────────────────────────
 setInterval(stepSimulation,40);
 </script>
-</body>
+<script>function presetClimate(v){const el=document.getElementById('input-envTemp');el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}</script></body>
 </html>

@@ -24,7 +24,7 @@
   --accent-ion:    #7b1fa2;
   --text-primary:  #1a2332;
   --text-secondary:#4a5a70;
-  --text-dim:      #8a9ab0;
+  --text-dim:      #506379;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -67,7 +67,7 @@ header {
   flex: 1; padding: 6px 8px;
   background: transparent; border: none; border-radius: 6px;
   color: var(--text-secondary); font-family: 'IBM Plex Sans', sans-serif;
-  font-size: 10px; font-weight: 600; letter-spacing: 0.04em;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
   cursor: pointer; transition: background 0.18s, color 0.18s; white-space: nowrap;
 }
 .tab-btn:hover { background: var(--bg-card); color: var(--text-primary); }
@@ -77,13 +77,13 @@ header {
 }
 .header-right { display:flex; align-items:center; gap:8px; }
 .status-badge {
-  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 12px;
   color: var(--accent-teal); background: rgba(0,137,123,0.08);
   border: 1px solid rgba(0,137,123,0.25);
   border-radius: 4px; padding: 4px 10px; white-space: nowrap;
 }
 .vector-toggle {
-  font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 12px;
   color: var(--text-secondary); background: var(--bg-card);
   border: 1px solid var(--border-bright);
   border-radius: 4px; padding: 4px 9px; cursor: pointer;
@@ -102,7 +102,7 @@ header {
 }
 .sidebar-section { padding: 13px 14px; border-bottom: 1px solid var(--border); }
 .section-label {
-  font-size: 9px; font-weight: 600; letter-spacing: 0.15em;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.15em;
   color: var(--text-dim); text-transform: uppercase;
   margin-bottom: 12px; font-family: 'IBM Plex Mono', monospace;
 }
@@ -112,8 +112,8 @@ header {
   display: flex; justify-content: space-between;
   align-items: baseline; margin-bottom: 5px;
 }
-.control-name { font-size: 11px; font-weight: 500; color: var(--text-primary); }
-.control-value { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--accent-cyan); }
+.control-name { font-size: 12px; font-weight: 500; color: var(--text-primary); }
+.control-value { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--accent-cyan); }
 
 input[type=range] {
   -webkit-appearance: none; appearance: none; width: 100%; height: 3px;
@@ -135,7 +135,7 @@ input[type=range]::-moz-range-thumb {
   flex: 1; padding: 6px 4px; border-radius: 5px;
   border: 1px solid var(--border-bright);
   background: var(--bg-card); color: var(--text-secondary);
-  font-family: 'IBM Plex Sans', sans-serif; font-size: 10px; font-weight: 500;
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; font-weight: 500;
   cursor: pointer; transition: all 0.15s; letter-spacing: 0.03em; text-align: center;
 }
 .toggle-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
@@ -161,13 +161,13 @@ input[type=range]::-moz-range-thumb {
   margin-bottom: 9px; margin-top: 4px;
 }
 .type-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-.type-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; }
+.type-label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
 
 .sim-controls { display: flex; gap: 5px; }
 .btn {
   flex: 1; padding: 8px 0; border: 1px solid var(--border-bright);
   border-radius: 6px; background: var(--bg-card); color: var(--text-primary);
-  font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; font-weight: 600;
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; font-weight: 600;
   cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
   letter-spacing: 0.04em;
 }
@@ -185,7 +185,7 @@ input[type=range]::-moz-range-thumb {
   border-radius: 6px; padding: 7px 9px;
 }
 .stat-label {
-  font-size: 8px; letter-spacing: 0.1em; color: var(--text-dim);
+  font-size: 12px; letter-spacing: 0.1em; color: var(--text-dim);
   text-transform: uppercase; font-family: 'IBM Plex Mono', monospace; margin-bottom: 2px;
 }
 .stat-value {
@@ -203,17 +203,17 @@ input[type=range]::-moz-range-thumb {
   padding: 6px 8px; background: var(--bg-deep); border: 1px solid var(--border);
   border-radius:6px;
 }
-.net-dir-label { font-size:9px; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:0.1em; }
-.net-dir-val { font-size:10px; font-weight:600; font-family:'IBM Plex Mono',monospace; margin-left:auto; }
+.net-dir-label { font-size:12px; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:0.1em; }
+.net-dir-val { font-size:12px; font-weight:600; font-family:'IBM Plex Mono',monospace; margin-left:auto; }
 
 .module-info { padding: 12px 14px; border-bottom: 1px solid var(--border); }
 .module-tag {
-  display: inline-block; font-size: 9px; font-weight: 600;
+  display: inline-block; font-size: 12px; font-weight: 600;
   letter-spacing: 0.1em; text-transform: uppercase;
   font-family: 'IBM Plex Mono', monospace; padding: 3px 7px;
   border-radius: 3px; margin-bottom: 7px; border: 1px solid transparent;
 }
-.module-desc { font-size: 10px; color: var(--text-secondary); line-height: 1.6; }
+.module-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
 
 .module-panel { display: none; }
 .module-panel.visible { display: block; }
@@ -226,7 +226,7 @@ input[type=range]::-moz-range-thumb {
 }
 .side-label { flex: 1; display: flex; align-items: flex-start; padding: 10px 14px; }
 .side-label span {
-  font-size: 10px; font-weight: 600; letter-spacing: 0.12em;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.12em;
   text-transform: uppercase; font-family: 'IBM Plex Mono', monospace; opacity: 0.4;
 }
 .side-label.left span  { color: var(--accent-cyan); }
@@ -261,7 +261,7 @@ input[type=range]::-moz-range-thumb {
   font-family:'IBM Plex Mono',monospace; font-size:20px; font-weight:700;
   color: var(--accent-rose); letter-spacing:0.1em; margin-bottom:6px;
 }
-.lysis-sub { font-size:11px; color:rgba(198,40,40,0.7); font-family:'IBM Plex Mono',monospace; }
+.lysis-sub { font-size:12px; color:rgba(198,40,40,0.7); font-family:'IBM Plex Mono',monospace; }
 
 .chart-wrapper {
   flex: 0 0 180px;
@@ -272,6 +272,7 @@ input[type=range]::-moz-range-thumb {
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
+<link rel="stylesheet" href="readability.css">
 </head>
 <body>
 
@@ -382,7 +383,7 @@ input[type=range]::-moz-range-thumb {
           </div>
         </div>
         <div class="control-row" id="fd-protein-info" style="margin-top:6px">
-          <div style="font-size:10px;color:var(--text-secondary);line-height:1.55" id="fd-protein-desc">
+          <div style="font-size:12px;color:var(--text-secondary);line-height:1.55" id="fd-protein-desc">
             固定開放孔道。尺寸符合的受質即時通過，運輸速率與濃度成線性關係。
           </div>
         </div>
@@ -609,7 +610,7 @@ input[type=range]::-moz-range-thumb {
       </div>
       <div class="sidebar-section">
         <div class="section-label">運輸資訊</div>
-        <div style="font-size:10px;color:var(--text-secondary);line-height:1.65">
+        <div style="font-size:12px;color:var(--text-secondary);line-height:1.65">
           載體蛋白捕獲離子 → ATP水解 → 構型改變 → 離子逆梯度釋放。ADP漂離。被動洩漏維持動態穩態。
         </div>
         <div class="net-dir-row" style="margin-top:10px">
