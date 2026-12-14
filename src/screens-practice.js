@@ -488,7 +488,7 @@ function LeaderboardScreen({ onBack, leaderboardData, userName, loadingRank }) {
 }
 
 function StatsScreen({
-  onBack, userName, leaderboardData, wrongBookCount, wrongBook,
+  onBack, userName, leaderboardData, wrongBookCount, wrongBook, follow,
   questionPool = [], onPracticeChapters, onShowWrongBook
 }) {
   const [timeRange, setTimeRange] = useState(7);
@@ -848,7 +848,7 @@ function StatsScreen({
           </div>
         </div>
 
-        <ActivityCalendar key={viewingUser} records={records} />
+        <ActivityCalendar key={viewingUser} records={records} book={activeWrongBook} follow={isViewingSelf ? follow : undefined} />
 
         {/* 1. 學習導向 KPI（已移除等級/金幣等遊戲化數據） */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">

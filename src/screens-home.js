@@ -117,7 +117,7 @@ function StartScreen({ dailyCard, petChallenge,
   leaderboardData, userName, setUserName,
   isGuest, setIsGuest, onShowShop, onShowLeaderboard,
   onShowFlipped, onShowSimulation, onShowReflection,
-  onShowStats, onShowTeacherStats,
+  onShowStats, onShowCalendar, onShowTeacherStats,
   settings, setSettings, mcqCount, allScopedCount = 0, dseScopedCount = 0, questionLoadError, onReloadQuestions,
   myAssignments, onStartAssignment, onShowAssignmentAdmin,
   cumulativeCorrect, onShowWrongBook, wrongBookCount,
@@ -502,6 +502,7 @@ function StartScreen({ dailyCard, petChallenge,
                 </div>
               )}
               <div className="bio-links">
+                {canShowStats && <button type="button" onClick={onShowCalendar}><StudyIcon name="calendar"/>學習月曆</button>}
                 {canShowStats && <button onClick={onShowStats}><StudyIcon name="stats"/>個人統計</button>}
                 <button onClick={onShowLeaderboard}><StudyIcon name="cup"/>排行榜</button>
               </div>

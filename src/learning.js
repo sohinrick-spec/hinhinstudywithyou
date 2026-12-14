@@ -252,7 +252,7 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
     }
     save(saved, true);
   }, [state, save]);
-  return {plan, record, checkpoint};
+  return {plan, record, checkpoint, follow:saved.follow};
 }
 
 function DailyLearningCard({plan, start, resume, discard, study, toggle, signedIn}) {
@@ -346,7 +346,7 @@ function ReviewActions({results, pool, onSimilar}) {
 }
 
 function monthActivity(records, month) {
-  const days = {};
+  const days = {}, details = {};
   let correct = 0, total = 0;
   for (const row of records) {
     const date = extractRecordDateStr(row);
@@ -354,40 +354,131 @@ function monthActivity(records, month) {
     if (!date.startsWith(month + '-') || !mark) continue;
     const day = Number(date.slice(-2));
     days[day] = (days[day] || 0) + mark.total;
+    const detail = details[day] ||= {correct:0, sessions:[]};
+    detail.correct += mark.score;
+    detail.sessions.push({...mark, scope:String(row[8] || ''), time:Number(row[4]) || 0});
     correct += mark.score;
     total += mark.total;
   }
-  return {days, total, active:Object.keys(days).length, rate:total ? correct / total * 100 : null};
+  return {days, details, total, active:Object.keys(days).length, rate:total ? correct / total * 100 : null};
 }
 
-function ActivityCalendar({records}) {
-  const [offset, setOffset] = useState(0);
-  const today = hkDay();
-  const [y,m] = today.split('-').map(Number);
-  const first = step => new Date(Date.UTC(y,m-1+step,1));
-  const month = step => first(step).toISOString().slice(0,7);
-  const {days, total, active, rate} = monthActivity(records, month(offset));
-  const previous = monthActivity(records, month(offset-1)).rate;
-  const delta = previous != null && rate != null ? rate-previous : null;
-  const count = (first(offset+1)-first(offset))/REVIEW_DAY;
-  return <section className="ink-panel" aria-label="溫習月曆">
+// A question due on both schedules on the same day needs only one review.
+// Outstanding reviews carry over to today instead of appearing as past attempts.
+function calendarReviews(book, follow, today) {
+  const byDate = new Map();
+  const add = (id, at) => {
+    const due = at ? getHKDateString(new Date(Number(at))) : today;
+    const date = due < today ? today : due;
+    if (!byDate.has(date)) byDate.set(date, new Set());
+    byDate.get(date).add(String(id));
+  };
+  for (const [id, entry] of Object.entries(book || {})) add(id, reviewDueAt(entry));
+  for (const item of follow || []) if (item.due) add(item.id, item.due);
+  return byDate;
+}
+
+function calendarMonth(month, offset = 0) {
+  const [year, number] = month.split('-').map(Number);
+  const start = new Date(Date.UTC(year, number - 1 + offset, 1));
+  return {
+    name:start.toISOString().slice(0,7),
+    column:1 + (start.getUTCDay() + 6) % 7,
+    length:new Date(Date.UTC(year, number + offset, 0)).getUTCDate()
+  };
+}
+
+function ActivityCalendar({records, book, follow}) {
+  const [today, setToday] = useState(hkDay);
+  const [selection, select] = useState(null);
+  useEffect(() => {
+    const update = () => setToday(hkDay());
+    const timer = setInterval(update,60000);
+    window.addEventListener('focus',update);
+    return () => { clearInterval(timer); window.removeEventListener('focus',update); };
+  }, []);
+  const date = selection || today;
+  const day = Number(date.slice(-2));
+  const month = calendarMonth(date.slice(0,7));
+  const earliest = new Date(Date.parse(today) - 89 * REVIEW_DAY).toISOString().slice(0,10);
+  const latest = calendarMonth(today.slice(0,7),1).name;
+  const previous = calendarMonth(month.name,-1).name;
+  const {days, details, total, active, rate} = useMemo(() => monthActivity(records,month.name),[records,month.name]);
+  const lastRate = useMemo(() => monthActivity(records,previous).rate,[records,previous]);
+  const reviews = useMemo(() => calendarReviews(book,follow,today),[book,follow,today]);
+  const delta = rate != null && lastRate != null && previous + '-01' >= earliest ? rate-lastRate : null;
+  const detail = details[day];
+  const due = reviews.get(date)?.size || 0;
+  function move(step) {
+    const next = calendarMonth(month.name,step).name;
+    if (next === today.slice(0,7)) return select(null);
+    const dates = next < today.slice(0,7)
+      ? records.map(extractRecordDateStr).filter(d => d.startsWith(next) && d >= earliest).sort().reverse()
+      : [...reviews.keys()].filter(d => d.startsWith(next)).sort();
+    select(dates[0] || (next + '-01' < earliest ? earliest : next + '-01'));
+  }
+  return <section className="ink-panel study-calendar" aria-label="學習月曆">
     <div className="ink-month">
-      <button aria-label="上個月" disabled={offset <= -2} onClick={() => setOffset(offset-1)}>←</button>
-      <h3 aria-live="polite">{month(offset)} 溫習月曆</h3>
-      <button aria-label="下個月" disabled={offset === 0} onClick={() => setOffset(offset+1)}>→</button>
+      <button type="button" aria-label="上個月" disabled={month.name <= earliest.slice(0,7)} onClick={() => move(-1)}>←</button>
+      <h3 aria-live="polite">{month.name.slice(0,4)} 年 {Number(month.name.slice(5))} 月<span className="embedded-calendar-label"> · 學習月曆</span></h3>
+      <button type="button" aria-label="下個月" disabled={month.name >= latest} onClick={() => move(1)}>→</button>
     </div>
-    <p>溫習 {active} 日 · 共 {total} 題 · 正確率 {rate == null ? '—' : rate.toFixed(1)+'%'}</p>
-    <p>{delta == null || offset === -2 ? '未有足夠資料比較上月' : '較上月 ' + (delta >= 0 ? '+' : '') + delta.toFixed(1) + ' 個百分點'}</p>
-    <div className="ink-calendar">
+    <div className="calendar-summary">
+      <div>學習日數<strong>{active} 日</strong></div>
+      <div>已答題目<strong>{total} 題</strong></div>
+      <div>正確率<strong>{rate == null ? '—' : rate.toFixed(1)+'%'}</strong></div>
+    </div>
+    {delta != null && <p>正確率較上月 {delta >= 0 ? '+' : ''}{delta.toFixed(1)} 個百分點</p>}
+    <div className="ink-calendar" role="group" aria-label="選擇日期">
       {Array.from('一二三四五六日', d => <span key={d}>{d}</span>)}
-      {Array.from({length:count},(_,i) =>
-        <div key={i} style={i === 0 ? {gridColumnStart:1+(first(offset).getUTCDay()+6)%7} : undefined}
-          className={days[i+1] ? 'studied' : ''} aria-current={offset === 0 && i+1 === Number(today.slice(-2)) ? 'date' : undefined}>
-          {i+1}<strong>{days[i+1] ? days[i+1]+'題' : ''}</strong>
-        </div>)}
+      {Array.from({length:month.length},(_,i) => {
+        const n = i + 1;
+        const key = month.name + '-' + String(n).padStart(2,'0');
+        const pending = reviews.get(key)?.size || 0;
+        return <button type="button" key={key} disabled={key < earliest}
+          style={i === 0 ? {gridColumnStart:month.column} : undefined}
+          aria-label={key + '，已答 ' + (days[n] || 0) + ' 題，待重溫 ' + pending + ' 題'}
+          className={days[n] ? 'studied' : ''} aria-current={key === today ? 'date' : undefined}
+          aria-pressed={date === key} onClick={() => select(key === today ? null : key)}>
+          <span>{n}{pending > 0 && <b aria-hidden="true">○</b>}</span>
+          <strong>{days[n] ? days[n]+'題' : ''}</strong>
+        </button>;
+      })}
     </div>
-    <small>按香港日期統計近 90 日已同步嘅 MC 成績。粗框為今日。</small>
+    <div className="calendar-key">
+      <small>已答題數 · ○ 待重溫</small>
+      <button type="button" disabled={date === today} onClick={() => select(null)}>今日</button>
+    </div>
+    <div className="calendar-detail" aria-live="polite">
+      <h4>{Number(month.name.slice(5))} 月 {day} 日{date === today ? ' · 今日' : ''}</h4>
+      {due > 0 && <p>待重溫 {due} 題，包含錯題或一週重測。</p>}
+      {detail ? <>
+        <p>完成 {detail.sessions.length} 次練習 · 答啱 {detail.correct} / {days[day]} 題 · {(100*detail.correct/days[day]).toFixed(1)}%</p>
+        <ul>{detail.sessions.map((session,i) => <li key={i}>
+          <span>{session.scope || 'MC 練習'}</span>
+          <strong>{session.score} / {session.total}</strong>
+          <span>{session.time > 0 ? formatTime(session.time) : '—'}</span>
+        </li>)}</ul>
+      </> : date <= today ? <p>呢日未有已同步嘅 MC 練習。</p> : !due && <p>呢日暫時未有到期重溫。</p>}
+    </div>
+    <small>按香港日期顯示近 90 日已同步嘅 MC 成績。過期未完成嘅重溫會計入今日。</small>
   </section>;
+}
+
+function PersonalCalendar({userName, data, error, retry, book, follow, onBack, onStats}) {
+  const records = useMemo(() => getStudentRecords(data?.records,userName),[data,userName]);
+  const heading = useRef(null);
+  useEffect(() => { heading.current?.focus(); },[]);
+  return <div className="personal-calendar">
+    <div className="calendar-header">
+      <button type="button" onClick={onBack} aria-label="返回主頁"><StudyIcon name="back"/></button>
+      <h2 tabIndex={-1} ref={heading}>個人學習月曆</h2>
+      <button type="button" onClick={onStats}>個人統計</button>
+    </div>
+    {error && <div role="status">暫時未能更新練習紀錄。<button className="ink-action" onClick={() => retry({fresh:true})}>重試</button></div>}
+    {data ? <ActivityCalendar records={records} book={book} follow={follow} /> :
+      !error && <p role="status">正在載入學習紀錄…</p>}
+  </div>;
 }
 
 function ImprovementBoard({rows, loading}) {

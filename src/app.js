@@ -129,7 +129,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
 
   const {scoreQueue, pendingSubmitCount, saveScoreQueue, uploadPendingScores, queueAssignment} =
     useSubmissions(userName, isGuest, isOnline, toast, refetchLeaderboard, currentRunScore, setCurrentRunSubmittedAt);
-  const {plan, record, checkpoint} = useDailyLearning(userName, questionPool, wrongBook,
+  const {plan, record, checkpoint, follow} = useDailyLearning(userName, questionPool, wrongBook,
     gameState, leaderboardData || leaderboardError, bankSource);
   const runId = useRef(null);
   const runOwner = useRef(null);
@@ -1087,6 +1087,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
               onShowPetArena={() => setGameState('pet-arena')}
               onShowShop={() => setGameState('shop')}
               onShowLeaderboard={() => setGameState('leaderboard')}
+              onShowCalendar={() => setGameState('calendar')}
               onShowStats={() => setGameState('stats')}
               onShowTeacherStats={() => requireAdmin('teacher_stats')}
               onShowAssignmentAdmin={() => requireAdmin('assignment_admin')}
@@ -1145,9 +1146,18 @@ const [mySkipCards, setMySkipCards] = useState(0);
           </motion.div>
         )}
 
+        {gameState === 'calendar' && (
+          <motion.div key="calendar" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="w-full max-w-3xl">
+            <PersonalCalendar key={userName} userName={userName} data={leaderboardData}
+              error={leaderboardError} retry={refetchLeaderboard} book={wrongBook} follow={follow}
+              onBack={() => setGameState('start')} onStats={() => setGameState('stats')} />
+          </motion.div>
+        )}
+
         {gameState === 'stats' && (
           <motion.div key="stats" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} className="w-full flex justify-center">
             <StatsScreen
+              follow={follow}
               onBack={() => setGameState('start')}
               userName={userName}
               leaderboardData={leaderboardData}

@@ -109,3 +109,6 @@
   .bio-mode small span {display:block}
   .bio-reward {text-wrap:pretty}
 }
+@media(max-width:420px) {
+  .bio-links button {flex-direction:column;gap:4px;font-size:13px;min-height:56px}
+}

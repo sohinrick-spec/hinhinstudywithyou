@@ -243,3 +243,33 @@ test('progress compare-and-set returns a newer snapshot on conflict and isolates
   assert.equal(progress.studyProgress_({sub:'b'},{}).revision,0);
   assert.equal(locks,0);
 });
+
+test('calendar uses Monday-first columns, leap days and year rollover',()=>{
+  assert.equal(progress.calendarMonth('2024-01').column,1);
+  assert.equal(progress.calendarMonth('2024-02').length,29);
+  assert.equal(progress.calendarMonth('2025-02').length,28);
+  assert.equal(progress.calendarMonth('2026-12',1).name,'2027-01');
+  assert.equal(progress.calendarMonth('2027-01',-1).name,'2026-12');
+});
+
+test('calendar groups overdue questions today and deduplicates coinciding Hong Kong dates',()=>{
+  const today='2026-12-14';
+  const midnight=Date.parse('2026-12-14T16:00:00Z');
+  const due=progress.calendarReviews({
+    1:{nextReviewAt:midnight},2:{nextReviewAt:midnight-1},3:{}
+  },[{id:1,due:midnight},{id:'3',due:midnight-10*day},{id:'4',due:0}],today);
+  assert.deepEqual([...due.get(today)],['2','3']);
+  assert.deepEqual([...due.get('2026-12-15')],['1']);
+  assert.equal(due.size,2);
+});
+
+test('calendar details preserve each score, duration and practice scope within a day',()=>{
+  const a=[null,'A',0,5,65000,0,'20mc','2026-12-02','Ch.2'];
+  const b=[null,'A',4,5,31000,80,'20mc','2026-12-02','每日溫習'];
+  const m=progress.monthActivity([a,b,[null,'A',9,5,0,0,'20mc','2026-12-02']],'2026-12');
+  assert.equal(m.details[2].correct,4);
+  assert.equal(m.details[2].sessions.length,2);
+  assert.equal(m.details[2].sessions[0].time,65000);
+  assert.equal(m.details[2].sessions[1].scope,'每日溫習');
+  assert.equal(m.rate,40);
+});

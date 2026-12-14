@@ -954,6 +954,7 @@ const DailyTrendChart = memo(function DailyTrendChart({ data, height = 220 }) {
 
 // Shared line icons keep the main navigation usable without the icon CDN.
 const studyGlyphs = {
+  calendar:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h1m3 0h1m3 0h1m-9 3h1m3 0h1',
   back:'M20 12H4m7-7-7 7 7 7',
   open:'M14 3h7v7m0-7L10 14M10 5H4v15h15v-6',
   grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
