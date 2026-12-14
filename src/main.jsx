@@ -1,5 +1,6 @@
 import './styles/main.css';
 import './ui-theme.css';
+import './styles/home.css';
 import './version-check.js';
 import 'virtual:hinhin-app';
 import './notification.js';

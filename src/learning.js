@@ -129,25 +129,28 @@ function DailyLearningCard({plan, start, study, toggle, signedIn}) {
   if (!plan) return null;
   const {questions, due, weak, done, streak, last} = plan;
   const count = questions.length;
-  return <section className="my-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 p-4 text-left text-emerald-950 dark:text-emerald-100 border border-emerald-200 dark:border-emerald-800">
-    <div className="flex items-center justify-between gap-2">
-      <h2 className="font-bold">{done ? '✓ 今日計劃已完成' : '今日溫習計劃'}</h2>
-      {done && <small>連續 {streak} 日 {streak >= 7 && '🏆'}</small>}
+  return <section className="bio-daily" aria-label="今日計劃">
+    <div className="bio-banner">
+      <img className="bio-art" alt="" src="./assets/study-flask.svg"/>
+      <div className="bio-duration"><StudyIcon name="clock"/>
+        {count ? `約 ${Math.ceil(count * 0.8)} 分鐘` : '每日練習'}
+        {done && ` · 連續 ${streak} 日 ${streak >= 7 ? '🏆' : ''}`}
+      </div>
+      <h1>{done ? '今日計劃已完成' : '今日溫習計劃'}</h1>
+      {done && <p>今次答啱 {last}，聽日再一齊溫！</p>}
+      {count > 0 && <>
+        <p>到期錯題 {due} · 弱項 {weak} · 綜合 {count-due-weak}</p>
+        <button type="button" onClick={() => start(questions)}>
+          {done ? '再練習' : '開始'} {count} 題 <StudyIcon name="arrow"/>
+        </button>
+      </>}
     </div>
-    {done && <p className="text-sm mt-1">🐾 今次答啱 {last}，聽日再一齊溫！</p>}
-    {count > 0 && <>
-      <p className="text-sm my-2">到期錯題 {due} · 弱項 {weak} · 綜合 {count-due-weak}　約 {Math.ceil(count*0.8)} 分鐘</p>
-      <button type="button" className="w-full min-h-11 font-bold rounded-xl bg-emerald-700 text-white" onClick={() => start(questions)}>
-        {done ? '再練習' : '開始'} {count} 題
-      </button>
-      {signedIn && <p className="text-xs mt-2">🐾 每日首次完成並同步可得 1 份寵物糧。按時重溫答對可增加親密度。</p>}
-    </>}
-    <fieldset className="mt-3 flex gap-2 text-sm">
-      <legend className="sr-only">自主練習模式</legend>
-      {['學習模式','快速模式'].map((name,i) => <button key={name} type="button"
-        className={'flex-1 rounded-lg min-h-11 border ' + (study === !i ? 'bg-emerald-800 text-white' : 'border-emerald-400')}
-        aria-pressed={study === !i} onClick={() => toggle(!i)}>{name}</button>)}
-    </fieldset>
-    <p className="text-xs mt-2">{study ? '自主練習答錯時停低睇解釋。' : '答題後自動前進，完成後再檢討。'} 老師任務維持快速模式。</p>
+    <div className="bio-mode">
+      <label><select aria-label="自主練習模式" value={study ? 'study' : 'quick'} onChange={e => toggle(e.target.value === 'study')}>
+        <option value="study">學習模式</option><option value="quick">快速模式</option>
+      </select><StudyIcon name="down"/></label>
+      <small>{study ? '答錯時暫停睇詳解' : '自動跳到下一題'}。<span>老師任務沿用快速模式。</span></small>
+    </div>
+    {signedIn && count > 0 && <div className="bio-reward">每日首次完成並同步獲 1 份寵物糧，重溫到期題答對加親密度。</div>}
   </section>;
 }

@@ -714,7 +714,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     }
   }, [adminModal.pwd, adminModal.target]);
 
-  const canShowWrongBookBtn = gameState === 'start' && userName && userName !== "訪客 (未登入)";
+  const atHome = gameState === 'start' && !!userName;
 
   const isEmbeddedApp = gameState === 'flipped' || gameState === 'simulation' || gameState === 'reflection';
   const showAppShell  = gameState !== 'playing' && gameState !== 'pet-arena' && gameState !== 'flashcards';
@@ -731,7 +731,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
   const isRevisionTabActive = !isEmbeddedApp && gameState !== 'pet-arena';
 
   return (
-    <div className={`study-app app-shell-bg min-h-[100dvh] flex flex-col transition-colors duration-300 relative ${showAppShell && !isEmbeddedApp ? 'pb-20 md:pb-6' : ''}`}>
+    <div className={`study-app ${atHome ? "bio-home" : ""} app-shell-bg min-h-[100dvh] flex flex-col transition-colors duration-300 relative ${showAppShell && !isEmbeddedApp ? 'pb-20 md:pb-6' : ''}`}>
 
       <NetworkStatusToast isOnline={isOnline} justReconnected={justReconnected} />
 
@@ -745,12 +745,12 @@ const [mySkipCards, setMySkipCards] = useState(0);
               onClick={() => setGameState('start')}
               className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl pr-1"
             >
-              <img
+              {atHome ? <span className="bio-logo"><StudyIcon name="leaf"/></span> : <img
                 src="https://i.imgur.com/wZLVI47.jpeg"
                 referrerPolicy="no-referrer"
                 alt="軒軒陪你溫Bio"
                 className="w-8 h-8 rounded-xl object-cover shadow-sm group-hover:scale-105 transition-transform"
-              />
+              />}
               <div className="text-left leading-tight">
                 <span className="block text-sm sm:text-base font-extrabold tracking-tight text-gray-900 dark:text-white">
                   軒軒陪你溫Bio
@@ -777,7 +777,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
                         : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/40'
                     }`}
                   >
-                    <i className={`fas ${tab.icon} text-xs`}></i>
+                    {atHome ? <StudyIcon name={tab.id}/> : <i className={`fas ${tab.icon} text-xs`}></i>}
                     <span>{tab.label}</span>
                   </button>
                 );
@@ -825,7 +825,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
                 </button>
               )}
 
-              {!isEmbeddedApp && (
+              {!isEmbeddedApp && !atHome && (
                 <>
                   {isSignedInReal && (
                     <button
@@ -884,7 +884,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
                   aria-label="管理員登入"
                   className="h-9 w-9 rounded-xl bg-white/80 dark:bg-slate-800 border border-gray-200/80 dark:border-slate-700 text-gray-600 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-slate-700 flex items-center justify-center transition"
                 >
-                  <i className="fas fa-user-shield text-sm"></i>
+                  <StudyIcon name="admin"/>
                 </button>
               )}
 
@@ -896,7 +896,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
                 onClick={() => setIsDark(!isDark)}
                 className="theme-toggle h-9 w-9 rounded-xl bg-white/80 dark:bg-slate-800 border border-gray-200/80 dark:border-slate-700 text-gray-600 dark:text-yellow-400 hover:bg-indigo-50 dark:hover:bg-slate-700 flex items-center justify-center transition"
               >
-                {isDark ? <i className="fas fa-sun text-sm"></i> : <i className="fas fa-moon text-sm"></i>}
+                <StudyIcon name={isDark ? "sun" : "moon"}/>
               </button>
             </div>
           </div>
@@ -1218,7 +1218,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
                       : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
                   }`}
                 >
-                  <i className={`fas ${tab.icon} text-base leading-none mb-1`}></i>
+                  {atHome ? <StudyIcon name={tab.id}/> : <i className={`fas ${tab.icon} text-base leading-none mb-1`}></i>}
                   <span className="text-[10px] leading-none">{tab.mobileLabel}</span>
                 </button>
               );

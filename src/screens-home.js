@@ -192,6 +192,162 @@ function StartScreen({ dailyCard, petChallenge,
     : "開始 Flash card 關鍵字溫習（20 張／輪）";
 
   const isLoggedIn = Boolean(userName);
+  const scopePanel = revisionMethod && (
+    <section id={`scope-${revisionMethod}`} className="space-y-3 pt-2 border-t border-gray-200/70 dark:border-slate-700/70" aria-label="練習範圍">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-200">
+          選擇練習範圍
+        </h3>
+        <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+          revisionMethod === 'flashcards'
+            ? 'bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-200'
+            : 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-200'
+        }`}>
+          {revisionMethod === 'flashcards' ? 'Flash card 關鍵字溫習' : 'MC題目溫習'}
+        </span>
+      </div>
+
+      <div className="min-w-0">
+        <QuestionScopeSelector settings={settings} setSettings={setSettings} />
+      </div>
+
+      {revisionMethod === 'mcq' && (
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-bold text-gray-600 dark:text-gray-300">題目類型：</span>
+              <button
+                type="button"
+                aria-pressed={!settings.dseOnly}
+                onClick={() => setSettings((p) => ({ ...p, dseOnly: false }))}
+                className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
+                  !settings.dseOnly
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                    : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700'
+                }`}
+              >
+                📚 全部題目{allScopedCount > 0 ? ` (${allScopedCount}題)` : ''}
+              </button>
+              <button
+                type="button"
+                aria-pressed={Boolean(settings.dseOnly)}
+                onClick={() => setSettings((p) => ({ ...p, dseOnly: true }))}
+                className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
+                  settings.dseOnly
+                    ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
+                    : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700'
+                }`}
+              >
+                🎓 只做 DSE 題目 ({dseScopedCount}題)
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-bold text-gray-600 dark:text-gray-300">題數：</span>
+              {[10, 20].map((cnt) => (
+                <button
+                  key={cnt}
+                  type="button"
+                  onClick={() => setSettings((p) => ({ ...p, count: cnt }))}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
+                    sessionQCount === cnt
+                      ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                      : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {cnt} 題
+                </button>
+              ))}
+            </div>
+            {canShowStats && wrongBookCount > 0 && (
+              <button
+                type="button"
+                disabled={!canChooseScope}
+                onClick={() => onQuickStart?.('wrongSprint')}
+                className="px-3 py-1 rounded-lg text-xs font-bold border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition disabled:opacity-45"
+              >
+                🎯 直接溫習錯題 ({wrongBookCount}題)
+              </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={onStart}
+            disabled={!canStartMcq}
+            className={`w-full min-h-12 font-bold py-3 px-5 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 ${
+              canStartMcq
+                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white hover:scale-[1.01] active:scale-[0.98]'
+                : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
+            }`}
+          >
+            <span>{mcqStartBtnText}</span>
+            {canStartMcq && <i className="fas fa-arrow-right"></i>}
+          </button>
+        </div>
+      )}
+
+      {revisionMethod === 'flashcards' && (
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <span className="text-xs font-bold text-gray-600 dark:text-gray-300">翻卡方向：</span>
+            <div className="inline-flex flex-wrap gap-1.5">
+              {[
+                { id: 'term-to-def', label: '術語 → 解釋' },
+                { id: 'def-to-term', label: '解釋 → 術語' },
+                { id: 'mixed', label: '雙向混合' }
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => selectFcDirection(opt.id)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                    fcDirection === opt.id
+                      ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
+                      : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5 px-1 text-[11px] font-bold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-200 border border-sky-200 dark:border-sky-800">
+              <span className="w-2 h-2 rounded-full bg-sky-500"></span>細胞與生命分子
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">
+              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>生物與環境
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-200 border border-violet-200 dark:border-violet-800">
+              <span className="w-2 h-2 rounded-full bg-violet-500"></span>遺傳與進化
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-200 border border-rose-200 dark:border-rose-800">
+              <span className="w-2 h-2 rounded-full bg-rose-500"></span>健康與疾病
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onShowFlashcards?.({ direction: fcDirection, autoStart: true })}
+            disabled={!canStartFlashcards}
+            className={`w-full min-h-12 font-bold py-3 px-5 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 ${
+              canStartFlashcards
+                ? 'bg-gradient-to-r from-sky-600 to-emerald-600 hover:from-sky-700 hover:to-emerald-700 text-white hover:scale-[1.01] active:scale-[0.98]'
+                : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
+            }`}
+          >
+            <span>{fcStartBtnText}</span>
+            {canStartFlashcards && <i className="fas fa-arrow-right"></i>}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+
 
   return (
     <div className={`study-home w-full px-1 sm:px-3 lg:px-4 ${isLoggedIn ? 'max-w-6xl' : 'max-w-xl'}`}>
@@ -228,325 +384,12 @@ function StartScreen({ dailyCard, petChallenge,
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
-          {/* 🧩 Bento Left Column: Profile, Quick Start, Custom Scope, Assignments */}
-          <div className="lg:col-span-7 space-y-4 min-w-0">
-            <div className="glass-panel p-4 sm:p-5 rounded-3xl shadow-lg border border-white/70 dark:border-slate-700/60 space-y-3">
-              <UserProfileCard
-                user={user}
-                userName={userName}
-                currentStreak={currentStreak}
-                levelInfo={levelInfo}
-                isLoading={isProfileLoading}
-                isLoadError={isProfileError && !profileNeedsLogin}
-                isMissingUser={isProfileMissing}
-                needsLogin={profileNeedsLogin}
-                isGuest={isGuest || userName === "訪客 (未登入)"}
-                onRecover={isProfileError && !profileNeedsLogin ? onRetryProfile : undefined}
-                recoverLabel={profileNeedsLogin ? "重新登入" : "重試載入"}
-                onLogout={signOut}
-                onShowShop={onShowShop}
-              />
-              {profileNeedsLogin && (
-                <div className="pt-1 text-center">
-                  <div id="googleSignInDiv" className="flex justify-center min-h-11"></div>
-                </div>
-              )}
-              {canAccessAdmin && (
-                <div className="grid grid-cols-2 gap-2.5 pt-1" aria-label="教師工具">
-                  <button onClick={onShowTeacherStats}
-                    className="min-h-11 p-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-sm transition flex items-center justify-center gap-2 text-xs sm:text-sm font-bold">
-                    <i className="fas fa-chalkboard-teacher"></i>
-                    <span>教師儀表板</span>
-                  </button>
-                  <button onClick={onShowAssignmentAdmin}
-                    className="min-h-11 p-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white shadow-sm transition flex items-center justify-center gap-2 text-xs sm:text-sm font-bold">
-                    <i className="fas fa-paper-plane"></i>
-                    <span>任務管理</span>
-                  </button>
-                </div>
-              )}
-            </div>
-
+        <div className={profileNeedsLogin || isProfileError ? "bio-board bio-reconnect" : "bio-board"}>
+          <div className="bio-stack">
             {dailyCard}
-            {/* ⚡ One-Tap Quick Start: Step 1 Choose Method -> Step 2 Select Scope -> Start */}
-            <div className="glass-panel p-3.5 sm:p-4 rounded-3xl shadow-lg border border-white/70 dark:border-slate-700/60 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-xs">
-                    <i className="fas fa-bolt"></i>
-                  </span>
-                  <h2 className="text-sm font-extrabold text-gray-800 dark:text-gray-100">一鍵開始溫習</h2>
-                </div>
-                <span className="text-[11px] font-medium text-gray-400 dark:text-gray-500">
-                  {mcqCount === 0 && !questionLoadError
-                    ? <><i className="fas fa-spinner fa-spin mr-1"></i>載入中...</>
-                    : mcqCount === 0 && questionLoadError
-                      ? <span className="text-red-500">載入失敗</span>
-                      : `總題庫 ${mcqCount} 題`}
-                </span>
-              </div>
-
-              {questionLoadError && (
-                <div className="p-2.5 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-xl text-xs text-red-700 dark:text-red-300 flex items-center justify-between gap-2">
-                  <span><i className="fas fa-exclamation-triangle mr-1"></i>題庫載入失敗：{questionLoadError}</span>
-                  <button onClick={onReloadQuestions}
-                    className="flex-shrink-0 px-2.5 py-1 bg-red-100 dark:bg-red-900/50 hover:bg-red-200 dark:hover:bg-red-800 text-red-700 dark:text-red-200 rounded-full font-bold border border-red-300 dark:border-red-700">
-                    <i className="fas fa-rotate-right mr-1"></i>重試
-                  </button>
-                </div>
-              )}
-
-              {/* Step 1: Choose Revision Method */}
-              <div className="space-y-1.5">
-                <div className="text-xs font-bold text-gray-500 dark:text-gray-400">
-                  1. 選擇溫習方式
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {onShowFlashcards && (
-                    <button
-                      type="button"
-                      disabled={!userName}
-                      aria-pressed={revisionMethod === 'flashcards'}
-                      aria-controls="practice-scope"
-                      onClick={() => setRevisionMethod((m) => (m === 'flashcards' ? null : 'flashcards'))}
-                      className={`p-3 rounded-2xl text-left border-2 transition-all active:scale-[0.99] disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-between gap-2.5 ${
-                        revisionMethod === 'flashcards'
-                          ? 'border-sky-500 dark:border-sky-400 bg-gradient-to-br from-sky-50 via-emerald-50/70 to-rose-50/70 dark:from-sky-950/60 dark:via-emerald-950/40 dark:to-rose-950/40 ring-2 ring-sky-400/30 shadow-md'
-                          : 'border-amber-200/80 dark:border-slate-700 bg-gradient-to-br from-sky-50/70 via-emerald-50/50 to-rose-50/70 dark:from-slate-800/80 dark:to-slate-800/70 hover:border-sky-400 dark:hover:border-sky-500'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-gray-200/70 dark:border-slate-600 flex items-center justify-center text-sky-600 dark:text-sky-300 shrink-0">
-                          <i className="fas fa-layer-group text-sm"></i>
-                        </span>
-                        <div className="min-w-0">
-                          <div className="text-xs sm:text-sm font-extrabold text-gray-800 dark:text-gray-100 truncate">
-                            Flash card 關鍵字溫習
-                          </div>
-                          <div className="flex items-center gap-1.5 text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
-                            <span className="inline-flex items-center gap-0.5 shrink-0" aria-hidden="true">
-                              <span className="w-2 h-2 rounded-full bg-sky-500"></span>
-                              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                              <span className="w-2 h-2 rounded-full bg-violet-500"></span>
-                              <span className="w-2 h-2 rounded-full bg-rose-500"></span>
-                            </span>
-                            <span className="truncate">Leitner 記憶法 · 20 張／輪</span>
-                          </div>
-                        </div>
-                      </div>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                        revisionMethod === 'flashcards'
-                          ? 'bg-sky-600 text-white'
-                          : 'bg-white/90 dark:bg-slate-700 text-gray-600 dark:text-gray-200 border border-gray-200/70 dark:border-slate-600'
-                      }`}>
-                        {revisionMethod === 'flashcards' ? '已選擇' : '選擇'}
-                      </span>
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    disabled={!userName}
-                    aria-pressed={revisionMethod === 'mcq'}
-                    aria-controls="practice-scope"
-                    onClick={() => setRevisionMethod((m) => (m === 'mcq' ? null : 'mcq'))}
-                    className={`p-3 rounded-2xl text-left border-2 transition-all active:scale-[0.99] disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-between gap-2.5 ${
-                      revisionMethod === 'mcq'
-                        ? 'border-indigo-500 dark:border-indigo-400 bg-gradient-to-br from-indigo-50 to-purple-50/80 dark:from-indigo-950/60 dark:to-purple-950/40 ring-2 ring-indigo-400/30 shadow-md'
-                        : 'border-indigo-200/80 dark:border-slate-700 bg-indigo-50/60 dark:bg-slate-800/80 hover:border-indigo-400 dark:hover:border-indigo-500'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-gray-200/70 dark:border-slate-600 flex items-center justify-center text-indigo-600 dark:text-indigo-300 shrink-0">
-                        <i className="fas fa-list-check text-sm"></i>
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-xs sm:text-sm font-extrabold text-gray-800 dark:text-gray-100 truncate">
-                          MC題目溫習
-                        </div>
-                        <div className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 truncate">
-                          DSE 選擇題 · 即時詳解
-                        </div>
-                      </div>
-                    </div>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                      revisionMethod === 'mcq'
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-white/90 dark:bg-slate-700 text-gray-600 dark:text-gray-200 border border-gray-200/70 dark:border-slate-600'
-                    }`}>
-                      {revisionMethod === 'mcq' ? '已選擇' : '選擇'}
-                    </span>
-                  </button>
-                </div>
-              </div>
-
-              {!revisionMethod && (
-                <p className="text-xs text-center text-gray-500 dark:text-gray-400 py-1">
-                  點選上方溫習方式後，即可選擇章節範圍並開始溫習
-                </p>
-              )}
-
-              {/* Step 2: Select Scope & Step 3: Start */}
-              <section id="practice-scope" className="space-y-3 pt-2 border-t border-gray-200/70 dark:border-slate-700/70" hidden={!revisionMethod} aria-label="練習範圍">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-xs sm:text-sm font-bold text-gray-700 dark:text-gray-200">
-                    2. 選擇練習範圍
-                  </h3>
-                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                    revisionMethod === 'flashcards'
-                      ? 'bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-200'
-                      : 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-200'
-                  }`}>
-                    {revisionMethod === 'flashcards' ? 'Flash card 關鍵字溫習' : 'MC題目溫習'}
-                  </span>
-                </div>
-
-                <div className="min-w-0">
-                  <QuestionScopeSelector settings={settings} setSettings={setSettings} />
-                </div>
-
-                {revisionMethod === 'mcq' && (
-                  <div className="space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-xs font-bold text-gray-600 dark:text-gray-300">題目類型：</span>
-                        <button
-                          type="button"
-                          aria-pressed={!settings.dseOnly}
-                          onClick={() => setSettings((p) => ({ ...p, dseOnly: false }))}
-                          className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
-                            !settings.dseOnly
-                              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                              : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700'
-                          }`}
-                        >
-                          📚 全部題目{allScopedCount > 0 ? ` (${allScopedCount}題)` : ''}
-                        </button>
-                        <button
-                          type="button"
-                          aria-pressed={Boolean(settings.dseOnly)}
-                          onClick={() => setSettings((p) => ({ ...p, dseOnly: true }))}
-                          className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
-                            settings.dseOnly
-                              ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
-                              : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700'
-                          }`}
-                        >
-                          🎓 只做 DSE 題目 ({dseScopedCount}題)
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold text-gray-600 dark:text-gray-300">題數：</span>
-                        {[10, 20].map((cnt) => (
-                          <button
-                            key={cnt}
-                            type="button"
-                            onClick={() => setSettings((p) => ({ ...p, count: cnt }))}
-                            className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
-                              sessionQCount === cnt
-                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                                : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700'
-                            }`}
-                          >
-                            {cnt} 題
-                          </button>
-                        ))}
-                      </div>
-                      {canShowStats && wrongBookCount > 0 && (
-                        <button
-                          type="button"
-                          disabled={!canChooseScope}
-                          onClick={() => onQuickStart?.('wrongSprint')}
-                          className="px-3 py-1 rounded-lg text-xs font-bold border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition disabled:opacity-45"
-                        >
-                          🎯 直接溫習錯題 ({wrongBookCount}題)
-                        </button>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={onStart}
-                      disabled={!canStartMcq}
-                      className={`w-full min-h-12 font-bold py-3 px-5 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 ${
-                        canStartMcq
-                          ? 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white hover:scale-[1.01] active:scale-[0.98]'
-                          : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
-                      }`}
-                    >
-                      <span>{mcqStartBtnText}</span>
-                      {canStartMcq && <i className="fas fa-arrow-right"></i>}
-                    </button>
-                  </div>
-                )}
-
-                {revisionMethod === 'flashcards' && (
-                  <div className="space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-                      <span className="text-xs font-bold text-gray-600 dark:text-gray-300">翻卡方向：</span>
-                      <div className="inline-flex flex-wrap gap-1.5">
-                        {[
-                          { id: 'term-to-def', label: '術語 → 解釋' },
-                          { id: 'def-to-term', label: '解釋 → 術語' },
-                          { id: 'mixed', label: '雙向混合' }
-                        ].map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => selectFcDirection(opt.id)}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
-                              fcDirection === opt.id
-                                ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
-                                : 'bg-white dark:bg-slate-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5 px-1 text-[11px] font-bold">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-200 border border-sky-200 dark:border-sky-800">
-                        <span className="w-2 h-2 rounded-full bg-sky-500"></span>細胞與生命分子
-                      </span>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500"></span>生物與環境
-                      </span>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-200 border border-violet-200 dark:border-violet-800">
-                        <span className="w-2 h-2 rounded-full bg-violet-500"></span>遺傳與進化
-                      </span>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-200 border border-rose-200 dark:border-rose-800">
-                        <span className="w-2 h-2 rounded-full bg-rose-500"></span>健康與疾病
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => onShowFlashcards?.({ direction: fcDirection, autoStart: true })}
-                      disabled={!canStartFlashcards}
-                      className={`w-full min-h-12 font-bold py-3 px-5 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 ${
-                        canStartFlashcards
-                          ? 'bg-gradient-to-r from-sky-600 to-emerald-600 hover:from-sky-700 hover:to-emerald-700 text-white hover:scale-[1.01] active:scale-[0.98]'
-                          : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
-                      }`}
-                    >
-                      <span>{fcStartBtnText}</span>
-                      {canStartFlashcards && <i className="fas fa-arrow-right"></i>}
-                    </button>
-                  </div>
-                )}
-              </section>
-            </div>
-
-            {/* 🆕 待辦任務卡（學生端） */}
             {userName && userName !== "訪客 (未登入)" && !isTeacherUser &&
               myAssignments && myAssignments.pending.length > 0 && (
-              <div className="glass-panel p-4 rounded-3xl border-2 border-amber-300 dark:border-amber-700 bg-amber-50/90 dark:bg-amber-900/20 shadow-md">
+              <div className="bio-panel">
                 <div className="flex items-center gap-2 mb-2.5">
                   <i className="fas fa-bullhorn text-amber-600 dark:text-amber-400"></i>
                   <span className="font-bold text-amber-800 dark:text-amber-300">當前任務</span>
@@ -581,12 +424,92 @@ function StartScreen({ dailyCard, petChallenge,
                 )}
               </div>
             )}
-          </div>
+            <section className="bio-panel bio-practice" aria-label="自由練習">
+              <div className="bio-heading">
+                <h2>自由練習</h2>
+                <small>{mcqCount ? `題庫 ${mcqCount.toLocaleString()} 題` : questionLoadError ? '載入失敗' : '題庫載入中…'}</small>
+              </div>
+              {questionLoadError && (
+                <div className="p-2.5 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-xl text-xs text-red-700 dark:text-red-300 flex items-center justify-between gap-2">
+                  <span><i className="fas fa-exclamation-triangle mr-1"></i>題庫載入失敗：{questionLoadError}</span>
+                  <button onClick={onReloadQuestions}
+                    className="flex-shrink-0 px-2.5 py-1 bg-red-100 dark:bg-red-900/50 hover:bg-red-200 dark:hover:bg-red-800 text-red-700 dark:text-red-200 rounded-full font-bold border border-red-300 dark:border-red-700">
+                    <i className="fas fa-rotate-right mr-1"></i>重試
+                  </button>
+                </div>
+              )}
 
-          {/* 🧩 Bento Right Column: Interactive Pet Room + Learning Shortcuts */}
-          <div className="lg:col-span-5 space-y-4 min-w-0">
-            <div className="glass-panel p-4 sm:p-5 rounded-3xl shadow-lg border border-white/70 dark:border-slate-700/60">
-              {isSignedInProfile && !isGuest && petChallenge}
+              {[
+                ['mcq', 'MC 選擇題', '自選章節、題數及 DSE 試題', 'quiz'],
+                ['flashcards', '關鍵字閃卡', 'Leitner 記憶法 · 每輪 20 張', 'cards']
+              ].map(([id, label, hint, icon]) => {
+                if (id === 'flashcards' && !onShowFlashcards) return null;
+                const open = revisionMethod === id;
+                return <React.Fragment key={id}>
+                  <button type="button" aria-expanded={open} aria-controls={open ? `scope-${id}` : undefined}
+                    className="bio-row" onClick={() => setRevisionMethod(open ? null : id)}>
+                    <span className={'bio-tile ' + icon}><StudyIcon name={icon}/></span>
+                    <span><b>{label}</b><small>{hint}</small></span>
+                    <StudyIcon name={open ? 'up' : 'down'}/>
+                  </button>
+                  {open && scopePanel}
+                </React.Fragment>;
+              })}
+              {canShowStats && onShowWrongBook && (
+                <button type="button" className="bio-row" onClick={onShowWrongBook}>
+                  <span className="bio-tile book"><StudyIcon name="book"/></span>
+                  <span><b>錯題本</b><small>分日重溫及錯因筆記</small></span>
+                  <strong>{wrongBookCount} 題</strong><StudyIcon name="right"/>
+                </button>
+              )}
+
+            </section>
+          </div>
+          <aside className="bio-stack">
+            <section className="bio-panel bio-account" aria-label="個人進度">
+              <UserProfileCard
+                user={user}
+                userName={userName}
+                currentStreak={currentStreak}
+                levelInfo={levelInfo}
+                isLoading={isProfileLoading}
+                isLoadError={isProfileError && !profileNeedsLogin}
+                isMissingUser={isProfileMissing}
+                needsLogin={profileNeedsLogin}
+                isGuest={isGuest || userName === "訪客 (未登入)"}
+                onRecover={isProfileError && !profileNeedsLogin ? onRetryProfile : undefined}
+                recoverLabel={profileNeedsLogin ? "重新登入" : "重試載入"}
+                onLogout={signOut}
+                onShowShop={onShowShop}
+              />
+              {profileNeedsLogin && (
+                <div className="pt-1 text-center">
+                  <div id="googleSignInDiv" className="flex justify-center min-h-11"></div>
+                </div>
+              )}
+              {canAccessAdmin && (
+                <div className="grid grid-cols-2 gap-2.5 pt-1" aria-label="教師工具">
+                  <button onClick={onShowTeacherStats}
+                    className="bio-teacher">
+                    <i className="fas fa-chalkboard-teacher"></i>
+                    <span>教師儀表板</span>
+                  </button>
+                  <button onClick={onShowAssignmentAdmin}
+                    className="bio-teacher">
+                    <i className="fas fa-paper-plane"></i>
+                    <span>任務管理</span>
+                  </button>
+                </div>
+              )}
+              <div className="bio-links">
+                {canShowStats && <button onClick={onShowStats}><StudyIcon name="stats"/>個人統計</button>}
+                <button onClick={onShowLeaderboard}><StudyIcon name="cup"/>排行榜</button>
+              </div>
+            </section>
+            <section className="bio-panel bio-pet">
+              <div className="bio-heading"><h2>寵物小家</h2>
+                {isSignedInProfile && !isGuest && !isProfileError && <small>點擊寵物互動</small>}
+              </div>
               {isSignedInProfile && !isGuest && !isProfileLoading && !isProfileError ? (
                 <PetRoom key={userName} userName={userName} demo={petRoomDemo} profileLevel={levelInfo.level} onWalletChange={onRetryProfile} />
               ) : (
@@ -598,50 +521,9 @@ function StartScreen({ dailyCard, petChallenge,
                   </p>
                 </div>
               )}
-            </div>
-
-            <div className="glass-panel p-4 rounded-3xl shadow-lg border border-white/70 dark:border-slate-700/60">
-              <div className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2.5 px-1">學習紀錄與工具</div>
-              <div className="grid grid-cols-3 gap-2.5">
-                <button onClick={onShowLeaderboard}
-                  className="font-bold py-3 px-2 rounded-2xl border border-indigo-200/80 dark:border-indigo-800 text-indigo-600 dark:text-indigo-300 bg-indigo-50/60 dark:bg-indigo-950/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-all flex flex-col items-center justify-center gap-1 text-xs">
-                  <i className="fas fa-trophy text-base"></i>
-                  <span>排行榜</span>
-                </button>
-                {canShowStats ? (
-                  <button onClick={onShowStats}
-                    className="font-bold py-3 px-2 rounded-2xl border border-emerald-200/80 dark:border-emerald-800 text-emerald-600 dark:text-emerald-300 bg-emerald-50/60 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-all flex flex-col items-center justify-center gap-1 text-xs">
-                    <i className="fas fa-chart-line text-base"></i>
-                    <span>個人統計</span>
-                  </button>
-                ) : (
-                  <button disabled
-                    className="font-bold py-3 px-2 rounded-2xl border border-gray-200/70 dark:border-gray-700 text-gray-400 dark:text-gray-600 bg-gray-50/70 dark:bg-gray-800/50 text-xs flex flex-col items-center justify-center gap-1 cursor-not-allowed">
-                    <i className="fas fa-chart-line text-base"></i>
-                    <span>個人統計</span>
-                  </button>
-                )}
-                {canShowStats && onShowWrongBook ? (
-                  <button onClick={onShowWrongBook}
-                    className="relative font-bold py-3 px-2 rounded-2xl border border-rose-200/80 dark:border-rose-800 text-rose-600 dark:text-rose-300 bg-rose-50/60 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-all flex flex-col items-center justify-center gap-1 text-xs">
-                    <i className="fas fa-book-bookmark text-base"></i>
-                    <span>錯題本</span>
-                    {wrongBookCount > 0 && (
-                      <span className="bubble-pop absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 bg-rose-500 text-white text-[10px] rounded-full flex items-center justify-center font-bold border-2 border-white dark:border-gray-800 shadow">
-                        {wrongBookCount > 99 ? '99+' : wrongBookCount}
-                      </span>
-                    )}
-                  </button>
-                ) : (
-                  <button disabled
-                    className="font-bold py-3 px-2 rounded-2xl border border-gray-200/70 dark:border-gray-700 text-gray-400 dark:text-gray-600 bg-gray-50/70 dark:bg-gray-800/50 text-xs flex flex-col items-center justify-center gap-1 cursor-not-allowed">
-                    <i className="fas fa-book-bookmark text-base"></i>
-                    <span>錯題本</span>
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
+              {isSignedInProfile && !isGuest && petChallenge}
+            </section>
+          </aside>
         </div>
       )}
 

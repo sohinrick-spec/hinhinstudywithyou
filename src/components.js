@@ -274,66 +274,14 @@ const UserProfileCard = memo(function UserProfileCard({ user, userName, currentS
   const teacher = isTeacher(userName);
   const showStatus = !isLoading && (isLoadError || isGuest || isMissingUser || needsLogin);
   return (
-    <div className="bg-white dark:bg-gray-800 border-2 border-indigo-100 dark:border-indigo-800 rounded-xl p-4 shadow-sm transition-all relative overflow-hidden mb-2">
-      <button onClick={onShowShop}
-        className="absolute top-3 right-3 p-2 rounded-full shadow-sm transition transform z-20 bg-yellow-100 dark:bg-yellow-900/50 hover:bg-yellow-200 dark:hover:bg-yellow-800 text-yellow-700 dark:text-yellow-400 hover:scale-110"
-        title="進入商店" aria-label="進入商店">
-        <i className="fas fa-shopping-cart"></i>
-      </button>
-      <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-indigo-50 dark:bg-indigo-900/20 rounded-full opacity-50"></div>
-
-      <div className="flex justify-between items-start mb-3 relative z-10 pr-10">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="relative flex-shrink-0">
-            <i className="fas fa-user-circle text-4xl text-indigo-500 dark:text-indigo-400 bg-white dark:bg-gray-800 rounded-full"></i>
-            {!isLoading && user && currentStreak > 0 && (
-              <span className="absolute -top-1 -right-2 text-[10px] bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-full px-1.5 py-0.5 border border-white dark:border-gray-800 font-bold shadow-sm z-20">
-                🔥{currentStreak}
-              </span>
-            )}
-          </div>
-          <div className="min-w-0">
-            <div className="font-bold text-gray-800 dark:text-gray-100 text-lg leading-tight flex flex-wrap items-center gap-2">
-              <span className="break-words">{shortenName(userName)}</span>
-              {teacher && (
-                <span className="text-[10px] bg-gradient-to-r from-amber-500 to-orange-500 text-white px-2 py-0.5 rounded-full font-bold">
-                  👨‍🏫 老師
-                </span>
-              )}
-              {!isLoading && user && user.shields > 0 && (
-                <span className="text-sm text-blue-600 dark:text-blue-400" title="防斷火盾牌">🛡️ {user.shields}</span>
-              )}
-            </div>
-
-            {isLoading ? (
-              <div className="mt-1 flex items-center gap-2 text-xs bg-indigo-50 dark:bg-indigo-900/50 text-indigo-500 dark:text-indigo-300 px-2 py-1 rounded-full">
-                <i className="fas fa-spinner fa-spin" aria-hidden="true"></i>
-                <span>正在載入已保存的進度…</span>
-              </div>
-            ) : user ? (
-              <div className="text-xs text-indigo-600 dark:text-indigo-300 font-bold mt-1 flex items-center bg-indigo-50 dark:bg-indigo-900/50 px-2 py-1 rounded-full inline-block">
-                <i className="fas fa-medal mr-1" aria-hidden="true"></i>{levelInfo.title}
-              </div>
-            ) : null}
-          </div>
+    <>
+      <div className="bio-identity">
+        <span className="bio-avatar" aria-hidden="true">{Array.from(shortenName(userName) || '?')[0]}</span>
+        <div><b>{shortenName(userName)}{teacher && ' · 老師'}</b>
+          <small>{isLoading ? '正在載入進度…' : user ? levelInfo.title : ''}</small>
         </div>
-        <button onClick={onLogout}
-          className="text-xs text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 transition-colors flex flex-col items-center bg-white dark:bg-transparent p-1 rounded z-20 relative min-w-[44px] min-h-[44px] justify-center">
-          <i className="fas fa-sign-out-alt mb-1" aria-hidden="true"></i>登出
-        </button>
+        <button type="button" onClick={onLogout}>登出</button>
       </div>
-
-      {isLoading ? (
-        <div className="relative z-10 mb-2 flex items-center gap-2 text-sm font-bold text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-700 inline-block px-3 py-2 rounded-md skeleton-pulse">
-          <i className="fas fa-coins" aria-hidden="true"></i>
-          <span>正在載入金幣…</span>
-        </div>
-      ) : user ? (
-        <div className="relative z-10 mb-2 flex items-center gap-1 text-sm font-bold text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/30 inline-block px-3 py-2 rounded-md">
-          <i className="fas fa-coins" aria-hidden="true"></i> 金幣: {user.coins}
-        </div>
-      ) : null}
-
       {showStatus && (
         <div role="status" className={isLoadError ? "relative z-10 mb-3 p-3 rounded-xl border border-amber-200 bg-amber-50 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200" : "relative z-10 mb-3 p-3 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-300"}>
           <div className="flex items-start gap-2">
@@ -360,31 +308,24 @@ const UserProfileCard = memo(function UserProfileCard({ user, userName, currentS
         </div>
       )}
 
-      {isLoading ? (
-        <div className="mt-2 relative z-10">
-          <div className="flex justify-between text-xs font-medium text-gray-400 dark:text-gray-500 mb-1.5">
-            <span className="skeleton-pulse">本級進度載入中…</span>
-            <span className="skeleton-pulse">距離下級 -- 題</span>
-          </div>
-          <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-3 border border-gray-200 dark:border-gray-600 overflow-hidden shadow-inner">
-            <div className="bg-gradient-to-r from-gray-300 to-gray-400 dark:from-gray-600 dark:to-gray-500 h-full rounded-full skeleton-pulse" style={{ width: "40%" }}></div>
-          </div>
+
+      {user && !isLoading && <>
+        <div className="bio-heading bio-exp">
+          <small>本級 {levelInfo.currentExp} / {levelInfo.expNeeded} 題</small>
+          <small>距離 Lv.{Math.min(levelInfo.level + 1, CONFIG.LEVEL.maxLevel)} 差 {levelInfo.questionsToNextLevel} 題</small>
         </div>
-      ) : user ? (
-        <div className="mt-2 relative z-10">
-          <div className="flex justify-between items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
-            <span>本級進度 <span className="font-bold text-gray-700 dark:text-gray-200">{levelInfo.currentExp}</span> / {levelInfo.expNeeded} 題</span>
-            <span className="text-right">距離 <span className="font-bold text-indigo-600 dark:text-indigo-400">Lv.{Math.min(levelInfo.level + 1, CONFIG.LEVEL.maxLevel)}</span> 差 <span className="text-indigo-600 dark:text-indigo-400 font-bold">{levelInfo.questionsToNextLevel}</span> 題</span>
-          </div>
-          <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-3 border border-gray-200 dark:border-gray-600 overflow-hidden shadow-inner">
-            <div className="bg-gradient-to-r from-indigo-500 to-purple-500 h-full rounded-full transition-all duration-1000 ease-out relative"
-                 style={{ width: levelInfo.progressPercent + "%" }}>
-              <div className="absolute top-0 left-0 right-0 h-1 bg-white opacity-20 rounded-t-full"></div>
-            </div>
-          </div>
-        </div>
-      ) : null}
-    </div>
+        <progress aria-label="本級進度" value={levelInfo.progressPercent} max="100"/>
+      </>}
+      <div className="bio-wallet">
+        <span>{user && !isLoading && <>
+          <span>🔥 連續 {currentStreak} 日</span>
+          {user.shields > 0 && <span title="防斷火盾牌"> 🛡️ {user.shields}</span>}
+        </>}</span>
+        <button onClick={onShowShop} title="進入商店"><StudyIcon name="bag"/>
+          商店 {user && !isLoading && <b>{user.coins} 金幣</b>}
+        </button>
+      </div>
+    </>
   );
 });
 
@@ -1010,3 +951,27 @@ const DailyTrendChart = memo(function DailyTrendChart({ data, height = 220 }) {
     </div>
   );
 });
+
+// Shared line icons keep the main navigation usable without the icon CDN.
+const studyGlyphs = {
+  leaf: 'M5 19C-1 6 12 6 20 3c0 9-1 18-13 15M3 22l12-12M10 15v-4',
+  start: 'M12 6Q6 3 2 5v14q5-2 10 1 5-3 10-1V5q-4-2-10 1v14',
+  flipped: 'M3 5h18v14H3z M10 9l5 3-5 3z',
+  simulation: 'M9 3h6m-5 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8',
+  reflection: 'M13 4H4v16h16v-9 M9 15l1-4 9-9 3 3-9 9z',
+  'pet-arena': 'M14 2 4 14h7l-1 8 10-12h-7z',
+  moon: 'M21 14A9.3 9.3 0 1 1 10 3a8 8 0 0 0 11 11Z',
+  sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+  admin: 'M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM9 12l2 2 4-5',
+  quiz: 'M6 3h12q2 0 2 2v14q0 2-2 2H6q-2 0-2-2V5q0-2 2-2ZM8 8l1 1 2-2m3 1h2M8 14l1 1 2-2m3 1h2',
+  cards: 'M3 9l9-6 9 6-9 5zM3 13l9 5 9-5M3 17l9 5 9-5',
+  book: 'M5 20V6q0-3 3-3h11v18H7a2 2 0 0 1 0-4h12M10 3v8l2.5-2 2.5 2V3',
+  stats:'M3 3v18h18M7 16v-5m5 5V6m5 10V9',
+  cup:'M7 3h10v6a5 5 0 0 1-10 0zM7 5H3q0 7 5 6m9-6h4q0 7-5 6m-4 3v6m-4 1h8',
+  bag:'M5 7h14l2 14H3zM9 10V6a3 3 0 0 1 6 0v4',
+  right:'M9 6l6 6-6 6', down:'M6 9l6 6 6-6', up:'M6 15l6-6 6 6',
+  arrow:'M4 12h16m-7-7 7 7-7 7', clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2'
+};
+function StudyIcon({name}) {
+  return <svg aria-hidden="true" className="bio-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={studyGlyphs[name]}/></svg>;
+}
