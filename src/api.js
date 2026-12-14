@@ -211,8 +211,16 @@ const api = {
     return !!__ADMIN_TOKEN__;
   },
   async fetchQuestions() {
-    const [liveResponse, pastPaperQuestions, questionCorrections] = await Promise.all([
-      fetch(CONFIG.QUESTION_API_URL),
+    const readBank = async () => {
+      try {
+        const response = await fetch(CONFIG.QUESTION_API_URL, { signal: AbortSignal.timeout?.(20000) });
+        if (!response.ok) return null;
+        const rows = await response.json();
+        return Array.isArray(rows) && rows.some(isQuestionComplete) ? rows.filter(Boolean) : null;
+      } catch { return null; }
+    };
+    const [live, pastPaperQuestions, questionCorrections] = await Promise.all([
+      readBank(),
       fetch('./assets/past-paper-mcq/questions.json')
         .then(response => {
           if (!response.ok) throw new Error('Past-paper question snapshot unavailable');
@@ -226,9 +234,16 @@ const api = {
         .then(response => response.ok ? response.json() : [])
         .catch(() => [])
     ]);
-    if (!liveResponse.ok) throw new Error("題庫載入失敗");
-    const liveQuestions = await liveResponse.json();
-    if (!Array.isArray(liveQuestions)) throw new Error("題庫格式異常");
+    const cacheKey = './assets/mcq-bank-v1';
+    let cache, saved;
+    try {
+      cache = await caches.open('bio-questions-v1');
+      if (!live || !pastPaperQuestions.length) saved = await (await cache.match(cacheKey))?.json();
+    } catch { /* Private browsing can disable persistent storage. */ }
+    const cached = Array.isArray(saved) ? saved : [];
+    const liveQuestions = live || cached;
+    const supplement = pastPaperQuestions.length ? pastPaperQuestions : cached;
+    if (!liveQuestions.length && !supplement.length) throw new Error('題庫暫時無法載入，請連線後重試。');
 
     // The deployed question feed can lag behind MCQ_Pool. Prefer live rows when present.
     const liveIds = new Set(liveQuestions.map(question => String(question.id)));
@@ -241,12 +256,12 @@ const api = {
       ));
       return { ...question, ...updates };
     };
-    const combined = liveQuestions.concat(pastPaperQuestions.filter(question => !liveIds.has(String(question.id))))
+    const combined = liveQuestions.concat(supplement.filter(question => !liveIds.has(String(question.id))))
       .map(applyCorrection);
     // Remove duplicate entries within the same chapter while keeping intentional cross-chapter tags
     const seenByChapter = new Set();
     const seenIds = new Set();
-    return combined.filter(question => {
+    const questions = combined.filter(question => {
       if (!question) return false;
       const idKey = question.id != null ? String(question.id) : '';
       if (idKey && seenIds.has(idKey)) return false;
@@ -257,6 +272,11 @@ const api = {
       if (fp) seenByChapter.add(chKey);
       return true;
     });
+    if (live && (pastPaperQuestions.length || !cached.length)) {
+      try { await cache?.put(cacheKey, new Response(JSON.stringify(questions))); } catch {}
+    }
+    questions.source = live ? 'live' : cached.length ? 'saved' : 'papers';
+    return questions;
   },
   async fetchLeaderboard() {
     const res = await postMainApi_({ action: "get_home_data", adminToken: __ADMIN_TOKEN__ });
@@ -267,10 +287,10 @@ const api = {
     }
     return data;
   },
-  async submitGame({ name, score, total, time, doubleXPActive, scope, dailyPlan }) {
+  async submitGame({ name, score, total, time, submissionId, doubleXPActive, scope, dailyPlan }) {
     return postCheckedMainApi_({
       action: "submit_game",
-      name, score, total, time,
+      name, score, total, time, submissionId,
       mode: CONFIG.GAME_MODE,
       doubleXPActive, scope, dailyPlan
     });

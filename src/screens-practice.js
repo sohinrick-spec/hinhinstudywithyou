@@ -9,6 +9,7 @@ function FlashCard({ study, onNext,
   results = []
 }) {
   const toast = useToast();
+  const [confidence, setConfidence] = useState('');
   const [showAnswer, setShowAnswer] = useState(false);
   const [selectedIdx, setSelectedIdx] = useState(null);
   const [isAnswerCorrect, setIsAnswerCorrect] = useState(null);
@@ -53,8 +54,8 @@ function FlashCard({ study, onNext,
     if (soundEnabled) {
       playQuizSound(isCorrect ? (comboCount >= 2 ? 'combo' : 'correct') : 'wrong');
     }
-    onSubmit(isCorrect, item.text, item.origIdx, false, shuffledData.map(option => option.origIdx));
-  }, [showAnswer, isSkipping, data, onSubmit, soundEnabled, comboCount, shuffledData]);
+    onSubmit(isCorrect, item.text, item.origIdx, false, shuffledData.map(option => option.origIdx), confidence);
+  }, [showAnswer, isSkipping, data, onSubmit, soundEnabled, comboCount, shuffledData, confidence]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -249,7 +250,7 @@ function FlashCard({ study, onNext,
             aria-label={soundEnabled ? '關閉答題音效' : '開啟答題音效'}
             className="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-gray-500 dark:text-gray-300 flex items-center justify-center text-xs transition-colors"
           >
-            <i className={`fas ${soundEnabled ? 'fa-volume-high text-indigo-600 dark:text-indigo-300' : 'fa-volume-xmark'}`}></i>
+            <StudyIcon name={soundEnabled ? 'sound' : 'mute'}/>
           </button>
           <GameTimer startTime={startTime} />
         </div>
@@ -276,6 +277,12 @@ function FlashCard({ study, onNext,
         </div>
 
         <div className="min-w-0">
+          {!isSpeedrun && <div className="ink-confidence" role="group" aria-label="把握程度（選填）">
+            <span>把握程度 <small>選填</small></span>
+            {[['sure','有把握'],['unsure','唔肯定'],['guess','估答案']].map(([key,label]) =>
+              <button type="button" key={key} aria-pressed={confidence === key} disabled={showAnswer || isSkipping}
+                onClick={() => setConfidence(confidence === key ? '' : key)}>{label}</button>)}
+          </div>}
           <div className={`practice-option-grid grid gap-3 mb-4 ${hasOptionImages ? 'grid-cols-2' : 'grid-cols-1 md:landscape:grid-cols-2'}`}>
             {shuffledData.map((item, idx) => {
               const isSelected = idx === selectedIdx;
@@ -301,6 +308,8 @@ function FlashCard({ study, onNext,
                       {String.fromCharCode(65 + idx)}
                     </kbd>
                     <span className="text-sm text-gray-700 dark:text-gray-200 break-words whitespace-pre-line flex-1">
+                      {showAnswer && (isSelected || (study && item === correct)) &&
+                        <strong>{item === correct ? '✓ 正確　' : '✕ 答錯　'}</strong>}
                       {formatText(item.text)}
                     </span>
                   </div>
@@ -330,6 +339,7 @@ function FlashCard({ study, onNext,
         <section aria-live="polite" className="my-3 p-4 text-left rounded-2xl bg-blue-50 dark:bg-blue-950 text-blue-950 dark:text-blue-100">
           <h3 className="font-bold">正確答案 · {String.fromCharCode(65 + shuffledData.indexOf(correct))}　{formatText(correct?.text || '')}</h3>
           {correct?.img && <LoadingImage src={correct.img} alt="正確選項" className="max-h-40 object-contain bg-white" />}
+          <OptionFeedback question={data} index={shuffledData[selectedIdx]?.origIdx} />
           <p className="whitespace-pre-line mt-2">{formatText(data.explanation || data.hint || '暫未有詳解，請對照上方標示的正確選項。')}</p>
           {data.explanation_img && <LoadingImage src={data.explanation_img} alt="解釋圖片" className="max-h-64 object-contain bg-white" />}
           <button type="button" autoFocus className="mt-3 w-full bg-blue-700 text-white min-h-11 rounded-xl font-bold" onClick={onNext}>
@@ -361,16 +371,9 @@ function FlashCard({ study, onNext,
               <h3 className="text-base font-extrabold text-gray-800 dark:text-gray-100">確定退出本次練習？</h3>
             </div>
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
-              {isWrongBookMode
-                ? '退出後會直接返回主頁，你剛才已完成題目的錯題複習進度會自動保留。'
-                : isGuest
-                  ? '訪客模式退出後不會保留本次練習紀錄。'
-                  : (() => {
-                      const wrongSoFar = results.filter(r => !r.isCorrect && !r.skipped).length;
-                      return wrongSoFar > 0
-                        ? `退出後本次練習不會計算成績或建立練習紀錄，但剛才答錯的 ${wrongSoFar} 題已自動加入錯題本方便日後複習。`
-                        : '退出後本次練習不會計算成績或建立練習紀錄（答錯的題目會保留在錯題本中）。';
-                    })()}
+              {isSpeedrun ? '限時挑戰無法暫停，離開後要重新開始。'
+                : isGuest ? '進度會留喺呢部裝置，返主頁可以繼續。'
+                : '練習進度會自動儲存，完成後先計分。跨裝置續做前，請等候同步完成。'}
             </p>
             <div className="flex gap-2 pt-1">
               <button
@@ -475,6 +478,7 @@ function LeaderboardScreen({ onBack, leaderboardData, userName, loadingRank }) {
           </div>
         </div>
 
+        <ImprovementBoard rows={filterByForm(leaderboardData?.improvement || []).slice(0,20)} loading={loadingRank && !leaderboardData} />
         <button onClick={onBack} className="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-slate-500 text-gray-700 dark:text-gray-200 font-bold py-3 px-8 rounded-xl shadow transition-colors">
           <i className="fas fa-home mr-2"></i> 回到主頁
         </button>
@@ -811,7 +815,7 @@ function StatsScreen({
         <div className="flex items-center justify-between mb-5 border-b border-gray-200 dark:border-gray-700 pb-4 gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button onClick={onBack} className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 text-sm font-bold transition-colors shrink-0">
-              <i className="fas fa-arrow-left"></i>
+              <StudyIcon name="back"/>
               <span className="hidden sm:inline">返回</span>
             </button>
             <div className="min-w-0">
@@ -843,6 +847,8 @@ function StatsScreen({
             )}
           </div>
         </div>
+
+        <ActivityCalendar key={viewingUser} records={records} />
 
         {/* 1. 學習導向 KPI（已移除等級/金幣等遊戲化數據） */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">

@@ -50,6 +50,10 @@ function useSubmissions(userName, isGuest, isOnline, toast, refetchLeaderboard, 
             const response = await api.submitAssignment(payload);
             toast(response.duplicate ? '老師已收到這份功課' : '功課已提交', 'success', 3000);
           } else {
+            if (!payload.submissionId) {
+              payload.submissionId = crypto.randomUUID();
+              saveScoreQueue();
+            }
             await api.submitGame(payload);
           }
           uploaded = true;

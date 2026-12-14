@@ -1,42 +1,32 @@
 .bio-icon { flex:none; display:inline-block; vertical-align:middle }
-.bio-home.study-app {
-  --ui-bg:#f5f7f4; --ui-ink:#162f2a; --ui-muted:#586e68; --ui-border:#e0e7e2;
-  --ui-brand-strong:#106456; --ui-brand-tint:#e4f4ed;
-  background:var(--ui-bg) !important;
-}
-html.dark .bio-home.study-app {
-  --ui-bg:#0e1c1e; --ui-surface:#16292b; --ui-ink:#eff9f6; --ui-muted:#adc4c3;
-  --ui-border:#2e4446; --ui-brand-strong:#95e3cd; --ui-brand-tint:#22413d;
-  background:var(--ui-bg) !important;
-}
-.bio-home .app-topbar > div {max-width:1144px; height:68px}
+.bio-home .app-topbar > div {max-width:1120px; height:68px}
 .bio-home .app-topbar nav {border:0;background:none}
 .bio-home nav button[aria-current] {background:var(--ui-brand-tint);color:var(--ui-brand-strong);box-shadow:none}
-.bio-home .app-topbar > div > div > button {background:transparent!important;width:42px!important;height:42px!important;color:var(--ui-muted);border:0!important;box-shadow:none!important}
+.bio-home .app-topbar > div > div > button {background:transparent!important;width:44px!important;height:44px!important;color:var(--ui-muted);border:0!important;box-shadow:none!important}
 .bio-home .app-topbar > div > div > button:hover {background:var(--ui-brand-tint)!important}
 .bio-logo,.bio-avatar,.bio-tile {display:grid;place-items:center;flex:none}
 .bio-logo {width:35px;height:35px;border-radius:12px;object-fit:cover;object-position:center 34%;background:#106456;box-shadow:0 2px 8px #164d3d22}
 .bio-home main {justify-content:flex-start; padding-top:clamp(16px,4vh,48px)}
-.bio-home .study-home {max-width:1136px}
-.bio-board {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(355px,1fr);align-items:start;gap:22px}
+.bio-home .study-home {max-width:1120px}
+.bio-board {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(355px,1fr);align-items:start;gap:20px}
 .bio-stack {display:grid;gap:20px;min-width:0;grid-template-columns:minmax(0,1fr)}
 .bio-panel,.bio-daily {border-radius:22px;border:1px solid var(--ui-border);background:var(--ui-surface);box-shadow:0 3px 9px #27413905}
-.bio-panel {padding:22px}
+.bio-panel {padding:20px}
 .bio-daily {overflow:hidden}
 .bio-heading,.bio-identity,.bio-row,.bio-wallet,.bio-wallet button,.bio-mode,.bio-duration,.bio-banner button,.bio-links,.bio-links button {
   display:flex;align-items:center;gap:10px
 }
 .bio-heading,.bio-wallet {justify-content:space-between}
-.bio-heading h2 {font-size:18px;font-weight:750;letter-spacing:.01em}
+.bio-heading h2 {font-size:18px;font-weight:700;letter-spacing:.01em}
 .bio-board small,.bio-reward {font-size:13px;color:var(--ui-muted);line-height:1.6}
-.bio-banner {isolation:isolate;position:relative;background:linear-gradient(110deg,#09483f,#106053 68%,#197665);color:white;padding:30px 32px}
+.bio-banner {isolation:isolate;position:relative;background:var(--ui-bg);color:var(--ui-ink);padding:32px;border-bottom:1px solid var(--ui-border)}
 .bio-art {position:absolute;right:3%;top:4%;height:92%;width:39%;object-fit:contain;z-index:-1;pointer-events:none}
-.bio-duration {font-weight:600;color:#b7edda;font-size:14px;gap:6px}
+.bio-duration {font-weight:600;color:var(--ui-muted);font-size:14px;gap:6px}
 .bio-duration svg {width:16px;height:16px}
-.bio-banner h1 {font-size:clamp(28px,3vw,36px);font-weight:800;margin:7px 0 4px;line-height:1.35}
-.bio-banner p {font-size:14px;color:#e0f5eb;margin-top:5px}
-.bio-banner button {background:#d8f790;color:#123f32;border-radius:14px;font-weight:750;padding:13px 22px;margin-top:22px;gap:28px;transition:background .2s}
-.bio-banner button:hover {background:#e8ffb0}
+.bio-banner h1 {font-size:clamp(28px,3vw,36px);font-weight:700;margin:7px 0 4px;line-height:1.35}
+.bio-banner p {font-size:14px;color:var(--ui-muted);margin-top:5px}
+.bio-banner button {background:var(--ui-ink);color:var(--ui-bg);border-radius:14px;font-weight:700;padding:13px 22px;margin-top:22px;gap:28px;transition:background .2s}
+.bio-banner button:hover {background:var(--ui-muted)}
 .bio-mode {padding:12px 24px 0;gap:15px}
 .bio-mode label {display:flex;align-items:center;position:relative;flex:none}
 .bio-mode select {appearance:none;cursor:pointer;border:1px solid var(--ui-border);border-radius:12px;color:var(--ui-brand-strong);font-weight:700;background:var(--ui-surface);font-size:14px;padding:0 31px 0 12px;min-height:44px}
@@ -56,16 +46,14 @@ html.dark .bio-home.study-app {
 .bio-row:hover .bio-tile {transform:translateY(-2px)}
 .bio-tile {width:44px;height:44px;border-radius:14px;transition:transform .2s}
 .bio-tile svg {width:23px;height:23px}
-.bio-tile.quiz {color:#12735c;background:#def4eb}
-.bio-tile.cards {color:#5756a3;background:#efecff}
-.bio-tile.book {color:#b1592b;background:#fff0df}
+.bio-row .bio-tile {color:var(--ui-ink);background:var(--ui-surface-soft)}
 .bio-identity {margin-bottom:16px}
 .bio-avatar {border-radius:50%;width:48px;height:48px;background:var(--ui-brand-tint);font-size:20px;color:var(--ui-brand-strong);font-weight:700}
 .bio-identity b {font-size:19px;overflow-wrap:anywhere}
 .bio-identity button {font-size:13px;color:var(--ui-muted);padding:12px 4px}
 .bio-account progress {display:block;width:100%;height:7px;border-radius:8px;overflow:hidden;appearance:none;background:var(--ui-border);margin:8px 0 12px}
 .bio-account progress::-webkit-progress-bar {background:var(--ui-border)}
-.bio-account progress::-webkit-progress-value {background:#36ab87;border-radius:8px}
+.bio-account progress::-webkit-progress-value {background:var(--ui-ink)}
 .bio-wallet {font-size:13px;flex-wrap:wrap;gap:3px}
 .bio-wallet button {color:var(--ui-brand-strong);min-height:44px;gap:6px}
 .bio-wallet b {font-weight:600}
@@ -107,7 +95,7 @@ html.dark .bio-home.study-app {
 @media(max-width:370px){
   .bio-art {width:31%}
   .bio-banner p {max-width:100%;letter-spacing:-.5px}
-  .bio-row small {font-size:11px}
+  .bio-row small {font-size:12px}
 }
 .bio-practice>section {padding:14px 0 18px;border-bottom:1px solid var(--ui-border)}
 .bio-practice .bio-row[aria-expanded=true] {position:sticky;top:calc(68px + env(safe-area-inset-top,0px));z-index:5;background:var(--ui-surface)}

@@ -17,13 +17,14 @@ const MAIN_FILES = [
   { target: "Flashcards.js", source: "backend/Flashcards.gs" }
 ];
 
-const CLASP_PKG = "@google/clasp@3";
+const CLASP_PKG = "@google/clasp@3.4.1";
 
 function parseArgs(argv) {
   const args = {
     scriptId: process.env.GAS_SCRIPT_ID || "",
     reflectionScriptId: process.env.GAS_REFLECTION_SCRIPT_ID || "",
     description: "",
+    mainOnly: argv.includes("--main-only"),
     dryRun: false
   };
   for (let i = 0; i < argv.length; i++) {
@@ -50,6 +51,7 @@ function runCommand(cmd, args, options = {}) {
 }
 
 function runClasp(claspArgs, cwd) {
+  if (process.env.LOCAL_CLASP) return runCommand(process.env.LOCAL_CLASP, claspArgs, {cwd});
   return runCommand("npx", ["--yes", `--package=${CLASP_PKG}`, "clasp", ...claspArgs], {
     cwd
   });
@@ -150,6 +152,8 @@ function defaultDescription() {
 function deployMainProject({ repoRoot, scriptId, deploymentId, description, dryRun }) {
   const stagingDir = fs.mkdtempSync(path.join(os.tmpdir(), "gas-main-"));
   try {
+    const deployments = assertClaspOk(runClasp(["list-deployments", scriptId], stagingDir), "list-deployments");
+    if (!deployments.includes(deploymentId)) throw new Error("Main deployment does not belong to this project");
     console.log(`\nCloning main Apps Script project ${scriptId}...`);
     assertClaspOk(runClasp(["clone-script", scriptId], stagingDir), "clasp clone-script (main)");
 
@@ -176,18 +180,25 @@ function deployMainProject({ repoRoot, scriptId, deploymentId, description, dryR
       const existingDecls = extractTopLevelDecls(existingContent);
       const overlaps = [...existingDecls].filter(sym => ourSymbols.has(sym));
       if (overlaps.length > 0) {
-        const uniqueSyms = [...existingDecls].filter(sym => !ourSymbols.has(sym));
-        console.log(
-          `Removing stale overlapping file ${fileName} (overlaps: ${overlaps.slice(0, 6).join(", ")}${overlaps.length > 6 ? "..." : ""}${uniqueSyms.length ? `; unique: ${uniqueSyms.join(", ")}` : ""})`
-        );
-        fs.unlinkSync(fullPath);
+        throw new Error("Unexpected overlapping remote file: " + fileName);
       } else {
         console.log(`Preserving unrelated helper file: ${fileName}`);
       }
     }
 
     for (const entry of MAIN_FILES) {
-      fs.copyFileSync(path.join(repoRoot, entry.source), path.join(stagingDir, entry.target));
+      const target = path.join(stagingDir, entry.target);
+      const source = path.join(repoRoot, entry.source);
+      if (process.env.GAS_BASE_COMMIT) {
+        const previous = runCommand("git", ["show", process.env.GAS_BASE_COMMIT + ":" + entry.source]);
+        const normalize = s => s.replace(/\r\n/g, "\n").trim();
+        const remote = normalize(fs.readFileSync(target, "utf8"));
+        if (previous.status !== 0 || (remote !== normalize(previous.stdout) &&
+            remote !== normalize(fs.readFileSync(source, "utf8")))) {
+          throw new Error("Remote edits detected in " + entry.target + ". Reconcile before release.");
+        }
+      }
+      fs.copyFileSync(source, target);
     }
 
     const finalScriptFiles = fs
@@ -209,7 +220,10 @@ function deployMainProject({ repoRoot, scriptId, deploymentId, description, dryR
       runClasp(["update-deployment", deploymentId, "--description", description], stagingDir),
       "clasp update-deployment (main)"
     );
-    console.log(`Updated main Apps Script deployment ${deploymentId} (Script ID: ${scriptId}).`);
+    const after = assertClaspOk(runClasp(["list-deployments", scriptId], stagingDir), "verify deployment");
+    const match = after.split("\n").find(line => line.includes(deploymentId) && line.includes(description));
+    if (!match) throw new Error("Cannot confirm deployed version");
+    console.log("Confirmed main deployment", match.slice(match.indexOf("@")));
   } finally {
     fs.rmSync(stagingDir, { recursive: true, force: true });
   }
@@ -274,7 +288,7 @@ function main() {
   let scriptId = args.scriptId;
   let reflectionScriptId = args.reflectionScriptId;
 
-  if (!scriptId || !reflectionScriptId) {
+  if (!args.mainOnly && (!scriptId || !reflectionScriptId)) {
     const discovered = discoverScriptIds({
       main: scriptId ? "" : MAIN_DEPLOYMENT_ID,
       reflection: reflectionScriptId ? "" : REFLECTION_DEPLOYMENT_ID
@@ -305,6 +319,7 @@ function main() {
     dryRun: args.dryRun
   });
 
+  if (args.mainOnly) return;
   if (reflectionScriptId) {
     deployReflectionProject({
       repoRoot,

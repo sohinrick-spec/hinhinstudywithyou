@@ -2,13 +2,9 @@ name: Deploy Apps Script backend
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'backend/*.gs'
-      - 'apps/lesson-reflection/Code.gs'
-      - 'scripts/deploy-gas.mjs'
-      - '.github/workflows/deploy-backend.yml'
+
+# Production is released from the maintainer's machine with the local pre-push hook.
+# Manual dispatch remains available to installations with their own secrets.
 
 permissions:
   contents: read

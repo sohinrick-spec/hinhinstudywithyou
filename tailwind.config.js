@@ -12,39 +12,16 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Space Grotesk', 'Noto Sans TC', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+        sans: ['Public Sans','Inter','system-ui','sans-serif'],
+        mono: ['ui-monospace','SFMono-Regular','Consolas','monospace']
       },
-      colors: {
-        /* 主色：深青 (Deep Teal) — 取代原 indigo */
-        indigo: {
-          50:  '#eef7f7',
-          100: '#d4ecec',
-          200: '#a9d9da',
-          300: '#74c0c2',
-          400: '#40a3a6',
-          500: '#1f8a8d',
-          600: '#157175',
-          700: '#135c60',
-          800: '#144a4d',
-          900: '#143d40',
-          950: '#0a2426'
-        },
-        /* 次色：深藍青 (Deep Cerulean) — 取代原 purple */
-        purple: {
-          50:  '#eef4fb',
-          100: '#d8e5f4',
-          200: '#b4cce8',
-          300: '#84aad8',
-          400: '#5285c3',
-          500: '#3468ab',
-          600: '#26548f',
-          700: '#204575',
-          800: '#1e3b61',
-          900: '#1c3352',
-          950: '#111f34'
-        }
-      }
+      colors: Object.fromEntries(
+        'gray slate neutral stone zinc indigo blue violet purple emerald green teal cyan lime yellow amber orange red rose sky pink fuchsia'
+          .split(' ').map(name => [name, {
+            50:'#f5f3ea',100:'#e6e4da',200:'#bab9b0',300:'#bab9b0',400:'#85867e',
+            500:'#555750',600:'#40413d',700:'#32332e',800:'#292a26',900:'#20211e',950:'#171815'
+          }])
+      )
     }
   },
   plugins: []

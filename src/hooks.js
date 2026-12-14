@@ -346,6 +346,7 @@ function useLeaderboard(userName) {
 }
 
 function useQuestionPool() {
+  const [source, setSource] = useState("loading");
   const [pool, setPool] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -357,6 +358,7 @@ function useQuestionPool() {
       .then(data => {
         if (!Array.isArray(data)) throw new Error("題庫格式異常");
         setPool(data);
+        setSource(data.source || "live");
       })
       .catch(err => {
         console.error("載入題庫失敗:", err);
@@ -366,7 +368,12 @@ function useQuestionPool() {
   }, []);
 
   useEffect(() => { reload(); }, [reload]);
-  return { pool, loading, error, reload };
+  useEffect(() => {
+    if (source === 'live') return;
+    window.addEventListener('online', reload);
+    return () => window.removeEventListener('online', reload);
+  }, [source, reload]);
+  return { pool, loading, error, reload, source };
 }
 
 const autoSignInAttempted = new Set();
@@ -498,9 +505,9 @@ function useAntiCheat(gameState, currentIndex, isWrongBookMode) {
     questionStartTimeRef.current = Date.now();
   }, []);
 
-  const resetAntiCheat = useCallback(() => {
-    setTabSwitchCount(0);
-    perQuestionTimesRef.current = [];
+  const resetAntiCheat = useCallback((resume = {}) => {
+    setTabSwitchCount(resume.switches || 0);
+    perQuestionTimesRef.current = resume.times?.slice() || [];
     questionStartTimeRef.current = Date.now();
     hasWarnedRef.current = false;
   }, []);
@@ -510,13 +517,9 @@ function useAntiCheat(gameState, currentIndex, isWrongBookMode) {
   const AC = CONFIG.ANTI_CHEAT;
   const effectiveMinTimeMs = Math.min(AC.minTimeMs, Math.max(3000, Number(questionCount || 20) * 1500));
 
-  // 🆕 [C3 修復] 拆成兩個獨立條件：時間過短「或」正確率過低都算可疑
-  //     原本用 && 只在「又快又錯」時才擋；現在「亂蒙到 50% 但 10 秒答完」也會被擋
+  // Accuracy is an outcome, never evidence of cheating.
   if (timeUsed <= effectiveMinTimeMs) {
     reasons.push(`整局時間過短（${(timeUsed/1000).toFixed(1)} 秒，低於最低 ${(effectiveMinTimeMs/1000).toFixed(1)} 秒門檻）`);
-  }
-  if (accuracy < AC.minAccuracy) {
-    reasons.push(`正確率過低（${(accuracy*100).toFixed(1)}%，低於最低 ${AC.minAccuracy*100}% 門檻）`);
   }
 
   let tooFast = 0;
@@ -539,5 +542,5 @@ function useAntiCheat(gameState, currentIndex, isWrongBookMode) {
   };
 }, [tabSwitchCount]);
 
-  return { tabSwitchCount, recordAnswerTime, resetAntiCheat, getCheatReport };  // 🆕 補這行
+  return { tabSwitchCount, perQuestionTimesRef, recordAnswerTime, resetAntiCheat, getCheatReport };  // 🆕 補這行
 }           

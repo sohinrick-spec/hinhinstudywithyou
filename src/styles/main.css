@@ -1,28 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 body {
-  font-family: 'Space Grotesk', 'Noto Sans TC', sans-serif;
+  font-family: 'Public Sans', Inter, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
 }
 
-.app-shell-bg {
-  background:
-    radial-gradient(ellipse 70% 50% at 10% 0%, rgba(31, 138, 141, 0.12) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 45% at 92% 8%, rgba(52, 104, 171, 0.10) 0%, transparent 55%),
-    linear-gradient(180deg, #f4f8f9 0%, #edf4f6 100%);
-}
-.dark .app-shell-bg {
-  background:
-    radial-gradient(ellipse 70% 50% at 10% 0%, rgba(31, 138, 141, 0.18) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 45% at 92% 8%, rgba(52, 104, 171, 0.16) 0%, transparent 55%),
-    linear-gradient(180deg, #0b1220 0%, #111827 100%);
-}
+.app-shell-bg { background: var(--ui-bg); }
 
 .app-topbar {
   background: rgba(255, 255, 255, 0.82);

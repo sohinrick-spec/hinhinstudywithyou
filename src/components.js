@@ -954,6 +954,11 @@ const DailyTrendChart = memo(function DailyTrendChart({ data, height = 220 }) {
 
 // Shared line icons keep the main navigation usable without the icon CDN.
 const studyGlyphs = {
+  back:'M20 12H4m7-7-7 7 7 7',
+  open:'M14 3h7v7m0-7L10 14M10 5H4v15h15v-6',
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  sound:'M3 9h4l5-4v14l-5-4H3zM15 9q3 3 0 6m3-9q6 6 0 12',
+  mute:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',
   leaf: 'M5 19C-1 6 12 6 20 3c0 9-1 18-13 15M3 22l12-12M10 15v-4',
   start: 'M12 6Q6 3 2 5v14q5-2 10 1 5-3 10-1V5q-4-2-10 1v14',
   flipped: 'M3 5h18v14H3z M10 9l5 3-5 3z',

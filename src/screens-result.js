@@ -29,7 +29,7 @@ function isQuestionComplete(q) {
   return Number.isInteger(ci) && ci >= 0 && ci < opts.length && !!(String(opts[ci] ?? '').trim() || q['opt_' + ci + '_img']);
 }
 
-const ReviewItem = memo(function ReviewItem({ idx, res, isExpanded, onToggle, imgRefreshKey = 0 }) {
+const ReviewItem = memo(function ReviewItem({ idx, res, onCards, isExpanded, onToggle, imgRefreshKey = 0 }) {
   const qData = res.detail;
   const isRight = res.isCorrect;
 
@@ -86,6 +86,7 @@ const ReviewItem = memo(function ReviewItem({ idx, res, isExpanded, onToggle, im
         <div className="flex-1 overflow-hidden min-w-0">
           <p className="text-gray-800 dark:text-gray-100 font-medium pr-2 break-words whitespace-pre-line">
             {formatText(qData.title || qData.question)}
+            {confidenceLabel(res) && <strong className="ink-tag">{confidenceLabel(res)}</strong>}
           </p>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
@@ -166,6 +167,10 @@ const ReviewItem = memo(function ReviewItem({ idx, res, isExpanded, onToggle, im
                 </p>
               )}
 
+              {!isRight && <OptionFeedback question={qData} index={res.userSelectedIndex} />}
+              {chapterSettings(qData.category) && <button className="ink-action" onClick={() => onCards(qData.category)}>
+                溫習 {qData.category} 閃卡
+              </button>}
               {(qData.explanation || qData.explanation_img) && (
                 <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/30 border border-blue-100 dark:border-blue-800 rounded-lg shadow-sm">
                   <span className="text-xs font-bold text-blue-700 dark:text-blue-300 block mb-1">
@@ -221,7 +226,7 @@ const ReviewItem = memo(function ReviewItem({ idx, res, isExpanded, onToggle, im
   );
 });
 
-function ResultScreen({ results, invalidCount = 0, onRestart, totalTime, leaderboardData, userName, loadingRank, debugInfo, isGuest, pendingSubmitCount, scope, isWrongBookMode, wrongBookRemovedCount, wrongBookCoinsEarned = 0, currentRunSubmittedAt }) {
+function ResultScreen({ results, pool, onSimilar, onCards, invalidCount = 0, onRestart, totalTime, leaderboardData, userName, loadingRank, debugInfo, isGuest, pendingSubmitCount, scope, isWrongBookMode, wrongBookRemovedCount, wrongBookCoinsEarned = 0, currentRunSubmittedAt }) {
   const [showDebug, setShowDebug] = useState(false);
   const [expanded, setExpanded] = useState(new Set());
   const [imgRefreshKey, setImgRefreshKey] = useState(0);
@@ -366,6 +371,7 @@ function ResultScreen({ results, invalidCount = 0, onRestart, totalTime, leaderb
           </div>
         </div>
 
+        <ReviewActions results={results} pool={pool} onSimilar={onSimilar} />
         <div className="mb-8 text-left bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
           <div className="bg-indigo-50 dark:bg-indigo-900/30 px-4 py-3 border-b border-indigo-100 dark:border-indigo-800 flex items-center justify-between">
             <div className="flex items-center">
@@ -390,7 +396,7 @@ function ResultScreen({ results, invalidCount = 0, onRestart, totalTime, leaderb
           </div>
 
           <div className="divide-y divide-gray-100 dark:divide-gray-700 max-h-[500px] overflow-y-auto custom-scrollbar">
-            {results.map((res, idx) => <ReviewItem key={idx} idx={idx} res={res} isExpanded={expanded.has(idx)} onToggle={() => toggleItem(idx)} imgRefreshKey={imgRefreshKey} />)}
+            {results.map((res, idx) => <ReviewItem key={idx} onCards={onCards} idx={idx} res={res} isExpanded={expanded.has(idx)} onToggle={() => toggleItem(idx)} imgRefreshKey={imgRefreshKey} />)}
           </div>
         </div>
 

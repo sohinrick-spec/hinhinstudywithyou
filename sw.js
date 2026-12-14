@@ -9,8 +9,14 @@ const STATIC_CACHE = `${CACHE_PREFIX}static-v1`;
 const MEDIA_CACHE = `${CACHE_PREFIX}media-v1`;
 const MAX_MEDIA_ENTRIES = 250;
 
-self.addEventListener('install', () => {
-  self.skipWaiting();
+// The build fills this list with the exact hashed assets used by index.html.
+const SHELL = [];
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(STATIC_CACHE);
+    await cache.addAll(SHELL);
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
@@ -75,7 +81,15 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(request))
+        .catch(async () => {
+          const saved = await caches.match(request, {ignoreSearch:true});
+          if (saved) return saved;
+          const root = new URL(self.registration.scope);
+          if (url.pathname === root.pathname || url.pathname === root.pathname + 'index.html') {
+            return (await caches.match('./index.html')) || Response.error();
+          }
+          return Response.error();
+        })
     );
   }
 });

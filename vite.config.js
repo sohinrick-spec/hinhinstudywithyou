@@ -144,6 +144,19 @@ function hinhinAppPlugin() {
         fs.mkdirSync(path.dirname(dest), { recursive: true });
         fs.cpSync(src, dest, { recursive: true });
       }
+      // A hashed manifest under assets/ would scope the installed app to assets/.
+      const indexPath = path.join(outDir, 'index.html');
+      const index = fs.readFileSync(indexPath, 'utf8').replace(
+        /\.\/assets\/manifest-[\w-]+\.webmanifest/, './manifest.webmanifest'
+      );
+      fs.writeFileSync(indexPath, index);
+      const shell = ['./index.html', './manifest.webmanifest', './assets/hin-hin-icon.jpg',
+        './assets/study-flask.svg', './assets/past-paper-mcq/questions.json',
+        './assets/past-paper-mcq/image-corrections.json',
+        ...Array.from(index.matchAll(/(?:href|src)="(\.\/assets\/[^"]+\.(?:js|css))"/g), m => m[1])];
+      const worker = path.join(outDir, 'sw.js');
+      fs.writeFileSync(worker, fs.readFileSync(worker,'utf8')
+        .replace('const SHELL = [];', 'const SHELL = ' + JSON.stringify(shell) + ';'));
     }
   };
 }

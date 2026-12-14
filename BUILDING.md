@@ -11,10 +11,20 @@ npm run build
 
 The arena test starts a temporary local server. Vite generates the site in `dist/`. Use `npm run preview` to inspect it. The preview uses the configured Apps Script endpoints unless intercepted.
 
-## Deploying v74
+## Deploying v80
 
 Update the version and release note in `version.json` before building. Keep the web app and main Apps Script deployment on matching revisions. Roll out the backend first when staging manually. Verify that column I on WrongBook is empty or reserved for StudyNoteJSON. No question-bank migration is required.
 
-The Pages and backend workflows run separately on main. The backend workflow can skip deployment when secrets are missing. Check its deployment step and the configured deployment ID before relying on note sync or pet rewards. The deployment script includes AppSessions.gs, MainBackend_Unified.gs, PetRoom.gs and Flashcards.gs. A feature branch does not publish these services.
+GitHub Pages deploys on main. Production Apps Script uses a local Git pre-push hook on the maintainer’s machine. The GitHub backend workflow is manual only. Keep clasp credentials in the local account. For a fresh checkout, sign in with clasp 3.4.1, check for existing hooks and configure the checkout once.
+
+```sh
+git config --local hinhin.scriptId "$GAS_SCRIPT_ID"
+git config --local hinhin.clasp "$(command -v clasp)"
+test ! -e .git/hooks/pre-push && install -m 755 scripts/pre-push .git/hooks/pre-push
+```
+
+Push with `git push origin main`. For changes under `backend/*.gs`, the hook checks a clean fast-forward, runs checks and builds the site. It clones the main script, checks for unexpected changes against the remote Git base and verifies the deployment after publishing. It leaves the separate reflection deployment alone. If Git rejects the push after deployment, reconcile the two revisions before another release. A browser edit or push from another checkout does not run this hook.
+
+The first synced checkpoint creates StudyProgress. Each account owns one versioned snapshot. A new SubmissionId column is added after the existing Data columns on first score submission. Keep both private. The installed app can reuse the last successful question bank and cached media when offline.
 
 Smoke-test with a test student on a staging sheet. Verify that a valid session reloads without a fresh Google credential and that logout revokes it. Submit a task offline, reopen, reconnect and confirm one submission. Save a wrong-answer note on one device and read it on another. Check the daily food grant on a second run that day.

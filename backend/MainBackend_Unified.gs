@@ -201,6 +201,11 @@ function doPost(e) {
       return handleEvaluateLongAnswer(payload);
     }
 
+    if (action === 'study_progress') return studyProgress_(verifiedUser, payload);
+    // Opening the spreadsheet does not need to block other writers.
+    const sessionOnly = action === 'create_app_session' || action === 'revoke_app_session';
+    const doc = sessionOnly ? null : SpreadsheetApp.openById(SHEET_ID);
+
     // Reports are read-only. Every other route can write and must serialize
     // its read-modify-write work against concurrent submissions.
     if (action !== 'get_assignment_report' && action !== 'get_home_data' && action !== 'flashcard_get' && action !== 'get_lesson_reflections' && action !== 'get_my_lesson_reflections') {
@@ -223,10 +228,9 @@ function doPost(e) {
       return jsonOut({ result: 'success' });
     }
 
-    const doc = SpreadsheetApp.openById(SHEET_ID);
     const dataSheet = doc.getSheetByName('Data');
     const userSheet = doc.getSheetByName('Users');
-    
+
     // 🔐 需要管理員權限的 action，一律先驗 token
     const ADMIN_ACTIONS = [
       'create_assignment',
@@ -259,7 +263,7 @@ function doPost(e) {
     }
 
     if (action === 'get_home_data') {
-      return getHomeData_(verifiedUser.name, verifiedUser.isTeacher || verifyAdminToken_(payload.adminToken), payload);
+      return getHomeData_(verifiedUser.name, verifiedUser.isTeacher || verifyAdminToken_(payload.adminToken), payload, doc);
     } else if (action === 'buy_item') {
       return handlePurchase(userSheet, payload);
     } else if (action === 'use_skip_card') {
@@ -351,7 +355,25 @@ function handleGameSubmit(dataSheet, userSheet, payload) {
   const now = new Date();
   const dateStr = Utilities.formatDate(now, "GMT+8", "yyyy-MM-dd");
   
-  dataSheet.appendRow([now, name, score, total, time, accuracy, mode, dateStr, scope]);
+  // The route holds the write lock through flush. Older clients omit the ID.
+  const row = [now, name, score, total, time, accuracy, mode, dateStr, scope];
+  if (payload.submissionId) {
+    if (!/^[a-zA-Z0-9_-]{16,80}$/.test(payload.submissionId)) return jsonOut({result:'error', message:'提交編號無效'});
+    const key = studyOwnerKey_(payload.authUser) + ':' + payload.submissionId;
+    const width = Math.max(9, dataSheet.getLastColumn());
+    const headers = dataSheet.getRange(1, 1, 1, width).getValues()[0];
+    let col = headers.indexOf('SubmissionId') + 1;
+    if (!col) {
+      col = width + 1;
+      if (col > dataSheet.getMaxColumns()) dataSheet.insertColumnAfter(width);
+      dataSheet.getRange(1, col).setValue('SubmissionId');
+    } else if (findExactCell_(dataSheet, col, key)) {
+      return jsonOut({result:'success', duplicate:true});
+    }
+    while (row.length < col - 1) row.push('');
+    row.push(key);
+  }
+  dataSheet.appendRow(row);
   // 同時更新累計答對題目數（標準練習：+score）
   updateUserStats(userSheet, name, earnedXP, dateStr, coinsEarned, usedDoubleXP, score);
   if (payload.dailyPlan === true && total <= 10) grantLearningReward_(userSheet, payload.authUser, 'daily');
@@ -402,28 +424,16 @@ function updateUserStats(sheet, name, newQuestions, todayStr, coinsEarned, usedD
            currentShields = 0;           
            newStreak = 1;                
          }
-         sheet.getRange(rowIndex, 6).setValue(currentShields);
        }
     } else if (lastLogin === "") {
        newStreak = 1;
     }
     
-    sheet.getRange(rowIndex, 2).setValue(currentTotal + newQuestions); 
-    sheet.getRange(rowIndex, 3).setValue(todayStr);                    
-    sheet.getRange(rowIndex, 4).setValue(newStreak);                   
-    
-    if (coinsEarned > 0) {
-      sheet.getRange(rowIndex, 5).setValue(currentCoins + coinsEarned); 
-    }
-
-    if (usedDoubleXP && currentDoubleXP > 0) {
-      sheet.getRange(rowIndex, 7).setValue(currentDoubleXP - 1);
-    }
-    
-    // 累計答對題目數
-    if (cumInc > 0) {
-      sheet.getRange(rowIndex, 9).setValue(currentCumulative + cumInc);
-    }
+    sheet.getRange(rowIndex, 2, 1, 6).setValues([[
+      currentTotal + newQuestions, todayStr, newStreak, currentCoins + coinsEarned,
+      currentShields, usedDoubleXP && currentDoubleXP > 0 ? currentDoubleXP - 1 : currentDoubleXP
+    ]]);
+    if (cumInc > 0) sheet.getRange(rowIndex, 9).setValue(currentCumulative + cumInc);
   }
 }
 
@@ -1331,10 +1341,9 @@ function doGet(e) {
   return jsonOut({ result: "error", authRequired: true, error: "請使用已登入的應用程式。" });
 }
 
-function getHomeData_(userParam, canViewClassData, payload) {
+function getHomeData_(userParam, canViewClassData, payload, doc) {
   userParam = String(userParam || '').trim();
   const userKey = canonicalKey_(userParam);
-  const doc = SpreadsheetApp.openById(SHEET_ID);
   const dataSheet = doc.getSheetByName('Data');
   const userSheet = doc.getSheetByName('Users');
   const wrongBookSheet = getWrongBookSheet(doc);
@@ -1377,7 +1386,7 @@ function getHomeData_(userParam, canViewClassData, payload) {
   let filteredRecords = [];
   if (firstRecentRow <= dataLastRow) {
     const rows = dataSheet.getRange(
-      firstRecentRow, 1, dataLastRow - firstRecentRow + 1, dataSheet.getLastColumn()
+      firstRecentRow, 1, dataLastRow - firstRecentRow + 1, 9
     ).getValues();
     filteredRecords = rows.filter(function(row) {
       if (!row[0]) return false;
@@ -1557,6 +1566,7 @@ function getHomeData_(userParam, canViewClassData, payload) {
 
   const response = {
     records: visibleRecords,
+    improvement: weeklyImprovement_(filteredRecords, weekStartStr),
     users: visibleUsers,
     wrongBook: userWrongBook,
     wrongBookAll: canViewClassData ? wrongBookAll : {},
@@ -1822,4 +1832,74 @@ function handleToggleReflectionResolved_(doc, verifiedUser, payload) {
     rowNumber: rowNumber,
     resolvedAt: resolvedAt
   });
+}
+
+function studyOwnerKey_(user) {
+  return 'u_' + Utilities.base64EncodeWebSafe(
+    Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(user.sub))
+  );
+}
+
+function findExactCell_(sheet, column, key) {
+  const count = sheet.getLastRow() - 1;
+  return count > 0 && sheet.getRange(2, column, count, 1).createTextFinder(key)
+    .useRegularExpression(false).matchCase(true).matchEntireCell(true).findNext();
+}
+
+// One versioned snapshot per verified account. Compare-and-set lets an offline
+// client merge locally without writing an old snapshot over a newer device.
+function studyProgress_(user, payload) {
+  if (!user.sub) return jsonOut({result:'error', authRequired:true});
+  const key = studyOwnerKey_(user);
+  const doc = SpreadsheetApp.openById(SHEET_ID);
+  const lock = payload.snapshot ? LockService.getScriptLock() : null;
+  let encoded;
+  if (lock) {
+    const json = JSON.stringify(payload.snapshot);
+    if (json.length > 220000) return jsonOut({result:'error', message:'進度資料過大'});
+    encoded = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(json, 'application/json')).getBytes());
+    if (encoded.length > 48000) return jsonOut({result:'error', message:'進度資料過大'});
+    if (!lock.tryLock(2500)) return jsonOut({result:'error', retryable:true});
+  }
+  try {
+    let sheet = doc.getSheetByName('StudyProgress');
+    if (!sheet && lock) {
+      sheet = doc.insertSheet('StudyProgress');
+      sheet.appendRow(['AccountKey','Revision','Snapshot']);
+    }
+    const cell = sheet && findExactCell_(sheet, 1, key);
+    const [revision, value] = cell ? sheet.getRange(cell.getRow(), 2, 1, 2).getValues()[0] : [0, null];
+    if (!lock || payload.revision !== revision) {
+      const snapshot = value ? JSON.parse(Utilities.ungzip(Utilities.newBlob(
+        Utilities.base64Decode(value), 'application/x-gzip')).getDataAsString('UTF-8')) : {};
+      return jsonOut({result:'success', revision, snapshot});
+    }
+    sheet.getRange(cell ? cell.getRow() : sheet.getLastRow()+1, 1, 1, 3)
+      .setValues([[key, revision+1, encoded]]);
+    SpreadsheetApp.flush();
+    return jsonOut({result:'success', revision:revision+1});
+  } finally {
+    if (lock) lock.releaseLock();
+  }
+}
+
+function weeklyImprovement_(records, monday) {
+  const previous = new Date(Date.parse(monday) - 7 * 86400000).toISOString().slice(0,10);
+  const groups = new Map();
+  for (const row of records) {
+    const date = row[7] instanceof Date ? Utilities.formatDate(row[7], 'GMT+8', 'yyyy-MM-dd') : String(row[7] || '');
+    const score = Number(row[2]), total = Number(row[3]);
+    if (!row[1] || !/mc/i.test(row[6]) || date < previous || !(total > 0 && score >= 0 && score <= total)) continue;
+    const key = canonicalKey_(row[1]);
+    const student = groups.get(key) || {name:row[1], weeks:[[0,0],[0,0]]};
+    const week = student.weeks[Number(date >= monday)];
+    week[0] += score;
+    week[1] += total;
+    groups.set(key, student);
+  }
+  return Array.from(groups.values()).filter(s => s.weeks.every(w => w[1] >= 10))
+    .map(({name, weeks}) => {
+      const [before, after] = weeks.map(w => w[0] / w[1]);
+      return {name, change: Math.round((after - before) * 1000) / 10};
+    }).filter(s => s.change > 0).sort((a,b) => b.change - a.change);
 }

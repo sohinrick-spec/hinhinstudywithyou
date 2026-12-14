@@ -1,30 +1,29 @@
 /* Shared HinHin interface system. Keeps each activity's teaching content intact. */
 :root {
   color-scheme: light;
-  --ui-bg: #eff5f7;
-  --ui-surface: #ffffff;
-  --ui-surface-soft: #f7fafb;
-  --ui-ink: #142a31;
-  --ui-muted: #526a72;
-  --ui-border: #d9e5e8;
-  --ui-brand: #087f82;
-  --ui-brand-strong: #08676b;
-  --ui-brand-tint: #e4f3f1;
-  --ui-shadow: 0 18px 48px rgba(17, 53, 63, .09);
+  --e-ink-paper:#f5f3ea;
+  --e-ink-text:#20211e;
+  --e-ink-muted:#555750;
+  --e-ink-rule:#bab9b0;
+  --e-ink-panel:#e6e4da;
+  --ui-bg:var(--e-ink-paper);
+  --ui-surface:var(--e-ink-paper);
+  --ui-surface-soft:var(--e-ink-panel);
+  --ui-ink:var(--e-ink-text);
+  --ui-muted:var(--e-ink-muted);
+  --ui-border:var(--e-ink-rule);
+  --ui-brand:var(--e-ink-text);
+  --ui-brand-strong:var(--e-ink-text);
+  --ui-brand-tint:var(--e-ink-panel);
+  --ui-shadow:none;
 }
-
 html.dark {
-  color-scheme: dark;
-  --ui-bg: #0c151c;
-  --ui-surface: #14232c;
-  --ui-surface-soft: #1a2c36;
-  --ui-ink: #edf6f7;
-  --ui-muted: #a2b6bd;
-  --ui-border: #2b414b;
-  --ui-brand: #4bc3bc;
-  --ui-brand-strong: #7ad6cf;
-  --ui-brand-tint: #183b3f;
-  --ui-shadow: 0 20px 54px rgba(0, 0, 0, .28);
+  color-scheme:dark;
+  --e-ink-paper:#20211e;
+  --e-ink-text:#f5f3ea;
+  --e-ink-muted:#cecdc5;
+  --e-ink-rule:#696a63;
+  --e-ink-panel:#32332e;
 }
 
 html { background: var(--ui-bg); }
@@ -2149,4 +2148,143 @@ html.dark .cat-preview button[aria-busy="true"] {
   color: #93c5fd;
   font-size: .72rem;
   font-weight: 700;
+}
+
+/* Shared paper surfaces and controls. Keep subject illustrations, canvas
+   simulations and pet sprites in their original teaching / game colours. */
+html body {
+  font-family:"Public Sans",Inter,system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  accent-color:var(--ui-ink);
+}
+html body :is(button,select,textarea,input):not([type=radio],[type=checkbox],[type=range]) {
+  min-height:44px;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+html body :is(button,a,input,textarea,summary,select,[tabindex]):focus-visible {
+  outline:2px solid var(--ui-ink)!important;
+  outline-offset:2px!important;
+}
+html body :is(button,select,input):disabled {opacity:.6;cursor:not-allowed}
+html:root body :is(.study-app,.flipped-app), html:root body:is(.simulation-library,.lesson-reflection),
+html:root body :is(.app-topbar,.app-bottom-dock,.glass-panel,.theme-switch,.lesson-reflection .top) {
+  background:var(--ui-bg)!important;
+  color:var(--ui-ink)!important;
+  border-color:var(--ui-border)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+html:root :is(.study-app,.flipped-app,.lesson-reflection,.simulation-library)
+  :is(section,article,header,nav,details,summary,aside,main,div,span,kbd,button,input,select,textarea,a,progress,.bio-logo) {
+  border-radius:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+html:root :is(.study-app,.flipped-app,.lesson-reflection,.simulation-library)
+  :is(.bg-white,.bg-gray-50,.bg-slate-50,.bg-gray-100,.bg-slate-100,.card,.panel,.app-topbar nav,.app-bottom-dock>div) {
+  background:var(--ui-surface)!important;
+  border-color:var(--ui-border)!important;
+}
+html:root :is(.study-app,.flipped-app,.simulation-library,.lesson-reflection) :is(input,select,textarea):not([type=checkbox],[type=radio],[type=range]) {
+  background:var(--ui-bg)!important;color:var(--ui-ink)!important;border-color:var(--ui-border)!important
+}
+html:root :is(.study-app,.flipped-app,.simulation-library,.lesson-reflection) [class*="bg-gradient-"] {
+  background:var(--ui-surface-soft)!important;
+  color:var(--ui-ink)!important;
+}
+html:root :is(.study-app,.flipped-app,.simulation-library,.lesson-reflection) :is(button,a,header,.text-white)[class*="bg-gradient-"],
+html:root .lesson-reflection :is(.submit,.confidence input:checked + span) {
+  background:var(--ui-ink)!important;color:var(--ui-bg)!important;
+}
+html:root :is(.study-app,.flipped-app,.simulation-library,.lesson-reflection) :is(.font-extrabold,.font-black) {font-weight:700}
+html:root :is(.study-app,.flipped-app,.simulation-library,.lesson-reflection) :is([class*="text-[10px]"],[class*="text-[11px]"],[class*="text-[9px]"]) {font-size:12px}
+html:root :is(.study-app,.flipped-app,.simulation-library,.lesson-reflection) :is(.text-gray-400,.text-gray-500,.text-slate-400,.text-slate-500) {color:var(--ui-muted)!important}
+html:root .study-app :is(nav button[aria-current],.bio-row[aria-expanded=true],.practice-option:has(strong)) {
+  background:var(--ui-surface-soft)!important;
+  color:var(--ui-ink)!important;
+  border-inline-start:3px solid var(--ui-ink)!important;
+  padding-inline-start:8px;
+}
+html:root .study-app :is(.bio-art,.cat-preview-scene) {filter:grayscale(1);mix-blend-mode:multiply}
+html.dark .study-app :is(.bio-art,.cat-preview-scene) {mix-blend-mode:normal}
+html:root .study-app .bio-heading h2 {font-size:20px}
+html:root .study-app .bio-banner h1 {letter-spacing:-.02em;line-height:1.2}
+html:root .study-app .bio-banner button {border:1px solid var(--ui-ink)}
+html:root .study-app .bio-logo {background:var(--ui-bg)}
+.ink-panel,.ink-resume,.ink-note,.ink-confidence {
+  color:var(--ui-ink);background:var(--ui-bg);
+  text-align:left;font-size:16px;line-height:1.55;overflow-wrap:anywhere;
+}
+.ink-panel {margin:0 0 24px;padding:20px;border:1px solid var(--ui-border);width:100%}
+.ink-panel h3 {font-size:20px;line-height:1.3;font-weight:700}
+.ink-panel p,.ink-note,.ink-resume p {font-size:13px;color:var(--ui-muted);margin:4px 0}
+.ink-note {padding:8px 16px}
+.ink-resume,.ink-confidence,.ink-month,.ink-rank {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ink-month,.ink-rank {justify-content:space-between}
+.ink-rank {padding:12px 0;border-top:1px solid var(--ui-border)}
+.ink-resume {padding:16px;border-bottom:1px solid var(--ui-border);background:var(--ui-surface-soft)}
+.ink-resume>div,.ink-confidence span {flex:1 0 auto}
+.ink-resume>div {max-width:100%}
+.ink-confidence {margin:0 0 12px;font-size:13px}
+.ink-confidence small {font-size:12px;color:var(--ui-muted)}
+:is(.ink-panel,.ink-resume,.ink-confidence) button,.ink-action {
+  padding:8px 12px;min-width:44px;border:1px solid var(--ui-border);
+  color:var(--ui-ink);background:var(--ui-bg);font-size:13px;font-weight:600;
+}
+.ink-action,.ink-panel .ink-primary {margin-top:12px}
+:is(.ink-panel,.ink-resume,.ink-confidence) button:is(:hover,[aria-pressed=true],.ink-primary) {
+  background:var(--ui-ink);color:var(--ui-bg);border-color:var(--ui-ink)
+}
+.ink-tag {display:block;font-size:13px;margin-top:4px;border-left:3px solid currentColor;padding-left:8px}
+.ink-calendar,.ink-rank strong,.bio-duration,.bio-wallet {font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.ink-calendar {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:13px;margin:12px 0}
+.ink-calendar>* {padding:4px 0;border-bottom:1px solid var(--ui-border)}
+.ink-calendar strong {display:block;min-height:20px;font-size:12px}
+.ink-calendar .studied {background:var(--ui-surface-soft);border-top:2px solid var(--ui-ink);padding-top:2px}
+.ink-calendar [aria-current=date] {outline:2px solid var(--ui-ink);outline-offset:-2px}
+@media(max-width:540px){
+  .ink-panel {padding:12px}
+  .ink-resume>div {flex-basis:100%}
+  .ink-confidence {gap:4px}
+  .ink-confidence button {padding:8px}
+  .ink-month h3 {font-size:16px}
+}
+@media(prefers-reduced-motion:reduce) {
+  html body *,html body *::after,html body *::before {
+    transition-duration:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important;
+    scroll-behavior:auto!important
+  }
+}
+
+/* The library and reflection pages load outside the React bundle. */
+html:root body.lesson-reflection {
+  --ink:var(--ui-ink);--muted:var(--ui-muted);--blue:var(--ui-ink);--blue-dark:var(--ui-muted);
+  --line:var(--ui-border);--paper:var(--ui-surface);--bg:var(--ui-bg);--mint:var(--ui-surface-soft)
+}
+html:root body.lesson-reflection :is(.brand,.mode-btn.active,.reset.primary) {
+  background:var(--ui-ink)!important;color:var(--ui-bg)!important
+}
+html:root body.lesson-reflection :is(.hero,.mode-switch,.hero-history-btn,.confidence span,.reset,.done-icon),
+html:root body.simulation-library :is([class*="bg-"][class*="border"],.chapter-container .w-9) {
+  background:var(--ui-surface-soft)!important;color:var(--ui-ink)!important;border-color:var(--ui-border)!important
+}
+html:root body.simulation-library .chapter-container [class*="text-"] {color:var(--ui-ink)!important}
+html:root body.simulation-library .chapter-container .w-2 {background:var(--ui-ink)!important}
+html:root body.simulation-library h1 {background:none!important;color:var(--ui-ink)!important}
+html:root body:not(:has(.study-app,.flipped-app)):not(.lesson-reflection,.simulation-library)
+  :is(.toolbar,.control-panel,.controls-panel,.sidebar,.top-bar,.theme-switch) {
+  background:var(--ui-surface)!important;color:var(--ui-ink)!important;border:1px solid var(--ui-border);
+  box-shadow:none!important;border-radius:0!important
+}
+html:root .study-app .practice-option {border-color:var(--ui-border)}
+html:root .study-app .practice-option:enabled:hover {border-color:var(--ui-ink)}
+html:root .study-app .ink-primary:hover,html:root .study-app .ink-action:hover {text-decoration:underline}
+html:root .study-app .ink-primary:disabled {opacity:.6}
+html:root .study-app .ink-resume button {min-height:44px}
+html:root .study-app .ink-calendar .studied {position:relative}
+html:root .study-app .ink-calendar .studied::before {
+  content:"";position:absolute;inset:0 auto 0 0;width:5px;
+  background:radial-gradient(circle,var(--ui-muted) .8px,transparent 1px) 0 0 / 5px 5px
 }

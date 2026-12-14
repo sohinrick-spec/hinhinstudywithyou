@@ -355,7 +355,7 @@ function StartScreen({ dailyCard, petChallenge,
         <div className="glass-panel w-full p-5 sm:p-7 rounded-3xl shadow-xl border border-white/70 dark:border-slate-700/60 space-y-5">
           <div className="text-center space-y-1.5">
             <img
-              src="https://i.imgur.com/wZLVI47.jpeg"
+              src="./assets/hin-hin-icon.jpg"
               referrerPolicy="no-referrer"
               alt="軒軒陪你溫Bio"
               className="w-16 h-16 rounded-2xl object-cover shadow-md mx-auto ring-2 ring-indigo-500/20"

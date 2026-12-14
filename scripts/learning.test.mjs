@@ -130,3 +130,116 @@ test('image-only options keep their original index across gaps',()=>{
   assert.equal(context.resolveOptions(q)[2],'');
   assert(!context.isQuestionComplete({...q,correctIndex:'B'}));
 });
+
+const progress = vm.createContext({
+  Date, jsonOut:x=>x, canonicalKey_:s=>s.trim().toLowerCase(),
+  shuffleArray:arr=>arr, studyUser:'Sample'
+});
+vm.runInContext([
+  section('src/utils.js','function getQuestionId','function isDseQuestion'),
+  section('src/utils.js','function getQuestionFingerprint','const CHAPTER_SIMULATIONS'),
+  section('src/utils.js','function getHKDateString','function formatTime'),
+  section('src/utils.js','function safeDateStr','function getLevelInfo'),
+  section('src/screens-result.js','function resolveOptions','const ReviewItem'),
+  section('src/learning.js','const REVIEW_DAY','function useDailyLearning'),
+  section('src/learning.js','function confidenceLabel','function OptionFeedback'),
+  section('src/learning.js','function similarPractice','function ReviewActions'),
+  section('src/learning.js','function monthActivity','function ActivityCalendar'),
+  section(main,'function handleGameSubmit','function updateUserStats'),
+  read(main).slice(read(main).indexOf('function studyOwnerKey_'))
+].join('\n'),progress);
+
+test('an older offline checkpoint cannot resurrect a completed round or change today’s questions',()=>{
+  const local = {draft:{run:'a'},draftAt:10,history:[{event:'a',at:10}],fixed:{date:'2026-12-14',created:3,ids:['a']}};
+  const remote = {draft:null,draftAt:11,history:[{event:'b',at:11}],fixed:{date:'2026-12-14',created:1,ids:['b']}};
+  const result = progress.mergeLearning(local,remote);
+  assert.equal(result.draft,null);
+  assert.equal(result.fixed.ids[0],'b');
+  assert.equal(progress.mergeLearning(result,remote).history.length,2);
+});
+
+test('one week follow-up has priority even when the ordinary review date is later',()=>{
+  const pool = Array.from({length:15},(_,i)=>({id:String(i),title:'Question '+i,category:'Ch.2',options:['a','b'],correctIndex:0}));
+  const saved = {follow:[{id:'14',due:7*day}]};
+  const book = {'14':{nextReviewAt:14*day}};
+  assert(!progress.freezePlan(pool,book,saved,'2026-12-10',6*day).ids.includes('14'));
+  const plan=progress.freezePlan(pool,book,saved,'2026-12-11',7*day);
+  assert.equal(plan.ids[0],'14');
+  assert.equal(plan.ids.length,10);
+  assert.equal(plan.due,1);
+});
+
+test('same-chapter retry omits repeated stems, prioritizes a confident error and labels guesses',()=>{
+  const q = (id,category,title)=>({id,category,title,options:['x','y'],correctIndex:0});
+  const results=[{detail:q('1','Ch.3','Cell'),confidence:'guess',isCorrect:true},
+    {detail:q('2','Ch.2','Stem'),confidence:'sure',isCorrect:false}];
+  const retry=progress.similarPractice(results,[q('3','Ch.2','Stem'),q('4','Ch.3','Other'),q('5','Ch.2','New')]);
+  assert.equal(retry.length,1);
+  assert.equal(retry[0].id,'5');
+  assert.match(progress.confidenceLabel(results[0]),/估中/);
+  assert.equal(progress.chapterSettings('Ch.27 基因').selectedChapters[0],27);
+});
+
+test('calendar totals use weighted accuracy and count days only once',()=>{
+  const row=(score,total,date)=>[null,'A',score,total,0,0,'20mc',date];
+  const m=progress.monthActivity([row(3,5,'2024-02-29'),row(1,5,'2024-02-29'),
+    row(1,10,'2024-02-01'),row(5,5,'2024-03-01')],'2024-02');
+  assert.equal(m.active,2);
+  assert.equal(m.total,20);
+  assert.equal(m.rate,25);
+  assert.equal(m.days[29],10);
+});
+
+test('weekly gains use two qualifying Monday weeks and never expose other students’ score records',()=>{
+  const row=(name,score,total,date)=>[null,name,score,total,0,0,'20mc',date];
+  const ranks=progress.weeklyImprovement_([row('A',0,100,'2026-12-06'),row('A',3,10,'2026-12-07'),
+    row('A',5,10,'2026-12-14'),row('B',1,9,'2026-12-13'),row('B',10,10,'2026-12-14')],'2026-12-14');
+  assert.deepEqual(JSON.parse(JSON.stringify(ranks)),[{name:'A',change:20}]);
+});
+
+test('a zero score counts and retrying its submission cannot grant XP twice',()=>{
+  const rows=[Array(9).fill('')];
+  const sheet={getLastColumn:()=>rows[0].length,getMaxColumns:()=>20,getLastRow:()=>rows.length,
+    getRange:(r,c)=>({getValues:()=>[rows[r-1]],setValue:v=>rows[r-1][c-1]=v,
+      createTextFinder:key=>({useRegularExpression(){return this},matchCase(){return this},
+        matchEntireCell(){return this},findNext:()=>rows.some(row=>row[c-1]===key)})}),
+    appendRow:row=>rows.push(row)};
+  let credits=0;
+  progress.Utilities={formatDate:()=> '2026-12-14',computeDigest:(_,s)=>s, DigestAlgorithm:{},base64EncodeWebSafe:x=>x};
+  progress.updateUserStats=()=>credits++;
+  const payload={name:'A',authUser:{sub:'abc'},score:0,total:10,time:150000,mode:'20mc',submissionId:'test-id-0123456789'};
+  assert.equal(progress.handleGameSubmit(sheet,{},payload).result,'success');
+  assert.equal(progress.handleGameSubmit(sheet,{},payload).duplicate,true);
+  assert.equal(credits,1);
+  assert.equal(rows.length,2);
+  assert.equal(rows[1][2],0);
+  assert.equal(progress.handleGameSubmit(sheet,{}, {...payload,authUser:{sub:'xyz'}}).duplicate,undefined);
+  assert.equal(credits,2);
+});
+
+test('progress compare-and-set returns a newer snapshot on conflict and isolates accounts',()=>{
+  const rows=[];
+  const sheet={
+    getLastRow:()=>rows.length, appendRow:row=>rows.push(row),
+    getRange:(r,c)=>({
+      createTextFinder:key=>({useRegularExpression(){return this},matchCase(){return this},matchEntireCell(){return this},
+        findNext:()=>{const i=rows.findIndex(row=>row[0]===key);return i>0?{getRow:()=>i+1}:null}}),
+      setValues:([value])=>{rows[r-1]=value},getValues:()=>[rows[r-1].slice(c-1)]
+    })
+  };
+  let created=false, locks=0;
+  const doc={getSheetByName:()=>created?sheet:null,insertSheet:()=>{created=true;return sheet}};
+  Object.assign(progress,{
+    SHEET_ID:'test',SpreadsheetApp:{openById:()=>doc,flush(){}},
+    LockService:{getScriptLock:()=>({tryLock:()=>{locks++;return true},releaseLock:()=>locks--})},
+    Utilities:{computeDigest:(_,s)=>s,DigestAlgorithm:{},base64EncodeWebSafe:x=>x,
+      gzip:x=>x,ungzip:x=>x,base64Encode:x=>x,base64Decode:x=>x,
+      newBlob:s=>({getBytes:()=>s,getDataAsString:()=>s})}
+  });
+  const write = (revision,day)=>progress.studyProgress_({sub:'a'},{revision,snapshot:{day}});
+  assert.equal(write(0,'Mon').revision,1);
+  assert.equal(write(1,'Tue').revision,2);
+  assert.equal(write(1,'Wed').snapshot.day,'Tue');
+  assert.equal(progress.studyProgress_({sub:'b'},{}).revision,0);
+  assert.equal(locks,0);
+});

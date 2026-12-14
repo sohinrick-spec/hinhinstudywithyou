@@ -5,12 +5,12 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#157175",
+  "background_color": "#f5f3ea",
+  "theme_color": "#f5f3ea",
   "lang": "zh-HK",
   "icons": [
     {
-      "src": "https://i.imgur.com/wZLVI47.jpeg",
+      "src": "./assets/hin-hin-icon.jpg",
       "sizes": "512x512",
       "type": "image/jpeg"
     }

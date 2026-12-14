@@ -14,7 +14,6 @@ const CONFIG = {
   TEACHER_NAMES: ['Chi Hin So','Siu Yi Koo'],
   ANTI_CHEAT: {
   minTimeMs: 30000,
-  minAccuracy: 0.30,       
   minTimePerQuestionMs: 800,
   maxTooFastQuestions: 5,
   maxTabSwitches: 3,
