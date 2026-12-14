@@ -119,13 +119,14 @@ function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, quest
     onStartReview(qs.length ? qs : null, label);
   };
 
+  const dueEntries = allEntries.filter(entry => reviewDueAt(entry) <= now && (questionById[entry.id] || entry.question));
   const motivateMsg = summary.almost.length > 0
-    ? `🔥 有 ${summary.almost.length} 題只差最後 1 次答對就能徹底消滅！趁熱打鐵清走它們！`
+    ? `🔥 有 ${summary.almost.length} 題只差最後 1 次答對就能徹底消滅！記得到期再試！`
     : summary.decayed.length > 0
       ? `⏰ 有 ${summary.decayed.length} 題超過 ${SPACED_REP_DAYS} 天未重溫，快趁遺忘前搶救回來！`
       : summary.clearPct >= 50
         ? `💪 整體清零進度已達 ${summary.clearPct}%，距離清空錯題本越來越近！`
-        : `🎯 連續答對 ${threshold} 次即可永久消滅一題，逐個擊破提升最快！`;
+        : `🎯 按時重溫答對 ${threshold} 次即可永久消滅一題，逐個擊破提升最快！`;
 
   return (
     <div className="w-full max-w-4xl px-2 sm:px-4 pb-10">
@@ -147,12 +148,19 @@ function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, quest
               </h2>
               <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 flex items-center gap-1">
                 <i className="fas fa-cloud text-emerald-500"></i>
-                <span>雲端同步 · 答對獲 +1 金幣 · 連對 {threshold} 次消滅額外獲 +5 金幣</span>
+                <span>到期答對 +1 金幣 · 完成 {threshold} 次額外 +5 金幣</span>
               </p>
             </div>
           </div>
         </div>
 
+        {!!allEntries.length && <div className="my-3 text-sm text-slate-700 dark:text-slate-200">
+          <p>首次答對後，隔 1、3、7、14 日再溫。提早答對不加進度，答錯重新開始。</p>
+          <button type="button" className="my-2 min-h-11 w-full rounded-xl bg-indigo-700 text-white disabled:opacity-60"
+            disabled={!dueEntries.length} onClick={() => launchReviewFor(dueEntries, '到期重溫')}>
+            {dueEntries.length ? '重溫已到期的 ' + dueEntries.length + ' 題' : '暫時沒有到期題目'}
+          </button>
+        </div>}
         {allEntries.length === 0 ? (
           <div className="text-center py-12 px-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/30 dark:to-teal-950/30 border border-emerald-200 dark:border-emerald-800">
             <div className="text-5xl mb-3">🏆</div>
@@ -194,8 +202,8 @@ function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, quest
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[
                   { id: 'almost',   label: '🔥 只差1次消滅', count: summary.almost.length,   cls: 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200', activeCls: 'bg-emerald-500 text-white border-emerald-300 ring-2 ring-emerald-300/60' },
-                  { id: 'progress', label: '⚡ 進行中 (1/3)', count: summary.progress.length, cls: 'bg-amber-500/20 border-amber-400/40 text-amber-200',     activeCls: 'bg-amber-500 text-white border-amber-300 ring-2 ring-amber-300/60' },
-                  { id: 'fresh',    label: '🎯 待突破 (0/3)', count: summary.fresh.length,    cls: 'bg-rose-500/20 border-rose-400/40 text-rose-200',        activeCls: 'bg-rose-500 text-white border-rose-300 ring-2 ring-rose-300/60' },
+                  { id: 'progress', label: '⚡ 進行中', count: summary.progress.length, cls: 'bg-amber-500/20 border-amber-400/40 text-amber-200',     activeCls: 'bg-amber-500 text-white border-amber-300 ring-2 ring-amber-300/60' },
+                  { id: 'fresh',    label: '🎯 待突破 (0/5)', count: summary.fresh.length,    cls: 'bg-rose-500/20 border-rose-400/40 text-rose-200',        activeCls: 'bg-rose-500 text-white border-rose-300 ring-2 ring-rose-300/60' },
                   { id: 'decayed',  label: `⏰ 超過${SPACED_REP_DAYS}天`, count: summary.decayed.length, cls: 'bg-sky-500/20 border-sky-400/40 text-sky-200', activeCls: 'bg-sky-500 text-white border-sky-300 ring-2 ring-sky-300/60' }
                 ].map(bucket => {
                   const isActive = filterStatus === bucket.id;
@@ -367,7 +375,9 @@ function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, quest
                               })}
                             </div>
 
-                            {/* 3-step mastery bar */}
+                            <small className="text-xs text-sky-700 dark:text-sky-300">
+                              {reviewDueAt(entry) <= now ? '今日可重溫' : '下次 ' + new Date(reviewDueAt(entry)).toLocaleString('zh-HK',{timeZone:'Asia/Hong_Kong',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}
+                            </small>
                             <div className="flex items-center gap-1.5 shrink-0">
                               <div className="flex items-center gap-1" aria-label={`掌握進度 ${streak}/${threshold}`}>
                                 {Array.from({ length: threshold }).map((_, stepIdx) => (

@@ -20,6 +20,28 @@ function getAppSession_() {
   return null;
 }
 
+// Older releases stored the token without its verified account name.
+async function restoreSessionOwner_() {
+  const session = getAppSession_();
+  if (!session || session.name) return session;
+  const response = await sendMainApi_({action:'get_app_session', appSession: session.token});
+  const data = await response.json();
+  if (getAppSession_()?.token !== session.token) return null;
+  if (data.authRequired) { clearAppSession_(session.token); return null; }
+  if (!response.ok || data.result !== 'success' || !data.name) throw new Error('登入狀態暫時未能載入');
+  session.name = data.name;
+  localStorage.setItem(APP_SESSION_KEY, JSON.stringify(session));
+  window.dispatchEvent(new CustomEvent('google-authenticated'));
+  return session;
+}
+
+function accountCredential_(name) {
+  const session = getAppSession_();
+  if (session) return session.name?.trim() === name.trim() ? session.token : null;
+  const credential = getGoogleCredential_();
+  return credential && decodeJwtResponse(credential).name?.trim() === name.trim() ? credential : null;
+}
+
 function clearAppSession_(token) {
   try {
     const session = JSON.parse(localStorage.getItem(APP_SESSION_KEY));
@@ -52,7 +74,7 @@ function rememberSchoolSignIn_(googleCredential) {
       if (!response.ok || data.result !== "success" || !(data.expiresAt > Date.now())) return;
       if (getGoogleCredential_() === googleCredential) {
         try {
-          localStorage.setItem(APP_SESSION_KEY, JSON.stringify({ token, expiresAt: data.expiresAt }));
+          localStorage.setItem(APP_SESSION_KEY, JSON.stringify({ token, name: data.name, expiresAt: data.expiresAt }));
           return;
         } catch (_) { /* Use the current Google credential if storage is unavailable. */ }
       }
@@ -102,7 +124,12 @@ async function postMainApi_(payload) {
     if (!result?.authRequired) return response;
     clearAppSession_(appSession.token);
     const replacement = getAppSession_();
-    if (replacement) return sendMainApi_({ ...payload, appSession: replacement.token });
+    if (replacement) throw googleSignInRequired_();
+    const fallback = getGoogleCredential_();
+    if (!fallback || decodeJwtResponse(fallback).name?.trim() !== appSession.name?.trim()) {
+      window.dispatchEvent(new CustomEvent('google-auth-cleared'));
+      throw googleSignInRequired_();
+    }
   }
 
   const googleCredential = getGoogleCredential_();
@@ -124,7 +151,7 @@ async function postCheckedMainApi_(payload) {
   const result = await response.json();
   if (result?.result !== 'success') {
     const error = new Error(result?.message || result?.error || '伺服器未接受請求');
-    error.serverRejected = true;
+    error.serverRejected = !result?.retryable && !result?.authRequired && !/繁忙|稍後|暫時/.test(error.message);
     throw error;
   }
   return result;
@@ -240,12 +267,12 @@ const api = {
     }
     return data;
   },
-  async submitGame({ name, score, total, time, doubleXPActive, scope }) {
+  async submitGame({ name, score, total, time, doubleXPActive, scope, dailyPlan }) {
     return postCheckedMainApi_({
       action: "submit_game",
       name, score, total, time,
       mode: CONFIG.GAME_MODE,
-      doubleXPActive, scope
+      doubleXPActive, scope, dailyPlan
     });
   },
   async buyItem({ name, item }) {

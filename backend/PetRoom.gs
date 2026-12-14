@@ -136,7 +136,38 @@ function writePetWalletRow_(sheet, rowIdx0, nextCoins, nextState) {
   range.setValues([values]);
 }
 
-function handlePetRoom_(sheet, payload, pool) {
+// Only successful game / review handlers can pass a learning reward.
+function grantLearningReward_(sheet, user, kind) {
+  try {
+    handlePetRoom_(sheet, {authUser:user, command:'get'}, [], kind);
+  } catch (err) { console.warn('Pet reward failed', err.message); }
+}
+
+function applyLearningReward_(state, dayNumber, kind) {
+  if (kind === 'daily' && state.planDay !== dayNumber) {
+    state.planStreak = state.planDay === dayNumber - 1 ? (state.planStreak || 0) + 1 : 1;
+    state.planDay = dayNumber;
+    state.food++;
+    if (state.planStreak >= 7) state.studyTrophy = true;
+    return true;
+  }
+  if (kind === 'review') {
+    if (state.reviewDay !== dayNumber) {
+      state.reviewDay = dayNumber;
+      state.reviewPoints = 0;
+    }
+    const i = state.selected;
+    const points = Math.min(2, 10 - state.reviewPoints, 100 - state.bonds[i]);
+    if (points > 0) {
+      state.bonds[i] += points;
+      state.reviewPoints += points;
+      return true;
+    }
+  }
+  return false;
+}
+
+function handlePetRoom_(sheet, payload, pool, learningKind) {
   const user = payload.authUser;
   if (!user || !user.sub) {
     return jsonOut({ result: 'error', message: '請登入學校 Google 帳戶以同步寵物。' });
@@ -296,7 +327,8 @@ function handlePetRoom_(sheet, payload, pool) {
   }
 
   const command = payload.command || 'get';
-  if (state.surprise && !state.challenge && command === 'get') {
+  if (learningKind && applyLearningReward_(state, dayNumber, learningKind)) dirty = true;
+  if (!learningKind && state.surprise && !state.challenge && command === 'get') {
     state.challenge = pickPetQuestion_(pool, state.lastQuestionId);
     if (!state.challenge) state.surprise = null;
     dirty = true;

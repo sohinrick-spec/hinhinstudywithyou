@@ -1,12 +1,20 @@
-# Build and checks
+# Build and release
 
-The live homepage still serves the source files while this branch is under review. The production build copies the site into `dist/`, compiles each React/Babel source file in the same order, and minifies the output. This avoids downloading and running Babel in each visitor's browser.
+Use Node 24 and run these commands from the repository root.
 
-Run `npm install`, `npm run check`, and `npm run build` locally. GitHub Actions runs the same checks for pull requests and uploads a `production-site` preview artifact. Publishing `dist/` requires switching GitHub Pages to a build-based deployment after the artifact is reviewed.
+```sh
+npm ci --ignore-scripts
+npm run check
+node --test backend/arena/server.test.mjs
+npm run build
+```
 
-The Tailwind CDN remains in the output for this first build step because several screens construct utility class names dynamically. Replacing it with generated CSS needs a separate audit and safelist so dynamic colors and states do not disappear.
+The arena test starts a temporary local server. Vite generates the site in `dist/`. Use `npm run preview` to inspect it. The preview uses the configured Apps Script endpoints unless intercepted.
 
+## Deploying v74
 
-## Publish to GitHub Pages
+Update the version and release note in `version.json` before building. Keep the web app and main Apps Script deployment on matching revisions. Roll out the backend first when staging manually. Verify that column I on WrongBook is empty or reserved for StudyNoteJSON. No question-bank migration is required.
 
-In the repository, open **Settings → Pages → Build and deployment** and choose **GitHub Actions** as the source. Then open **Actions → Deploy production site → Run workflow**. The workflow builds the production site and publishes `dist/`. Subsequent releases can be published by running the workflow again.
+The Pages and backend workflows run separately on main. The backend workflow can skip deployment when secrets are missing. Check its deployment step and the configured deployment ID before relying on note sync or pet rewards. The deployment script includes AppSessions.gs, MainBackend_Unified.gs, PetRoom.gs and Flashcards.gs. A feature branch does not publish these services.
+
+Smoke-test with a test student on a staging sheet. Verify that a valid session reloads without a fresh Google credential and that logout revokes it. Submit a task offline, reopen, reconnect and confirm one submission. Save a wrong-answer note on one device and read it on another. Check the daily food grant on a second run that day.

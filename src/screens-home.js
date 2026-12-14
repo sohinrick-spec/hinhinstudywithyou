@@ -112,7 +112,7 @@ function QuestionScopeSelector({ settings, setSettings, chapters = ALL_CHAPTERS,
   );
 }
 
-function StartScreen({
+function StartScreen({ dailyCard, petChallenge,
   onStart, onQuickStart, onShowFlashcards, lastSavedScopeLabel = '',
   leaderboardData, userName, setUserName,
   isGuest, setIsGuest, onShowShop, onShowLeaderboard,
@@ -161,6 +161,7 @@ function StartScreen({
   const signOut = () => {
     window.google?.accounts?.id?.disableAutoSelect();
     if (!petRoomDemo) api.clearGoogleCredential();
+    setIsGuest(false);
     setUserName("");
   };
 
@@ -267,6 +268,7 @@ function StartScreen({
               )}
             </div>
 
+            {dailyCard}
             {/* ⚡ One-Tap Quick Start: Step 1 Choose Method -> Step 2 Select Scope -> Start */}
             <div className="glass-panel p-3.5 sm:p-4 rounded-3xl shadow-lg border border-white/70 dark:border-slate-700/60 space-y-3">
               <div className="flex items-center justify-between gap-2">
@@ -584,6 +586,7 @@ function StartScreen({
           {/* 🧩 Bento Right Column: Interactive Pet Room + Learning Shortcuts */}
           <div className="lg:col-span-5 space-y-4 min-w-0">
             <div className="glass-panel p-4 sm:p-5 rounded-3xl shadow-lg border border-white/70 dark:border-slate-700/60">
+              {isSignedInProfile && !isGuest && petChallenge}
               {isSignedInProfile && !isGuest && !isProfileLoading && !isProfileError ? (
                 <PetRoom key={userName} userName={userName} demo={petRoomDemo} profileLevel={levelInfo.level} onWalletChange={onRetryProfile} />
               ) : (
@@ -815,6 +818,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
     const question = state.question || { prompt: sample[0], options: sample[1].map(text => ({ text })) };
     const questionImage = (url, alt) => /^https:\/\/[^\s]+$/i.test(url || '')
       ? `<img class="cat-preview-question-image" src="${escapeText(url)}" alt="${alt}">` : '';
+    const learning = readLearning('bio_learning_v1:' + userName);
     const activeCat = cats[selected];
     const animalLabel = activeCat.species ?? (activeCat.dog ? '狗' : '貓');
     const bond = bonds[selected];
@@ -876,6 +880,9 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
         <div class="cat-preview-panel">
         <header class="cat-preview-header">
           <div><p class="cat-preview-label">${requestRoom ? '雲端同步' : `模擬第 ${day} 日`}</p><h2>溫馨小家</h2></div>
+          ${learning.encouragement ? `<p class="text-sm">${escapeText(petName(activeCat))}：${escapeText(learning.encouragement)}</p>` : ''}
+          ${learning.decorations?.length ? `<p class="text-xs" title="同一輪同章至少三題全對，解鎖章節盆栽">窗台花園 · ${learning.decorations.map((ch,i) => ['🌱','🌷','🌵','🌻'][i%4] + ' ' + escapeText(ch)).join('　')}</p>` : ''}
+          ${state.planStreak ? `<p class="text-xs font-bold">${state.studyTrophy ? '🏆 七日同行 · ' : ''}${escapeText(petName(activeCat))}陪你連續完成了 ${Number(state.planStreak)} 日計劃！</p>` : ''}
           <div class="cat-preview-wallet"><span>金幣 <strong>${coins}</strong></span><span>寵物糧 <strong>${food}</strong></span></div>
         </header>
           <div class="cat-preview-collection">

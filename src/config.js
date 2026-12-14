@@ -25,7 +25,7 @@ const CONFIG = {
   PRELOAD_AHEAD: 3,
   PRELOAD_CACHE_LIMIT: 200,
   GOOGLE_SIGNIN_MAX_ATTEMPTS: 100,
-  WRONG_BOOK_MASTERY_THRESHOLD: 3,
+  WRONG_BOOK_MASTERY_THRESHOLD: 5,
   STORAGE: {
     username: 'bio_revise_username',
     darkMode: 'bio_revise_dark_mode',

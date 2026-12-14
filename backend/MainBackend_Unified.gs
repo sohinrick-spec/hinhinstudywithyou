@@ -268,6 +268,8 @@ function doPost(e) {
       return jsonOut({ result: "error", error: "Unsupported action" });
     } else if (action === 'wrongbook_add') {
       return handleWrongBookAdd(getWrongBookSheet(doc), payload);
+    } else if (action === 'wrongbook_note') {
+      return handleWrongBookNote_(getWrongBookSheet(doc), payload);
     } else if (action === 'wrongbook_review') {
       return handleWrongBookReview(getWrongBookSheet(doc), userSheet, payload);
     } else if (action === 'wrongbook_remove') {
@@ -352,6 +354,7 @@ function handleGameSubmit(dataSheet, userSheet, payload) {
   dataSheet.appendRow([now, name, score, total, time, accuracy, mode, dateStr, scope]);
   // 同時更新累計答對題目數（標準練習：+score）
   updateUserStats(userSheet, name, earnedXP, dateStr, coinsEarned, usedDoubleXP, score);
+  if (payload.dailyPlan === true && total <= 10) grantLearningReward_(userSheet, payload.authUser, 'daily');
   
   return jsonOut({ "result": "success" });
 }
@@ -611,7 +614,7 @@ function getWrongBookSheet(doc) {
     sheet.appendRow([
       'UserName', 'QuestionId', 'QuestionData',
       'CorrectStreak', 'WrongCount',
-      'AddedAt', 'LastWrongAt', 'LastReviewAt'
+      'AddedAt', 'LastWrongAt', 'LastReviewAt', 'StudyNoteJSON'
     ]);
     sheet.setFrozenRows(1);
   }
@@ -644,6 +647,26 @@ function findWrongBookRow(sheet, userName, questionId) {
     }
   }
   return null;
+}
+
+function handleWrongBookNote_(sheet, payload) {
+  const existing = findWrongBookRow(sheet, payload.name, payload.questionId);
+  if (!existing) return jsonOut({result:'success', removed:true});
+  const header = sheet.getRange(1, 9);
+  if (!header.getValue() && sheet.getRange(1, 9, sheet.getLastRow(), 1).isBlank()) header.setValue('StudyNoteJSON');
+  if (header.getValue() !== 'StudyNoteJSON') return jsonOut({result:'error', message:'錯題筆記欄位重疊'});
+  const note = String(payload.note || '').slice(0, 4000);
+  const tags = Array.isArray(payload.tags) ? payload.tags.slice(0,30).map(t => String(t).slice(0,80)) : [];
+  sheet.getRange(existing.rowIndex, 9).setValue(JSON.stringify({note, tags}));
+  return jsonOut({result:'success'});
+}
+
+function readStudyNote_(value) {
+  try {
+    const parsed = JSON.parse(value);
+    if (typeof parsed.note === 'string' && Array.isArray(parsed.tags)) return {note:parsed.note, tags:parsed.tags};
+  } catch (_) {}
+  return {};
 }
 
 function handleWrongBookAdd(sheet, payload) {
@@ -690,8 +713,8 @@ function addDailyWrongBookRemoval_(authUser, amount) {
 }
 
 function handleWrongBookReview(sheet, userSheet, payload) {
-  const { name, questionId, isCorrect, threshold } = payload;
-  const th = Number(threshold) || 3;
+  const { name, questionId, isCorrect } = payload;
+  const th = 5;
   
   const existing = findWrongBookRow(sheet, name, questionId);
   if (!existing) return jsonOut({ result: "success", removed: false, newStreak: 0, coinsAwarded: 0 });
@@ -699,7 +722,12 @@ function handleWrongBookReview(sheet, userSheet, payload) {
   const now = new Date();
   
   if (isCorrect) {
-    const newStreak = (Number(existing.row[3]) || 0) + 1;
+    const stage = Number(existing.row[3]) || 0;
+    const last = new Date(existing.row[7] || existing.row[5] || 0).getTime();
+    if (stage && now.getTime() < last + [0,1,3,7,14][Math.min(stage,4)] * 86400000) {
+      return jsonOut({result:'success', early:true, removed:false, newStreak:stage, coinsAwarded:0});
+    }
+    const newStreak = stage + 1;
     const removed = newStreak >= th;
     // 答對錯題本題目獲得 +1 金幣；連對達標移除再額外獲得 +5 金幣（共 +6 金幣）及 +2 經驗值
     const coinReward = removed ? 6 : 1;
@@ -712,7 +740,8 @@ function handleWrongBookReview(sheet, userSheet, payload) {
       sheet.getRange(existing.rowIndex, 4).setValue(newStreak);
       sheet.getRange(existing.rowIndex, 8).setValue(now);
     }
-    awardWrongBookCoinsAndXp_(userSheet, name, coinReward, xpReward, 2);
+    awardWrongBookCoinsAndXp_(userSheet, name, coinReward, xpReward, payload.embedded ? 0 : 2);
+    if (stage > 0) grantLearningReward_(userSheet, payload.authUser, 'review');
     return jsonOut({ result: "success", removed: removed, newStreak: newStreak, coinsAwarded: coinReward });
   } else {
     const newWrongCount = (Number(existing.row[4]) || 0) + 1;
@@ -1030,7 +1059,7 @@ function handleSubmitAssignment(sheet, assignmentSheet, userSheet, payload) {
   const data = sheet.getDataRange().getValues();
   // 🆕 用 canonical 比對，避免升班改名導致重複提交檢查失效
   for (let i = 1; i < data.length; i++) {
-    if (data[i][0] === assignmentId && sameStudent_(data[i][1], studentName)) {
+    if (String(data[i][0]) === String(assignmentId) && sameStudent_(data[i][1], studentName)) {
       return jsonOut({ result: "success", duplicate: true, message: "已提交過該任務" });
     }
   }
@@ -1319,7 +1348,7 @@ function getHomeData_(userParam, canViewClassData, payload) {
     : [];
   const wrongBookLastRow = wrongBookSheet.getLastRow();
   const wrongBookData = wrongBookLastRow > 0
-    ? wrongBookSheet.getRange(1, 1, wrongBookLastRow, 8).getValues()
+    ? wrongBookSheet.getRange(1, 1, wrongBookLastRow, 9).getValues()
     : [];
   const assignmentLastRow = assignmentSheet.getLastRow();
   const assignmentData = assignmentLastRow > 0
@@ -1367,6 +1396,7 @@ function getHomeData_(userParam, canViewClassData, payload) {
       if (row[1] && canonicalKey_(row[0]) === userKey) {
         try {
           userWrongBook[String(row[1])] = {
+            ...readStudyNote_(row[8]),
             correctStreak: Number(row[3]) || 0,
             wrongCount: Number(row[4]) || 0,
             addedAt: row[5] ? new Date(row[5]).getTime() : 0,

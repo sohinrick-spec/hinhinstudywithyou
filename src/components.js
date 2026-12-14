@@ -182,7 +182,7 @@ const NetworkStatusToast = memo(function NetworkStatusToast({ isOnline, justReco
 const QuestionProgressBar = memo(function QuestionProgressBar({ current, total, results = [] }) {
   const answered = results.length;
   const correctCount = results.filter(r => r.isCorrect).length;
-  const wrongCount = answered - correctCount;
+  const wrongCount = results.filter(r => !r.isCorrect && !r.invalid).length;
   return (
     <div className="w-full mb-3">
       <div className="flex justify-between items-center text-[10px] font-medium text-gray-500 dark:text-gray-400 mb-1.5">
@@ -196,7 +196,7 @@ const QuestionProgressBar = memo(function QuestionProgressBar({ current, total, 
         {Array.from({ length: total }).map((_, i) => {
           let cls;
           if (i < answered) {
-            cls = results[i].isCorrect
+            cls = results[i].invalid ? "bg-slate-400" : results[i].isCorrect
               ? 'bg-green-500 dark:bg-green-400'
               : 'bg-red-400 dark:bg-red-500';
           } else if (i === current - 1) {

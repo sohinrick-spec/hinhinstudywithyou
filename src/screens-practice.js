@@ -1,4 +1,4 @@
-function FlashCard({
+function FlashCard({ study, onNext,
   data, onSubmit, onQuit, isGuest = false, currentIndex, totalCount, startTime,
   mySkipCards = 0, onUseSkipCard, isSkipping = false,
   isWrongBookMode = false, wrongBookStreak = 0, onExitWrongBook,
@@ -32,7 +32,8 @@ function FlashCard({
     if (!data) return [];
     const opts = resolveOptions(data);
     if (opts.length === 0) return [];
-    return shuffleArray(opts.map((opt, i) => ({ text: opt, origIdx: i, img: data[`opt_${i}_img`] })));
+    return shuffleArray(opts.map((opt, i) => ({ text: opt, origIdx: i, img: data[`opt_${i}_img`] }))
+      .filter(item => String(item.text ?? '').trim() || item.img));
   }, [data, currentIndex]);
 
   useEffect(() => {
@@ -42,8 +43,9 @@ function FlashCard({
     setImgRefreshKey(0);
   }, [currentIndex, data]);
 
+  const correct = shuffledData.find(item => item.origIdx === resolveCorrectIndex(data?.correctIndex));
   const handleOptionClick = useCallback((idx, item) => {
-    if (showAnswer || isSkipping) return;
+    if (showAnswer || isSkipping || !isQuestionComplete(data)) return;
     setSelectedIdx(idx);
     setShowAnswer(true);
     const isCorrect = item.origIdx === resolveCorrectIndex(data.correctIndex);
@@ -51,8 +53,8 @@ function FlashCard({
     if (soundEnabled) {
       playQuizSound(isCorrect ? (comboCount >= 2 ? 'combo' : 'correct') : 'wrong');
     }
-    onSubmit(isCorrect, item.text, item.origIdx);
-  }, [showAnswer, isSkipping, data, onSubmit, soundEnabled, comboCount]);
+    onSubmit(isCorrect, item.text, item.origIdx, false, shuffledData.map(option => option.origIdx));
+  }, [showAnswer, isSkipping, data, onSubmit, soundEnabled, comboCount, shuffledData]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -101,10 +103,10 @@ function FlashCard({
               ? '題目缺少正確答案欄位（可能是雲端同步殘缺）。'
               : '無法解析選項。'}
             <br />
-            建議從錯題簿中移除此題並重新練習收集。
+            此題不計入總分，請通知老師。
           </p>
           <button
-            onClick={() => onSubmit(null, '(題目資料異常，自動跳過)', null)}
+            onClick={() => onSubmit(null, '(題目資料異常，自動跳過)', null, true)}
             className="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm">
             <i className="fas fa-forward mr-1"></i>跳過此題
           </button>
@@ -279,7 +281,7 @@ function FlashCard({
               const isSelected = idx === selectedIdx;
               let cls = "border-gray-100 dark:border-gray-600 hover:border-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30";
               if (showAnswer) {
-                if (isSelected && isAnswerCorrect) {
+                if ((isSelected && isAnswerCorrect) || (study && item.origIdx === resolveCorrectIndex(data.correctIndex))) {
                   cls = "border-green-500 bg-green-50 dark:bg-green-900/40 ring-2 ring-green-200 dark:ring-green-700";
                 } else if (isSelected && !isAnswerCorrect) {
                   cls = "border-red-400 bg-red-50 dark:bg-red-900/40 ring-2 ring-red-200 dark:ring-red-700";
@@ -324,6 +326,17 @@ function FlashCard({
         </div>
       </div>
 
+      {study && showAnswer && isAnswerCorrect === false && (
+        <section aria-live="polite" className="my-3 p-4 text-left rounded-2xl bg-blue-50 dark:bg-blue-950 text-blue-950 dark:text-blue-100">
+          <h3 className="font-bold">正確答案 · {String.fromCharCode(65 + shuffledData.indexOf(correct))}　{formatText(correct?.text || '')}</h3>
+          {correct?.img && <LoadingImage src={correct.img} alt="正確選項" className="max-h-40 object-contain bg-white" />}
+          <p className="whitespace-pre-line mt-2">{formatText(data.explanation || data.hint || '暫未有詳解，請對照上方標示的正確選項。')}</p>
+          {data.explanation_img && <LoadingImage src={data.explanation_img} alt="解釋圖片" className="max-h-64 object-contain bg-white" />}
+          <button type="button" autoFocus className="mt-3 w-full bg-blue-700 text-white min-h-11 rounded-xl font-bold" onClick={onNext}>
+            {currentIndex + 1 === totalCount ? '查看結果' : '下一題 →'}
+          </button>
+        </section>
+      )}
       {mySkipCards > 0 && !showAnswer && !isWrongBookMode && (
         <button disabled={isSkipping} onClick={onUseSkipCard} className="mt-4 w-full py-2 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-300 rounded-lg text-xs font-bold border border-purple-200 dark:border-purple-800">
           使用跳題卡 (剩餘 {mySkipCards})
@@ -682,7 +695,7 @@ function StatsScreen({
         priority: 'medium',
         icon: '🔥',
         title: `趁勝追擊：有 ${wrongAnalysis.almostClear} 題只差 1 次答對就能消滅！`,
-        desc: '這些題目你已連續答對 2 次，今天再答對 1 次即可徹底清出錯題本，大幅鞏固長期記憶。',
+        desc: '到期後再答對一次即可完成，提早練習不會加進度。',
         tone: 'emerald',
         actionLabel: isViewingSelf && onShowWrongBook ? '立即去清零' : null,
         onAction: onShowWrongBook || null
@@ -1000,11 +1013,11 @@ function StatsScreen({
                     </div>
                     <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-900/25 border border-amber-200/70 dark:border-amber-800">
                       <div className="text-base font-extrabold text-amber-600 dark:text-amber-400">{wrongAnalysis.inProgress}</div>
-                      <div className="text-[10px] text-amber-700 dark:text-amber-300 font-bold">進度 1/3</div>
+                      <div className="text-[10px] text-amber-700 dark:text-amber-300 font-bold">鞏固中</div>
                     </div>
                     <div className="p-2 rounded-xl bg-rose-50 dark:bg-rose-900/25 border border-rose-200/70 dark:border-rose-800">
                       <div className="text-base font-extrabold text-rose-600 dark:text-rose-400">{wrongAnalysis.untouched}</div>
-                      <div className="text-[10px] text-rose-700 dark:text-rose-300 font-bold">待突破 0/3</div>
+                      <div className="text-[10px] text-rose-700 dark:text-rose-300 font-bold">待突破 0/5</div>
                     </div>
                   </div>
 

@@ -17,7 +17,7 @@ const frontendModules = [
   "src/utils.js",
   "src/api.js",
   "src/toast.js",
-  "src/hooks.js",
+  "src/learning.js", "src/submissions.js", "src/hooks.js",
   "src/components.js",
   "src/screens-home.js",
   "src/screen-arena.js",
@@ -60,7 +60,7 @@ try {
     "createContext", "memo", "motion", "AnimatePresence"
   ]);
   const coreFiles = [
-    "src/config.js", "src/utils.js", "src/api.js", "src/toast.js", "src/hooks.js",
+    "src/config.js", "src/utils.js", "src/api.js", "src/toast.js", "src/learning.js", "src/submissions.js", "src/hooks.js",
     "src/components.js", "src/screens-home.js", "src/screens-practice.js",
     "src/screens-review-shop.js", "src/screens-result.js", "src/daily-quest.js", "src/app.js"
   ];

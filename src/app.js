@@ -127,44 +127,13 @@ const [mySkipCards, setMySkipCards] = useState(0);
     useWrongBook(userName, leaderboardData, isOnline, refetchLeaderboard);
   const [debugInfo, setDebugInfo] = useState({ error: null });
 
-  const scoreQueue = useMemo(() => {
-    const key = userName && !isGuest && userName !== "訪客 (未登入)"
-      ? 'bio_pending_scores:' + userName
-      : null;
-    let pending = [];
-    if (key) {
-      try {
-        const saved = JSON.parse(localStorage.getItem(key));
-        if (Array.isArray(saved)) pending = saved;
-      } catch (error) {
-        console.warn('Could not load pending scores', error);
-      }
-    }
-    return { key, pending, sending: false };
-  }, [userName, isGuest]);
-  const activeScoreQueue = useRef(scoreQueue);
-  const [scoreQueueState, setScoreQueueState] = useState(null);
-  const pendingSubmitCount = scoreQueueState?.queue === scoreQueue
-    ? scoreQueueState.count
-    : scoreQueue.pending.length;
-
-  useEffect(() => {
-    activeScoreQueue.current = scoreQueue;
-  }, [scoreQueue]);
-
-  const saveScoreQueue = useCallback(() => {
-    if (activeScoreQueue.current === scoreQueue) {
-      setScoreQueueState({ queue: scoreQueue, count: scoreQueue.pending.length });
-    }
-    try {
-      localStorage.setItem(scoreQueue.key, JSON.stringify(scoreQueue.pending));
-      return true;
-    } catch (error) {
-      console.warn('Could not save pending scores', error);
-      return false;
-    }
-  }, [scoreQueue]);
-
+  const {scoreQueue, pendingSubmitCount, saveScoreQueue, uploadPendingScores, queueAssignment} =
+    useSubmissions(userName, isGuest, isOnline, toast, refetchLeaderboard, currentRunScore, setCurrentRunSubmittedAt);
+  const {plan, record} = useDailyLearning(userName, questionPool, wrongBook, gameState);
+  const nextStep = useRef(null);
+  const dailyRun = useRef(false);
+  const customScope = useRef(null);
+  const [study, setStudy] = useState(() => readLearning('bio_study').enabled !== false);
   useImagePreload(questions, currentIndex, CONFIG.PRELOAD_AHEAD);
 
   // 🆕 [C1 修復] 把 pendingSubmitCount 暴露給版本檢查系統
@@ -205,7 +174,13 @@ const [mySkipCards, setMySkipCards] = useState(0);
     const timeUsed = Date.now() - timerStart;
     setTimerMs(timeUsed);
 
-    const correctCnt = finalResults.filter(r => r.isCorrect).length;
+    const {valid, correct:correctCnt} = gradeRun(finalResults);
+    if (!valid.length && finalResults.length) {
+      toast('本輪沒有有效題目，不計分，請通知老師。','warning',5000);
+      setGameState('start');
+      return;
+    }
+    record(valid, false);
 
     const parts = [];
     if (settings.enableCore && settings.selectedChapters.length > 0) {
@@ -214,7 +189,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     if (settings.enableElective && settings.selectedElectives.length > 0) {
       parts.push(settings.selectedElectives.join(', '));
     }
-    const scopeStr = activeAssignment ? activeAssignment.scope : parts.join(' | ');
+    const scopeStr = activeAssignment ? activeAssignment.scope : customScope.current || parts.join(' | ');
     setLastScope(scopeStr);
 
     if (success) {
@@ -225,22 +200,18 @@ const [mySkipCards, setMySkipCards] = useState(0);
     }
 
     if (userName && !isGuest && userName !== "訪客 (未登入)" && activeAssignment) {
-      api.submitAssignment({
+      queueAssignment({
         assignmentId: activeAssignment.id,
         studentName: userName,
         score: correctCnt,
-        total: finalResults.length,
+        total: valid.length,
         timeMs: timeUsed
-      }).then(() => {
-        setTimeout(refetchLeaderboard, 1500);
-      }).catch(error => {
-        toast(`限時任務提交失敗：${error.message}`, "error", 4000);
       });
     }
 
     setGameState('result');
   }, [timerStart, settings, activeAssignment, userName, isGuest,
-      speedrunTargetCorrect, toast, refetchLeaderboard]);
+      speedrunTargetCorrect, toast, refetchLeaderboard, queueAssignment, record]);
 
   // 限時任務倒數 + 時間到自動結束
   useEffect(() => {
@@ -316,48 +287,6 @@ const [mySkipCards, setMySkipCards] = useState(0);
     }
   }, [currentIndex, isWrongBookMode, questions, wrongBook]);
 
-  const uploadPendingScores = useCallback(async () => {
-    if (!scoreQueue.key || !isOnline || scoreQueue.sending || !scoreQueue.pending.length) return;
-    scoreQueue.sending = true;
-    let uploaded = false;
-    try {
-      while (scoreQueue.pending.length && activeScoreQueue.current === scoreQueue) {
-        const credential = getGoogleCredential_();
-        const profile = credential && decodeJwtResponse(credential);
-        if (profile?.name !== userName) break;
-        const payload = scoreQueue.pending[0];
-        try {
-          await api.submitGame(payload);
-          uploaded = true;
-          if (currentRunScore.current === payload) setCurrentRunSubmittedAt(Date.now());
-        } catch (error) {
-          if (!error.serverRejected) break;
-          toast(`成績未獲接受：${error.message}`, "error", 5000);
-        }
-        scoreQueue.pending.shift();
-        saveScoreQueue();
-      }
-    } catch (error) {
-      console.warn('Could not upload pending scores', error);
-    } finally {
-      scoreQueue.sending = false;
-      if (uploaded && activeScoreQueue.current === scoreQueue) {
-        refetchLeaderboard();
-      }
-    }
-  }, [scoreQueue, isOnline, userName, toast, refetchLeaderboard, saveScoreQueue]);
-
-  useEffect(() => {
-    if (!isOnline || !scoreQueue.key) return;
-    uploadPendingScores();
-    const retry = setInterval(uploadPendingScores, 15000);
-    window.addEventListener('google-authenticated', uploadPendingScores);
-    return () => {
-      clearInterval(retry);
-      window.removeEventListener('google-authenticated', uploadPendingScores);
-    };
-  }, [isOnline, scoreQueue, uploadPendingScores]);
-
   const filterPoolFor = useCallback((cfg) => {
     const out = [];
     for (let i = 0; i < questionPool.length; i++) {
@@ -389,34 +318,27 @@ const [mySkipCards, setMySkipCards] = useState(0);
 
   const filterPool = useCallback(() => filterPoolFor(settings), [filterPoolFor, settings]);
 
-  const startSession = useCallback((assignment = null, overrideSettings = null) => {
+  const startSession = useCallback((assignment = null, overrideSettings = null, daily = null, challenge = false) => {
     if (!questionPool || questionPool.length === 0) {
       return toast("題庫是空的或還在載入！請稍等或檢查網路連線。", "warning", 4000);
     }
 
     const activeCfg = overrideSettings || settings;
-    if (!assignment && !overrideSettings) {
+    if (!assignment && !overrideSettings && !daily) {
       try { localStorage.setItem('bio_last_scope_v1', JSON.stringify(activeCfg)); } catch (_) {}
     }
 
     let selected;
     let count;
 
-    if (assignment) {
-      const tokens = assignment.scope.split('|')
-        .flatMap(p => p.split(',').map(s => s.trim().toUpperCase()))
-        .filter(Boolean);
-      const filtered = deduplicateQuestions(questionPool.filter(q => {
-        const cat = (q.category || '').toUpperCase();
-        return tokens.some(tok => {
-          // 將 tok 中的點轉義（例如 CH.2 變成 CH\.2）
-          const escapedTok = tok.replace(/\./g, '\\.');
-          // 使用正則表達式，(?![0-9]) 代表「後面不能緊接著數字」
-          // 這樣 CH.2 就不會配對到 CH.27
-          const regex = new RegExp(escapedTok + '(?![0-9])');
-          return regex.test(cat);
-        });
-      }));
+    dailyRun.current = !!daily && !challenge;
+    customScope.current = challenge ? daily[0].category : daily ? '每日溫習' : null;
+    nextStep.current = null;
+    if (daily) {
+      selected = daily;
+      setActiveAssignment(null);
+    } else if (assignment) {
+      const filtered = assignmentQuestions(questionPool, assignment);
       if (filtered.length === 0) {
         return toast(`找不到符合範圍「${assignment.scope}」的題目！請聯絡老師。`, "warning", 4000);
       }
@@ -429,50 +351,8 @@ const [mySkipCards, setMySkipCards] = useState(0);
         return toast("沒有符合條件的題目！請嘗試選擇更多章節。", "warning", 4000);
       }
       count = Math.min(activeCfg.count || CONFIG.QUESTIONS_PER_SESSION, filtered.length);
-      selected = shuffleArray(filtered).slice(0, count);
+      selected = selectPracticeQuestions(filtered, count, wrongBook);
       setActiveAssignment(null);
-
-      // 🆕 間隔重複：暗中植入錯題簿題目（最多 2~3 題），同時比對 ID 與題目內容指紋避免重複
-      const selectedIds = new Set(selected.map(q => String(getQuestionId(q))));
-      const selectedFps = new Set(selected.map(getQuestionFingerprint).filter(Boolean));
-      const scopedQuestions = new Map(filtered.map(q => [String(getQuestionId(q)), q]));
-      const wrongEntries = Object.entries(wrongBook)
-        .filter(([id]) => {
-          if (!scopedQuestions.has(id) || selectedIds.has(id)) return false;
-          const fp = getQuestionFingerprint(scopedQuestions.get(id));
-          return !fp || !selectedFps.has(fp);
-        })
-        .map(([id, entry]) => ({ ...entry, question: scopedQuestions.get(id) }));
-      if (wrongEntries.length > 0) {
-        // 優先選 correctStreak 較低（尚未掌握）的錯題
-        const sortedWrong = wrongEntries
-          .slice()
-          .sort((a, b) => (a.correctStreak || 0) - (b.correctStreak || 0));
-
-        const maxInject = Math.min(3, Math.floor(count / 5), sortedWrong.length);
-        // 每 5 題最多插 1 題，上限 3 題，且不超過錯題簿數量
-        const injectCount = maxInject >= 1
-          ? Math.max(1, maxInject)
-          : 0;
-
-        if (injectCount > 0) {
-          // 取優先度最高的 injectCount 題
-          const toInject = sortedWrong
-            .slice(0, injectCount)
-            .map(e => e.question);
-
-          // 從 selected 尾端移除同等數量，避免總題數超標
-          const trimmed = selected.slice(0, count - injectCount);
-
-          // 打散插入位置（不集中在最後）
-          const combined = trimmed.slice();
-          toInject.forEach(q => {
-            const pos = Math.floor(Math.random() * (combined.length + 1));
-            combined.splice(pos, 0, q);
-          });
-          selected = combined;
-        }
-      }
     }
 
     selected = deduplicateQuestions(selected);
@@ -515,6 +395,9 @@ const [mySkipCards, setMySkipCards] = useState(0);
     if (rawQuestions.length === 0) {
       return toast(customQuestions ? "目前篩選條件下沒有可複習的錯題。" : "錯題簿是空的，快去練習累積錯題吧！", "info", 3000);
     }
+    dailyRun.current = false;
+    customScope.current = null;
+    nextStep.current = null;
     const qs = shuffleArray(rawQuestions);
     setQuestions(qs);
     setIndex(0);
@@ -533,8 +416,8 @@ const [mySkipCards, setMySkipCards] = useState(0);
     setGameState('playing');
     toast(
       modeLabel
-        ? `${modeLabel}（共 ${qs.length} 題），連續答對 ${CONFIG.WRONG_BOOK_MASTERY_THRESHOLD} 次即可消滅！`
-        : `開始複習 ${qs.length} 題錯題！連續答對 ${CONFIG.WRONG_BOOK_MASTERY_THRESHOLD} 次即可消滅。`,
+        ? `${modeLabel}（共 ${qs.length} 題），按時重溫答對 ${CONFIG.WRONG_BOOK_MASTERY_THRESHOLD} 次即可消滅！`
+        : `開始複習 ${qs.length} 題錯題！按時重溫答對 ${CONFIG.WRONG_BOOK_MASTERY_THRESHOLD} 次即可消滅。`,
       "info", 4000
     );
   }, [questionPool, wrongBook, toast]);
@@ -584,6 +467,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
       total: finalResults.length,
       time: timeUsed,
       doubleXPActive: hasDoubleXP,
+      dailyPlan: dailyRun.current && finalResults.every(r => !r.skipped),
       scope: scopeStr
     };
 
@@ -599,7 +483,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     await uploadPendingScores();
   }, [isGuest, userName, isWrongBookMode, currentUser, isOnline, scoreQueue, saveScoreQueue, uploadPendingScores, toast]);
 
-  const handleQuestionSubmit = useCallback((isCorrect, selectedOption, selectedOrigIdx) => {
+  const handleQuestionSubmit = useCallback((isCorrect, selectedOption, selectedOrigIdx, invalid = false, displayOrder = null) => {
     const currentQ = questions[currentIndex];
     if (gameState !== 'playing' || !currentQ || skipRequestRef.current || lastSubmittedIndexRef.current >= currentIndex) return;
     if (isSpeedrun && speedrunEndedRef.current) return;
@@ -608,16 +492,16 @@ const [mySkipCards, setMySkipCards] = useState(0);
       return;
     }
     lastSubmittedIndexRef.current = currentIndex;
-    recordAnswerTime();
+    if (!invalid) recordAnswerTime();
     const isSkipped = isCorrect === null;
     const newResults = [
       ...results,
-      { detail: currentQ, isCorrect: isSkipped ? false : isCorrect, userAnswer: selectedOption, userSelectedIndex: selectedOrigIdx, skipped: isSkipped }
+      { detail: currentQ, isCorrect: isSkipped ? false : isCorrect, userAnswer: selectedOption, userSelectedIndex: selectedOrigIdx, skipped: isSkipped, invalid, displayOrder }
     ];
     setResults(newResults);
 
     if (!isSkipped && isCorrect) {
-      const increment = isWrongBookMode ? 2 : 1;
+      const increment = isWrongBookMode ? (reviewDueAt(wrongBook[getQuestionId(currentQ)] || {}) > Date.now() ? 0 : 2) : 1;
       setCumulativeCorrect(prev => prev + increment);
 
       // 🆕 Combo 機制
@@ -633,7 +517,9 @@ const [mySkipCards, setMySkipCards] = useState(0);
 
     if (isWrongBookMode && !isSkipped) {
       const info = recordReviewAnswer(currentQ, isCorrect);
-      if (info.removed) {
+      if (info.early) {
+        toast('提早練習不會加進度，到期再試！', 'info', 2400);
+      } else if (info.removed) {
         wrongBookRemovedRef.current += 1;
         wrongBookCoinsRef.current += 6;
         toast(`🎉 已掌握！這題已從錯題本中移除！\n🪙 答對 +1 · 移除額外 +5（共 +6 金幣）  ✨ +2 經驗值`, "success", 3800);
@@ -643,6 +529,8 @@ const [mySkipCards, setMySkipCards] = useState(0);
       } else {
         toast(`❌ 答錯，進度歸零，繼續加油！`, "warning", 2500);
       }
+    } else if (isCorrect && wrongBook[getQuestionId(currentQ)]) {
+      recordReviewAnswer(currentQ, true, true);
     } else if (isCorrect === false) {
       addWrong(currentQ);
     }
@@ -656,63 +544,68 @@ const [mySkipCards, setMySkipCards] = useState(0);
       }
     }
 
-    if (currentIndex < questions.length - 1) {
-      answerAdvanceTimerRef.current = setTimeout(() => setIndex(currentIndex + 1), 300);
-    } else {
-      answerAdvanceTimerRef.current = setTimeout(() => {
-        const timeUsed = Date.now() - timerStart;
-        setTimerMs(timeUsed);
+    const answeredAt = Date.now();
+    const advance = () => {
+      if (currentIndex < questions.length - 1) {
+        answerAdvanceTimerRef.current = setTimeout(() => setIndex(currentIndex + 1), 300);
+      } else {
+        answerAdvanceTimerRef.current = setTimeout(() => {
+          const timeUsed = answeredAt - timerStart;
+          setTimerMs(timeUsed);
 
-        const parts = [];
-        if (settings.enableCore && settings.selectedChapters.length > 0) {
-          parts.push(settings.selectedChapters.map(c => `Ch.${c}`).join(', '));
-        }
-        if (settings.enableElective && settings.selectedElectives.length > 0) {
-          parts.push(settings.selectedElectives.join(', '));
-        }
-        const scopeStr = activeAssignment ? activeAssignment.scope : parts.join(' | ');
-        setLastScope(scopeStr);
+          const parts = [];
+          if (settings.enableCore && settings.selectedChapters.length > 0) {
+            parts.push(settings.selectedChapters.map(c => `Ch.${c}`).join(', '));
+          }
+          if (settings.enableElective && settings.selectedElectives.length > 0) {
+            parts.push(settings.selectedElectives.join(', '));
+          }
+          const scopeStr = activeAssignment ? activeAssignment.scope : customScope.current || parts.join(' | ');
+          setLastScope(scopeStr);
 
-        let correctCnt = 0;
-        for (let i = 0; i < newResults.length; i++) if (newResults[i].isCorrect) correctCnt++;
-        const acc = correctCnt / newResults.length;
+          const {valid, correct:correctCnt, total} = gradeRun(newResults);
+          if (!total) {
+            toast('本輪沒有有效題目，不計分，請通知老師。', 'warning', 5000);
+            setGameState('start');
+            return;
+          }
+          if (isWrongBookMode || isGuest || !userName || userName === "訪客 (未登入)") record(valid, dailyRun.current);
+          const acc = correctCnt / total;
 
-        if (!isWrongBookMode && userName && !isGuest && userName !== "訪客 (未登入)") {
-          const report = getCheatReport(timeUsed, acc, newResults.length);
-          setDebugInfo({ cheatReport: report });
+          if (!isWrongBookMode && userName && !isGuest && userName !== "訪客 (未登入)") {
+            const report = getCheatReport(timeUsed, acc, total);
+            setDebugInfo({ cheatReport: report });
 
-          if (report.isSuspicious) {
-            const reasonText = report.reasons.map((r, i) => `${i+1}. ${r}`).join('\n');
-            toast(
-              `🚫 系統偵測到答題異常，本次不記錄成績：\n${reasonText}`,
-              "warning",
-              8000
-            );
-            console.warn('[Anti-Cheat] 異常成績被擋:', report);
-          } else {
-            submitGameResult(newResults, timeUsed, scopeStr);
+            if (report.isSuspicious) {
+              const reasonText = report.reasons.map((r, i) => `${i+1}. ${r}`).join('\n');
+              toast(
+                `🚫 系統偵測到答題異常，本次不記錄成績：\n${reasonText}`,
+                "warning",
+                8000
+              );
+              console.warn('[Anti-Cheat] 異常成績被擋:', report);
+            } else {
+              record(valid, dailyRun.current);
+              submitGameResult(valid, timeUsed, scopeStr);
 
-            if (activeAssignment) {
-              api.submitAssignment({
-                assignmentId: activeAssignment.id,
-                studentName: userName,
-                score: correctCnt,
-                total: newResults.length,
-                timeMs: timeUsed
-              }).then(() => {
-                toast(`✅ 已提交任務「${activeAssignment.title}」`, "success", 3000);
-                setTimeout(refetchLeaderboard, 1500);
-              }).catch(err => {
-                console.error('提交任務失敗:', err);
-                toast(`任務成績提交失敗：${err.message}`, 'error', 4000);
-              });
+              if (activeAssignment) {
+                queueAssignment({
+                  assignmentId: activeAssignment.id,
+                  studentName: userName,
+                  score: correctCnt,
+                  total,
+                  timeMs: timeUsed
+                });
+              }
             }
           }
-        }
-        setGameState('result');
-      }, 500);
-    }
-  }, [gameState, isSpeedrun, speedrunTimeLimitMs, speedrunTargetCorrect, finishSpeedrun, recordAnswerTime, questions, currentIndex, results, comboCount, isWrongBookMode, recordReviewAnswer, toast, userName, isGuest, refetchLeaderboard, addWrong, timerStart, settings, getCheatReport, submitGameResult, activeAssignment]);
+          setGameState('result');
+        }, 500);
+      }
+    };
+    if (study && !activeAssignment && isCorrect === false) nextStep.current = advance;
+    else advance();
+  }, [study, gameState, isSpeedrun, speedrunTimeLimitMs, speedrunTargetCorrect, finishSpeedrun, recordAnswerTime, questions, currentIndex, results, comboCount, isWrongBookMode, recordReviewAnswer, toast, userName, isGuest, refetchLeaderboard, addWrong, timerStart, settings, getCheatReport, submitGameResult, activeAssignment, queueAssignment, wrongBook, record]);
 
   const handleUseSkipCard = useCallback(async () => {
     if (gameState !== 'playing' || skipRequestRef.current || lastSubmittedIndexRef.current >= currentIndex) return;
@@ -790,8 +683,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
   const handleRestart = useCallback(() => {
     setGameState('start');
     setIsWrongBookMode(false);
-    if (isGuest) { setUserName(""); setIsGuest(false); }
-  }, [isGuest, setUserName]);
+  }, []);
 
   const handleRemoveFromBook = useCallback((questionId) => {
     removeFromBook(questionId);
@@ -1072,6 +964,13 @@ const [mySkipCards, setMySkipCards] = useState(0);
         {gameState === 'start' && (
           <motion.div key="start" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="w-full flex justify-center">
             <StartScreen
+              petChallenge={plan?.challenge?.length ? <button type="button" className="w-full rounded-xl p-3 bg-amber-100 text-amber-950 text-sm font-bold"
+                onClick={() => startSession(null, null, plan.challenge, true)}>
+                🐾 寵物隱藏任務 · {plan.challenge[0].category} 特訓 {plan.challenge.length} 題
+              </button> : null}
+              dailyCard={<DailyLearningCard plan={plan} signedIn={!isGuest && !!userName}
+                start={qs => startSession(null, null, qs)} study={study}
+                toggle={enabled => { setStudy(enabled); try {localStorage.setItem('bio_study', JSON.stringify({enabled}));} catch {} }} />}
               onStart={() => startSession()}
               onQuickStart={startQuickSession}
               onShowFlashcards={(opts = {}) => {
@@ -1248,6 +1147,8 @@ const [mySkipCards, setMySkipCards] = useState(0);
             <FlashCard
               key={currentIndex}
               data={questions[currentIndex]}
+              study={study && !activeAssignment}
+              onNext={() => { const advance = nextStep.current; nextStep.current = null; advance?.(); }}
               onSubmit={handleQuestionSubmit}
               onQuit={handleQuitSession}
               isGuest={isGuest || userName === "訪客 (未登入)"}
@@ -1275,7 +1176,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
         {gameState === 'result' && (
           <motion.div key="result" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="w-full flex justify-center">
             <ResultScreen
-              results={results}
+              results={gradeRun(results).valid} invalidCount={results.filter(r => r.invalid).length}
               onRestart={handleRestart}
               totalTime={timerMs}
               leaderboardData={leaderboardData}

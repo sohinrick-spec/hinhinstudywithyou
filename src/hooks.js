@@ -44,7 +44,7 @@ function useDarkModeClass() {
 function usePersistedUser() {
   const [userName, setUserName] = useState(() => {
     try {
-      return localStorage.getItem(CONFIG.STORAGE.username) || "";
+      return localStorage.getItem(CONFIG.STORAGE.username) || getAppSession_()?.name || "";
     } catch (e) { return ""; }
   });
 
@@ -74,6 +74,15 @@ function usePersistedUser() {
     if (userName && userName !== "訪客 (未登入)") document.body.classList.add('logged-in');
     else document.body.classList.remove('logged-in');
   }, [userName]);
+
+  useEffect(() => {
+    if (userName || !getAppSession_()) return;
+    let cancelled = false;
+    restoreSessionOwner_().then(owner => {
+      if (!cancelled && owner?.name && owner.token === getAppSession_()?.token) setAndPersist(owner.name);
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [userName, setAndPersist]);
 
   return [userName, setAndPersist];
 }
@@ -127,10 +136,15 @@ function useWrongBook(userName, leaderboardData, isOnline, refetchLeaderboard) {
 
   useEffect(() => {
     if (!storageKey || leaderboardData?.wrongBook === undefined || store.pending.length) return;
+    const legacyNotes = [];
     const merged = Object.fromEntries(Object.entries(leaderboardData.wrongBook || {}).map(([id, entry]) => {
       const local = Object.prototype.hasOwnProperty.call(store.book, id) ? store.book[id] : {};
-      return [id, { ...entry, note: local.note ?? entry.note, tags: local.tags ?? entry.tags }];
+      if (entry.note === undefined && (local.note || local.tags?.length)) {
+        legacyNotes.push({action:'wrongbook_note', questionId:id, note:local.note, tags:local.tags});
+      }
+      return [id, { ...entry, note: entry.note ?? local.note, tags: entry.tags ?? local.tags }];
     }));
+    store.pending.push(...legacyNotes);
     publish(merged);
   }, [storageKey, leaderboardData, store, publish]);
 
@@ -139,9 +153,7 @@ function useWrongBook(userName, leaderboardData, isOnline, refetchLeaderboard) {
     store.syncing = true;
     try {
       while (activeStoreRef.current === store && store.pending.length) {
-        const credential = getGoogleCredential_();
-        const profile = credential && decodeJwtResponse(credential);
-        if (!profile?.name || getCanonicalName(profile.name) !== getCanonicalName(userName)) return;
+        if (!accountCredential_(userName)) return;
         const response = await postMainApi_(store.pending[0]);
         const result = await response.json();
         if (!response.ok || result?.result !== 'success') {
@@ -188,7 +200,7 @@ function useWrongBook(userName, leaderboardData, isOnline, refetchLeaderboard) {
     sync();
   }, [storageKey, store, publish, sync]);
 
-  const recordReviewAnswer = useCallback((question, isCorrect) => {
+  const recordReviewAnswer = useCallback((question, isCorrect, embedded = false) => {
     const questionId = getQuestionId(question);
     const unchanged = { removed: false, newStreak: 0 };
     if (!storageKey || !questionId || typeof isCorrect !== 'boolean') return unchanged;
@@ -200,6 +212,9 @@ function useWrongBook(userName, leaderboardData, isOnline, refetchLeaderboard) {
     }
 
     const { [questionId]: entry, ...remaining } = store.book;
+    if (isCorrect && reviewDueAt(entry) > Date.now()) {
+      return {removed:false, early:true, newStreak:entry.correctStreak};
+    }
     const newStreak = isCorrect ? (Number(entry.correctStreak) || 0) + 1 : 0;
     const removed = newStreak >= CONFIG.WRONG_BOOK_MASTERY_THRESHOLD;
     const now = Date.now();
@@ -213,7 +228,7 @@ function useWrongBook(userName, leaderboardData, isOnline, refetchLeaderboard) {
       updated.lastWrongAt = now;
     }
     store.pending.push({
-      action: 'wrongbook_review',
+      action: 'wrongbook_review', embedded,
       questionId,
       isCorrect,
       threshold: CONFIG.WRONG_BOOK_MASTERY_THRESHOLD
@@ -234,8 +249,10 @@ function useWrongBook(userName, leaderboardData, isOnline, refetchLeaderboard) {
   const updateNote = useCallback((questionId, note, tags) => {
     if (!Object.prototype.hasOwnProperty.call(store.book, questionId)) return;
     const entry = store.book[questionId];
+    store.pending.push({action:'wrongbook_note', questionId, note, tags});
     publish({ ...store.book, [questionId]: { ...entry, note, tags } });
-  }, [store, publish]);
+    sync();
+  }, [store, publish, sync]);
 
   const count = Object.keys(wrongBook).length;
   return { wrongBook, count, addWrong, recordReviewAnswer, removeFromBook, updateNote };
@@ -253,8 +270,22 @@ function useLeaderboard(userName) {
       setSnapshot(null);
       return;
     }
-    const credential = getGoogleCredential_();
-    if (!credential || String(decodeJwtResponse(credential).name || "").trim() !== userName.trim()) {
+    const session = getAppSession_();
+    if (session && !session.name) {
+      const request = {restoring: session.token};
+      requestRef.current = request;
+      request.promise = restoreSessionOwner_().then(owner => {
+        if (requestRef.current === request) refetch({fresh:true});
+      }).catch(error => {
+        if (requestRef.current === request) {
+          requestRef.current = null;
+          setSnapshot({userName, data:null, error, loading:false});
+        }
+      });
+      return request.promise;
+    }
+    const credential = accountCredential_(userName);
+    if (!credential) {
       requestRef.current = null;
       setSnapshot({ userName, data: null, error: googleSignInRequired_(), loading: false });
       return;

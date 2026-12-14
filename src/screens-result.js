@@ -1,29 +1,16 @@
 function resolveOptions(q) {
   if (!q) return [];
-  if (Array.isArray(q.options) && q.options.length > 0) return q.options;
-  const opts = [];
-  // 🆕 掃完 0-7 所有槽位，避免中間 gap（例如 opt_1 為 undefined）導致截斷
+  const opts = Array.isArray(q.options) ? q.options.slice() : [];
+  // Keep original indexes intact for image-only and non-contiguous options.
   for (let i = 0; i < 8; i++) {
-    const v = q[`opt_${i}`];
-    if (v !== undefined && v !== null && String(v).length > 0) {
-      opts.push(v);
-    } else if (opts.length > 0) {
-      // 已經收集到選項但遇到空槽，檢查後面是否還有實際選項
-      let hasMore = false;
-      for (let j = i + 1; j < 8; j++) {
-        const v2 = q[`opt_${j}`];
-        if (v2 !== undefined && v2 !== null && String(v2).length > 0) { hasMore = true; break; }
-      }
-      if (!hasMore) break;
-      // 若後面還有選項，填入空字串佔位（避免 origIdx 對不上）
-      opts.push('');
-    }
+    const value = opts[i] ?? q[`opt_${i}`];
+    if (String(value ?? '').trim() || q[`opt_${i}_img`]) opts[i] = value ?? '';
   }
   return opts;
 }
 
 function resolveCorrectIndex(raw) {
-  if (raw === undefined || raw === null || raw === '') return null;
+  if (raw == null || !String(raw).trim()) return null;
   const n = Number(raw);
   if (!isNaN(n)) return n;
   const letter = String(raw).trim().toUpperCase();
@@ -36,12 +23,10 @@ function resolveCorrectIndex(raw) {
 function isQuestionComplete(q) {
   if (!q || typeof q !== 'object') return false;
   const opts = resolveOptions(q);
-  if (opts.length < 2) return false;
-  // 必須有 correctIndex 可解析，或至少有 answer 欄位
+  if (opts.filter((v,i) => String(v ?? '').trim() || q['opt_' + i + '_img']).length < 2) return false;
+  // Only index-based questions can be graded by FlashCard.
   const ci = resolveCorrectIndex(q.correctIndex);
-  if (ci !== null && ci >= 0 && ci < opts.length) return true;
-  if (q.answer !== undefined && q.answer !== null && String(q.answer).trim()) return true;
-  return false;
+  return Number.isInteger(ci) && ci >= 0 && ci < opts.length && !!(String(opts[ci] ?? '').trim() || q['opt_' + ci + '_img']);
 }
 
 const ReviewItem = memo(function ReviewItem({ idx, res, isExpanded, onToggle, imgRefreshKey = 0 }) {
@@ -58,12 +43,12 @@ const ReviewItem = memo(function ReviewItem({ idx, res, isExpanded, onToggle, im
   if (cIdx !== null && resolvedOptions.length > 0 && resolvedOptions[cIdx] !== undefined && resolvedOptions[cIdx] !== null) {
     const raw = resolvedOptions[cIdx];
     const txt = String(raw).trim() ? String(raw) : "圖片選項";
-    correctAnsRawText = `${String.fromCharCode(65 + cIdx)}. ${txt}`;
+    correctAnsRawText = `${String.fromCharCode(65 + (res.displayOrder?.indexOf(cIdx) ?? cIdx))}. ${txt}`;
     correctAnsImg = qData[`opt_${cIdx}_img`];
   } else if (qData.answer !== undefined && qData.answer !== null && String(qData.answer).trim()) {
     correctAnsRawText = String(qData.answer).trim();
   } else if (cIdx !== null && resolvedOptions.length > 0) {
-    correctAnsRawText = `${String.fromCharCode(65 + cIdx)}. 圖片選項`;
+    correctAnsRawText = `${String.fromCharCode(65 + (res.displayOrder?.indexOf(cIdx) ?? cIdx))}. 圖片選項`;
     correctAnsImg = qData[`opt_${cIdx}_img`];
   } else {
     // 🆕 開發環境下印出診斷訊息
@@ -84,7 +69,7 @@ const ReviewItem = memo(function ReviewItem({ idx, res, isExpanded, onToggle, im
     ? qData[`opt_${res.userSelectedIndex}_img`]
     : null;
   if (res.userSelectedIndex !== undefined && res.userSelectedIndex !== null) {
-    const letter = String.fromCharCode(65 + res.userSelectedIndex);
+    const letter = String.fromCharCode(65 + (res.displayOrder?.indexOf(res.userSelectedIndex) ?? res.userSelectedIndex));
     const raw = String(userOptText);
     userOptText = `${letter}. ${raw.trim() ? raw : "圖片選項"}`;
   } else {
@@ -236,7 +221,7 @@ const ReviewItem = memo(function ReviewItem({ idx, res, isExpanded, onToggle, im
   );
 });
 
-function ResultScreen({ results, onRestart, totalTime, leaderboardData, userName, loadingRank, debugInfo, isGuest, pendingSubmitCount, scope, isWrongBookMode, wrongBookRemovedCount, wrongBookCoinsEarned = 0, currentRunSubmittedAt }) {
+function ResultScreen({ results, invalidCount = 0, onRestart, totalTime, leaderboardData, userName, loadingRank, debugInfo, isGuest, pendingSubmitCount, scope, isWrongBookMode, wrongBookRemovedCount, wrongBookCoinsEarned = 0, currentRunSubmittedAt }) {
   const [showDebug, setShowDebug] = useState(false);
   const [expanded, setExpanded] = useState(new Set());
   const [imgRefreshKey, setImgRefreshKey] = useState(0);
@@ -356,6 +341,7 @@ function ResultScreen({ results, onRestart, totalTime, leaderboardData, userName
             </>
           )}
 
+          {invalidCount > 0 && <p className="mb-3 text-sm">已剔除 {invalidCount} 題資料異常的題目。</p>}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             <div className="p-4 bg-orange-50 dark:bg-orange-900/20 rounded-xl border border-orange-100 dark:border-orange-800">
               <div className="text-orange-500 dark:text-orange-400 text-sm mb-1">連續登錄</div>
@@ -387,7 +373,7 @@ function ResultScreen({ results, onRestart, totalTime, leaderboardData, userName
               <h3 className="font-bold text-gray-800 dark:text-gray-100">答題檢討</h3>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-gray-500 dark:text-gray-400 hidden sm:inline">點擊題目查看詳細解釋</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400">點擊題目查看詳解</span>
               <button
                 onClick={handleRefreshAllImages}
                 title="重新載入所有圖片"
