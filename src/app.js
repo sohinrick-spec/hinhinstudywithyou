@@ -129,7 +129,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
 
   const {scoreQueue, pendingSubmitCount, saveScoreQueue, uploadPendingScores, queueAssignment} =
     useSubmissions(userName, isGuest, isOnline, toast, refetchLeaderboard, currentRunScore, setCurrentRunSubmittedAt);
-  const {plan, record, checkpoint, follow} = useDailyLearning(userName, questionPool, wrongBook,
+  const {plan, record, checkpoint, follow, learning, decorate} = useDailyLearning(userName, questionPool, wrongBook,
     gameState, leaderboardData || leaderboardError, bankSource);
   const runId = useRef(null);
   const runOwner = useRef(null);
@@ -327,7 +327,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
       return toast("題庫是空的或還在載入！請稍等或檢查網路連線。", "warning", 4000);
     }
 
-    if (assignment?.taskType !== 'speedrun' && plan?.draft && !window.confirm('開始新練習會取代未完成嘅進度，繼續嗎？')) return;
+    if (assignment?.taskType !== 'speedrun' && learning.draft && !window.confirm('開始新練習會取代未完成嘅進度，繼續嗎？')) return;
     const activeCfg = overrideSettings || settings;
     if (!assignment && !overrideSettings && !daily) {
       try { localStorage.setItem('bio_last_scope_v1', JSON.stringify(activeCfg)); } catch (_) {}
@@ -387,7 +387,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     resetAntiCheat();
     setTimerStart(Date.now());
     setGameState('playing');
-  }, [questionPool, filterPoolFor, settings, wrongBook, currentUser, toast, resetAntiCheat, plan, userName]);
+  }, [questionPool, filterPoolFor, settings, wrongBook, currentUser, toast, resetAntiCheat, learning.draft, userName]);
 
   const startWrongBookSession = useCallback((customQuestions = null, modeLabel = '') => {
     const questionById = new Map((questionPool || []).map(q => [String(getQuestionId(q)), q]));
@@ -1057,9 +1057,18 @@ const [mySkipCards, setMySkipCards] = useState(0);
       <main className={isEmbeddedApp ? 'hidden' : 'flex-1 w-full flex flex-col items-center justify-start sm:justify-center px-2.5 sm:px-4 py-3 sm:py-5'}>
       <React.Suspense fallback={<LazyScreenFallback />}>
       <AnimatePresence mode="wait">
+        {['knowledge','guide'].includes(gameState) && (
+          <motion.div key="knowledge" className="w-full max-w-5xl">
+            <KnowledgeMap pool={questionPool} history={learning.history} book={wrongBook}
+              learned={learning.learned} initialGuide={gameState === 'guide'}
+              start={qs=>startSession(null,null,qs,true)} onBack={()=>setGameState('start')}/>
+          </motion.div>
+        )}
         {gameState === 'start' && (
           <motion.div key="start" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="w-full flex justify-center">
             <StartScreen
+              learning={learning} decorate={decorate}
+              onMap={()=>setGameState('knowledge')} openGuide={()=>setGameState('guide')}
               petChallenge={plan?.challenge?.length ? <button type="button" className="w-full rounded-xl p-3 bg-amber-100 text-amber-950 text-sm font-bold"
                 onClick={() => startSession(null, null, plan.challenge, true)}>
                 🐾 寵物隱藏任務 · {plan.challenge[0].category} 特訓 {plan.challenge.length} 題

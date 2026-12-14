@@ -14,7 +14,7 @@ const CORE_MODULES = [
   'src/utils.js',
   'src/api.js',
   'src/toast.js',
-  'src/learning.js', 'src/submissions.js', 'src/hooks.js',
+  'src/concepts.js', 'src/exploration.js', 'src/learning.js', 'src/submissions.js', 'src/hooks.js',
   'src/components.js',
   'src/screens-home.js',
   'src/screens-practice.js',

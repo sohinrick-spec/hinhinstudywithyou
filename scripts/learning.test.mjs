@@ -143,6 +143,8 @@ vm.runInContext([
   section('src/screens-result.js','function resolveOptions','const ReviewItem'),
   section('src/learning.js','const REVIEW_DAY','function useDailyLearning'),
   section('src/learning.js','function confidenceLabel','function OptionFeedback'),
+  read('src/concepts.js'),
+  section('src/exploration.js','const fieldGuide','function PetPortrait'),
   section('src/learning.js','function similarPractice','function ReviewActions'),
   section('src/learning.js','function monthActivity','function ActivityCalendar'),
   section(main,'function handleGameSubmit','function updateUserStats'),
@@ -272,4 +274,96 @@ test('calendar details preserve each score, duration and practice scope within a
   assert.equal(m.details[2].sessions[0].time,65000);
   assert.equal(m.details[2].sessions[1].scope,'每日溫習');
   assert.equal(m.rate,40);
+});
+
+test('concepts stay inside their chapter, allow chapter aliases and leave ambiguous questions for review',()=>{
+  const classify = (category,question)=>progress.classifyQuestion({category,question,options:[]});
+  assert.equal(classify('Ch.3 物質穿越細胞膜','細胞在鹽水中發生滲透作用').key,'3.1');
+  assert.equal(classify('第26章 分子遺傳學','翻譯時核糖體的作用').key,'26.2');
+  assert.equal(classify('Ch.20 非傳染病','煙草與肺癌').key,'22.1');
+  assert.equal(classify('E1 人類生理學','腎臟的超濾').chapter,'E1');
+  assert.equal(classify('Ch.20 光合作用','只參考下圖').key,'');
+  assert.equal(classify('Ch.2','參考下列資料').key,'');
+  assert.equal(classify('Ch.2','核糖體').key,'2.1');
+  assert.equal(classify('Ch.26','核糖體').key,'26.2');
+});
+
+test('knowledge map uses identified responses only and does not count unclassified or missing IDs',()=>{
+  const q={id:'q',category:'Ch.3',question:'滲透作用',correctIndex:0,options:['A','B']};
+  const history=[...Array(5).fill({id:'q',correct:true}),{id:'missing',correct:false}];
+  const index=progress.conceptIndex([q,{...q,id:'other',question:'參考下圖'}],history,{});
+  const t=index.chapters.get('3').topics[0];
+  assert.equal(t.attempts,5);
+  assert.equal(t.correct,5);
+  assert.equal(index.pending,1);
+  assert.equal(progress.conceptLevel(t),'已掌握');
+  assert.equal(progress.conceptLevel({...t,missed:1}),'待重溫');
+  assert.equal(progress.conceptLevel({...t,attempts:0,correct:0}),'未練習');
+});
+
+test('similar practice prefers a different question on the same concept across chapter aliases',()=>{
+  const q=(id,question,category='Ch.3')=>({id,category,question,options:['Yes','No'],correctIndex:0});
+  const missed=q('1','高滲溶液');
+  const retry=progress.similarPractice([{detail:missed,isCorrect:false}],
+    [missed,q('2','主動轉運'),q('3','水勢與滲透','Ch.3 物質穿越細胞膜的活動')]);
+  assert.deepEqual(Array.from(retry,r=>r.id),['3']);
+});
+
+test('room slots merge independently, field notes persist and growth follows existing milestones',()=>{
+  const a={room:{view:{at:3,value:2},wall:{at:2,value:1}},learned:['6.2','15.1']};
+  const b={room:{view:{at:1,value:1},floor:{at:5,value:2}},learned:['15.1','15.3']};
+  const result=progress.mergeLearning(a,b);
+  assert.equal(result.room.view.value,2);
+  assert.equal(result.room.wall.value,1);
+  assert.equal(result.room.floor.value,2);
+  assert.equal(result.learned.length,3);
+  assert.deepEqual([0,19,20,49,50,99,100].map(n=>progress.petStage(n).level),[1,1,2,2,3,3,4]);
+  assert.equal(progress.petStage(100).next,undefined);
+});
+
+test('each chapter has one map branch and every animal has art and a linked concept',()=>{
+  const {branches,chapters,cards}=vm.runInContext(`({
+    branches:bioUnits.flatMap(([,keys])=>keys.split(' ')),
+    chapters:Object.keys(conceptRules),
+    cards:fieldGuide.map(([,art,key])=>[art,conceptRules[key.split('.')[0]].some(rule=>rule.key===key)])
+  })`,progress);
+  assert.deepEqual([...branches].sort(),[...chapters].sort());
+  assert.equal(chapters.length,32);
+  assert.equal(cards.length,9);
+  cards.forEach(([art,exists])=>{
+    assert.ok(exists);
+    assert.ok(fs.existsSync('src/cat-room-art/'+art+'.png'));
+  });
+});
+
+test('reviewed assignments have one valid concept per ID including diagram-only questions',()=>{
+  const groups=vm.runInContext('reviewedByConcept',progress);
+  const seen=new Set();
+  for (const [key,ids] of Object.entries(groups)) {
+    for (const id of ids) {
+      assert.ok(id && !seen.has(id),id);
+      seen.add(id);
+      const tag=progress.classifyQuestion({id});
+      assert.equal(tag.key,key);
+      assert.equal(tag.chapter,key.split('.')[0]);
+      assert.ok(tag.label);
+    }
+  }
+  assert.equal(progress.classifyQuestion({id:'mcq_71'}).key,'11.2');
+  assert.equal(progress.classifyQuestion({id:'mcq_ch15_26'}).key,'15.1');
+});
+
+test('cross-chapter tags preserve practice categories and count each answer once in the map',()=>{
+  const q={id:'mcq_e2_3',category:'E1 人類生理學',question:'導致全球變暖的主要溫室氣體是？',
+    options:['二氧化碳','氧氣'],correctIndex:0};
+  const index=progress.conceptIndex([q],[{id:q.id,correct:false}],{[q.id]:{}});
+  assert.equal(q.category,'E1 人類生理學');
+  assert.equal(index.chapters.get('E1').total,0);
+  const topic=index.chapters.get('E2').topics.find(t=>t.key==='E2.4');
+  assert.equal(topic.attempts,1);
+  assert.equal(topic.missed,1);
+  assert.equal(topic.questions[0],q);
+  const other={...q,id:'new-id',category:'E2 應用生態學',question:'全球暖化的影響'};
+  const retry=progress.similarPractice([{detail:q,isCorrect:false}],[q,other]);
+  assert.deepEqual(Array.from(retry,r=>r.id),[other.id]);
 });

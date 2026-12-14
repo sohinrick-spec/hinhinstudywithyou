@@ -86,6 +86,7 @@ const ReviewItem = memo(function ReviewItem({ idx, res, onCards, isExpanded, onT
         <div className="flex-1 overflow-hidden min-w-0">
           <p className="text-gray-800 dark:text-gray-100 font-medium pr-2 break-words whitespace-pre-line">
             {formatText(qData.title || qData.question)}
+            {questionConcept(qData).key && <small className="block mt-1">{questionConcept(qData).label}</small>}
             {confidenceLabel(res) && <strong className="ink-tag">{confidenceLabel(res)}</strong>}
           </p>
         </div>

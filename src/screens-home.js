@@ -112,7 +112,23 @@ function QuestionScopeSelector({ settings, setSettings, chapters = ALL_CHAPTERS,
   );
 }
 
-function StartScreen({ dailyCard, petChallenge,
+function StudySheet({title, close, children}) {
+  const dialog = useRef(null);
+  useEffect(() => {
+    const node = dialog.current;
+    node.showModal();
+    return () => node.close();
+  },[]);
+  return <dialog className="study-sheet" ref={dialog} aria-label={title}
+    onCancel={close} onClick={e=>{if(e.target===dialog.current) close();}}>
+    <div>
+      <header><b>{title}</b><button type="button" onClick={close}>關閉</button></header>
+      {children}
+    </div>
+  </dialog>;
+}
+
+function StartScreen({ dailyCard, petChallenge, learning, decorate, onMap, openGuide,
   onStart, onQuickStart, onShowFlashcards, lastSavedScopeLabel = '',
   leaderboardData, userName, setUserName,
   isGuest, setIsGuest, onShowShop, onShowLeaderboard,
@@ -124,6 +140,10 @@ function StartScreen({ dailyCard, petChallenge,
   isAdminUnlocked,
   onShowPetArena, profileLoading = false, profileError = null, onRetryProfile, petRoomDemo = false
 }) {
+  const [preview,setPreview] = useState(null);
+  const pet = preview?.owner === userName ? preview : null;
+  const [pane,setPane] = useState('practice');
+  const [tasksOpen,setTasksOpen] = useState(false);
   const [revisionMethod, setRevisionMethod] = React.useState(null); // null | 'flashcards' | 'mcq'
   const [fcDirection, setFcDirection] = React.useState(() => {
     try {
@@ -147,6 +167,7 @@ function StartScreen({ dailyCard, petChallenge,
   const isTeacherUser = isTeacher(userName);
   const canAccessAdmin = isTeacherUser || isAdminUnlocked;   // 🆕 老師 或 已解鎖管理員
 
+  useEffect(()=>{setPane(profileNeedsLogin ? 'account' : 'practice');},[userName,profileNeedsLogin]);
   const canShowStats = userName && userName !== "訪客 (未登入)";
 
   const currentStreak = useMemo(() => {
@@ -384,12 +405,18 @@ function StartScreen({ dailyCard, petChallenge,
           </div>
         </div>
       ) : (
-        <div className={profileNeedsLogin || isProfileError ? "bio-board bio-reconnect" : "bio-board"}>
+        <div data-pane={pane} className={profileNeedsLogin || isProfileError ? "bio-board bio-reconnect" : "bio-board"}>
+          <div className="home-panes" role="group" aria-label="主頁分區">
+            {[['practice','自由練習'],['account',profileNeedsLogin?'重新登入':'個人進度'],['pet','寵物小家']].map(([key,label])=>
+              <button type="button" key={key} onClick={()=>setPane(key)} aria-pressed={key===pane}>{label}</button>)}
+          </div>
           <div className="bio-stack">
             {dailyCard}
             {userName && userName !== "訪客 (未登入)" && !isTeacherUser &&
               myAssignments && myAssignments.pending.length > 0 && (
-              <div className="bio-panel">
+              <div className="home-tasks">
+                <button type="button" onClick={()=>setTasksOpen(true)}>老師任務 · {myAssignments.pending.length} 份待完成 <StudyIcon name="right"/></button>
+                {tasksOpen && <StudySheet title="老師任務" close={()=>setTasksOpen(false)}>
                 <div className="flex items-center gap-2 mb-2.5">
                   <i className="fas fa-bullhorn text-amber-600 dark:text-amber-400"></i>
                   <span className="font-bold text-amber-800 dark:text-amber-300">當前任務</span>
@@ -422,6 +449,7 @@ function StartScreen({ dailyCard, petChallenge,
                     已完成 {myAssignments.submitted.length} 份任務
                   </div>
                 )}
+                </StudySheet>}
               </div>
             )}
             <section className="bio-panel bio-practice" aria-label="自由練習">
@@ -452,9 +480,14 @@ function StartScreen({ dailyCard, petChallenge,
                     <span><b>{label}</b><small>{hint}</small></span>
                     <StudyIcon name={open ? 'up' : 'down'}/>
                   </button>
-                  {open && scopePanel}
+                  {open && <StudySheet title={label} close={()=>setRevisionMethod(null)}>{scopePanel}</StudySheet>}
                 </React.Fragment>;
               })}
+              <button type="button" className="bio-row" onClick={onMap}>
+                <span className="bio-tile"><StudyIcon name="map"/></span>
+                <span><b>知識地圖</b><small>按概念練習 · 生物圖鑑</small></span>
+                <StudyIcon name="right"/>
+              </button>
               {canShowStats && onShowWrongBook && (
                 <button type="button" className="bio-row" onClick={onShowWrongBook}>
                   <span className="bio-tile book"><StudyIcon name="book"/></span>
@@ -464,6 +497,12 @@ function StartScreen({ dailyCard, petChallenge,
               )}
 
             </section>
+            {pet && !learning.draft && !myAssignments?.pending?.length && !isProfileError && (
+              <button type="button" className="home-room" aria-label="查看寵物成長" onClick={()=>setPane('pet')}>
+                <HabitatScene room={roomOptions(learning)} pet={pet} level={petStage(pet.peak).level}/>
+                <span><b>{pet.name}</b><small>{petStage(pet.peak).title} · 最高親密度 {pet.peak}</small></span>
+              </button>
+            )}
           </div>
           <aside className="bio-stack">
             <section className="bio-panel bio-account" aria-label="個人進度">
@@ -512,7 +551,7 @@ function StartScreen({ dailyCard, petChallenge,
                 {isSignedInProfile && !isGuest && !isProfileError && <small>點擊寵物互動</small>}
               </div>
               {isSignedInProfile && !isGuest && !isProfileLoading && !isProfileError ? (
-                <PetRoom key={userName} userName={userName} demo={petRoomDemo} profileLevel={levelInfo.level} onWalletChange={onRetryProfile} />
+                <PetRoom pet={pet} showPet={setPreview} learning={learning} decorate={decorate} openGuide={openGuide} key={userName} userName={userName} demo={petRoomDemo} profileLevel={levelInfo.level} onWalletChange={onRetryProfile} />
               ) : (
                 <div className="rounded-2xl p-5 text-center bg-gradient-to-br from-indigo-50/90 to-purple-50/80 dark:from-slate-800/90 dark:to-indigo-950/50 border border-indigo-100 dark:border-slate-700 space-y-2.5">
                   <div className="text-3xl">🐾</div>
@@ -528,7 +567,7 @@ function StartScreen({ dailyCard, petChallenge,
         </div>
       )}
 
-      <p className="text-center text-xs text-gray-400 dark:text-gray-600 mt-5 pb-2">
+      <p className="bio-footer text-center text-xs text-gray-400 dark:text-gray-600 mt-5 pb-2">
         © Hinhinstudywithyou. All Rights Reserved.
       </p>
     </div>
@@ -565,7 +604,7 @@ const petRoomCatalog = [
   { name: '雪球', art: 'penguin-snow', species: '企鵝', rightFacing: true, coat: '藍黑小企鵝' }
 ];
 
-function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getProfileLevel = () => 1) {
+function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getProfileLevel = () => 1, showPet = () => {}) {
   const foodCost = 40;
   const adoptionCost = 1500;
   const renameCardCost = 3000;
@@ -726,6 +765,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
     const peakBond = index => Math.max(
       bonds[index] ?? 0, state.peakBonds?.[index] ?? 0, index < bonds.length - 1 ? 100 : 0
     );
+    showPet({owner:userName, art:activeCat.art, name:petName(activeCat), peak:peakBond(selected)});
     const trophyCounts = bonds.map((_, index) =>
       trophies.filter(([goal]) => peakBond(index) >= goal).length);
     const trophyCount = trophyCounts[selected];
@@ -1090,7 +1130,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
   };
 }
 
-function PetRoom({ userName, demo, profileLevel, onWalletChange }) {
+function PetRoom({ userName, demo, profileLevel, onWalletChange, learning, decorate, openGuide, pet, showPet }) {
   const root = React.useRef(null);
   const refreshWallet = React.useRef(onWalletChange);
   const currentLevel = React.useRef(profileLevel);
@@ -1098,7 +1138,10 @@ function PetRoom({ userName, demo, profileLevel, onWalletChange }) {
   refreshWallet.current = onWalletChange;
   React.useEffect(() => {
     const requestRoom = demo ? null : payload => postCheckedMainApi_({ action: 'pet_room', ...payload });
-    return mountCatRoomPreview(root.current, userName, requestRoom, () => refreshWallet.current?.(), () => currentLevel.current);
-  }, [demo, userName]);
-  return <div ref={root} />;
+    return mountCatRoomPreview(root.current, userName, requestRoom, () => refreshWallet.current?.(), () => currentLevel.current, showPet);
+  }, [demo, userName, showPet]);
+  return <>
+    <div ref={root} />
+    {pet && <PetHabitat pet={pet} learning={learning} decorate={decorate} openGuide={openGuide}/>}
+  </>;
 }

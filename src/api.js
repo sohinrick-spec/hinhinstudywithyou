@@ -167,6 +167,36 @@ window.addEventListener('storage', event => {
   window.dispatchEvent(new CustomEvent(getAppSession_() || getGoogleCredential_() ? "google-authenticated" : "google-auth-cleared"));
 });
 
+function mergeQuestionBank(liveQuestions, supplement, questionCorrections) {
+  // The deployed question feed can lag behind MCQ_Pool. Prefer live rows when present.
+  const liveIds = new Set(liveQuestions.map(question => String(question.id)));
+  const corrections = new Map(questionCorrections.map(correction => [correction.id, correction]));
+  const applyCorrection = question => {
+    const correction = corrections.get(question.id);
+    if (!correction) return question;
+    const updates = Object.fromEntries(Object.entries(correction.after).filter(
+      ([field]) => question[field] === correction.before[field]
+    ));
+    return { ...question, ...updates };
+  };
+  const combined = liveQuestions.concat(supplement.filter(question => !liveIds.has(String(question.id))))
+    .map(applyCorrection);
+  // Remove duplicate entries within the same chapter while keeping intentional cross-chapter tags
+  const seenByChapter = new Set();
+  const seenIds = new Set();
+  return combined.filter(question => {
+    if (!question) return false;
+    const idKey = question.id != null ? String(question.id) : '';
+    if (idKey && seenIds.has(idKey)) return false;
+    const fp = typeof getQuestionFingerprint === 'function' ? getQuestionFingerprint(question) : '';
+    const chKey = `${String(question.category || '').trim().toLowerCase()}::${fp}`;
+    if (fp && seenByChapter.has(chKey)) return false;
+    if (idKey) seenIds.add(idKey);
+    if (fp) seenByChapter.add(chKey);
+    return true;
+  });
+}
+
 const api = {
   setGoogleCredential(token) {
     if (!token) return;
@@ -245,33 +275,7 @@ const api = {
     const supplement = pastPaperQuestions.length ? pastPaperQuestions : cached;
     if (!liveQuestions.length && !supplement.length) throw new Error('題庫暫時無法載入，請連線後重試。');
 
-    // The deployed question feed can lag behind MCQ_Pool. Prefer live rows when present.
-    const liveIds = new Set(liveQuestions.map(question => String(question.id)));
-    const corrections = new Map(questionCorrections.map(correction => [correction.id, correction]));
-    const applyCorrection = question => {
-      const correction = corrections.get(question.id);
-      if (!correction) return question;
-      const updates = Object.fromEntries(Object.entries(correction.after).filter(
-        ([field]) => question[field] === correction.before[field]
-      ));
-      return { ...question, ...updates };
-    };
-    const combined = liveQuestions.concat(supplement.filter(question => !liveIds.has(String(question.id))))
-      .map(applyCorrection);
-    // Remove duplicate entries within the same chapter while keeping intentional cross-chapter tags
-    const seenByChapter = new Set();
-    const seenIds = new Set();
-    const questions = combined.filter(question => {
-      if (!question) return false;
-      const idKey = question.id != null ? String(question.id) : '';
-      if (idKey && seenIds.has(idKey)) return false;
-      const fp = typeof getQuestionFingerprint === 'function' ? getQuestionFingerprint(question) : '';
-      const chKey = `${String(question.category || '').trim().toLowerCase()}::${fp}`;
-      if (fp && seenByChapter.has(chKey)) return false;
-      if (idKey) seenIds.add(idKey);
-      if (fp) seenByChapter.add(chKey);
-      return true;
-    });
+    const questions = mergeQuestionBank(liveQuestions, supplement, questionCorrections);
     if (live && (pastPaperQuestions.length || !cached.length)) {
       try { await cache?.put(cacheKey, new Response(JSON.stringify(questions))); } catch {}
     }

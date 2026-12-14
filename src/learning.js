@@ -95,7 +95,12 @@ function mergeLearning(local, remote) {
   for (const item of [...(remote.follow || []), ...(local.follow || [])]) {
     if (!follow.has(item.id) || follow.get(item.id).at < item.at) follow.set(item.id, item);
   }
-  return {...newest, fixed:plans[0], draft:draft.draft, draftAt:draft.draftAt,
+  const room = {...remote.room};
+  for (const [slot,item] of Object.entries(local.room || {})) {
+    if (!room[slot] || item.at >= room[slot].at) room[slot] = item;
+  }
+  return {...newest, room, learned:[...new Set([...(remote.learned || []), ...(local.learned || [])])],
+    fixed:plans[0], draft:draft.draft, draftAt:draft.draftAt,
     day:daily.day, streak:daily.streak, last:daily.last,
     decorations:[...new Set([...(remote.decorations || []), ...(local.decorations || [])])].slice(-30),
     history:[...rows.values()].sort((a,b) => (a.at || 0)-(b.at || 0)).slice(-150),
@@ -219,7 +224,10 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
     const saved = {...state.data, updated:now};
     const answers = rows.filter(r => !r.skipped);
     const follow = new Map((saved.follow || []).map(item => [item.id,item]));
+    const learned = new Set(saved.learned || []);
     const history = answers.map((r,i) => {
+      const concept = questionConcept(r.detail).key;
+      if (concept && r.isCorrect) learned.add(concept);
       const id = getQuestionId(r.detail);
       const needsReview = !r.isCorrect || ['guess','unsure'].includes(r.confidence);
       const previous = follow.get(id);
@@ -228,6 +236,7 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
       }
       return {event:run + ':' + i, at:now, id, category:r.detail.category, correct:r.isCorrect, confidence:r.confidence};
     });
+    saved.learned = [...learned];
     saved.follow = Array.from(follow.values()).sort((a,b) => b.at-a.at).slice(0,300);
     if (answers.length) {
       const wins = answers.filter(r => r.isCorrect).length;
@@ -252,36 +261,41 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
     }
     save(saved, true);
   }, [state, save]);
-  return {plan, record, checkpoint, follow:saved.follow};
+  const decorate = useCallback((slot,value) => {
+    save({room:{...state.data.room,[slot]:{at:Date.now(),value}}});
+  }, [state,save]);
+  return {plan, record, checkpoint, follow:saved.follow, decorate,
+    learning:{history:saved.history, learned:saved.learned, room:saved.room, decorations:saved.decorations,
+      pending:state.pending, storageError:state.storageError, draft:saved.draft}};
+
 }
 
 function DailyLearningCard({plan, start, resume, discard, study, toggle, signedIn}) {
   if (!plan) return null;
   const {questions, due, weak, done, streak, last} = plan;
   const count = questions.length;
-  return <section className="bio-daily" aria-label="今日計劃">
+  return <section className="bio-daily" data-draft={!!plan.draft} aria-label="今日計劃">
     {plan.source === 'saved' && <p className="ink-note" role="status">○ 使用上次儲存嘅題庫，部分圖片需連線。</p>}
     {plan.source === 'papers' && <p className="ink-note" role="status">○ 暫時只提供歷屆試題。</p>}
     {plan.storageError && <p className="ink-note" role="alert">裝置無法儲存進度，請保持連線。</p>}
     {plan.missing && <p className="ink-note">今日部分題目未載入，請連線更新題庫。</p>}
     {plan.draft && <section className="ink-resume" aria-label="未完成練習">
       <div><strong>{plan.draft.title || '未完成練習'}</strong>
-        <p>已答 {plan.draft.answers.length} / {plan.draft.ids.length} 題 · {plan.pending ? '待同步' : signedIn ? '已同步' : '本機儲存'}</p></div>
+        <p>已答 {plan.draft.answers.length}/{plan.draft.ids.length} 題<span> · {plan.pending ? '待同步' : signedIn ? '已同步' : '本機儲存'}</span></p></div>
       <button type="button" className="ink-primary" onClick={() => resume(false)}>繼續練習</button>
       <button type="button" onClick={() => resume(true)}>重新開始</button>
       <button type="button" onClick={discard}>放棄</button>
     </section>}
     <div className="bio-banner">
-      <img className="bio-art" alt="" src="./assets/study-flask.svg"/>
+      <div className="bio-plan-title">
+      <h1>{done ? '今日計劃已完成' : '今日溫習計劃'}</h1>
       <div className="bio-duration"><StudyIcon name="clock"/>
         {count ? `約 ${Math.ceil(count * 0.8)} 分鐘` : plan.missing ? '待更新' : '正在準備題目…'}
         {done && ` · 連續 ${streak} 日 ${streak >= 7 ? '🏆' : ''}`}
       </div>
-      <h1>{done ? '今日計劃已完成' : '今日溫習計劃'}</h1>
-      {plan.follow > 0 && <p>包括 {plan.follow} 題一週重測</p>}
-      {done && <p>今次答啱 {last}，聽日再一齊溫！</p>}
+      </div>
       {count > 0 && <>
-        <p>到期重溫 {due} · 弱項 {weak} · 綜合 {count-due-weak}</p>
+        <p>{done ? '答啱 '+last : '到期 '+due+' · 弱項 '+weak+' · 綜合 '+(count-due-weak)}{plan.follow > 0 && ' · 重測 '+plan.follow}</p>
         <button type="button" onClick={() => start(questions)}>
           {done ? '再練習' : '開始'} {count} 題 <StudyIcon name="arrow"/>
         </button>
@@ -291,9 +305,10 @@ function DailyLearningCard({plan, start, resume, discard, study, toggle, signedI
       <label><select aria-label="自主練習模式" value={study ? 'study' : 'quick'} onChange={e => toggle(e.target.value === 'study')}>
         <option value="study">學習模式</option><option value="quick">快速模式</option>
       </select><StudyIcon name="down"/></label>
-      <small>{study ? '答錯時暫停睇詳解' : '自動跳到下一題'}。<span>老師任務沿用快速模式。</span></small>
+      <small>{study ? '答錯可睇詳解' : '自動跳到下一題'}<span> · 老師任務用快速模式</span>
+        {signedIn && count > 0 && <span className="bio-reward">每日首次完成並同步獲 1 份寵物糧，重溫到期題答對加親密度。</span>}
+      </small>
     </div>
-    {signedIn && count > 0 && <div className="bio-reward">每日首次完成並同步獲 1 份寵物糧，重溫到期題答對加親密度。</div>}
   </section>;
 }
 
@@ -323,6 +338,11 @@ function similarPractice(results, pool) {
     .sort((a,b) => Number(b.confidence === 'sure') - Number(a.confidence === 'sure'));
   const used = new Set(results.map(r => getQuestionFingerprint(r.detail)));
   const ids = new Set(results.map(r => getQuestionId(r.detail)));
+  for (const key of new Set(focus.map(r=>questionConcept(r.detail).key).filter(Boolean))) {
+    const choices = pool.filter(q=>questionConcept(q).key===key && !ids.has(getQuestionId(q)) &&
+      !used.has(getQuestionFingerprint(q)) && isQuestionComplete(q));
+    if (choices.length) return shuffleArray(deduplicateQuestions(choices)).slice(0,3);
+  }
   for (const category of new Set(focus.map(r => r.detail.category))) {
     const choices = pool.filter(q => q.category === category && !ids.has(getQuestionId(q)) &&
       !used.has(getQuestionFingerprint(q)) && isQuestionComplete(q));

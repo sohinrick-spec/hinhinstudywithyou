@@ -28,3 +28,13 @@ Push with `git push origin main`. For changes under `backend/*.gs`, the hook che
 The first synced checkpoint creates StudyProgress. Each account owns one versioned snapshot. A new SubmissionId column is added after the existing Data columns on first score submission. Keep both private. The installed app can reuse the last successful question bank and cached media when offline.
 
 Smoke-test with a test student on a staging sheet. Verify that a valid session reloads without a fresh Google credential and that logout revokes it. Submit a task offline, reopen, reconnect and confirm one submission. Save a wrong-answer note on one device and read it on another. Check the daily food grant on a second run that day.
+
+## Reviewing v83 concept tags
+
+Save the live question array as JSON outside the repository. Run the following from the project root to apply the same corrections, deduplication and concept rules as the app.
+
+```sh
+node scripts/classify-bank.mjs /path/to/live-bank.json /path/to/all.csv /path/to/pending.csv
+```
+
+Keep both CSV files outside the public site. The first contains all questions with pending rows first. The second lists only questions with weak or tied matches. These questions remain available in chapter practice and do not count towards concept mastery. Add each reviewed question ID once under its primary concept key in `reviewedByConcept` in `src/concepts.js`. These assignments take precedence over keyword matching. They can cross chapters without editing the source category or progress ID. Keep existing concept keys stable to preserve stamps.
