@@ -745,7 +745,12 @@ const [mySkipCards, setMySkipCards] = useState(0);
               onClick={() => setGameState('start')}
               className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl pr-1"
             >
-              {atHome ? <span className="bio-logo"><StudyIcon name="leaf"/></span> : <img
+              {atHome ? <img
+                src="./assets/hin-hin-icon.jpg"
+                referrerPolicy="no-referrer"
+                alt="軒軒老師頭像"
+                className="bio-logo"
+              /> : <img
                 src="https://i.imgur.com/wZLVI47.jpeg"
                 referrerPolicy="no-referrer"
                 alt="軒軒陪你溫Bio"

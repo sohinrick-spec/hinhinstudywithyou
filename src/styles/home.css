@@ -15,8 +15,7 @@ html.dark .bio-home.study-app {
 .bio-home .app-topbar > div > div > button {background:transparent!important;width:42px!important;height:42px!important;color:var(--ui-muted);border:0!important;box-shadow:none!important}
 .bio-home .app-topbar > div > div > button:hover {background:var(--ui-brand-tint)!important}
 .bio-logo,.bio-avatar,.bio-tile {display:grid;place-items:center;flex:none}
-.bio-logo {width:35px;height:35px;border-radius:12px;background:#106456;color:#d3f68b}
-.bio-logo svg {width:24px;height:24px}
+.bio-logo {width:35px;height:35px;border-radius:12px;object-fit:cover;object-position:center 34%;background:#106456;box-shadow:0 2px 8px #164d3d22}
 .bio-home main {justify-content:flex-start; padding-top:clamp(16px,4vh,48px)}
 .bio-home .study-home {max-width:1136px}
 .bio-board {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(355px,1fr);align-items:start;gap:22px}
