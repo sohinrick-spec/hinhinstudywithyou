@@ -1,0 +1,232 @@
+/* Lobby and room controls follow the same ink and paper tokens as home.
+   The existing arena stage keeps its animated attacks and coloured HP. */
+.pet-arena {
+  --rule:1px solid var(--ui-border);
+  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+  width:min(100%,860px); margin:0 auto 24px; align-self:flex-start;
+  background:var(--ui-bg); color:var(--ui-ink); border:var(--rule);
+  font-size:16px; line-height:1.5; overflow-wrap:anywhere;
+}
+.pet-arena :is(button,select,input) {
+  padding:8px 12px; font-weight:600; font-size:14px; border:var(--rule);
+  color:var(--ui-ink); background:var(--ui-surface); min-width:0; cursor:pointer;
+}
+.pet-arena button:hover:not(:disabled) {background:var(--ui-surface-soft);border-color:var(--ui-ink)}
+.pet-arena button:disabled {opacity:.55;cursor:default}
+.pet-arena :is(.pet-arena-btn-matchmake,.pet-arena-btn-primary,.pet-arena-btn-ready,.pet-arena-btn-confirm-wager,.pet-arena-btn-join,.raid-go,button[aria-pressed=true]:not(.pet-arena-pet-card),.pet-arena-btn-mini.is-selected) {
+  color:var(--ui-bg); background:var(--ui-ink);border-color:var(--ui-ink);
+}
+.pet-arena :is(.pet-arena-btn-matchmake,.pet-arena-btn-primary,.pet-arena-btn-ready,.pet-arena-btn-confirm-wager,.pet-arena-btn-join,.raid-go,button[aria-pressed=true]:not(.pet-arena-pet-card),.pet-arena-btn-mini.is-selected):hover:not(:disabled) {background:var(--ui-muted);color:var(--ui-bg)}
+.pet-arena :is(.pet-arena-header,.pet-arena-section-head,.pet-arena-action-card-title,.pet-arena-public-row,.pet-arena-scope-header,.pet-arena-room-banner,.pet-arena-result-team-head,.pet-arena-team-lobby-head,.pet-arena-round,.raid-reset,.raid-enemy,.raid-question-top) {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.pet-arena :is(.pet-arena-title-group,.pet-arena-header-actions,.pet-arena-wallet-pill,.pet-arena-btn-ghost,.pet-arena-wager-presets,.pet-arena-join-row,.pet-arena-public-toggle,.pet-arena-scope-actions,.pet-arena-room-code-big,.pet-arena-host-group,.pet-arena-guest-confirm,.pet-arena-round-meta,.pet-arena-result-actions,.pet-arena-member-pet,.pet-arena-server-wake) {
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.pet-arena h1,.pet-arena h2 {font-size:20px;font-weight:700;line-height:1.3}
+.pet-arena-header {padding:10px 18px;border-bottom:var(--rule)}
+.pet-arena-header h1 {letter-spacing:-.02em}
+.pet-arena .pet-arena-icon-btn {display:grid;place-items:center;width:44px;padding:4px}
+.arena-host-settings summary {cursor:pointer;font-size:14px;font-weight:600;padding:10px 0}
+.arena-host-settings .pet-arena-host-controls {padding-top:6px}
+.pet-arena-guest-confirm .pet-arena-ready-pill {color:var(--ui-ink);background:var(--ui-surface-soft)}
+.pet-arena-conn-dot {width:8px;height:8px;background:#ba653d}
+.pet-arena-conn-dot.is-online {background:#389277}
+.pet-arena-wallet-pill,.pet-arena-header-actions button,.pet-arena-round-meta {font-size:13px}
+.pet-arena-wallet-pill strong {padding-left:8px;border-left:var(--rule)}
+.pet-arena-lobby,.pet-arena-lobby-controls,.raid {display:grid;grid-template-columns:minmax(0,1fr);padding:18px;gap:16px}
+.pet-arena-lobby h2,.pet-arena-action-card-title,.pet-arena-scope legend {font-size:16px;font-weight:700}
+.pet-arena :is(.pet-arena-muted,.pet-arena-badge,.pet-arena-server-wake,.pet-arena-action-desc,.pet-arena-wager-hint,.pet-arena-room-scope,.pet-arena-kbd-hint,.pet-arena-public-info small,.pet-arena-wager-summary span,.pet-arena-result-reason,.pet-arena-member-pet,.raid small,.raid-play p,.raid-ranks p,.raid-reset span,.raid-stats span) {
+  color:var(--ui-muted);font-size:13px;font-weight:400;
+}
+.pet-arena-pick {display:flex;overflow:auto;gap:6px;padding:8px 0 2px;scroll-snap-type:x proximity}
+.pet-arena .pet-arena-pet-card {display:flex;position:relative;flex:none;align-items:center;gap:6px;scroll-snap-align:start;max-width:190px;padding:4px 12px 4px 6px}
+.pet-arena-pet-card .pet-arena-sprite,.pet-arena-member-pet .pet-arena-sprite {width:40px;height:40px;filter:none}
+.pet-arena-pet-card.is-selected {outline:1px solid var(--ui-ink);outline-offset:-2px;background:var(--ui-surface-soft)}
+.pet-arena-pet-check {order:2;font-weight:700}
+.arena-controls {display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pet-arena-mode-bar {display:flex}
+.pet-arena-mode-bar button+button {border-left:0}
+.pet-arena-btn-matchmake {margin-left:auto;white-space:nowrap}
+.pet-arena-btn-matchmake small {font-size:12px}
+.pet-arena-action-grid {display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:stretch}
+.pet-arena-action-card,.pet-arena-scope,.pet-arena-team-lobby-card,.pet-arena-wager-bar,.pet-arena-result-card,.pet-arena-result-team {border:var(--rule);padding:14px;min-width:0}
+.pet-arena-action-card,.pet-arena-wager-picker,.pet-arena-wager-bar,.pet-arena-host-controls {display:grid;gap:10px;align-content:start;grid-template-columns:minmax(0,1fr)}
+.pet-arena-action-card.is-matchmake {grid-column:1/-1;padding:0;border:none}
+.pet-arena-action-card.is-matchmake:empty {display:none}
+.pet-arena-wager-label,.pet-arena-public-toggle,.pet-arena-scope-actions,.pet-arena-host-group,.pet-arena-wager-picker {font-size:13px}
+.pet-arena .pet-arena-wager-input {width:68px}
+.pet-arena-wager-presets,.pet-arena-host-group {gap:4px!important}
+.pet-arena .pet-arena-btn-mini {font:600 13px var(--mono);padding:6px 10px;min-width:40px}
+.pet-arena-public-toggle input {width:17px;height:17px}
+.pet-arena-join-row input {flex:1;letter-spacing:.12em;font:600 17px var(--mono);width:115px}
+.pet-arena-public-list {max-height:184px;overflow:auto}
+.pet-arena-public-row,.pet-arena-result-member {border-bottom:var(--rule);padding:8px 0}
+.pet-arena-public-info small,.pet-arena-wager-summary span {display:block}
+.pet-arena-scope {padding:8px 14px}
+.pet-arena-scope-actions {margin:10px 0}
+.pet-arena-topics {display:flex;flex-wrap:wrap;gap:12px}
+.pet-arena-warn-text,.pet-arena-error,.raid-error {font-size:14px;font-weight:600;border-left:3px solid currentColor;padding:8px 12px;background:var(--ui-surface-soft)}
+.pet-arena-error,.raid-wait {margin:16px}
+.pet-arena-room-code-big strong {font:700 18px var(--mono);letter-spacing:.08em;margin-right:6px}
+.pet-arena-room-scope {max-width:100%}
+.pet-arena-team-lobby-grid,.pet-arena-result-teams,.pet-arena-result-fighters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pet-arena-team-lobby-card.is-blue,.pet-arena-result-team.team-blue {border-top:3px solid #4482ae}
+.pet-arena-team-lobby-card.is-red,.pet-arena-result-team.team-red {border-top:3px solid #c45a5a}
+.pet-arena-team-lobby-head {padding-bottom:8px}
+.pet-arena-team-member-row {border-top:var(--rule);padding:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:80px}
+.pet-arena-team-member-row.is-you,.pet-arena-result-member.is-self {background:var(--ui-surface-soft)}
+.pet-arena-member-identity {font-weight:700;grid-column:1/-1}
+.pet-arena-member-identity :is(.pet-arena-you-tag,.pet-arena-host-tag),.pet-arena-team-member-row .pet-arena-ready-pill {background:transparent;color:var(--ui-muted);font-size:12px;padding:2px 4px}
+.pet-arena-team-member-row .pet-arena-ready-pill.is-ready {background:var(--ui-ink);color:var(--ui-bg)}
+.pet-arena-team-member-row.is-empty {display:flex;justify-content:center;color:var(--ui-muted);font-size:13px}
+.pet-arena-stage {color:#f5f3ea}
+.pet-arena-team-col .pet-arena-impact {top:85%;pointer-events:none}
+.pet-arena-team-col.team-blue {--attack:68%}
+.pet-arena-team-col.team-red {--attack:-68%}
+.pet-arena .pet-arena-room-pill {display:flex;align-items:center;gap:6px}
+.pet-arena-hud-names {display:grid;min-width:0}
+.pet-arena-round-wrap {border-block:var(--rule);background:var(--ui-surface-soft)}
+.pet-arena-round {padding:10px 16px;font-size:14px}
+.pet-arena-round strong {color:var(--ui-ink)}
+.pet-arena-timer-bar,.raid-clock,.raid-track {height:5px;background:var(--ui-surface-soft)}
+.pet-arena-timer-fill,.raid-track span,.raid-clock span {display:block;height:100%;background:var(--ui-ink);transition:width .25s linear}
+.pet-arena-timer-fill.is-urgent {background:#ce584d}
+.pet-arena-question,.pet-arena-result {padding:18px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.pet-arena-question h2,.raid-play h2 {white-space:pre-line;font-size:17px;line-height:1.55}
+.pet-arena-question-image img,.raid-image img {display:block;max-height:240px;margin:auto;object-fit:contain}
+.pet-arena-answers,.raid-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pet-arena-answers button,.raid-choices button {display:flex;align-items:center;text-align:left;gap:10px;min-height:54px;font-size:16px;font-weight:400;white-space:pre-line}
+.pet-arena-keycap,.raid-choices b {font:600 14px var(--mono);border:var(--rule);padding:4px 7px}
+.pet-arena-answers button.is-correct {background:var(--ui-ink);color:var(--ui-bg);opacity:1}
+.pet-arena-option-content,.raid-choices button span {min-width:0}
+.pet-arena-answers img,.raid-choices img,.raid-message img {max-height:155px;object-fit:contain}
+.pet-arena-image-dialog {position:fixed;margin:auto;max-width:95vw;max-height:95dvh;padding:12px;background:var(--ui-bg);color:var(--ui-ink)}
+.pet-arena-image-dialog::backdrop {background:#111a}
+.pet-arena-image-dialog img {max-height:80dvh;margin:8px auto;object-fit:contain}
+.pet-arena-result {text-align:center}
+.pet-arena-result-trophy {font-size:32px}
+.pet-arena-result-member,.pet-arena-result-card {display:flex;gap:8px;align-items:center;font-size:14px}
+.pet-arena-result-card {flex-direction:column}
+.pet-arena-result-card .pet-arena-hp-track {width:100%}
+.pet-arena-result .pet-arena-hp-num,.pet-arena-result .pet-arena-pet-subname {color:var(--ui-muted)}
+.pet-arena-result-member-meta {flex:1;min-width:0;text-align:left}
+.pet-arena-result-member-meta small {display:block}
+.pet-arena-result .pet-arena-sprite {filter:none}
+.pet-arena-result-member .pet-arena-sprite {width:34px;height:34px;flex:none}
+.pet-arena-result-actions {justify-content:center}
+.pet-arena-crown {font-weight:700}
+.pet-arena-reward-box {background:var(--ui-surface-soft);padding:8px}
+
+/* The raid is a separate activity, outside the two PvP tabs. */
+.pet-arena .raid-entry {display:flex;align-items:center;text-align:left;gap:16px;padding:0 18px 0 0}
+.raid-stamp {background:radial-gradient(var(--ui-border) .75px,transparent 1px) 0 0/5px 5px,var(--ui-surface-soft);border-right:var(--rule);padding:2px 10px}
+.raid-entry canvas {width:100px;filter:grayscale(1) contrast(1.25)}
+.raid-entry small,.raid-enemy small {display:block;font-size:13px;color:var(--ui-muted);font-weight:400}
+.raid-entry strong {font-size:18px}
+.raid-prize {margin-left:auto;white-space:nowrap;font:600 14px var(--mono)}
+.raid-prize b {font-size:20px;margin-left:10px}
+.raid canvas,.raid-entry canvas {image-rendering:pixelated}
+.raid-field {border:var(--rule)}
+.raid-sky {height:clamp(170px,25vh,245px);position:relative;overflow:hidden;background:radial-gradient(ellipse at 68% 88%,#f3c89d 0%,transparent 45%),linear-gradient(#222842,#465582 51%,#ac9298)}
+.phase-1 .raid-sky {background:radial-gradient(ellipse at 68% 86%,#ffa58b,transparent 42%),linear-gradient(#20213e,#704769,#c17a78)}
+.phase-2 .raid-sky {background:radial-gradient(ellipse at 68% 86%,#ffac68,transparent 44%),linear-gradient(#281839,#893450,#e1634d)}
+.raid-sky::before {content:'';position:absolute;inset:0;background:radial-gradient(#ffe5c1 1px,transparent 1px) 6px 6px/101px 43px,radial-gradient(#e5e4fc 1px,transparent 1px) 0 0/79px 63px;opacity:.55}
+.raid-sky svg {position:absolute;inset:0;width:100%;height:100%}
+.raid-sky canvas {position:absolute;left:70%;bottom:4%;height:96%;max-width:58%;object-fit:contain;transform:translateX(-50%)}
+.raid-sky .raid-pet {position:absolute;left:19%;bottom:12%;width:auto;height:43%;aspect-ratio:1;transform:translateX(-50%);animation:raidIdle 1.2s steps(3) infinite}
+.raid-field.defeated canvas {filter:grayscale(1);opacity:.4}
+.raid-strike {position:absolute;inset:0;pointer-events:none;--from:22%;--to:68%;--spark:#ffeb84}
+.raid-strike.incoming {--from:68%;--to:22%;--spark:#ff8178}
+.raid-strike i,.raid-strike b {position:absolute;top:55%;opacity:0}
+.raid-strike i {width:18px;height:10px;background:var(--spark);animation:raidShot .42s steps(16)}
+.raid-strike b {left:var(--to);color:var(--spark);font:900 32px var(--mono);text-shadow:2px 2px #1c162d,-2px -2px #1c162d;animation:raidHit .9s steps(14) .38s}
+@keyframes raidIdle {50%{bottom:14%}}
+@keyframes raidShot {from{left:var(--from);opacity:1}to{left:var(--to);opacity:1}}
+@keyframes raidHit {0%{opacity:1;transform:scale(1.4)}60%{opacity:1}100%{top:18%;opacity:0}}
+.raid-enemy {padding:10px 14px}
+.raid-enemy b,.raid-question-top strong {font:600 15px var(--mono)}
+.raid-track {height:8px}
+.raid-track span {background:#468478}
+.phase-1 .raid-track span {background:#b47938}
+.phase-2 .raid-track span {background:#be5150}
+.raid-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:var(--rule);padding:8px 0}
+.raid-stats span {text-align:center}
+.raid-stats b {color:var(--ui-ink);margin-left:8px;font:600 16px var(--mono)}
+.raid-stats span+span {border-left:var(--rule)}
+.raid-body {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+.raid-play {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.raid-message h2 {font-size:20px;margin-bottom:6px}
+.raid-message p {font-size:15px;color:var(--ui-ink);font-weight:600}
+.raid-go {width:100%}
+.raid-ranks {border:var(--rule);padding:0 12px}
+.raid-ranks summary {cursor:pointer;font-weight:700;font-size:15px;padding:12px 0}
+.raid-ranks summary span {float:right;font:400 13px/22px var(--mono);color:var(--ui-muted)}
+.raid-ranks p,.raid-ranks small {display:block;margin-bottom:10px}
+.raid-ranks li {display:grid;grid-template-columns:24px 1fr auto;gap:6px;padding:6px 4px;border-top:var(--rule);font-size:14px}
+.raid-ranks li.mine {background:var(--ui-surface-soft)}
+.raid-ranks li :is(b,strong) {font-family:var(--mono)}
+.raid.answering .raid-body {grid-template-columns:minmax(0,1fr)}
+.raid.answering .raid-sky {height:126px}
+.raid.answering .raid-enemy {padding:6px 12px}
+.raid.answering .raid-enemy small {display:none}
+.raid.answering .raid-stats {padding:4px 0}
+.raid-question-top .urgent {background:var(--ui-ink);color:var(--ui-bg);padding:4px 8px}
+@media(max-width:700px) {
+  .pet-arena {border-width:0;margin:0 auto 18px}
+  .pet-arena-header {padding:6px 0;gap:5px!important}
+  .pet-arena-header h1 {font-size:16px}
+  .pet-arena-header .pet-arena-wallet-pill span,.arena-insignia,.pet-arena-header:has(.pet-arena-room-pill) .pet-arena-wallet-pill {display:none}
+  .pet-arena-wallet-pill strong {border:0;padding:0}
+  .pet-arena :is(.pet-arena-btn-ghost,.pet-arena-room-pill) {padding:6px 8px;font-size:13px}
+  .pet-arena-lobby,.pet-arena-lobby-controls,.raid,.pet-arena-result,.pet-arena-question {gap:12px;padding:12px 0}
+  .pet-arena .raid-entry {gap:10px;padding-right:8px}
+  .raid-entry strong {font-size:16px}
+  .raid-entry small {font-size:12px}
+  .raid-prize {font-size:12px}
+  .raid-prize b {margin:0;font-size:14px}
+  .raid-stamp {padding:0}
+  .raid-stamp canvas {width:72px}
+  .pet-arena-action-grid,.raid-body,.pet-arena-answers,.raid-choices,.pet-arena-result-teams {grid-template-columns:minmax(0,1fr);gap:10px}
+  .pet-arena-action-grid form {grid-row:1}
+  .arena-controls {gap:6px}
+  .arena-controls :is(button,select) {padding:6px 9px;font-size:13px}
+  .arena-controls select {order:3}
+  .pet-arena-action-card,.pet-arena-wager-bar,.pet-arena-result-team,.pet-arena-team-lobby-card {padding:10px;gap:8px}
+  .pet-arena-wager-presets .pet-arena-btn-mini,.pet-arena-host-group .pet-arena-btn-mini {min-width:32px;padding:6px}
+  .pet-arena .pet-arena-wager-input {width:56px;padding:6px}
+  .pet-arena-team-lobby-grid {gap:6px}
+  .pet-arena-team-lobby-card {padding:6px}
+  .pet-arena-team-lobby-head {font-size:14px}
+  .pet-arena-team-lobby-head button {width:100%;padding:4px}
+  .pet-arena-stage:has(.pet-arena-team-col) {padding:10px 6px;gap:8px}
+  .pet-arena-stage .pet-arena-team-roster {grid-template-columns:minmax(0,1fr);gap:4px}
+  .pet-arena-team-col {gap:6px;min-width:0}
+  .pet-arena-team-col .pet-arena-fighter-hud {padding:6px}
+  .pet-arena-team-col .pet-arena-hud-top,.pet-arena-team-col .pet-arena-hud-foot {gap:2px;flex-wrap:wrap}
+  .pet-arena-team-col .pet-arena-roster-card {display:grid;grid-template-columns:38px minmax(0,1fr);gap:4px;padding:4px}
+  .pet-arena-roster-card .pet-arena-combatant {grid-area:1/1;margin:0}
+  .pet-arena-roster-card .pet-arena-sprite {width:38px;height:38px}
+  .pet-arena-roster-card .pet-arena-player-name {font-size:12px}
+  .pet-arena-roster-card .pet-arena-pet-subname,.pet-arena-roster-card .pet-arena-host-tag,.pet-arena-roster-badges:empty {display:none}
+  .pet-arena-roster-badges {grid-column:1/-1}
+  .pet-arena-stage:has(.pet-arena-team-col) .pet-arena-vs:not(.is-impact) {width:26px;height:26px;font-size:12px}
+  .pet-arena-team-member-row {grid-template-columns:minmax(0,1fr);font-size:14px;padding:6px;min-height:99px}
+  .pet-arena-member-pet .pet-arena-sprite {width:30px;height:30px}
+  .pet-arena-team-member-row .pet-arena-ready-pill {width:fit-content}
+  .pet-arena-question h2,.raid-play h2 {font-size:16px}
+  .raid-stats b {display:block;margin:3px 0}
+  .raid-sky {height:162px}
+  .raid.answering .raid-sky {height:102px}
+  .raid.answering {gap:8px}
+  .raid-reset {font-size:13px}
+  .raid-enemy b {font-size:13px}
+}
+@media(max-width:390px) {
+  .pet-arena-header:has(.pet-arena-room-pill) .pet-arena-title-group,.pet-arena-btn-ghost i {display:none}
+  .raid-entry small {max-width:120px}
+  .pet-arena-team-lobby-head {font-size:13px}
+  .pet-arena .pet-arena-btn-matchmake {padding:6px}
+  .raid-enemy {padding:6px}
+}
+@media(prefers-reduced-motion:reduce) {.raid-strike {display:none}}

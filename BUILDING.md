@@ -38,3 +38,11 @@ node scripts/classify-bank.mjs /path/to/live-bank.json /path/to/all.csv /path/to
 ```
 
 Keep both CSV files outside the public site. The first contains all questions with pending rows first. The second lists only questions with weak or tied matches. These questions remain available in chapter practice and do not count towards concept mastery. Add each reviewed question ID once under its primary concept key in `reviewedByConcept` in `src/concepts.js`. These assignments take precedence over keyword matching. They can cross chapters without editing the source category or progress ID. Keep existing concept keys stable to preserve stamps.
+
+## v85 school raid
+
+The daily PvE encounter uses the authenticated main Apps Script deployment. Include `WorldBoss.gs` before publishing the frontend. The local release script includes it automatically. PvP continues to use the existing arena service. Run `npm run check`, `npm run build` and `node --test backend/arena/server.test.mjs` before release.
+
+The first draw creates the private `WorldBossV1` sheet. Keep it private and preserve its row order. Each participant has one row containing their outstanding question, server deadline and totals. During the next day's first write, the script completes outstanding awards and reuses the sheet. The new raid is visible from 05:00 Hong Kong time without a scheduled trigger. Award receipts live alongside the account's pet state in Users. No changes to the question source or WrongBook are required.
+
+Test on a staging sheet with school accounts. Verify that independent players see shared damage and separate deadlines, and refresh during a question to verify the existing challenge resumes. The client refreshes the leaderboard on each action, on focus and every 15 seconds while visible.

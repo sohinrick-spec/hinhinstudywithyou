@@ -205,6 +205,8 @@ function doPost(e) {
     // Opening the spreadsheet does not need to block other writers.
     const sessionOnly = action === 'create_app_session' || action === 'revoke_app_session';
     const doc = sessionOnly ? null : SpreadsheetApp.openById(SHEET_ID);
+    // Boss reads and question downloads run outside the shared wallet lock.
+    if (action === 'world_boss') return worldBoss_(doc, verifiedUser, payload);
 
     // Reports are read-only. Every other route can write and must serialize
     // its read-modify-write work against concurrent submissions.

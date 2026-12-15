@@ -14,6 +14,7 @@ const MAIN_FILES = [
   { target: "Code.js", source: "backend/MainBackend_Unified.gs" },
   { target: "AppSessions.js", source: "backend/AppSessions.gs" },
   { target: "PetRoom.js", source: "backend/PetRoom.gs" },
+  { target: "WorldBoss.js", source: "backend/WorldBoss.gs" },
   { target: "Flashcards.js", source: "backend/Flashcards.gs" }
 ];
 
@@ -192,9 +193,11 @@ function deployMainProject({ repoRoot, scriptId, deploymentId, description, dryR
       if (process.env.GAS_BASE_COMMIT) {
         const previous = runCommand("git", ["show", process.env.GAS_BASE_COMMIT + ":" + entry.source]);
         const normalize = s => s.replace(/\r\n/g, "\n").trim();
-        const remote = normalize(fs.readFileSync(target, "utf8"));
-        if (previous.status !== 0 || (remote !== normalize(previous.stdout) &&
-            remote !== normalize(fs.readFileSync(source, "utf8")))) {
+        const remote = fs.existsSync(target) ? normalize(fs.readFileSync(target, "utf8")) : null;
+        const tree = runCommand("git", ["ls-tree", process.env.GAS_BASE_COMMIT, "--", entry.source]);
+        const firstInstall = tree.status === 0 && !tree.stdout.trim() && remote === null;
+        const unmodified = previous.status === 0 && remote === normalize(previous.stdout);
+        if (!firstInstall && !unmodified && remote !== normalize(fs.readFileSync(source, "utf8"))) {
           throw new Error("Remote edits detected in " + entry.target + ". Reconcile before release.");
         }
       }

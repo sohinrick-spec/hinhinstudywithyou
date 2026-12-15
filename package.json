@@ -8,7 +8,7 @@
     "preview": "vite preview",
     "check": "node scripts/check.mjs && npm test",
     "build": "vite build",
-    "test": "node --test scripts/learning.test.mjs"
+    "test": "node --test scripts/learning.test.mjs scripts/world-boss.test.mjs"
   },
   "devDependencies": {
     "@babel/core": "7.26.10",

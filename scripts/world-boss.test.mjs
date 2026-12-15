@@ -1,0 +1,166 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {randomUUID} from 'node:crypto';
+
+class Sheet {
+  constructor(rows=[]) { this.rows=rows }
+  getLastRow(){ return this.rows.length }
+  getMaxRows(){ return 1000 }
+  getRange(row,col,n=1,width=1) {
+    const idx=row-1, start=col-1;
+    const getValues=()=>Array.from({length:n},(_,i)=>Array.from({length:width},(_,j)=>this.rows[idx+i]?.[start+j]??''));
+    const setValues=data=>data.forEach((r,i)=>r.forEach((v,j)=>{(this.rows[idx+i]??=[])[start+j]=v}));
+    return {getValues,setValues,setValue:value=>setValues([[value]]),getFormulas:()=>Array.from({length:n},()=>Array(width).fill('')),
+      clearContent:()=>this.rows.splice(idx,n)};
+  }
+}
+
+function fixture() {
+  let now=Date.parse('2026-12-15T04:55:00+08:00'),locked=false;
+  const users=['Ada','Bo','Cy'].map((name,i)=>({name,sub:'sub-'+i}));
+  const wallet=new Sheet([['Name'],...users.map(u=>[u.name,0,'',0,30,0,0,0,0,JSON.stringify({subject:u.sub})])]);
+  const wrong=new Sheet([['Name','ID'],['Ada','old'],['Bo','missing']]);
+  const sheets={Users:wallet,WrongBook:wrong}, cache=new Map();
+  const doc={getSheetByName:n=>sheets[n],insertSheet:n=>(sheets[n]=new Sheet())};
+  const feed=[[{id:'live',question:'Live',options:['x','y'],correctIndex:'B'}],
+    [{id:'old',question:'Past',options:['x','',''],opt_2_img:'https://img.test/old',correctIndex:2}],
+    [{id:'old',before:{opt_2_img:'https://img.test/old'},after:{opt_2_img:'https://img.test/fixed'}}]];
+  const ctx=vm.createContext({
+    Date:{now:()=>now},jsonOut:x=>x, Utilities:{getUuid:randomUUID},SpreadsheetApp:{flush(){}},
+    CacheService:{getScriptCache:()=>({get:k=>cache.get(k),put:(k,v)=>cache.set(k,v),putAll:obj=>Object.entries(obj).forEach(([k,v])=>cache.set(k,v))})},
+    UrlFetchApp:{fetchAll:()=>{assert.ok(!locked);return feed.map(rows=>({getContentText:()=>JSON.stringify(rows)}))}},
+    LockService:{getScriptLock:()=>({tryLock:()=>{assert.ok(!locked);return locked=true},releaseLock:()=>{locked=false}})}
+  });
+  const main=fs.readFileSync('backend/MainBackend_Unified.gs','utf8');
+  vm.runInContext([main.slice(main.indexOf('function canonicalKey_'),main.indexOf('function sameStudent_')),
+    fs.readFileSync('backend/PetRoom.gs','utf8'),fs.readFileSync('backend/WorldBoss.gs','utf8')].join('\n'),ctx);
+  const status=i=>ctx.worldBoss_(doc,users[i],{command:'status'});
+  const draw=i=>{const s=status(i);return ctx.worldBoss_(doc,users[i],{command:'draw',day:s.day,turns:s.turns})};
+  const answer=(i,s,choice)=>ctx.worldBoss_(doc,users[i],{command:'answer',day:s.day,token:s.question.token,choice});
+  const change=(i,patch)=>{
+    const row=sheets.WorldBossV1.rows[i+1];
+    row[0]=JSON.stringify({...JSON.parse(row[0]),...patch});
+  };
+  return {status,draw,answer,change,wallet,ctx,doc,users,advance:ms=>now+=ms,coins:()=>wallet.rows.slice(1).map(r=>r[4])};
+}
+
+test('private wrong-book questions preserve image indexes and use random fallback only when needed',()=>{
+  const b=fixture(), s=b.draw(0);
+  assert.equal(s.question.id,'old');
+  assert.equal(s.question.fromBook,true);
+  assert.equal(s.question.options.find(o=>o.index===2).image,'https://img.test/fixed');
+  assert.equal(s.question.correct,undefined);
+  assert.equal(b.draw(1).question.fromBook,false);
+  assert.equal(b.draw(2).question.fromBook,false);
+  assert.equal(JSON.stringify(b.status(2)).includes('sub-'),false);
+  assert.equal(b.answer(0,s,2).hp,1499);
+  assert.equal(b.status(1).hp,1499);
+  assert.equal(b.answer(0,s,2).damage,1);
+  assert.equal(b.draw(0).question.id,'old');
+});
+
+test('one active question across devices, expired and replayed requests deduct at most one HP',()=>{
+  const b=fixture(), s=b.draw(0);
+  assert.equal(s.question.expires-s.now,60000);
+  assert.equal(b.draw(0).question.token,s.question.token);
+  b.advance(59999);
+  assert.equal(b.status(0).lives,20);
+  b.advance(1);
+  const expired=b.answer(0,s,2);
+  assert.equal(expired.lives,19);
+  assert.equal(expired.feedback.timedOut,true);
+  assert.equal(b.answer(0,s,2).lives,19);
+  const fresh=b.draw(0);
+  assert.equal(b.answer(0,s,2).question.token,fresh.question.token);
+  for(let i=0;i<19;i++) b.answer(0,b.draw(0),0);
+  assert.equal(b.draw(0).lives,0);
+  assert.equal(b.draw(0).question,undefined);
+  assert.equal(b.status(1).lives,20);
+});
+
+test('last HP resolves once, pays dead and offline contributors, omits 9 damage, and prevents duplicate payouts',()=>{
+  const b=fixture();
+  b.draw(0);const s=b.draw(1),late=b.draw(2);
+  b.change(0,{damage:10,errors:20,current:null});
+  b.change(1,{damage:1480});
+  b.change(2,{damage:9});
+  const won=b.answer(1,s,s.question.id==='live'?1:2);
+  assert.equal(won.hp,0);
+  assert.equal(won.lastHit,'Bo');
+  assert.equal(won.players,3);
+  assert.equal(b.status(0).paid,true);
+  assert.equal(b.status(0).rank,2);
+  assert.equal(b.answer(2,late,1).damage,9);
+  assert.equal(b.draw(2).question,undefined);
+  assert.deepEqual(b.coins(),[230,230,30]);
+  b.change(1,{settled:false});
+  b.status(2);
+  assert.deepEqual(b.coins(),[230,230,30]);
+});
+
+test('05:00 Hong Kong rollover discards stale answers and incomplete raids without reward',()=>{
+  const b=fixture();
+  b.advance(299999);
+  const s=b.draw(0);
+  b.change(0,{damage:1499});
+  b.advance(1);
+  const next=b.answer(0,s,2);
+  assert.equal(next.day,s.day+1);
+  assert.equal(next.hp,1500);
+  assert.equal(next.lives,20);
+  assert.equal(next.players,0);
+  assert.equal(next.form,(s.form+1)%7);
+  assert.ok(b.draw(0).question);
+  assert.deepEqual(b.coins(),[30,30,30]);
+});
+
+test('first draw after reset ignores an outstanding question, and top ten use shared ranks',()=>{
+  const b=fixture();
+  b.draw(0);b.advance(300000);
+  assert.ok(b.draw(0).question);
+  const now=Date.now(),day=b.ctx.bossDay_(now);
+  const players=Array.from({length:15},(_,i)=>({sub:String(i),name:'User'+i,day,joined:i,damage:i>>1,errors:0}));
+  const s=b.ctx.bossSnapshot_(players,players[0],now);
+  assert.equal(s.leaders.length,10);
+  assert.equal(s.rank,14);
+  assert.equal(s.leaders[1].rank,s.leaders[2].rank);
+});
+
+test('1,500 accepted hits from independent players end a raid and pay both wallets just once',()=>{
+  const b=fixture();
+  for(let i=0;i<1500;i++){
+    const player=i%2;
+    const s=b.draw(player);
+    const hit=b.answer(player,s,s.question.id==='live'?1:2);
+    assert.equal(hit.hp,1499-i);
+    assert.equal(hit.lives,20);
+    if (i===1498) assert.deepEqual(b.coins(),[30,30,30]);
+  }
+  assert.equal(b.status(0).damage,750);
+  assert.equal(b.status(1).damage,750);
+  assert.equal(b.status(0).lastHit,'Bo');
+  assert.deepEqual(b.coins(),[230,230,30]);
+});
+
+test('an interrupted award completes after the reset without paying the first wallet twice',()=>{
+  const b=fixture();
+  const s=b.draw(0);
+  b.draw(1);
+  b.change(0,{damage:1489});
+  b.change(1,{damage:10});
+  const range=b.wallet.getRange.bind(b.wallet);
+  b.wallet.getRange=(row,...args)=>{
+    if (row===3) throw new Error('simulated interruption');
+    return range(row,...args);
+  };
+  assert.throws(()=>b.answer(0,s,2),/simulated interruption/);
+  assert.deepEqual(b.coins(),[230,30,30]);
+  b.wallet.getRange=range;
+  b.advance(300000);
+  assert.equal(b.status(1).hp,1500);
+  assert.deepEqual(b.coins(),[230,230,30]);
+  assert.ok(b.draw(0).question);
+  assert.deepEqual(b.coins(),[230,230,30]);
+});

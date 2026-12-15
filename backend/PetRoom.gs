@@ -486,7 +486,7 @@ function handlePetRoom_(sheet, payload, pool, learningKind) {
     SpreadsheetApp.flush();
   }
 
-  const { subject, loginDay, arenaRewards, arenaSettlements, arenaBondEarned, bond100Rewarded: _b100, challenge, lastQuestionId, ...room } = state;
+  const { subject, loginDay, arenaRewards, arenaSettlements, arenaBondEarned, bossPaidDay, bond100Rewarded: _b100, challenge, lastQuestionId, ...room } = state;
   const question = challenge ? { id: challenge.id, prompt: challenge.prompt, image: challenge.image, options: challenge.options } : null;
   return jsonOut({ result: 'success', room: { ...room, catalogIds: PET_CATALOG_IDS_, renameCards: state.renameCards ?? 0, petLimit, coins, question }, message, applied, rewardPoints });
 }

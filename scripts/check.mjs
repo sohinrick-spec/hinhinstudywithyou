@@ -21,6 +21,8 @@ const frontendModules = [
   "src/components.js",
   "src/screens-home.js",
   "src/screen-arena.js",
+  "src/world-boss.jsx",
+  "src/boss-art.jsx",
   "src/screen-flashcards.js",
   "src/screens-practice.js",
   "src/screens-teacher.js",
@@ -81,7 +83,7 @@ try {
   }
   for (const lazyFile of ["src/screen-arena.js", "src/screen-flashcards.js", "src/screens-teacher.js", "src/assignment-screens.js"]) {
     const ast = parseSync(fs.readFileSync(lazyFile, "utf8"), {
-      babelrc: false, configFile: false, presets: ["@babel/preset-react"], sourceType: "script"
+      babelrc: false, configFile: false, presets: ["@babel/preset-react"], sourceType: "module"
     });
     const missing = new Set();
     traverse(ast, {
@@ -109,7 +111,7 @@ if (!fs.existsSync(backendPath)) {
   const petRoom = fs.readFileSync("backend/PetRoom.gs", "utf8");
   const flashcardsGs = fs.readFileSync("backend/Flashcards.gs", "utf8");
   const syntax = spawnSync(process.execPath, ["--check"], {
-    input: [backend, appSessions, petRoom, flashcardsGs].join("\n"),
+    input: [backend, appSessions, petRoom, flashcardsGs, fs.readFileSync("backend/WorldBoss.gs","utf8")].join("\n"),
     encoding: "utf8"
   });
   if (syntax.status !== 0) fail(`Backend syntax check failed: ${syntax.stderr || syntax.stdout}`);

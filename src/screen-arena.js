@@ -1,3 +1,5 @@
+import {BossEntry,WorldBoss} from './world-boss.jsx';
+
 function arenaChapterNumber(value) {
   const match = value.match(/^(?:Ch\.\s*(\d+)(?!\d)|第\s*(\d+)\s*章)/i);
   return match ? Number(match[1] || match[2]) : null;
@@ -61,6 +63,8 @@ function playArenaSound(kind) {
 
 function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWalletChange }) {
   const [access, setAccess] = React.useState(null);
+  const [raid,setRaid]=React.useState(false);
+  const [ticketRefresh,setTicketRefresh]=React.useState(0);
   const [topics, setTopics] = React.useState(null);
   const [arenaScope, setArenaScope] = React.useState(null);
   const [extraTopics, setExtraTopics] = React.useState([]);
@@ -126,19 +130,20 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
   React.useEffect(() => {
     if (!signedIn) return;
     let active = true;
+    setError('');
     postCheckedMainApi_({ action: 'pet_room', command: 'arena_ticket' }).then(data => {
       if (!active) return;
       const url = new URL(data.arenaUrl);
       const local = ['localhost', '127.0.0.1'].includes(url.hostname);
       if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) throw new Error('對戰伺服器需要 HTTPS。');
       setAccess({ ...data, arenaUrl: url.href.replace(/\/$/, '') });
-      setPet(data.pets[0]?.id || '');
+      setPet(prev=>data.pets.some(p=>p.id===prev)?prev:data.pets[0]?.id || '');
     }).catch(err => { if (active) setError(err.message || '無法載入寵物。'); });
     return () => { active = false; };
-  }, [signedIn]);
+  }, [signedIn,ticketRefresh]);
 
   React.useEffect(() => {
-    if (!access) return;
+    if (!access || raid || topics) return;
     const controller = new AbortController();
     setTopicsError(false);
     fetch(access.arenaUrl + '/topics', {
@@ -159,18 +164,18 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
       }
     }).catch(() => { if (!controller.signal.aborted) setTopicsError(true); });
     return () => controller.abort();
-  }, [access, topicsRetry]);
+  }, [access, topicsRetry,raid,topics]);
 
   // Auto-retry /topics every 4s while Render free tier wakes up
   React.useEffect(() => {
-    if (!access || topics) return;
+    if (!access || topics || raid) return;
     const timer = setInterval(() => setTopicsRetry(n => n + 1), 4_000);
     return () => clearInterval(timer);
-  }, [access, Boolean(topics)]);
+  }, [access, Boolean(topics),raid]);
 
   // Poll open matchmaking rooms while on entry view
   React.useEffect(() => {
-    if (!access || state) return;
+    if (!access || state || raid) return;
     let active = true;
     const loadRooms = () => {
       fetch(access.arenaUrl + '/rooms').then(r => r.ok ? r.json() : null).then(data => {
@@ -180,7 +185,7 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
     loadRooms();
     const timer = setInterval(loadRooms, 4_000);
     return () => { active = false; clearInterval(timer); };
-  }, [access, Boolean(state)]);
+  }, [access, Boolean(state),raid]);
 
   React.useEffect(() => {
     if (state?.wager != null) {
@@ -568,14 +573,14 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
   return (
     <main className="pet-arena">
       <header className="pet-arena-header">
-        <button type="button" className="pet-arena-btn-ghost" onClick={leave} disabled={pending}>
-          <i className={`fas ${state && phase !== 'finished' && phase !== 'cancelled' && phase !== 'lobby' ? 'fa-flag' : 'fa-arrow-left'}`}></i>
+        <button type="button" className="pet-arena-btn-ghost" onClick={raid?()=>{setRaid(false);setTicketRefresh(n=>n+1)}:leave} disabled={pending}>
+          <span aria-hidden="true">←</span>
           <span>{state && phase !== 'finished' && phase !== 'cancelled' && phase !== 'lobby' ? '放棄對戰' : state ? '離開房間' : '返回'}</span>
         </button>
 
         <div className="pet-arena-title-group">
-          <span className="pet-arena-emblem" aria-hidden="true">⚔️</span>
-          <h1>問答對戰</h1>
+          <span className="arena-insignia" aria-hidden="true">✦</span>
+          <h1>{raid?'世界 BOSS':'問答對戰'}</h1>
           {state && (
             <span className={`pet-arena-conn-dot ${connected ? 'is-online' : 'is-offline'}`} title={connected ? '連線正常' : '重新連線中'} />
           )}
@@ -584,11 +589,11 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
         <div className="pet-arena-header-actions">
           {signedIn && (
             <span className="pet-arena-wallet-pill" title={`目前玩家：${displaySelfName}`}>
-              <span>👤 {displaySelfName}</span>
-              <strong>🪙 {walletCoins ?? '—'}</strong>
+              <span>{displaySelfName}</span>
+              <strong>{walletCoins ?? '—'} 金幣</strong>
             </span>
           )}
-          {state && (
+          {state && phase!=='lobby' && (
             <button
               type="button"
               className="pet-arena-room-pill"
@@ -607,16 +612,22 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
             title={soundEnabled ? '關閉對戰音效' : '開啟對戰音效'}
             aria-label={soundEnabled ? '關閉對戰音效' : '開啟對戰音效'}
           >
-            <i className={`fas ${soundEnabled ? 'fa-volume-high' : 'fa-volume-xmark'}`}></i>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+              <path d={soundEnabled?'M15 8q4 4 0 8M18 5q7 7 0 14':'M16 9l6 6m0-6-6 6'}/>
+            </svg>
           </button>
         </div>
       </header>
 
-      {!state ? (
+      {raid ? <WorldBoss post={postCheckedMainApi_} pet={pet} display={playerDisplayName}
+        format={formatText} openImage={openImage} zoom={zoom} play={kind=>soundEnabled && playArenaSound(kind)}
+        onReward={()=>{onWalletChange?.({fresh:true});setTicketRefresh(n=>n+1)}}/> : !state ? (
         <div className="pet-arena-lobby">
+          {access && <BossEntry disabled={pending} onOpen={()=>setRaid(true)}/>}
           <div className="pet-arena-section">
             <div className="pet-arena-section-head">
-              <h2><span aria-hidden="true">🐾</span> 選擇出戰寵物</h2>
+              <h2>出戰寵物</h2>
               {access?.pets && <span className="pet-arena-badge">已擁有 {access.pets.length} 隻</span>}
             </div>
             {!access && !error && (
@@ -665,61 +676,33 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
           )}
 
           {access && (
-            <div className="pet-arena-mode-bar" role="group" aria-label="對戰人數模式">
-              <span className="pet-arena-mode-label">⚔️ 選擇模式：</span>
-              {[
-                { id: '1v1', label: '1 vs 1 單挑（2人）' },
-                { id: '2v2', label: '2 vs 2 紅藍團戰（4人）' },
-                { id: '3v3', label: '3 vs 3 紅藍團戰（6人）' }
-              ].map(m => (
-                <button
-                  key={m.id}
-                  type="button"
-                  disabled={pending}
-                  aria-pressed={lobbyMode === m.id}
-                  onClick={() => setLobbyMode(m.id)}
-                  className={`pet-arena-mode-btn ${lobbyMode === m.id ? 'is-active' : ''}`}
-                >
-                  {m.label}
-                </button>
-              ))}
+            <div className="arena-controls">
+              <div className="pet-arena-mode-bar" role="group" aria-label="對戰模式">
+                <button aria-pressed={lobbyMode==='1v1'} disabled={pending} onClick={()=>setLobbyMode('1v1')}>單挑對戰</button>
+                <button aria-pressed={lobbyMode!=='1v1'} disabled={pending} onClick={()=>setLobbyMode(m=>m==='1v1'?'2v2':m)}>多人對戰</button>
+              </div>
+              {lobbyMode!=='1v1' && <select aria-label="多人對戰人數" value={lobbyMode} disabled={pending}
+                onChange={e=>setLobbyMode(e.target.value)}>
+                <option value="2v2">2 對 2 · 4 人</option><option value="3v3">3 對 3 · 6 人</option>
+              </select>}
+              <button type="button" className="pet-arena-btn-matchmake" disabled={!pet || !topics || !enoughQuestions || !canAffordMatchmake || pending}
+                onClick={()=>send('matchmake',{ticket:access.ticket,pet,mode:lobbyMode,
+                  topics:selectedTopics.length!==topicIds.length?selectedTopics:[]})}>
+                快速配對 <small>· 5 金幣</small>
+              </button>
             </div>
           )}
-
           {access && (
             <div className="pet-arena-action-grid">
-              {/* ⚡ 快速配對系統 */}
               <div className="pet-arena-action-card is-matchmake">
-                <div className="pet-arena-action-card-title">
-                  <span>⚡ 快速配對系統</span>
-                  <span className="pet-arena-badge is-ok">{lobbyMode.toUpperCase()}</span>
-                </div>
-                <p className="pet-arena-action-desc">
-                  自動配對公開房間，或即時建立公開房間等待其他同學加入（默認對局金額 5 金幣）。
-                </p>
                 {!canAffordMatchmake && (
                   <p className="pet-arena-warn-text" role="status">
                     ⚠️ 需持有大於 5 金幣才可參與快速配對（目前 {walletCoins} 金幣）。
                   </p>
                 )}
-                <button
-                  type="button"
-                  className="pet-arena-btn-matchmake"
-                  disabled={!pet || !canAffordMatchmake || pending}
-                  onClick={() => send('matchmake', {
-                    ticket: access.ticket,
-                    pet,
-                    mode: lobbyMode,
-                    topics: topics && selectedTopics.length !== topicIds.length ? selectedTopics : []
-                  })}
-                >
-                  <i className="fas fa-bolt"></i>
-                  <span>一鍵配對（{lobbyMode.toUpperCase()} · 5 金幣）</span>
-                </button>
-
                 {publicRooms.length > 0 && (
                   <div className="pet-arena-public-rooms">
-                    <div className="pet-arena-public-title">🌐 等候配對中的公開房間（{publicRooms.length}）</div>
+                    <div className="pet-arena-public-title">公開房間（{publicRooms.length}）</div>
                     <div className="pet-arena-public-list">
                       {publicRooms.map(room => {
                         const affordable = walletCoins === null || (room.wager === 0 ? walletCoins >= 0 : walletCoins > room.wager);
@@ -748,19 +731,13 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
               {/* 🏟️ 建立自訂房間 */}
               <div className="pet-arena-action-card is-primary">
                 <div className="pet-arena-action-card-title">
-                  <span>🏟️ 建立新房間</span>
+                  <span>自訂房間</span>
                   <span className={`pet-arena-badge ${enoughQuestions ? 'is-ok' : 'is-warn'}`}>
                     {topics ? `已選 ${visibleTopicCount} 課 · ${selectedCount} 題` : '載入題庫…'}
                   </span>
                 </div>
-                <p className="pet-arena-action-desc">
-                  {lobbyMode === '1v1'
-                    ? '設定對局金額，取得 6 位房號邀請同學單挑對決！'
-                    : '設定對局金額與紅藍團戰人數，房主默認進入藍隊！'}
-                </p>
-
                 <div className="pet-arena-wager-picker">
-                  <span className="pet-arena-wager-label">🪙 設定對局金額（默認 5 · 可設 0）：</span>
+                  <span className="pet-arena-wager-label">對局金額</span>
                   <div className="pet-arena-wager-presets">
                     {[0, 5, 10, 20, 50].map(val => (
                       <button
@@ -796,7 +773,7 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
                     checked={createIsPublic}
                     onChange={e => setCreateIsPublic(e.target.checked)}
                   />
-                  <span>🌐 公開房間（允許快速配對玩家加入）</span>
+                  <span>公開房間，接受快速配對</span>
                 </label>
 
                 {!enoughQuestions && topics && (
@@ -822,20 +799,19 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
                   })}
                 >
                   <i className="fas fa-swords"></i>
-                  <span>建立 {lobbyMode.toUpperCase()} 對戰房間</span>
+                  <span>建立房間 · {lobbyMode}</span>
                 </button>
               </div>
 
-              {/* 🔑 加入好友房間 */}
+              {/* 加入房間 */}
               <form
                 className="pet-arena-action-card"
                 onSubmit={event => { event.preventDefault(); void send('join', { ticket: access.ticket, pet, code }); }}
               >
                 <div className="pet-arena-action-card-title">
-                  <span>🔑 加入好友房間</span>
+                  <span>加入房間</span>
                   <span className="pet-arena-badge">6 位代碼</span>
                 </div>
-                <p className="pet-arena-action-desc">輸入房主提供的 6 位數字房間代碼即可即時配對。</p>
                 <div className="pet-arena-join-row">
                   <input
                     id="arena-code"
@@ -861,7 +837,7 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
           {access && (
             <fieldset className="pet-arena-scope" disabled={pending}>
               <div className="pet-arena-scope-header">
-                <legend>📚 自訂出題範圍</legend>
+                <legend>出題範圍</legend>
                 <button
                   type="button"
                   className="pet-arena-btn-mini"
@@ -889,7 +865,7 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
                         setExtraTopics([]);
                       }}>清空課題</button>
                     </div>
-                    <div className="pet-arena-scope-selector dark">
+                    <div className="pet-arena-scope-selector">
                       <QuestionScopeSelector settings={arenaScope} setSettings={setArenaScope}
                         chapters={chapters} electives={electives} />
                     </div>
@@ -1051,7 +1027,7 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
               {/* 🪙 對局金額 & 房主模式設定 */}
               <div className="pet-arena-wager-bar">
                 <div className="pet-arena-wager-summary">
-                  <strong>🪙 本局對戰金額：{state.wager} 金幣</strong>
+                  <strong>本局 {state.wager} 金幣</strong>
                   <span>
                     {state.wager === 0
                       ? '友誼賽模式：勝負均不增減金幣'
@@ -1060,7 +1036,9 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
                 </div>
 
                 {state.isHost ? (
-                  <div className="pet-arena-host-controls">
+                  <details className="arena-host-settings">
+                    <summary>調整人數及金額</summary>
+                    <div className="pet-arena-host-controls">
                     <div className="pet-arena-host-group">
                       <span>人數：</span>
                       {['1v1', '2v2', '3v3'].map(m => (
@@ -1106,7 +1084,8 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
                         套用金額
                       </button>
                     </div>
-                  </div>
+                    </div>
+                  </details>
                 ) : (
                   <div className="pet-arena-guest-confirm">
                     {!me?.wagerConfirmed ? (
@@ -1132,8 +1111,8 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
               {isTeamMode && (
                 <div className="pet-arena-team-lobby-grid">
                   {[
-                    { key: 'blue', label: '🔵 藍隊', members: bluePlayers, btnText: myTeam === 'blue' ? '✓ 已在藍隊' : '🔵 加入藍隊' },
-                    { key: 'red', label: '🔴 紅隊', members: redPlayers, btnText: myTeam === 'red' ? '✓ 已在紅隊' : '🔴 加入紅隊' }
+                    { key: 'blue', label: '藍隊', members: bluePlayers, btnText: myTeam === 'blue' ? '✓ 已在藍隊' : '加入藍隊' },
+                    { key: 'red', label: '紅隊', members: redPlayers, btnText: myTeam === 'red' ? '✓ 已在紅隊' : '加入紅隊' }
                   ].map(team => {
                     const emptyCount = Math.max(0, teamSize - team.members.length);
                     return (
@@ -1153,13 +1132,13 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
                           {team.members.map(member => (
                             <div key={member.idx} className={`pet-arena-team-member-row ${member.idx === state.you ? 'is-you' : ''}`}>
                               <span className="pet-arena-member-identity">
-                                👤 {playerDisplayName(member.name)}
+                                {playerDisplayName(member.name)}
                                 {member.isHost && <span className="pet-arena-host-tag">房主</span>}
                                 {member.idx === state.you && <span className="pet-arena-you-tag">你</span>}
                               </span>
-                              <span className="pet-arena-member-pet">🐾 {petLabel(member.pet)}</span>
+                              <span className="pet-arena-member-pet"><span className="pet-arena-sprite" style={{backgroundImage:'url('+spriteUrl(member.pet.id)+')'}}/>{petLabel(member.pet)}</span>
                               <span className={`pet-arena-ready-pill ${member.ready ? 'is-ready' : !member.wagerConfirmed ? 'is-warn' : ''}`}>
-                                {!member.wagerConfirmed ? '待確認金額' : member.ready ? '✓ 已準備' : '準備中'}
+                                {!member.coinsEligible ? '金幣不足' : !member.wagerConfirmed ? '待確認金額' : member.ready ? '✓ 已準備' : '準備中'}
                               </span>
                             </div>
                           ))}
@@ -1284,7 +1263,7 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
               })}
             </div>
           ) : (
-            <div className={`pet-arena-stage ${hasHit ? `has-impact impact-from-${state.result?.winningTeam || 'blue'}` : ''} ${hasHit && state.result?.comboBoost ? 'is-combo-impact' : ''}`} key={`${state.round}:${hasHit}`}>
+            phase !== 'lobby' && <div className={`pet-arena-stage ${hasHit ? `has-impact impact-from-${state.result?.winningTeam || 'blue'}` : ''} ${hasHit && state.result?.comboBoost ? 'is-combo-impact' : ''}`} key={`${state.round}:${hasHit}`}>
               {hasHit && state.result?.comboBoost && (
                 <div className="pet-arena-combo-banner" role="status">
                   🔥 {attackerName} 連續答對 {state.result.streak} 題！連擊特效發動 · 攻擊力 +1（−{state.result.damage} HP）
@@ -1311,7 +1290,6 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
                 const isAttackingTeam = hasHit && state.result?.winningTeam === team.key;
                 const isTargetTeam = hasHit && state.result?.targetTeam === team.key;
                 const isMyTeam = myTeam === team.key;
-                const emptySlots = phase === 'lobby' ? Math.max(0, teamSize - team.members.length) : 0;
 
                 return (
                   <div className={`pet-arena-team-col team-${team.key} ${isAttackingTeam ? 'is-attacking-team' : ''} ${isTargetTeam ? 'is-hit-team' : ''}`} key={team.key}>
@@ -1336,7 +1314,7 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
                       )}
                     </div>
 
-                    <div className={`pet-arena-team-roster count-${Math.max(1, team.members.length + emptySlots)}`}>
+                    <div className={`pet-arena-team-roster count-${Math.max(1, team.members.length)}`}>
                       {team.members.map(fighter => {
                         const isAttacker = hasHit && hit === fighter.idx;
                         const isDefender = isTargetTeam;
@@ -1346,7 +1324,7 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
                           <div key={fighter.idx} className={`pet-arena-roster-card ${fighter.idx === state.you ? 'is-you' : ''}${action}`}>
                             <div className="pet-arena-roster-names">
                               <span className="pet-arena-player-name" title={fighter.name}>
-                                👤 {playerDisplayName(fighter.name)}
+                                {playerDisplayName(fighter.name)}
                                 {fighter.isHost && <span className="pet-arena-host-tag">房主</span>}
                                 {fighter.idx === state.you && <span className="pet-arena-you-tag">你</span>}
                               </span>
@@ -1383,15 +1361,6 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
                               {streak === 2 && (
                                 <span className="pet-arena-streak-pill">✨ 2連對</span>
                               )}
-                              {phase === 'lobby' && (
-                                !fighter.coinsEligible
-                                  ? <span className="pet-arena-ready-pill is-warn">⚠️ 金幣不足</span>
-                                  : !fighter.wagerConfirmed
-                                    ? <span className="pet-arena-ready-pill is-warn">🪙 待確認金額</span>
-                                    : <span className={`pet-arena-ready-pill ${fighter.ready ? 'is-ready' : ''}`}>
-                                        {fighter.ready ? '✓ 已準備' : '準備中'}
-                                      </span>
-                              )}
                               {phase === 'round' && fighter.attempted && (
                                 <span className="pet-arena-ready-pill is-locked">已作答</span>
                               )}
@@ -1403,12 +1372,6 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
                         );
                       })}
 
-                      {Array.from({ length: emptySlots }).map((_, emptyIdx) => (
-                        <div key={`empty-${emptyIdx}`} className="pet-arena-roster-card is-empty">
-                          <span className="pet-arena-waiting-slot" aria-hidden="true">?</span>
-                          <span className="pet-arena-muted text-xs">等待隊友加入…</span>
-                        </div>
-                      ))}
                     </div>
                   </div>
                 );
@@ -1504,7 +1467,9 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
         <form method="dialog"><button>關閉圖片 ×</button></form>
         {zoomImage && <img src={zoomImage} alt="放大的題目圖片" />}
       </dialog>
-      {error && <p className="pet-arena-error" role="alert"><i className="fas fa-circle-exclamation mr-1.5"></i>{error}</p>}
+      {error && <p className="pet-arena-error" role="alert">{error}
+        {!access && signedIn && <button onClick={()=>setTicketRefresh(n=>n+1)}>重試</button>}
+      </p>}
     </main>
   );
 }
