@@ -797,7 +797,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
     sprite.className = 'cat-preview-sprite';
     sprite.dataset.art = cat.art;
     sprite.setAttribute('aria-hidden', 'true');
-    sprite.style.backgroundImage = `url("src/cat-room-art/${cat.art}.png?v=97")`;
+    sprite.style.backgroundImage = `url("src/cat-room-art/${cat.art}.png?v=98")`;
     return sprite;
   };
 

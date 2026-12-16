@@ -110,7 +110,7 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
   const [zoomImage, setZoomImage] = React.useState('');
   const petLabel = item => item.name || petRoomCatalog.find(entry => entry.art === item.id)?.name || item.id;
   const playerDisplayName = raw => shortenName(raw || '') || raw || '玩家';
-  const spriteUrl = id => `src/cat-room-art/${id}.png?v=97`;
+  const spriteUrl = id => `src/cat-room-art/${id}.png?v=98`;
 
   const toggleSound = () => {
     setSoundEnabled(prev => {

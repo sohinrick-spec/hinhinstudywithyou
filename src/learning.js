@@ -442,7 +442,7 @@ function DailyLearningCard({plan, start, resume, discard, study, toggle, signedI
         <p>{done ? '答啱 '+last : '到期 '+due+' · 弱項 '+weak+' · 綜合 '+(count-due-weak)}{plan.follow > 0 && ' · 重測 '+plan.follow}</p>
         <div className="bio-banner-actions">
           {pet?.art && <span className="cat-preview-sprite bio-banner-pet" aria-hidden="true"
-            style={{backgroundImage:`url("src/cat-room-art/${pet.art}.png?v=97")`}}/>}
+            style={{backgroundImage:`url("src/cat-room-art/${pet.art}.png?v=98")`}}/>}
           <button type="button" onClick={() => start(questions)}>
             {done ? '再練習' : '開始'} {count} 題 <StudyIcon name="arrow"/>
           </button>
