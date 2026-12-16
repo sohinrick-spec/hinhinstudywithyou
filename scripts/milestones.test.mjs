@@ -33,8 +33,9 @@ test('profile shows concrete unlock progress and equipped humorous title',()=>{
 
 test('all owned species have art, five stages and a working room and wardrobe',()=>{
   const routes=new Set();
-  assert.equal(ctx.catalog.length,24);
+  assert.equal(ctx.catalog.length,31);
   for (const pet of ctx.catalog) {
+    assert.equal(pet.rightFacing,true);
     const form=ctx.companionForm(pet.art,100,{streak:7,wins:3,mastered:Array.from({length:20},(_,i)=>i)});
     routes.add(form.route);
     assert.equal(form.equipped,5);
