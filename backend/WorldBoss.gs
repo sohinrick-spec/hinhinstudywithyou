@@ -1,9 +1,9 @@
 // One private row per participant. Total HP is derived from those same rows,
 // so a single write records both a player's attempt and the shared damage.
-const BOSS_RULES_ = { hp:1500, lives:20, threshold:10, reward:200, duration:60000 };
+const BOSS_RULES_ = { hp:1500, lives:20, threshold:10, reward:200, duration:60000, queueSize:5 };
 const BOSS_SHEET_ = 'WorldBossV1';
 const BOSS_HEADER_ = 'WorldBossPlayerJSON';
-const BOSS_INDEX_KEY_ = 'boss-index-v1';
+const BOSS_INDEX_KEY_ = 'boss-index-v2';
 
 // Hong Kong UTC+8, with a 05:00 day boundary.
 function bossDay_(now) { return Math.floor((now + 10800000) / 86400000); }
@@ -20,7 +20,15 @@ function bossQuestion_(q) {
   }
   const text = String(q.question || '').trim(), src = image(q.question_img);
   if (!q.id || (!text && !src) || options.length<2 || !options.some(o=>o.index===correct)) return null;
-  return {id:String(q.id),text,image:src,options,correct};
+  return {id:String(q.id),category:String(q.category || '').trim(),text,image:src,options,correct};
+}
+
+function bossQuestionImages_(q) {
+  if (!q) return [];
+  const urls = [];
+  if (q.image) urls.push(q.image);
+  for (const o of q.options || []) if (o.image) urls.push(o.image);
+  return [...new Set(urls)];
 }
 
 // Only the shared question bank is cached. No identities or answers from
@@ -45,7 +53,7 @@ function bossBank_(cache) {
   }
   if (!bank.size) throw new Error('題庫暫時未能載入，請稍後重試。');
   const prefix = 'boss-'+Utilities.getUuid()+'-';
-  const ids = [], parts = {};
+  const ids = [], parts = {}, catMap = new Map(), cats = [];
   let chunk = 0, length = 0;
   for (const q of bank.values()) {
     const size = JSON.stringify(q).length+1;
@@ -55,53 +63,203 @@ function bossBank_(cache) {
     if (!parts[key]) parts[key]=[];
     parts[key].push(q);
     length+=size;
-    ids.push([q.id,chunk]);
+    let catIdx = -1;
+    if (q.category) {
+      if (!catMap.has(q.category)) { catMap.set(q.category, cats.length); cats.push(q.category); }
+      catIdx = catMap.get(q.category);
+    }
+    ids.push([q.id,chunk,catIdx]);
   }
   for (const key of Object.keys(parts)) parts[key]=JSON.stringify(parts[key]);
   // Cache eviction must never prevent a new challenge.
   try {
     cache.putAll(parts,1800);
-    cache.put(BOSS_INDEX_KEY_,JSON.stringify({prefix,ids}),1500);
+    cache.put(BOSS_INDEX_KEY_,JSON.stringify({prefix,cats,ids}),1500);
   } catch (error) {
     console.warn('Boss question cache unavailable',String(error));
   }
   return bank;
 }
 
-function bossPick_(doc,user,previous,chain=false) {
-  const cache = CacheService.getScriptCache();
-  // A manual draw (including every retry after a mistake) refreshes this
-  // account's pool. Only consecutive correct answers reuse it.
-  const key='boss-wrong-'+user.sub;
-  const saved=chain && cache.get(key);
-  const wrong=new Set(saved ? JSON.parse(saved) : []);
-  if (!saved) {
-    const sheet=doc.getSheetByName('WrongBook');
-    const rows=sheet?.getLastRow() || 0;
-    const name=canonicalKey_(user.name);
-    if (name && rows>1) {
-      for (const [owner,id] of sheet.getRange(2,1,rows-1,2).getValues()) {
-        if (canonicalKey_(owner)===name) wrong.add(String(id));
-      }
+function bossQueueKey_(user,day) { return 'boss-q-'+user.sub+'-'+day; }
+function bossSeenKey_(user,day) { return 'boss-seen-'+user.sub+'-'+day; }
+
+function bossReadSeen_(cache,user,day) {
+  try {
+    const raw = cache.get(bossSeenKey_(user,day));
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (_) { return []; }
+}
+
+function bossRememberSeen_(cache,user,day,id) {
+  if (!id || day==null) return;
+  const list = bossReadSeen_(cache,user,day).filter(x=>x!==id);
+  list.push(id);
+  try { cache.put(bossSeenKey_(user,day),JSON.stringify(list.slice(-30)),1500); } catch (_) { /* optional cache */ }
+}
+
+function bossReadQueue_(cache,user,day) {
+  try {
+    const raw = cache.get(bossQueueKey_(user,day));
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (_) { return []; }
+}
+
+function bossSaveQueue_(cache,user,day,queue) {
+  try { cache.put(bossQueueKey_(user,day),JSON.stringify(queue),1500); } catch (_) { /* optional cache */ }
+}
+
+function bossPopQueued_(cache,user,day,excludeId) {
+  const queue = bossReadQueue_(cache,user,day);
+  if (!queue.length) return null;
+  const idx = excludeId && queue.length>1 ? queue.findIndex(q=>q.id!==excludeId) : 0;
+  const take = idx>=0 ? idx : 0;
+  const question = queue.splice(take,1)[0];
+  bossSaveQueue_(cache,user,day,queue);
+  return question;
+}
+
+function bossWrongSet_(doc,user,cache,reuse=false) {
+  const key = 'boss-wrong-'+user.sub;
+  const saved = reuse && cache.get(key);
+  if (saved) return new Set(JSON.parse(saved));
+  const wrong = new Set();
+  const sheet = doc.getSheetByName('WrongBook');
+  const rows = sheet?.getLastRow() || 0;
+  const name = canonicalKey_(user.name);
+  if (name && rows>1) {
+    for (const [owner,id] of sheet.getRange(2,1,rows-1,2).getValues()) {
+      if (canonicalKey_(owner)===name) wrong.add(String(id));
     }
-    try { cache.put(key,JSON.stringify([...wrong]),60); } catch (_) { /* optional cache */ }
   }
+  try { cache.put(key,JSON.stringify([...wrong]),120); } catch (_) { /* optional cache */ }
+  return wrong;
+}
+
+function bossShuffleOptions_(q) {
+  const options = q.options.map(o=>({...o}));
+  for (let i=options.length-1;i>0;i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [options[i],options[j]] = [options[j],options[i]];
+  }
+  return {...q,options};
+}
+
+// Infer learned chapters from the student's wrong book so boss questions stay
+// within studied topics instead of repeating a tiny handful of wrong items.
+function bossPickBatch_(doc,user,count=1,previous='',chain=false,recentIds=[]) {
+  const cache = CacheService.getScriptCache();
+  const wrong = bossWrongSet_(doc,user,cache,chain);
   const index = JSON.parse(cache.get(BOSS_INDEX_KEY_) || 'null');
   const fresh = index ? null : bossBank_(cache);
-  const ids = index ? index.ids : Array.from(fresh.keys(),id=>[id]);
-  const priority = ids.filter(([id])=>wrong.has(id));
-  const pool = priority.length ? priority : ids;
-  const choices = pool.length>1 ? pool.filter(([id])=>id!==previous) : pool;
-  const [id,chunk] = choices[Math.floor(Math.random()*choices.length)];
-  let q = fresh ? fresh.get(id) : JSON.parse(cache.get(index.prefix+chunk) || '[]').find(item=>item.id===id);
-  if (!q) q = bossBank_(cache).get(id);
-  if (!q) throw new Error('題庫正在更新，請重試。');
-  // Shuffle the displayed positions, retaining original indices for grading.
-  for (let i=q.options.length-1;i>0;i--) {
-    const j=Math.floor(Math.random()*(i+1));
-    [q.options[i],q.options[j]]=[q.options[j],q.options[i]];
+  let ids;
+  if (index) {
+    ids = index.ids;
+  } else {
+    const catMap = new Map();
+    ids = [];
+    for (const q of fresh.values()) {
+      let catIdx = -1;
+      if (q.category) {
+        if (!catMap.has(q.category)) catMap.set(q.category, catMap.size);
+        catIdx = catMap.get(q.category);
+      }
+      ids.push([q.id, -1, catIdx]);
+    }
   }
-  return {...q,fromBook:priority.length>0};
+  const wrongEntries = ids.filter(([id])=>wrong.has(id));
+  const learnedCats = new Set(wrongEntries.map(([,,cat])=>cat).filter(cat=>cat>=0));
+  const scopeEntries = learnedCats.size ? ids.filter(([id,,cat])=>!wrong.has(id) && learnedCats.has(cat)) : [];
+  const used = new Set(recentIds);
+  if (previous) used.add(previous);
+  const picked = [];
+  let lastId = previous;
+  const choose = (list) => list[Math.floor(Math.random()*list.length)];
+  for (let n=0;n<count;n++) {
+    let entry = null, fromBook = false, fromScope = false;
+    if (learnedCats.size) {
+      const freshWrong = wrongEntries.filter(([id])=>!used.has(id));
+      const freshScope = scopeEntries.filter(([id])=>!used.has(id));
+      if (freshWrong.length && freshScope.length) {
+        if (Math.random()<0.3) { entry = choose(freshWrong); fromBook = true; }
+        else { entry = choose(freshScope); fromScope = true; }
+      } else if (freshScope.length) {
+        entry = choose(freshScope); fromScope = true;
+      } else if (freshWrong.length) {
+        entry = choose(freshWrong); fromBook = true;
+      } else {
+        const allLearned = scopeEntries.concat(wrongEntries);
+        const relaxed = allLearned.length>1 ? allLearned.filter(([id])=>id!==lastId) : allLearned;
+        entry = choose(relaxed);
+        fromBook = wrong.has(entry[0]);
+        fromScope = !fromBook;
+      }
+    } else if (wrongEntries.length) {
+      const freshWrong = wrongEntries.filter(([id])=>!used.has(id));
+      const pool = freshWrong.length ? freshWrong : (wrongEntries.length>1 ? wrongEntries.filter(([id])=>id!==lastId) : wrongEntries);
+      entry = choose(pool);
+      fromBook = true;
+    } else {
+      const freshAll = ids.filter(([id])=>!used.has(id));
+      const pool = freshAll.length ? freshAll : (ids.length>1 ? ids.filter(([id])=>id!==lastId) : ids);
+      entry = choose(pool);
+    }
+    if (!entry) break;
+    used.add(entry[0]);
+    lastId = entry[0];
+    picked.push({entry,fromBook,fromScope});
+  }
+  const chunkCache = new Map();
+  let fallbackBank = fresh;
+  const result = [];
+  for (const {entry:[id,chunk],fromBook,fromScope} of picked) {
+    let q = null;
+    if (fallbackBank) {
+      q = fallbackBank.get(id);
+    } else {
+      if (!chunkCache.has(chunk)) chunkCache.set(chunk, JSON.parse(cache.get(index.prefix+chunk) || '[]'));
+      q = chunkCache.get(chunk).find(item=>item.id===id);
+    }
+    if (!q) {
+      fallbackBank = bossBank_(cache);
+      q = fallbackBank.get(id);
+    }
+    if (q) result.push({...bossShuffleOptions_(q),fromBook,fromScope});
+  }
+  if (!result.length) throw new Error('題庫正在更新，請重試。');
+  return result;
+}
+
+function bossFillQueue_(doc,user,day,recentIds=[],previous='',chain=false) {
+  const cache = CacheService.getScriptCache();
+  const queue = bossReadQueue_(cache,user,day);
+  const need = BOSS_RULES_.queueSize - queue.length;
+  if (need <= 0) return queue;
+  const exclude = [...recentIds, ...bossReadSeen_(cache,user,day), ...queue.map(q=>q.id)];
+  const last = queue.length ? queue[queue.length-1].id : previous;
+  const added = bossPickBatch_(doc,user,need,last,chain,exclude);
+  const nextQueue = queue.concat(added);
+  bossSaveQueue_(cache,user,day,nextQueue);
+  return nextQueue;
+}
+
+function bossPick_(doc,user,previous,chain=false,day=null,recentIds=[]) {
+  const cache = CacheService.getScriptCache();
+  if (day!=null) {
+    const queued = bossPopQueued_(cache,user,day,previous);
+    if (queued) {
+      bossRememberSeen_(cache,user,day,queued.id);
+      return queued;
+    }
+    const exclude = [...recentIds, ...bossReadSeen_(cache,user,day)];
+    const batch = bossPickBatch_(doc,user,BOSS_RULES_.queueSize,previous,chain,exclude);
+    bossSaveQueue_(cache,user,day,batch.slice(1));
+    bossRememberSeen_(cache,user,day,batch[0].id);
+    return batch[0];
+  }
+  return bossPickBatch_(doc,user,1,previous,chain,recentIds)[0];
 }
 
 function bossRead_(doc) {
@@ -194,6 +352,11 @@ function bossSnapshot_(players,user,now,doc,includeJournal) {
     const {correct,...question}=me.current;
     view.question=question;
   }
+  if (hp && (!me || me.errors<BOSS_RULES_.lives)) {
+    const queue = bossReadQueue_(CacheService.getScriptCache(),user,day);
+    view.queueSize = queue.length;
+    view.nextImages = queue.length ? bossQuestionImages_(queue[0]) : [];
+  }
   return view;
 }
 
@@ -250,7 +413,7 @@ function bossSettle_(doc,board) {
 }
 
 function worldBoss_(doc,user,req) {
-  if (!user.sub || !['preview','status','draw','answer'].includes(req.command)) throw new Error('無效的挑戰。');
+  if (!user.sub || !['preview','status','prepare','draw','answer'].includes(req.command)) throw new Error('無效的挑戰。');
   const received=Date.now();
   const previous=req.command==='answer' ? {players:[]} : bossRead_(doc);
   const mine=previous.players.find(p=>p.sub===user.sub);
@@ -261,17 +424,27 @@ function worldBoss_(doc,user,req) {
   }
   const needsPayout=previous.players.some(p=>p.kill && !p.settled);
   const finished=previous.players.some(p=>p.day===day && p.kill);
+  if (req.command==='prepare') {
+    if (finished || (mine?.day===day && mine.errors>=BOSS_RULES_.lives)) {
+      return jsonOut({result:'success',day,queueSize:0,nextImages:[]});
+    }
+    const recentIds=(mine?.day===day ? (mine.attempts || []).map(a=>a.id) : []);
+    const prevId=req.previousId || (mine?.day===day ? (mine.current?.id || mine.feedback?.id || '') : '');
+    const queue=bossFillQueue_(doc,user,day,recentIds,prevId,req.reuse!==false);
+    return jsonOut({result:'success',day,queueSize:queue.length,nextImages:queue.length?bossQuestionImages_(queue[0]):[]});
+  }
   if (req.command==='status' && !needsPayout && (finished || !(mine?.day===day && mine.current?.expires<=received))) {
     return jsonOut(bossSnapshot_(previous.players,user,received,doc,req.journal===true));
   }
   // Expensive downloads and wrong-book lookups never hold the wallet lock.
   const today=mine?.day===day ? mine : null;
+  const recentIds=(today?.attempts || []).map(a=>a.id);
   const candidate=req.command==='draw' && req.day===day && !today?.current && !finished &&
-    (!today || today.errors<BOSS_RULES_.lives) ? bossPick_(doc,user,today?.feedback?.id) : null;
+    (!today || today.errors<BOSS_RULES_.lives) ? bossPick_(doc,user,today?.feedback?.id,false,day,recentIds) : null;
   let next=null;
   if (req.command==='answer' && req.chain===true && req.day===day) {
     // Keep grading available even if the bank is temporarily unreachable.
-    try { next=bossPick_(doc,user,req.previousId,true); }
+    try { next=bossPick_(doc,user,req.previousId,true,day,recentIds); }
     catch (_) { console.warn('Next raid question unavailable'); }
   }
   const start=q=>({...q,token:Utilities.getUuid(),expires:Date.now()+BOSS_RULES_.duration});
@@ -313,6 +486,11 @@ function worldBoss_(doc,user,req) {
       }
       if (!player.feedback.correct) {
         handleWrongBookAdd(getWrongBookSheet(doc),{name:user.name,questionId:player.feedback.id});
+        const cache = CacheService.getScriptCache();
+        try {
+          cache.put('boss-wrong-'+user.sub,'',1);
+          cache.put(bossQueueKey_(user,day),'[]',1);
+        } catch (_) { /* optional cache */ }
       }
     } else if (candidate && req.turns===player.damage+player.errors) {
       // Cosmetic only. Clients render labels from their own fixed catalogue.

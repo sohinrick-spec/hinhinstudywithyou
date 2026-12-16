@@ -259,3 +259,7 @@
 .raid-facing {display:block;width:100%;height:100%}
 .raid-facing[data-flip=true] {transform:scaleX(-1)}
 .raid-question-top {scroll-margin-top:8px}
+.raid-img-wrap {display:inline-flex;align-items:center;justify-content:center;max-width:100%}
+.raid-img-state {display:inline-flex;align-items:center;gap:8px;padding:8px 12px;font-size:13px;color:var(--ui-muted);border:1px dashed var(--ui-border);background:var(--ui-surface-soft)}
+.raid-img-state.is-error {color:#b42436;border-color:#cf7167}
+.raid-img-retry {padding:2px 8px;border:1px solid currentColor;font-weight:600;cursor:pointer}

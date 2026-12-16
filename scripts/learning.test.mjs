@@ -446,3 +446,14 @@ test('30 Hong Kong days distinguish no attempts, all wrong, 9 and 10 correct wit
   assert.equal(grid([...local,hit,hit])[29].tone,'green');
   assert.equal(grid([...local,{...hit,at:at-1}])[29].tone,'yellow');
 });
+
+test('calendarDayTone assigns green, yellow, red within range and empty outside range',()=>{
+  const today='2026-12-16', earliest='2026-09-18';
+  assert.equal(progress.calendarDayTone('2026-09-17',today,earliest,null,null,{}),'');
+  assert.equal(progress.calendarDayTone('2026-12-17',today,earliest,null,null,{}),'');
+  assert.equal(progress.calendarDayTone('2026-12-15',today,earliest,null,null,{}),'red');
+  assert.equal(progress.calendarDayTone('2026-12-15',today,earliest,{correct:0,sessions:[]},null,{}),'yellow');
+  assert.equal(progress.calendarDayTone('2026-12-15',today,earliest,{correct:9,sessions:[]},null,{}),'yellow');
+  assert.equal(progress.calendarDayTone('2026-12-15',today,earliest,{correct:10,sessions:[]},null,{}),'green');
+  assert.equal(progress.calendarDayTone('2026-12-16',today,earliest,{correct:8,sessions:[]},null,{'2026-12-16':{extra:['raid-1','raid-2']}}),'green');
+});

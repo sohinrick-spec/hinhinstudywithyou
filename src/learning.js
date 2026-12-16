@@ -552,7 +552,16 @@ function calendarMonth(month, offset = 0) {
   };
 }
 
-function ActivityCalendar({records, book, follow}) {
+function calendarDayTone(date, today, earliest, detail, learning, localActivity) {
+  if (date < earliest || date > today) return '';
+  const entry = localActivity?.[date];
+  const correct = Math.max(detail?.correct || 0, learning?.merits?.mc?.[date] || 0, entry?.mc?.length || 0) + (entry?.extra?.length || 0);
+  if (correct >= 10) return 'green';
+  if (detail || entry || correct > 0) return 'yellow';
+  return 'red';
+}
+
+function ActivityCalendar({records, book, follow, learning}) {
   const [today, setToday] = useState(hkDay);
   const [selection, select] = useState(null);
   useEffect(() => {
@@ -570,6 +579,8 @@ function ActivityCalendar({records, book, follow}) {
   const {days, details, total, active, rate} = useMemo(() => monthActivity(records,month.name),[records,month.name]);
   const lastRate = useMemo(() => monthActivity(records,previous).rate,[records,previous]);
   const reviews = useMemo(() => calendarReviews(book,follow,today),[book,follow,today]);
+  const localActivity = useMemo(() => learning ? activityDays(learning.activity, {}, learning.history, today) : {}, [learning, today]);
+  const toneLabels = {green:'答啱至少 10 題', yellow:'有練習，答啱不足 10 題', red:'未練習'};
   const delta = rate != null && lastRate != null && previous + '-01' >= earliest ? rate-lastRate : null;
   const detail = details[day];
   const due = reviews.get(date)?.size || 0;
@@ -599,9 +610,11 @@ function ActivityCalendar({records, book, follow}) {
         const n = i + 1;
         const key = month.name + '-' + String(n).padStart(2,'0');
         const pending = reviews.get(key)?.size || 0;
+        const tone = calendarDayTone(key, today, earliest, details[n], learning, localActivity);
         return <button type="button" key={key} disabled={key < earliest}
+          data-tone={tone || undefined}
           style={i === 0 ? {gridColumnStart:month.column} : undefined}
-          aria-label={key + '，已答 ' + (days[n] || 0) + ' 題，待重溫 ' + pending + ' 題'}
+          aria-label={key + '，已答 ' + (days[n] || 0) + ' 題' + (tone ? '，' + toneLabels[tone] : '') + '，待重溫 ' + pending + ' 題'}
           className={days[n] ? 'studied' : ''} aria-current={key === today ? 'date' : undefined}
           aria-pressed={date === key} onClick={() => select(key === today ? null : key)}>
           <span>{n}{pending > 0 && <b aria-hidden="true">○</b>}</span>
@@ -610,7 +623,7 @@ function ActivityCalendar({records, book, follow}) {
       })}
     </div>
     <div className="calendar-key">
-      <small>已答題數 · ○ 待重溫</small>
+      <small className="calendar-legend"><i data-tone="green"/>≥10答啱 <i data-tone="yellow"/>&lt;10題 <i data-tone="red"/>未練習 · ○ 待重溫</small>
       <button type="button" disabled={date === today} onClick={() => select(null)}>今日</button>
     </div>
     <div className="calendar-detail" aria-live="polite">
@@ -629,7 +642,7 @@ function ActivityCalendar({records, book, follow}) {
   </section>;
 }
 
-function PersonalCalendar({userName, data, error, retry, book, follow, onBack, onStats}) {
+function PersonalCalendar({userName, data, error, retry, book, follow, learning, onBack, onStats}) {
   const records = useMemo(() => getStudentRecords(data?.records,userName),[data,userName]);
   const heading = useRef(null);
   useEffect(() => { heading.current?.focus(); },[]);
@@ -640,7 +653,7 @@ function PersonalCalendar({userName, data, error, retry, book, follow, onBack, o
       <button type="button" onClick={onStats}>個人統計</button>
     </div>
     {error && <div role="status">暫時未能更新練習紀錄。<button className="ink-action" onClick={() => retry({fresh:true})}>重試</button></div>}
-    {data ? <ActivityCalendar records={records} book={book} follow={follow} /> :
+    {data ? <ActivityCalendar records={records} book={book} follow={follow} learning={learning} /> :
       !error && <p role="status">正在載入學習紀錄…</p>}
   </div>;
 }

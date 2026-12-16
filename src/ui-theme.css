@@ -1400,9 +1400,21 @@ html:root .study-app .bio-logo {background:var(--ui-bg)}
 .ink-calendar strong {display:block;min-height:18px;font-size:12px}
 .ink-calendar b {position:absolute;right:4px;top:3px;font-size:12px}
 .study-calendar .ink-calendar .studied {background:var(--ui-surface-soft)}
+.study-calendar .ink-calendar button[data-tone=green] {background:color-mix(in srgb,#299261 18%,var(--ui-surface));box-shadow:inset 0 -3px 0 #299261}
+.study-calendar .ink-calendar button[data-tone=yellow] {background:color-mix(in srgb,#e4b445 22%,var(--ui-surface));box-shadow:inset 0 -3px 0 #d49d1e}
+.study-calendar .ink-calendar button[data-tone=red] {background:color-mix(in srgb,#cf7167 14%,var(--ui-surface));box-shadow:inset 0 -3px 0 #cf7167}
 .study-calendar .ink-calendar button[aria-current=date]>span {text-decoration:underline;text-underline-offset:2px}
-.study-calendar .ink-calendar button:enabled:hover {background:var(--ui-surface-soft);color:var(--ui-ink);outline:1px solid var(--ui-muted);outline-offset:-1px}
+.study-calendar .ink-calendar button:enabled:hover {filter:brightness(.96);color:var(--ui-ink);outline:1px solid var(--ui-muted);outline-offset:-1px}
 .study-calendar .ink-calendar button:enabled[aria-pressed=true] {background:var(--ui-ink);color:var(--ui-bg)}
+.study-calendar .ink-calendar button:enabled[aria-pressed=true][data-tone=green] {box-shadow:inset 0 -4px 0 #299261}
+.study-calendar .ink-calendar button:enabled[aria-pressed=true][data-tone=yellow] {box-shadow:inset 0 -4px 0 #e4b445}
+.study-calendar .ink-calendar button:enabled[aria-pressed=true][data-tone=red] {box-shadow:inset 0 -4px 0 #cf7167}
+.calendar-legend {display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.calendar-legend i {display:inline-block;width:9px;height:9px;border-radius:2px;margin-left:4px;vertical-align:middle}
+.calendar-legend i:first-child {margin-left:0}
+.calendar-legend i[data-tone=green] {background:#299261}
+.calendar-legend i[data-tone=yellow] {background:#e4b445}
+.calendar-legend i[data-tone=red] {background:#cf7167}
 .study-calendar .ink-calendar button:disabled {color:var(--ui-muted);background:var(--ui-bg)}
 .study-calendar .ink-calendar button:focus-visible {z-index:1}
 .study-calendar small {color:var(--ui-muted);font-size:12px}

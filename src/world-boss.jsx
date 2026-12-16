@@ -57,9 +57,62 @@ const fieldNotes=[
   ['免疫記憶','再次遇到相同抗原時，記憶細胞可以令特異性免疫反應更快。呢隻多眼怪就純屬虛構。']
 ];
 const specialDay=day=>(day+4)%7===0;
+const preloadedRaidImages=new Map();
+function localAssetUrl(url) {
+  const m=String(url || '').match(/^https:\/\/raw\.githubusercontent\.com\/sohinrick-spec\/hinhinstudywithyou\/[^/]+\/(assets\/.+)$/i);
+  return m ? './'+m[1] : '';
+}
+function imageCandidates(url) {
+  const local=localAssetUrl(url);
+  const bust=(src,n)=>src+(src.includes('?')?'&':'?')+'_retry='+n;
+  return local ? [url,local,bust(url,1),bust(local,2)] : [url,bust(url,1),bust(url,2)];
+}
+function preloadRaidImages(urls) {
+  for (const url of urls || []) {
+    if (!url || preloadedRaidImages.has(url)) continue;
+    if (preloadedRaidImages.size>=60) preloadedRaidImages.delete(preloadedRaidImages.keys().next().value);
+    const img=new Image();
+    img.referrerPolicy='no-referrer';
+    img.decoding='async';
+    img.src=url;
+    preloadedRaidImages.set(url,img);
+  }
+}
+
+function RaidImage({src,alt}) {
+  const [step,setStep]=useState(0);
+  const [state,setState]=useState('loading');
+  const [manual,setManual]=useState(0);
+  const candidates=imageCandidates(src);
+  useEffect(()=>{ setStep(0); setState('loading'); setManual(0); },[src]);
+  const base=candidates[Math.min(step,candidates.length-1)];
+  const activeSrc=base + (manual ? (base.includes('?')?'&':'?')+'_m='+manual : '');
+  const retry=(e)=>{
+    e.stopPropagation();
+    setStep(0);
+    setState('loading');
+    setManual(n=>n+1);
+  };
+  return <span className={'raid-img-wrap '+state}>
+    {state==='loading' && <span className="raid-img-state" role="status">圖片載入中…</span>}
+    {state==='error' && <span className="raid-img-state is-error">
+      圖片未能載入
+      <span role="button" tabIndex={0} className="raid-img-retry" onClick={retry}
+        onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();retry(e)}}}>重試</span>
+    </span>}
+    <img key={activeSrc} src={activeSrc} alt={alt} referrerPolicy="no-referrer" decoding="async"
+      style={{display:state==='loaded'?'':'none'}}
+      onLoad={()=>setState('loaded')}
+      onError={()=>{
+        if (step+1<candidates.length) setStep(s=>s+1);
+        else setState('error');
+      }}/>
+  </span>;
+}
+
 function RaidReview({mistakes,questions,format,openImage}) {
   if (!mistakes?.length) return null;
-  const picture=(url,label)=>url && <button type="button" onClick={()=>openImage(url)}><img src={url} alt={label}/></button>;
+  const picture=(url,label)=>url && <button type="button" onClick={()=>openImage(url)}><RaidImage src={url} alt={label}/></button>;
   return <details className="raid-notes raid-review">
     <summary>今日錯題 · {mistakes.length}　查看詳解</summary>
     <small>已加入錯題本。以下選項按原題次序排列，方便對照解釋。</small>
@@ -136,6 +189,7 @@ export function WorldBoss({ready,accessError,titles,questions,onProgress,post,pe
       runtime.offset=data.now-Date.now();
       setNow(data.now);
       setBoard(data);
+      if (data.nextImages?.length) preloadRaidImages(data.nextImages);
       if (data.journal) {
         runtime.log={day:data.day,won:!data.hp};
         setJournal(data.journal);
@@ -174,7 +228,19 @@ export function WorldBoss({ready,accessError,titles,questions,onProgress,post,pe
     }
   },[board,pending]);
   useEffect(()=>{
+    if (!board || !board.hp || !board.lives || refreshDay) return;
+    if ((board.queueSize ?? 0)>2 || runtime.preparing) return;
+    runtime.preparing=true;
+    let active=true;
+    post({action:'world_boss',command:'prepare',day:board.day,previousId:q?.id || board.feedback?.id,reuse:true})
+      .then(res=>{ if (active && res?.nextImages?.length) preloadRaidImages(res.nextImages); })
+      .catch(()=>{})
+      .finally(()=>{ runtime.preparing=false; });
+    return ()=>{ active=false; };
+  },[board?.day,board?.turns,board?.queueSize,board?.hp,board?.lives,q?.id,refreshDay]);
+  useEffect(()=>{
     if (!q) return;
+    preloadRaidImages([q.image,...(q.options || []).map(o=>o.image)]);
     const anchor=document.querySelector('.raid-question-top');
     if (anchor && anchor.getBoundingClientRect().top<0) anchor.scrollIntoView({block:'start'});
   },[q?.token]);
@@ -225,28 +291,28 @@ export function WorldBoss({ready,accessError,titles,questions,onProgress,post,pe
       <div className="raid-play">
         {q ? <>
           {feedback?.correct && <span className="sr-only" role="status">答啱！BOSS 扣 1 HP，已進入下一題。</span>}
-          <div className="raid-question-top"><b>第 {board.turns+1} 題 · {q.fromBook?'錯題重溫':'隨機練習'}</b>
+          <div className="raid-question-top"><b>第 {board.turns+1} 題 · {q.fromBook?'錯題重溫':q.fromScope?'已學課題':'隨機練習'}</b>
             <strong className={remain<11?'urgent':''} role="timer">{remain} 秒</strong></div>
           <div className="raid-clock"><span style={{width:remain/60*100+'%'}}/></div>
           <h2>{format(q.text)}</h2>
-          {q.image && <button className="raid-image" aria-label="放大題圖" onClick={()=>openImage(q.image)}><img src={q.image} alt="題目圖片"/></button>}
+          {q.image && <button className="raid-image" aria-label="放大題圖" onClick={()=>openImage(q.image)}><RaidImage src={q.image} alt="題目圖片"/></button>}
           <div className="raid-choices" key={q.token}>{q.options.map((o,i)=>
             <button key={o.index} disabled={pending||expired||refreshDay} onClick={()=>request('answer',o.index)}>
-              <b>{String.fromCharCode(i+65)}</b><span>{format(o.text)}{o.image && <img src={o.image} alt={'選項 '+String.fromCharCode(i+65)}/>}</span>
+              <b>{String.fromCharCode(i+65)}</b><span>{format(o.text)}{o.image && <RaidImage src={o.image} alt={'選項 '+String.fromCharCode(i+65)}/>}</span>
             </button>)}</div>
           <small>{expired?'時間到，正在同步結果…':'答啱自動下一題，答錯或超時扣 1 HP。離開後繼續倒數。'}</small>
         </> : <>
           <div role="status" className="raid-message">
             <h2>{won?'全校已擊敗 BOSS！':dead?'今日已耗盡 HP':feedback?feedback.correct?'答啱！BOSS −1 HP':(feedback.timedOut?'時間到':'答錯了')+' · 你 −1 HP':'每日世界 BOSS'}</h2>
             {feedback && !feedback.correct && <p>正確答案　{format(feedback.solution.text)}
-              {feedback.solution.image && <button onClick={()=>openImage(feedback.solution.image)}><img src={feedback.solution.image} alt="正確選項"/></button>}</p>}
+              {feedback.solution.image && <button onClick={()=>openImage(feedback.solution.image)}><RaidImage src={feedback.solution.image} alt="正確選項"/></button>}</p>}
             <p>{reward}</p>
           </div>
           {won && board.damage>0 && <small>已收集「{monsters[board.form][0]}」· 打開病原圖鑑睇生物筆記</small>}
           <RaidReview mistakes={board.mistakes} questions={questions} format={format} openImage={openImage}/>
           {!won && !dead && <button type="button" className="raid-go" disabled={!ready||pending||refreshDay} onClick={()=>request('draw')}>
             {!ready?(accessError || '載入出戰寵物…'):pending?'正在出題…':board.turns?'下一題　→':'開始挑戰　→'}</button>}
-          <p>每題 60 秒，優先抽錯題，冇可用錯題就隨機出題。答啱扣 BOSS 1 HP，答錯或超時扣自己 1 HP。</p>
+          <p>每題 60 秒，會按你錯題簿涵蓋嘅已學課題抽題並穿插重溫錯題，未有錯題就隨機出題。答啱扣 BOSS 1 HP，答錯或超時扣自己 1 HP。</p>
           <p>累積答對 10 題，陣亡或離線仍保留資格。刷新前未能擊敗 BOSS 就不派獎。</p>
         </>}
       </div>

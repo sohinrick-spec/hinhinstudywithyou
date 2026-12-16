@@ -1474,7 +1474,7 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
 
       <dialog ref={zoom} className="pet-arena-image-dialog" aria-label="題目圖片">
         <form method="dialog"><button>關閉圖片 ×</button></form>
-        {zoomImage && <img src={zoomImage} alt="放大的題目圖片" />}
+        {zoomImage && <img src={zoomImage} alt="放大的題目圖片" referrerPolicy="no-referrer" />}
       </dialog>
       {error && <p className="pet-arena-error" role="alert">{error}
         {!access && signedIn && <button onClick={()=>setTicketRefresh(n=>n+1)}>重試</button>}

@@ -283,3 +283,52 @@ test('chain grades once, draws within the response, reuses the book and stops on
   assert.equal(kill.hp,0);
   assert.equal(kill.question,undefined);
 });
+
+test('prepare preloads queue and image URLs without lock or sheet writes, and draw pops from cache',()=>{
+  const b=fixture();
+  const prep=b.ctx.worldBoss_(b.doc,b.users[0],{command:'prepare'});
+  assert.equal(prep.result,'success');
+  assert.equal(prep.queueSize,5);
+  assert.deepEqual(Array.from(prep.nextImages),['https://img.test/fixed']);
+  assert.equal(prep.question,undefined);
+  assert.equal(b.doc.getSheetByName('WorldBossV1'),undefined);
+  const readWrong=b.wrong.getRange.bind(b.wrong);
+  b.wrong.getRange=()=>{throw new Error('unexpected WrongBook read during cached draw')};
+  const drawn=b.draw(0);
+  assert.equal(drawn.question.id,'old');
+  assert.equal(drawn.queueSize,4);
+  b.wrong.getRange=readWrong;
+});
+
+test('learned chapters from wrong book widen the pool and avoid repeating one wrong question',()=>{
+  const now=Date.parse('2026-12-15T05:10:00+08:00');
+  const users=[{name:'Ada',sub:'sub-0'}];
+  const wallet=new Sheet([['Name'],[users[0].name,0,'',0,30,0,0,0,0,JSON.stringify({subject:users[0].sub})]]);
+  const wrong=new Sheet([['Name','ID'],['Ada','c2-0']]);
+  const sheets={Users:wallet,WrongBook:wrong}, cache=new Map();
+  const doc={getSheetByName:n=>sheets[n],insertSheet:n=>(sheets[n]=new Sheet())};
+  const ch2=Array.from({length:6},(_,i)=>({id:'c2-'+i,category:'Ch.2 生命的基本單位',question:'Ch2 Q'+i,options:['a','b'],correctIndex:0}));
+  const ch25=Array.from({length:6},(_,i)=>({id:'c25-'+i,category:'Ch.25 基礎遺傳學',question:'Ch25 Q'+i,options:['a','b'],correctIndex:0}));
+  const feed=[ch2.concat(ch25),[],[]];
+  const ctx=vm.createContext({
+    Date:class extends Date {static now(){return now}},jsonOut:x=>x,Utilities:{getUuid:randomUUID},SpreadsheetApp:{flush(){}},
+    CacheService:{getScriptCache:()=>({get:k=>cache.get(k),put:(k,v)=>cache.set(k,v),putAll:obj=>Object.entries(obj).forEach(([k,v])=>cache.set(k,v))})},
+    UrlFetchApp:{fetchAll:()=>feed.map(rows=>({getContentText:()=>JSON.stringify(rows)}))},
+    LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})}
+  });
+  const main=fs.readFileSync('backend/MainBackend_Unified.gs','utf8');
+  vm.runInContext([main.slice(main.indexOf('function canonicalKey_'),main.indexOf('function sameStudent_')),
+    main.slice(main.indexOf('function getWrongBookSheet('),main.indexOf('function addDailyWrongBookRemoval_')),
+    fs.readFileSync('backend/PetRoom.gs','utf8'),fs.readFileSync('backend/WorldBoss.gs','utf8')].join('\n'),ctx);
+  let state=ctx.worldBoss_(doc,users[0],{command:'draw',day:ctx.bossDay_(now),turns:0});
+  const seen=[state.question.id];
+  let scopeHits=Number(state.question.fromScope);
+  for (let i=0;i<5;i++) {
+    state=ctx.worldBoss_(doc,users[0],{command:'answer',chain:true,day:state.day,token:state.question.token,previousId:state.question.id,choice:0});
+    seen.push(state.question.id);
+    if (state.question.fromScope) scopeHits++;
+  }
+  assert.ok(seen.every(id=>id.startsWith('c2-')),'all questions must come from learned Ch.2: '+seen.join(','));
+  assert.equal(new Set(seen).size,6,'should not repeat within 6 draws when 6 Ch.2 questions exist');
+  assert.ok(scopeHits>=4,'should draw learned-chapter questions in addition to the wrong question');
+});
