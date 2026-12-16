@@ -310,7 +310,16 @@ function handlePetRoom_(sheet, payload, pool, learningKind) {
   const bond100Rewarded = hadBond100List
     ? state.bond100Rewarded.slice()
     : state.owned.filter((id, i) => (previousPeaks[i] ?? 0) >= 100);
-  const petLimit = petRoomLimit_(Number.parseInt(rows[index][1], 10) || 0);
+  if (user.isTeacher) {
+    const missing = PET_CATALOG_IDS_.filter(id => !state.owned.includes(id));
+    if (missing.length) {
+      state.owned.push(...missing);
+      state.bonds.push(...missing.map(() => 0));
+      previousPeaks.push(...missing.map(() => 0));
+      dirty = true;
+    }
+  }
+  const petLimit = user.isTeacher ? PET_CATALOG_IDS_.length : petRoomLimit_(Number.parseInt(rows[index][1], 10) || 0);
   let coins = Number(rows[index][4]) || 0;
   const originalCoins = coins;
   let message = '';

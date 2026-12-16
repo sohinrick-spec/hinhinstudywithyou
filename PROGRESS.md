@@ -25,6 +25,7 @@
 
 | 日期 | 邊個 | 版本 | 內容 | commit |
 | --- | --- | --- | --- | --- |
+| 2026-12-16 | AGY | — | [PetRoom.gs](backend/PetRoom.gs)：老師身份（`user.isTeacher`）自動解鎖 `PET_CATALOG_IDS_` 全部寵物並將 `petLimit` 設為全部數量。`npm run check`（51 項測試）、PvP 整合測試及建置通過；待用戶批准 commit 與 push（經 pre-push hook 部署 Apps Script）。 | 同次提交 |
 | 2026-12-16 | AGY | v96 | 換上 31 張批准版寵物 sprite（24 覆蓋 + 7 新檔）；`starterCatalog` 全加 `rightFacing: true`、`petRoomCatalog` 及 `backend/PetRoom.gs` 尾加 7 隻新動物；`companionForm` 更新潮汐/森林系別；更新 `ui-theme.css` 尺寸、暖色卡片格、未領養「？」剪影、木地板色帶及鴨嘴獸放大；重繪 `EvolvedPet` 三系五階裝飾與物種錨點。Node 24 `npm run check`（51 項測試）、PvP 整合測試及 Vite 建置通過；待用戶批准後 push（經 pre-push hook 部署 Apps Script）及實機/真帳號實測。 | `f584a84`–`b68d37e`、同次提交 |
 | 2026-12-16 | AGY | v95 | 修復 `WorldBoss` 內 `refreshDay` 喺宣告前被 `useEffect` 參照引致嘅 ReferenceError，並補上 `WorldBoss` 元件渲染測試。51 項測試及建置通過。 | 同次提交 |
 | 2026-12-16 | AGY | — | 更新 `AGENTS.md` 加入 Muse 角色分工及工作鎖規則（`npm run check`、PvP 整合測試及 Vite 建置通過） | `3afc73e` |
