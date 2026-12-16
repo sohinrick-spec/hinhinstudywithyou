@@ -276,6 +276,7 @@ const UserProfileCard = memo(function UserProfileCard({ titleName, openTitles, u
   return (
     <>
       <div className="bio-identity">
+        {user && !showStatus && !isLoading && <b className="profile-level">個人進度 · Lv.{levelInfo.level}{teacher?' · 老師':''}</b>}
         <span className="bio-avatar" aria-hidden="true">{Array.from(shortenName(userName) || '?')[0]}</span>
         <div><b>{shortenName(userName)}{teacher && ' · 老師'}</b>
           {isLoading ? <small>正在載入進度…</small> : user && <button type="button" className="title-link" onClick={openTitles} aria-label={'我的稱號 · '+titleName}>Lv.{levelInfo.level}　{titleName} ›</button>}

@@ -428,3 +428,21 @@ test('raid learning replays do not duplicate concept attempts or replace a pract
   assert.equal(progress.mergeLearning(saved,saved).history.length,1);
   assert.equal(progress.raidLearning(saved,{...board,day:24},byId).history.length,2);
 });
+
+test('30 Hong Kong days distinguish no attempts, all wrong, 9 and 10 correct without double counting',()=>{
+  const date='2026-12-16', at=Date.parse('2026-12-15T16:00Z');
+  const row=(d,n)=>['','Ada',n,10,0,0,'MC',d];
+  const records=[row(date,9),row('2026-12-15',0),row('2026-12-14',10)];
+  const local=Array.from({length:9},(_,i)=>({event:'a:'+i,at,correct:true}));
+  const grid=history=>progress.activityGrid(records,'Ada',{history},date);
+  const days=grid(local);
+  assert.equal(days.length,30);
+  assert.equal(days[0].date,'2026-11-17');
+  assert.equal(days[26].tone,'red');
+  assert.equal(days[27].tone,'green');
+  assert.equal(days[28].tone,'yellow');
+  assert.equal(days[29].tone,'yellow');
+  const hit={event:'raid-1-1',at,correct:true};
+  assert.equal(grid([...local,hit,hit])[29].tone,'green');
+  assert.equal(grid([...local,{...hit,at:at-1}])[29].tone,'yellow');
+});

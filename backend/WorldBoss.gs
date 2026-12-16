@@ -68,16 +68,24 @@ function bossBank_(cache) {
   return bank;
 }
 
-function bossPick_(doc,user,previous) {
-  const sheet = doc.getSheetByName('WrongBook');
-  const wrong = new Set();
-  if (sheet && sheet.getLastRow()>1) {
-    const name = canonicalKey_(user.name);
-    for (const [owner,id] of sheet.getRange(2,1,sheet.getLastRow()-1,2).getValues()) {
-      if (name && canonicalKey_(owner)===name) wrong.add(String(id));
-    }
-  }
+function bossPick_(doc,user,previous,chain=false) {
   const cache = CacheService.getScriptCache();
+  // A manual draw (including every retry after a mistake) refreshes this
+  // account's pool. Only consecutive correct answers reuse it.
+  const key='boss-wrong-'+user.sub;
+  const saved=chain && cache.get(key);
+  const wrong=new Set(saved ? JSON.parse(saved) : []);
+  if (!saved) {
+    const sheet=doc.getSheetByName('WrongBook');
+    const rows=sheet?.getLastRow() || 0;
+    const name=canonicalKey_(user.name);
+    if (name && rows>1) {
+      for (const [owner,id] of sheet.getRange(2,1,rows-1,2).getValues()) {
+        if (canonicalKey_(owner)===name) wrong.add(String(id));
+      }
+    }
+    try { cache.put(key,JSON.stringify([...wrong]),60); } catch (_) { /* optional cache */ }
+  }
   const index = JSON.parse(cache.get(BOSS_INDEX_KEY_) || 'null');
   const fresh = index ? null : bossBank_(cache);
   const ids = index ? index.ids : Array.from(fresh.keys(),id=>[id]);
@@ -242,11 +250,15 @@ function bossSettle_(doc,board) {
 }
 
 function worldBoss_(doc,user,req) {
-  if (!user.sub || !['status','draw','answer'].includes(req.command)) throw new Error('無效的挑戰。');
+  if (!user.sub || !['preview','status','draw','answer'].includes(req.command)) throw new Error('無效的挑戰。');
   const received=Date.now();
   const previous=req.command==='answer' ? {players:[]} : bossRead_(doc);
   const mine=previous.players.find(p=>p.sub===user.sub);
   const day=bossDay_(received);
+  if (req.command==='preview') {
+    const damage=previous.players.reduce((n,p)=>n+(p.day===day?p.damage:0),0);
+    return jsonOut({result:'success',day,form:day%7,hp:Math.max(0,BOSS_RULES_.hp-damage)});
+  }
   const needsPayout=previous.players.some(p=>p.kill && !p.settled);
   const finished=previous.players.some(p=>p.day===day && p.kill);
   if (req.command==='status' && !needsPayout && (finished || !(mine?.day===day && mine.current?.expires<=received))) {
@@ -256,6 +268,13 @@ function worldBoss_(doc,user,req) {
   const today=mine?.day===day ? mine : null;
   const candidate=req.command==='draw' && req.day===day && !today?.current && !finished &&
     (!today || today.errors<BOSS_RULES_.lives) ? bossPick_(doc,user,today?.feedback?.id) : null;
+  let next=null;
+  if (req.command==='answer' && req.chain===true && req.day===day) {
+    // Keep grading available even if the bank is temporarily unreachable.
+    try { next=bossPick_(doc,user,req.previousId,true); }
+    catch (_) { console.warn('Next raid question unavailable'); }
+  }
+  const start=q=>({...q,token:Utilities.getUuid(),expires:Date.now()+BOSS_RULES_.duration});
   const lock=LockService.getScriptLock();
   if (!lock.tryLock(10000)) throw new Error('對戰繁忙，請稍後重試。');
   try {
@@ -289,13 +308,16 @@ function worldBoss_(doc,user,req) {
         player.current.options.some(option=>option.index===req.choice);
       if (received<player.current.expires && !answer) return result();
       bossResolve_(player,board.players,received,req.choice);
+      if (next && player.feedback.correct && !player.kill && bossDay_(Date.now())===day) {
+        player.current=start(next);
+      }
       if (!player.feedback.correct) {
         handleWrongBookAdd(getWrongBookSheet(doc),{name:user.name,questionId:player.feedback.id});
       }
     } else if (candidate && req.turns===player.damage+player.errors) {
       // Cosmetic only. Clients render labels from their own fixed catalogue.
       if (typeof req.badge==='string' && /^[a-z][a-z0-9_-]{0,22}$/.test(req.badge)) player.badge=req.badge;
-      player.current={...candidate,token:Utilities.getUuid(),expires:Date.now()+BOSS_RULES_.duration};
+      player.current=start(candidate);
       delete player.feedback;
     } else return result();
     const row=board.players.indexOf(player)+2;

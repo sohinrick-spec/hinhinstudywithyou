@@ -1,3 +1,4 @@
+import {BossArt,monsters} from './boss-art.jsx';
 /* ============================================================================
  * 【區塊 7】SCREEN COMPONENTS
  * ============================================================================ */
@@ -151,6 +152,54 @@ function TitleGallery({titles,select,close,learning}) {
       <p>MC 由現有近 90 日已同步嘅計分紀錄開始累積。曾掌握嘅概念同已解鎖嘅稱號會保留。錯題回收由今版開始計。</p>
     </section>
   </StudySheet>;
+}
+
+function HomePulse({userName,title,records,learning,openBoss,openTitles,openCalendar}) {
+  const [boss,setBoss]=useState(null);
+  const [failed,setFailed]=useState(false);
+  const [now,setNow]=useState(Date.now);
+  const today=new Date(now+28800000).toISOString().slice(0,10);
+  const day=Math.floor((now+10800000)/86400000);
+  const grid=useMemo(()=>activityGrid(records,userName,learning,today),[records,userName,learning.activity,learning.history,learning.merits,today]);
+  useEffect(()=>{
+    let closed=false,busy=false;
+    async function refresh(){
+      if (busy || document.hidden) return;
+      busy=true;
+      try {
+        const data=await postCheckedMainApi_({action:'world_boss',command:'preview'});
+        if (!Number.isInteger(data.hp)) throw new Error();
+        if (!closed) {setBoss(data);setFailed(false)}
+      } catch { if (!closed) setFailed(true); }
+      finally {busy=false}
+    }
+    function tick(){setNow(Date.now());refresh()}
+    refresh();
+    const timer=setInterval(tick,60000);
+    const reset=setTimeout(tick,(day+1)*86400000-10800000-Date.now()+100);
+    document.addEventListener('visibilitychange',tick);
+    return ()=>{closed=true;clearInterval(timer);clearTimeout(reset);document.removeEventListener('visibilitychange',tick)};
+  },[day]);
+  const hp=boss?.day===day ? boss.hp : null;
+  const form=day%7;
+  const phase=hp==null?0:hp<=375?3:hp<=750?2:hp<=1125?1:0;
+  const key={green:'答啱至少 10 題',yellow:'有練習，答啱不足 10 題',red:'未練習'};
+  return <section className="home-pulse" aria-label="個人及全校進度">
+    <div className="pulse-person">
+      <button type="button" onClick={openTitles}><b>{shortenName(userName)}</b><small>{title}</small></button>
+      <span className="pulse-key">近 30 日<small>每日答啱 10 題</small></span>
+      <button type="button" className="pulse-grid" onClick={openCalendar} aria-label="最近 30 日溫習紀錄，右下為今日。綠色答啱至少 10 題，黃色不足 10 題，紅色未練習">
+        {grid.map(({date,tone})=><span key={date} data-tone={records?tone:'loading'} title={date+' · '+(records?key[tone]:'載入中')}/>)}
+      </button>
+    </div>
+    <button type="button" className="pulse-boss" onClick={openBoss}>
+      <BossArt form={form} phase={phase} special={(day+4)%7===0} still/>
+      <span><b>世界 BOSS<span className="pulse-name"> · {monsters[form][0]}</span> ›</b>
+        <small>{hp==null?(failed?'查看戰況':'同步中…'):hp===0?'已擊敗':(failed?'上次 ':'')+hp+' / 1,500 HP'}</small>
+        <progress aria-label={monsters[form][0]+' 血量'} max={1500} value={hp??undefined}/>
+      </span>
+    </button>
+  </section>;
 }
 
 function StartScreen({ addMerits, dailyCard, petChallenge, learning, decorate, onMap, openGuide,
@@ -437,11 +486,15 @@ function StartScreen({ addMerits, dailyCard, petChallenge, learning, decorate, o
         </div>
       ) : (
         <div data-pane={pane} className={profileNeedsLogin || isProfileError ? "bio-board bio-reconnect" : "bio-board"}>
+              {showTitles && <TitleGallery titles={titles} learning={learning} select={id=>decorate('badge',id)} close={()=>setShowTitles(false)}/>}
           <div className="home-panes" role="group" aria-label="主頁分區">
             {[['practice','自由練習'],['account',profileNeedsLogin?'重新登入':'個人進度'],['pet','寵物小家']].map(([key,label])=>
               <button type="button" key={key} onClick={()=>setPane(key)} aria-pressed={key===pane}>{label}</button>)}
           </div>
           <div className="bio-stack">
+            {isSignedInProfile && !isGuest && !isProfileError && <HomePulse key={userName} userName={userName}
+              title={user?titles.active.name:'載入中…'} records={leaderboardData?.records} learning={learning}
+              openBoss={onShowPetArena} openTitles={()=>setShowTitles(true)} openCalendar={onShowCalendar}/>}
             {dailyCard}
             {userName && userName !== "訪客 (未登入)" && !isTeacherUser &&
               myAssignments && myAssignments.pending.length > 0 && (
@@ -552,7 +605,7 @@ function StartScreen({ addMerits, dailyCard, petChallenge, learning, decorate, o
                 onLogout={signOut}
                 onShowShop={onShowShop}
               />
-              {showTitles && <TitleGallery titles={titles} learning={learning} select={id=>decorate('badge',id)} close={()=>setShowTitles(false)}/>}
+
               {profileNeedsLogin && (
                 <div className="pt-1 text-center">
                   <div id="googleSignInDiv" className="flex justify-center min-h-11"></div>

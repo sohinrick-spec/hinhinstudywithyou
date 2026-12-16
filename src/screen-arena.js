@@ -61,9 +61,9 @@ function playArenaSound(kind) {
   } catch (_) {}
 }
 
-function PetArena({ titles, questions, onProgress, learning, onBack, signedIn, userName = '', initialCoins = null, onWalletChange }) {
+function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, signedIn, userName = '', initialCoins = null, onWalletChange }) {
   const [access, setAccess] = React.useState(null);
-  const [raid,setRaid]=React.useState(false);
+  const [raid,setRaid]=React.useState(startRaid);
   const [ticketRefresh,setTicketRefresh]=React.useState(0);
   const [topics, setTopics] = React.useState(null);
   const [arenaScope, setArenaScope] = React.useState(null);
@@ -569,12 +569,18 @@ function PetArena({ titles, questions, onProgress, learning, onBack, signedIn, u
   const selfEligibleForRematch = state
     ? (state.wager === 0 ? (walletCoins === null || walletCoins >= 0) : (walletCoins === null || walletCoins > state.wager))
     : false;
+  const leaveRaid=()=>{
+    onWalletChange?.({fresh:true});
+    if (startRaid) return onBack();
+    setRaid(false);
+    setTicketRefresh(n=>n+1);
+  };
   const canRematch = Boolean(state && teamsBalanced && selfEligibleForRematch);
 
   return (
     <main className="pet-arena">
       <header className="pet-arena-header">
-        <button type="button" className="pet-arena-btn-ghost" onClick={raid?()=>{setRaid(false);onWalletChange?.({fresh:true});setTicketRefresh(n=>n+1)}:leave} disabled={pending}>
+        <button type="button" className="pet-arena-btn-ghost" onClick={raid?leaveRaid:leave} disabled={pending}>
           <span aria-hidden="true">←</span>
           <span>{state && phase !== 'finished' && phase !== 'cancelled' && phase !== 'lobby' ? '放棄對戰' : state ? '離開房間' : '返回'}</span>
         </button>
@@ -621,7 +627,9 @@ function PetArena({ titles, questions, onProgress, learning, onBack, signedIn, u
         </div>
       </header>
 
-      {raid ? <WorldBoss titles={titles} questions={questions} onProgress={onProgress} post={postCheckedMainApi_} pet={<EvolvedPet art={pet} level={form.equipped} route={form.route}/>} display={playerDisplayName}
+      {raid ? <WorldBoss ready={!!access} accessError={error} titles={titles} questions={questions} onProgress={onProgress} post={postCheckedMainApi_} pet={pet && <span className="raid-facing" data-flip={!petRoomCatalog.find(item=>item.art===pet)?.rightFacing}>
+          <EvolvedPet art={pet} level={form.equipped} route={form.route}/>
+        </span>} display={playerDisplayName}
         format={formatText} openImage={openImage} zoom={zoom} play={kind=>soundEnabled && playArenaSound(kind)}
         onReward={()=>{onWalletChange?.({fresh:true});setTicketRefresh(n=>n+1)}}/> : !state ? (
         <div className="pet-arena-lobby">

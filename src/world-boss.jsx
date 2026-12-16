@@ -113,7 +113,7 @@ function RaidJournal({board,display,journal,titles}) {
   </section>;
 }
 
-export function WorldBoss({titles,questions,onProgress,post,pet,display,format,openImage,zoom,play,onReward}) {
+export function WorldBoss({ready,accessError,titles,questions,onProgress,post,pet,display,format,openImage,zoom,play,onReward}) {
   const [journal,setJournal]=useState(null);
   const [board,setBoard]=useState(null), [error,setError]=useState('');
   const [pending,setPending]=useState(false), [effect,setEffect]=useState(null);
@@ -129,7 +129,8 @@ export function WorldBoss({titles,questions,onProgress,post,pet,display,format,o
     const seq=++runtime.seq;
     try {
       const wantLog=!runtime.log || runtime.log.day!==board?.day || (runtime.hp===0 && !runtime.log.won) || refreshDay;
-      const data=await post({action:'world_boss',command,badge:titles.active.id,journal:!!wantLog,day:board?.day,turns:board?.turns,token:q?.token,choice});
+      const data=await post({action:'world_boss',command,chain:command==='answer',previousId:q?.id,
+        badge:titles.active.id,journal:!!wantLog,day:board?.day,turns:board?.turns,token:q?.token,choice});
       if (seq!==runtime.seq || !runtime.active) return;
       if (!Array.isArray(data.leaders)) throw new Error('對戰服務更新中，請稍後重試。');
       runtime.offset=data.now-Date.now();
@@ -146,6 +147,9 @@ export function WorldBoss({titles,questions,onProgress,post,pet,display,format,o
       const hit=data.feedback;
       if (hit && hit.token===runtime.question) {
         setEffect(hit);
+        if (hit.correct && data.hp && data.lives && !data.question && command==='answer') {
+          runtime.next=hit.token;
+        }
         play(hit.correct?'attack':'damaged');
       } else if (!hit || hit.token!==runtime.feedback) setEffect(null);
       runtime.question=data.question?.token;
@@ -163,6 +167,17 @@ export function WorldBoss({titles,questions,onProgress,post,pet,display,format,o
       else runtime.polling=false;
     }
   }
+  useEffect(()=>{
+    if (runtime.next && board?.feedback?.token===runtime.next && !q && !pending) {
+      runtime.next=null;
+      request('draw');
+    }
+  },[board,pending]);
+  useEffect(()=>{
+    if (!q) return;
+    const anchor=document.querySelector('.raid-question-top');
+    if (anchor && anchor.getBoundingClientRect().top<0) anchor.scrollIntoView({block:'start'});
+  },[q?.token]);
   const poll=useRef();
   poll.current=()=>request();
   useEffect(()=>{
@@ -209,16 +224,17 @@ export function WorldBoss({titles,questions,onProgress,post,pet,display,format,o
     <div className="raid-body">
       <div className="raid-play">
         {q ? <>
+          {feedback?.correct && <span className="sr-only" role="status">答啱！BOSS 扣 1 HP，已進入下一題。</span>}
           <div className="raid-question-top"><b>第 {board.turns+1} 題 · {q.fromBook?'錯題重溫':'隨機練習'}</b>
             <strong className={remain<11?'urgent':''} role="timer">{remain} 秒</strong></div>
           <div className="raid-clock"><span style={{width:remain/60*100+'%'}}/></div>
           <h2>{format(q.text)}</h2>
           {q.image && <button className="raid-image" aria-label="放大題圖" onClick={()=>openImage(q.image)}><img src={q.image} alt="題目圖片"/></button>}
-          <div className="raid-choices">{q.options.map((o,i)=>
+          <div className="raid-choices" key={q.token}>{q.options.map((o,i)=>
             <button key={o.index} disabled={pending||expired||refreshDay} onClick={()=>request('answer',o.index)}>
               <b>{String.fromCharCode(i+65)}</b><span>{format(o.text)}{o.image && <img src={o.image} alt={'選項 '+String.fromCharCode(i+65)}/>}</span>
             </button>)}</div>
-          <small>{expired?'時間到，正在同步結果…':'答錯或超時扣 1 HP，離開後倒數會繼續。'}</small>
+          <small>{expired?'時間到，正在同步結果…':'答啱自動下一題，答錯或超時扣 1 HP。離開後繼續倒數。'}</small>
         </> : <>
           <div role="status" className="raid-message">
             <h2>{won?'全校已擊敗 BOSS！':dead?'今日已耗盡 HP':feedback?feedback.correct?'答啱！BOSS −1 HP':(feedback.timedOut?'時間到':'答錯了')+' · 你 −1 HP':'每日世界 BOSS'}</h2>
@@ -228,8 +244,8 @@ export function WorldBoss({titles,questions,onProgress,post,pet,display,format,o
           </div>
           {won && board.damage>0 && <small>已收集「{monsters[board.form][0]}」· 打開病原圖鑑睇生物筆記</small>}
           <RaidReview mistakes={board.mistakes} questions={questions} format={format} openImage={openImage}/>
-          {!won && !dead && <button type="button" className="raid-go" disabled={pending||refreshDay} onClick={()=>request('draw')}>
-            {pending?'正在出題…':board.turns?'下一題　→':'開始挑戰　→'}</button>}
+          {!won && !dead && <button type="button" className="raid-go" disabled={!ready||pending||refreshDay} onClick={()=>request('draw')}>
+            {!ready?(accessError || '載入出戰寵物…'):pending?'正在出題…':board.turns?'下一題　→':'開始挑戰　→'}</button>}
           <p>每題 60 秒，優先抽錯題，冇可用錯題就隨機出題。答啱扣 BOSS 1 HP，答錯或超時扣自己 1 HP。</p>
           <p>累積答對 10 題，陣亡或離線仍保留資格。刷新前未能擊敗 BOSS 就不派獎。</p>
         </>}

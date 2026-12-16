@@ -83,6 +83,42 @@ function readLearning(key) {
 
 // Lifetime unlocks are monotonic. One maximum per HK date avoids counting the
 // same 90-day window again on every device or when old rows are archived.
+// Ten distinct correct events saturate a square. Keep a zero-score attempt
+// as an empty array. Merge by event ID so retries and devices don't add twice.
+function activityDays(a={},b={},history=[],today=hkDay()) {
+  const dates={};
+  const first=new Date(Date.parse(today)-29*REVIEW_DAY).toISOString().slice(0,10);
+  function include(day,kind,ids) {
+    if (day<first || day>today) return;
+    const bucket=dates[day] || (dates[day]={});
+    bucket[kind]=[...new Set([...(bucket[kind] || []),...ids])].sort().slice(0,10);
+  }
+  for (const source of [a,b]) for (const [day,groups] of Object.entries(source)) {
+    for (const [kind,ids] of Object.entries(groups)) include(day,kind,ids);
+  }
+  for (const h of history) {
+    if (!h.at || !h.event) continue;
+    const day=new Date(h.at+8*3600000).toISOString().slice(0,10);
+    include(day,h.review || h.event.startsWith('raid-')?'extra':'mc',h.correct?[h.event]:[]);
+  }
+  return dates;
+}
+
+function activityGrid(records,name,learning,today=hkDay()) {
+  const local=activityDays(learning.activity,{},learning.history,today);
+  const scores={};
+  for (const row of getStudentRecords(records,name)) {
+    const date=extractRecordDateStr(row), result=parseScoreTotal(row);
+    if (date && result) scores[date]=(scores[date] || 0)+result.score;
+  }
+  return Array.from({length:30},(_,i)=>{
+    const date=new Date(Date.parse(today)-(29-i)*REVIEW_DAY).toISOString().slice(0,10);
+    const entry=local[date];
+    const correct=Math.max(scores[date] || 0,learning.merits?.mc?.[date] || 0,entry?.mc?.length || 0)+(entry?.extra?.length || 0);
+    return {date,tone:correct>=10?'green':entry || scores[date]!=null || correct?'yellow':'red'};
+  });
+}
+
 function mergeMerits(a={},b={}) {
   const mc={...a.mc};
   for (const [date,n] of Object.entries(b.mc || {})) mc[date]=Math.max(mc[date] || 0,n);
@@ -119,15 +155,14 @@ function raidLearning(data,board,byId) {
     const event='raid-'+board.day+'-'+row.turn;
     if (events.has(event)) continue;
     const q=byId.get(row.id);
-    if (!q) continue;
-    const concept=questionConcept(q).key;
+    const concept=q && questionConcept(q).key;
     if (concept && row.correct) learned.add(concept);
-    events.set(event,{event,at:row.at,id:row.id,category:q.category,correct:row.correct});
+    events.set(event,{event,at:row.at,id:row.id,category:q?.category,correct:row.correct});
     changed=true;
   }
   const merits=mergeMerits(data.merits,{...board.journal,peak:Math.max(board.damage,board.journal?.peak || 0)});
   if (!changed && JSON.stringify(merits)===JSON.stringify(data.merits)) return null;
-  return {merits,learned:[...learned],history:[...events.values()].sort((a,b)=>a.at-b.at).slice(-150)};
+  return {merits,activity:activityDays(data.activity,{},[...events.values()]),learned:[...learned],history:[...events.values()].sort((a,b)=>a.at-b.at).slice(-150)};
 }
 
 function achievementStats(merits={},xp=0) {
@@ -195,7 +230,7 @@ function mergeLearning(local, remote) {
   for (const [slot,item] of Object.entries(local.room || {})) {
     if (!room[slot] || item.at >= room[slot].at) room[slot] = item;
   }
-  return {...newest, merits:mergeMerits(local.merits,remote.merits), room, learned:[...new Set([...(remote.learned || []), ...(local.learned || [])])],
+  return {...newest, activity:activityDays(local.activity,remote.activity,[...rows.values()]), merits:mergeMerits(local.merits,remote.merits), room, learned:[...new Set([...(remote.learned || []), ...(local.learned || [])])],
     fixed:plans[0], draft:draft.draft, draftAt:draft.draftAt,
     day:daily.day, streak:daily.streak, last:daily.last,
     decorations:[...new Set([...(remote.decorations || []), ...(local.decorations || [])])].slice(-30),
@@ -315,7 +350,7 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
       done:saved.day === today, last:saved.last, streak:saved.streak || 0,
       source, pending:state.pending, storageError:state.storageError, draft:saved.draft};
   }, [screen, today, fixed, byId, saved, source, state.pending, state.storageError]);
-  const record = useCallback((rows, daily, run = crypto.randomUUID()) => {
+  const record = useCallback((rows, daily, run = crypto.randomUUID(), review=false) => {
     const now = Date.now();
     const saved = {...state.data, updated:now};
     const answers = rows.filter(r => !r.skipped);
@@ -330,8 +365,9 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
       if (needsReview || (previous?.due && previous.due <= now)) {
         follow.set(id, {id, at:now, due:needsReview ? Date.parse(hkDay() + "T00:00:00+08:00") + 7 * REVIEW_DAY : 0});
       }
-      return {event:run + ':' + i, at:now, id, category:r.detail.category, correct:r.isCorrect, confidence:r.confidence};
+      return {review,event:run + ':' + i, at:now, id, category:r.detail.category, correct:r.isCorrect, confidence:r.confidence};
     });
+    saved.activity=activityDays(saved.activity,{},history);
     saved.learned = [...learned];
     saved.follow = Array.from(follow.values()).sort((a,b) => b.at-a.at).slice(0,300);
     if (answers.length) {
@@ -373,7 +409,7 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
     if (patch) save(patch);
   },[state,byId,save]);
   return {plan, record, checkpoint, addMerits, recordRaid, byId, follow:saved.follow, decorate,
-    learning:{merits:saved.merits, history:saved.history, learned:saved.learned, room:saved.room, decorations:saved.decorations,
+    learning:{activity:saved.activity, merits:saved.merits, history:saved.history, learned:saved.learned, room:saved.room, decorations:saved.decorations,
       pending:state.pending, storageError:state.storageError, draft:saved.draft}};
 
 }

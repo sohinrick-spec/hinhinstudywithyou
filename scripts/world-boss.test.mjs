@@ -243,3 +243,43 @@ test('rollover can retry after archive succeeded but clearing the daily sheet fa
   assert.equal(b.doc.getSheetByName('WorldBossArchiveV1').getLastRow(),2);
   assert.equal(b.journal(0).total,1);
 });
+
+test('home preview is read-only even with an expired question and does not expose personal data',()=>{
+  const b=fixture();
+  const preview=()=>b.ctx.worldBoss_(b.doc,b.users[0],{command:'preview'});
+  assert.equal(preview().hp,1500);
+  assert.equal(b.doc.getSheetByName('WorldBossV1'),undefined);
+  b.answer(0,b.draw(0),2);
+  b.draw(0);
+  b.advance(61000);
+  assert.equal(preview().hp,1499);
+  assert.deepEqual(Object.keys(preview()).sort(),['day','form','hp','result']);
+  assert.equal(b.wrong.rows[1][4],undefined);
+  b.advance(300000);
+  assert.equal(preview().hp,1500);
+});
+
+test('chain grades once, draws within the response, reuses the book and stops on mistakes or victory',()=>{
+  const b=fixture();
+  const chain=(s,choice)=>b.ctx.worldBoss_(b.doc,b.users[0],{command:'answer',chain:true,
+    token:s.question.token,previousId:s.question.id,day:s.day,choice});
+  const first=b.draw(0);
+  b.advance(5000);
+  const read=b.wrong.getRange.bind(b.wrong);
+  b.wrong.getRange=()=>{throw new Error('unexpected read')};
+  const hit=chain(first,2);
+  assert.equal(hit.hp,1499);
+  assert.equal(hit.question.expires-hit.now,60000);
+  assert.notEqual(hit.question.token,first.question.token);
+  assert.equal(hit.question.correct,undefined);
+  assert.equal(chain(first,2).question.token,hit.question.token);
+  b.wrong.getRange=read;
+  const miss=chain(hit,0);
+  assert.equal(miss.question,undefined);
+  assert.equal(miss.lives,19);
+  const last=b.draw(0);
+  b.change(0,{damage:1499});
+  const kill=chain(last,2);
+  assert.equal(kill.hp,0);
+  assert.equal(kill.question,undefined);
+});

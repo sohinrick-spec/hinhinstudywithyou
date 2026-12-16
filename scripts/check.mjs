@@ -67,7 +67,7 @@ try {
     "src/screens-review-shop.js", "src/screens-result.js", "src/daily-quest.js", "src/app.js"
   ];
   const coreAst = parseSync(coreFiles.map(f => fs.readFileSync(f, "utf8")).join("\n"), {
-    babelrc: false, configFile: false, presets: ["@babel/preset-react"], sourceType: "script"
+    babelrc: false, configFile: false, presets: ["@babel/preset-react"], sourceType: "module"
   });
   const coreDefs = new Set();
   for (const node of coreAst.program.body) {

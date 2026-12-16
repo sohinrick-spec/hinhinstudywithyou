@@ -584,7 +584,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
       setGameState('start');
       return;
     }
-    if (isWrongBookMode || isGuest || !userName || userName === "訪客 (未登入)") record(valid, dailyRun.current, runId.current);
+    if (isWrongBookMode || isGuest || !userName || userName === "訪客 (未登入)") record(valid, dailyRun.current, runId.current, isWrongBookMode);
     const acc = correctCnt / total;
 
     if (!isWrongBookMode && userName && !isGuest && userName !== "訪客 (未登入)") {
@@ -600,7 +600,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
         );
         console.warn('[Anti-Cheat] 異常成績被擋:', report);
       } else {
-        record(valid, dailyRun.current, runId.current);
+        record(valid, dailyRun.current, runId.current, isWrongBookMode);
         submitGameResult(valid, timeUsed, scopeStr);
 
         if (activeAssignment) {
@@ -811,7 +811,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
   const atHome = gameState === 'start' && !!userName;
 
   const isEmbeddedApp = gameState === 'flipped' || gameState === 'simulation' || gameState === 'reflection';
-  const showAppShell  = gameState !== 'playing' && gameState !== 'pet-arena' && gameState !== 'flashcards';
+  const showAppShell  = gameState !== 'playing' && gameState !== 'pet-arena' && gameState !== 'world-boss' && gameState !== 'flashcards';
   const isSignedInReal = Boolean(userName && !isGuest && userName !== "訪客 (未登入)");
 
   const appTabs = [
@@ -1096,7 +1096,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
               onRetryProfile={refetchLeaderboard}
               userName={userName} setUserName={setUserName}
               isGuest={isGuest} setIsGuest={setIsGuest}
-              onShowPetArena={() => setGameState('pet-arena')}
+              onShowPetArena={() => setGameState('world-boss')}
               onShowShop={() => setGameState('shop')}
               onShowLeaderboard={() => setGameState('leaderboard')}
               onShowCalendar={() => setGameState('calendar')}
@@ -1121,11 +1121,11 @@ const [mySkipCards, setMySkipCards] = useState(0);
           </motion.div>
         )}
 
-        {gameState === 'pet-arena' && (
+        {(gameState === 'pet-arena' || gameState === 'world-boss') && (
           <PetArena
             questions={byId} onProgress={recordRaid} learning={learning}
             titles={titleCollection(learning.merits,currentUser?.totalQuestions || 0,getLevelInfo(currentUser?.totalQuestions || 0).level,learning.room?.badge?.value)}
-            key="pet-arena"
+            key="pet-arena" startRaid={gameState==='world-boss'}
             signedIn={Boolean(userName && !isGuest && userName !== "訪客 (未登入)")}
             userName={userName}
             initialCoins={currentUser?.coins}

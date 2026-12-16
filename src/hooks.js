@@ -351,20 +351,38 @@ function useQuestionPool() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const generation=useRef(0);
   const reload = useCallback(() => {
+    const id=++generation.current;
     setLoading(true);
     setError(null);
+    // Start the live refresh immediately. A prior complete bank can be used
+    // while Apps Script wakes up, without replacing an active practice run.
+    let settled=false;
+    if (id===1 && window.caches) {
+      caches.open('bio-questions-v1').then(cache=>cache.match('./assets/mcq-bank-v1'))
+        .then(response=>response?.json()).then(rows=>{
+          if (!settled && id===generation.current && Array.isArray(rows) && rows.some(isQuestionComplete)) {
+            setPool(rows);
+            setSource('saved');
+            setLoading(false);
+          }
+        }).catch(()=>{});
+    }
     api.fetchQuestions()
       .then(data => {
+        if (id!==generation.current) return;
+        settled=true;
         if (!Array.isArray(data)) throw new Error("題庫格式異常");
         setPool(data);
         setSource(data.source || "live");
       })
       .catch(err => {
+        if (id!==generation.current) return;
         console.error("載入題庫失敗:", err);
         setError(err.message || String(err));
       })
-      .finally(() => setLoading(false));
+      .finally(() => { if (id===generation.current) setLoading(false); });
   }, []);
 
   useEffect(() => { reload(); }, [reload]);
