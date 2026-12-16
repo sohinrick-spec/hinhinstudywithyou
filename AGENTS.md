@@ -1,10 +1,10 @@
 ---
-description: 軒軒陪你溫Bio 嘅協作規則。ChatGPT（包括 Codex）同 Antigravity（AGY）都要遵守：真相來源、角色分工、開工收工流程、技術規範。
+description: 軒軒陪你溫Bio 嘅協作規則。ChatGPT（包括 Codex）、Antigravity（AGY）同 Muse 都要遵守：真相來源、角色分工、開工收工流程、技術規範。
 ---
 
 # AGENTS.md — 軒軒陪你溫Bio（hinhinstudywithyou）
 
-ChatGPT（ChatGPT App / Codex）同 Antigravity（AGY）一齊做呢個項目，兩邊都一定要跟呢份文件。
+ChatGPT（ChatGPT App / Codex）、Antigravity（AGY）同 Muse 一齊做呢個項目，三邊都一定要跟呢份文件。
 同用戶溝通用繁體中文（廣東話）。
 
 ## 1. 以邊度為準
@@ -16,7 +16,7 @@ ChatGPT（ChatGPT App / Codex）同 Antigravity（AGY）一齊做呢個項目，
 | 待辦、決定、交接摘要 | `PROGRESS.md` |
 | 而家做緊嘅功能 | `SPEC.md`（規格）＋ `PLAN.md`（任務同審查意見） |
 
-- 你喺 ChatGPT 或者 AGY 對話入面記得嘅進度**唔算數**。如果同 `git log` 或者 `PROGRESS.md` 有衝突，就以 git 同 `PROGRESS.md` 為準；仲有疑問就問用戶，唔好自己估。
+- 你喺 ChatGPT、AGY 或者 Muse 對話入面記得嘅進度**唔算數**。如果同 `git log` 或者 `PROGRESS.md` 有衝突，就以 git 同 `PROGRESS.md` 為準；仲有疑問就問用戶，唔好自己估。
 - 下面呢啲 checkout 已經過時，唔好喺度改嘢：
   `~/.gemini/antigravity/scratch/hinhinstudywithyou`、`~/Documents/Codes/hinhinstudywithyou`、
   `~/Documents/Codex/2026-12-03/referenced-chatgpt-conversation-this-is-an/work/hinhinstudywithyou`（呢份仲有未 commit 嘅改動，見 `PROGRESS.md`）。
@@ -30,14 +30,14 @@ ChatGPT（ChatGPT App / Codex）同 Antigravity（AGY）一齊做呢個項目，
 
 ## 2. 角色分工
 
-| | ChatGPT | AGY |
-| --- | --- | --- |
-| 主要工作 | 同用戶傾需求、寫 `SPEC.md`、拆 `PLAN.md`、審查 diff | 照 `SPEC.md`／`PLAN.md` 實作、跑測試、除錯、commit |
-| 改 `src/`、`backend/`、`apps/`、`assets/` | 預設唔改，除非用戶喺當次對話明確叫你寫 code | 可以 |
-| 改 `SPEC.md`、`PLAN.md` | 可以 | 只可以剔任務、填 commit hash、喺審查意見後面寫「已修」 |
-| 改 `PROGRESS.md` | 可以（記低決定同審查結果） | 可以（記低實作結果） |
+| | ChatGPT | AGY | Muse |
+| --- | --- | --- | --- |
+| 主要工作 | 同用戶傾需求、寫 `SPEC.md`、拆 `PLAN.md`、審查 diff | 照 `SPEC.md`／`PLAN.md` 實作、跑測試、除錯、commit | 創意發想、UI/UX 同視覺文案設計、第二意見審查 |
+| 改 `src/`、`backend/`、`apps/`、`assets/` | 預設唔改，除非用戶喺當次對話明確叫你寫 code | 可以 | 預設唔改，除非用戶喺當次對話明確叫你寫 code |
+| 改 `SPEC.md`、`PLAN.md` | 可以 | 只可以剔任務、填 commit hash、喺審查意見後面寫「已修」 | 只提建議，除非用戶明確叫你改 |
+| 改 `PROGRESS.md` | 可以（記低決定同審查結果） | 可以（記低實作結果） | 可以（記低設計決定同審查意見） |
 
-如果用戶叫 ChatGPT 寫 code，ChatGPT 都要跟下面嘅開工收工流程，`PROGRESS.md` 照樣要寫。
+如果用戶叫 ChatGPT 或者 Muse 寫 code，都要跟下面嘅開工收工流程，`PROGRESS.md` 照樣要寫。
 
 ## 3. 工作流程
 
@@ -53,7 +53,7 @@ ChatGPT（ChatGPT App / Codex）同 Antigravity（AGY）一齊做呢個項目，
 1. `git status`：如果工作區唔乾淨，或者 `PROGRESS.md` 頂部「而家由邊個改緊」唔係「無」，就停低問用戶，因為可能係另一個 AI 未做完。
 2. `git pull --ff-only origin main`（`main` 間中會有其他人 push）。
 3. 讀 `PROGRESS.md`、`SPEC.md`、`PLAN.md`，核對上次同步後嘅提交，然後先用一兩句複述而家嘅進度，再開始做嘢。
-4. 將 `PROGRESS.md` 頂部「而家由邊個改緊」改做自己（ChatGPT／AGY）。同一時間只可以有一個 AI 改檔案。
+4. 將 `PROGRESS.md` 頂部「而家由邊個改緊」改做自己（ChatGPT／AGY／Muse）。同一時間只可以有一個 AI 改檔案。
 
 ## 5. 收工（每次都要做）
 
