@@ -274,3 +274,54 @@
   .bio-home .bio-banner {gap:0 4px}
   .bio-home .ink-resume strong {display:none}
 }
+
+/* Keep the badge and evolutions inside the existing account and pet panels. */
+.bio-identity .title-link {display:block;text-align:left;color:var(--ui-ink);padding:2px 0;line-height:1.5;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ui-muted)}
+.title-shelf,.evo-sheet {display:grid;gap:10px;grid-template-columns:minmax(0,1fr);font-size:14px;line-height:1.5}
+.title-worn,.evo-head,.evo-open {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.title-worn {background:var(--ui-surface-soft);padding:12px}
+.title-worn h3,.evo-head b {font-weight:700;font-size:18px}
+.title-shelf button,.evo-sheet button,.evo-open {border:1px solid var(--ui-border);background:var(--ui-bg);color:var(--ui-ink);font-size:14px;padding:7px 10px;min-height:42px}
+.title-shelf button:disabled,.evo-sheet button:disabled {cursor:default;color:var(--ui-muted)}
+.title-shelf :is(small,p),.evo-sheet :is(small,p) {margin:0;color:var(--ui-muted);font-size:12px;display:block;overflow-wrap:anywhere}
+.merit-tabs {display:grid;grid-template-columns:repeat(3,1fr)}
+.merit-tabs button[aria-pressed=true] {background:var(--ui-ink);color:var(--ui-bg)}
+.merit-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:8px}
+.merit-grid button {display:grid;gap:3px;text-align:left}
+.merit-grid button span {font-size:12px}
+.merit-grid button b {font-size:16px}
+.merit-grid button[aria-pressed=true],.evo-list button[aria-pressed=true] {border-color:var(--ui-ink);background:var(--ui-surface-soft);box-shadow:inset 3px 0 var(--ui-ink)}
+.merit-grid button progress {width:100%;height:4px;margin:4px 0}
+.evo-open {width:100%;text-align:left;margin:0 0 8px;overflow-wrap:anywhere}
+.evo-open>span {display:flex;gap:1px 12px;flex-wrap:wrap;align-items:center}
+.evo-open>b {white-space:nowrap}
+.evo-sheet .habitat-scene {margin:0}
+.evo-list {display:grid;gap:4px}
+.evo-list button {display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left}
+.evo-list button span {grid-column:2;grid-row:1/span 2}
+.habitat-scene>.pet-form {position:absolute;bottom:9%;left:50%;transform:translateX(-50%);width:37%;height:auto;aspect-ratio:1.2}
+.pet-form {display:block;width:100%;height:100%;position:relative;isolation:isolate}
+.pet-form[data-stage="1"] {scale:.84;transform-origin:bottom center}
+.pet-form>svg {display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pet-form .pet-wings {z-index:-1}
+.pet-form .pet-crown {z-index:1}
+.pet-form .field-portrait,.home-room .pet-form .field-portrait {
+  position:absolute;inset:0;top:5%;margin:auto;transform:none;width:76%!important;height:auto!important;aspect-ratio:1;max-width:none;max-height:none
+}
+.raid-pet .pet-form .field-portrait {width:90%!important}
+.pet-form[data-stage="5"] .pet-wings {animation:evoFlutter 2.4s steps(3) infinite}
+.pet-form[data-motion="nap"] .field-portrait {background-position-x:20%}
+.pet-form[data-motion="nap"]::after {content:'z Z';position:absolute;top:8%;right:0;font-weight:700}
+.pet-form:is([data-motion="toy"],[data-motion="pet"],[data-motion="feed"]) {animation:evoJump .55s ease-in-out 2}
+.room-pendulum {transform-origin:248px 50px;animation:ornamentSwing 2s ease-in-out infinite}
+.habitat-scene .window-charm {position:absolute;left:11%;top:9%;width:6%;animation:ornamentSwing 3.2s ease-in-out infinite;transform-origin:top}
+.habitat-scene[data-season="0"] .window-charm {color:#bd5c86}
+.habitat-scene[data-season="1"] .window-charm {color:#c78024}
+.habitat-scene[data-season="2"] .window-charm {color:#ba623a}
+.habitat-scene[data-season="3"] .window-charm {color:#5388bd}
+@keyframes evoFlutter {50%{transform:scaleX(.91) translateY(-3%)}}
+@keyframes evoJump {50%{translate:0 -10%}}
+@keyframes ornamentSwing {0%,100%{rotate:-12deg}50%{rotate:12deg}}
+@media(prefers-reduced-motion:reduce){
+  .pet-form[data-motion],.pet-form[data-stage] .pet-wings,.habitat-scene .window-charm,.room-pendulum {animation:none}
+}

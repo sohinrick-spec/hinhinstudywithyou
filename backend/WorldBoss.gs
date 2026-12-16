@@ -107,7 +107,60 @@ function bossRead_(doc) {
   return {sheet,players};
 }
 
-function bossSnapshot_(players,user,now) {
+// Store only damage and account keys when the board rolls over. Never return
+// another player's key, mistakes or question history to a browser.
+const BOSS_ARCHIVE_ = 'WorldBossArchiveV1';
+function bossDayResult_(players) {
+  const scores = players.map(p=>[p.sub,p.damage]);
+  return {day:players[0].day, scores};
+}
+
+function bossArchive_(doc,players) {
+  const sheet=doc.getSheetByName(BOSS_ARCHIVE_) || doc.insertSheet(BOSS_ARCHIVE_);
+  let row=sheet.getLastRow();
+  if (!row) {
+    sheet.getRange(1,1,1,2).setValues([['BossDay','ScoresJSON']]);
+    row=1;
+  }
+  const header=sheet.getRange(1,1,1,2).getValues()[0];
+  if (header[0]!=='BossDay'||header[1]!=='ScoresJSON') throw new Error('討伐紀錄格式不符。');
+  const {day,scores}=bossDayResult_(players);
+  if (row>1 && Number(sheet.getRange(row,1).getValues()[0][0])===day) return;
+  const rows=[];
+  for (let i=0;i<scores.length;i+=200) rows.push([day,JSON.stringify(scores.slice(i,i+200))]);
+  if (row+rows.length>sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(),Math.max(100,rows.length));
+  sheet.getRange(row+1,1,rows.length,2).setValues(rows);
+  SpreadsheetApp.flush();
+}
+
+function bossJournal_(doc,players,user,day) {
+  const sheet=doc.getSheetByName(BOSS_ARCHIVE_);
+  const count=sheet?.getLastRow() || 0;
+  const days=new Map();
+  if (count>1) {
+    for (const [date,json] of sheet.getRange(2,1,count-1,2).getValues()) {
+      if (!days.has(date)) days.set(date,[]);
+      days.get(date).push(...JSON.parse(json));
+    }
+  }
+  if (players.length) {
+    const live=bossDayResult_(players);
+    days.set(live.day,live.scores);
+  }
+  let peak=0,wins=0,total=0;
+  const forms=new Set(), history=[];
+  for (const [date,scores] of days) {
+    const damage=scores.find(([sub])=>sub===user.sub)?.[1] || 0;
+    const hp=Math.max(0,BOSS_RULES_.hp-scores.reduce((n,[,hit])=>n+hit,0));
+    peak=Math.max(peak,damage);
+    total+=damage;
+    if (!hp && damage>0) { wins++; forms.add(date%7); }
+    if (date<day || !hp) history.push({day:date,players:scores.length,hp,damage});
+  }
+  return {history:history.slice(-30).reverse(),peak,wins,total,forms:[...forms]};
+}
+
+function bossSnapshot_(players,user,now,doc,includeJournal) {
   const day = bossDay_(now);
   const active = players.filter(p=>p.day===day);
   const me = active.find(p=>p.sub===user.sub);
@@ -120,10 +173,15 @@ function bossSnapshot_(players,user,now) {
     hp,players:active.length,rank,damage:me?.damage || 0,lives:BOSS_RULES_.lives-(me?.errors || 0),
     lastHit:last?.name || '',paid:Boolean(last?.settled && me && me.damage>=BOSS_RULES_.threshold),
     leaders:sorted.slice(0,10).map(p=>({
-      name:p.name,damage:p.damage,mine:p===me,rank:1+sorted.findIndex(x=>x.damage===p.damage)
+      name:p.name,badge:p.badge,damage:p.damage,mine:p===me,rank:1+sorted.findIndex(x=>x.damage===p.damage)
     })),
     turns:me ? me.errors+me.damage : 0,feedback:me?.feedback || null
   };
+  view.recent=active.filter(p=>p.lastAttack).sort((a,b)=>b.lastAttack-a.lastAttack)
+    .slice(0,5).map(p=>({name:p.name,damage:p.damage,at:p.lastAttack}));
+  view.mistakes=me?.mistakes || [];
+  view.attempts=me?.attempts || [];
+  if (includeJournal) view.journal=bossJournal_(doc,players,user,day);
   if (hp && me?.current) {
     const {correct,...question}=me.current;
     view.question=question;
@@ -135,8 +193,16 @@ function bossResolve_(player,players,now,choice) {
   const q=player.current;
   const timedOut=now>=q.expires;
   const correct=!timedOut && choice===q.correct;
-  if (correct) player.damage++;
-  else player.errors++;
+  if (correct) {
+    player.damage++;
+    player.lastAttack=now;
+  } else {
+    player.errors++;
+    if (!player.mistakes) player.mistakes=[];
+    player.mistakes.push({id:q.id,choice:timedOut?null:choice,answer:q.correct});
+  }
+  const turn=player.errors+player.damage;
+  player.attempts=[...(player.attempts || []),{turn,at:now,id:q.id,correct}].slice(-20);
   player.feedback={token:q.token,id:q.id,correct,timedOut,answer:q.correct,choice:timedOut?null:choice,
     solution:q.options.find(o=>o.index===q.correct)};
   delete player.current;
@@ -184,7 +250,7 @@ function worldBoss_(doc,user,req) {
   const needsPayout=previous.players.some(p=>p.kill && !p.settled);
   const finished=previous.players.some(p=>p.day===day && p.kill);
   if (req.command==='status' && !needsPayout && (finished || !(mine?.day===day && mine.current?.expires<=received))) {
-    return jsonOut(bossSnapshot_(previous.players,user,received));
+    return jsonOut(bossSnapshot_(previous.players,user,received,doc,req.journal===true));
   }
   // Expensive downloads and wrong-book lookups never hold the wallet lock.
   const today=mine?.day===day ? mine : null;
@@ -197,11 +263,12 @@ function worldBoss_(doc,user,req) {
     bossSettle_(doc,board);
     const now=Date.now(), currentDay=bossDay_(now);
     if (board.players.length && board.players[0].day!==currentDay) {
+      bossArchive_(doc,board.players);
       board.sheet.getRange(2,1,board.players.length,1).clearContent();
       board.players=[];
     }
     let player=board.players.find(p=>p.sub===user.sub);
-    const result=()=>jsonOut(bossSnapshot_(board.players,user,Date.now()));
+    const result=()=>jsonOut(bossSnapshot_(board.players,user,Date.now(),doc,req.journal===true));
     if (currentDay!==day || board.players.some(p=>p.kill) ||
         (req.command!=='status' && req.day!==currentDay)) return result();
     if (!player && candidate && req.turns===0) {
@@ -222,7 +289,12 @@ function worldBoss_(doc,user,req) {
         player.current.options.some(option=>option.index===req.choice);
       if (received<player.current.expires && !answer) return result();
       bossResolve_(player,board.players,received,req.choice);
+      if (!player.feedback.correct) {
+        handleWrongBookAdd(getWrongBookSheet(doc),{name:user.name,questionId:player.feedback.id});
+      }
     } else if (candidate && req.turns===player.damage+player.errors) {
+      // Cosmetic only. Clients render labels from their own fixed catalogue.
+      if (typeof req.badge==='string' && /^[a-z][a-z0-9_-]{0,22}$/.test(req.badge)) player.badge=req.badge;
       player.current={...candidate,token:Utilities.getUuid(),expires:Date.now()+BOSS_RULES_.duration};
       delete player.feedback;
     } else return result();

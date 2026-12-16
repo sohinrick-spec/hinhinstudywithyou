@@ -367,3 +367,64 @@ test('cross-chapter tags preserve practice categories and count each answer once
   const retry=progress.similarPractice([{detail:q,isCorrect:false}],[q,other]);
   assert.deepEqual(Array.from(retry,r=>r.id),[other.id]);
 });
+
+vm.runInContext([
+  read('src/config.js'),
+  section('src/utils.js','function shortenName','function isGraduated'),
+  section('src/utils.js','function normalizeNameForMatch','function buildStudentFormMap'),
+  section('src/utils.js','function getStudentRecords','function computeChapterStats'),
+  section('src/utils.js','function getLevelInfo','function parseUserData')
+].join('\n'),progress);
+
+test('MC totals use only the current student and merge overlapping 90-day windows once',()=>{
+  const row=(name,score,mode='MC')=>['',name,score,10,0,0,mode,'2026-12-15'];
+  const rows=[row('4A12 Ada',8),row('Ada',7),row('Bo',10),row('Ada',10,'flashcards')];
+  const local=progress.learningMerits(rows,'Ada',[],{},[],4);
+  const remote={mc:{'2026-12-14':10,'2026-12-15':9},recovered:['a','b'],mastered:['2.1'],streak:7};
+  const m=progress.mergeMerits(local,remote);
+  assert.equal(progress.achievementStats(m).mc,25);
+  assert.equal(progress.achievementStats(m).streak,7);
+  assert.equal(progress.achievementStats(progress.mergeMerits(m,local)).mc,25);
+  assert.equal(progress.achievementStats(progress.mergeMerits(m,{recovered:['b','c']})).recovered,3);
+});
+
+test('earned titles can be equipped, unknown and locked IDs fall back to level',()=>{
+  assert.equal(progress.getLevelInfo(40).level,2);
+  const normal=progress.titleCollection({},40,2,'hunter');
+  assert.equal(normal.active.id,'lv-2');
+  assert.equal(normal.auto,true);
+  assert.equal(new Set(normal.entries.map(t=>t.id)).size,normal.entries.length);
+  assert.equal(progress.titleCollection({wins:10},40,2,'hunter').active.id,'hunter');
+  assert.equal(progress.titleCollection({mastered:['26.1']},0,1,'dna').active.id,'dna');
+  assert.equal(progress.titleCollection({},500,3,'first_500').active.id,'first_500');
+  assert.equal(progress.titleCollection({},0,1,'invented').active.id,'lv-1');
+  const merged=progress.mergeLearning({room:{badge:{value:'hunter',at:10}}},{room:{badge:{value:null,at:20}}});
+  assert.equal(merged.room.badge.value,null);
+});
+
+test('pet routes respect old peak bonds, sequential milestones and per-pet appearance choices',()=>{
+  const form=progress.companionForm;
+  assert.deepEqual([0,19,20,49,50,99,100].map(n=>form('mochi',n).level),[1,1,2,2,3,3,4]);
+  assert.equal(form('mochi',0,{mc:{today:501}}).level,2);
+  const mastered=Array.from({length:20},(_,i)=>'concept'+i);
+  const m={mc:{today:500},mastered,wins:3};
+  assert.equal(form('mochi',0,m).level,5);
+  assert.equal(form('penguin-snow',0,m).level,5);
+  assert.equal(form('dog-cookie',0,m).level,4);
+  assert.equal(form('dog-cookie',0,{...m,streak:7},2).equipped,2);
+  assert.equal(form('dog-cookie',0,{...m,streak:7},0).equipped,5);
+  assert.equal(form('mochi',20,{},5).equipped,2);
+});
+
+test('raid learning replays do not duplicate concept attempts or replace a practice draft',()=>{
+  const byId=new Map([['one',{id:'one',category:'Ch.2',question:'細胞核 細胞膜'}]]);
+  const board={day:23,damage:1,attempts:[{turn:1,id:'one',at:10,correct:true}],journal:{wins:1,forms:[2],total:1,peak:1}};
+  const original={draft:{run:'stay'},history:[]};
+  const saved={...original,...progress.raidLearning(original,board,byId)};
+  assert.equal(saved.history.length,1);
+  assert.equal(saved.draft.run,'stay');
+  assert.equal(saved.merits.wins,1);
+  assert.equal(progress.raidLearning(saved,board,byId),null);
+  assert.equal(progress.mergeLearning(saved,saved).history.length,1);
+  assert.equal(progress.raidLearning(saved,{...board,day:24},byId).history.length,2);
+});

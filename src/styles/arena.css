@@ -230,3 +230,29 @@
   .raid-enemy {padding:6px}
 }
 @media(prefers-reduced-motion:reduce) {.raid-strike {display:none}}
+
+.phase-3 .raid-sky {background:radial-gradient(ellipse at 66% 66%,#f78a40,transparent 50%),linear-gradient(#220f28,#8f213d,#ed6839)}
+.phase-3 .raid-track span {background:#b42436}
+.raid-log,.raid-feed,.raid-history,.raid-guide,.raid-notes {font-size:14px;min-width:0;overflow-wrap:anywhere}
+.raid-log {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.raid-tabs {display:grid;grid-template-columns:repeat(3,1fr)}
+.pet-arena .raid-tabs button {padding:6px 2px;min-height:44px;font-size:14px}
+.pet-arena .raid-tabs button[aria-pressed=true] {background:var(--ui-ink);color:var(--ui-bg)}
+.raid-feed>div,.raid-history>div,.raid-guide summary {display:flex;align-items:center;gap:12px;border-top:var(--rule);padding:6px 0}
+.raid-feed>div:first-of-type,.raid-history>div:first-of-type,.raid-guide>details:first-of-type {margin-top:8px}
+.raid-feed time,.raid-feed>div b {font:13px var(--mono);color:var(--ui-muted)}
+.raid-feed b {margin-left:auto;flex:none}
+.raid-log small {display:block}
+.raid-log canvas {width:68px;background:#202742;flex:none}
+.raid-guide .locked canvas {filter:brightness(.22) grayscale(1);background:#eee}
+.raid-log summary,.raid-notes summary {cursor:pointer;font-weight:600}
+.raid-guide summary::after {content:'＋';margin-left:auto}
+.raid-guide details[open] summary::after {content:'−'}
+.raid-guide p,.raid-notes p {padding:8px 0;white-space:pre-line}
+.raid-notes {border:var(--rule);padding:0 12px}
+.raid-notes summary {padding:12px 0}
+.raid-notes details {border-top:var(--rule);margin-top:6px}
+.raid-notes details>div {padding:4px 0}
+.pet-arena .raid-notes button {display:block;max-width:100%;padding:0;border:none;cursor:zoom-in}
+.raid-notes img {max-height:150px;object-fit:contain}
+.raid-ranks li small {margin:0;font-size:12px}

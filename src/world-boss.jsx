@@ -9,14 +9,14 @@ export function BossEntry({onOpen,disabled}) {
     return ()=>clearTimeout(timer);
   },[day]);
   return <button type="button" className="raid-entry" onClick={onOpen} disabled={disabled}>
-    <span className="raid-stamp"><BossArt form={day%7} still/></span>
+    <span className="raid-stamp"><BossArt form={day%7} special={specialDay(day)} still/></span>
     <span><strong>每日世界 BOSS</strong><small>全校協力 · {monsters[day%7][0]}</small></span>
     <span className="raid-prize">200 金幣 <b>→</b></span>
   </button>;
 }
 
 function RaidField({board,pet,effect}) {
-  const phase=board.hp<=375?2:board.hp<=750?1:0;
+  const phase=board.hp<=375?3:board.hp<=750?2:board.hp<=1125?1:0;
   const [name,type]=monsters[board.form];
   return <div className={'raid-field phase-'+phase+(board.hp?'':' defeated')}>
     <div className="raid-sky" aria-hidden="true">
@@ -26,28 +26,95 @@ function RaidField({board,pet,effect}) {
         <path fill="#1b293e" d="M0 68h16v12h20v6h35v-3h43v4h27v6h79v-5h31v-5h74v4h28v-6h28v-7h19v26H0Z"/>
         <path fill="#88c4bb" d="M16 79h20v2H16zm55 3h43v2H71zm70 10h79v1h-79zm110-10h74v2h-74zm102-2h28v2h-28z"/>
       </svg>
-      <span className="raid-pet pet-arena-sprite" style={{backgroundImage:'url(src/cat-room-art/'+pet+'.png)'}}/>
-      <BossArt form={board.form} phase={phase}/>
+      <span className="raid-pet">{pet}</span>
+      <BossArt form={board.form} phase={phase} special={specialDay(board.day)}/>
       {effect && <div key={effect.token} className={'raid-strike '+(effect.correct?'outgoing':'incoming')}><i/><b>−1</b></div>}
     </div>
-    <div className="raid-enemy"><div><strong>{name}</strong><small>{type} · {board.hp?['潛伏','覺醒','狂暴'][phase]:'已擊敗'}</small></div>
+    <div className="raid-enemy"><div><strong>{specialDay(board.day)?'星冕 · ':''}{name}</strong><small>{type} · {board.hp?['潛伏','蛻變','覺醒','狂暴'][phase]:'已擊敗'}</small></div>
       <b>{board.hp.toLocaleString('en-US')} / 1,500 HP</b></div>
     <div className="raid-track"><span style={{width:(board.hp/15)+'%'}}/></div>
   </div>;
 }
 
-function RaidStats({board,display}) {
+function RaidStats({board,display,titles}) {
   return <details className="raid-ranks" open={!board.question}>
     <summary>傷害排行榜 <span>全校 {board.players} 人參戰</span></summary>
     {board.lastHit && <p>最後一擊　{display(board.lastHit)}</p>}
     {board.leaders.length ? <ol>{board.leaders.map((p,i)=>
-      <li key={i} className={p.mine?'mine':''}><b>{p.rank}</b><span>{display(p.name)}{p.mine?'（你）':''}</span><strong>{p.damage}</strong></li>)}</ol>
+      <li key={i} className={p.mine?'mine':''}><b>{p.rank}</b><span>{display(p.name)}{p.mine?'（你）':''}{p.badge && <small>{titles.entries.find(t=>t.id===p.badge)?.name}</small>}</span><strong>{p.damage}</strong></li>)}</ol>
       : <p>今日未有人出戰，等你打出第一擊。</p>}
     {board.players>10 && <small>顯示首 10 位，傷害相同並列。</small>}
   </details>;
 }
 
-export function WorldBoss({post,pet,display,format,openImage,zoom,play,onReward}) {
+const fieldNotes=[
+  ['噬菌體','噬菌體係感染細菌嘅病毒。圖中像腳嘅部分，靈感來自部分噬菌體用嚟附着喺細菌表面嘅尾絲。'],
+  ['病毒與細胞','病毒冇完整細胞結構，需要利用宿主細胞先可以複製。睇落圓碌碌，唔代表佢係一粒細胞。'],
+  ['真菌','真菌有細胞核，屬於真核生物。好多真菌由菌絲組成，亦有酵母等單細胞例子。'],
+  ['寄生關係','寄生生物從宿主取得養分，宿主會受損。寄生係生活方式，唔係一個分類群。'],
+  ['單細胞真核生物','草履蟲只有一個細胞，靠纖毛移動。並非所有原生生物都會令人患病。'],
+  ['螺旋形細菌','有啲細菌呈螺旋形。細菌冇由核膜包圍嘅細胞核，真菌就有。'],
+  ['免疫記憶','再次遇到相同抗原時，記憶細胞可以令特異性免疫反應更快。呢隻多眼怪就純屬虛構。']
+];
+const specialDay=day=>(day+4)%7===0;
+function RaidReview({mistakes,questions,format,openImage}) {
+  if (!mistakes?.length) return null;
+  const picture=(url,label)=>url && <button type="button" onClick={()=>openImage(url)}><img src={url} alt={label}/></button>;
+  return <details className="raid-notes raid-review">
+    <summary>今日錯題 · {mistakes.length}　查看詳解</summary>
+    <small>已加入錯題本。以下選項按原題次序排列，方便對照解釋。</small>
+    {[...mistakes].reverse().map(({id,choice,answer},i)=>{
+      const item=questions.get(id);
+      if (!item) return <p key={i}>題目 {id} 暫未載入。</p>;
+      return <details key={mistakes.length-i}>
+        <summary>{choice==null?'超時':'答錯'} · {item.category}　{format(item.question || '圖片題')}</summary>
+        {picture(item.question_img,'題圖')}
+        {Array.from({length:8},(_,idx)=>{
+          const text=item.options?.[idx] || item['opt_'+idx], image=item['opt_'+idx+'_img'];
+          if (!text && !image) return null;
+          return <div key={idx}><b>{String.fromCharCode(65+idx)} {idx===answer?'✓ 正解':idx===choice?'× 你揀咗':''} </b>
+            {format(text || '')}{picture(image,'選項圖')}</div>;
+        })}
+        <p>{format(item.explanation || item.hint || (item.explanation_img?'圖解':'暫未有詳解，請對照正確答案。'))}</p>
+        {picture(item.explanation_img,'詳解圖')}
+      </details>;
+    })}
+  </details>;
+}
+
+function RaidJournal({board,display,journal,titles}) {
+  const [page,setPage]=useState('recent');
+  const forms=journal?.forms || [];
+  return <section className="raid-log">
+    <div className="raid-tabs">{[['recent','戰況'],['history','討伐紀錄'],['guide','病原圖鑑']].map(([key,label])=>
+      <button key={key} type="button" aria-pressed={page===key} onClick={()=>setPage(key)}>{label}</button>)}</div>
+    {page==='recent' ? <>
+      <div className="raid-feed"><b>最近出擊</b>
+        {board.recent?.length ? board.recent.map((p,i)=><div key={i}>
+          <time>{new Date(p.at+28800000).toISOString().slice(11,16)}</time>
+          <span>{display(p.name)}</span><b>累計 {p.damage}</b></div>) : <p>等緊第一擊。</p>}
+      </div>
+      <RaidStats board={board} display={display} titles={titles}/>
+    </> : page==='history' ? <div className="raid-history">
+      <b>單日最高 {Math.max(board.damage,journal?.peak || 0)} 傷害 · 討伐成功 {journal?.wins || 0} 次</b>
+      <small>最近 30 場全校討伐 · 日期按香港早上 5 時起計</small>
+      {journal?.history?.length ? journal.history.map(h=>
+        <div key={h.day}><BossArt form={h.day%7} special={specialDay(h.day)} still/>
+          <span>{new Date(h.day*86400000).toISOString().slice(0,10)} · {monsters[h.day%7][0]}
+            <small>{h.players} 人 · {h.hp?'餘 '+h.hp+' HP':'已擊敗'} · 你造成 {h.damage} 傷害</small></span></div>) : <p>首場討伐結束後會喺呢度顯示。</p>}
+    </div> : <div className="raid-guide">
+      <b>已收集 {forms.length} / 7</b>
+      <small>造成至少 1 點傷害並擊敗 BOSS，即可收集。每逢星期日有星冕形態。造型屬幻想創作。</small>
+      {fieldNotes.map(([title,text],i)=><details key={title} className={forms.includes(i)?'':'locked'}>
+        <summary><BossArt form={i} still/><span>{monsters[i][0]}<small>{forms.includes(i)?title:'未收集'}</small></span></summary>
+        <p>{forms.includes(i)?text:'下次遇到佢，記得出一分力！'}</p>
+      </details>)}
+    </div>}
+  </section>;
+}
+
+export function WorldBoss({titles,questions,onProgress,post,pet,display,format,openImage,zoom,play,onReward}) {
+  const [journal,setJournal]=useState(null);
   const [board,setBoard]=useState(null), [error,setError]=useState('');
   const [pending,setPending]=useState(false), [effect,setEffect]=useState(null);
   const [now,setNow]=useState(Date.now());
@@ -61,12 +128,20 @@ export function WorldBoss({post,pet,display,format,openImage,zoom,play,onReward}
     else runtime.polling=true;
     const seq=++runtime.seq;
     try {
-      const data=await post({action:'world_boss',command,day:board?.day,turns:board?.turns,token:q?.token,choice});
+      const wantLog=!runtime.log || runtime.log.day!==board?.day || (runtime.hp===0 && !runtime.log.won) || refreshDay;
+      const data=await post({action:'world_boss',command,badge:titles.active.id,journal:!!wantLog,day:board?.day,turns:board?.turns,token:q?.token,choice});
       if (seq!==runtime.seq || !runtime.active) return;
       if (!Array.isArray(data.leaders)) throw new Error('對戰服務更新中，請稍後重試。');
       runtime.offset=data.now-Date.now();
       setNow(data.now);
       setBoard(data);
+      if (data.journal) {
+        runtime.log={day:data.day,won:!data.hp};
+        setJournal(data.journal);
+      } else if (!data.hp && runtime.log && !runtime.log.won) {
+        queueMicrotask(()=>poll.current());
+      }
+      onProgress(data);
       setError('');
       const hit=data.feedback;
       if (hit && hit.token===runtime.question) {
@@ -151,13 +226,15 @@ export function WorldBoss({post,pet,display,format,openImage,zoom,play,onReward}
               {feedback.solution.image && <button onClick={()=>openImage(feedback.solution.image)}><img src={feedback.solution.image} alt="正確選項"/></button>}</p>}
             <p>{reward}</p>
           </div>
+          {won && board.damage>0 && <small>已收集「{monsters[board.form][0]}」· 打開病原圖鑑睇生物筆記</small>}
+          <RaidReview mistakes={board.mistakes} questions={questions} format={format} openImage={openImage}/>
           {!won && !dead && <button type="button" className="raid-go" disabled={pending||refreshDay} onClick={()=>request('draw')}>
             {pending?'正在出題…':board.turns?'下一題　→':'開始挑戰　→'}</button>}
           <p>每題 60 秒，優先抽錯題，冇可用錯題就隨機出題。答啱扣 BOSS 1 HP，答錯或超時扣自己 1 HP。</p>
           <p>累積答對 10 題，陣亡或離線仍保留資格。刷新前未能擊敗 BOSS 就不派獎。</p>
         </>}
       </div>
-      <RaidStats board={board} display={display}/>
+      <RaidJournal board={board} display={display} journal={journal} titles={titles}/>
     </div>
   </section>;
 }

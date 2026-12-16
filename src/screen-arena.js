@@ -61,7 +61,7 @@ function playArenaSound(kind) {
   } catch (_) {}
 }
 
-function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWalletChange }) {
+function PetArena({ titles, questions, onProgress, learning, onBack, signedIn, userName = '', initialCoins = null, onWalletChange }) {
   const [access, setAccess] = React.useState(null);
   const [raid,setRaid]=React.useState(false);
   const [ticketRefresh,setTicketRefresh]=React.useState(0);
@@ -81,6 +81,7 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
   const [topicsError, setTopicsError] = React.useState(false);
   const [topicsRetry, setTopicsRetry] = React.useState(0);
   const [pet, setPet] = React.useState('');
+  const form=companionForm(pet,access?.peaks?.[pet] || 0,learning.merits,learning.room?.[pet]?.value);
   const [code, setCode] = React.useState('');
   const [lobbyMode, setLobbyMode] = React.useState('1v1');
   const [createWagerInput, setCreateWagerInput] = React.useState('5');
@@ -573,7 +574,7 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
   return (
     <main className="pet-arena">
       <header className="pet-arena-header">
-        <button type="button" className="pet-arena-btn-ghost" onClick={raid?()=>{setRaid(false);setTicketRefresh(n=>n+1)}:leave} disabled={pending}>
+        <button type="button" className="pet-arena-btn-ghost" onClick={raid?()=>{setRaid(false);onWalletChange?.({fresh:true});setTicketRefresh(n=>n+1)}:leave} disabled={pending}>
           <span aria-hidden="true">←</span>
           <span>{state && phase !== 'finished' && phase !== 'cancelled' && phase !== 'lobby' ? '放棄對戰' : state ? '離開房間' : '返回'}</span>
         </button>
@@ -620,7 +621,7 @@ function PetArena({ onBack, signedIn, userName = '', initialCoins = null, onWall
         </div>
       </header>
 
-      {raid ? <WorldBoss post={postCheckedMainApi_} pet={pet} display={playerDisplayName}
+      {raid ? <WorldBoss titles={titles} questions={questions} onProgress={onProgress} post={postCheckedMainApi_} pet={<EvolvedPet art={pet} level={form.equipped} route={form.route}/>} display={playerDisplayName}
         format={formatText} openImage={openImage} zoom={zoom} play={kind=>soundEnabled && playArenaSound(kind)}
         onReward={()=>{onWalletChange?.({fresh:true});setTicketRefresh(n=>n+1)}}/> : !state ? (
         <div className="pet-arena-lobby">

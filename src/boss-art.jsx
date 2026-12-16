@@ -12,9 +12,9 @@ export const monsters = [
 
 // Work in whole pixels. The tentacles are articulated along their length,
 // while the cuticle, tentacle rings and pupils each have their own palette.
-function paintMonster(ctx,form,phase,t) {
+function paintMonster(ctx,form,phase,t,special) {
   const [shadow,mid,light,fire]=monsters[form][2].split(' ').map(s=>'#'+s);
-  const ink='#16162e',deep='#292341',white='#fff8cf', eye=phase===2?'#ff795b':fire;
+  const ink='#16162e',deep='#292341',white='#fff8cf', eye=phase===3?'#ff795b':fire;
   const {sin,cos,round,PI}=Math;
   const dot=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(round(x),round(y),round(w),round(h))};
   function oval(x,y,a,b,c) {
@@ -54,6 +54,15 @@ function paintMonster(ctx,form,phase,t) {
   }
   const sway=round(3*sin(t)), cx=64,cy=47;
   ctx.clearRect(0,0,128,112);
+  // Transitions at 75%, 50% and 25% add fins, eyes and long tendrils.
+  if (phase) for (const s of [-1,1]) {
+    for (let i=0;i<phase+1;i++) {
+      const x=cx+s*(49+i*3), y=13+i*17+sway*s;
+      limb([[cx+s*12,50],[cx+s*40,46+i*3],[x,y]],6);
+      if (phase>=2) gaze(x,y,4);
+    }
+    if (phase===3) limb([[cx,50],[cx+s*42,81],[cx+s*58,73+sway],[cx+s*49,101]],5);
+  }
   // A ring of irregular luminous motes, with more sparks in the final phase.
   for(let i=0;i<16+phase*9;i++) {
     const a=i*2.399+t*.13,d=39+i%16;
@@ -145,18 +154,28 @@ function paintMonster(ctx,form,phase,t) {
       limb([[x,66],[x+i*5+sway,78],[x+i*7,89],[x+i*4-sway,96]],4);
     }
   }
+  if (special) {
+    for (let i=-2;i<=2;i++) {
+      const x=cx+i*7,y=9+Math.abs(i%2)*4;
+      dot(x-4,y-2,9,18-y,ink);
+      dot(x-3,y,7,15-y,'#f9bb45');
+      dot(x-1,y-3,3,4,white);
+    }
+    dot(cx-18,16,37,3,'#fff2ac');
+    dot(cx-3,13,7,7,ink); dot(cx-2,14,5,5,'#7af8ff');
+  }
 }
 
-export function BossArt({form,phase=0,still=false}) {
+export function BossArt({form,phase=0,still=false,special=false}) {
   const ref=useRef(null);
   useEffect(()=>{
     const ctx=ref.current.getContext('2d');
     let frame=0;
-    const render=()=>paintMonster(ctx,form,phase,frame++*Math.PI/16);
+    const render=()=>paintMonster(ctx,form,phase,frame++*Math.PI/16,special);
     render();
     if(still || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timer=setInterval(()=>{if(!document.hidden) render()},135-phase*24);
     return ()=>clearInterval(timer);
-  },[form,phase,still]);
+  },[form,phase,still,special]);
   return <canvas ref={ref} width="128" height="112" aria-hidden="true"/>;
 }

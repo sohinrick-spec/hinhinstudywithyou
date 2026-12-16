@@ -270,7 +270,7 @@ const LeaderboardTable = memo(function LeaderboardTable({ rows, type, currentUse
   );
 });
 
-const UserProfileCard = memo(function UserProfileCard({ user, userName, currentStreak, levelInfo, onLogout, onShowShop, isLoading, isLoadError = false, isMissingUser = false, isGuest = false, needsLogin = false, onRecover, recoverLabel = "重試載入" }) {
+const UserProfileCard = memo(function UserProfileCard({ titleName, openTitles, user, userName, currentStreak, levelInfo, onLogout, onShowShop, isLoading, isLoadError = false, isMissingUser = false, isGuest = false, needsLogin = false, onRecover, recoverLabel = "重試載入" }) {
   const teacher = isTeacher(userName);
   const showStatus = !isLoading && (isLoadError || isGuest || isMissingUser || needsLogin);
   return (
@@ -278,7 +278,7 @@ const UserProfileCard = memo(function UserProfileCard({ user, userName, currentS
       <div className="bio-identity">
         <span className="bio-avatar" aria-hidden="true">{Array.from(shortenName(userName) || '?')[0]}</span>
         <div><b>{shortenName(userName)}{teacher && ' · 老師'}</b>
-          <small>{isLoading ? '正在載入進度…' : user ? levelInfo.title : ''}</small>
+          {isLoading ? <small>正在載入進度…</small> : user && <button type="button" className="title-link" onClick={openTitles} aria-label={'我的稱號 · '+titleName}>Lv.{levelInfo.level}　{titleName} ›</button>}
         </div>
         <button type="button" onClick={onLogout}>登出</button>
       </div>
@@ -311,8 +311,8 @@ const UserProfileCard = memo(function UserProfileCard({ user, userName, currentS
 
       {user && !isLoading && <>
         <div className="bio-heading bio-exp">
-          <small>本級 {levelInfo.currentExp} / {levelInfo.expNeeded} 題</small>
-          <small>距離 Lv.{Math.min(levelInfo.level + 1, CONFIG.LEVEL.maxLevel)} 差 {levelInfo.questionsToNextLevel} 題</small>
+          <small>本級 {levelInfo.currentExp} / {levelInfo.expNeeded} XP</small>
+          <small>{levelInfo.level===CONFIG.LEVEL.maxLevel?'已達最高等級':'距離 Lv.'+(levelInfo.level+1)+' 差 '+levelInfo.questionsToNextLevel+' XP'}</small>
         </div>
         <progress aria-label="本級進度" value={levelInfo.progressPercent} max="100"/>
       </>}

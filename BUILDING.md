@@ -46,3 +46,11 @@ The daily PvE encounter uses the authenticated main Apps Script deployment. Incl
 The first draw creates the private `WorldBossV1` sheet. Keep it private and preserve its row order. Each participant has one row containing their outstanding question, server deadline and totals. During the next day's first write, the script completes outstanding awards and reuses the sheet. The new raid is visible from 05:00 Hong Kong time without a scheduled trigger. Award receipts live alongside the account's pet state in Users. No changes to the question source or WrongBook are required.
 
 Test on a staging sheet with school accounts. Verify that independent players see shared damage and separate deadlines, and refresh during a question to verify the existing challenge resumes. The client refreshes the leaderboard on each action, on focus and every 15 seconds while visible.
+
+## v90–v92 progression
+
+Publish the main Apps Script changes with the site. The first write after the 05:00 Hong Kong reset saves the previous board to WorldBossArchiveV1 before clearing it. Keep this sheet private with the rest of the school spreadsheet. It contains day numbers and chunks of account keys with damage totals. The journal only returns school totals and the signed-in learner's own damage. It displays the latest 30 completed encounters and computes personal bests and guide stamps over the archive. Old boards discarded before this release cannot be recovered.
+
+WorldBossV1 keeps the current day's mistakes and a short replay window for concept progress. Each accepted wrong answer or timeout also uses the existing WrongBook sheet. Correct raid answers leave spaced review rewards untouched. Guide stamps require at least one point of damage on a winning day. The existing 10-damage threshold still applies to the 200-coin payout.
+
+The versioned StudyProgress snapshot stores per-day MC totals, mastered concept keys, the highest recorded daily plan streak, collectible progress and selected looks and titles. The initial MC count uses the available 90-day scored records. Data merges preserve previous maxima and deduplicate raid events by day and turn. Appearance choices use separate timestamped slots for each pet. Boss ranks show the selected cosmetic badge from the next draw. Badge codes never affect damage or payouts.

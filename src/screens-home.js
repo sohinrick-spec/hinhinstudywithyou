@@ -128,7 +128,32 @@ function StudySheet({title, close, children}) {
   </dialog>;
 }
 
-function StartScreen({ dailyCard, petChallenge, learning, decorate, onMap, openGuide,
+function TitleGallery({titles,select,close,learning}) {
+  const [tab,setTab]=useState('成就');
+  return <StudySheet title={'我的稱號　'+titles.count+' / '+titles.entries.length} close={close}>
+    <section className="title-shelf">
+      <div className="title-worn">
+        <div><small>展示中 · {titles.auto?'跟隨等級':'自選'}</small><h3>{titles.active.name}</h3></div>
+        <button type="button" disabled={titles.auto} onClick={()=>select(null)}>跟隨等級</button>
+      </div>
+      <div className="merit-tabs">{['成就','等級','已解鎖'].map(name=>
+        <button key={name} type="button" aria-pressed={tab===name} onClick={()=>setTab(name)}>{name}</button>)}</div>
+      <p role="status">{learning.storageError?'裝置無法儲存':learning.pending?'等待同步':'進度已儲存'} · 撳已解鎖嘅稱號佩戴，下次出題時會顯示喺 BOSS 排行榜。</p>
+      <div className="merit-grid">{titles.entries.filter(t=>tab==='已解鎖'?t.value>=t.target:t.group===tab).map(t=>{
+        const unlocked=t.value>=t.target;
+        const wearing=t.id===titles.active.id;
+        return <button type="button" key={t.id} disabled={!unlocked} aria-pressed={wearing} onClick={()=>select(t.id)}>
+          <span>{wearing?'展示中':unlocked?'✓ 可佩戴':'未解鎖'}</span>
+          <b>{t.name}</b><small>{t.goal}　{t.value} / {t.target}</small>
+          <progress value={Math.min(t.value,t.target)} max={t.target} aria-label={t.goal}/>
+        </button>;
+      })}</div>
+      <p>MC 由現有近 90 日已同步嘅計分紀錄開始累積。曾掌握嘅概念同已解鎖嘅稱號會保留。錯題回收由今版開始計。</p>
+    </section>
+  </StudySheet>;
+}
+
+function StartScreen({ addMerits, dailyCard, petChallenge, learning, decorate, onMap, openGuide,
   onStart, onQuickStart, onShowFlashcards, lastSavedScopeLabel = '',
   leaderboardData, userName, setUserName,
   isGuest, setIsGuest, onShowShop, onShowLeaderboard,
@@ -143,6 +168,7 @@ function StartScreen({ dailyCard, petChallenge, learning, decorate, onMap, openG
   const [preview,setPreview] = useState(null);
   const pet = preview?.owner === userName ? preview : null;
   const [pane,setPane] = useState('practice');
+  const [showTitles,setShowTitles]=useState(false);
   const [tasksOpen,setTasksOpen] = useState(false);
   const [revisionMethod, setRevisionMethod] = React.useState(null); // null | 'flashcards' | 'mcq'
   const [fcDirection, setFcDirection] = React.useState(() => {
@@ -159,6 +185,11 @@ function StartScreen({ dailyCard, petChallenge, learning, decorate, onMap, openG
   React.useEffect(() => { setRevisionMethod(null); }, [userName]);
   const user = useMemo(() => findUser(leaderboardData, userName), [leaderboardData, userName]);
   const levelInfo = getLevelInfo(user?.totalQuestions || 0);
+  const titles=titleCollection(learning.merits,user?.totalQuestions || 0,levelInfo.level,learning.room?.badge?.value);
+  const form=pet && companionForm(pet.art,pet.peak,learning.merits,learning.room?.[pet.art]?.value);
+  useEffect(()=>{
+    if (pet) addMerits({bond:pet.best});
+  },[pet,addMerits]);
   const isSignedInProfile = !!userName && userName !== "訪客 (未登入)";
   const isProfileLoading = isSignedInProfile && !leaderboardData && (profileLoading || !profileError);
   const isProfileError = isSignedInProfile && !!profileError;
@@ -499,8 +530,8 @@ function StartScreen({ dailyCard, petChallenge, learning, decorate, onMap, openG
             </section>
             {pet && !learning.draft && !myAssignments?.pending?.length && !isProfileError && (
               <button type="button" className="home-room" aria-label="查看寵物成長" onClick={()=>setPane('pet')}>
-                <HabitatScene room={roomOptions(learning)} pet={pet} level={petStage(pet.peak).level}/>
-                <span><b>{pet.name}</b><small>{petStage(pet.peak).title} · 最高親密度 {pet.peak}</small></span>
+                <HabitatScene room={roomOptions(learning)} pet={pet} level={form.equipped} route={form.route}/>
+                <span><b>{pet.name}</b><small>{form.title} · 最高親密度 {pet.peak}</small></span>
               </button>
             )}
           </div>
@@ -510,7 +541,7 @@ function StartScreen({ dailyCard, petChallenge, learning, decorate, onMap, openG
                 user={user}
                 userName={userName}
                 currentStreak={currentStreak}
-                levelInfo={levelInfo}
+                levelInfo={levelInfo} titleName={titles.active.name} openTitles={()=>setShowTitles(true)}
                 isLoading={isProfileLoading}
                 isLoadError={isProfileError && !profileNeedsLogin}
                 isMissingUser={isProfileMissing}
@@ -521,6 +552,7 @@ function StartScreen({ dailyCard, petChallenge, learning, decorate, onMap, openG
                 onLogout={signOut}
                 onShowShop={onShowShop}
               />
+              {showTitles && <TitleGallery titles={titles} learning={learning} select={id=>decorate('badge',id)} close={()=>setShowTitles(false)}/>}
               {profileNeedsLogin && (
                 <div className="pt-1 text-center">
                   <div id="googleSignInDiv" className="flex justify-center min-h-11"></div>
@@ -551,7 +583,7 @@ function StartScreen({ dailyCard, petChallenge, learning, decorate, onMap, openG
                 {isSignedInProfile && !isGuest && !isProfileError && <small>點擊寵物互動</small>}
               </div>
               {isSignedInProfile && !isGuest && !isProfileLoading && !isProfileError ? (
-                <PetRoom pet={pet} showPet={setPreview} learning={learning} decorate={decorate} openGuide={openGuide} key={userName} userName={userName} demo={petRoomDemo} profileLevel={levelInfo.level} onWalletChange={onRetryProfile} />
+                <PetRoom form={form} pet={pet} showPet={setPreview} learning={learning} decorate={decorate} openGuide={openGuide} key={userName} userName={userName} demo={petRoomDemo} profileLevel={levelInfo.level} onWalletChange={onRetryProfile} />
               ) : (
                 <div className="rounded-2xl p-5 text-center bg-gradient-to-br from-indigo-50/90 to-purple-50/80 dark:from-slate-800/90 dark:to-indigo-950/50 border border-indigo-100 dark:border-slate-700 space-y-2.5">
                   <div className="text-3xl">🐾</div>
@@ -765,7 +797,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
     const peakBond = index => Math.max(
       bonds[index] ?? 0, state.peakBonds?.[index] ?? 0, index < bonds.length - 1 ? 100 : 0
     );
-    showPet({owner:userName, art:activeCat.art, name:petName(activeCat), peak:peakBond(selected)});
+    showPet({owner:userName, art:activeCat.art, name:petName(activeCat), peak:peakBond(selected), best:Math.max(...bonds.map((_,i)=>peakBond(i))), activity});
     const trophyCounts = bonds.map((_, index) =>
       trophies.filter(([goal]) => peakBond(index) >= goal).length);
     const trophyCount = trophyCounts[selected];
@@ -1130,7 +1162,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
   };
 }
 
-function PetRoom({ userName, demo, profileLevel, onWalletChange, learning, decorate, openGuide, pet, showPet }) {
+function PetRoom({ form, userName, demo, profileLevel, onWalletChange, learning, decorate, openGuide, pet, showPet }) {
   const root = React.useRef(null);
   const refreshWallet = React.useRef(onWalletChange);
   const currentLevel = React.useRef(profileLevel);
@@ -1142,6 +1174,6 @@ function PetRoom({ userName, demo, profileLevel, onWalletChange, learning, decor
   }, [demo, userName, showPet]);
   return <>
     <div ref={root} />
-    {pet && <PetHabitat pet={pet} learning={learning} decorate={decorate} openGuide={openGuide}/>}
+    {pet && <PetHabitat form={form} pet={pet} learning={learning} decorate={decorate} openGuide={openGuide}/>}
   </>;
 }

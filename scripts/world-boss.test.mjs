@@ -6,6 +6,7 @@ import {randomUUID} from 'node:crypto';
 
 class Sheet {
   constructor(rows=[]) { this.rows=rows }
+  appendRow(row){this.rows.push(row)}
   getLastRow(){ return this.rows.length }
   getMaxRows(){ return 1000 }
   getRange(row,col,n=1,width=1) {
@@ -28,13 +29,14 @@ function fixture() {
     [{id:'old',question:'Past',options:['x','',''],opt_2_img:'https://img.test/old',correctIndex:2}],
     [{id:'old',before:{opt_2_img:'https://img.test/old'},after:{opt_2_img:'https://img.test/fixed'}}]];
   const ctx=vm.createContext({
-    Date:{now:()=>now},jsonOut:x=>x, Utilities:{getUuid:randomUUID},SpreadsheetApp:{flush(){}},
+    Date:class extends Date {static now(){return now}},jsonOut:x=>x, Utilities:{getUuid:randomUUID},SpreadsheetApp:{flush(){}},
     CacheService:{getScriptCache:()=>({get:k=>cache.get(k),put:(k,v)=>cache.set(k,v),putAll:obj=>Object.entries(obj).forEach(([k,v])=>cache.set(k,v))})},
     UrlFetchApp:{fetchAll:()=>{assert.ok(!locked);return feed.map(rows=>({getContentText:()=>JSON.stringify(rows)}))}},
     LockService:{getScriptLock:()=>({tryLock:()=>{assert.ok(!locked);return locked=true},releaseLock:()=>{locked=false}})}
   });
   const main=fs.readFileSync('backend/MainBackend_Unified.gs','utf8');
   vm.runInContext([main.slice(main.indexOf('function canonicalKey_'),main.indexOf('function sameStudent_')),
+    main.slice(main.indexOf('function getWrongBookSheet('),main.indexOf('function addDailyWrongBookRemoval_')),
     fs.readFileSync('backend/PetRoom.gs','utf8'),fs.readFileSync('backend/WorldBoss.gs','utf8')].join('\n'),ctx);
   const status=i=>ctx.worldBoss_(doc,users[i],{command:'status'});
   const draw=i=>{const s=status(i);return ctx.worldBoss_(doc,users[i],{command:'draw',day:s.day,turns:s.turns})};
@@ -43,7 +45,8 @@ function fixture() {
     const row=sheets.WorldBossV1.rows[i+1];
     row[0]=JSON.stringify({...JSON.parse(row[0]),...patch});
   };
-  return {status,draw,answer,change,wallet,ctx,doc,users,advance:ms=>now+=ms,coins:()=>wallet.rows.slice(1).map(r=>r[4])};
+  const journal=i=>ctx.worldBoss_(doc,users[i],{command:'status',journal:true}).journal;
+  return {status,draw,answer,change,wallet,ctx,doc,users,wrong,journal,advance:ms=>now+=ms,coins:()=>wallet.rows.slice(1).map(r=>r[4])};
 }
 
 test('private wrong-book questions preserve image indexes and use random fallback only when needed',()=>{
@@ -163,4 +166,80 @@ test('an interrupted award completes after the reset without paying the first wa
   assert.deepEqual(b.coins(),[230,230,30]);
   assert.ok(b.draw(0).question);
   assert.deepEqual(b.coins(),[230,230,30]);
+});
+
+test('wrong or timed-out attempts reach only the owner’s review and wrong book once',()=>{
+  const b=fixture(), s=b.draw(0);
+  const missed=b.answer(0,s,0);
+  assert.equal(missed.mistakes[0].answer,2);
+  assert.equal(missed.mistakes[0].choice,0);
+  b.answer(0,s,0);
+  assert.equal(b.wrong.rows[1][4],1);
+  assert.equal(b.status(1).mistakes.length,0);
+  assert.equal(b.status(1).attempts.length,0);
+  const t=b.draw(2);
+  b.advance(60000);
+  assert.equal(b.status(2).mistakes[0].choice,null);
+  assert.equal(b.wrong.rows.at(-1)[1],t.question.id);
+  assert.equal(b.status(2).attempts.length,1);
+  assert.equal(b.wrong.rows.at(-1)[4],1);
+  assert.equal(b.draw(2).question.fromBook,true);
+});
+
+test('journal archives a kill once, keeps personal best and limits each guide to contributors',()=>{
+  const b=fixture(), s=b.draw(0);
+  b.draw(1);
+  b.change(0,{damage:2});
+  b.change(1,{damage:1497});
+  b.answer(0,s,2);
+  assert.equal(b.journal(0).forms[0],s.form);
+  assert.equal(b.journal(0).wins,1);
+  assert.equal(b.journal(0).peak,3);
+  assert.equal(b.journal(2).wins,0);
+  assert.equal(b.journal(2).forms.length,0);
+  assert.equal(b.coins()[0],30);
+  b.advance(300000);
+  assert.equal(b.journal(0).history.length,1);
+  const today=b.draw(0);
+  b.answer(0,today,2);
+  assert.equal(b.journal(0).total,4);
+  assert.equal(b.journal(0).peak,3);
+  assert.equal(b.journal(1).history[0].damage,1497);
+  assert.equal(b.journal(2).history[0].damage,0);
+  assert.equal(JSON.stringify(b.journal(0)).includes('sub-'),false);
+  b.advance(86400000);
+  b.draw(0);
+  assert.equal(b.journal(0).history[0].hp,1499);
+  assert.equal(b.journal(0).wins,1);
+  assert.equal(b.journal(0).history.length,2);
+  assert.equal(b.journal(0).total,4);
+});
+
+test('recent attacks show server names, cumulative damage and selected title codes only',()=>{
+  const b=fixture(), day=b.status(0).day;
+  const s=b.ctx.worldBoss_(b.doc,b.users[0],{command:'draw',badge:'lv-3',day,turns:0});
+  b.answer(0,s,2);
+  b.advance(1200);
+  const second=b.draw(1);
+  const latest=b.answer(1,second,second.question.id==='old'?2:1);
+  assert.equal(latest.recent[0].name,'Bo');
+  assert.equal(latest.recent[1].damage,1);
+  assert.equal(latest.leaders.find(p=>p.name==='Ada').badge,'lv-3');
+  assert.equal(latest.journal,undefined);
+  assert.equal(JSON.stringify(latest.recent).includes('sub-'),false);
+  assert.equal(b.status(2).mistakes.length,0);
+});
+
+test('rollover can retry after archive succeeded but clearing the daily sheet failed',()=>{
+  const b=fixture();
+  b.answer(0,b.draw(0),2);
+  const sheet=b.doc.getSheetByName('WorldBossV1');
+  const get=sheet.getRange.bind(sheet);
+  sheet.getRange=(...args)=>({...get(...args),clearContent(){throw new Error('lost connection')}});
+  b.advance(300000);
+  assert.throws(()=>b.draw(0),/lost connection/);
+  sheet.getRange=get;
+  b.draw(0);
+  assert.equal(b.doc.getSheetByName('WorldBossArchiveV1').getLastRow(),2);
+  assert.equal(b.journal(0).total,1);
 });

@@ -37,116 +37,15 @@ const CONFIG = {
   ]
 };
 
+// Numeric levels and experience boundaries are unchanged.
 const LEVEL_TITLES = [
-  { min: 99, name: '演化樹終點站' },
-  { min: 98, name: '全球生態平衡' },
-  { min: 97, name: '生物圈觀察者' },
-  { min: 96, name: '物種多樣性指' },
-  { min: 95, name: '系統發生標本' },
-  { min: 94, name: '自然選擇適者' },
-  { min: 93, name: '共同演化伴侶' },
-  { min: 92, name: '適應性輻射區' },
-  { min: 91, name: '分子演化鐘' },
-  { min: 90, name: '基因頻率漂移' },
-
-  { min: 89, name: '生殖隔離屏障' },
-  { min: 88, name: '族群負載上限' },
-  { min: 87, name: '生態棲位重疊' },
-  { min: 86, name: '營養級能量流' },
-  { min: 85, name: '孟德爾遺傳比' },
-  { min: 84, name: '多基因表現型' },
-  { min: 83, name: '性聯遺傳因子' },
-  { min: 82, name: '染色體易位者' },
-  { min: 81, name: '端粒長度恆定' },
-  { min: 80, name: '表觀遺傳靜音' },
-
-  { min: 79, name: '操縱組調節中' },
-  { min: 78, name: '核型分析樣本' },
-  { min: 77, name: '點突變修復隊' },
-  { min: 76, name: '胚胎誘導大師' },
-  { min: 75, name: '原腸胚凹陷區' },
-  { min: 74, name: '囊胚腔擴張中' },
-  { min: 73, name: '受精卵全能性' },
-  { min: 72, name: '配子減數完成' },
-  { min: 71, name: '同源染色對合' },
-  { min: 70, name: '聯會交叉互換' },
-
-  { min: 69, name: '免疫記憶效應' },
-  { min: 68, name: 'B細胞克隆選' },
-  { min: 67, name: '輔助 T 識別' },
-  { min: 66, name: '抗體重鏈重組' },
-  { min: 65, name: '巨噬趨性運動' },
-  { min: 64, name: '補體系統激活' },
-  { min: 63, name: '體內穩態常數' },
-  { min: 62, name: '下視丘溫控位' },
-  { min: 61, name: '負回饋調節環' },
-  { min: 60, name: '胰島素受體鎖' },
-
-  { min: 59, name: '腎元超濾作用' },
-  { min: 58, name: '肺泡氣體交換' },
-  { min: 57, name: '血紅素帶氧態' },
-  { min: 56, name: '動作電位閾值' },
-  { min: 55, name: '突觸小泡釋放' },
-  { min: 54, name: '神經跳躍傳導' },
-  { min: 53, name: '心肌間盤連線' },
-  { min: 52, name: '韌皮部壓力流' },
-  { min: 51, name: '木質部導管化' },
-  { min: 50, name: '程序性胞凋亡' },
-
-  { min: 49, name: '細胞週期停滯' },
-  { min: 48, name: '紡錘絲動點位' },
-  { min: 47, name: '著絲點分裂態' },
-  { min: 46, name: '染色質濃縮中' },
-  { min: 45, name: '中心體複製點' },
-  { min: 44, name: '真核內共生態' },
-  { min: 43, name: '阿米巴式偽足' },
-  { min: 42, name: '眼蟲趨光導航' },
-  { min: 41, name: '鞭毛旋轉馬達' },
-  { min: 40, name: '肽聚醣厚壁菌' },
-
-  { min: 39, name: '質體抗藥載體' },
-  { min: 38, name: '噬菌體溶菌環' },
-  { min: 37, name: '細胞骨架微管' },
-  { min: 36, name: '葉綠體類囊體' },
-  { min: 35, name: '粒線體嵴摺疊' },
-  { min: 34, name: '溶體水解反應' },
-  { min: 33, name: '高基氏體分選' },
-  { min: 32, name: '內質網運輸網' },
-  { min: 31, name: '核糖體大次單' },
-  { min: 30, name: '磷脂雙層流體' },
-
-  { min: 29, name: '選擇性通透膜' },
-  { min: 28, name: '鈉鉀幫浦極化' },
-  { min: 27, name: '外顯子拼接中' },
-  { min: 26, name: '內含子切除位' },
-  { min: 25, name: '反密碼子配對' },
-  { min: 24, name: '轉運 RNA 載體' },
-  { min: 23, name: '密碼子轉譯流' },
-  { min: 22, name: 'RNA 聚合酶軌' },
-  { min: 21, name: '引子結合序列' },
-  { min: 20, name: 'DNA 雙螺旋鏈' },
-
-  { min: 19, name: '鹼基對氫鍵結' },
-  { min: 18, name: '脫氧核苷酸單' },
-  { min: 17, name: '蛋白質四級構' },
-  { min: 16, name: '胜肽鏈摺疊態' },
-  { min: 15, name: '高能磷酸鍵結' },
-  { min: 14, name: '兩性胺基酸離' },
-  { min: 13, name: '親水性磷酸頭' },
-  { min: 12, name: '疏水性脂類尾' },
-  { min: 11, name: '五碳糖支架位' },
-  { min: 10, name: '嘌呤嘧啶配對' },
-
-  { min: 9, name: '單醣縮合產物' },
-  { min: 8, name: '生化催化活化' },
-  { min: 7, name: '有機小分子湯' },
-  { min: 6, name: '生物單體雛形' },
-  { min: 5, name: '大氣還原成分' },
-  { min: 4, name: '碳骨架建構中' },
-  { min: 3, name: '前生物化學態' },
-  { min: 2, name: '米勒實驗產物' },
-  { min: 1, name: '原始生命前緣' }
-];
+  [100,'教科書都要問我'],[90,'細胞界終身教授'],[80,'全校供應 ATP'],
+  [70,'生物鐘校時師'],[60,'演化論老行尊'],[50,'食物鏈頂層住戶'],
+  [40,'核糖體廠長'],[30,'染色體點算員'],[25,'免疫系統保安隊長'],
+  [20,'線粒體發電王'],[15,'有絲分裂咁忙'],[10,'酵素加速中'],
+  [7,'葉綠體曬命員'],[5,'顯微鏡調焦師'],[3,'細胞膜看更'],
+  [2,'燒杯洗碗工'],[1,'啱啱瞓醒嘅細胞']
+].map(([min,name])=>({min,name}));
 
 const SHOP_ITEMS = [
   {
@@ -174,12 +73,34 @@ const ALL_CHAPTERS = (() => {
   return arr;
 })();
 
-/* 🆕 成就徽章資料提升至模組層級，避免每次 render 重建 */
+// Each title points to a visible count. Old completion thresholds retain
+// their IDs and are measured with the original level progress counter.
 const ACHIEVEMENT_TIERS = [
-  { id: 'first_100',  label: '初心者',      desc: '累計完成 100 題',  target: 100,  icon: '🌱', color: 'green' },
-  { id: 'first_500',  label: '勤奮學徒',    desc: '累計完成 500 題',  target: 500,  icon: '🌿', color: 'blue' },
-  { id: 'first_1000', label: '熟練生物人',  desc: '累計完成 1000 題', target: 1000, icon: '🌳', color: 'purple' },
-  { id: 'first_2000', label: '生物大師',    desc: '累計完成 2000 題', target: 2000, icon: '🏆', color: 'orange' }
+  ['first_100','溫咗先瞓','xp',100,'累積 XP'],
+  ['first_500','有溫書嘅證人','xp',500,'累積 XP'],
+  ['first_1000','題庫常住居民','xp',1000,'累積 XP'],
+  ['first_2000','溫書界長跑王','xp',2000,'累積 XP'],
+  ['sprout','答啱一題先','mc',1,'MC 答啱題數'],
+  ['hundred','百發有中','mc',100,'MC 答啱題數'],
+  ['factory','答案製造機','mc',500,'MC 答啱題數'],
+  ['legend','題庫見到我都攰','mc',5000,'MC 答啱題數'],
+  ['concept','滲透入腦','concepts',1,'曾掌握概念'],
+  ['mind','腦容量擴建中','concepts',10,'曾掌握概念'],
+  ['scholar','知識多到要分裂','concepts',30,'曾掌握概念'],
+  ['steady','星期日都開工','streak',7,'連續完成每日計劃天數'],
+  ['month','生物鐘叫我溫書','streak',30,'連續完成每日計劃天數'],
+  ['pal','寵物御用按摩師','bond',20,'寵物最高親密度'],
+  ['keeper','全職鏟屎官','bond',100,'寵物最高親密度'],
+  ['firstHit','路過打一下','peak',1,'BOSS 單日傷害'],
+  ['snack','BOSS 當我係蚊','peak',10,'BOSS 單日傷害'],
+  ['strong','抗體加班中','peak',100,'BOSS 單日傷害'],
+  ['win','免疫系統援軍','wins',1,'有造成傷害嘅討伐勝場'],
+  ['hunter','病原體黑名單常客','wins',10,'有造成傷害嘅討伐勝場'],
+  ['collector','圖鑑集郵局局長','forms',7,'收集 BOSS 種類'],
+  ['rescue','錯題回收員','recovered',10,'已重溫答啱嘅不同錯題'],
+  ['recycle','錯題回收站站長','recovered',100,'已重溫答啱嘅不同錯題'],
+  ['dna','DNA 拆得掂','dna',1,'曾掌握「核酸與複製」'],
+  ['cells','細胞界地產代理','cells',1,'曾掌握「細胞結構」']
 ];
 
 /* 🆕 班級正確率分布區間提升至模組層級 */

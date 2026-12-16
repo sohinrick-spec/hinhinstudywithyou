@@ -123,7 +123,11 @@ function issueArenaTicket_(user, state, rawCoins) {
     sub: user.sub, name: user.name, coins, pets, expires: Date.now() + 15 * 60 * 1000
   })).getBytes());
   const signature = encode(Utilities.computeHmacSha256Signature(body, secret));
-  return { arenaUrl, pets, coins, playerName: user.name, ticket: body + '.' + signature };
+  const peaks=Object.fromEntries(pets.map(({id})=>{
+    const i=state.owned.indexOf(id);
+    return [id,Math.max(state.peakBonds?.[i] || 0,state.bonds?.[i] || 0,i<state.owned.length-1?100:0)];
+  }));
+  return { arenaUrl, pets, peaks, coins, playerName: user.name, ticket: body + '.' + signature };
 }
 
 function writePetWalletRow_(sheet, rowIdx0, nextCoins, nextState) {

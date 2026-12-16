@@ -35,7 +35,7 @@ const SHARED_CORE_EXPORTS = [
   'getSimulationsForCategory', 'LoadingImage', 'KPICard', 'DonutChart', 'RadarChart',
   'LineChart', 'BarChart', 'MasteryMatrix', 'ChapterMasteryGrid', 'CollapsibleSection',
   'DailyTrendChart', 'QuestionScopeSelector', 'StatsScreen', 'petRoomCatalog',
-  'shuffleArray', 'preloadImage', 'playQuizSound'
+  'EvolvedPet', 'companionForm', 'shuffleArray', 'preloadImage', 'playQuizSound'
 ];
 
 const LAZY_CHUNKS = {

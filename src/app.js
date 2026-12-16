@@ -129,7 +129,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
 
   const {scoreQueue, pendingSubmitCount, saveScoreQueue, uploadPendingScores, queueAssignment} =
     useSubmissions(userName, isGuest, isOnline, toast, refetchLeaderboard, currentRunScore, setCurrentRunSubmittedAt);
-  const {plan, record, checkpoint, follow, learning, decorate} = useDailyLearning(userName, questionPool, wrongBook,
+  const {plan, record, checkpoint, follow, learning, decorate, addMerits, recordRaid, byId} = useDailyLearning(userName, questionPool, wrongBook,
     gameState, leaderboardData || leaderboardError, bankSource);
   const runId = useRef(null);
   const runOwner = useRef(null);
@@ -657,6 +657,9 @@ const [mySkipCards, setMySkipCards] = useState(0);
 
     if (!isSkipped && !isCorrect) setComboCount(0); // 答錯歸零 combo
 
+    if (isCorrect && !isSkipped && wrongBook[getQuestionId(currentQ)]) {
+      addMerits({recovered:[getQuestionId(currentQ)]});
+    }
     if (isWrongBookMode && !isSkipped) {
       const info = recordReviewAnswer(currentQ, isCorrect);
       if (info.early) {
@@ -696,7 +699,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     };
     if (study && !activeAssignment && isCorrect === false) nextStep.current = advance;
     else advance();
-  }, [finishPractice, study, gameState, isSpeedrun, speedrunTimeLimitMs, speedrunTargetCorrect, finishSpeedrun, recordAnswerTime, questions, currentIndex, results, comboCount, isWrongBookMode, recordReviewAnswer, toast, userName, isGuest, refetchLeaderboard, addWrong, timerStart, settings, getCheatReport, submitGameResult, activeAssignment, queueAssignment, wrongBook, record]);
+  }, [finishPractice, addMerits, study, gameState, isSpeedrun, speedrunTimeLimitMs, speedrunTargetCorrect, finishSpeedrun, recordAnswerTime, questions, currentIndex, results, comboCount, isWrongBookMode, recordReviewAnswer, toast, userName, isGuest, refetchLeaderboard, addWrong, timerStart, settings, getCheatReport, submitGameResult, activeAssignment, queueAssignment, wrongBook, record]);
 
   const handleUseSkipCard = useCallback(async () => {
     if (gameState !== 'playing' || skipRequestRef.current || lastSubmittedIndexRef.current >= currentIndex) return;
@@ -1067,7 +1070,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
         {gameState === 'start' && (
           <motion.div key="start" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="w-full flex justify-center">
             <StartScreen
-              learning={learning} decorate={decorate}
+              learning={learning} decorate={decorate} addMerits={addMerits}
               onMap={()=>setGameState('knowledge')} openGuide={()=>setGameState('guide')}
               petChallenge={plan?.challenge?.length ? <button type="button" className="w-full rounded-xl p-3 bg-amber-100 text-amber-950 text-sm font-bold"
                 onClick={() => startSession(null, null, plan.challenge, true)}>
@@ -1120,6 +1123,8 @@ const [mySkipCards, setMySkipCards] = useState(0);
 
         {gameState === 'pet-arena' && (
           <PetArena
+            questions={byId} onProgress={recordRaid} learning={learning}
+            titles={titleCollection(learning.merits,currentUser?.totalQuestions || 0,getLevelInfo(currentUser?.totalQuestions || 0).level,learning.room?.badge?.value)}
             key="pet-arena"
             signedIn={Boolean(userName && !isGuest && userName !== "訪客 (未登入)")}
             userName={userName}

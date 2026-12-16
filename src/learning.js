@@ -81,6 +81,102 @@ function readLearning(key) {
   try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
 }
 
+// Lifetime unlocks are monotonic. One maximum per HK date avoids counting the
+// same 90-day window again on every device or when old rows are archived.
+function mergeMerits(a={},b={}) {
+  const mc={...a.mc};
+  for (const [date,n] of Object.entries(b.mc || {})) mc[date]=Math.max(mc[date] || 0,n);
+  const peak=k=>Math.max(a[k] || 0,b[k] || 0);
+  return {mc,
+    recovered:[...new Set([...(a.recovered || []),...(b.recovered || [])])].sort().slice(0,100),
+    mastered:[...new Set([...(a.mastered || []),...(b.mastered || [])])],
+    streak:peak('streak'),bond:peak('bond'),wins:peak('wins'),peak:peak('peak'),total:peak('total'),
+    forms:[...new Set([...(a.forms || []),...(b.forms || [])])]};
+}
+
+function learningMerits(records,name,pool,book,history,streak) {
+  const mc={};
+  for (const row of getStudentRecords(records,name)) {
+    const score=parseScoreTotal(row)?.score;
+    const date=extractRecordDateStr(row);
+    if (date && score) mc[date]=(mc[date] || 0)+score;
+  }
+  const mastered=[];
+  if (pool.length && history?.length && book) {
+    const {chapters}=conceptIndex(pool,history,book);
+    for (const chapter of chapters.values()) for (const t of chapter.topics) {
+      if (conceptLevel(t)==='已掌握') mastered.push(t.key);
+    }
+  }
+  return {mc,mastered,streak};
+}
+
+function raidLearning(data,board,byId) {
+  const events=new Map((data.history || []).map(h=>[h.event,h]));
+  const learned=new Set(data.learned || []);
+  let changed=false;
+  for (const row of board.attempts || []) {
+    const event='raid-'+board.day+'-'+row.turn;
+    if (events.has(event)) continue;
+    const q=byId.get(row.id);
+    if (!q) continue;
+    const concept=questionConcept(q).key;
+    if (concept && row.correct) learned.add(concept);
+    events.set(event,{event,at:row.at,id:row.id,category:q.category,correct:row.correct});
+    changed=true;
+  }
+  const merits=mergeMerits(data.merits,{...board.journal,peak:Math.max(board.damage,board.journal?.peak || 0)});
+  if (!changed && JSON.stringify(merits)===JSON.stringify(data.merits)) return null;
+  return {merits,learned:[...learned],history:[...events.values()].sort((a,b)=>a.at-b.at).slice(-150)};
+}
+
+function achievementStats(merits={},xp=0) {
+  return {...merits, xp, dna:Number(merits.mastered?.includes('26.1') || false),
+    cells:Number(merits.mastered?.includes('2.1') || false), mc:Object.values(merits.mc || {}).reduce((n,v)=>n+v,0),
+    concepts:merits.mastered?.length || 0, forms:merits.forms?.length || 0,
+    recovered:merits.recovered?.length || 0};
+}
+
+function titleCollection(merits,xp,level,selected) {
+  const stats=achievementStats(merits,xp);
+  const entries=ACHIEVEMENT_TIERS.map(([id,name,key,target,goal])=>
+    ({id,name,target,goal,value:stats[key] || 0,group:'成就'}));
+  for (const {min,name} of [...LEVEL_TITLES].reverse()) {
+    entries.push({id:'lv-'+min,name,value:level,target:min,goal:'等級',group:'等級'});
+  }
+  const available=entries.filter(t=>t.value>=t.target);
+  const chosen=available.find(t=>t.id===selected);
+  const active=chosen || available[available.length-1];
+  return {entries,active,auto:!chosen,count:available.length};
+}
+
+// All 24 pets follow one of three lines. Old affinity milestones remain
+// alternative ways to unlock the first four looks for that particular pet.
+function companionForm(art,peak,merits,choice) {
+  const route=/^(otter|penguin|snake|sora|yuki|ramune)/.test(art)?'tide':
+    /^(dog|hamster|rabbit|mikan|kinako|anzu)/.test(art)?'leaf':'star';
+  const stats=achievementStats(merits);
+  const [line,goal,value,target]={
+    leaf:['森林','連續完成每日計劃',stats.streak,7],
+    tide:['潮汐','曾掌握概念',stats.concepts,20],
+    star:['星空','有貢獻嘅討伐勝場',stats.wins,3]
+  }[route];
+  const stages=[
+    ['幼年','領養寵物',1,1,0],
+    ['成長期','MC 答啱',stats.mc,100,20],
+    ['成熟期','曾掌握概念',stats.concepts,10,50],
+    ['進化期','MC 答啱',stats.mc,500,100],
+    [line+'守護者',goal,value || 0,target]
+  ];
+  let level=0;
+  const steps=stages.map(([name,goal,value,target,bond],index)=>{
+    if (index===level && (value>=target || (bond!=null && peak>=bond))) level++;
+    return {name,goal,value,target,bond,unlocked:level>index};
+  });
+  const equipped=Number.isInteger(choice) && choice>0 && choice<=level ? choice : level;
+  return {line,route,steps,level,equipped,title:steps[equipped-1].name,next:steps[level]};
+}
+
 function mergeLearning(local, remote) {
   const rows = new Map();
   for (const h of [...(remote.history || []), ...(local.history || [])]) {
@@ -99,7 +195,7 @@ function mergeLearning(local, remote) {
   for (const [slot,item] of Object.entries(local.room || {})) {
     if (!room[slot] || item.at >= room[slot].at) room[slot] = item;
   }
-  return {...newest, room, learned:[...new Set([...(remote.learned || []), ...(local.learned || [])])],
+  return {...newest, merits:mergeMerits(local.merits,remote.merits), room, learned:[...new Set([...(remote.learned || []), ...(local.learned || [])])],
     fixed:plans[0], draft:draft.draft, draftAt:draft.draftAt,
     day:daily.day, streak:daily.streak, last:daily.last,
     decorations:[...new Set([...(remote.decorations || []), ...(local.decorations || [])])].slice(-30),
@@ -264,8 +360,20 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
   const decorate = useCallback((slot,value) => {
     save({room:{...state.data.room,[slot]:{at:Date.now(),value}}});
   }, [state,save]);
-  return {plan, record, checkpoint, follow:saved.follow, decorate,
-    learning:{history:saved.history, learned:saved.learned, room:saved.room, decorations:saved.decorations,
+  const addMerits=useCallback(next=>{
+    const merits=mergeMerits(state.data.merits,next);
+    if (JSON.stringify(merits)!==JSON.stringify(state.data.merits)) save({merits});
+  },[state,save]);
+  useEffect(()=>{
+    if (!cloud || !state.ready || screen!=='start' || !ready?.users) return;
+    addMerits(learningMerits(ready.records,userName,pool,ready.wrongBook || book,saved.history,saved.streak));
+  },[cloud,state.ready,screen,ready,userName,pool,book,saved.history,saved.streak,addMerits]);
+  const recordRaid=useCallback(board=>{
+    const patch=raidLearning(state.data,board,byId);
+    if (patch) save(patch);
+  },[state,byId,save]);
+  return {plan, record, checkpoint, addMerits, recordRaid, byId, follow:saved.follow, decorate,
+    learning:{merits:saved.merits, history:saved.history, learned:saved.learned, room:saved.room, decorations:saved.decorations,
       pending:state.pending, storageError:state.storageError, draft:saved.draft}};
 
 }
