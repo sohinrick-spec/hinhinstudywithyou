@@ -1,0 +1,42 @@
+# PROGRESS — 軒軒陪你溫Bio
+
+**而家由邊個改緊：** 無
+**上次核對 GitHub main：** 2026-12-16 `2341e300d73d5a27149f21ae520122b6c320d719`
+
+**最新提交版本：** `2026.12.16.v92`（commit `2341e30`，喺 GitHub `main`）
+**而家做緊嘅功能：** 未有（見 `SPEC.md`）
+
+> 規則：每次收工都要喺「完成紀錄」最上面加一行。對話入面嘅記憶唔算數，已推送修改以更新後嘅 `git log origin/main` 為準，呢份記交接同待辦。
+
+## 待處理／未解決
+
+- [ ] **Codex 舊 checkout 有未 commit 嘅改動（12 月 4 日）**，位置：`~/Documents/Codex/2026-12-03/referenced-chatgpt-conversation-this-is-an/work/hinhinstudywithyou`
+  - 改咗：`assets/past-paper-mcq/questions.json`、`image-corrections.json`、`src/api.js`、`src/screens-practice.js`（+17/−7 行）
+  - 另有未追蹤嘅 `ce9312-ce9313-teeth.webp`，已核實同 main 完全相同。
+  - GitHub 冇嘅新圖：`ce0059-ce0060-growth`、`ce0640-ce0641-retina`、`ce9727-ce9728-posture`、`ce9931-ce9932-dancer`、`dse1722-embryo-stages`（全部係 `.webp`）
+  - 要用戶決定：搬入主資料夾，定係放棄（之後嘅 commit 可能已經用第二種方法修好咗）。決定之前唔好刪呢個資料夾。
+- [ ] GitHub Actions「Deploy Apps Script backend」未設定 secrets（`CLASPRC_JSON`、`GAS_SCRIPT_ID`），所以後端只可以靠主資料夾嘅 pre-push hook 或者本機 clasp 部署。
+- [ ] 老師便利貼牆、學生「我的心得」頁未用真實老師同學生 Google 帳號完整測試過（`127.0.0.1` 唔支援 Google 登入）。
+- [ ] 隱藏便利貼只係存喺各自嘅瀏覽器（localStorage），換部機就唔記得。
+- [ ] 冇登入時交嘅舊心得，唔會喺「我的心得」顯示。
+- [ ] v90–v92：要喺 staging sheet 用學校帳號驗證世界 BOSS 嘅討伐紀錄同存檔（見 `BUILDING.md`）。
+
+## 完成紀錄（新嘅寫喺最上面）
+
+| 日期 | 邊個 | 版本 | 內容 | commit |
+| --- | --- | --- | --- | --- |
+| 2026-12-16 | ChatGPT | — | 納入五份協作文件，45 項單元測試、對戰測試及建置通過。下次開工由上次核對嘅 SHA 起查新增提交。 | 同次提交 |
+| 2026-12-16 | ChatGPT | — | 核對已列提交同舊圖，更新跨 AI 交接規則。只核對 Git 同本機檔案，未測試部署 | 同次提交 |
+| 2026-12-16 | AGY | — | 建立協作檔案：`AGENTS.md`、`SPEC.md`、`PLAN.md`、`PROGRESS.md`、`docs/ai/CHATGPT_SETUP.md` | 同次提交 |
+| 2026-12-16 | ChatGPT/Codex | v90–v92 | 世界 BOSS 討伐紀錄、病原圖鑑、錯題詳解；寵物五階外觀；可以揀成就稱號 | `2341e30` |
+| 2026-12-16 | ChatGPT/Codex | v85 | 簡化 PvP 對戰；全校每日世界 BOSS（`WorldBoss.gs`） | `2666d22` |
+| 2026-12-14 | ChatGPT/Codex | v83 | 概念地圖、精簡版溫習主頁 | `5ef54f8` |
+| 2026-12-14 | ChatGPT/Codex | v81 | 個人學習日曆（每日結果、複習日期） | `3be6303` |
+| 2026-12-14 | ChatGPT/Codex | v74–v80 | 每日計劃、間隔複習、信心度複習、練習同步、活動統計、紙張風格介面、寵物獎勵、恢復練習、重試功課、主頁分組同軒軒頭像 | `2813c20`、`9261804`、`cfd0be1`、`cfcaebc` |
+| 2026-12-14 | Git 紀錄 | — | 五個 E1 模擬器加入插圖同主題支援 | `c6cdcb4` |
+| 2026-12-12～13 | ChatGPT/Codex | — | 生物模擬器升級（3D 細胞圖鑑、定量實驗）、兔後腳題目圖 | `8d1f123`、`c4b61f3`、`e7faf6a` 等 |
+| 2026-12-11 | ChatGPT/Codex | — | 第 12–30 章同選修部分工作紙圖片還原同修正 | `0728c91`…`5abe4b4` |
+| 2026-12-10～11 | AGY | v70–v73 | 課堂反思老師便利貼牆（按 F.4/F.5/F.6 分組、可以隱藏）、學生「我的心得」頁同「我已經學會了」切換 | `b82860d`、`054a02e`、`ae4e182`、`6c34c3a` |
+| 2026-12-07～09 | AGY | — | HKDSE Leitner Flashcard（1,210 張卡，32 章）、三步溫習流程、減少重複出卡 | `bfca2c6`、`9c5a42a` |
+| 2026-12-06～09 | AGY | v67–v69 | 轉用 Vite 6 + Tailwind、PWA、push main 自動部署 Pages、返回主頁按鈕、統計頁重新設計、修好對戰 crash、PetArena、題目按內容去重 | `ca230a2`、`2fbc15c`、`7bcfbc9`、`0f1ef4e`、`f78bde1`、`7464edc` |
+| 12 月 6 日之前 | ChatGPT/Codex | ≤ v66 | 錯題簿、寵物房、登入恢復、題庫圖片修正等 | 見 `git log` |
