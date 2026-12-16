@@ -174,6 +174,8 @@ export function WorldBoss({ready,accessError,titles,questions,onProgress,post,pe
   const ref=useRef({seq:0,offset:0});
   const runtime=ref.current;
   const q=board?.question;
+  const expired=q && now>=q.expires;
+  const refreshDay=board && now>=board.reset;
   async function request(command='status',choice) {
     if (runtime.busy || (command==='status' && runtime.polling)) return;
     const write=command!=='status';
@@ -259,8 +261,6 @@ export function WorldBoss({ready,accessError,titles,questions,onProgress,post,pe
       document.removeEventListener('visibilitychange',sync);
     };
   },[]);
-  const expired=q && now>=q.expires;
-  const refreshDay=board && now>=board.reset;
   useEffect(()=>{
     if (q && q.expires>now && !refreshDay) return;
     zoom.current?.close();

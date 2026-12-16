@@ -73,4 +73,6 @@ test('raid thresholds, Sunday crown, review options, rank title and seven monste
     art.add(pixels);
   }
   assert.ok(art.size>7);
+  const shell=render(ctx.WorldBoss,{ready:true,titles,questions:new Map(),onProgress(){},post:async()=>({}),display:s=>s,format:s=>s,openImage(){},zoom:{current:null},play(){}});
+  assert.match(shell,/正在同步全校戰況/);
 });
