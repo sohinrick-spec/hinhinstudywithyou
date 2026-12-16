@@ -9,7 +9,9 @@ const PET_CATALOG_IDS_ = [
   'mochi', 'mikan', 'goma', 'sakura', 'sora', 'daifuku', 'azuki', 'yuki',
   'anzu', 'sumire', 'kinako', 'ramune', 'dog-chacha', 'dog-mallow', 'dog-cookie', 'dog-peach',
   'hamster-honey', 'rabbit-berry', 'fox-chestnut', 'dog-tofu',
-  'otter-mochacream', 'snake-amber', 'raccoon-pepper', 'penguin-snow'
+  'otter-mochacream', 'snake-amber', 'raccoon-pepper', 'penguin-snow',
+  'polarbear-snowcream', 'platypus-pudding', 'kangaroo-malt', 'koala-yukari',
+  'squirrel-hazelnut', 'sloth-matcha', 'capybara-onsen'
 ];
 const PET_CARE_ACTIONS_ = ['pet', 'brush', 'toy', 'call', 'playdate'];
 
