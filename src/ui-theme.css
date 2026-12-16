@@ -424,10 +424,10 @@ img, video, canvas, svg { max-inline-size: 100%; }
   50% { background-position-x: 100%; }
 }
 .cat-preview-scene {
-  --cat-facing-right: -1;
+  --cat-facing-right: 1;
   --cat-pace-distance: clamp(0px, calc(7vw - 27px), 23px);
 }
-.cat-preview-scene[data-facing="right"] { --cat-facing-right: 1; }
+.cat-preview-scene[data-facing="left"] { --cat-facing-right: -1; }
 @keyframes cat-preview-pace {
   0%, 100% { transform: translateX(calc(-1 * var(--cat-pace-distance))) scaleX(var(--cat-facing-right)); }
   49.99% { transform: translateX(var(--cat-pace-distance)) scaleX(var(--cat-facing-right)); }
@@ -1348,8 +1348,8 @@ html:root .study-app :is(nav button[aria-current],.bio-row[aria-expanded=true],.
   border-inline-start:3px solid var(--ui-ink)!important;
   padding-inline-start:8px;
 }
-html:root .study-app :is(.bio-art,.cat-preview-scene) {filter:grayscale(1);mix-blend-mode:multiply}
-html.dark .study-app :is(.bio-art,.cat-preview-scene) {mix-blend-mode:normal}
+html:root .study-app .bio-art {filter:grayscale(1);mix-blend-mode:multiply}
+html.dark .study-app .bio-art {mix-blend-mode:normal}
 html:root .study-app .bio-heading h2 {font-size:20px}
 html:root .study-app .bio-banner h1 {letter-spacing:-.02em;line-height:1.2}
 html:root .study-app .bio-banner button {border:1px solid var(--ui-ink)}

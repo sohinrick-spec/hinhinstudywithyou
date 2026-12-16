@@ -414,7 +414,7 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
 
 }
 
-function DailyLearningCard({plan, start, resume, discard, study, toggle, signedIn}) {
+function DailyLearningCard({plan, start, resume, discard, study, toggle, signedIn, pet}) {
   if (!plan) return null;
   const {questions, due, weak, done, streak, last} = plan;
   const count = questions.length;
@@ -440,9 +440,13 @@ function DailyLearningCard({plan, start, resume, discard, study, toggle, signedI
       </div>
       {count > 0 && <>
         <p>{done ? '答啱 '+last : '到期 '+due+' · 弱項 '+weak+' · 綜合 '+(count-due-weak)}{plan.follow > 0 && ' · 重測 '+plan.follow}</p>
-        <button type="button" onClick={() => start(questions)}>
-          {done ? '再練習' : '開始'} {count} 題 <StudyIcon name="arrow"/>
-        </button>
+        <div className="bio-banner-actions">
+          {pet?.art && <span className="cat-preview-sprite bio-banner-pet" aria-hidden="true"
+            style={{backgroundImage:`url("src/cat-room-art/${pet.art}.png?v=97")`}}/>}
+          <button type="button" onClick={() => start(questions)}>
+            {done ? '再練習' : '開始'} {count} 題 <StudyIcon name="arrow"/>
+          </button>
+        </div>
       </>}
     </div>
     <div className="bio-mode">

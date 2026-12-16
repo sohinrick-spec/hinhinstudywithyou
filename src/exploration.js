@@ -20,7 +20,7 @@ function petStage(peak) {
 
 function PetPortrait({art,size=64}) {
   return <span aria-hidden="true" className="cat-preview-sprite field-portrait"
-    style={{width:size,height:size,backgroundImage:'url("src/cat-room-art/'+art+'.png")'}}/>;
+    style={{width:size,height:size,backgroundImage:'url("src/cat-room-art/'+art+'.png?v=97")'}}/>;
 }
 
 const PET_DECOR_ANCHORS={

@@ -25,7 +25,9 @@
 .bio-duration svg {width:15px;height:15px}
 .bio-banner h1 {font-size:22px;font-weight:700}
 .bio-banner p {grid-column:1;font-size:13px;color:var(--ui-muted)}
-.bio-banner button {grid-column:2;grid-row:1/3;background:var(--ui-ink);color:var(--ui-bg);font-size:15px;font-weight:700;padding:8px 16px;gap:12px}
+.bio-banner-actions {grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:10px}
+.bio-banner-pet {width:48px;height:48px;flex:none}
+.bio-banner button {background:var(--ui-ink);color:var(--ui-bg);font-size:15px;font-weight:700;padding:8px 16px;gap:12px}
 .bio-banner button:hover {background:var(--ui-muted)}
 .bio-mode {padding:8px 20px;gap:12px}
 .bio-mode label {display:flex;align-items:center;position:relative;flex:none}
@@ -269,6 +271,8 @@
   .study-app.bio-home>main:not(.hidden) {padding:4px 8px}
   .bio-home .bio-banner .bio-duration {display:none}
   .bio-home .bio-banner button {padding-inline:4px}
+  .bio-home .bio-banner-actions {gap:6px}
+  .bio-home .bio-banner-pet {width:38px;height:38px}
   .bio-home .bio-banner p {grid-column:1/-1}
   .bio-home .bio-banner h1 {font-size:16px}
   .bio-home .bio-banner {gap:0 4px}

@@ -1,9 +1,9 @@
 # PROGRESS — 軒軒陪你溫Bio
 
 **而家由邊個改緊：** 無
-**上次核對 GitHub main：** 2026-12-16 `5bd3e59`
+**上次核對 GitHub main：** 2026-12-16 `38e3663`
 
-**最新提交版本：** `2026.12.16.v96`（同次提交，未 push）
+**最新提交版本：** `2026.12.16.v97`（同次提交，未 push）
 **而家做緊嘅功能：** 寵物小家新畫風 + 新增 7 隻寵物（見 `SPEC.md`，待用戶批准後 push 並部署 Apps Script）
 
 > 規則：每次收工都要喺「完成紀錄」最上面加一行。對話入面嘅記憶唔算數，已推送修改以更新後嘅 `git log origin/main` 為準，呢份記交接同待辦。
@@ -25,6 +25,7 @@
 
 | 日期 | 邊個 | 版本 | 內容 | commit |
 | --- | --- | --- | --- | --- |
+| 2026-12-16 | AGY | v97 | 移除 `.cat-preview-scene` 黑白濾鏡；為所有 `src/cat-room-art/*.png` 加上 `?v=97` 防舊圖快取引致行路反方向並預設 `--cat-facing-right: 1`；主頁「今日溫習計劃」開始按鈕左邊加上當前寵物圖標；更新未登入小家文案為 31 隻。51 項測試、PvP 測試及建置通過；待用戶批准 commit 與 push。 | 同次提交 |
 | 2026-12-16 | AGY | — | [PetRoom.gs](backend/PetRoom.gs)：老師身份（`user.isTeacher`）自動解鎖 `PET_CATALOG_IDS_` 全部寵物並將 `petLimit` 設為全部數量。`npm run check`（51 項測試）、PvP 整合測試及建置通過；待用戶批准 commit 與 push（經 pre-push hook 部署 Apps Script）。 | 同次提交 |
 | 2026-12-16 | AGY | v96 | 換上 31 張批准版寵物 sprite（24 覆蓋 + 7 新檔）；`starterCatalog` 全加 `rightFacing: true`、`petRoomCatalog` 及 `backend/PetRoom.gs` 尾加 7 隻新動物；`companionForm` 更新潮汐/森林系別；更新 `ui-theme.css` 尺寸、暖色卡片格、未領養「？」剪影、木地板色帶及鴨嘴獸放大；重繪 `EvolvedPet` 三系五階裝飾與物種錨點。Node 24 `npm run check`（51 項測試）、PvP 整合測試及 Vite 建置通過；待用戶批准後 push（經 pre-push hook 部署 Apps Script）及實機/真帳號實測。 | `f584a84`–`b68d37e`、同次提交 |
 | 2026-12-16 | AGY | v95 | 修復 `WorldBoss` 內 `refreshDay` 喺宣告前被 `useEffect` 參照引致嘅 ReferenceError，並補上 `WorldBoss` 元件渲染測試。51 項測試及建置通過。 | 同次提交 |

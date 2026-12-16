@@ -495,7 +495,7 @@ function StartScreen({ addMerits, dailyCard, petChallenge, learning, decorate, o
             {isSignedInProfile && !isGuest && !isProfileError && <HomePulse key={userName} userName={userName}
               title={user?titles.active.name:'載入中…'} records={leaderboardData?.records} learning={learning}
               openBoss={onShowPetArena} openTitles={()=>setShowTitles(true)} openCalendar={onShowCalendar}/>}
-            {dailyCard}
+            {dailyCard && React.isValidElement(dailyCard) ? React.cloneElement(dailyCard, { pet }) : dailyCard}
             {userName && userName !== "訪客 (未登入)" && !isTeacherUser &&
               myAssignments && myAssignments.pending.length > 0 && (
               <div className="home-tasks">
@@ -640,7 +640,7 @@ function StartScreen({ addMerits, dailyCard, petChallenge, learning, decorate, o
               ) : (
                 <div className="rounded-2xl p-5 text-center bg-gradient-to-br from-indigo-50/90 to-purple-50/80 dark:from-slate-800/90 dark:to-indigo-950/50 border border-indigo-100 dark:border-slate-700 space-y-2.5">
                   <div className="text-3xl">🐾</div>
-                  <h3 className="text-sm font-extrabold text-gray-800 dark:text-gray-100">溫馨小家 · 24 隻生物夥伴</h3>
+                  <h3 className="text-sm font-extrabold text-gray-800 dark:text-gray-100">溫馨小家 · 31 隻生物夥伴</h3>
                   <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
                     使用學校 Google 帳戶登入後，答題賺取金幣領養寵物、提升親密度，還能帶寵物參加「問答對戰」！
                   </p>
@@ -797,7 +797,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
     sprite.className = 'cat-preview-sprite';
     sprite.dataset.art = cat.art;
     sprite.setAttribute('aria-hidden', 'true');
-    sprite.style.backgroundImage = `url("src/cat-room-art/${cat.art}.png")`;
+    sprite.style.backgroundImage = `url("src/cat-room-art/${cat.art}.png?v=97")`;
     return sprite;
   };
 
