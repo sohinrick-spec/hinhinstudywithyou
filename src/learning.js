@@ -185,11 +185,11 @@ function titleCollection(merits,xp,level,selected) {
   return {entries,active,auto:!chosen,count:available.length};
 }
 
-// All 24 pets follow one of three lines. Old affinity milestones remain
+// All 31 pets follow one of three lines. Old affinity milestones remain
 // alternative ways to unlock the first four looks for that particular pet.
 function companionForm(art,peak,merits,choice) {
-  const route=/^(otter|penguin|snake|sora|yuki|ramune)/.test(art)?'tide':
-    /^(dog|hamster|rabbit|mikan|kinako|anzu)/.test(art)?'leaf':'star';
+  const route=/^(otter|penguin|snake|sora|yuki|ramune|polarbear|platypus|capybara)/.test(art)?'tide':
+    /^(dog|hamster|rabbit|mikan|kinako|anzu|kangaroo|koala|squirrel|sloth)/.test(art)?'leaf':'star';
   const stats=achievementStats(merits);
   const [line,goal,value,target]={
     leaf:['森林','連續完成每日計劃',stats.streak,7],
