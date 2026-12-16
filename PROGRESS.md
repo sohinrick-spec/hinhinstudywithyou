@@ -25,6 +25,7 @@
 
 | 日期 | 邊個 | 版本 | 內容 | commit |
 | --- | --- | --- | --- | --- |
+| 2026-12-16 | AGY | — | 修復 World Boss `RaidImage` 換題時因 `useEffect` 延遲重設及未加 `key` 導致嘅舊圖／已載入狀態殘留（[world-boss.jsx](src/world-boss.jsx)），並補上 `ce0033` → `dse1435` 換題回歸測試（[milestones.test.mjs](scripts/milestones.test.mjs)）。`npm run check`（52 項測試）、PvP 整合測試及 Vite 建置通過；純前端修復無須部署 Apps Script，待用戶批准 commit 與 push。 | 同次提交 |
 | 2026-12-16 | AGY | v98 | 修復 31 張寵物圖檔內部透底問題（重點修補 `mochi` 臉部、`polarbear-snowcream` 頭部、`sora` 臉頰及所有角色內部半透明／透明洞），並更新圖檔快取參數至 `?v=98`。51 項測試、PvP 測試及建置通過；待用戶批准 commit 與 push。 | 同次提交 |
 | 2026-12-16 | AGY | v97 | 移除 `.cat-preview-scene` 黑白濾鏡；為所有 `src/cat-room-art/*.png` 加上 `?v=97` 防舊圖快取引致行路反方向並預設 `--cat-facing-right: 1`；主頁「今日溫習計劃」開始按鈕左邊加上當前寵物圖標；更新未登入小家文案為 31 隻。51 項測試、PvP 測試及建置通過；待用戶批准 commit 與 push。 | 同次提交 |
 | 2026-12-16 | AGY | — | [PetRoom.gs](backend/PetRoom.gs)：老師身份（`user.isTeacher`）自動解鎖 `PET_CATALOG_IDS_` 全部寵物並將 `petLimit` 設為全部數量。`npm run check`（51 項測試）、PvP 整合測試及建置通過；待用戶批准 commit 與 push（經 pre-push hook 部署 Apps Script）。 | 同次提交 |

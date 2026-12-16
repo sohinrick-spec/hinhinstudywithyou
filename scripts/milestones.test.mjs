@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import React from 'react';
+import {createRoot} from 'react-dom/client';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {transformSync} from '@babel/core';
 
@@ -76,4 +77,204 @@ test('raid thresholds, Sunday crown, review options, rank title and seven monste
   assert.ok(art.size>7);
   const shell=render(ctx.WorldBoss,{ready:true,titles,questions:new Map(),onProgress(){},post:async()=>({}),display:s=>s,format:s=>s,openImage(){},zoom:{current:null},play(){}});
   assert.match(shell,/正在同步全校戰況/);
+});
+
+function createMiniDom() {
+  const makeStyle=()=>{
+    const store={};
+    return new Proxy(store,{
+      set(t,k,v){t[k]=v;return true;},
+      get(t,k){return k==='setProperty'?(p,v)=>{t[p]=v;}:t[k]??'';}
+    });
+  };
+  class Node {
+    constructor(nodeType,nodeName) {
+      this.nodeType=nodeType;this.nodeName=nodeName;this.childNodes=[];this.parentNode=null;
+      this.ownerDocument=doc;
+    }
+    get firstChild(){return this.childNodes[0]??null;}
+    get nextSibling(){
+      if (!this.parentNode) return null;
+      const list=this.parentNode.childNodes;
+      return list[list.indexOf(this)+1]??null;
+    }
+    appendChild(child){return this.insertBefore(child,null);}
+    insertBefore(child,ref){
+      if (child.parentNode) child.parentNode.removeChild(child);
+      child.parentNode=this;
+      if (!ref) this.childNodes.push(child);
+      else {
+        const idx=this.childNodes.indexOf(ref);
+        this.childNodes.splice(idx<0?this.childNodes.length:idx,0,child);
+      }
+      if (child.tagName==='IMG') imgMountLog.push({src:child.src,display:child.style.display,parentClass:this._className});
+      return child;
+    }
+    removeChild(child){
+      const idx=this.childNodes.indexOf(child);
+      if (idx>=0) this.childNodes.splice(idx,1);
+      child.parentNode=null;
+      return child;
+    }
+  }
+  class Elem extends Node {
+    constructor(tag){
+      super(1,tag.toUpperCase());
+      this.tagName=this.nodeName;
+      this.attrs={};
+      this.listeners={};
+      this.style=makeStyle();
+      this._className='';
+    }
+    getContext(){return new Proxy({},{get:()=>()=>{}});}
+    get className(){return this._className;}
+    set className(v){
+      this._className=String(v);
+      this.attrs.class=this._className;
+      if (this._className.includes('raid-img-wrap')) classLog.push(this._className);
+    }
+    setAttribute(k,v){
+      this.attrs[k]=String(v);
+      if (k==='class') this.className=v;
+      else if (k==='src') this.src=String(v);
+    }
+    removeAttribute(k){
+      delete this.attrs[k];
+      if (k==='class') this._className='';
+      else if (k==='src') delete this.src;
+    }
+    addEventListener(type,fn){(this.listeners[type]??=[]).push(fn);}
+    removeEventListener(type,fn){
+      if (!this.listeners[type]) return;
+      this.listeners[type]=this.listeners[type].filter(f=>f!==fn);
+    }
+    dispatch(type,event={}){
+      const ev={type,target:this,currentTarget:this,bubbles:true,cancelable:true,defaultPrevented:false,
+        preventDefault(){this.defaultPrevented=true;},stopPropagation(){this._stopped=true;},...event};
+      for (let node=this;node && !ev._stopped;node=node.parentNode) {
+        ev.currentTarget=node;
+        for (const fn of [...(node.listeners?.[type]||[])]) fn(ev);
+      }
+    }
+    querySelectorAll(tag){
+      const out=[];
+      const walk=n=>{
+        for (const c of n.childNodes) {
+          if (c.nodeType===1 && (c.tagName===tag.toUpperCase() || c._className.split(' ').includes(tag.replace(/^\./,'')))) out.push(c);
+          walk(c);
+        }
+      };
+      walk(this);
+      return out;
+    }
+    querySelector(sel){return this.querySelectorAll(sel)[0]??null;}
+  }
+  class Text extends Node {
+    constructor(text){super(3,'#text');this.nodeValue=String(text);}
+    set textContent(v){this.nodeValue=String(v);}
+    get textContent(){return this.nodeValue;}
+  }
+  const classLog=[], imgMountLog=[];
+  const doc={
+    createElement:tag=>new Elem(tag),
+    createElementNS:(_ns,tag)=>new Elem(tag),
+    createTextNode:text=>new Text(text),
+    querySelector:()=>null,
+    addEventListener(){},removeEventListener(){},
+    defaultView:globalThis,
+    hidden:false
+  };
+  const rootEl=new Elem('div');
+  doc.body=rootEl;
+  doc.documentElement=rootEl;
+  return {doc,rootEl,classLog,imgMountLog,HTMLElement:Elem};
+}
+
+test('RaidImage and WorldBoss never show previous question image or loaded state when switching ce0033 to dse1435',async()=>{
+  const brainUrl='https://raw.githubusercontent.com/sohinrick-spec/hinhinstudywithyou/main/assets/past-paper-mcq/c2ab31c63fd056871f7f8a20.webp';
+  const legUrl='https://i.imgur.com/dse1435-leg.png';
+  const {doc,rootEl,classLog,imgMountLog}=createMiniDom();
+  const prevDoc=globalThis.document, prevWin=globalThis.window, prevIframe=globalThis.HTMLIFrameElement, prevAct=globalThis.IS_REACT_ACT_ENVIRONMENT, prevImg=globalThis.Image;
+  globalThis.document=doc;
+  globalThis.window=globalThis;
+  globalThis.HTMLIFrameElement=class {};
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  globalThis.Image=class { set referrerPolicy(_){} set decoding(_){} set src(_){} };
+  ctx.document=doc;
+  ctx.window={matchMedia:()=>({matches:false}),requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}};
+  ctx.Image=globalThis.Image;
+  ctx.setInterval=()=>1;
+  ctx.clearInterval=()=>{};
+  ctx.queueMicrotask=queueMicrotask;
+  const root=createRoot(rootEl);
+  try {
+    const now=Date.now();
+    const baseBoard={day:1,reset:now+3600000,hp:1000,maxHp:1500,lives:20,damage:0,turns:0,form:0,players:1,leaders:[],queueSize:5};
+    const q1={token:'tok-ce0033',id:'pastpaper_16_ce0033',text:'橫膈膜的活動受哪部分控制？(0033)',image:brainUrl,expires:now+60000,options:[{index:0,text:'1'},{index:1,text:'2'}]};
+    const q2={token:'tok-dse1435',id:'mcq_ch17_dse1435',text:'左腳哪些肌肉是屈肌？',image:legUrl,expires:now+60000,options:[{index:0,text:'3和4'},{index:1,text:'1和3'}]};
+    let call=0;
+    const post=async({command})=>{
+      call++;
+      if (command==='status') return {...baseBoard,now,question:q1};
+      return {...baseBoard,now:now+1000,turns:1,hp:999,damage:1,feedback:{token:'tok-ce0033',id:'pastpaper_16_ce0033',correct:true},question:q2};
+    };
+    await React.act(async()=>{
+      root.render(React.createElement(ctx.WorldBoss,{ready:true,titles,questions:new Map(),onProgress(){},post,display:s=>s,format:s=>s,openImage(){},zoom:{current:null},play(){}}));
+    });
+    const img1=rootEl.querySelector('img');
+    assert.equal(img1.src,brainUrl);
+    assert.equal(img1.style.display,'none');
+    await React.act(async()=>{img1.dispatch('load');});
+    assert.equal(img1.style.display,'');
+
+    classLog.length=0;
+    imgMountLog.length=0;
+    const choiceBtn=rootEl.querySelector('.raid-choices').querySelector('button');
+    await React.act(async()=>{choiceBtn.dispatch('click');});
+
+    const imgs=rootEl.querySelectorAll('img');
+    assert.equal(imgs.length,1);
+    assert.equal(imgs[0].src,legUrl);
+    assert.ok(!imgs.some(i=>i.src===brainUrl),'brain image URL must not remain in DOM');
+    assert.equal(imgs[0].style.display,'none','new question image must stay hidden before onLoad');
+    assert.ok(!classLog.some(c=>c.includes('loaded')),'RaidImage must never commit loaded state for dse1435 before onLoad');
+    assert.ok(!imgMountLog.some(m=>m.display!=='none'||m.parentClass.includes('loaded')),'new img must never mount visible or inside loaded wrapper before onLoad');
+    assert.ok(rootEl.querySelector('.raid-img-state'),'loading state must be shown while dse1435 image loads');
+
+    await React.act(async()=>{imgs[0].dispatch('load');});
+    assert.equal(imgs[0].style.display,'');
+    assert.equal(call,2);
+
+    // Direct RaidImage rerender without key change + candidate fallback + manual retry
+    await React.act(async()=>{
+      root.render(React.createElement(ctx.RaidImage,{src:brainUrl,alt:'brain'}));
+    });
+    const direct1=rootEl.querySelector('img');
+    await React.act(async()=>{direct1.dispatch('load');});
+    assert.equal(direct1.style.display,'');
+    imgMountLog.length=0;
+    await React.act(async()=>{
+      root.render(React.createElement(ctx.RaidImage,{src:legUrl,alt:'leg'}));
+    });
+    const direct2=rootEl.querySelector('img');
+    assert.equal(direct2.src,legUrl);
+    assert.equal(direct2.style.display,'none');
+    assert.equal(rootEl.querySelector('.raid-img-wrap').className,'raid-img-wrap loading');
+    assert.ok(!imgMountLog.some(m=>m.display!=='none'));
+    for (let i=0;i<3;i++) {
+      await React.act(async()=>{rootEl.querySelector('img').dispatch('error');});
+    }
+    const retryBtn=rootEl.querySelector('.raid-img-retry');
+    assert.ok(retryBtn,'retry button must appear after all candidates fail');
+    await React.act(async()=>{retryBtn.dispatch('click');});
+    assert.equal(rootEl.querySelector('img').src,legUrl+'?_m=1');
+    assert.equal(rootEl.querySelector('img').style.display,'none');
+  } finally {
+    try { await React.act(async()=>{root.unmount();}); } catch {}
+    globalThis.document=prevDoc;
+    globalThis.window=prevWin;
+    globalThis.HTMLIFrameElement=prevIframe;
+    globalThis.IS_REACT_ACT_ENVIRONMENT=prevAct;
+    globalThis.Image=prevImg;
+  }
 });

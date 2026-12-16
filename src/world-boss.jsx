@@ -80,18 +80,20 @@ function preloadRaidImages(urls) {
 }
 
 function RaidImage({src,alt}) {
-  const [step,setStep]=useState(0);
-  const [state,setState]=useState('loading');
-  const [manual,setManual]=useState(0);
+  const [attempt,setAttempt]=useState({src,step:0,manual:0});
+  const [loadedSrc,setLoadedSrc]=useState('');
+  const [errorSrc,setErrorSrc]=useState('');
+  const step=attempt.src===src?attempt.step:0;
+  const manual=attempt.src===src?attempt.manual:0;
   const candidates=imageCandidates(src);
-  useEffect(()=>{ setStep(0); setState('loading'); setManual(0); },[src]);
   const base=candidates[Math.min(step,candidates.length-1)];
   const activeSrc=base + (manual ? (base.includes('?')?'&':'?')+'_m='+manual : '');
+  const state=loadedSrc===activeSrc?'loaded':errorSrc===activeSrc?'error':'loading';
   const retry=(e)=>{
     e.stopPropagation();
-    setStep(0);
-    setState('loading');
-    setManual(n=>n+1);
+    setLoadedSrc('');
+    setErrorSrc('');
+    setAttempt({src,step:0,manual:manual+1});
   };
   return <span className={'raid-img-wrap '+state}>
     {state==='loading' && <span className="raid-img-state" role="status">圖片載入中…</span>}
@@ -102,34 +104,34 @@ function RaidImage({src,alt}) {
     </span>}
     <img key={activeSrc} src={activeSrc} alt={alt} referrerPolicy="no-referrer" decoding="async"
       style={{display:state==='loaded'?'':'none'}}
-      onLoad={()=>setState('loaded')}
+      onLoad={()=>setLoadedSrc(activeSrc)}
       onError={()=>{
-        if (step+1<candidates.length) setStep(s=>s+1);
-        else setState('error');
+        if (step+1<candidates.length) setAttempt({src,step:step+1,manual});
+        else setErrorSrc(activeSrc);
       }}/>
   </span>;
 }
 
 function RaidReview({mistakes,questions,format,openImage}) {
   if (!mistakes?.length) return null;
-  const picture=(url,label)=>url && <button type="button" onClick={()=>openImage(url)}><RaidImage src={url} alt={label}/></button>;
+  const picture=(url,label,key)=>url && <button key={key} type="button" onClick={()=>openImage(url)}><RaidImage key={key} src={url} alt={label}/></button>;
   return <details className="raid-notes raid-review">
     <summary>今日錯題 · {mistakes.length}　查看詳解</summary>
     <small>已加入錯題本。以下選項按原題次序排列，方便對照解釋。</small>
     {[...mistakes].reverse().map(({id,choice,answer},i)=>{
       const item=questions.get(id);
-      if (!item) return <p key={i}>題目 {id} 暫未載入。</p>;
-      return <details key={mistakes.length-i}>
+      if (!item) return <p key={id+':'+i}>題目 {id} 暫未載入。</p>;
+      return <details key={id+':'+(mistakes.length-i)}>
         <summary>{choice==null?'超時':'答錯'} · {item.category}　{format(item.question || '圖片題')}</summary>
-        {picture(item.question_img,'題圖')}
+        {picture(item.question_img,'題圖',id+':q:'+item.question_img)}
         {Array.from({length:8},(_,idx)=>{
           const text=item.options?.[idx] || item['opt_'+idx], image=item['opt_'+idx+'_img'];
           if (!text && !image) return null;
           return <div key={idx}><b>{String.fromCharCode(65+idx)} {idx===answer?'✓ 正解':idx===choice?'× 你揀咗':''} </b>
-            {format(text || '')}{picture(image,'選項圖')}</div>;
+            {format(text || '')}{picture(image,'選項圖',id+':opt:'+idx+':'+image)}</div>;
         })}
         <p>{format(item.explanation || item.hint || (item.explanation_img?'圖解':'暫未有詳解，請對照正確答案。'))}</p>
-        {picture(item.explanation_img,'詳解圖')}
+        {picture(item.explanation_img,'詳解圖',id+':exp:'+item.explanation_img)}
       </details>;
     })}
   </details>;
@@ -295,17 +297,17 @@ export function WorldBoss({ready,accessError,titles,questions,onProgress,post,pe
             <strong className={remain<11?'urgent':''} role="timer">{remain} 秒</strong></div>
           <div className="raid-clock"><span style={{width:remain/60*100+'%'}}/></div>
           <h2>{format(q.text)}</h2>
-          {q.image && <button className="raid-image" aria-label="放大題圖" onClick={()=>openImage(q.image)}><RaidImage src={q.image} alt="題目圖片"/></button>}
+          {q.image && <button key={q.token+':'+q.image} className="raid-image" aria-label="放大題圖" onClick={()=>openImage(q.image)}><RaidImage key={q.token+':'+q.image} src={q.image} alt="題目圖片"/></button>}
           <div className="raid-choices" key={q.token}>{q.options.map((o,i)=>
             <button key={o.index} disabled={pending||expired||refreshDay} onClick={()=>request('answer',o.index)}>
-              <b>{String.fromCharCode(i+65)}</b><span>{format(o.text)}{o.image && <RaidImage src={o.image} alt={'選項 '+String.fromCharCode(i+65)}/>}</span>
+              <b>{String.fromCharCode(i+65)}</b><span>{format(o.text)}{o.image && <RaidImage key={q.token+':'+o.index+':'+o.image} src={o.image} alt={'選項 '+String.fromCharCode(i+65)}/>}</span>
             </button>)}</div>
           <small>{expired?'時間到，正在同步結果…':'答啱自動下一題，答錯或超時扣 1 HP。離開後繼續倒數。'}</small>
         </> : <>
           <div role="status" className="raid-message">
             <h2>{won?'全校已擊敗 BOSS！':dead?'今日已耗盡 HP':feedback?feedback.correct?'答啱！BOSS −1 HP':(feedback.timedOut?'時間到':'答錯了')+' · 你 −1 HP':'每日世界 BOSS'}</h2>
             {feedback && !feedback.correct && <p>正確答案　{format(feedback.solution.text)}
-              {feedback.solution.image && <button onClick={()=>openImage(feedback.solution.image)}><RaidImage src={feedback.solution.image} alt="正確選項"/></button>}</p>}
+              {feedback.solution.image && <button key={(feedback.token||feedback.id||'')+':'+feedback.solution.image} onClick={()=>openImage(feedback.solution.image)}><RaidImage key={(feedback.token||feedback.id||'')+':'+feedback.solution.image} src={feedback.solution.image} alt="正確選項"/></button>}</p>}
             <p>{reward}</p>
           </div>
           {won && board.damage>0 && <small>已收集「{monsters[board.form][0]}」· 打開病原圖鑑睇生物筆記</small>}
