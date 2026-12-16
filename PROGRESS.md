@@ -1,10 +1,10 @@
 # PROGRESS — 軒軒陪你溫Bio
 
 **而家由邊個改緊：** 無
-**上次核對 GitHub main：** 2026-12-16 `5158abc0824e693e7b0fa98742bdfa1d7588d4b4`
+**上次核對 GitHub main：** 2026-12-16 `5bd3e59`
 
-**最新提交版本：** `2026.12.16.v95`（同次提交）
-**而家做緊嘅功能：** 未有（見 `SPEC.md`）
+**最新提交版本：** `2026.12.16.v96`（同次提交，未 push）
+**而家做緊嘅功能：** 寵物小家新畫風 + 新增 7 隻寵物（見 `SPEC.md`，待用戶批准後 push 並部署 Apps Script）
 
 > 規則：每次收工都要喺「完成紀錄」最上面加一行。對話入面嘅記憶唔算數，已推送修改以更新後嘅 `git log origin/main` 為準，呢份記交接同待辦。
 
@@ -25,6 +25,7 @@
 
 | 日期 | 邊個 | 版本 | 內容 | commit |
 | --- | --- | --- | --- | --- |
+| 2026-12-16 | AGY | v96 | 換上 31 張批准版寵物 sprite（24 覆蓋 + 7 新檔）；`starterCatalog` 全加 `rightFacing: true`、`petRoomCatalog` 及 `backend/PetRoom.gs` 尾加 7 隻新動物；`companionForm` 更新潮汐/森林系別；更新 `ui-theme.css` 尺寸、暖色卡片格、未領養「？」剪影、木地板色帶及鴨嘴獸放大；重繪 `EvolvedPet` 三系五階裝飾與物種錨點。Node 24 `npm run check`（51 項測試）、PvP 整合測試及 Vite 建置通過；待用戶批准後 push（經 pre-push hook 部署 Apps Script）及實機/真帳號實測。 | `f584a84`–`b68d37e`、同次提交 |
 | 2026-12-16 | AGY | v95 | 修復 `WorldBoss` 內 `refreshDay` 喺宣告前被 `useEffect` 參照引致嘅 ReferenceError，並補上 `WorldBoss` 元件渲染測試。51 項測試及建置通過。 | 同次提交 |
 | 2026-12-16 | AGY | — | 更新 `AGENTS.md` 加入 Muse 角色分工及工作鎖規則（`npm run check`、PvP 整合測試及 Vite 建置通過） | `3afc73e` |
 | 2026-12-16 | AGY | v94 | 世界 BOSS 加入背景預載隊列（`prepare`）及圖片預載、`RaidImage`（`no-referrer`＋同源 fallback＋重試）、按錯題簿推斷已學課題抽題並記住近 30 題防重複；個人學習月曆加入綠黃紅顏色標示與圖例。51 項單元測試、PvP 整合測試及 Vite 建置全部通過。下一步待核對線上部署與實測預載提速。 | `5158abc` |
