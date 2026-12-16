@@ -660,22 +660,22 @@ function StartScreen({ addMerits, dailyCard, petChallenge, learning, decorate, o
 }
 
 const starterCatalog = [
-  { name: '糯米', art: 'mochi', coat: '奶油白貓' },
-  { name: '蜜柑', art: 'mikan', coat: '橘色虎斑' },
-  { name: '黑芝麻', art: 'goma', coat: '紫黑貓' },
-  { name: '櫻花', art: 'sakura', coat: '三花貓' },
-  { name: '小空', art: 'sora', coat: '薄荷綠虎斑' },
-  { name: '大福', art: 'daifuku', coat: '薰衣草紫貓' },
+  { name: '糯米', art: 'mochi', rightFacing: true, coat: '奶油白貓' },
+  { name: '蜜柑', art: 'mikan', rightFacing: true, coat: '橘色虎斑' },
+  { name: '黑芝麻', art: 'goma', rightFacing: true, coat: '紫黑貓' },
+  { name: '櫻花', art: 'sakura', rightFacing: true, coat: '三花貓' },
+  { name: '小空', art: 'sora', rightFacing: true, coat: '薄荷綠虎斑' },
+  { name: '大福', art: 'daifuku', rightFacing: true, coat: '薰衣草紫貓' },
   { name: '紅豆', art: 'azuki', rightFacing: true, coat: '赤豆紅白貓' },
   { name: '雪花', art: 'yuki', rightFacing: true, coat: '冰藍單斑貓' },
   { name: '杏子', art: 'anzu', rightFacing: true, coat: '蜜桃斑點貓' },
   { name: '紫菫', art: 'sumire', rightFacing: true, coat: '靛紫背心貓' },
   { name: '黃豆粉', art: 'kinako', rightFacing: true, coat: '金黃虎斑貓' },
   { name: '波子汽水', art: 'ramune', rightFacing: true, coat: '汽水藍雙色貓' },
-  { name: '茶茶', art: 'dog-chacha', dog: true, coat: '赤柴犬' },
-  { name: '麻糬', art: 'dog-mallow', dog: true, coat: '黑棕垂耳狗' },
-  { name: '曲奇', art: 'dog-cookie', dog: true, coat: '奶油斑點狗' },
-  { name: '蜜桃', art: 'dog-peach', dog: true, coat: '金橘柯基' }
+  { name: '茶茶', art: 'dog-chacha', dog: true, rightFacing: true, coat: '赤柴犬' },
+  { name: '麻糬', art: 'dog-mallow', dog: true, rightFacing: true, coat: '黑棕垂耳狗' },
+  { name: '曲奇', art: 'dog-cookie', dog: true, rightFacing: true, coat: '奶油斑點狗' },
+  { name: '蜜桃', art: 'dog-peach', dog: true, rightFacing: true, coat: '金橘柯基' }
 ];
 const petRoomCatalog = [
   ...starterCatalog,
@@ -686,7 +686,14 @@ const petRoomCatalog = [
   { name: '焦糖', art: 'otter-mochacream', species: '水獺', rightFacing: true, coat: '焦糖色水獺' },
   { name: '琥珀', art: 'snake-amber', species: '蛇', rightFacing: true, coat: '琥珀橙小蛇' },
   { name: '胡椒', art: 'raccoon-pepper', species: '浣熊', rightFacing: true, coat: '銀灰環尾浣熊' },
-  { name: '雪球', art: 'penguin-snow', species: '企鵝', rightFacing: true, coat: '藍黑小企鵝' }
+  { name: '雪球', art: 'penguin-snow', species: '企鵝', rightFacing: true, coat: '藍黑小企鵝' },
+  { name: '雪糕', art: 'polarbear-snowcream', species: '北極熊', rightFacing: true, coat: '雪白北極熊' },
+  { name: '布甸', art: 'platypus-pudding', species: '鴨嘴獸', rightFacing: true, coat: '焦糖鴨嘴獸' },
+  { name: '麥芽', art: 'kangaroo-malt', species: '袋鼠', rightFacing: true, coat: '麥芽色袋鼠' },
+  { name: '尤加利', art: 'koala-yukari', species: '考拉', rightFacing: true, coat: '灰藍考拉' },
+  { name: '榛子', art: 'squirrel-hazelnut', species: '松鼠', rightFacing: true, coat: '榛子色松鼠' },
+  { name: '抹茶', art: 'sloth-matcha', species: '樹懶', rightFacing: true, coat: '抹茶色樹懶' },
+  { name: '溫泉', art: 'capybara-onsen', species: '水豚', rightFacing: true, coat: '溫泉水豚' }
 ];
 
 function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getProfileLevel = () => 1, showPet = () => {}) {
