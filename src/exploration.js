@@ -23,31 +23,103 @@ function PetPortrait({art,size=64}) {
     style={{width:size,height:size,backgroundImage:'url("src/cat-room-art/'+art+'.png")'}}/>;
 }
 
+const PET_DECOR_ANCHORS={
+  kinako:[0,-2.5,0,0],
+  'capybara-onsen':[-2,-2,0,1],
+  'kangaroo-malt':[0,-2,0,0],
+  'koala-yukari':[0,-1.5,0,0],
+  'sloth-matcha':[0,-1.5,-1,-1],
+  'platypus-pudding':[1,10,-1,8],
+  'snake-amber':[2,-1,-1,2],
+  'rabbit-berry':[1,-1,0,0],
+  'squirrel-hazelnut':[0,-1,-1,0]
+};
+
 function EvolvedPet({art,level,route,activity}) {
   const leaf=route==='leaf',tide=route==='tide';
   const colour=leaf?'#52b285':tide?'#54c5df':'#af95ff';
-  const glow=level===5?'#ffce66':colour;
-  const ink='#262637';
+  const accent=leaf?'#f497a9':tide?'#f29089':'#ffce66';
+  const ink='#4d2c20';
+  const [cx,cy,wx,wy]=PET_DECOR_ANCHORS[art]||[0,0,0,0];
   return <span className={'pet-form line-'+route} data-stage={level} data-motion={activity} aria-hidden="true">
-    {level>=3 && <svg className="pet-wings" viewBox="0 0 48 40" shapeRendering="crispEdges">
-      {[0,1].map(i=><g key={i} transform={i?'translate(48 0) scale(-1 1)':undefined} stroke={ink} strokeWidth="1">
-        {level>=4 && (leaf ? <path fill={colour} d="M17 29H9v-3H5v-6H3V9h4v3h5v4h3v4h2Z"/> :
-          tide ? <path fill={colour} d="M17 30H8v-3H4v-4H1v-9h4v3h4v-7h3v4h3v6h2Z"/> :
-          <path fill={colour} d="M17 30H9v-3H5v-4H3v-5h6v-3h3V8h3v6h3l2 10Z"/>)}
-        {level>=4 && <path d="M6 18h2v3h3v3h3" fill="none" stroke="#fff6cd"/>}
-        <path fill={glow} d="M6 6h2v3h2v2H8v3H6v-3H4V9h2Z"/>
-        {level===5 && <path fill={glow} d="M12 32H8v-2H4v3h3v2h5v2h6v-4Z"/>}
-      </g>)}
+    {level>=3 && <svg className="pet-wings" viewBox="0 0 48 40">
+      <g transform={`translate(${wx} ${wy})`} stroke={ink} strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round">
+        {leaf && (level===3
+          ? <path fill={colour} d="M16 25c-4 0-7-2-8-6 4-1 7 1 8 6Z"/>
+          : <g>
+              <path fill={colour} d="M16 25c-5 0-9-3-11-8 5-1 9 1 11 8Z"/>
+              <path fill="#7ed3a8" d="M16 22c-5-2-9-6-10-11 5 0 9 4 10 11Z"/>
+              <path d="M9 14c2 3 4 5 7 8" fill="none" stroke="#fff6cd" strokeWidth=".9"/>
+              {level===5 && <circle cx="9" cy="24" r="1.7" fill={accent}/>}
+            </g>)}
+        {tide && (level===3
+          ? <path fill={colour} d="M16 25c-4 1-7-1-9-5 3-1 6 0 9 5Z"/>
+          : <g>
+              <path fill={colour} d="M16 26c-5 1-9-1-11-6 3-1 6 0 8 3-2-3-4-6-4-10 4 1 7 5 7 13Z"/>
+              <path d="M8 17c2 3 4 5 7 7" fill="none" stroke="#e4fbff" strokeWidth=".9"/>
+            </g>)}
+        {!leaf && !tide && (level===3
+          ? <path fill={colour} d="M16 25c-4 0-8-2-9-6 4-1 7 1 9 6Z"/>
+          : <g>
+              <path fill={colour} d="M16 26c-5 1-10-1-12-6 4-1 7 0 9 2-3-3-6-6-7-11 4 1 8 5 10 15Z"/>
+              <path fill="#ffce66" d="M7 13l1.4 2.2 2.4.3-1.8 1.6.5 2.4-2.2-1.2-2.1 1.2.4-2.4-1.7-1.6 2.3-.3Z"/>
+              <path d="M8 21l6 3" fill="none" stroke="#ffce66" strokeWidth="1"/>
+            </g>)}
+      </g>
     </svg>}
     <PetPortrait art={art}/>
-    {level>=2 && <svg className="pet-crown" viewBox="0 0 48 40" shapeRendering="crispEdges">
-      <g stroke={ink} strokeWidth="1" fill={glow}>
-        {level===5 ? <path d="M17 10V3h2v2h3V3h1V1h2v2h1v2h3V3h2v7Z"/> :
-         leaf ? <path d="M23 10V8h-4V6h-2V3h5v2h2v1h1V4h2V2h5v4h-2v2h-5v2Z"/> :
-         tide ? <path d="M24 1h1v2h2v3h1v3h-2v1h-4V8h-1V6h1V4h2Z"/> :
-         <path d="M23 1h2v3h4v2h-2v4h-2V9h-2v1h-2V6h-2V4h4Z"/>}
+    {level>=2 && <svg className="pet-crown" viewBox="0 0 48 40">
+      <g transform={`translate(${cx} ${cy})`} stroke={ink} strokeWidth="1.15" strokeLinejoin="round" strokeLinecap="round">
+        {level===5 ? <g>
+          {leaf && <path fill={colour} d="M16 11c2-2 5-2 8-1 3-1 6-1 8 1-2 1-4 1-8 1s-6 0-8-1Z"/>}
+          {tide && <g>
+            <path fill={accent} d="M17 11c-2-2-2-4-1-6 1 1 2 2 2 4Z"/>
+            <path fill={accent} d="M31 11c2-2 2-4 1-6-1 1-2 2-2 4Z"/>
+          </g>}
+          <path fill="#ffce66" d="M18 11l-1-6 4 2 3-4 3 4 4-2-1 6Z"/>
+          <circle cx="24" cy="8" r="1.7" fill={colour}/>
+        </g> : leaf ? (
+          level===2 ? <g>
+            <path d="M24 11V7" fill="none"/>
+            <path fill={colour} d="M24 7c-3 0-4-2-4-4 2 0 4 1 4 4Z"/>
+            <path fill="#7ed3a8" d="M24 7c3 0 4-2 4-4-2 0-4 1-4 4Z"/>
+          </g> : level===3 ? <g>
+            <path fill={colour} d="M17 10c2-2 5-2 7-1 2-1 5-1 7 1-2 1-4 1-7 1s-5 0-7-1Z"/>
+            <circle cx="24" cy="9" r="2" fill={accent}/>
+          </g> : <g>
+            <path fill={colour} d="M16 10c2-3 5-3 8-1 3-2 6-2 8 1-2 1-5 1-8 1s-6 0-8-1Z"/>
+            <circle cx="20" cy="9" r="1.8" fill={accent}/>
+            <circle cx="24" cy="8.2" r="2.1" fill="#ffd6df"/>
+            <circle cx="28" cy="9" r="1.8" fill={accent}/>
+          </g>
+        ) : tide ? (
+          level===2 ? <path fill={colour} d="M24 2c2.2 2.8 3.2 4.6 3.2 6.2a3.2 3.2 0 0 1-6.4 0C20.8 6.6 21.8 4.8 24 2Z"/>
+          : level===3 ? <g>
+            <path fill={accent} d="M21 10c-1-3 1-5 3-5s4 2 3 5Z"/>
+            <circle cx="24" cy="9.2" r="1.3" fill="#fff8f0"/>
+          </g> : <g>
+            <path fill={accent} d="M18 10c-2-2-2-5-1-7 1 1 2 3 2 5Zm12 0c2-2 2-5 1-7-1 1-2 3-2 5Z"/>
+            <path fill="#f8b4b4" d="M21 10c-1-3 1-5 3-5s4 2 3 5Z"/>
+            <circle cx="24" cy="9.2" r="1.4" fill="#fff8f0"/>
+          </g>
+        ) : (
+          level===2 ? <path fill="#ffce66" d="M20 5l1.3 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3Z"/>
+          : level===3 ? <g>
+            <path fill="#ffce66" d="M22 4a3.8 3.8 0 1 0 3.6 5.2A3 3 0 0 1 22 4Z"/>
+            <circle cx="25.5" cy="6" r=".9" fill="#fff6cd" stroke="none"/>
+          </g> : <g>
+            <path fill="#ffce66" d="M24 2l1.5 2.7 3 .4-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.4Z"/>
+            <circle cx="17.5" cy="7.5" r="1.1" fill={colour}/>
+            <circle cx="30.5" cy="7.5" r="1.1" fill={colour}/>
+          </g>
+        )}
       </g>
-      {level===5 && <path fill={colour} d="M23 5h2v3h-2z"/>}
+      {level===5 && <g className="pet-sparkles" fill={leaf||!tide?'#ffce66':'#54c5df'}>
+        <path d="M9 11l.8 1.5L11.3 13l-1.5.7L9 15.2l-.8-1.5L6.7 13l1.5-.5Z"/>
+        <path d="M38 9l.8 1.4 1.4.6-1.4.7-.8 1.4-.7-1.4-1.4-.7 1.4-.6Z"/>
+        <circle cx="11" cy="31" r="1.1"/>
+        <circle cx="37" cy="29" r="1.1"/>
+      </g>}
     </svg>}
   </span>;
 }
