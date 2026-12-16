@@ -795,6 +795,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
   const drawCat = cat => {
     const sprite = document.createElement('span');
     sprite.className = 'cat-preview-sprite';
+    sprite.dataset.art = cat.art;
     sprite.setAttribute('aria-hidden', 'true');
     sprite.style.backgroundImage = `url("src/cat-room-art/${cat.art}.png")`;
     return sprite;
@@ -936,7 +937,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
               ${cats.map((cat, i) => {
                 const locked = i >= bonds.length;
                 const label = `${escapeText(petName(cat))} · ${locked ? '待領養' : '已領養'}`;
-                return `<button type="button" data-action="portrait-${i}" data-portrait="${i}" data-locked="${locked}" aria-label="${label}" title="${label}" aria-pressed="${i === collectionCatIndex}">${locked ? '<span class="cat-preview-lock-badge" aria-hidden="true">🔒</span>' : ''}</button>`;
+                return `<button type="button" data-action="portrait-${i}" data-portrait="${i}" data-locked="${locked}" aria-label="${label}" title="${label}" aria-pressed="${i === collectionCatIndex}">${locked ? '<span class="cat-preview-lock-badge" aria-hidden="true">？</span>' : ''}</button>`;
               }).join('')}
             </div>
             <div class="cat-preview-cat" data-locked="${!collectionOwned}">
