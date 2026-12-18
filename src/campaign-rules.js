@@ -10,9 +10,12 @@ function campaignLevel(n) {
   const slot=(p+offset)%10;
   // Swap the rotated elite with the last slot so each goal occurs once.
   const kind=kinds[p===9?9:slot===9?(9+offset)%10:slot];
-  let skill=w===1?null:['regen','shield','frenzy','fog','venom'][n*7%5];
-  // Venom only has a heart penalty on combo stages.
-  if (skill==='venom' && kind!=='combo') skill='fog';
+  const skills={
+    damage:['regen','shield','fog'], awaken:['shield','regen','fog'],
+    elite:['shield','regen','venom','fog'], timed:['frenzy','fog'],
+    combo:['venom','fog'], survive:['fog','venom']
+  }[kind]||['fog'];
+  const skill=w===1?null:skills[(w-2)%skills.length];
   const count=8+Math.floor(w/3), combo=4+Math.floor(w/4), damage=6+w;
   const target=4+Math.floor(w/3), duration=count*30;
   const goals={
@@ -48,6 +51,6 @@ function campaignStep(l,s,correct,qualifies,remaining) {
     elite:damage>=l.damage && (l.w%2?best>=l.combo:rate>=.8)
   }[l.kind] && !dead;
   const done=passed || dead || turn===l.count || (l.kind==='timed' && remaining<=0);
-  const stars=!passed?0:hits===turn || (l.kind==='timed' && remaining>=l.duration*.3)?3:rate>=.85 || best>=l.combo+2?2:1;
+  const stars=!passed?0:hits===turn && (l.kind!=='timed' || remaining>=l.duration*.3)?3:rate>=.85?2:1;
   return {turn,hits,combo,best,points,damage,hearts,shield,stars,done};
 }

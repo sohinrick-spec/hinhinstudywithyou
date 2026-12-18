@@ -352,7 +352,7 @@ function handlePetRoom_(sheet, payload, pool, learningKind, campaignClaim) {
   let rewardPoints;
   let campaignReward;
   if (campaignClaim) {
-    campaignReward=campaignPayout_(state,campaignClaim);
+    campaignReward=campaignPayout_(state,campaignClaim,user);
     if (!campaignReward.duplicate) {
       coins+=campaignReward.coins;
       state.food+=campaignReward.food;
@@ -510,7 +510,7 @@ function handlePetRoom_(sheet, payload, pool, learningKind, campaignClaim) {
     SpreadsheetApp.flush();
   }
 
-  const { subject, loginDay, campaignReceipts, arenaRewards, arenaSettlements, arenaBondEarned, bossPaidDay, bond100Rewarded: _b100, challenge, lastQuestionId, ...room } = state;
+  const { subject, loginDay, campaignPaidDay, campaignReplays, campaignConsolation, campaignReceipts, arenaRewards, arenaSettlements, arenaBondEarned, bossPaidDay, bond100Rewarded: _b100, challenge, lastQuestionId, ...room } = state;
   const question = challenge ? { id: challenge.id, prompt: challenge.prompt, image: challenge.image, options: challenge.options } : null;
   return jsonOut({ result: 'success', room: { ...room, catalogIds: PET_CATALOG_IDS_, renameCards: state.renameCards ?? 0, petLimit, coins, question }, message, applied, rewardPoints, campaignReward });
 }

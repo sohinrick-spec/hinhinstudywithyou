@@ -308,7 +308,7 @@ test('100 distinct monsters, legacy forms, Sunday frames and cutover agree with 
   assert.equal(progress.cleared,3);
 });
 
-test('all 100 stages can be won and lost with the real bank, retries exclude previous content',()=>{
+test('all 100 stages can be won and lost with the real bank, retries exclude previous content unless the chapter is exhausted',()=>{
   const pool=JSON.parse(fs.readFileSync('assets/past-paper-mcq/questions.json','utf8'));
   const history=pool.slice(0,20).map(q=>({id:q.id,category:q.category,correct:false}));
   for (let w=0;w<10;w++) {
@@ -318,9 +318,17 @@ test('all 100 stages can be won and lost with the real bank, retries exclude pre
       goals.add(l.kind);
       if (j===10) assert.equal(l.kind,'elite');
       const qs=ctx.campaignDraw(l,pool,{},history,[]);
+      if (l.kind==='weakpoint') {
+        const available=ctx.deduplicateQuestions(pool.filter(q=>ctx.isQuestionComplete(q)&&ctx.campaignLocal(l,q.category)&&!history.some(h=>h.id===q.id)));
+        assert.equal(qs.filter(q=>ctx.campaignLocal(l,q.category)).length,Math.min(l.count,available.length));
+      }
       const second=ctx.campaignDraw(l,pool,{},history,qs);
       assert.equal(qs.length,l.count);
-      assert.equal(new Set([...qs,...second].map(ctx.getQuestionFingerprint)).size,l.count*2);
+      assert.equal(new Set(second.map(ctx.getQuestionFingerprint)).size,l.count);
+      if (l.n===83) {
+        assert.equal(second.filter(q=>ctx.campaignLocal(l,q.category)).length,10);
+        assert.ok(second.every(q=>ctx.campaignLocal(l,q.category)||ctx.campaignLocal({w:8},q.category)));
+      } else assert.equal(new Set([...qs,...second].map(ctx.getQuestionFingerprint)).size,l.count*2);
       assert.ok(qs.every(q=>!history.some(h=>h.id===q.id)));
       for(const ok of [true,false]) {
         let s=ctx.campaignInitial(l);
@@ -367,4 +375,31 @@ test('play all ten objective types through the actual answer, explanation and se
     await React.act(async()=>root.unmount());
     Object.assign(globalThis,before);
   }
+});
+
+test('campaign skills match objectives and stars require perfect answers and time',()=>{
+  const levels=Array.from({length:100},(_,i)=>ctx.campaignLevel(i+1));
+  for (const [skill,kinds] of Object.entries({venom:['combo','survive','elite'],frenzy:['timed'],shield:['damage','awaken','elite'],regen:['damage','awaken','elite']})) {
+    assert.deepEqual(new Set(levels.filter(l=>l.skill===skill).map(l=>l.kind)),new Set(kinds));
+  }
+  assert.deepEqual(levels.filter(l=>l.kind==='elite'&&l.w>1).slice(0,4).map(l=>l.skill),['shield','regen','venom','fog']);
+  const grade=(l,answers,time)=>answers.reduce((s,a)=>ctx.campaignStep(l,s,a,true,time),ctx.campaignInitial(l)).stars;
+  const timed=levels[4];
+  assert.equal(grade(timed,[false,true,true,true,true],240),1);
+  assert.equal(grade(timed,Array(4).fill(true),72),3);
+  assert.equal(grade(timed,Array(4).fill(true),71),2);
+  assert.equal(grade(levels[5],Array(7).fill(true).concat(false),240),2);
+  assert.equal(grade(levels[5],Array(6).fill(true).concat(false,false),240),1);
+});
+
+test('weakpoint fills only from neighbours and avoids impossible targets',()=>{
+  const pool=JSON.parse(fs.readFileSync('assets/past-paper-mcq/questions.json','utf8'));
+  const l=ctx.campaignLevel(7);
+  const main=ctx.campaignDraw(l,pool,{},[],[]).slice(0,l.target);
+  const rest=pool.filter(q=>!ctx.campaignLocal(l,q.category));
+  const draw=ctx.campaignDraw(l,main.concat(rest),{},[],[]);
+  assert.equal(draw.length,l.count);
+  assert.equal(draw.filter(q=>ctx.campaignLocal(l,q.category)).length,l.target);
+  assert.ok(draw.every(q=>main.includes(q)||ctx.campaignLocal({w:2},q.category)));
+  assert.equal(ctx.campaignDraw(l,rest,{},[],[]).length,0);
 });

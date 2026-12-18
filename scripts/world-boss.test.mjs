@@ -357,4 +357,32 @@ test('campaign grades actual choices, isolates accounts and awards one chest wit
   assert.equal(first.chest,true);
   assert.equal(ctx.campaignPayout_(state,claim).duplicate,true);
   assert.equal(ctx.campaignPayout_(state,{...claim,ticket:'replay'}).coins,5);
+  assert.equal(ctx.campaignPayout_(state,{...claim,ticket:'again'}).coins,0);
+  for (const [i,coins] of [3,3,3,1,0].entries()) {
+    assert.equal(ctx.campaignPayout_(state,{...claim,stars:0,ticket:'fail'+i}).coins,coins);
+  }
+  state.campaignPaidDay--;
+  assert.equal(ctx.campaignPayout_(state,{...claim,ticket:'tomorrow'}).coins,5);
+  assert.equal(state.campaignConsolation,0);
+
+  ctx.PET_ROOM_COLUMN_=10;
+  const wallet={subject:user.sub,campaignStars:{1:3,3:3,4:2}};
+  const sheet={getLastRow:()=>2,getRange:()=>({getValues:()=>[[JSON.stringify(wallet)]]})};
+  const start={action:'campaign_start',level:5,ids,isTeacher:true};
+  assert.throws(()=>ctx.campaignRequest_(user,start,sheet),/未解鎖/);
+  const jump={...claim,level:5,ticket:'jump'};
+  assert.throws(()=>ctx.campaignPayout_(wallet,jump,user),/未解鎖/);
+  const teacher={...user,isTeacher:true};
+  assert.ok(ctx.campaignRequest_(teacher,start,sheet).ticket);
+  assert.equal(ctx.campaignPayout_({},jump,teacher).coins,40);
+  wallet.campaignStars[2]=1;
+  const timed=ctx.campaignRequest_(user,start,sheet);
+  const key='campaign-'+timed.ticket;
+  const finish={...timed,choices:[1,1,1,1],remaining:240};
+  for (const [seconds,stars] of [[5,3],[240,2],[286,0]]) {
+    cache.set(key,JSON.stringify({...JSON.parse(cache.get(key)),start:Date.now()-seconds*1000}));
+    assert.equal(ctx.campaignRequest_(user,finish).stars,stars);
+  }
+  assert.equal(ctx.campaignRequest_(user,{...finish,choices:[1,1,null],remaining:0}).stars,0);
+
 });
