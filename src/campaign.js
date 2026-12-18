@@ -1,3 +1,4 @@
+import {monsters} from './boss-art.jsx';
 import {RaidImage} from './world-boss.jsx';
 
 const campaignSkills={

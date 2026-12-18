@@ -71,6 +71,24 @@ try {
   const coreAst = parseSync(coreFiles.map(f => fs.readFileSync(f, "utf8")).join("\n"), {
     babelrc: false, configFile: false, presets: ["@babel/preset-react"], sourceType: "module"
   });
+  // The JSX test harness combines modules, so it can mask missing imports.
+  // Check the actual app scope against the symbols exported by the art module.
+  const artAst = parseSync(fs.readFileSync("src/boss-art.jsx", "utf8"), {
+    babelrc: false, configFile: false, presets: ["@babel/preset-react"], sourceType: "module"
+  });
+  const artNames = new Set();
+  traverse(artAst, {
+    ExportNamedDeclaration(p) {
+      for (const name of Object.keys(p.getBindingIdentifiers())) artNames.add(name);
+    }
+  });
+  traverse(coreAst, {
+    Program(p) {
+      for (const name of Object.keys(p.scope.globals)) {
+        if (artNames.has(name)) fail("Missing boss-art import in app core: " + name);
+      }
+    }
+  });
   const coreDefs = new Set();
   for (const node of coreAst.program.body) {
     if (node.type === "FunctionDeclaration" && node.id) coreDefs.add(node.id.name);
