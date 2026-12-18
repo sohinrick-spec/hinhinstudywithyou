@@ -1,5 +1,5 @@
 import React, {useState,useRef,useEffect} from 'react';
-import {BossArt, monsters} from './boss-art.jsx';
+import {bossPhase,BossArt, monsters} from './boss-art.jsx';
 import './styles/arena.css';
 
 export function BossEntry({onOpen,disabled}) {
@@ -11,12 +11,12 @@ export function BossEntry({onOpen,disabled}) {
   return <button type="button" className="raid-entry" onClick={onOpen} disabled={disabled}>
     <span className="raid-stamp"><BossArt form={day%7} special={specialDay(day)} still/></span>
     <span><strong>每日世界 BOSS</strong><small>全校協力 · {monsters[day%7][0]}</small></span>
-    <span className="raid-prize">200 金幣 <b>→</b></span>
+    <span className="raid-prize">500 金幣 <b>→</b></span>
   </button>;
 }
 
 function RaidField({board,pet,effect}) {
-  const phase=board.hp<=375?3:board.hp<=750?2:board.hp<=1125?1:0;
+  const phase=bossPhase(board.hp);
   const [name,type]=monsters[board.form];
   return <div className={'raid-field phase-'+phase+(board.hp?'':' defeated')}>
     <div className="raid-sky" aria-hidden="true">
@@ -31,8 +31,8 @@ function RaidField({board,pet,effect}) {
       {effect && <div key={effect.token} className={'raid-strike '+(effect.correct?'outgoing':'incoming')}><i/><b>−1</b></div>}
     </div>
     <div className="raid-enemy"><div><strong>{specialDay(board.day)?'星冕 · ':''}{name}</strong><small>{type} · {board.hp?['潛伏','蛻變','覺醒','狂暴'][phase]:'已擊敗'}</small></div>
-      <b>{board.hp.toLocaleString('en-US')} / 1,500 HP</b></div>
-    <div className="raid-track"><span style={{width:(board.hp/15)+'%'}}/></div>
+      <b>{board.hp.toLocaleString('en-US')} / 1,000 HP</b></div>
+    <div className="raid-track"><span style={{width:Math.min(100,board.hp/10)+'%'}}/></div>
   </div>;
 }
 
@@ -279,9 +279,9 @@ export function WorldBoss({ready,accessError,titles,questions,onProgress,post,pe
   const reset=Math.max(0,Math.ceil((board.reset-now)/60000));
   const won=!board.hp,dead=!board.lives,earned=board.damage>=10;
   const feedback=board.feedback;
-  const reward=won ? board.paid?'200 金幣已入帳':earned?'正在派發 200 金幣':'傷害未滿 10 點，今次未獲獎勵'
-    : earned?'已達標，擊敗 BOSS 後自動獲得 200 金幣'
-    : dead?'傷害未滿 10 點，今次未獲獎勵':'再答對 '+(10-board.damage)+' 題，討伐成功可得 200 金幣';
+  const reward=won ? board.paid?'500 金幣已入帳':earned?'正在派發 500 金幣':'傷害未滿 10 點，今次未獲獎勵'
+    : earned?'已達標，擊敗 BOSS 後自動獲得 500 金幣'
+    : dead?'傷害未滿 10 點，今次未獲獎勵':'再答對 '+(10-board.damage)+' 題，討伐成功可得 500 金幣';
   return <section className={'raid'+(q?' answering':'')} aria-label="每日世界 BOSS">
     <div className="raid-reset"><b>全校協力</b><span>香港時間 05:00 刷新 · 餘 {Math.floor(reset/60)} 小時 {reset%60} 分</span></div>
     <RaidField board={board} pet={pet} effect={effect}/>

@@ -179,3 +179,7 @@ export function BossArt({form,phase=0,still=false,special=false}) {
   },[form,phase,still,special]);
   return <canvas ref={ref} width="128" height="112" aria-hidden="true"/>;
 }
+
+export function bossPhase(hp) {
+  return hp == null ? 0 : hp <= 250 ? 3 : hp <= 500 ? 2 : hp <= 750 ? 1 : 0;
+}

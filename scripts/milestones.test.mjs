@@ -54,7 +54,9 @@ test('all owned species have art, five stages and a working room and wardrobe',(
 test('raid thresholds, Sunday crown, review options, rank title and seven monster designs render',()=>{
   const sunday=Date.parse('2026-12-20T00:00Z')/86400000;
   const board={day:sunday,form:1,players:1,leaders:[{name:'Ada',badge:'hunter',rank:1,damage:3}]};
-  for (const [hp,phase] of [[1500,0],[1126,0],[1125,1],[751,1],[750,2],[376,2],[375,3],[1,3]]) {
+  assert.equal(ctx.bossPhase(null),0);
+  for (const [hp,phase] of [[1000,0],[751,0],[750,1],[501,1],[500,2],[251,2],[250,3],[1,3]]) {
+    assert.equal(ctx.bossPhase(hp),phase);
     const html=render(ctx.RaidField,{board:{...board,hp}});
     assert.match(html,new RegExp('phase-'+phase));
     assert.match(html,/星冕/);
@@ -209,7 +211,7 @@ test('RaidImage and WorldBoss never show previous question image or loaded state
   const root=createRoot(rootEl);
   try {
     const now=Date.now();
-    const baseBoard={day:1,reset:now+3600000,hp:1000,maxHp:1500,lives:20,damage:0,turns:0,form:0,players:1,leaders:[],queueSize:5};
+    const baseBoard={day:1,reset:now+3600000,hp:1000,maxHp:1000,lives:20,damage:0,turns:0,form:0,players:1,leaders:[],queueSize:5};
     const q1={token:'tok-ce0033',id:'pastpaper_16_ce0033',text:'橫膈膜的活動受哪部分控制？(0033)',image:brainUrl,expires:now+60000,options:[{index:0,text:'1'},{index:1,text:'2'}]};
     const q2={token:'tok-dse1435',id:'mcq_ch17_dse1435',text:'左腳哪些肌肉是屈肌？',image:legUrl,expires:now+60000,options:[{index:0,text:'3和4'},{index:1,text:'1和3'}]};
     let call=0;

@@ -175,7 +175,7 @@ function mergeQuestionBank(liveQuestions, supplement, questionCorrections) {
     const correction = corrections.get(question.id);
     if (!correction) return question;
     const updates = Object.fromEntries(Object.entries(correction.after).filter(
-      ([field]) => question[field] === correction.before[field]
+      ([field]) => question[field] === correction.before[field] || (field === 'options' && JSON.stringify(question.options) === JSON.stringify(correction.before.options))
     ));
     return { ...question, ...updates };
   };

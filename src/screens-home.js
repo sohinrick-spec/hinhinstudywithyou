@@ -1,4 +1,4 @@
-import {BossArt,monsters} from './boss-art.jsx';
+import {bossPhase,BossArt,monsters} from './boss-art.jsx';
 /* ============================================================================
  * 【區塊 7】SCREEN COMPONENTS
  * ============================================================================ */
@@ -182,7 +182,7 @@ function HomePulse({userName,title,records,learning,openBoss,openTitles,openCale
   },[day]);
   const hp=boss?.day===day ? boss.hp : null;
   const form=day%7;
-  const phase=hp==null?0:hp<=375?3:hp<=750?2:hp<=1125?1:0;
+  const phase=bossPhase(hp);
   const key={green:'答啱至少 10 題',yellow:'有練習，答啱不足 10 題',red:'未練習'};
   return <section className="home-pulse" aria-label="個人及全校進度">
     <div className="pulse-person">
@@ -195,8 +195,8 @@ function HomePulse({userName,title,records,learning,openBoss,openTitles,openCale
     <button type="button" className="pulse-boss" onClick={openBoss}>
       <BossArt form={form} phase={phase} special={(day+4)%7===0} still/>
       <span><b>世界 BOSS<span className="pulse-name"> · {monsters[form][0]}</span> ›</b>
-        <small>{hp==null?(failed?'查看戰況':'同步中…'):hp===0?'已擊敗':(failed?'上次 ':'')+hp+' / 1,500 HP'}</small>
-        <progress aria-label={monsters[form][0]+' 血量'} max={1500} value={hp??undefined}/>
+        <small>{hp==null?(failed?'查看戰況':'同步中…'):hp===0?'已擊敗':(failed?'上次 ':'')+hp+' / 1,000 HP'}</small>
+        <progress aria-label={monsters[form][0]+' 血量'} max={1000} value={hp??undefined}/>
       </span>
     </button>
   </section>;

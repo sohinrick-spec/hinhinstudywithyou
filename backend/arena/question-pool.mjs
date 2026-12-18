@@ -69,7 +69,7 @@ export async function loadQuestionPool({ appUrl, feedUrl, fixturePath }) {
     rows = live.map(row => {
       const correction = correctionsById.get(row.id);
       if (!correction) return row;
-      const changes = Object.entries(correction.after).filter(([field]) => row[field] === correction.before[field]);
+      const changes = Object.entries(correction.after).filter(([field]) => row[field] === correction.before[field] || (field === 'options' && JSON.stringify(row.options) === JSON.stringify(correction.before.options)));
       return { ...row, ...Object.fromEntries(changes) };
     }).concat(past.filter(row => !liveIds.has(String(row.id))));
   }

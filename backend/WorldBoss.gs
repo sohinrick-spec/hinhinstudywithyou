@@ -1,6 +1,6 @@
 // One private row per participant. Total HP is derived from those same rows,
 // so a single write records both a player's attempt and the shared damage.
-const BOSS_RULES_ = { hp:1500, lives:20, threshold:10, reward:200, duration:60000, queueSize:5 };
+const BOSS_RULES_ = { hp:1000, lives:20, threshold:10, reward:500, duration:60000, queueSize:5 };
 const BOSS_SHEET_ = 'WorldBossV1';
 const BOSS_HEADER_ = 'WorldBossPlayerJSON';
 const BOSS_INDEX_KEY_ = 'boss-index-v2';
@@ -46,7 +46,7 @@ function bossBank_(cache) {
     if (bank.has(String(row.id))) continue;
     const fix = corrections.get(row.id);
     if (fix) for (const key of Object.keys(fix.after)) {
-      if (row[key]===fix.before[key]) row[key]=fix.after[key];
+      if (row[key]===fix.before[key] || (key === 'options' && JSON.stringify(row.options) === JSON.stringify(fix.before.options))) row[key]=fix.after[key];
     }
     const q = bossQuestion_(row);
     if (q) bank.set(q.id,q);

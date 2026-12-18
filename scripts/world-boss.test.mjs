@@ -58,8 +58,8 @@ test('private wrong-book questions preserve image indexes and use random fallbac
   assert.equal(b.draw(1).question.fromBook,false);
   assert.equal(b.draw(2).question.fromBook,false);
   assert.equal(JSON.stringify(b.status(2)).includes('sub-'),false);
-  assert.equal(b.answer(0,s,2).hp,1499);
-  assert.equal(b.status(1).hp,1499);
+  assert.equal(b.answer(0,s,2).hp,999);
+  assert.equal(b.status(1).hp,999);
   assert.equal(b.answer(0,s,2).damage,1);
   assert.equal(b.draw(0).question.id,'old');
 });
@@ -87,7 +87,7 @@ test('last HP resolves once, pays dead and offline contributors, omits 9 damage,
   const b=fixture();
   b.draw(0);const s=b.draw(1),late=b.draw(2);
   b.change(0,{damage:10,errors:20,current:null});
-  b.change(1,{damage:1480});
+  b.change(1,{damage:980});
   b.change(2,{damage:9});
   const won=b.answer(1,s,s.question.id==='live'?1:2);
   assert.equal(won.hp,0);
@@ -97,21 +97,21 @@ test('last HP resolves once, pays dead and offline contributors, omits 9 damage,
   assert.equal(b.status(0).rank,2);
   assert.equal(b.answer(2,late,1).damage,9);
   assert.equal(b.draw(2).question,undefined);
-  assert.deepEqual(b.coins(),[230,230,30]);
+  assert.deepEqual(b.coins(),[530,530,30]);
   b.change(1,{settled:false});
   b.status(2);
-  assert.deepEqual(b.coins(),[230,230,30]);
+  assert.deepEqual(b.coins(),[530,530,30]);
 });
 
 test('05:00 Hong Kong rollover discards stale answers and incomplete raids without reward',()=>{
   const b=fixture();
   b.advance(299999);
   const s=b.draw(0);
-  b.change(0,{damage:1499});
+  b.change(0,{damage:999});
   b.advance(1);
   const next=b.answer(0,s,2);
   assert.equal(next.day,s.day+1);
-  assert.equal(next.hp,1500);
+  assert.equal(next.hp,1000);
   assert.equal(next.lives,20);
   assert.equal(next.players,0);
   assert.equal(next.form,(s.form+1)%7);
@@ -131,27 +131,27 @@ test('first draw after reset ignores an outstanding question, and top ten use sh
   assert.equal(s.leaders[1].rank,s.leaders[2].rank);
 });
 
-test('1,500 accepted hits from independent players end a raid and pay both wallets just once',()=>{
+test('1,000 accepted hits from independent players end a raid and pay both wallets just once',()=>{
   const b=fixture();
-  for(let i=0;i<1500;i++){
+  for(let i=0;i<1000;i++){
     const player=i%2;
     const s=b.draw(player);
     const hit=b.answer(player,s,s.question.id==='live'?1:2);
-    assert.equal(hit.hp,1499-i);
+    assert.equal(hit.hp,999-i);
     assert.equal(hit.lives,20);
-    if (i===1498) assert.deepEqual(b.coins(),[30,30,30]);
+    if (i===998) assert.deepEqual(b.coins(),[30,30,30]);
   }
-  assert.equal(b.status(0).damage,750);
-  assert.equal(b.status(1).damage,750);
+  assert.equal(b.status(0).damage,500);
+  assert.equal(b.status(1).damage,500);
   assert.equal(b.status(0).lastHit,'Bo');
-  assert.deepEqual(b.coins(),[230,230,30]);
+  assert.deepEqual(b.coins(),[530,530,30]);
 });
 
 test('an interrupted award completes after the reset without paying the first wallet twice',()=>{
   const b=fixture();
   const s=b.draw(0);
   b.draw(1);
-  b.change(0,{damage:1489});
+  b.change(0,{damage:989});
   b.change(1,{damage:10});
   const range=b.wallet.getRange.bind(b.wallet);
   b.wallet.getRange=(row,...args)=>{
@@ -159,13 +159,13 @@ test('an interrupted award completes after the reset without paying the first wa
     return range(row,...args);
   };
   assert.throws(()=>b.answer(0,s,2),/simulated interruption/);
-  assert.deepEqual(b.coins(),[230,30,30]);
+  assert.deepEqual(b.coins(),[530,30,30]);
   b.wallet.getRange=range;
   b.advance(300000);
-  assert.equal(b.status(1).hp,1500);
-  assert.deepEqual(b.coins(),[230,230,30]);
+  assert.equal(b.status(1).hp,1000);
+  assert.deepEqual(b.coins(),[530,530,30]);
   assert.ok(b.draw(0).question);
-  assert.deepEqual(b.coins(),[230,230,30]);
+  assert.deepEqual(b.coins(),[530,530,30]);
 });
 
 test('wrong or timed-out attempts reach only the owner’s review and wrong book once',()=>{
@@ -209,7 +209,7 @@ test('journal archives a kill once, keeps personal best and limits each guide to
   assert.equal(JSON.stringify(b.journal(0)).includes('sub-'),false);
   b.advance(86400000);
   b.draw(0);
-  assert.equal(b.journal(0).history[0].hp,1499);
+  assert.equal(b.journal(0).history[0].hp,999);
   assert.equal(b.journal(0).wins,1);
   assert.equal(b.journal(0).history.length,2);
   assert.equal(b.journal(0).total,4);
@@ -247,16 +247,16 @@ test('rollover can retry after archive succeeded but clearing the daily sheet fa
 test('home preview is read-only even with an expired question and does not expose personal data',()=>{
   const b=fixture();
   const preview=()=>b.ctx.worldBoss_(b.doc,b.users[0],{command:'preview'});
-  assert.equal(preview().hp,1500);
+  assert.equal(preview().hp,1000);
   assert.equal(b.doc.getSheetByName('WorldBossV1'),undefined);
   b.answer(0,b.draw(0),2);
   b.draw(0);
   b.advance(61000);
-  assert.equal(preview().hp,1499);
+  assert.equal(preview().hp,999);
   assert.deepEqual(Object.keys(preview()).sort(),['day','form','hp','result']);
   assert.equal(b.wrong.rows[1][4],undefined);
   b.advance(300000);
-  assert.equal(preview().hp,1500);
+  assert.equal(preview().hp,1000);
 });
 
 test('chain grades once, draws within the response, reuses the book and stops on mistakes or victory',()=>{
@@ -268,7 +268,7 @@ test('chain grades once, draws within the response, reuses the book and stops on
   const read=b.wrong.getRange.bind(b.wrong);
   b.wrong.getRange=()=>{throw new Error('unexpected read')};
   const hit=chain(first,2);
-  assert.equal(hit.hp,1499);
+  assert.equal(hit.hp,999);
   assert.equal(hit.question.expires-hit.now,60000);
   assert.notEqual(hit.question.token,first.question.token);
   assert.equal(hit.question.correct,undefined);
@@ -278,7 +278,7 @@ test('chain grades once, draws within the response, reuses the book and stops on
   assert.equal(miss.question,undefined);
   assert.equal(miss.lives,19);
   const last=b.draw(0);
-  b.change(0,{damage:1499});
+  b.change(0,{damage:999});
   const kill=chain(last,2);
   assert.equal(kill.hp,0);
   assert.equal(kill.question,undefined);

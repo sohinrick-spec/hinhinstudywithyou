@@ -1,10 +1,10 @@
 # PROGRESS — 軒軒陪你溫Bio
 
 **而家由邊個改緊：** 無
-**上次核對 GitHub main：** 2026-12-16 `df4f457`
+**上次核對 GitHub main：** 2026-12-18 `576af41`
 
-**最新提交版本：** `2026.12.16.v98`（同次提交，未 push）
-**而家做緊嘅功能：** 寵物小家新畫風 + 新增 7 隻寵物（見 `SPEC.md`，待用戶批准後 push 並部署 Apps Script）
+**最新提交版本：** `2026.12.18.v99`（同次提交）
+**而家做緊嘅功能：** 世界 BOSS 平衡及 MCQ 題庫修復
 
 > 規則：每次收工都要喺「完成紀錄」最上面加一行。對話入面嘅記憶唔算數，已推送修改以更新後嘅 `git log origin/main` 為準，呢份記交接同待辦。
 
@@ -25,6 +25,8 @@
 
 | 日期 | 邊個 | 版本 | 內容 | commit |
 | --- | --- | --- | --- | --- |
+| 2026-12-18 | Codex | — | 統一首頁及戰鬥頁 BOSS 階段。已備份及修復 MCQ_Pool 59 題與批次文字，共 143 題 181 格回讀一致。章節名涉及弱項統計，暫緩 167 題。正式 API 仍舊（1423、ch22_49 答案仍 3，缺 evolution2_7），本機補正合併 2642 題，143 題核對通過。npm run check 52 項、PvP 整合、Vite 建置通過。已批准提交及發佈，另需核對獨立題庫 API。 | 同次提交 |
+| 2026-12-17 | AGY | — | 將世界 BOSS 每日血量上限由 1,500 調低至 1,000（[WorldBoss.gs](backend/WorldBoss.gs)、[world-boss.jsx](src/world-boss.jsx)、[screens-home.js](src/screens-home.js)），同步更新四階段血量門檻及將討伐獎勵由 200 調高至 500 金幣，並更新 [world-boss.test.mjs](scripts/world-boss.test.mjs) 與 [milestones.test.mjs](scripts/milestones.test.mjs)。`npm run check`（52 項測試）、PvP 整合測試及 Vite 建置全部通過；待用戶批准 commit 與 push（會經 pre-push hook 部署 Apps Script）。 | 同次提交 |
 | 2026-12-16 | AGY | — | 修復 World Boss `RaidImage` 換題時因 `useEffect` 延遲重設及未加 `key` 導致嘅舊圖／已載入狀態殘留（[world-boss.jsx](src/world-boss.jsx)），並補上 `ce0033` → `dse1435` 換題回歸測試（[milestones.test.mjs](scripts/milestones.test.mjs)）。`npm run check`（52 項測試）、PvP 整合測試及 Vite 建置通過；純前端修復無須部署 Apps Script，待用戶批准 commit 與 push。 | 同次提交 |
 | 2026-12-16 | AGY | v98 | 修復 31 張寵物圖檔內部透底問題（重點修補 `mochi` 臉部、`polarbear-snowcream` 頭部、`sora` 臉頰及所有角色內部半透明／透明洞），並更新圖檔快取參數至 `?v=98`。51 項測試、PvP 測試及建置通過；待用戶批准 commit 與 push。 | 同次提交 |
 | 2026-12-16 | AGY | v97 | 移除 `.cat-preview-scene` 黑白濾鏡；為所有 `src/cat-room-art/*.png` 加上 `?v=97` 防舊圖快取引致行路反方向並預設 `--cat-facing-right: 1`；主頁「今日溫習計劃」開始按鈕左邊加上當前寵物圖標；更新未登入小家文案為 31 隻。51 項測試、PvP 測試及建置通過；待用戶批准 commit 與 push。 | 同次提交 |
