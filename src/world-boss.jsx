@@ -317,20 +317,20 @@ export function WorldBoss({Report,Feedback,logAnswer,flush,collection,ready,acce
     {notice}
     <div className="raid-body">
       <div className="raid-play">
-        {q ? <>
+        {q ? <React.Fragment key={q.token}>
           {feedback?.correct && <span className="sr-only" role="status">答啱！BOSS 扣 1 HP，已進入下一題。</span>}
           <div className="raid-question-top"><b>第 {board.turns+1} 題 · {q.fromBook?'錯題重溫':q.fromScope?'已學課題':'隨機練習'}</b>
             <strong className={remain<11?'urgent':''} role="timer">{remain} 秒</strong></div>
           <div className="raid-clock"><span style={{width:remain/60*100+'%'}}/></div>
-          <Report key={q.token} question={q} mode="world_boss"/>
+          <Report question={q} mode="world_boss"/>
           <h2>{format(q.text)}</h2>
           {q.image && <button key={q.token+':'+q.image} className="raid-image" aria-label="放大題圖" onClick={()=>openImage(q.image)}><RaidImage key={q.token+':'+q.image} src={q.image} alt="題目圖片"/></button>}
-          <div className="raid-choices" key={q.token}>{q.options.map((o,i)=>
+          <div className="raid-choices">{q.options.map((o,i)=>
             <button key={o.index} disabled={pending||expired||refreshDay} onClick={()=>request('answer',o.index)}>
               <b>{String.fromCharCode(i+65)}</b><span>{format(o.text)}{o.image && <RaidImage key={q.token+':'+o.index+':'+o.image} src={o.image} alt={'選項 '+String.fromCharCode(i+65)}/>}</span>
             </button>)}</div>
           <small>{expired?'時間到，正在同步結果…':'答啱自動下一題，答錯或超時扣 1 HP。離開後繼續倒數。'}</small>
-        </> : <>
+        </React.Fragment> : <>
           <div role="status" className="raid-message">
             <h2>{won?'全校已擊敗 BOSS！':dead?'今日已耗盡 HP':feedback?feedback.correct?'答啱！BOSS −1 HP':(feedback.timedOut?'時間到':'答錯了')+' · 你 −1 HP':'每日世界 BOSS'}</h2>
             {feedback && !feedback.correct && <p>正確答案　{format(feedback.solution.text)}

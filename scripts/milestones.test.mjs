@@ -231,6 +231,9 @@ test('RaidImage and WorldBoss never show previous question image or loaded state
     await React.act(async()=>{
       root.render(React.createElement(ctx.WorldBoss,{...raidTools,ready:true,titles,questions:new Map(),onProgress(){},post,display:s=>s,format:s=>s,openImage(){},zoom:{current:null},play(){}}));
     });
+    const reportButton=()=>rootEl.querySelectorAll('button').filter(b=>b.textContent==='回報此題');
+    assert.equal(reportButton().length,1);
+    const firstReport=reportButton()[0];
     const img1=rootEl.querySelector('img');
     assert.equal(img1.src,brainUrl);
     assert.equal(img1.style.display,'none');
@@ -242,6 +245,8 @@ test('RaidImage and WorldBoss never show previous question image or loaded state
     const choiceBtn=rootEl.querySelector('.raid-choices').querySelector('button');
     await React.act(async()=>{choiceBtn.dispatch('click');});
 
+    assert.equal(reportButton().length,1,'previous report button must leave the DOM on advance');
+    assert.notEqual(reportButton()[0],firstReport);
     const imgs=rootEl.querySelectorAll('img');
     assert.equal(imgs.length,1);
     assert.equal(imgs[0].src,legUrl);
