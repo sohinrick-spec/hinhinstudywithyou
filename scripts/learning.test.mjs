@@ -457,3 +457,19 @@ test('calendarDayTone assigns green, yellow, red within range and empty outside 
   assert.equal(progress.calendarDayTone('2026-12-15',today,earliest,{correct:10,sessions:[]},null,{}),'green');
   assert.equal(progress.calendarDayTone('2026-12-16',today,earliest,{correct:8,sessions:[]},null,{'2026-12-16':{extra:['raid-1','raid-2']}}),'green');
 });
+
+test('campaign answers merge once into HK activity, chapter stats and best per-level progress',()=>{
+  const stats=vm.createContext({});
+  vm.runInContext(section('src/utils.js','function computeChapterStats','function computeDailyBestBattle'),stats);
+  const history=[true,false].map((correct,i)=>({event:'campaign-test:'+i,at:Date.now(),category:'Ch.2 細胞',id:String(i),correct}));
+  const a={history,merits:{forms:[1]},campaign:{stars:{1:3}}};
+  const b={history,campaign:{stars:{1:1,2:2}},merits:{formVersion:2,forms:[0,1]}};
+  const result=context.mergeLearning(a,b);
+  assert.equal(result.campaign.totalStars,5);
+  assert.equal(result.campaign.cleared,2);
+  assert.equal(result.history.length,2);
+  assert.equal(result.activity[context.hkDay()].extra.length,1);
+  assert.equal(stats.computeChapterStats([],{},result.history)[0].accuracy,50);
+  assert.deepEqual([...result.merits.legacyForms],[1]);
+  assert.deepEqual([...result.merits.forms],[0,1]);
+});

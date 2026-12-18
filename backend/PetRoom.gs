@@ -173,7 +173,7 @@ function applyLearningReward_(state, dayNumber, kind) {
   return false;
 }
 
-function handlePetRoom_(sheet, payload, pool, learningKind) {
+function handlePetRoom_(sheet, payload, pool, learningKind, campaignClaim) {
   const user = payload.authUser;
   if (!user || !user.sub) {
     return jsonOut({ result: 'error', message: '請登入學校 Google 帳戶以同步寵物。' });
@@ -350,7 +350,16 @@ function handlePetRoom_(sheet, payload, pool, learningKind) {
   }
   let applied = false;
   let rewardPoints;
-  if (reward) {
+  let campaignReward;
+  if (campaignClaim) {
+    campaignReward=campaignPayout_(state,campaignClaim);
+    if (!campaignReward.duplicate) {
+      coins+=campaignReward.coins;
+      state.food+=campaignReward.food;
+      dirty=true;
+    }
+    applied=true;
+  } else if (reward) {
     const at = state.owned.indexOf(reward.pet);
     if (at < 0) return jsonOut({ result: 'error', message: '找不到出戰寵物。' });
     const receipts = (state.arenaRewards || []).filter(receipt => receipt.expires > Date.now());
@@ -501,7 +510,7 @@ function handlePetRoom_(sheet, payload, pool, learningKind) {
     SpreadsheetApp.flush();
   }
 
-  const { subject, loginDay, arenaRewards, arenaSettlements, arenaBondEarned, bossPaidDay, bond100Rewarded: _b100, challenge, lastQuestionId, ...room } = state;
+  const { subject, loginDay, campaignReceipts, arenaRewards, arenaSettlements, arenaBondEarned, bossPaidDay, bond100Rewarded: _b100, challenge, lastQuestionId, ...room } = state;
   const question = challenge ? { id: challenge.id, prompt: challenge.prompt, image: challenge.image, options: challenge.options } : null;
-  return jsonOut({ result: 'success', room: { ...room, catalogIds: PET_CATALOG_IDS_, renameCards: state.renameCards ?? 0, petLimit, coins, question }, message, applied, rewardPoints });
+  return jsonOut({ result: 'success', room: { ...room, catalogIds: PET_CATALOG_IDS_, renameCards: state.renameCards ?? 0, petLimit, coins, question }, message, applied, rewardPoints, campaignReward });
 }

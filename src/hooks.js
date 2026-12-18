@@ -90,7 +90,8 @@ function usePersistedUser() {
 function useWrongBook(userName, leaderboardData, isOnline, refetchLeaderboard) {
   const storageKey = userName && userName !== "訪客 (未登入)"
     ? CONFIG.STORAGE.wrongBookPrefix + userName
-    : null;
+    : 'bio_campaign_guest_wrong_v1';
+  const localOnly=!userName || userName==='訪客 (未登入)';
   const store = useMemo(() => {
     const state = { book: {}, pending: [], syncing: false };
     if (!storageKey) return state;
@@ -130,12 +131,13 @@ function useWrongBook(userName, leaderboardData, isOnline, refetchLeaderboard) {
 
   const publish = useCallback(book => {
     store.book = book;
+    if (localOnly) store.pending=[];
     save();
     setSnapshot({ store, book });
   }, [store, save]);
 
   useEffect(() => {
-    if (!storageKey || leaderboardData?.wrongBook === undefined || store.pending.length) return;
+    if (localOnly || !storageKey || leaderboardData?.wrongBook === undefined || store.pending.length) return;
     const legacyNotes = [];
     const merged = Object.fromEntries(Object.entries(leaderboardData.wrongBook || {}).map(([id, entry]) => {
       const local = Object.prototype.hasOwnProperty.call(store.book, id) ? store.book[id] : {};
@@ -149,7 +151,7 @@ function useWrongBook(userName, leaderboardData, isOnline, refetchLeaderboard) {
   }, [storageKey, leaderboardData, store, publish]);
 
   const sync = useCallback(async () => {
-    if (!storageKey || !isOnline || store.syncing || !store.pending.length) return;
+    if (localOnly || !storageKey || !isOnline || store.syncing || !store.pending.length) return;
     store.syncing = true;
     try {
       while (activeStoreRef.current === store && store.pending.length) {

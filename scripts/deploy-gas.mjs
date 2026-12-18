@@ -15,6 +15,7 @@ const MAIN_FILES = [
   { target: "AppSessions.js", source: "backend/AppSessions.gs" },
   { target: "PetRoom.js", source: "backend/PetRoom.gs" },
   { target: "WorldBoss.js", source: "backend/WorldBoss.gs" },
+  { target: "Campaign.js", source: "src/campaign-rules.js" },
   { target: "Flashcards.js", source: "backend/Flashcards.gs" }
 ];
 

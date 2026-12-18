@@ -19,6 +19,7 @@ const frontendModules = [
   "src/toast.js",
   "src/concepts.js", "src/exploration.js", "src/learning.js", "src/submissions.js", "src/hooks.js",
   "src/components.js",
+  "src/campaign-rules.js", "src/campaign.js",
   "src/screens-home.js",
   "src/screen-arena.js",
   "src/world-boss.jsx",
@@ -63,6 +64,7 @@ try {
   ]);
   const coreFiles = [
     "src/config.js", "src/utils.js", "src/api.js", "src/toast.js", "src/concepts.js", "src/exploration.js", "src/learning.js", "src/submissions.js", "src/hooks.js",
+    "src/campaign-rules.js", "src/campaign.js",
     "src/components.js", "src/screens-home.js", "src/screens-practice.js",
     "src/screens-review-shop.js", "src/screens-result.js", "src/daily-quest.js", "src/app.js"
   ];
@@ -111,7 +113,7 @@ if (!fs.existsSync(backendPath)) {
   const petRoom = fs.readFileSync("backend/PetRoom.gs", "utf8");
   const flashcardsGs = fs.readFileSync("backend/Flashcards.gs", "utf8");
   const syntax = spawnSync(process.execPath, ["--check"], {
-    input: [backend, appSessions, petRoom, flashcardsGs, fs.readFileSync("backend/WorldBoss.gs","utf8")].join("\n"),
+    input: [fs.readFileSync("src/campaign-rules.js","utf8"), backend, appSessions, petRoom, flashcardsGs, fs.readFileSync("backend/WorldBoss.gs","utf8")].join("\n"),
     encoding: "utf8"
   });
   if (syntax.status !== 0) fail(`Backend syntax check failed: ${syntax.stderr || syntax.stdout}`);

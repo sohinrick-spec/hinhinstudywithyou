@@ -486,8 +486,10 @@ function getStudentRecords(records, userName) {
   return out;
 }
 
-function computeChapterStats(records, wrongBook) {
-  if (!records || records.length === 0) return [];
+function computeChapterStats(records=[], wrongBook, history=[]) {
+  const campaign=history.filter(h=>h.event?.startsWith('campaign-') && h.category);
+  if (!records?.length && !campaign.length) return [];
+  records=records||[];
   const stats = {};
   function normalizeChapterKey(ch) {
     if (!ch) return ch;
@@ -521,6 +523,15 @@ function computeChapterStats(records, wrongBook) {
       s.sessions   += 1;
       s.confidence += confidenceWeight;
     }
+  }
+
+  for (const answer of campaign) {
+    const key=normalizeChapterKey(answer.category);
+    const row=stats[key] ||= {correct:0,total:0,sessions:0,confidence:0};
+    row.correct+=Number(answer.correct);
+    row.total++;
+    row.sessions++;
+    row.confidence++;
   }
 
   if (wrongBook && typeof wrongBook === 'object' && !Array.isArray(wrongBook)) {

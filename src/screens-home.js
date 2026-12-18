@@ -1,4 +1,4 @@
-import {bossPhase,BossArt,monsters} from './boss-art.jsx';
+import {bossPhase,BossArt,formOfDay,dailyMonster} from './boss-art.jsx';
 /* ============================================================================
  * 【區塊 7】SCREEN COMPONENTS
  * ============================================================================ */
@@ -181,7 +181,7 @@ function HomePulse({userName,title,records,learning,openBoss,openTitles,openCale
     return ()=>{closed=true;clearInterval(timer);clearTimeout(reset);document.removeEventListener('visibilitychange',tick)};
   },[day]);
   const hp=boss?.day===day ? boss.hp : null;
-  const form=day%7;
+  const form=formOfDay(day);
   const phase=bossPhase(hp);
   const key={green:'答啱至少 10 題',yellow:'有練習，答啱不足 10 題',red:'未練習'};
   return <section className="home-pulse" aria-label="個人及全校進度">
@@ -193,16 +193,16 @@ function HomePulse({userName,title,records,learning,openBoss,openTitles,openCale
       </button>
     </div>
     <button type="button" className="pulse-boss" onClick={openBoss}>
-      <BossArt form={form} phase={phase} special={(day+4)%7===0} still/>
-      <span><b>世界 BOSS<span className="pulse-name"> · {monsters[form][0]}</span> ›</b>
+      <BossArt day={day} form={form} phase={phase} special={(day+4)%7===0} still/>
+      <span><b>世界 BOSS<span className="pulse-name"> · {dailyMonster(day)[0]}</span> ›</b>
         <small>{hp==null?(failed?'查看戰況':'同步中…'):hp===0?'已擊敗':(failed?'上次 ':'')+hp+' / 1,000 HP'}</small>
-        <progress aria-label={monsters[form][0]+' 血量'} max={1000} value={hp??undefined}/>
+        <progress aria-label={dailyMonster(day)[0]+' 血量'} max={1000} value={hp??undefined}/>
       </span>
     </button>
   </section>;
 }
 
-function StartScreen({ addMerits, dailyCard, petChallenge, learning, decorate, onMap, openGuide,
+function StartScreen({ campaignCard, addMerits, dailyCard, petChallenge, learning, decorate, onMap, openGuide,
   onStart, onQuickStart, onShowFlashcards, lastSavedScopeLabel = '',
   leaderboardData, userName, setUserName,
   isGuest, setIsGuest, onShowShop, onShowLeaderboard,
@@ -483,6 +483,7 @@ function StartScreen({ addMerits, dailyCard, petChallenge, learning, decorate, o
             <span><i className="fas fa-paw mr-1 text-indigo-500"></i>登入後可使用溫馨小家與問答對戰</span>
             <span>{mcqCount > 0 ? `總題庫 ${mcqCount} 題` : '題庫載入中...'}</span>
           </div>
+          {campaignCard}
         </div>
       ) : (
         <div data-pane={pane} className={profileNeedsLogin || isProfileError ? "bio-board bio-reconnect" : "bio-board"}>
@@ -536,6 +537,7 @@ function StartScreen({ addMerits, dailyCard, petChallenge, learning, decorate, o
                 </StudySheet>}
               </div>
             )}
+            {campaignCard}
             <section className="bio-panel bio-practice" aria-label="自由練習">
               <div className="bio-heading">
                 <h2>自由練習</h2>

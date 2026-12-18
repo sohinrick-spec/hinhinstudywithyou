@@ -1,14 +1,18 @@
 # PROGRESS — 軒軒陪你溫Bio
 
 **而家由邊個改緊：** 無
-**上次核對 GitHub main：** 2026-12-18 `576af41`
+**上次核對 GitHub main：** 2026-12-18 `7d5b2fc0ccf86780f71b55bb8d126d9a69df386f`
 
-**最新提交版本：** `2026.12.18.v99`（同次提交）
-**而家做緊嘅功能：** 世界 BOSS 平衡及 MCQ 題庫修復
+**最新提交版本：** `2026.12.18.v100`（同次提交）
+**而家做緊嘅功能：** 闖關模式及 100 隻 BOSS（v100，已批准發佈）
 
 > 規則：每次收工都要喺「完成紀錄」最上面加一行。對話入面嘅記憶唔算數，已推送修改以更新後嘅 `git log origin/main` 為準，呢份記交接同待辦。
 
 ## 待處理／未解決
+- [x] v100 已核對前後端 CUTOVER_DAY = 20806（香港 2026-12-19 05:00），用戶已批准 commit 同 push。部署結果另行核實。
+- [ ] v100 發佈前再次核對切換日。前後端 CUTOVER_DAY = 20806（香港 2026-12-19 05:00），如果延遲到該日開戰後先部署，兩端同測試要一齊順延至未開始嘅討伐日。待用戶批准 commit、push，未部署。
+- [ ] 用學校測試帳戶驗證跨裝置同步、訪客合併、實際派獎同舊圖鑑，實機確認手機直橫排版。現階段只做本機自動測試。每關星數取最高，歷代七隻獨立保存。章節統計採用 learning 最近 150 筆歷史內嘅闖關作答。
+- [ ] 規格取捨：精英同第十關交換位置，非連擊關抽到毒霧改用迷霧。未見現成寶箱獎池，暫每 10 星獎 30 金幣、首過加 1 份食物、失敗按答啱數最多 3 金幣。獎勵限登入挑戰，由後端按題庫覆核，限時餘秒由前端提供，結算票據快取 1 小時。
 
 - [ ] **Codex 舊 checkout 有未 commit 嘅改動（12 月 4 日）**，位置：`~/Documents/Codex/2026-12-03/referenced-chatgpt-conversation-this-is-an/work/hinhinstudywithyou`
   - 改咗：`assets/past-paper-mcq/questions.json`、`image-corrections.json`、`src/api.js`、`src/screens-practice.js`（+17/−7 行）
@@ -25,6 +29,7 @@
 
 | 日期 | 邊個 | 版本 | 內容 | commit |
 | --- | --- | --- | --- | --- |
+| 2026-12-18 | AGY（Codex 實作） | v100 | 同步 main 7d5b2fc（v99 世界 BOSS 平衡、143 題修正）。接入 100 隻怪獸同新舊圖鑑、首頁入口、地圖、100 關、閃卡、RaidImage、learning、錯題簿、章節統計及寵物錢包。Sheet 欄位次序、category 同 concept key 不變。Node 24 npm ci --ignore-scripts --offline、npm run check 57/57（包括 100 關勝負及重試、10 類 React 結算、切換日前後、舊圖迴歸、去重派獎）、PvP 1/1、Vite build、git diff --check 通過。 | 同次提交 |
 | 2026-12-18 | Codex | — | 統一首頁及戰鬥頁 BOSS 階段。已備份及修復 MCQ_Pool 59 題與批次文字，共 143 題 181 格回讀一致。章節名涉及弱項統計，暫緩 167 題。正式 API 仍舊（1423、ch22_49 答案仍 3，缺 evolution2_7），本機補正合併 2642 題，143 題核對通過。npm run check 52 項、PvP 整合、Vite 建置通過。已批准提交及發佈，另需核對獨立題庫 API。 | 同次提交 |
 | 2026-12-17 | AGY | — | 將世界 BOSS 每日血量上限由 1,500 調低至 1,000（[WorldBoss.gs](backend/WorldBoss.gs)、[world-boss.jsx](src/world-boss.jsx)、[screens-home.js](src/screens-home.js)），同步更新四階段血量門檻及將討伐獎勵由 200 調高至 500 金幣，並更新 [world-boss.test.mjs](scripts/world-boss.test.mjs) 與 [milestones.test.mjs](scripts/milestones.test.mjs)。`npm run check`（52 項測試）、PvP 整合測試及 Vite 建置全部通過；待用戶批准 commit 與 push（會經 pre-push hook 部署 Apps Script）。 | 同次提交 |
 | 2026-12-16 | AGY | — | 修復 World Boss `RaidImage` 換題時因 `useEffect` 延遲重設及未加 `key` 導致嘅舊圖／已載入狀態殘留（[world-boss.jsx](src/world-boss.jsx)），並補上 `ce0033` → `dse1435` 換題回歸測試（[milestones.test.mjs](scripts/milestones.test.mjs)）。`npm run check`（52 項測試）、PvP 整合測試及 Vite 建置通過；純前端修復無須部署 Apps Script，待用戶批准 commit 與 push。 | 同次提交 |

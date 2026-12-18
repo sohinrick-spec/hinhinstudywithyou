@@ -16,6 +16,7 @@ const CORE_MODULES = [
   'src/toast.js',
   'src/concepts.js', 'src/exploration.js', 'src/learning.js', 'src/submissions.js', 'src/hooks.js',
   'src/components.js',
+  'src/campaign-rules.js', 'src/campaign.js',
   'src/screens-home.js',
   'src/screens-practice.js',
   'src/screens-review-shop.js',

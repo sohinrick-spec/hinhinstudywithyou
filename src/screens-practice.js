@@ -575,7 +575,7 @@ function StatsScreen({
     };
   }, [records]);
 
-  const chapterStats = useMemo(() => computeChapterStats(records, activeWrongBook), [records, activeWrongBook]);
+  const chapterStats = useMemo(() => computeChapterStats(records, activeWrongBook, isViewingSelf?learning?.history:undefined), [records, activeWrongBook, isViewingSelf, learning?.history]);
 
   const weakSpots = useMemo(
     () => chapterStats

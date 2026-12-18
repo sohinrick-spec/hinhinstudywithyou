@@ -391,3 +391,71 @@
 @media(orientation:landscape) and (max-height:400px) and (max-width:739px) {
   .bio-home .bio-board .bio-practice.bio-panel {padding-block:0}
 }
+
+/* Campaign */
+.quest-entry,.quest-stage,.quest-hud,.quest-world {background:#14122a;color:#f0ebff;border-radius:18px;padding:14px}
+.quest-entry,.quest-entry>button:first-child,.quest-hud,.quest-next,.quest-page header {display:flex;align-items:center;gap:12px}
+.quest-entry {width:100%;padding:10px 14px;box-shadow:0 6px 16px #21174420}
+.quest-entry>button:first-child {text-align:left;flex:1;min-width:0}
+.quest-entry canvas,.quest-page canvas {image-rendering:pixelated}
+.quest-entry canvas {width:clamp(54px,14vw,82px);flex:none}
+.quest-entry small,.quest-page small {display:block;color:#d8d3f5;font-size:13px;line-height:1.45}
+.quest-entry small:last-child,.quest-page strong {color:#ffce66}
+.quest-entry progress {width:68px;accent-color:#ffce66;height:7px;vertical-align:middle}
+.quest-entry .quest-go,.quest-page .quest-go {background:#ffce66;color:#31213c;font-weight:800;border-radius:13px;padding:10px 14px;flex:none}
+.quest-page {width:min(100%,690px);flex:none;line-height:1.55;padding-bottom:40px;overflow-wrap:anywhere}
+.quest-page header {justify-content:space-between;padding:12px 16px;background:#292341;color:white;border-radius:16px;margin-bottom:10px}
+.quest-page header button {padding:6px}
+.quest-page h2 {font-weight:bold;font-size:18px;margin:8px 0}
+.quest-page .quest-go {margin:10px 4px}
+.quest-world {margin:12px 0;position:relative;isolation:isolate;background:radial-gradient(#ffffff18 1px,transparent 1px) 0 0/22px 22px,#18162e}
+.quest-world h2 {text-align:center;color:#fff0c0}
+.quest-world button {display:block;width:66%;position:relative;background:#373152;border:2px solid #867bab;border-radius:18px;padding:9px;margin:20px 0;scroll-margin:80px}
+.quest-world button:nth-of-type(even) {margin-left:auto}
+.quest-world button:not(:last-child)::after {content:'';position:absolute;width:53%;top:100%;left:50%;height:24px;background:linear-gradient(to top right,transparent 46%,#998dcc 47% 53%,transparent 54%);z-index:-1}
+.quest-world button:nth-of-type(even)::after {left:-3%;transform:scaleX(-1)}
+.quest-world button:disabled {background:#282839;border-color:#525268;color:#afadc0}
+.quest-world button:disabled :is(small,strong) {color:#afadc0}
+.quest-world .cleared {background:#164b47;border-color:#55d7ad}
+.quest-world .current {border-color:#ffce66;background:#503565;box-shadow:0 0 22px #ffbf5066}
+.quest-world canvas {position:absolute;left:104%;width:42%;top:0}
+.quest-world button:nth-of-type(even) canvas {left:auto;right:104%}
+.quest-stage {text-align:center;padding:24px}
+.quest-stage canvas {width:min(220px,60%);margin:auto}
+.quest-stage p {margin:12px 0}
+.quest-stars span {display:inline-block;color:#ffce66;font-size:40px;animation:quest-pop .42s backwards}
+.quest-next {justify-content:center;background:#332e51;border-radius:14px;padding:8px}
+.quest-next canvas {width:60px;filter:brightness(0);margin:0}
+.quest-hud {position:sticky;top:0;z-index:2;margin-bottom:10px;font-size:15px}
+.quest-hud>div:first-child {width:29%;text-align:center;flex:none}
+.quest-hud canvas {width:100%}
+.quest-hud>div:last-child {flex:1}
+.quest-hud progress {display:block;width:100%;margin:4px 0;accent-color:#ed6385;height:10px}
+.quest-hit {animation:quest-hit .32s}
+.quest-question {background:var(--ui-surface,#fff);padding:16px;border:1px solid var(--ui-border,#dedbea);border-radius:18px;white-space:pre-line}
+.quest-question strong {color:#bc5917}
+.quest-question .raid-choices {margin:12px 0}
+.quest-question .raid-choices button {padding:12px;border:1px solid #9189ac;border-radius:13px}
+.quest-question button[data-mark=right] {background:#d3fae6;color:#095e41}
+.quest-question button[data-mark=wrong] {background:#ffe2e2;color:#982635}
+.quest-question .raid-image {display:block;margin:auto;max-width:100%}
+.quest-zoom {position:fixed;inset:0;background:#111d;z-index:9999;display:grid;place-items:center}
+.quest-zoom img {max-height:94dvh;max-width:96vw;background:white}
+@keyframes quest-pop {from {opacity:0;transform:scale(.3) rotate(-15deg)}}
+@keyframes quest-hit {30%,70% {filter:brightness(2);transform:translateX(-5px)} 50% {transform:translateX(5px)}}
+@media(max-width:739px),(max-width:1100px) and (max-height:630px) {
+  .bio-board:not([data-pane=practice]) .quest-entry {display:none}
+  .quest-entry,.quest-entry>button:first-child {gap:6px}
+  .quest-entry {padding:9px}
+  .quest-entry .quest-go {padding:9px}
+  .quest-entry small {font-size:12px}
+  .quest-question .raid-choices {grid-template-columns:1fr}
+}
+@media(max-height:510px) and (orientation:landscape) and (max-width:1100px) {
+  .bio-board .quest-entry {grid-area:3/1}
+  .bio-board:has(.home-pulse) .bio-daily {grid-area:2/1}
+  .quest-hud {position:static}
+}
+@media(prefers-reduced-motion:reduce) {
+  .quest-hit,.quest-stars span {animation:none}
+}

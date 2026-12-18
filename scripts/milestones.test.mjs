@@ -13,7 +13,13 @@ const section=(file,from,to)=>file.slice(file.indexOf(from),file.indexOf(to,file
 const ctx=vm.createContext({React,...React});
 const code=[
   read('config.js'),
-  section(read('learning.js'),'function mergeMerits','function useDailyLearning'),
+  read('campaign-rules.js'),read('campaign.js'),
+  section(read('utils.js'),'function formatText','function decodeJwtResponse'),
+  section(read('utils.js'),'function getQuestionId','function shortenName'),
+  section(read('utils.js'),'function shuffleArray','function safeDateStr'),
+  section(read('utils.js'),'function getQuestionFingerprint','const CHAPTER_SIMULATIONS'),
+  section(read('screens-result.js'),'function resolveOptions','const ReviewItem'),
+  section(read('learning.js'),'function mergeCampaign','function useDailyLearning'),
   section(read('screens-home.js'),'function StudySheet','function StartScreen'),
   section(read('screens-home.js'),'const starterCatalog','function mountCatRoomPreview'),
   read('exploration.js'),
@@ -278,5 +284,87 @@ test('RaidImage and WorldBoss never show previous question image or loaded state
     globalThis.HTMLIFrameElement=prevIframe;
     globalThis.IS_REACT_ACT_ENVIRONMENT=prevAct;
     globalThis.Image=prevImg;
+  }
+});
+
+test('100 distinct monsters, legacy forms, Sunday frames and cutover agree with Apps Script',()=>{
+  const backend=vm.createContext({});
+  vm.runInContext(fs.readFileSync('backend/WorldBoss.gs','utf8'),backend);
+  const day=backend.bossDay_(Date.parse('2026-12-19T05:00:00+08:00'));
+  assert.equal(vm.runInContext('monsters.length',ctx),100);
+  assert.equal(vm.runInContext('new Set(monsters.map(m=>m[0])).size',ctx),100);
+  for (let i=-20;i<=101;i++) {
+    const expected=i<0?(day+i)%7:i%100;
+    assert.equal(backend.formOfDay_(day+i),expected);
+    assert.equal(vm.runInContext('formOfDay('+(day+i)+')',ctx),expected);
+  }
+  const canvas={clearRect(){},fillRect(){}};
+  for(let n=0;n<100;n++) for(let p=0;p<4;p++) ctx.paintNewMonster(canvas,n,p,1,true);
+  const m=ctx.mergeMerits({forms:[0,2]},ctx.campaignMerits({stars:{1:3,100:1}}));
+  assert.deepEqual([...m.legacyForms],[0,2]);
+  assert.deepEqual([...ctx.mergeMerits(m,m).forms],[0,99]);
+  const progress=ctx.mergeCampaign({stars:{1:3,2:1}},{stars:{1:1,2:2,3:2}});
+  assert.equal(progress.totalStars,7);
+  assert.equal(progress.cleared,3);
+});
+
+test('all 100 stages can be won and lost with the real bank, retries exclude previous content',()=>{
+  const pool=JSON.parse(fs.readFileSync('assets/past-paper-mcq/questions.json','utf8'));
+  const history=pool.slice(0,20).map(q=>({id:q.id,category:q.category,correct:false}));
+  for (let w=0;w<10;w++) {
+    const goals=new Set();
+    for(let j=1;j<=10;j++){
+      const l=ctx.campaignLevel(w*10+j);
+      goals.add(l.kind);
+      if (j===10) assert.equal(l.kind,'elite');
+      const qs=ctx.campaignDraw(l,pool,{},history,[]);
+      const second=ctx.campaignDraw(l,pool,{},history,qs);
+      assert.equal(qs.length,l.count);
+      assert.equal(new Set([...qs,...second].map(ctx.getQuestionFingerprint)).size,l.count*2);
+      assert.ok(qs.every(q=>!history.some(h=>h.id===q.id)));
+      for(const ok of [true,false]) {
+        let s=ctx.campaignInitial(l);
+        for(const q of qs) {
+          const qualifies=l.kind==='weakpoint'?ctx.campaignLocal(l,q.category):l.kind!=='collect'||ctx.campaignDiagram(q);
+          s=ctx.campaignStep(l,s,ok,qualifies,100);
+          if (s.done) break;
+        }
+        assert.equal(s.done,true);
+        assert.equal(s.stars,ok?3:0,'stage '+l.n);
+      }
+    }
+    assert.equal(goals.size,10);
+  }
+});
+
+test('play all ten objective types through the actual answer, explanation and settlement buttons',async()=>{
+  const {doc,rootEl}=createMiniDom();
+  const before={document:globalThis.document,window:globalThis.window,HTMLIFrameElement:globalThis.HTMLIFrameElement,IS_REACT_ACT_ENVIRONMENT:globalThis.IS_REACT_ACT_ENVIRONMENT};
+  Object.assign(globalThis,{document:doc,window:globalThis,HTMLIFrameElement:class {},IS_REACT_ACT_ENVIRONMENT:true});
+  Object.assign(ctx,{document:doc,window:{matchMedia:()=>({matches:true}),scrollTo(){}},setInterval:()=>1,clearInterval(){},
+    readLearning:()=>({}),hkDay:()=>'2026-12-18',api:{fetchFlashcards:async()=>({cards:Array.from({length:5},(_,i)=>({term:'term'+i,definition:'definition'}))})}});
+  const root=createRoot(rootEl);
+  const click=async b=>React.act(async()=>{assert.ok(b);b.dispatch('click');});
+  try {
+    for(let n=1;n<=10;n++) for(const correct of [true,false]) {
+      const l=ctx.campaignLevel(n);
+      const questions=Array.from({length:l.count},(_,i)=>({id:String(i),category:'Ch.2 細胞',question:'Q'+i,
+        options:['A','B'],correctIndex:0,explanation:'Explanation',explanation_img:'assets/test.png'}));
+      let saved=null,answers=0;
+      await React.act(async()=>root.render(React.createElement(ctx.CampaignBattle,{key:n+String(correct),level:l,questions,
+        saveCampaign:p=>{saved=p;},onAnswer:(_,ok)=>{answers++;assert.equal(ok,correct);}})));
+      if (l.kind==='awaken') for(let i=0;i<10;i++) await click(rootEl.querySelector('.quest-go'));
+      for(let i=0;i<l.count && !rootEl.querySelector('.quest-stars');i++){
+        await click(rootEl.querySelector('.raid-choices').querySelectorAll('button')[correct?0:1]);
+        if (!correct) assert.ok(rootEl.querySelector('p'));
+        await click(rootEl.querySelector('.quest-go'));
+      }
+      assert.ok(rootEl.querySelector('.quest-stars'),l.kind);
+      assert.ok(answers>0);
+      assert.equal(saved?.stars[n]||0,correct?3:0);
+    }
+  } finally {
+    await React.act(async()=>root.unmount());
+    Object.assign(globalThis,before);
   }
 });

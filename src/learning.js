@@ -99,7 +99,7 @@ function activityDays(a={},b={},history=[],today=hkDay()) {
   for (const h of history) {
     if (!h.at || !h.event) continue;
     const day=new Date(h.at+8*3600000).toISOString().slice(0,10);
-    include(day,h.review || h.event.startsWith('raid-')?'extra':'mc',h.correct?[h.event]:[]);
+    include(day,h.review || /^(raid|campaign)-/.test(h.event)?'extra':'mc',h.correct?[h.event]:[]);
   }
   return dates;
 }
@@ -119,6 +119,20 @@ function activityGrid(records,name,learning,today=hkDay()) {
   });
 }
 
+function mergeCampaign(...sources) {
+  const stars={};
+  for (const source of sources) for (const [level,n] of Object.entries(source?.stars||{})) {
+    if (/^([1-9]\d?|100)$/.test(level) && [1,2,3].includes(n)) stars[level]=Math.max(stars[level]||0,n);
+  }
+  let cleared=0;
+  while (stars[cleared+1]) cleared++;
+  return {cleared,stars,totalStars:Object.values(stars).reduce((a,b)=>a+b,0)};
+}
+
+function campaignMerits(campaign) {
+  return {formVersion:2,forms:Object.keys(campaign.stars).map(n=>Number(n)-1)};
+}
+
 function mergeMerits(a={},b={}) {
   const mc={...a.mc};
   for (const [date,n] of Object.entries(b.mc || {})) mc[date]=Math.max(mc[date] || 0,n);
@@ -127,7 +141,9 @@ function mergeMerits(a={},b={}) {
     recovered:[...new Set([...(a.recovered || []),...(b.recovered || [])])].sort().slice(0,100),
     mastered:[...new Set([...(a.mastered || []),...(b.mastered || [])])],
     streak:peak('streak'),bond:peak('bond'),wins:peak('wins'),peak:peak('peak'),total:peak('total'),
-    forms:[...new Set([...(a.forms || []),...(b.forms || [])])]};
+    formVersion:2,
+    legacyForms:[...new Set([a,b].flatMap(x=>x.formVersion===2?x.legacyForms||[]:x.forms||[]))],
+    forms:[...new Set([a,b].flatMap(x=>x.formVersion===2?x.forms||[]:[]))]};
 }
 
 function learningMerits(records,name,pool,book,history,streak) {
@@ -168,7 +184,7 @@ function raidLearning(data,board,byId) {
 function achievementStats(merits={},xp=0) {
   return {...merits, xp, dna:Number(merits.mastered?.includes('26.1') || false),
     cells:Number(merits.mastered?.includes('2.1') || false), mc:Object.values(merits.mc || {}).reduce((n,v)=>n+v,0),
-    concepts:merits.mastered?.length || 0, forms:merits.forms?.length || 0,
+    concepts:merits.mastered?.length || 0, forms:(merits.forms?.length || 0)+(merits.legacyForms?.length || 0),
     recovered:merits.recovered?.length || 0};
 }
 
@@ -230,7 +246,7 @@ function mergeLearning(local, remote) {
   for (const [slot,item] of Object.entries(local.room || {})) {
     if (!room[slot] || item.at >= room[slot].at) room[slot] = item;
   }
-  return {...newest, activity:activityDays(local.activity,remote.activity,[...rows.values()]), merits:mergeMerits(local.merits,remote.merits), room, learned:[...new Set([...(remote.learned || []), ...(local.learned || [])])],
+  return {...newest, campaign:mergeCampaign(local.campaign,remote.campaign), activity:activityDays(local.activity,remote.activity,[...rows.values()]), merits:mergeMerits(local.merits,remote.merits), room, learned:[...new Set([...(remote.learned || []), ...(local.learned || [])])],
     fixed:plans[0], draft:draft.draft, draftAt:draft.draftAt,
     day:daily.day, streak:daily.streak, last:daily.last,
     decorations:[...new Set([...(remote.decorations || []), ...(local.decorations || [])])].slice(-30),
@@ -319,6 +335,23 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
     publish();
     state.schedule?.(urgent ? 0 : 750);
   }, [state, cloud, publish]);
+  const saveCampaign=useCallback(progress=>{
+    const campaign=mergeCampaign(state.data.campaign,progress);
+    save({campaign,merits:mergeMerits(state.data.merits,campaignMerits(campaign))},true);
+  },[state,save]);
+  useEffect(()=>{
+    if (!cloud || !accountCredential_(userName)) return;
+    for (const guest of ['guest','訪客 (未登入)']) {
+      const guestKey='bio_learning_v1:'+guest;
+      const local=readLearning(guestKey);
+      if (!local.campaign?.totalStars) continue;
+      saveCampaign(local.campaign);
+      if (!state.storageError) {
+        delete local.campaign;
+        try {localStorage.setItem(guestKey,JSON.stringify(local));} catch {}
+      }
+    }
+  },[cloud,state,state.ready,userName,saveCampaign]);
   const checkpoint = useCallback(draft => {
     save({draft, draftAt:Date.now()}, !draft);
   }, [save]);
@@ -408,8 +441,8 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
     const patch=raidLearning(state.data,board,byId);
     if (patch) save(patch);
   },[state,byId,save]);
-  return {plan, record, checkpoint, addMerits, recordRaid, byId, follow:saved.follow, decorate,
-    learning:{activity:saved.activity, merits:saved.merits, history:saved.history, learned:saved.learned, room:saved.room, decorations:saved.decorations,
+  return {plan, saveCampaign, record, checkpoint, addMerits, recordRaid, byId, follow:saved.follow, decorate,
+    learning:{campaign:saved.campaign||mergeCampaign(), activity:saved.activity, merits:mergeMerits(saved.merits), history:saved.history, learned:saved.learned, room:saved.room, decorations:saved.decorations,
       pending:state.pending, storageError:state.storageError, draft:saved.draft}};
 
 }

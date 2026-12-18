@@ -3,9 +3,11 @@
 const BOSS_RULES_ = { hp:1000, lives:20, threshold:10, reward:500, duration:60000, queueSize:5 };
 const BOSS_SHEET_ = 'WorldBossV1';
 const BOSS_HEADER_ = 'WorldBossPlayerJSON';
-const BOSS_INDEX_KEY_ = 'boss-index-v2';
+const BOSS_INDEX_KEY_ = 'boss-index-v3';
 
 // Hong Kong UTC+8, with a 05:00 day boundary.
+const CUTOVER_DAY = 20806;
+function formOfDay_(day) { return day<CUTOVER_DAY ? day%7 : (day-CUTOVER_DAY)%100; }
 function bossDay_(now) { return Math.floor((now + 10800000) / 86400000); }
 
 function bossQuestion_(q) {
@@ -20,7 +22,7 @@ function bossQuestion_(q) {
   }
   const text = String(q.question || '').trim(), src = image(q.question_img);
   if (!q.id || (!text && !src) || options.length<2 || !options.some(o=>o.index===correct)) return null;
-  return {id:String(q.id),category:String(q.category || '').trim(),text,image:src,options,correct};
+  return {id:String(q.id),category:String(q.category || '').trim(),text,image:src,options,correct,diagram:!!(src||q.explanation_img||options.some(o=>o.image))};
 }
 
 function bossQuestionImages_(q) {
@@ -314,16 +316,16 @@ function bossJournal_(doc,players,user,day) {
     days.set(live.day,live.scores);
   }
   let peak=0,wins=0,total=0;
-  const forms=new Set(), history=[];
+  const forms=new Set(), legacyForms=new Set(), history=[];
   for (const [date,scores] of days) {
     const damage=scores.find(([sub])=>sub===user.sub)?.[1] || 0;
     const hp=Math.max(0,BOSS_RULES_.hp-scores.reduce((n,[,hit])=>n+hit,0));
     peak=Math.max(peak,damage);
     total+=damage;
-    if (!hp && damage>0) { wins++; forms.add(date%7); }
+    if (!hp && damage>0) { wins++; (date<CUTOVER_DAY?legacyForms:forms).add(formOfDay_(date)); }
     if (date<day || !hp) history.push({day:date,players:scores.length,hp,damage});
   }
-  return {history:history.slice(-30).reverse(),peak,wins,total,forms:[...forms]};
+  return {history:history.slice(-30).reverse(),peak,wins,total,formVersion:2,legacyForms:[...legacyForms],forms:[...forms]};
 }
 
 function bossSnapshot_(players,user,now,doc,includeJournal) {
@@ -335,7 +337,7 @@ function bossSnapshot_(players,user,now,doc,includeJournal) {
   const sorted = active.slice().sort((a,b)=>b.damage-a.damage || a.joined-b.joined);
   const rank = me ? 1+sorted.filter(p=>p.damage>me.damage).length : null;
   const view = {
-    result:'success',day,now,reset:(day+1)*86400000-10800000,form:day%7,
+    result:'success',day,now,reset:(day+1)*86400000-10800000,form:formOfDay_(day),
     hp,players:active.length,rank,damage:me?.damage || 0,lives:BOSS_RULES_.lives-(me?.errors || 0),
     lastHit:last?.name || '',paid:Boolean(last?.settled && me && me.damage>=BOSS_RULES_.threshold),
     leaders:sorted.slice(0,10).map(p=>({
@@ -420,7 +422,7 @@ function worldBoss_(doc,user,req) {
   const day=bossDay_(received);
   if (req.command==='preview') {
     const damage=previous.players.reduce((n,p)=>n+(p.day===day?p.damage:0),0);
-    return jsonOut({result:'success',day,form:day%7,hp:Math.max(0,BOSS_RULES_.hp-damage)});
+    return jsonOut({result:'success',day,form:formOfDay_(day),hp:Math.max(0,BOSS_RULES_.hp-damage)});
   }
   const needsPayout=previous.players.some(p=>p.kill && !p.settled);
   const finished=previous.players.some(p=>p.day===day && p.kill);
@@ -509,4 +511,56 @@ function worldBoss_(doc,user,req) {
   } finally {
     try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
   }
+}
+
+// Bind a campaign attempt to the authenticated player and the original question order.
+// Download and grade outside the wallet lock. Losing the cache never loses study progress.
+function campaignRequest_(user,req) {
+  const cache=CacheService.getScriptCache();
+  if (req.action==='campaign_start') {
+    if (!Number.isInteger(req.level) || req.level<1 || req.level>100) throw Error('關卡無效');
+    const l=campaignLevel(req.level);
+    if (!Array.isArray(req.ids) || req.ids.length!==l.count || new Set(req.ids).size!==l.count ||
+        req.ids.some(id=>typeof id!=='string'||id.length>200)) throw Error('題目無效');
+    const ticket=Utilities.getUuid();
+    cache.put('campaign-'+ticket,JSON.stringify({sub:user.sub,n:l.n,ids:req.ids,start:Date.now()}),3600);
+    return jsonOut({result:'success',ticket});
+  }
+  const run=JSON.parse(cache.get('campaign-'+req.ticket)||'null');
+  if (!run || run.sub!==user.sub || !Array.isArray(req.choices) || req.choices.length>run.ids.length) throw Error('挑戰已過期');
+  const l=campaignLevel(run.n);
+  const index=JSON.parse(cache.get(BOSS_INDEX_KEY_)||'null');
+  const ids=new Set(run.ids);
+  const keys=index?[...new Set(index.ids.filter(([id])=>ids.has(id)).map(([,chunk])=>index.prefix+chunk))]:[];
+  const bank=new Map();
+  if (keys.length) for (const chunk of Object.values(cache.getAll(keys))) {
+    for (const q of JSON.parse(chunk)) bank.set(q.id,q);
+  }
+  const source=run.ids.every(id=>bank.has(id))?bank:bossBank_(cache);
+  let state=campaignInitial(l);
+  for (const choice of req.choices) {
+    const q=source.get(run.ids[state.turn]);
+    if (!q || state.done || !(choice===null || Number.isInteger(choice))) throw Error('題庫有更新，請重新挑戰');
+    const qualifies=l.kind==='weakpoint'?campaignLocal(l,q.category):l.kind!=='collect'||q.diagram;
+    state=campaignStep(l,state,choice===q.correct,qualifies,req.remaining);
+  }
+  if (!state.done || !Number.isFinite(req.remaining) || req.remaining<0 || req.remaining>l.duration) throw Error('挑戰未完成');
+  return {ticket:req.ticket,level:l.n,stars:state.stars,hits:state.hits,expires:run.start+3600000};
+}
+
+function campaignPayout_(state,claim) {
+  const receipts=(state.campaignReceipts||[]).filter(r=>r.expires>Date.now());
+  const previous=receipts.find(r=>r.ticket===claim.ticket);
+  if (previous) return {...previous,duplicate:true};
+  if (claim.expires<=Date.now() || receipts.length>=180) throw Error('請稍後再試');
+  const stars=state.campaignStars||(state.campaignStars={});
+  const old=stars[claim.level]||0;
+  const before=Object.values(stars).reduce((a,b)=>a+b,0);
+  const gain=Math.max(0,claim.stars-old);
+  if (gain) stars[claim.level]=claim.stars;
+  const chest=Math.floor((before+gain)/10)>Math.floor(before/10);
+  const coins=(claim.stars?old?5:30+Math.ceil(claim.level/10)*10:Math.min(3,claim.hits))+(chest?30:0);
+  const receipt={ticket:claim.ticket,expires:claim.expires,coins,food:Number(!old&&claim.stars>0),chest};
+  state.campaignReceipts=receipts.concat(receipt);
+  return receipt;
 }

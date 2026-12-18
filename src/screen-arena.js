@@ -627,7 +627,7 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
         </div>
       </header>
 
-      {raid ? <WorldBoss ready={!!access} accessError={error} titles={titles} questions={questions} onProgress={onProgress} post={postCheckedMainApi_} pet={pet && <span className="raid-facing" data-flip={!petRoomCatalog.find(item=>item.art===pet)?.rightFacing}>
+      {raid ? <WorldBoss collection={learning.merits} ready={!!access} accessError={error} titles={titles} questions={questions} onProgress={onProgress} post={postCheckedMainApi_} pet={pet && <span className="raid-facing" data-flip={!petRoomCatalog.find(item=>item.art===pet)?.rightFacing}>
           <EvolvedPet art={pet} level={form.equipped} route={form.route}/>
         </span>} display={playerDisplayName}
         format={formatText} openImage={openImage} zoom={zoom} play={kind=>soundEnabled && playArenaSound(kind)}

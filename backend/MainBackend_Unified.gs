@@ -206,6 +206,8 @@ function doPost(e) {
     const sessionOnly = action === 'create_app_session' || action === 'revoke_app_session';
     const doc = sessionOnly ? null : SpreadsheetApp.openById(SHEET_ID);
     // Boss reads and question downloads run outside the shared wallet lock.
+    if (action === 'campaign_start') return campaignRequest_(verifiedUser,payload);
+    const campaignClaim = action === 'campaign_finish' ? campaignRequest_(verifiedUser,payload) : null;
     if (action === 'world_boss') return worldBoss_(doc, verifiedUser, payload);
 
     // Reports are read-only. Every other route can write and must serialize
@@ -232,6 +234,7 @@ function doPost(e) {
 
     const dataSheet = doc.getSheetByName('Data');
     const userSheet = doc.getSheetByName('Users');
+    if (campaignClaim) return handlePetRoom_(userSheet,{authUser:verifiedUser,command:'get'},[],null,campaignClaim);
 
     // 🔐 需要管理員權限的 action，一律先驗 token
     const ADMIN_ACTIONS = [

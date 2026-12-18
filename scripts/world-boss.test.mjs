@@ -192,7 +192,9 @@ test('journal archives a kill once, keeps personal best and limits each guide to
   b.change(0,{damage:2});
   b.change(1,{damage:1497});
   b.answer(0,s,2);
-  assert.equal(b.journal(0).forms[0],s.form);
+  assert.equal(b.journal(0).legacyForms[0],s.form);
+  assert.equal(b.journal(0).forms.length,0);
+  assert.equal(b.journal(2).legacyForms.length,0);
   assert.equal(b.journal(0).wins,1);
   assert.equal(b.journal(0).peak,3);
   assert.equal(b.journal(2).wins,0);
@@ -331,4 +333,28 @@ test('learned chapters from wrong book widen the pool and avoid repeating one wr
   assert.ok(seen.every(id=>id.startsWith('c2-')),'all questions must come from learned Ch.2: '+seen.join(','));
   assert.equal(new Set(seen).size,6,'should not repeat within 6 draws when 6 Ch.2 questions exist');
   assert.ok(scopeHits>=4,'should draw learned-chapter questions in addition to the wrong question');
+});
+
+test('campaign grades actual choices, isolates accounts and awards one chest without paying a retry twice',()=>{
+  const cache=new Map(),user={sub:'test'};
+  const ctx=vm.createContext({jsonOut:x=>x,Utilities:{getUuid:randomUUID},CacheService:{getScriptCache:()=>({
+    get:k=>cache.get(k),put:(k,v)=>cache.set(k,v),getAll:keys=>Object.fromEntries(keys.map(k=>[k,cache.get(k)]))
+  })}});
+  vm.runInContext(['src/campaign-rules.js','backend/WorldBoss.gs'].map(f=>fs.readFileSync(f,'utf8')).join('\n'),ctx);
+  const ids=Array.from({length:8},(_,i)=>String(i));
+  cache.set('boss-index-v3',JSON.stringify({prefix:'chunk',ids:ids.map(id=>[id,0])}));
+  cache.set('chunk0',JSON.stringify(ids.map(id=>({id,correct:1}))));
+  const {ticket}=ctx.campaignRequest_(user,{action:'campaign_start',level:1,ids});
+  const req={ticket,choices:[1,1,1,1,1],remaining:240};
+  assert.throws(()=>ctx.campaignRequest_({sub:'other'},req));
+  assert.throws(()=>ctx.campaignRequest_(user,{...req,choices:[0,1]}));
+  const claim=ctx.campaignRequest_(user,req);
+  const state={campaignStars:{2:3,3:3,4:2}};
+  assert.equal(claim.stars,3);
+  const first=ctx.campaignPayout_(state,claim);
+  assert.equal(first.coins,70);
+  assert.equal(first.food,1);
+  assert.equal(first.chest,true);
+  assert.equal(ctx.campaignPayout_(state,claim).duplicate,true);
+  assert.equal(ctx.campaignPayout_(state,{...claim,ticket:'replay'}).coins,5);
 });

@@ -129,7 +129,8 @@ const [mySkipCards, setMySkipCards] = useState(0);
 
   const {scoreQueue, pendingSubmitCount, saveScoreQueue, uploadPendingScores, queueAssignment} =
     useSubmissions(userName, isGuest, isOnline, toast, refetchLeaderboard, currentRunScore, setCurrentRunSubmittedAt);
-  const {plan, record, checkpoint, follow, learning, decorate, addMerits, recordRaid, byId} = useDailyLearning(userName, questionPool, wrongBook,
+  const [campaignStart,setCampaignStart]=useState(null);
+  const {plan, saveCampaign, record, checkpoint, follow, learning, decorate, addMerits, recordRaid, byId} = useDailyLearning(userName, questionPool, wrongBook,
     gameState, leaderboardData || leaderboardError, bankSource);
   const runId = useRef(null);
   const runOwner = useRef(null);
@@ -1076,6 +1077,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
                 onClick={() => startSession(null, null, plan.challenge, true)}>
                 🐾 寵物隱藏任務 · {plan.challenge[0].category} 特訓 {plan.challenge.length} 題
               </button> : null}
+              campaignCard={<CampaignCard progress={learning.campaign} open={n=>{setCampaignStart(n);setGameState('campaign');}}/>}
               dailyCard={<DailyLearningCard plan={plan} resume={resumePractice}
                 discard={() => { if (window.confirm('放棄未完成嘅練習？')) checkpoint(null); }} signedIn={!isGuest && !!userName}
                 start={qs => startSession(null, null, qs)} study={study}
@@ -1121,6 +1123,15 @@ const [mySkipCards, setMySkipCards] = useState(0);
           </motion.div>
         )}
 
+        {gameState === 'campaign' && <Campaign key={userName} initial={campaignStart}
+          progress={learning.campaign} teacher={isTeacherUser} account={isSignedInReal?userName:''}
+          pool={questionPool} history={learning.history||[]} book={wrongBook} saveCampaign={saveCampaign}
+          onExit={()=>setGameState('start')} refreshWallet={refetchLeaderboard}
+          onAnswer={(detail,isCorrect)=>{
+            record([{detail,isCorrect}],false,'campaign-'+crypto.randomUUID());
+            if (!isCorrect) addWrong(detail);
+            else if (wrongBook[getQuestionId(detail)]) recordReviewAnswer(detail,true,true);
+          }}/>}
         {(gameState === 'pet-arena' || gameState === 'world-boss') && (
           <PetArena
             questions={byId} onProgress={recordRaid} learning={learning}
