@@ -1,23 +1,23 @@
 # PROGRESS — 軒軒陪你溫Bio
 
 **而家由邊個改緊：** 無
-**上次核對 GitHub main：** 2026-12-18 `3ec9f2c930333ca675b751f850ae08095ecaeabe`
+**上次核對 GitHub main：** 2026-12-19 `baa7d18f87315132a41b52af05f605227958d240`
 
-**最新提交版本：** `2026.12.18.v103`（3bd31a6，已上線）
-**而家做緊嘅功能：** v104 AnswerLog、逐選項回饋及題目回報已在本機實作。主 Apps Script @37，前端及 PvP 待發佈。
+**最新提交版本：** `2026.12.18.v104`（baa7d18，Pages 已上線）
+**而家做緊嘅功能：** v104 已推送 main。Pages 及 Apps Script @39 已核實，PvP 正式版本待確認。
 
 > 規則：每次收工都要喺「完成紀錄」最上面加一行。對話入面嘅記憶唔算數，已推送修改以更新後嘅 `git log origin/main` 為準，呢份記交接同待辦。
 
 ## v104 交接（2026-12-18）
 
-- **版本及工作區**：Git 基線 `3ec9f2c` 是 v103 部署紀錄。用戶已批准提交及推送 v104；Pages 上一個已核實版本是 v103。主 Apps Script 初次部署 @36，已核實正式主部署 @37。@37 補上跨帳戶 reportId 去重及回傳原回報時間。正式 Sheet 只作唯讀比對。
+- **正式發佈**：功能提交 `baa7d18f87315132a41b52af05f605227958d240` 已推送 main。Apps Script @38 加入 pet_room 白名單，pre-push 後正式部署為 @39（HinHin v104 baa7d18）。Pages version.json 已回傳 2026.12.18.v104。
 - **入口**：每日計劃、自由練習、闖關、世界 BOSS、PvP、老師任務、錯題簿複習均接入 `recordAnswer`、逐選項回饋及回報。練習及任務沿用現有模式節奏，快速模式在結果頁展開錯題查看。錯題簿單題詳解亦可回報。登入寵物小家的真實題庫隱藏任務另接 `pet_room`，錯後再選沿用現有重試，記為 retry。訪客小家示範題沒有 MCQ_Pool ID，不當作題庫作答。訪客的一般練習作答先留本機，登入後合併；回報須學校帳戶。
 - **資料傳輸**：原有題庫 feed 實測 1,552 題、855,328 bytes／8.74 秒（單次網絡樣本，另有既有本機補充題）。按同 ID 的 S–AA 原值計算，若全部嵌入 JSON，增加 1,142,548 bytes，合共 1,997,876 bytes；這是大小計算，沒有部署全庫內嵌版量度時間。所採方案維持原首載 feed，新增 0 bytes。已知本局題目時按 ID 批取，每批最多 100 題；逐輪派題則答錯時按 ID 取，結果及進行中請求共用快取。後端按表頭讀資料，只傳 reviewed。@37 實際 20 題回應 16,132 bytes／6.81 秒；五題逐欄與 Sheet 相符，包括原暫緩三題。回饋失敗沿用現有詳解。
 - **AnswerLog_YYYYMM**（香港作答月份）：`eventId, answeredAt, submittedAt, accountKey, classGroup, questionId, category, conceptKey, mode, sessionId, attemptType, selectedIndex, correctIndex, isCorrect, confidence, durationMs, hintUsed, explanationViewed, questionHash`。已登入帳戶由後端驗證身分推導假名 key。單局／離頁批交，離線佇列上限 500 筆。伺服器驗證、月份內 eventId 去重、批量寫入，使用可重播的絕對範圍處理 log 與彙總之間的中斷。
 - **QuestionStats**：`questionId, category, conceptKey, attempts, correct, opt0, opt1, opt2, opt3, totalDurationMs, sureCount, unsureCount, guessCount, lastAnsweredAt, updatedAt`。日後以題目 ID 對接題庫選項及 misconception；本期沒有熱圖介面。
 - **QuestionReports**：已驗證帳戶的回報先寫 open，再通知 `sohinrick@muse.ai`。原因白名單、說明最多 500 字、同人同題 24 小時一次、每人每小時最多十次。郵件失敗仍保留紀錄，錯誤記下 reportId。
 - **驗證結果**：Node 24，npm ci、npm run check（69/69）、PvP 本機伺服器（1/1）、production build 通過。測試涵蓋畫面打亂後第一格的原始編號、原文及 draft 門檻、請求快取、訪客離線後登入補交、模式與統計、五筆模擬資料逐筆比對、重交及中斷復原、回報重複／限流／寄信失敗，以及 log 與通知無自動附帶姓名電郵。Chrome 375px 深色實際練習元件通過：答錯診斷原文正確、選項及下一題按鈕可見可按、模擬回報成功及 24 小時提示。
-- **待驗收／部署**：@37 支援規格列明的七個模式。其後新增的 `pet_room` 白名單只在本機，部署請求因自動審批服務使用額度已滿而未執行。下次先核對 @37 的 AnswerLog.js（Git blob `fa89a13751678ed3aeccea40df771dc18fc78289`）及其餘檔案，再發佈白名單修訂，回填實際版本。push main 前取得用戶批准。待新版前端及含題目 ID／原始選項映射的 PvP 服務上線，以學校測試帳戶逐模式答題，核對正式兩表及回報電郵實收。MailApp manifest 採自動推導 scopes，尚未以真人回報驗證寄件授權及收件。
+- **待驗收**：2026-12-19 核對 Render 服務 hinhin-quiz-battle 的 /time，只回傳 now，未有 v104 新增的 commit 欄位。無法從此端點判定運行版本；待以 Render 部署紀錄核對實際 SHA。學校帳戶逐模式寫表及通知電郵實收仍待驗證。
 
 ## 待處理／未解決
 - [x] v100 已核對前後端 CUTOVER_DAY = 20806（香港 2026-12-19 05:00），用戶已批准 commit 同 push。已確認 v100 Pages 同 Apps Script @31。
@@ -40,7 +40,7 @@
 
 | 日期 | 邊個 | 版本 | 內容 | commit |
 | --- | --- | --- | --- | --- |
-| 2026-12-18 | AGY（Codex） | v104 本機／主 Apps Script @37 | AnswerLog、逐選項回饋、題目回報及日後熱圖所需彙總。測試及未部署差異見上方 v104 交接。 | 同次提交 |
+| 2026-12-18 | AGY（Codex） | v104 Pages／主 Apps Script @39 | AnswerLog、逐選項回饋、題目回報及日後熱圖所需彙總。測試及 PvP 核對狀態見上方 v104 交接。 | baa7d18 |
 | 2026-12-18 | AGY（Codex） | v103 | 用戶已確認第一期。第二期按 02-SPEC 及附錄四，奶油牆木地板、九槽、300 件 WebP（≤256px，共 4.30 MB）、搜尋篩選排序、每頁 12 件 lazy load、試擺及二次確認、香港星期一 3 件八折、按月上架。附錄四 F 漏列 owl-lamp 中文名，用戶確認「貓頭鷹燈」。舊錢包保留原有選項，舊季節映射吊飾，開花盆栽保留章節解鎖。原槽沿用學習進度，新增 roomOwned、roomLayout，伺服器核價及防重複扣款。Node 24 npm ci、check 64/64、PvP 1/1、build 通過。Chrome 375/1280 訪客試擺，模擬 Sheet 深色舊帳戶、餘額不足、購買、左右同擺及移除通過，未用真實師生帳戶付款。主 Apps Script 初次部署 @34，push main 時 hook 再跑 check、build 通過，已核實主部署 @35 及 Pages v103。五批 WebP 各抽查一張，線上與本機一致。 | 3bd31a6 |
 | 2026-12-18 | AGY（Codex） | v102 | 第一期。開局及派獎驗證連續過關星數，核實老師例外。香港 05:00 重置每關重玩 5 幣一次、失敗共 10 幣。限時用票起點及較低餘秒，每段詳解寬限 15 秒，總上限 180 秒。弱點關本章優先，相鄰補題有提示，83 關本章只得 10 題，重試不足達標時補回舊題，局內去重。技能按目標輪換，三星全對兼限時餘 ≥30%，二星 ≥85%。Node 24 npm ci、check 59/59、PvP 1/1（沙盒外）、build 通過。Apps Script 初次部署 @32，push main 時 hook 再跑 check、build 通過，已核實主部署 @33 及 Pages v102。未用真人帳號實測。第二期未開始。 | 90db70b |
 | 2026-12-18 | AGY（Codex） | v101 | 修正 campaign.js 未匯入 monsters 引致主頁崩潰。加 core 匯入檢查，反向測試重現 v100 缺漏。npm ci、check 57/57、PvP、build、本機 Chrome 正式產物主頁顯示血刺之眼及挑戰按鈕通過。用戶已批准 commit 同 push，待核實 Pages。 | 同次提交 |
