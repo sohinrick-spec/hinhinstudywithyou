@@ -154,51 +154,10 @@ const roomChoices = [
   ['season','四季窗飾',['不擺放','跟隨季節']],
   ['plant','盆栽',['不擺放','蕨類','開花植物']]
 ];
-function HabitatScene({pet,level,room,route}) {
-  const season=Math.floor(((new Date(Date.now()+28800000).getUTCMonth()+10)%12)/3);
-  const ornament=[
-    'M9 4h6v4h5v7h-5v5H9v-5H4V8h5ZM10 10h4v4h-4Z',
-    'M12 0v4m0 16v4M0 12h4m16 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3M8 8h8v8H8Z',
-    'M3 21l14-14M7 17H4V9h4V6h6V3h7v7h-3v6h-3v3H7Z',
-    'M12 0v24M1 6l22 12M1 18 23 6M8 2l4 4 4-4M8 22l4-4 4 4M2 10l5-1-1-5M22 14l-5 1 1 5M2 14l5 1-1 5M22 10l-5-1 1-5'
-  ][season];
-  const {view,wall,floor,plant} = room;
-  return <div className="habitat-scene" data-season={room.season===1?season:undefined}>
-    <svg viewBox="0 0 320 148" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <path d="M0 112H320M0 118H320M16 148l20-30m252 0 20 30"/>
-      <rect x="24" y="13" width="92" height="68" fill="var(--ui-bg)"/>
-      {view === 2 ? <path d="M43 24a13 13 0 1 0 16 16A16 16 0 0 1 43 24Zm38 1h8m-4-4v8m7 23h8m-4-4v8M25 75l22-15 18 9 22-10 28 16"/> :
-        <><circle cx="91" cy="30" r="9" fill="var(--ui-surface-soft)"/>
-        {view === 1 ? <path d="M24 52h92M33 60q9-6 18 0t18 0m16 11q9-6 18 0M49 49V27L32 46h17"/>
-          : <path d="M24 64l26-27 30 34m-16-15 16-11 36 25M25 73q28-13 57 0"/>}</>}
-      <path d="M70 13v68M24 48h92M18 82h104v4H18z"/>
-      {wall > 0 && <g><path d="M222 27l26-16 26 16"/><rect x="222" y="27" width="52" height="42"/>
-        {wall === 3 ? <><circle cx="248" cy="40" r="10"/><path d="M248 32v8h6"/>
-          <g className="room-pendulum"><path d="M248 50v10"/><circle cx="248" cy="61" r="3" fill="currentColor"/></g></> :
-          wall === 1 ? <path d="M235 60l25-25q1 24-21 21-4-19 21-21m-13 13v-9m4 5h7"/>
-          : <><circle cx="248" cy="48" r="9" fill="currentColor"/><path d="M234 43a6 6 0 0 0 0 10m28-10a6 6 0 0 1 0 10"/></>}</g>}
-      <ellipse cx="160" cy="128" rx="85" ry="13" fill="var(--ui-surface-soft)"/>
-      {floor > 0 && <path d="M86 123h148M76 128h168M86 133h148"/>}
-      {floor === 2 && [100,120,140,160,180,200,220].map(x=><path key={x} d={'M'+x+' 119v18'}/>)}
-      {plant > 0 && <g><path fill="var(--ui-bg)" d="M260 100h32l-4 24h-24z"/><path d="M276 100V77m0 13q-17 0-18-12 13 0 18 12m0 6q15-18 18-12-3 10-18 12"/>
-        {plant === 2 ? <path d="M276 76q-14-2-4-8 4-11 8 0 10 6-4 8Z"/> : <path d="M276 80q-12-6 0-15 12 9 0 15Z"/>}</g>}
-    </svg>
-    {room.season===1 && <svg className="window-charm" aria-hidden="true" viewBox="0 0 24 36" stroke="currentColor" strokeWidth="2" fill="none">
-      <path d="M12 0v12"/><path transform="translate(0 12)" d={ornament}/>
-    </svg>}
-    <EvolvedPet art={pet.art} route={route} level={level} activity={pet.activity}/>
-  </div>;
-}
-
-function roomOptions(learning) {
-  return Object.fromEntries(roomChoices.map(([key])=>[key,learning.room?.[key]?.value || 0]));
-}
-
-function PetHabitat({form,pet, learning, decorate, openGuide}) {
+function PetHabitat({guest=false,form,pet, learning, decorate, openGuide}) {
   const [editing,setEditing] = useState(false);
   const [showForm,setShowForm]=useState(false);
-  const options = roomOptions(learning);
-  const plants = Math.min(2, learning.decorations?.length || 0);
+  const options = roomOptions(learning,pet);
 
   return <section className="habitat" aria-label="寵物成長與佈置">
     <div className="room-overview"><HabitatScene room={options} pet={pet} level={form.equipped} route={form.route}/></div>
@@ -211,22 +170,14 @@ function PetHabitat({form,pet, learning, decorate, openGuide}) {
       <button type="button" aria-expanded={editing} onClick={()=>setEditing(!editing)}>{editing?'收起房間':'房間佈置'}</button>
       <button type="button" onClick={openGuide}>生物圖鑑</button>
     </div>
-    {editing && <StudySheet title={pet.name+'嘅房間'} close={()=>setEditing(false)}>
-      <HabitatScene room={options} pet={pet} level={form.equipped} route={form.route}/>
-      <div className="room-settings">
-        {roomChoices.map(([key,label,choices])=><label key={key}>{label}
-          <select value={options[key]} onChange={event=>decorate(key,Number(event.target.value))}>
-            {choices.map((item,i)=>{
-              const locked = key === 'plant' && i > plants;
-              return <option key={item} value={i} disabled={locked}>{item}{locked?' · 未解鎖':''}</option>;
-            })}
-          </select>
-        </label>)}
-      </div>
-      <p>同一輪同章至少 3 題全對，解鎖盆栽。完成兩個章節可選兩款。</p>
-      <small role="status">{learning.storageError?'裝置無法儲存':learning.pending?'等待同步':'佈置已儲存'}</small>
-    </StudySheet>}
+    {editing && <RoomShop {...{guest,pet,form,options,learning,decorate}} close={()=>setEditing(false)}/>}
   </section>;
+}
+
+function GuestHabitat({learning,decorate,openGuide}) {
+  const roomLayout=Object.fromEntries(['left','right','small','hanging','wallpaper'].map(k=>[k,learning.room?.[k]?.value]));
+  const pet={...starterCatalog[0],peak:0,roomOwned:roomStarter,roomLayout};
+  return <PetHabitat guest form={companionForm(pet.art,0,{})} {...{pet,learning,decorate,openGuide}}/>;
 }
 
 function KnowledgeMap({pool, history, book, learned, start, onBack, initialGuide}) {

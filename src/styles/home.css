@@ -317,17 +317,11 @@
 .pet-form[data-motion="nap"] .field-portrait {background-position-x:20%}
 .pet-form[data-motion="nap"]::after {content:'z Z';position:absolute;top:8%;right:0;font-weight:700}
 .pet-form:is([data-motion="toy"],[data-motion="pet"],[data-motion="feed"]) {animation:evoJump .55s ease-in-out 2}
-.room-pendulum {transform-origin:248px 50px;animation:ornamentSwing 2s ease-in-out infinite}
-.habitat-scene .window-charm {position:absolute;left:11%;top:9%;width:6%;animation:ornamentSwing 3.2s ease-in-out infinite;transform-origin:top}
-.habitat-scene[data-season="0"] .window-charm {color:#bd5c86}
-.habitat-scene[data-season="1"] .window-charm {color:#c78024}
-.habitat-scene[data-season="2"] .window-charm {color:#ba623a}
-.habitat-scene[data-season="3"] .window-charm {color:#5388bd}
 @keyframes evoFlutter {50%{transform:scaleX(.91) translateY(-3%)}}
 @keyframes evoJump {50%{translate:0 -10%}}
 @keyframes ornamentSwing {0%,100%{rotate:-12deg}50%{rotate:12deg}}
 @media(prefers-reduced-motion:reduce){
-  .pet-form[data-motion],.pet-form[data-stage] .pet-wings,.habitat-scene .window-charm,.room-pendulum {animation:none}
+  .pet-form[data-motion],.pet-form[data-stage] .pet-wings {animation:none}
 }
 
 .home-pulse {display:grid;grid-template-columns:1fr 1.08fr;align-items:center;border:1px solid var(--ui-border);background:var(--ui-surface);padding:8px 12px;gap:12px;order:-4;flex:none}
@@ -458,4 +452,64 @@
 }
 @media(prefers-reduced-motion:reduce) {
   .quest-hit,.quest-stars span {animation:none}
+}
+
+/* The habitat keeps its own warm palette in both themes. */
+.bio-pet .room-overview {display:block}
+.habitat-scene {
+  aspect-ratio:1.92;overflow:hidden;border:2px solid #a4714e;border-radius:14px;
+  background:#fff6e6;box-shadow:inset 0 0 22px #a067351c;
+}
+.habitat-scene::after {
+  content:"";position:absolute;inset:70% 0 0;z-index:1;border-top:5px solid #c58c5a;
+  background:repeating-linear-gradient(115deg,transparent 0 28px,#9755241c 29px 30px,transparent 31px 54px),
+    repeating-linear-gradient(0deg,transparent 0 17px,#a673411f 17px 18px),#e8c9a0;
+  box-shadow:inset 0 4px 4px #85552e29;
+}
+.habitat-scene .room-art {position:absolute;object-fit:contain;z-index:2;pointer-events:none;image-rendering:pixelated}
+.habitat-scene [data-slot=wallpaper] {inset:0 0 30%;background-size:96px 96px;z-index:0}
+.habitat-scene [data-slot=window] {left:5%;top:5%;width:28%;height:41%}
+.habitat-scene [data-slot=wall] {right:9%;top:5%;width:20%;height:32%}
+.habitat-scene [data-slot=hanging] {left:34%;top:0;width:32%;height:29%;object-position:center top}
+.habitat-scene [data-slot=rug] {left:31%;width:38%;height:24%;bottom:2%;object-fit:fill}
+.habitat-scene [data-slot=rug]:not(:is([data-id=rug-plain],[data-id=rug-stripe],[data-id=rug-check])) {height:32%;width:31%;left:34.5%}
+.habitat-scene :is([data-slot=left],[data-slot=right]) {bottom:17%;width:29%;height:48%;object-position:center bottom;z-index:3}
+.habitat-scene [data-slot=left] {left:2%;height:40%}
+.habitat-scene [data-slot=right] {right:6%}
+.habitat-scene :is([data-slot=plant],[data-slot=small]) {bottom:3%;width:17%;height:27%;object-position:center bottom;z-index:4}
+.habitat-scene [data-slot=plant] {right:1%}
+.habitat-scene [data-slot=small] {left:14%}
+.habitat-scene>.pet-form {z-index:5;color:#513523}
+.habitat-scene [data-trial=true] {opacity:.68}
+.room-trial {position:absolute;top:4px;left:4px;background:#61381ce6;color:white;border-radius:10px;font-size:12px;padding:2px 8px;z-index:6}
+.bio-pet .study-sheet:has(.room-shop) {width:min(600px,calc(100% - 16px));border-radius:18px;border-color:#c29362}
+.study-sheet:has(.room-shop) header {position:static}
+.room-shop {font-size:14px}
+.room-live {position:sticky;top:0;z-index:7;background:var(--ui-bg);padding:5px 0}
+.room-live .habitat-scene {width:min(100%,49dvh);margin:0 auto 5px}
+.room-shop :is(button,input,select) {font:inherit;min-width:0;border:1px solid var(--ui-border);border-radius:9px;padding:6px 4px;background:var(--ui-surface);color:var(--ui-ink)}
+.room-shop button:disabled {opacity:.52}
+.room-shop button:enabled:hover,.room-shop button[data-selected=true] {border-color:#bf7f3d;box-shadow:inset 0 0 0 1px #bf7f3d}
+.room-bar,.room-pages,.room-buy {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.room-bar button,.room-clear {padding-inline:10px!important}
+.room-bar button {color:#864519;background:#fff1d8;border-color:#f0d4aa}
+.room-buy {justify-content:flex-end;padding-top:5px}
+.room-buy b {margin-right:auto}
+.room-buy p {flex-basis:100%;margin:0}
+.room-shop .room-pay,.room-tabs button[aria-pressed=true] {background:#764526;color:#fff9ed;border-color:#764526}
+.room-tabs,.room-grid,.room-search {display:grid;gap:6px;margin:8px 0}
+.room-shop fieldset {min-width:0}
+.room-tabs {grid-template-columns:repeat(5,minmax(0,1fr))}
+.room-search {grid-template-columns:1fr auto auto}
+.room-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+.room-grid button {display:grid;justify-items:center;align-content:start;gap:2px;overflow-wrap:anywhere}
+.room-grid .room-art {width:100%;height:68px;object-fit:contain;background:#fff6e6;border-radius:6px;padding:4px}
+.room-grid small {font-size:12px}
+.room-pages {padding:6px 0}
+@media(max-width:520px) {
+  .habitat-scene :is([data-slot=left],[data-slot=right]) {width:25%;max-height:40%}
+  .study-sheet:has(.room-shop)>div {padding-inline:9px}
+  .room-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .room-shop {font-size:13px}
+  .room-tabs button {padding-inline:0}
 }

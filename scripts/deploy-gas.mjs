@@ -13,6 +13,7 @@ const REFLECTION_DEPLOYMENT_ID =
 const MAIN_FILES = [
   { target: "Code.js", source: "backend/MainBackend_Unified.gs" },
   { target: "AppSessions.js", source: "backend/AppSessions.gs" },
+  { target: "RoomCatalog.js", source: "src/room-catalog.js" },
   { target: "PetRoom.js", source: "backend/PetRoom.gs" },
   { target: "WorldBoss.js", source: "backend/WorldBoss.gs" },
   { target: "Campaign.js", source: "src/campaign-rules.js" },

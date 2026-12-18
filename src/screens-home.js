@@ -585,7 +585,7 @@ function StartScreen({ campaignCard, addMerits, dailyCard, petChallenge, learnin
             </section>
             {pet && !learning.draft && !myAssignments?.pending?.length && !isProfileError && (
               <button type="button" className="home-room" aria-label="查看寵物成長" onClick={()=>setPane('pet')}>
-                <HabitatScene room={roomOptions(learning)} pet={pet} level={form.equipped} route={form.route}/>
+                <HabitatScene room={roomOptions(learning,pet)} pet={pet} level={form.equipped} route={form.route}/>
                 <span><b>{pet.name}</b><small>{form.title} · 最高親密度 {pet.peak}</small></span>
               </button>
             )}
@@ -639,6 +639,8 @@ function StartScreen({ campaignCard, addMerits, dailyCard, petChallenge, learnin
               </div>
               {isSignedInProfile && !isGuest && !isProfileLoading && !isProfileError ? (
                 <PetRoom form={form} pet={pet} showPet={setPreview} learning={learning} decorate={decorate} openGuide={openGuide} key={userName} userName={userName} demo={petRoomDemo} profileLevel={levelInfo.level} onWalletChange={onRetryProfile} />
+              ) : isGuest || !isSignedInProfile ? (
+                <GuestHabitat {...{learning,decorate,openGuide}}/>
               ) : (
                 <div className="rounded-2xl p-5 text-center bg-gradient-to-br from-indigo-50/90 to-purple-50/80 dark:from-slate-800/90 dark:to-indigo-950/50 border border-indigo-100 dark:border-slate-700 space-y-2.5">
                   <div className="text-3xl">🐾</div>
@@ -860,7 +862,8 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
     const peakBond = index => Math.max(
       bonds[index] ?? 0, state.peakBonds?.[index] ?? 0, index < bonds.length - 1 ? 100 : 0
     );
-    showPet({owner:userName, art:activeCat.art, name:petName(activeCat), peak:peakBond(selected), best:Math.max(...bonds.map((_,i)=>peakBond(i))), activity});
+    showPet({owner:userName, coins, roomLayout:state.roomLayout, roomOwned:state.roomOwned,
+      roomTeacher:state.roomTeacher, changeRoom:change=>syncRoom('decorate',change), art:activeCat.art, name:petName(activeCat), peak:peakBond(selected), best:Math.max(...bonds.map((_,i)=>peakBond(i))), activity});
     const trophyCounts = bonds.map((_, index) =>
       trophies.filter(([goal]) => peakBond(index) >= goal).length);
     const trophyCount = trophyCounts[selected];
@@ -1008,7 +1011,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
     const previousCoins = state.coins;
     const focusedArt = cats[collectionIndex]?.art;
     try {
-      const response = await requestRoom({ command, petId, newName: rename?.name,
+      const response = await requestRoom({ command, ...(command==='decorate'?rename:{}), petId, newName: rename?.name,
         answer: command === 'answer' ? Number(argument) : undefined,
         questionId: command === 'answer' ? state.question?.id : undefined, version: state.version });
       if (closed) return;
@@ -1026,8 +1029,9 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
       const reaction = applied && care ? petName(cats[state.selected]) + care[1]
         : applied && command === 'playdate' ? `${petName(cats[state.selected])}和${petName(cats[(state.selected + 1) % owned.length])}一起玩得很開心！` : '';
       const adoptMessage = applied && command === 'adopt' ? `歡迎${petName(cats[state.selected])}加入溫馨小家！` : '';
-      render([reaction, adoptMessage, message].filter(Boolean).join(' '), activity, action === 'get' ? '' : action);
+      render([reaction, adoptMessage, message].filter(Boolean).join(' '), activity, action === 'get' || command==='decorate' ? '' : action);
       if (action !== 'get' && previousCoins !== room.coins) onWalletChange?.();
+      return response;
     } catch {
       if (closed) return;
       buyPending = '';
@@ -1237,6 +1241,6 @@ function PetRoom({ form, userName, demo, profileLevel, onWalletChange, learning,
   }, [demo, userName, showPet]);
   return <>
     <div ref={root} />
-    {pet && <PetHabitat form={form} pet={pet} learning={learning} decorate={decorate} openGuide={openGuide}/>}
+    {pet && <PetHabitat guest={demo} form={form} pet={pet} learning={learning} decorate={decorate} openGuide={openGuide}/>}
   </>;
 }

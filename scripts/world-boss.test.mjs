@@ -13,7 +13,7 @@ class Sheet {
     const idx=row-1, start=col-1;
     const getValues=()=>Array.from({length:n},(_,i)=>Array.from({length:width},(_,j)=>this.rows[idx+i]?.[start+j]??''));
     const setValues=data=>data.forEach((r,i)=>r.forEach((v,j)=>{(this.rows[idx+i]??=[])[start+j]=v}));
-    return {getValues,setValues,setValue:value=>setValues([[value]]),getFormulas:()=>Array.from({length:n},()=>Array(width).fill('')),
+    return {getValue:()=>getValues()[0][0],getValues,setValues,setValue:value=>setValues([[value]]),getFormulas:()=>Array.from({length:n},()=>Array(width).fill('')),
       clearContent:()=>this.rows.splice(idx,n)};
   }
 }
@@ -385,4 +385,62 @@ test('campaign grades actual choices, isolates accounts and awards one chest wit
   }
   assert.equal(ctx.campaignRequest_(user,{...finish,choices:[1,1,null],remaining:0}).stars,0);
 
+});
+
+test('room wallet validates price, balance, slot, season and ownership under retries',()=>{
+  const now=Date.parse('2026-12-18T03:00Z');
+  const ctx=vm.createContext({Date:class extends Date {static now(){return now}},
+    Utilities:{formatDate:()=>'2026-12-18'},SpreadsheetApp:{flush(){}},jsonOut:x=>x});
+  vm.runInContext(['src/room-catalog.js','backend/PetRoom.gs'].map(f=>fs.readFileSync(f,'utf8')).join('\n'),ctx);
+  const user={name:'Ada',sub:'user'};
+  const sheet=new Sheet([[...Array(9),'PetRoomV1'],['Ada',1,'',0,500,'F','G','H','I','']]);
+  const run=payload=>ctx.handlePetRoom_(sheet,{authUser:user,command:'decorate',...payload},[]);
+  const initial=run({command:'get'}).room;
+  assert.equal(initial.roomOwned.length,4);
+  const calendar=ctx.roomCalendar(now);
+  const quote=ctx.roomPrice({id:'sofa',price:350},calendar);
+  const buy={slot:'left',itemId:'sofa',buy:true,quote,version:initial.version,followSeason:true};
+  for(const bad of [{quote:1},{itemId:'missing'},{slot:'rug'},{buy:false},{itemId:'piano',quote:800},
+    {itemId:'pumpkin-lamp',slot:'small',quote:180},{itemId:'__proto__'},{slot:'toString'}]) {
+    const response=run({...buy,...bad});
+    assert.equal(response.applied,false,JSON.stringify(bad));
+    assert.equal(response.room.coins,500);
+  }
+  const first=run({...buy,price:1,isTeacher:true});
+  assert.equal(first.room.coins,500-quote);
+  assert.equal(first.room.roomLayout.left,'sofa');
+  assert.equal(first.room.roomLayout.hanging,null,'new wallets cannot claim a seasonal charm with followSeason');
+  assert.deepEqual(sheet.rows[1].slice(5,9),['F','G','H','I']);
+  const retry=run(buy);
+  assert.match(retry.message,/已擁有/);
+  assert.equal(retry.room.coins,first.room.coins);
+  const other=run({...buy,slot:'right',version:first.room.version});
+  assert.equal(other.room.roomLayout.right,'sofa');
+  assert.equal(other.room.roomLayout.left,'sofa');
+  assert.equal(other.room.coins,first.room.coins);
+  assert.equal(other.room.roomOwned.filter(id=>id==='sofa').length,1);
+  const clear=run({slot:'hanging',itemId:null,version:other.room.version});
+  assert.equal(clear.room.roomLayout.hanging,null);
+  user.isTeacher=true;
+  const teacher=run({...buy,itemId:'piano',version:clear.room.version});
+  assert.equal(teacher.room.coins,first.room.coins);
+  assert.equal(teacher.room.roomLayout.left,'piano');
+});
+
+test('legacy wallet keeps unrestricted decorations, teacher and earned plants stay free',()=>{
+  const ctx=vm.createContext({});
+  vm.runInContext(['src/room-catalog.js','backend/PetRoom.gs'].map(f=>fs.readFileSync(f,'utf8')).join('\n'),ctx);
+  const cal=ctx.roomCalendar(Date.parse('2026-12-18T03:00Z'));
+  const state={version:4,roomOwned:[...ctx.roomEntitlements(null,false,false)]};
+  for (const [itemId,slot] of [['window-star','window'],['wall-clock','wall'],['charm-winter','hanging'],['rug-stripe','rug'],['plant-flower','plant']]) {
+    const result=ctx.roomTransaction_(state,{}, {itemId,slot,version:4,buy:true},90,cal,itemId==='plant-flower');
+    assert.equal(result.coins,90);
+    assert.equal(result.applied,true);
+    assert.ok(state.roomOwned.includes(itemId));
+  }
+  const item=vm.runInContext('roomCatalog',ctx).find(x=>cal.deals.includes(x.id));
+  const deal={itemId:item.id,slot:item.slot.split('/')[0],version:4,buy:true,quote:Math.round(item.price*.8)};
+  const wallet={version:4,roomOwned:[]};
+  assert.equal(ctx.roomTransaction_(wallet,{},deal,deal.quote-1,cal,false).applied,false);
+  assert.equal(ctx.roomTransaction_(wallet,{},deal,deal.quote,cal,false).coins,0);
 });

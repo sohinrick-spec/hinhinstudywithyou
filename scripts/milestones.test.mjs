@@ -22,7 +22,7 @@ const code=[
   section(read('learning.js'),'function mergeCampaign','function useDailyLearning'),
   section(read('screens-home.js'),'function StudySheet','function StartScreen'),
   section(read('screens-home.js'),'const starterCatalog','function mountCatRoomPreview'),
-  read('exploration.js'),
+  read('room-catalog.js'),read('room-shop.js'),read('exploration.js'),
   read('boss-art.jsx'),read('world-boss.jsx'),
   'globalThis.catalog=petRoomCatalog;'
 ].join('\n').replace(/^import .*$/gm,'').replace(/^export /gm,'');
@@ -46,11 +46,11 @@ test('all owned species have art, five stages and a working room and wardrobe',(
     const form=ctx.companionForm(pet.art,100,{streak:7,wins:3,mastered:Array.from({length:20},(_,i)=>i)});
     routes.add(form.route);
     assert.equal(form.equipped,5);
-    const html=render(ctx.EvolutionSheet,{pet:{...pet,peak:100},form,options:{season:1},learning:{}});
+    const html=render(ctx.EvolutionSheet,{pet:{...pet,peak:100},form,options:ctx.roomOptions({room:{season:{value:1}}}),learning:{}});
     assert.ok(html.includes(form.line+'守護者'));
     assert.match(html,/pet-wings/);
     assert.match(html,/pet-crown/);
-    assert.match(html,/window-charm/);
+    assert.match(html,/charm-(spring|summer|autumn|winter)\.webp/);
     assert.ok(fs.existsSync('src/cat-room-art/'+pet.art+'.png'));
     assert.ok(html.includes('src/cat-room-art/'+pet.art+'.png'));
   }
@@ -402,4 +402,75 @@ test('weakpoint fills only from neighbours and avoids impossible targets',()=>{
   assert.equal(draw.filter(q=>ctx.campaignLocal(l,q.category)).length,l.target);
   assert.ok(draw.every(q=>main.includes(q)||ctx.campaignLocal({w:2},q.category)));
   assert.equal(ctx.campaignDraw(l,rest,{},[],[]).length,0);
+});
+
+test('300 distinct room decorations, valid traditional labels, slots and matching compressed artwork',()=>{
+  const items=vm.runInContext('roomCatalog',ctx);
+  const dir='src/cat-room-art/room/';
+  assert.equal(items.length,300);
+  assert.equal(new Set(items.map(x=>x.id)).size,300);
+  assert.deepEqual(new Set(fs.readdirSync(dir).filter(f=>!f.startsWith('.'))),new Set(items.map(x=>x.id+'.webp')));
+  assert.equal(items.filter(x=>x.slot==='window').length,33);
+  assert.equal(items.filter(x=>!x.price).length,4);
+  for(const {id,name,slot,price} of items) {
+    assert.match(name,/\p{Script=Han}/u);
+    assert.match(slot,/^(window|wall|hanging|rug|left\/right|small|plant|wallpaper)$/);
+    assert.ok(Number.isInteger(price)&&price>=0&&price<=800);
+    const bytes=fs.readFileSync(dir+id+'.webp');
+    assert.equal(bytes.toString('ascii',8,12),'WEBP');
+    const type=bytes.toString('ascii',12,16);
+    assert.ok(['VP8X','VP8 '].includes(type));
+    const size=type==='VP8X'?[bytes.readUIntLE(24,3)+1,bytes.readUIntLE(27,3)+1]:
+      [bytes.readUInt16LE(26)&16383,bytes.readUInt16LE(28)&16383];
+    assert.ok(Math.max(...size)<=256,id);
+  }
+  assert.equal(items.find(x=>x.id==='owl-lamp').name,'貓頭鷹燈');
+  assert.equal(items.find(x=>x.id==='lion-dance').slot,'wall');
+  assert.equal(items.find(x=>x.id==='microscope').slot,'left/right');
+});
+
+test('room migration retains legacy indices, season overrides, starter kit and blank slots',()=>{
+  const old={room:{view:{value:2},wall:{value:3},season:{value:1},plant:{value:2},floor:{value:1}}};
+  const now=Date.parse('2026-12-18T04:00Z');
+  const options=ctx.roomOptions(old,{},now);
+  assert.deepEqual({...options},{window:'window-star',wall:'wall-clock',hanging:'charm-winter',plant:'plant-flower',
+    left:null,right:null,small:'pet-bed',rug:'rug-stripe',wallpaper:null});
+  const pet={roomOwned:['sofa'],roomLayout:{left:'sofa',right:'sofa',hanging:null,wallpaper:'wallpaper-polka'}};
+  const next=ctx.roomOptions(old,pet,now);
+  assert.equal(next.hanging,null);
+  assert.equal(next.wallpaper,null);
+  assert.equal(next.left,'sofa');
+  assert.equal(next.right,'sofa');
+  assert.equal(old.room.season.value,1);
+  assert.equal(Object.values(ctx.roomOptions({})).filter(Boolean).length,4);
+  const empty=ctx.roomOptions({room:{view:{value:null},floor:{value:null},plant:{value:0}}},{roomLayout:{small:null}});
+  assert.ok(Object.values(empty).every(x=>x===null));
+  assert.ok(ctx.roomAccess({decorations:['A','B']},{}).has('plant-flower'));
+});
+
+test('HK Monday specials, seasonal availability, bilingual search and price order',()=>{
+  const cal=s=>ctx.roomCalendar(Date.parse(s));
+  const sunday=cal('2027-01-03T15:59:59Z'), monday=cal('2027-01-03T16:00:00Z');
+  assert.deepEqual(sunday.deals,cal('2026-12-28T03:00:00Z').deals);
+  assert.notDeepEqual(monday.deals,sunday.deals);
+  const owned=new Set(['sofa']);
+  const list=(query='',filter='all',order='low')=>ctx.roomResults(monday,owned,'',query,filter,order);
+  assert.equal(list('SOFA','owned')[0].name,'梳化');
+  assert.equal(list('顯微鏡')[0].id,'microscope');
+  assert.equal(list('snowman').length,0);
+  owned.add('snowman');
+  assert.equal(list('snowman').length,1);
+  assert.equal(list('snowman','new').length,0);
+  assert.equal(list('','sale').length,3);
+  const prices=Array.from(list('','all','high'),x=>ctx.roomPrice(x,monday));
+  assert.deepEqual(prices,[...prices].sort((a,b)=>b-a));
+  for(let week=0;week<55;week++) {
+    const c=ctx.roomCalendar(Date.UTC(2026,0,5+week*7));
+    assert.equal(new Set(c.deals).size,3);
+    for (const id of c.deals) {
+      const item=vm.runInContext('roomById',ctx).get(id);
+      assert.ok(item.price && !vm.runInContext('roomMonths',ctx)[id]);
+      assert.equal(ctx.roomPrice(item,c),Math.round(item.price*.8));
+    }
+  }
 });

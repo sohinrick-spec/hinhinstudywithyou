@@ -228,7 +228,7 @@ function handlePetRoom_(sheet, payload, pool, learningKind, campaignClaim) {
   const state = cells[index] || {
     subject: user.sub, version: 0, loginDay: dayNumber, food: 0, selected: 0,
     day: 1, bonds: [0], owned: ['mochi'], fed: false, fedPets: [], interactions: [],
-    surprise: null, surpriseUsed: false
+    surprise: null, surpriseUsed: false, roomOwned:roomStarter.slice()
   };
   if (!Array.isArray(state.fedPets)) {
     state.fedPets = state.fed && state.owned[state.selected] ? [state.owned[state.selected]] : [];
@@ -268,7 +268,7 @@ function handlePetRoom_(sheet, payload, pool, learningKind, campaignClaim) {
       const pState = cells[pIdx] || {
         subject: part.sub, version: 0, loginDay: dayNumber, food: 0, selected: 0,
         day: 1, bonds: [0], owned: ['mochi'], fed: false, fedPets: [], interactions: [],
-        surprise: null, surpriseUsed: false
+        surprise: null, surpriseUsed: false, roomOwned:roomStarter.slice()
       };
       const receipts = (pState.arenaSettlements || []).filter(r => r && r.expires > Date.now());
       if (receipts.some(r => r.match === settlement.match)) continue;
@@ -342,6 +342,10 @@ function handlePetRoom_(sheet, payload, pool, learningKind, campaignClaim) {
   }
 
   const command = payload.command || 'get';
+  if (!state.roomOwned && (command==='get' || command==='decorate')) {
+    state.roomOwned=[...roomEntitlements(null,false,false)];
+    dirty=true;
+  }
   if (learningKind && applyLearningReward_(state, dayNumber, learningKind)) dirty = true;
   if (!learningKind && state.surprise && !state.challenge && command === 'get') {
     state.challenge = pickPetQuestion_(pool, state.lastQuestionId);
@@ -378,6 +382,13 @@ function handlePetRoom_(sheet, payload, pool, learningKind, campaignClaim) {
       dirty = true;
     }
     applied = true;
+  } else if (command === 'decorate') {
+    const flower=payload.itemId==='plant-flower' && roomFlowerUnlocked_(sheet,user);
+    const result=roomTransaction_(state,user,payload,coins,roomCalendar(Date.now()),flower);
+    coins=result.coins;
+    applied=result.applied;
+    message=result.message;
+    dirty=dirty || applied;
   } else if (command !== 'get') {
     if (dirty || payload.version !== state.version) {
       message = message || '寵物資料已在其他裝置更新，請再試一次。';
@@ -512,5 +523,44 @@ function handlePetRoom_(sheet, payload, pool, learningKind, campaignClaim) {
 
   const { subject, loginDay, campaignPaidDay, campaignReplays, campaignConsolation, campaignReceipts, arenaRewards, arenaSettlements, arenaBondEarned, bossPaidDay, bond100Rewarded: _b100, challenge, lastQuestionId, ...room } = state;
   const question = challenge ? { id: challenge.id, prompt: challenge.prompt, image: challenge.image, options: challenge.options } : null;
-  return jsonOut({ result: 'success', room: { ...room, catalogIds: PET_CATALOG_IDS_, renameCards: state.renameCards ?? 0, petLimit, coins, question }, message, applied, rewardPoints, campaignReward });
+  return jsonOut({ result: 'success', room: { ...room, roomTeacher:!!user.isTeacher, catalogIds: PET_CATALOG_IDS_, renameCards: state.renameCards ?? 0, petLimit, coins, question }, message, applied, rewardPoints, campaignReward });
+}
+
+// Only consult the saved learning record for the original achievement plant.
+// No client-supplied ownership, balance or discount is used in a debit.
+function roomFlowerUnlocked_(sheet,user) {
+  const progress=sheet.getParent().getSheetByName('StudyProgress');
+  const cell=progress && findExactCell_(progress,1,studyOwnerKey_(user));
+  if (!cell) return false;
+  const encoded=progress.getRange(cell.getRow(),3).getValue();
+  const snapshot=JSON.parse(Utilities.ungzip(Utilities.newBlob(
+    Utilities.base64Decode(encoded),'application/x-gzip')).getDataAsString('UTF-8'));
+  return snapshot.decorations?.length>=2 || snapshot.room?.plant?.value===2;
+}
+
+// Called inside the same script lock and wallet write as food and adoption.
+function roomTransaction_(state,user,payload,coins,calendar,flower) {
+  const {slot,itemId,buy}=payload;
+  const item=roomCatalog.find(x=>x.id===itemId);
+  const reject=message=>({applied:false,coins,message});
+  if (!Object.prototype.hasOwnProperty.call(roomSlots,slot) ||
+      (itemId!==null && !roomFits(item,slot)) || (buy && !item)) return reject('佈置資料無效。');
+  const owned=roomEntitlements(state.roomOwned,user.isTeacher,flower);
+  const duplicate=buy && owned.has(itemId);
+  if (!duplicate && payload.version!==state.version) return reject('房間已更新，請重新確認。');
+  let price=0;
+  if (item && !owned.has(itemId)) {
+    if (buy!==true || !roomAvailable(itemId,calendar)) return reject('暫時未能使用呢件裝飾。');
+    price=roomPrice(item,calendar);
+    if (payload.quote!==price) return reject('價格已更新，請重新確認。');
+    if (coins<price) return reject('仲差 '+(price-coins)+' 金幣。');
+    state.roomOwned=[...(state.roomOwned||[]),itemId];
+  }
+  if (duplicate && payload.version!==state.version) return reject('已擁有，無重複扣款。');
+  if (flower && !state.roomOwned.includes('plant-flower')) state.roomOwned.push('plant-flower');
+  if (['left','right','small','hanging','wallpaper'].includes(slot)) {
+    state.roomLayout={left:null,right:null,small:'pet-bed',hanging:payload.followSeason===true && owned.has(calendar.season)?calendar.season:null,
+      wallpaper:null,...state.roomLayout,[slot]:itemId};
+  }
+  return {applied:true,coins:coins-price,message:duplicate?'已擁有，無重複扣款。':price?'已購買並擺好。':'佈置已儲存。'};
 }
