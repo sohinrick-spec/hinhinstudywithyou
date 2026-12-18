@@ -1,4 +1,4 @@
-function FlashCard({ study, onNext,
+function FlashCard({ sessionId, mode, reviewAttempt, study, onNext,
   data, onSubmit, onQuit, isGuest = false, currentIndex, totalCount, startTime,
   mySkipCards = 0, onUseSkipCard, isSkipping = false,
   isWrongBookMode = false, wrongBookStreak = 0, onExitWrongBook,
@@ -8,6 +8,7 @@ function FlashCard({ study, onNext,
   comboCount = 0, showComboEffect = null,
   results = []
 }) {
+  const started = useRef(Date.now());
   const toast = useToast();
   const [confidence, setConfidence] = useState('');
   const [showAnswer, setShowAnswer] = useState(false);
@@ -51,11 +52,13 @@ function FlashCard({ study, onNext,
     setShowAnswer(true);
     const isCorrect = item.origIdx === resolveCorrectIndex(data.correctIndex);
     setIsAnswerCorrect(isCorrect);
+    recordAnswer({question:data,mode,sessionId,selectedIndex:item.origIdx,correctIndex:resolveCorrectIndex(data.correctIndex),
+      started:started.current,review:reviewAttempt,confidence,explanationViewed:study && !isCorrect});
     if (soundEnabled) {
       playQuizSound(isCorrect ? (comboCount >= 2 ? 'combo' : 'correct') : 'wrong');
     }
     onSubmit(isCorrect, item.text, item.origIdx, false, shuffledData.map(option => option.origIdx), confidence);
-  }, [showAnswer, isSkipping, data, onSubmit, soundEnabled, comboCount, shuffledData, confidence]);
+  }, [showAnswer, isSkipping, data, onSubmit, soundEnabled, comboCount, shuffledData, confidence, mode, sessionId, study, reviewAttempt]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -106,6 +109,7 @@ function FlashCard({ study, onNext,
             <br />
             此題不計入總分，請通知老師。
           </p>
+          <QuestionReport question={data} mode={mode}/>
           <button
             onClick={() => onSubmit(null, '(題目資料異常，自動跳過)', null, true)}
             className="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm">
@@ -277,9 +281,10 @@ function FlashCard({ study, onNext,
         </div>
 
         <div className="min-w-0">
+          <QuestionReport question={data} mode={mode} selectedIndex={shuffledData[selectedIdx]?.origIdx}/>
           {!isSpeedrun && <div className="ink-confidence" role="group" aria-label="把握程度（選填）">
             <span>把握程度 <small>選填</small></span>
-            {[['sure','有把握'],['unsure','唔肯定'],['guess','估答案']].map(([key,label]) =>
+            {[['sure','有把握'],['unsure','不確定'],['guess','猜測']].map(([key,label]) =>
               <button type="button" key={key} aria-pressed={confidence === key} disabled={showAnswer || isSkipping}
                 onClick={() => setConfidence(confidence === key ? '' : key)}>{label}</button>)}
           </div>}

@@ -17,7 +17,7 @@ const frontendModules = [
   "src/utils.js",
   "src/api.js",
   "src/toast.js",
-  "src/concepts.js", "src/room-catalog.js", "src/room-shop.js", "src/exploration.js", "src/learning.js", "src/submissions.js", "src/hooks.js",
+  "src/concepts.js", "src/room-catalog.js", "src/room-shop.js", "src/exploration.js", "src/learning.js", "src/answer-rules.js", "src/answer-log.js", "src/submissions.js", "src/hooks.js",
   "src/components.js",
   "src/campaign-rules.js", "src/campaign.js",
   "src/screens-home.js",
@@ -63,7 +63,7 @@ try {
     "createContext", "memo", "motion", "AnimatePresence"
   ]);
   const coreFiles = [
-    "src/config.js", "src/utils.js", "src/api.js", "src/toast.js", "src/concepts.js", "src/room-catalog.js", "src/room-shop.js", "src/exploration.js", "src/learning.js", "src/submissions.js", "src/hooks.js",
+    "src/config.js", "src/utils.js", "src/api.js", "src/toast.js", "src/concepts.js", "src/room-catalog.js", "src/room-shop.js", "src/exploration.js", "src/learning.js", "src/answer-rules.js", "src/answer-log.js", "src/submissions.js", "src/hooks.js",
     "src/campaign-rules.js", "src/campaign.js",
     "src/components.js", "src/screens-home.js", "src/screens-practice.js",
     "src/screens-review-shop.js", "src/screens-result.js", "src/daily-quest.js", "src/app.js"
@@ -131,7 +131,7 @@ if (!fs.existsSync(backendPath)) {
   const petRoom = fs.readFileSync("backend/PetRoom.gs", "utf8");
   const flashcardsGs = fs.readFileSync("backend/Flashcards.gs", "utf8");
   const syntax = spawnSync(process.execPath, ["--check"], {
-    input: [fs.readFileSync("src/room-catalog.js","utf8"), fs.readFileSync("src/campaign-rules.js","utf8"), backend, appSessions, petRoom, flashcardsGs, fs.readFileSync("backend/WorldBoss.gs","utf8")].join("\n"),
+    input: [fs.readFileSync("src/room-catalog.js","utf8"), fs.readFileSync("src/campaign-rules.js","utf8"), backend, appSessions, fs.readFileSync("backend/AnswerLog.gs","utf8"), petRoom, flashcardsGs, fs.readFileSync("backend/WorldBoss.gs","utf8")].join("\n"),
     encoding: "utf8"
   });
   if (syntax.status !== 0) fail(`Backend syntax check failed: ${syntax.stderr || syntax.stdout}`);

@@ -436,6 +436,7 @@ function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, quest
                                   ))}
                                 </div>
                               )}
+                              {qObj && <QuestionReport question={qObj} mode="review"/>}
                               {qObj?.explanation && (
                                 <div className="p-2.5 bg-blue-50 dark:bg-blue-900/30 rounded-xl text-xs text-blue-800 dark:text-blue-200 leading-relaxed">
                                   <i className="fas fa-lightbulb text-amber-500 mr-1.5"></i>

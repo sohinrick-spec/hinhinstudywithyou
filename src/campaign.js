@@ -146,6 +146,8 @@ function CampaignBattle({level:l,questions,account,onAnswer,saveCampaign,retry,n
   const [s,setState]=useState(()=>campaignInitial(l));
   const [feedback,show]=useState(null),[result,end]=useState(false),[zoom,enlarge]=useState('');
   const [now,tick]=useState(Date.now),[reward,setReward]=useState(null);
+  const [logSession]=useState(()=>crypto.randomUUID());
+  useAnswerSession(questions.map(getQuestionId),logSession);
   const hud=useRef(null);
   const clock=useRef(null),ticket=useRef(null),choices=useRef([]),locked=useRef(false);
   const timed=l.kind==='timed',phase=bossPhase(1000*(1-s.damage/l.damage));
@@ -193,6 +195,9 @@ function CampaignBattle({level:l,questions,account,onAnswer,saveCampaign,retry,n
     const after=campaignStep(l,s,correct,qualifies,left);
     choices.current.push(choice);
     clock.current.pause=at;
+    recordAnswer({question:q,mode:'campaign',sessionId:logSession,selectedIndex:choice,correctIndex:resolveCorrectIndex(q.correctIndex),
+      started:clock.current.turn,explanationViewed:!correct});
+    if (after.done) void flushAnswers();
     onAnswer(q,correct);
     enlarge('');
     show({index:s.turn,choice,correct,left,delta:after.damage-s.damage});
@@ -258,8 +263,9 @@ function CampaignBattle({level:l,questions,account,onAnswer,saveCampaign,retry,n
           <b>{String.fromCharCode(65+i)}</b><span>{formatText(text)}
           {q['opt_'+i+'_img'] && <RaidImage key={token+':'+i+':'+q['opt_'+i+'_img']} src={q['opt_'+i+'_img']} alt="選項圖"/>}</span>
         </button>:null)}</div>
+      <QuestionReport key={token} question={q} mode="campaign" selectedIndex={feedback?.choice}/>
       {feedback && <div role="status"><b>{feedback.correct?'答啱！':(feedback.choice===null?'超時':'答錯')+' · 正解 '+String.fromCharCode(65+correctIndex)}</b>
-        {!feedback.correct && <><p>{formatText(q.explanation||q.hint||'請對照正確答案。')}</p>{picture(q.explanation_img,'詳解圖')}</>}
+        {!feedback.correct && <><OptionFeedback question={q} index={feedback.choice}/><p>{formatText(q.explanation||q.hint||'請對照正確答案。')}</p>{picture(q.explanation_img,'詳解圖')}</>}
         <button className="quest-go" onClick={advance}>{s.done?'查看結算':'下一題 ›'}</button></div>}
     </article>
     {zoom && <button className="quest-zoom" aria-label="關閉大圖" onClick={()=>enlarge('')}><RaidImage key={zoom} src={zoom} alt="放大題圖"/></button>}

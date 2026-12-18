@@ -242,6 +242,10 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
   }, [sprites]);
 
   const phase = state?.phase;
+  const logStarted=React.useRef(Date.now());
+  const arenaQuestion=questions?.get(String(state?.question?.id));
+  React.useEffect(()=>{if(phase==='finished')void flushAnswers()},[phase]);
+  useAnswerSession([],raid?'world_boss':state?.matchId);
   const round = state?.round;
   const reward = state?.reward;
   const settlement = state?.settlement;
@@ -254,6 +258,8 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
 
   async function send(type, details = {}) {
     if (busy.current || !access) return;
+    const answerStarted=logStarted.current;
+    const clickedAt=Date.now();
     busy.current = true;
     setPending(true);
     setError('');
@@ -286,7 +292,10 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
         setSettleState({ status: null, coins: null, delta: null, matchId: '' });
       }
       if (type === 'answer') {
-        setFeedback(data);
+        const choice=state.question.originalIndices?.[details.choice] ?? details.choice;
+        recordAnswer({question:arenaQuestion,mode:'pvp',sessionId:state.matchId,selectedIndex:choice,
+          correctIndex:resolveCorrectIndex(arenaQuestion?.correctIndex),started:answerStarted,answeredAt:clickedAt});
+        setFeedback({...data,choice});
         if (soundEnabled && !data.correct) playArenaSound('wrong');
       }
     } catch (err) {
@@ -461,6 +470,8 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
   const showQuestion = state?.question && ((phase === 'round' && clock && serverTime >= state.opens) ||
     (phase === 'reveal' && state.result));
 
+  React.useEffect(()=>{if(showQuestion)logStarted.current=Date.now()},[Boolean(showQuestion),state?.round]);
+
   // Keyboard shortcuts (A-D / 1-4) for fast battle answering
   React.useEffect(() => {
     if (!roundOpen || !connected || pending || !me || me.attempted || me.forfeited || feedback?.round === state?.round) return;
@@ -627,7 +638,7 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
         </div>
       </header>
 
-      {raid ? <WorldBoss collection={learning.merits} ready={!!access} accessError={error} titles={titles} questions={questions} onProgress={onProgress} post={postCheckedMainApi_} pet={pet && <span className="raid-facing" data-flip={!petRoomCatalog.find(item=>item.art===pet)?.rightFacing}>
+      {raid ? <WorldBoss Report={QuestionReport} Feedback={OptionFeedback} logAnswer={recordAnswer} flush={flushAnswers} collection={learning.merits} ready={!!access} accessError={error} titles={titles} questions={questions} onProgress={onProgress} post={postCheckedMainApi_} pet={pet && <span className="raid-facing" data-flip={!petRoomCatalog.find(item=>item.art===pet)?.rightFacing}>
           <EvolvedPet art={pet} level={form.equipped} route={form.route}/>
         </span>} display={playerDisplayName}
         format={formatText} openImage={openImage} zoom={zoom} play={kind=>soundEnabled && playArenaSound(kind)}
@@ -1437,6 +1448,8 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
 
           {showQuestion && (
             <section className="pet-arena-question" aria-label={`第 ${state.round} 題`}>
+              <QuestionReport key={state.round} question={arenaQuestion} mode="pvp" selectedIndex={feedback?.round===state.round?feedback.choice:null}/>
+              {feedback?.round===state.round && feedback.correct===false && <OptionFeedback question={arenaQuestion} index={feedback.choice}/>}
               {state.question.text && <h2>{formatText(state.question.text)}</h2>}
               {state.question.image && (
                 <button type="button" className="pet-arena-question-image" onClick={() => openImage(state.question.image)}>

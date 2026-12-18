@@ -142,7 +142,7 @@ vm.runInContext([
   section('src/utils.js','function safeDateStr','function getLevelInfo'),
   section('src/screens-result.js','function resolveOptions','const ReviewItem'),
   section('src/learning.js','const REVIEW_DAY','function useDailyLearning'),
-  section('src/learning.js','function confidenceLabel','function OptionFeedback'),
+  section('src/learning.js','function confidenceLabel','function similarPractice'),
   read('src/concepts.js'),
   section('src/exploration.js','const fieldGuide','function PetPortrait'),
   section('src/learning.js','function similarPractice','function ReviewActions'),

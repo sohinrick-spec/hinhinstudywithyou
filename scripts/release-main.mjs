@@ -7,7 +7,7 @@ const [remote, base, head] = process.argv.slice(2);
 if (remote !== 'origin' || !/^[0-9a-f]{40}$/.test(base) || !/^[0-9a-f]{40}$/.test(head)) {
   throw new Error('Expected origin, base and head from the local Git hook.');
 }
-if (!git('diff','--name-only',base,head,'--','backend/*.gs','src/campaign-rules.js','src/room-catalog.js')) process.exit(0);
+if (!git('diff','--name-only',base,head,'--','backend/*.gs','src/answer-rules.js','src/campaign-rules.js','src/room-catalog.js')) process.exit(0);
 git('merge-base','--is-ancestor',base,head);
 if (git('rev-parse','HEAD') !== head || git('branch','--show-current') !== 'main' ||
     git('status','--porcelain','--untracked-files=no')) throw new Error('Use a clean main checkout for releases.');

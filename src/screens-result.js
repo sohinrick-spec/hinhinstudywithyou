@@ -168,6 +168,7 @@ const ReviewItem = memo(function ReviewItem({ idx, res, onCards, isExpanded, onT
                 </p>
               )}
 
+              <QuestionReport question={qData} mode={res.mode || "practice"} selectedIndex={res.userSelectedIndex}/>
               {!isRight && <OptionFeedback question={qData} index={res.userSelectedIndex} />}
               {chapterSettings(qData.category) && <button className="ink-action" onClick={() => onCards(qData.category)}>
                 溫習 {qData.category} 閃卡

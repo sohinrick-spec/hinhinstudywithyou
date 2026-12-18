@@ -14,6 +14,8 @@ const MAIN_FILES = [
   { target: "Code.js", source: "backend/MainBackend_Unified.gs" },
   { target: "AppSessions.js", source: "backend/AppSessions.gs" },
   { target: "RoomCatalog.js", source: "src/room-catalog.js" },
+  { target: "AnswerRules.js", source: "src/answer-rules.js" },
+  { target: "AnswerLog.js", source: "backend/AnswerLog.gs" },
   { target: "PetRoom.js", source: "backend/PetRoom.gs" },
   { target: "WorldBoss.js", source: "backend/WorldBoss.gs" },
   { target: "Campaign.js", source: "src/campaign-rules.js" },
@@ -225,8 +227,13 @@ function deployMainProject({ repoRoot, scriptId, deploymentId, description, dryR
       runClasp(["update-deployment", deploymentId, "--description", description], stagingDir),
       "clasp update-deployment (main)"
     );
-    const after = assertClaspOk(runClasp(["list-deployments", scriptId], stagingDir), "verify deployment");
-    const match = after.split("\n").find(line => line.includes(deploymentId) && line.includes(description));
+    // The deployment list may briefly show the previous description after a successful update.
+    let match;
+    for (let attempt=0; attempt<4 && !match; attempt++) {
+      if (attempt) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,2000);
+      const after = assertClaspOk(runClasp(["list-deployments", scriptId], stagingDir), "verify deployment");
+      match = after.split("\n").find(line => line.includes(deploymentId) && line.includes(description));
+    }
     if (!match) throw new Error("Cannot confirm deployed version");
     console.log("Confirmed main deployment", match.slice(match.indexOf("@")));
   } finally {

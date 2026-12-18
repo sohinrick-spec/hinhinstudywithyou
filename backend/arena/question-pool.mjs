@@ -42,7 +42,7 @@ function normalize(row, appUrl) {
   const topic = category.match(/^Ch\.\s*(\d+)/i)?.[1];
   const elective = category.match(/^E\d+\b/i)?.[0].toUpperCase();
   const topicId = topic ? `Ch.${Number(topic)}` : elective || category;
-  return { text, image, topicId, category, options: choices.map(option => option.text),
+  return { id:row.id, originalIndices:choices.map(option=>option.index), text, image, topicId, category, options: choices.map(option => option.text),
     optionImages: choices.map(option => option.image), correct };
 }
 

@@ -202,7 +202,7 @@ function HomePulse({userName,title,records,learning,openBoss,openTitles,openCale
   </section>;
 }
 
-function StartScreen({ campaignCard, addMerits, dailyCard, petChallenge, learning, decorate, onMap, openGuide,
+function StartScreen({ questionById, campaignCard, addMerits, dailyCard, petChallenge, learning, decorate, onMap, openGuide,
   onStart, onQuickStart, onShowFlashcards, lastSavedScopeLabel = '',
   leaderboardData, userName, setUserName,
   isGuest, setIsGuest, onShowShop, onShowLeaderboard,
@@ -638,7 +638,7 @@ function StartScreen({ campaignCard, addMerits, dailyCard, petChallenge, learnin
                 {isSignedInProfile && !isGuest && !isProfileError && <small>點擊寵物互動</small>}
               </div>
               {isSignedInProfile && !isGuest && !isProfileLoading && !isProfileError ? (
-                <PetRoom form={form} pet={pet} showPet={setPreview} learning={learning} decorate={decorate} openGuide={openGuide} key={userName} userName={userName} demo={petRoomDemo} profileLevel={levelInfo.level} onWalletChange={onRetryProfile} />
+                <PetRoom questionById={questionById} form={form} pet={pet} showPet={setPreview} learning={learning} decorate={decorate} openGuide={openGuide} key={userName} userName={userName} demo={petRoomDemo} profileLevel={levelInfo.level} onWalletChange={onRetryProfile} />
               ) : isGuest || !isSignedInProfile ? (
                 <GuestHabitat {...{learning,decorate,openGuide}}/>
               ) : (
@@ -700,7 +700,7 @@ const petRoomCatalog = [
   { name: '溫泉', art: 'capybara-onsen', species: '水豚', rightFacing: true, coat: '溫泉水豚' }
 ];
 
-function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getProfileLevel = () => 1, showPet = () => {}) {
+function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getProfileLevel = () => 1, showPet = () => {}, quizTools) {
   const foodCost = 40;
   const adoptionCost = 1500;
   const renameCardCost = 3000;
@@ -927,6 +927,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
               <div class="cat-preview-actions">
                 ${question.options.map((option, i) => button('answer-' + i, `${'ABCD'[i]}. ${escapeText(option.text)}${questionImage(option.image, '選項 ' + 'ABCD'[i])}`)).join('')}
               </div>
+              ${question.id ? '<div data-pet-question-tools></div>' : ''}
             </section>` : ''}
             ${renameAvailable ? `<section class="cat-preview-rename-shop" aria-label="改名卡">
               <h3>改名卡</h3>
@@ -982,6 +983,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
         </div>
       </details>`;
     showBuyPending();
+    quizTools?.show(state.question,root.querySelector('[data-pet-question-tools]'));
     root.querySelector('[data-sprite]').append(drawCat(activeCat));
     if (activity === 'playdate' && companion) {
       root.querySelector('[data-playdate-host]').append(drawCat(activeCat));
@@ -1009,6 +1011,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
     if (command !== 'get') showSyncStatus(syncStatus());
     const petId = rename?.petId ?? (['select', 'adopt'].includes(command) ? cats[Number(argument)]?.art : undefined);
     const previousCoins = state.coins;
+    const answeredAt = Date.now();
     const focusedArt = cats[collectionIndex]?.art;
     try {
       const response = await requestRoom({ command, ...(command==='decorate'?rename:{}), petId, newName: rename?.name,
@@ -1017,6 +1020,7 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
       if (closed) return;
       buyPending = '';
       const { room, message, applied } = response;
+      if (command==='answer' && applied && state.question) quizTools?.answer(state.question, Number(argument), answeredAt, !room.question);
       const owned = room.owned.map(id => catalog.find(cat => cat.art === id));
       if (owned.some(cat => !cat)) throw new Error('寵物資料版本不相容。');
       cats = [...owned, ...catalog.filter(cat => !room.owned.includes(cat.art))];
@@ -1229,18 +1233,42 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
   };
 }
 
-function PetRoom({ form, userName, demo, profileLevel, onWalletChange, learning, decorate, openGuide, pet, showPet }) {
+function PetRoom({ questionById, form, userName, demo, profileLevel, onWalletChange, learning, decorate, openGuide, pet, showPet }) {
   const root = React.useRef(null);
+  const [panel,setPanel]=React.useState(null);
+  const bank=React.useRef(questionById);
+  bank.current=questionById;
   const refreshWallet = React.useRef(onWalletChange);
   const currentLevel = React.useRef(profileLevel);
   currentLevel.current = profileLevel;
   refreshWallet.current = onWalletChange;
   React.useEffect(() => {
     const requestRoom = demo ? null : payload => postCheckedMainApi_({ action: 'pet_room', ...payload });
-    return mountCatRoomPreview(root.current, userName, requestRoom, () => refreshWallet.current?.(), () => currentLevel.current, showPet);
+    let id, started, sessionId, lastChoice;
+    const tools={
+      show(q,target) {
+        if (q?.id!==id) {
+          id=q?.id; started=Date.now(); sessionId=crypto.randomUUID(); lastChoice=null;
+        }
+        setPanel(target && q ? {target,question:bank.current?.get(String(id)) || q,index:lastChoice} : null);
+      },
+      answer(q,choice,answeredAt,correct) {
+        const original=bank.current?.get(String(q.id));
+        recordAnswer({question:original || {...q,question:q.prompt},mode:'pet_room',sessionId,
+          selectedIndex:choice,correctIndex:correct?choice:resolveCorrectIndex(original?.correctIndex),
+          started,answeredAt,retry:lastChoice!=null});
+        lastChoice=choice; started=Date.now();
+        if (correct) void flushAnswers();
+      }
+    };
+    const close=mountCatRoomPreview(root.current, userName, requestRoom, () => refreshWallet.current?.(), () => currentLevel.current, showPet,tools);
+    return ()=>{close();void flushAnswers()};
+
   }, [demo, userName, showPet]);
   return <>
     <div ref={root} />
+    {panel && createPortal(<><QuestionReport question={panel.question} mode="pet_room" selectedIndex={panel.index}/>
+      <OptionFeedback question={panel.question} index={panel.index}/></>,panel.target)}
     {pet && <PetHabitat guest={demo} form={form} pet={pet} learning={learning} decorate={decorate} openGuide={openGuide}/>}
   </>;
 }

@@ -14,7 +14,7 @@ const CORE_MODULES = [
   'src/utils.js',
   'src/api.js',
   'src/toast.js',
-  'src/concepts.js', 'src/room-catalog.js', 'src/room-shop.js', 'src/exploration.js', 'src/learning.js', 'src/submissions.js', 'src/hooks.js',
+  'src/concepts.js', 'src/room-catalog.js', 'src/room-shop.js', 'src/exploration.js', 'src/learning.js', 'src/answer-rules.js', 'src/answer-log.js', 'src/submissions.js', 'src/hooks.js',
   'src/components.js',
   'src/campaign-rules.js', 'src/campaign.js',
   'src/screens-home.js',
@@ -27,7 +27,7 @@ const CORE_MODULES = [
 
 const SHARED_CORE_EXPORTS = [
   'CONFIG', 'ALL_CHAPTERS', 'CLASS_DIST_BINS', 'FORM_TABS', 'ACHIEVEMENT_TIERS', 'LEVEL_TITLES',
-  'ERROR_TAGS', 'SPACED_REP_DAYS', 'api', 'postMainApi_', 'postCheckedMainApi_', 'useToast',
+  'recordAnswer', 'useAnswerSession', 'flushAnswers', 'QuestionReport', 'OptionFeedback', 'ERROR_TAGS', 'SPACED_REP_DAYS', 'api', 'postMainApi_', 'postCheckedMainApi_', 'useToast',
   'formatText', 'formatTime', 'formatScopeShort', 'shortenName', 'getStudentForm', 'isTeacher',
   'findUser', 'getLevelInfo', 'getHKDateString', 'getWeekStartHK', 'calculateActiveStreak',
   'getQuestionId', 'isDseQuestion', 'resolveOptions', 'resolveCorrectIndex', 'isQuestionComplete',
@@ -92,6 +92,7 @@ function hinhinAppPlugin() {
         const chunks = [
           "import React from 'react';",
           "import ReactDOM from 'react-dom/client';",
+          "import { createPortal } from 'react-dom';",
           "import { motion as _motion, AnimatePresence as _AnimatePresence } from 'framer-motion';",
           'window.Motion = { motion: _motion, AnimatePresence: _AnimatePresence };'
         ];

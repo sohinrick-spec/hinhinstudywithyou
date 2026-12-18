@@ -175,6 +175,9 @@ function doPost(e) {
   try {
     const payload = JSON.parse(e.postData.contents);
     const action = payload.action || 'submit_game';
+    // The guest question feed exposes only published option feedback. All
+    // student records and writes below continue to require a school identity.
+    if (action === 'question_feedback') return questionFeedback_(payload.ids);
     const googleLogin = action === 'create_app_session' || !payload.appSession;
     const verifiedUser = googleLogin
       ? verifyGoogleCredential_(payload.googleCredential)
@@ -224,6 +227,8 @@ function doPost(e) {
       }
     }
 
+    if (action === 'answer_log_submit') return submitAnswerLog_(doc, verifiedUser, payload.events);
+    if (action === 'question_report_submit') return submitQuestionReport_(doc, verifiedUser, payload);
     if (action === 'create_app_session') {
       return createAppSession_(verifiedUser, payload.newSession, payload.previousSession);
     }

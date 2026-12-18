@@ -10,9 +10,10 @@ import {transformSync} from '@babel/core';
 // Exercise the same JSX fragments used by the virtual core and lazy arena.
 const read=name=>fs.readFileSync('src/'+name,'utf8');
 const section=(file,from,to)=>file.slice(file.indexOf(from),file.indexOf(to,file.indexOf(from)));
-const ctx=vm.createContext({React,...React});
+const ctx=vm.createContext({React,...React,crypto,TextEncoder,getAppSession_:()=>null,getGoogleCredential_:()=>null,
+  sendMainApi_:async()=>({json:async()=>({questions:{}})})});
 const code=[
-  read('config.js'),
+  read('config.js'),read('answer-rules.js'),read('answer-log.js'),
   read('campaign-rules.js'),read('campaign.js'),
   section(read('utils.js'),'function formatText','function decodeJwtResponse'),
   section(read('utils.js'),'function getQuestionId','function shortenName'),
@@ -28,6 +29,7 @@ const code=[
 ].join('\n').replace(/^import .*$/gm,'').replace(/^export /gm,'');
 vm.runInContext(transformSync(code,{babelrc:false,configFile:false,presets:['@babel/preset-react']}).code,ctx);
 const render=(component,props)=>renderToStaticMarkup(React.createElement(component,props));
+const raidTools={Report:ctx.QuestionReport,Feedback:ctx.OptionFeedback,logAnswer:ctx.recordAnswer,flush:ctx.flushAnswers};
 const titles=ctx.titleCollection({wins:10},200,4,'hunter');
 
 test('profile shows concrete unlock progress and equipped humorous title',()=>{
@@ -70,7 +72,7 @@ test('raid thresholds, Sunday crown, review options, rank title and seven monste
   assert.ok(!render(ctx.RaidField,{board:{...board,day:sunday+1,hp:1}}).includes('星冕'));
   const journal=render(ctx.RaidJournal,{board,titles,display:s=>s});
   assert.match(journal,/病原體黑名單常客/);
-  const html=render(ctx.RaidReview,{format:s=>s,mistakes:[{id:'a',choice:0,answer:2}],
+  const html=render(ctx.RaidReview,{...raidTools,format:s=>s,mistakes:[{id:'a',choice:0,answer:2}],
     questions:new Map([['a',{question:'Test',options:['A1','','C3'],explanation:'Explanation'}]])});
   assert.match(html,/A × 你揀咗/);
   assert.match(html,/C ✓ 正解/);
@@ -83,7 +85,7 @@ test('raid thresholds, Sunday crown, review options, rank title and seven monste
     art.add(pixels);
   }
   assert.ok(art.size>7);
-  const shell=render(ctx.WorldBoss,{ready:true,titles,questions:new Map(),onProgress(){},post:async()=>({}),display:s=>s,format:s=>s,openImage(){},zoom:{current:null},play(){}});
+  const shell=render(ctx.WorldBoss,{...raidTools,ready:true,titles,questions:new Map(),onProgress(){},post:async()=>({}),display:s=>s,format:s=>s,openImage(){},zoom:{current:null},play(){}});
   assert.match(shell,/正在同步全校戰況/);
 });
 
@@ -227,7 +229,7 @@ test('RaidImage and WorldBoss never show previous question image or loaded state
       return {...baseBoard,now:now+1000,turns:1,hp:999,damage:1,feedback:{token:'tok-ce0033',id:'pastpaper_16_ce0033',correct:true},question:q2};
     };
     await React.act(async()=>{
-      root.render(React.createElement(ctx.WorldBoss,{ready:true,titles,questions:new Map(),onProgress(){},post,display:s=>s,format:s=>s,openImage(){},zoom:{current:null},play(){}}));
+      root.render(React.createElement(ctx.WorldBoss,{...raidTools,ready:true,titles,questions:new Map(),onProgress(){},post,display:s=>s,format:s=>s,openImage(){},zoom:{current:null},play(){}}));
     });
     const img1=rootEl.querySelector('img');
     assert.equal(img1.src,brainUrl);

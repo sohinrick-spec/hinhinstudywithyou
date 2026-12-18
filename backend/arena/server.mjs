@@ -214,7 +214,7 @@ function snapshot(room, index) {
       forfeited: Boolean(p.forfeited),
       lastDelta: phase === 'finished' ? (p.lastDelta ?? 0) : 0
     })),
-    question: q ? { text: q.text, image: q.image, options: q.options, optionImages: q.optionImages } : null
+    question: q ? { id:q.id, category:q.category, originalIndices:q.originalIndices, text: q.text, image: q.image, options: q.options, optionImages: q.optionImages } : null
   };
 }
 
@@ -606,7 +606,7 @@ const server = createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET' && url.pathname === '/topics') return send(200, { topics: listTopics() });
   if (req.method === 'GET' && url.pathname === '/rooms') return send(200, { rooms: listPublicRooms() });
-  if (req.method === 'GET' && url.pathname === '/time') return send(200, { now: Date.now() });
+  if (req.method === 'GET' && url.pathname === '/time') return send(200, { now: Date.now(), commit: process.env.RENDER_GIT_COMMIT || null });
   if (req.method === 'GET' && url.pathname === '/live') {
     const session = sessions.get(url.searchParams.get('session'));
     if (!session) return res.writeHead(204).end();

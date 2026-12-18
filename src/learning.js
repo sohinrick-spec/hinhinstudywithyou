@@ -507,13 +507,6 @@ function chapterSettings(category) {
   return elective ? {enableCore:false, selectedChapters:[], enableElective:true, selectedElectives:[elective[0].toUpperCase()]} : null;
 }
 
-function OptionFeedback({question, index}) {
-  if (index == null) return null;
-  const explanation = question.optionExplanations?.[index] || question.option_explanations?.[index] ||
-    question['opt_' + index + '_explanation'];
-  return explanation ? <p className="ink-note">所選答案嘅問題 · {formatText(explanation)}</p> : null;
-}
-
 function similarPractice(results, pool) {
   const focus = results.filter(r => !r.skipped && (!r.isCorrect || confidenceLabel(r)))
     .sort((a,b) => Number(b.confidence === 'sure') - Number(a.confidence === 'sure'));

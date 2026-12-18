@@ -137,6 +137,8 @@ const [mySkipCards, setMySkipCards] = useState(0);
   const restoredFinal = useRef(false);
   const nextStep = useRef(null);
   const dailyRun = useRef(false);
+  const answerMode = isWrongBookMode?'review':activeAssignment?'assignment':dailyRun.current?'daily':'practice';
+  useAnswerSession(questions.map(getQuestionId),gameState==='playing'?runId.current:null);
   const customScope = useRef(null);
   const [study, setStudy] = useState(() => readLearning('bio_study').enabled !== false);
   useImagePreload(questions, currentIndex, CONFIG.PRELOAD_AHEAD);
@@ -473,7 +475,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     const lookup = new Map(questionPool.map(q => [getQuestionId(q),q]));
     const qs = d.ids.map(id => lookup.get(id) || wrongBook[id]?.question);
     if (!qs.length || qs.some(q => !q)) return toast('題目未齊，請連線更新題庫後再試。','warning',3500);
-    const rows = restart ? [] : d.answers.map((a,i) => ({...a, detail:qs[i],
+    const rows = restart ? [] : d.answers.map((a,i) => ({...a, detail:qs[i], mode:d.wrong?'review':assignment?'assignment':d.daily?'daily':'practice',
       userAnswer:a.skipped ? '使用跳題卡跳過' : resolveOptions(qs[i])[a.userSelectedIndex] || ''}));
     if (restart && !window.confirm('由第一題重新開始？之前嘅作答將會清除。')) return;
     runOwner.current = userName;
@@ -639,7 +641,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     const isSkipped = isCorrect === null;
     const newResults = [
       ...results,
-      { detail: currentQ, isCorrect: isSkipped ? false : isCorrect, userAnswer: selectedOption, userSelectedIndex: selectedOrigIdx, skipped: isSkipped, invalid, displayOrder, confidence }
+      { detail: currentQ, mode:answerMode, isCorrect: isSkipped ? false : isCorrect, userAnswer: selectedOption, userSelectedIndex: selectedOrigIdx, skipped: isSkipped, invalid, displayOrder, confidence }
     ];
     setResults(newResults);
 
@@ -1070,7 +1072,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
         )}
         {gameState === 'start' && (
           <motion.div key="start" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="w-full flex justify-center">
-            <StartScreen
+            <StartScreen questionById={byId}
               learning={learning} decorate={decorate} addMerits={addMerits}
               onMap={()=>setGameState('knowledge')} openGuide={()=>setGameState('guide')}
               petChallenge={plan?.challenge?.length ? <button type="button" className="w-full rounded-xl p-3 bg-amber-100 text-amber-950 text-sm font-bold"
@@ -1279,6 +1281,8 @@ const [mySkipCards, setMySkipCards] = useState(0);
           <motion.div key="playing" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} className="w-full max-w-2xl md:max-w-3xl md:landscape:max-w-6xl">
             <FlashCard
               key={currentIndex}
+              sessionId={runId.current} mode={answerMode}
+              reviewAttempt={isWrongBookMode || (!activeAssignment && !!wrongBook[getQuestionId(questions[currentIndex])])}
               data={questions[currentIndex]}
               study={study && !activeAssignment}
               onNext={() => { const advance = nextStep.current; nextStep.current = null; advance?.(); }}
