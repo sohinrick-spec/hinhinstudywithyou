@@ -235,7 +235,7 @@ test('RaidImage and WorldBoss never show previous question image or loaded state
     assert.equal(reportButton().length,1);
     const firstReport=reportButton()[0];
     const img1=rootEl.querySelector('img');
-    assert.equal(img1.src,brainUrl);
+    assert.equal(img1.src,'./assets/past-paper-mcq/c2ab31c63fd056871f7f8a20.webp','same-origin copy loads first');
     assert.equal(img1.style.display,'none');
     await React.act(async()=>{img1.dispatch('load');});
     assert.equal(img1.style.display,'');

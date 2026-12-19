@@ -7,10 +7,23 @@ function appSessionKey_(token) {
   return APP_SESSION_PREFIX_ + Utilities.base64EncodeWebSafe(digest);
 }
 
+// Every deletion goes through here so a revoked session leaves the cache too.
+function dropAppSession_(properties, key) {
+  if (!key) return;
+  properties.deleteProperty(key);
+  try { CacheService.getScriptCache().remove(key); } catch (_) { /* optional cache */ }
+}
+
 function verifyAppSession_(token) {
   const key = appSessionKey_(token);
   if (!key) return null;
-  const saved = PropertiesService.getScriptProperties().getProperty(key);
+  const cache = CacheService.getScriptCache();
+  let saved = null;
+  try { saved = cache.get(key); } catch (_) { /* optional cache */ }
+  if (!saved) {
+    saved = PropertiesService.getScriptProperties().getProperty(key);
+    try { if (saved) cache.put(key, saved, 300); } catch (_) { /* optional cache */ }
+  }
   const identity = saved ? JSON.parse(saved) : null;
   if (!identity || identity.expiresAt <= Date.now() ||
       !identity.email.endsWith('@' + SCHOOL_EMAIL_DOMAIN_.toLowerCase())) return null;
@@ -31,7 +44,7 @@ function createAppSession_(user, token, previousToken) {
     if (!name.startsWith(APP_SESSION_PREFIX_)) return false;
     const session = JSON.parse(value);
     if (session.expiresAt <= now || (name === previousKey && session.sub === user.sub)) {
-      properties.deleteProperty(name);
+      dropAppSession_(properties, name);
       return false;
     }
     return true;
@@ -42,7 +55,7 @@ function createAppSession_(user, token, previousToken) {
   }
   accountSessions.sort((a, b) => JSON.parse(a[1]).expiresAt - JSON.parse(b[1]).expiresAt);
   accountSessions.slice(0, Math.max(0, accountSessions.length - 3))
-    .forEach(([name]) => properties.deleteProperty(name));
+    .forEach(([name]) => dropAppSession_(properties, name));
 
   const expiresAt = now + APP_SESSION_TTL_MS_;
   properties.setProperty(key, JSON.stringify({ sub: user.sub, name: user.name, email: user.email, expiresAt }));

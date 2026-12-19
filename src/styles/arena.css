@@ -98,6 +98,7 @@
 .pet-arena-answers,.raid-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pet-arena-answers button,.raid-choices button {display:flex;align-items:center;text-align:left;gap:10px;min-height:54px;font-size:16px;font-weight:400;white-space:pre-line}
 .pet-arena-keycap,.raid-choices b {font:600 14px var(--mono);border:var(--rule);padding:4px 7px}
+.raid-choices button.picked {opacity:1;outline:3px solid var(--ui-ink);outline-offset:-3px}
 .pet-arena-answers button.is-correct {background:var(--ui-ink);color:var(--ui-bg);opacity:1}
 .pet-arena-option-content,.raid-choices button span {min-width:0}
 .pet-arena-answers img,.raid-choices img,.raid-message img {max-height:155px;object-fit:contain}

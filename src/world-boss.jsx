@@ -74,7 +74,8 @@ function localAssetUrl(url) {
 function imageCandidates(url) {
   const local=localAssetUrl(url);
   const bust=(src,n)=>src+(src.includes('?')?'&':'?')+'_retry='+n;
-  return local ? [url,local,bust(url,1),bust(local,2)] : [url,bust(url,1),bust(url,2)];
+  // Same-origin copy first: it is served by Pages and cached by the service worker.
+  return local ? [local,url,bust(local,1),bust(url,2)] : [url,bust(url,1),bust(url,2)];
 }
 function preloadRaidImages(urls) {
   for (const url of urls || []) {
@@ -188,7 +189,7 @@ function RaidJournal({collection,board,display,journal,titles}) {
 export function WorldBoss({Report,Feedback,logAnswer,flush,collection,ready,accessError,titles,questions,onProgress,post,pet,display,format,openImage,zoom,play,onReward}) {
   const [journal,setJournal]=useState(null);
   const [board,setBoard]=useState(null), [error,setError]=useState('');
-  const [pending,setPending]=useState(false), [effect,setEffect]=useState(null);
+  const [pending,setPending]=useState(false), [effect,setEffect]=useState(null), [picked,setPicked]=useState(null);
   const [now,setNow]=useState(Date.now());
   const ref=useRef({seq:0,offset:0});
   const runtime=ref.current;
@@ -248,7 +249,7 @@ export function WorldBoss({Report,Feedback,logAnswer,flush,collection,ready,acce
     } catch(err) {
       if (seq===runtime.seq && runtime.active) setError(err.message || '未能連線，請重試。');
     } finally {
-      if (write) {runtime.busy=false;setPending(false)}
+      if (write) {runtime.busy=false;setPending(false);setPicked(null)}
       else runtime.polling=false;
     }
   }
@@ -326,10 +327,11 @@ export function WorldBoss({Report,Feedback,logAnswer,flush,collection,ready,acce
           <h2>{format(q.text)}</h2>
           {q.image && <button key={q.token+':'+q.image} className="raid-image" aria-label="放大題圖" onClick={()=>openImage(q.image)}><RaidImage key={q.token+':'+q.image} src={q.image} alt="題目圖片"/></button>}
           <div className="raid-choices">{q.options.map((o,i)=>
-            <button key={o.index} disabled={pending||expired||refreshDay} onClick={()=>request('answer',o.index)}>
+            <button key={o.index} className={pending&&picked===o.index?'picked':''} aria-busy={pending&&picked===o.index}
+              disabled={pending||expired||refreshDay} onClick={()=>{setPicked(o.index);request('answer',o.index)}}>
               <b>{String.fromCharCode(i+65)}</b><span>{format(o.text)}{o.image && <RaidImage key={q.token+':'+o.index+':'+o.image} src={o.image} alt={'選項 '+String.fromCharCode(i+65)}/>}</span>
             </button>)}</div>
-          <small>{expired?'時間到，正在同步結果…':'答啱自動下一題，答錯或超時扣 1 HP。離開後繼續倒數。'}</small>
+          <small role="status">{expired?'時間到，正在同步結果…':pending&&picked!=null?'已提交 '+String.fromCharCode(65+q.options.findIndex(o=>o.index===picked))+'，判定中…':'答啱自動下一題，答錯或超時扣 1 HP。離開後繼續倒數。'}</small>
           <Report question={q} mode="world_boss"/>
         </React.Fragment> : <>
           <div role="status" className="raid-message">

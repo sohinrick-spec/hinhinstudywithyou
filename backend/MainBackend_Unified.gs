@@ -233,7 +233,7 @@ function doPost(e) {
       return createAppSession_(verifiedUser, payload.newSession, payload.previousSession);
     }
     if (action === 'revoke_app_session') {
-      if (!googleLogin) PropertiesService.getScriptProperties().deleteProperty(appSessionKey_(payload.appSession));
+      if (!googleLogin) dropAppSession_(PropertiesService.getScriptProperties(), appSessionKey_(payload.appSession));
       return jsonOut({ result: 'success' });
     }
 
@@ -698,9 +698,8 @@ function handleWrongBookAdd(sheet, payload) {
   
   if (existing) {
     const newWrongCount = (Number(existing.row[4]) || 0) + 1;
-    sheet.getRange(existing.rowIndex, 4).setValue(0);
-    sheet.getRange(existing.rowIndex, 5).setValue(newWrongCount);
-    sheet.getRange(existing.rowIndex, 7).setValue(now);
+    // One write for CorrectStreak, WrongCount, AddedAt (unchanged) and LastWrongAt.
+    sheet.getRange(existing.rowIndex, 4, 1, 4).setValues([[0, newWrongCount, existing.row[5], now]]);
   } else {
     sheet.appendRow([
       name,

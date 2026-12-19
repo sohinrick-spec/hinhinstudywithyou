@@ -30,7 +30,8 @@ function fixture() {
     [{id:'old',before:{opt_2_img:'https://img.test/old'},after:{opt_2_img:'https://img.test/fixed'}}]];
   const ctx=vm.createContext({
     Date:class extends Date {static now(){return now}},jsonOut:x=>x, Utilities:{getUuid:randomUUID},SpreadsheetApp:{flush(){}},
-    CacheService:{getScriptCache:()=>({get:k=>cache.get(k),put:(k,v)=>cache.set(k,v),putAll:obj=>Object.entries(obj).forEach(([k,v])=>cache.set(k,v))})},
+    CacheService:{getScriptCache:()=>({get:k=>cache.get(k),put:(k,v)=>cache.set(k,v),putAll:obj=>Object.entries(obj).forEach(([k,v])=>cache.set(k,v)),
+      getAll:keys=>Object.fromEntries(keys.filter(k=>cache.has(k)).map(k=>[k,cache.get(k)])),remove:k=>cache.delete(k)})},
     UrlFetchApp:{fetchAll:()=>{assert.ok(!locked);return feed.map(rows=>({getContentText:()=>JSON.stringify(rows)}))}},
     LockService:{getScriptLock:()=>({tryLock:()=>{assert.ok(!locked);return locked=true},releaseLock:()=>{locked=false}})}
   });
@@ -279,6 +280,10 @@ test('chain grades once, draws within the response, reuses the book and stops on
   const miss=chain(hit,0);
   assert.equal(miss.question,undefined);
   assert.equal(miss.lives,19);
+  b.wrong.getRange=()=>{throw new Error('draw after a miss must reuse the cached wrong book')};
+  assert.ok(b.draw(0).question);
+  b.wrong.getRange=read;
+  b.change(0,{current:null});
   const last=b.draw(0);
   b.change(0,{damage:999});
   const kill=chain(last,2);
@@ -314,7 +319,8 @@ test('learned chapters from wrong book widen the pool and avoid repeating one wr
   const feed=[ch2.concat(ch25),[],[]];
   const ctx=vm.createContext({
     Date:class extends Date {static now(){return now}},jsonOut:x=>x,Utilities:{getUuid:randomUUID},SpreadsheetApp:{flush(){}},
-    CacheService:{getScriptCache:()=>({get:k=>cache.get(k),put:(k,v)=>cache.set(k,v),putAll:obj=>Object.entries(obj).forEach(([k,v])=>cache.set(k,v))})},
+    CacheService:{getScriptCache:()=>({get:k=>cache.get(k),put:(k,v)=>cache.set(k,v),putAll:obj=>Object.entries(obj).forEach(([k,v])=>cache.set(k,v)),
+      getAll:keys=>Object.fromEntries(keys.filter(k=>cache.has(k)).map(k=>[k,cache.get(k)])),remove:k=>cache.delete(k)})},
     UrlFetchApp:{fetchAll:()=>feed.map(rows=>({getContentText:()=>JSON.stringify(rows)}))},
     LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})}
   });
@@ -327,6 +333,8 @@ test('learned chapters from wrong book widen the pool and avoid repeating one wr
   let scopeHits=Number(state.question.fromScope);
   for (let i=0;i<5;i++) {
     state=ctx.worldBoss_(doc,users[0],{command:'answer',chain:true,day:state.day,token:state.question.token,previousId:state.question.id,choice:0});
+    // An empty prepared queue ends the chain; the client then draws.
+    if (!state.question) state=ctx.worldBoss_(doc,users[0],{command:'draw',day:state.day,turns:state.turns});
     seen.push(state.question.id);
     if (state.question.fromScope) scopeHits++;
   }
