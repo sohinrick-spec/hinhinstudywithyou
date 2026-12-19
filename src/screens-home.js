@@ -1267,8 +1267,8 @@ function PetRoom({ questionById, form, userName, demo, profileLevel, onWalletCha
   }, [demo, userName, showPet]);
   return <>
     <div ref={root} />
-    {panel && createPortal(<><QuestionReport question={panel.question} mode="pet_room" selectedIndex={panel.index}/>
-      <OptionFeedback question={panel.question} index={panel.index}/></>,panel.target)}
+    {panel && createPortal(<><OptionFeedback question={panel.question} index={panel.index}/>
+      <QuestionReport question={panel.question} mode="pet_room" selectedIndex={panel.index}/></>,panel.target)}
     {pet && <PetHabitat guest={demo} form={form} pet={pet} learning={learning} decorate={decorate} openGuide={openGuide}/>}
   </>;
 }

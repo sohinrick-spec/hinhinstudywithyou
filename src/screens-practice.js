@@ -109,12 +109,12 @@ function FlashCard({ sessionId, mode, reviewAttempt, study, onNext,
             <br />
             此題不計入總分，請通知老師。
           </p>
-          <QuestionReport question={data} mode={mode}/>
           <button
             onClick={() => onSubmit(null, '(題目資料異常，自動跳過)', null, true)}
             className="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm">
             <i className="fas fa-forward mr-1"></i>跳過此題
           </button>
+          <QuestionReport question={data} mode={mode}/>
         </div>
     );
 
@@ -281,7 +281,6 @@ function FlashCard({ sessionId, mode, reviewAttempt, study, onNext,
         </div>
 
         <div className="min-w-0">
-          <QuestionReport question={data} mode={mode} selectedIndex={shuffledData[selectedIdx]?.origIdx}/>
           {!isSpeedrun && <div className="ink-confidence" role="group" aria-label="把握程度（選填）">
             <span>把握程度 <small>選填</small></span>
             {[['sure','有把握'],['unsure','不確定'],['guess','猜測']].map(([key,label]) =>
@@ -357,6 +356,7 @@ function FlashCard({ sessionId, mode, reviewAttempt, study, onNext,
           使用跳題卡 (剩餘 {mySkipCards})
         </button>
       )}
+      <QuestionReport question={data} mode={mode} selectedIndex={shuffledData[selectedIdx]?.origIdx}/>
 
       <ImageLightbox src={data.question_img} isOpen={isLightboxOpen} onClose={() => setIsLightboxOpen(false)} />
 

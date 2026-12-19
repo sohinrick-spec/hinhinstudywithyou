@@ -1448,7 +1448,6 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
 
           {showQuestion && (
             <section className="pet-arena-question" aria-label={`第 ${state.round} 題`}>
-              <QuestionReport key={state.round} question={arenaQuestion} mode="pvp" selectedIndex={feedback?.round===state.round?feedback.choice:null}/>
               {feedback?.round===state.round && feedback.correct===false && <OptionFeedback question={arenaQuestion} index={feedback.choice}/>}
               {state.question.text && <h2>{formatText(state.question.text)}</h2>}
               {state.question.image && (
@@ -1480,6 +1479,7 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
                 })}
               </div>
               <p className="pet-arena-kbd-hint">💡 鍵盤按 A–D 或 1–4 即可極速搶答 · 連續答對 3 題後，第 4 題起攻擊力 +1！</p>
+              <QuestionReport key={state.round} question={arenaQuestion} mode="pvp" selectedIndex={feedback?.round===state.round?feedback.choice:null}/>
             </section>
           )}
         </>

@@ -263,10 +263,10 @@ function CampaignBattle({level:l,questions,account,onAnswer,saveCampaign,retry,n
           <b>{String.fromCharCode(65+i)}</b><span>{formatText(text)}
           {q['opt_'+i+'_img'] && <RaidImage key={token+':'+i+':'+q['opt_'+i+'_img']} src={q['opt_'+i+'_img']} alt="選項圖"/>}</span>
         </button>:null)}</div>
-      <QuestionReport key={token} question={q} mode="campaign" selectedIndex={feedback?.choice}/>
       {feedback && <div role="status"><b>{feedback.correct?'答啱！':(feedback.choice===null?'超時':'答錯')+' · 正解 '+String.fromCharCode(65+correctIndex)}</b>
         {!feedback.correct && <><OptionFeedback question={q} index={feedback.choice}/><p>{formatText(q.explanation||q.hint||'請對照正確答案。')}</p>{picture(q.explanation_img,'詳解圖')}</>}
         <button className="quest-go" onClick={advance}>{s.done?'查看結算':'下一題 ›'}</button></div>}
+      <QuestionReport key={token} question={q} mode="campaign" selectedIndex={feedback?.choice}/>
     </article>
     {zoom && <button className="quest-zoom" aria-label="關閉大圖" onClick={()=>enlarge('')}><RaidImage key={zoom} src={zoom} alt="放大題圖"/></button>}
   </>;

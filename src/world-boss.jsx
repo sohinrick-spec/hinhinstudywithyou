@@ -139,9 +139,10 @@ function RaidReview({Feedback,Report,mistakes,questions,format,openImage}) {
           return <div key={idx}><b>{String.fromCharCode(65+idx)} {idx===answer?'✓ 正解':idx===choice?'× 你揀咗':''} </b>
             {format(text || '')}{picture(image,'選項圖',id+':opt:'+idx+':'+image)}</div>;
         })}
-        <Report question={item} mode="world_boss" selectedIndex={choice}/><Feedback question={item} index={choice}/>
+        <Feedback question={item} index={choice}/>
         <p>{format(item.explanation || item.hint || (item.explanation_img?'圖解':'暫未有詳解，請對照正確答案。'))}</p>
         {picture(item.explanation_img,'詳解圖',id+':exp:'+item.explanation_img)}
+        <Report question={item} mode="world_boss" selectedIndex={choice}/>
       </details>;
     })}
   </details>;
@@ -322,7 +323,6 @@ export function WorldBoss({Report,Feedback,logAnswer,flush,collection,ready,acce
           <div className="raid-question-top"><b>第 {board.turns+1} 題 · {q.fromBook?'錯題重溫':q.fromScope?'已學課題':'隨機練習'}</b>
             <strong className={remain<11?'urgent':''} role="timer">{remain} 秒</strong></div>
           <div className="raid-clock"><span style={{width:remain/60*100+'%'}}/></div>
-          <Report question={q} mode="world_boss"/>
           <h2>{format(q.text)}</h2>
           {q.image && <button key={q.token+':'+q.image} className="raid-image" aria-label="放大題圖" onClick={()=>openImage(q.image)}><RaidImage key={q.token+':'+q.image} src={q.image} alt="題目圖片"/></button>}
           <div className="raid-choices">{q.options.map((o,i)=>
@@ -330,14 +330,15 @@ export function WorldBoss({Report,Feedback,logAnswer,flush,collection,ready,acce
               <b>{String.fromCharCode(i+65)}</b><span>{format(o.text)}{o.image && <RaidImage key={q.token+':'+o.index+':'+o.image} src={o.image} alt={'選項 '+String.fromCharCode(i+65)}/>}</span>
             </button>)}</div>
           <small>{expired?'時間到，正在同步結果…':'答啱自動下一題，答錯或超時扣 1 HP。離開後繼續倒數。'}</small>
+          <Report question={q} mode="world_boss"/>
         </React.Fragment> : <>
           <div role="status" className="raid-message">
             <h2>{won?'全校已擊敗 BOSS！':dead?'今日已耗盡 HP':feedback?feedback.correct?'答啱！BOSS −1 HP':(feedback.timedOut?'時間到':'答錯了')+' · 你 −1 HP':'每日世界 BOSS'}</h2>
             {feedback && !feedback.correct && <p>正確答案　{format(feedback.solution.text)}
               {feedback.solution.image && <button key={(feedback.token||feedback.id||'')+':'+feedback.solution.image} onClick={()=>openImage(feedback.solution.image)}><RaidImage key={(feedback.token||feedback.id||'')+':'+feedback.solution.image} src={feedback.solution.image} alt="正確選項"/></button>}</p>}
-            {feedback && <Report key={feedback.id} question={questions.get(feedback.id)} mode="world_boss" selectedIndex={feedback.choice}/>}
             {feedback && !feedback.correct && <Feedback question={questions.get(feedback.id)} index={feedback.choice}/>}
             <p>{reward}</p>
+            {feedback && <Report key={feedback.id} question={questions.get(feedback.id)} mode="world_boss" selectedIndex={feedback.choice}/>}
           </div>
           {won && board.damage>0 && <small>已收集「{dailyMonster(board.day)[0]}」· 打開病原圖鑑睇生物筆記</small>}
           <RaidReview Report={Report} Feedback={Feedback} mistakes={board.mistakes} questions={questions} format={format} openImage={openImage}/>
