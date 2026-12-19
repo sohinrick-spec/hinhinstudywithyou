@@ -96,8 +96,7 @@ function Campaign({initial,progress,teacher,account,pool,book,history,saveCampai
         return <button ref={n===current?focus:null} key={n} disabled={locked} onClick={()=>{select(l);window.scrollTo(0,0);}}
           className={stars?'cleared':n===current?'current':''}>
           {n===current && <BossArt form={n-1}/>}<b>{locked?'🔒 ':''}{n} · {monsters[n-1][0]}</b>
-          {l.kind==='weakpoint' && questions.some(item=>!campaignLocal(l,item.category)) && <small>本章新題不足，已加入相鄰章節，只有本章題計入目標。</small>}
-        {timed && <small>每題詳解最多暫停 15 秒</small>}
+        {l.kind==='timed' && <small>每題詳解最多暫停 15 秒</small>}
         <small>{l.goal}</small><strong>{'★'.repeat(stars)}{'☆'.repeat(3-stars)}</strong>
         </button>;
       })}
@@ -256,6 +255,7 @@ function CampaignBattle({level:l,questions,account,onAnswer,saveCampaign,retry,n
     </article>
     <article key={token} className="quest-question">
       <b>第 {index+1} / {l.count} 題　{l.skill!=='fog'&&q.category}</b>
+      {l.kind==='weakpoint' && questions.some(item=>!campaignLocal(l,item.category)) && <small>本章新題不足，已加入相鄰章節，只有本章題計入目標。</small>}
       {perQuestion && clock.current && !feedback && <strong role="timer"> {timed?'餘 '+Math.ceil(remaining(now))+' 秒 · ':''}本題 {Math.max(0,seconds(now))} 秒</strong>}
       <h2>{formatText(q.question||q.title)}</h2>{picture(q.question_img,'題圖')}
       <div className="raid-choices">{resolveOptions(q).map((text,i)=>(text||q['opt_'+i+'_img'])?
