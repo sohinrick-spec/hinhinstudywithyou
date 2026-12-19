@@ -131,10 +131,17 @@ function submitQuestionReport_(doc,user,p) {
   const rows=sheet.getDataRange().getValues().slice(1);
   let recent=0;
   for (const row of rows) {
-    if (row[0]===p.reportId) return jsonOut({result:'success',duplicate:true,reportedAt:row[1]});
-    if (row[6]!==owner) continue;
+    if (row[6]!==owner) {
+      if (row[0]===p.reportId) return jsonOut({result:'error',error:'回報編號無效。'});
+      continue;
+    }
     const age=now-Date.parse(row[1]);
-    if (String(row[2])===p.questionId && age<86400000) return jsonOut({result:'success',duplicate:true,reportedAt:row[1]});
+    if (row[0]===p.reportId || (String(row[2])===p.questionId && age<86400000)) {
+      if (PropertiesService.getScriptProperties().getProperty('reportMailPending:'+row[0])) {
+        return sendQuestionReportMail_(Object.fromEntries(REPORT_FIELDS_.map((field,i)=>[field,row[i]])));
+      }
+      return jsonOut({result:'success',duplicate:true,reportedAt:row[1]});
+    }
     if (age<3600000) recent++;
   }
   if (recent>=10) return jsonOut({result:'error',error:'本小時的回報次數已達上限，請稍後再試。'});
@@ -142,9 +149,19 @@ function submitQuestionReport_(doc,user,p) {
     selectedIndex:p.selectedIndex??'',status:'open',handledAt:'',resolution:''};
   writeLogRange_(sheet,sheet.getLastRow()+1,[REPORT_FIELDS_.map(k=>report[k])]);
   SpreadsheetApp.flush();
+  return sendQuestionReportMail_(report);
+}
+function sendQuestionReportMail_(report) {
+  const pending='reportMailPending:'+report.reportId;
+  const properties=PropertiesService.getScriptProperties();
+  properties.setProperty(pending,'1');
   try {
-    MailApp.sendEmail('sohinrick@muse.ai','[題目回報] '+p.questionId+' '+p.reason,
+    MailApp.sendEmail('sohinrick@muse.ai','[題目回報] '+report.questionId+' '+report.reason,
       ['questionId','category','reason','comment','classGroup','mode','selectedIndex','reportedAt','reportId'].map(k=>k+': '+report[k]).join('\n'));
-  } catch (_) { console.error('QuestionReports notification failed: '+p.reportId); }
+  } catch (err) {
+    console.error('QuestionReports notification failed: '+report.reportId+' '+String(err));
+    return jsonOut({result:'error',error:'回報已儲存，但通知電郵未能寄出。請稍後再試。'});
+  }
+  properties.deleteProperty(pending);
   return jsonOut({result:'success',reportedAt:report.reportedAt});
 }

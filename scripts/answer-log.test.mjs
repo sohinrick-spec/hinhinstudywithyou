@@ -71,8 +71,13 @@ test('reports persist before mail, deduplicate by ID and question and limit hour
   assert.equal(mail[0][0],'sohinrick@muse.ai');
   assert.equal(mail[0][1],'[題目回報] q0 其他');
   assert.doesNotMatch(mail[0][2],/Student|example.org|private/);
+  const deliver=ctx.MailApp.sendEmail;
   ctx.MailApp.sendEmail=()=>{throw Error('quota')};
-  for(let i=1;i<10;i++) assert.equal(send({reportId:crypto.randomUUID(),questionId:'q'+i}).result,'success');
+  for(let i=1;i<10;i++) assert.equal(send({reportId:crypto.randomUUID(),questionId:'q'+i}).result,'error');
+  ctx.MailApp.sendEmail=deliver;
+  assert.equal(send({questionId:'q1',reportId:crypto.randomUUID()}).result,'success');
+  assert.equal(send({questionId:'q1',reportId:crypto.randomUUID()}).duplicate,true);
+  assert.equal(mail.length,2);
   assert.equal(send({reportId:crypto.randomUUID(),questionId:'another'}).result,'error');
   assert.equal(send({reason:'invalid'}).result,'error');
   const rows=doc.getSheetByName('QuestionReports').rows;
