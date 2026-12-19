@@ -143,10 +143,12 @@ const [mySkipCards, setMySkipCards] = useState(0);
   const [study, setStudy] = useState(() => readLearning('bio_study').enabled !== false);
   useImagePreload(questions, currentIndex, CONFIG.PRELOAD_AHEAD);
 
-  // 🆕 [C1 修復] 把 pendingSubmitCount 暴露給版本檢查系統
-  useEffect(() => {
-    window.__APP_PENDING_SUBMITS__ = pendingSubmitCount;
-  }, [pendingSubmitCount]);
+  React.useLayoutEffect(() => {
+    window.dispatchEvent(new CustomEvent('home-update-state', {
+      detail: gameState === 'start' && !pendingSubmitCount
+    }));
+    return () => window.dispatchEvent(new CustomEvent('home-update-state', { detail: false }));
+  }, [gameState, pendingSubmitCount]);
 
   const { tabSwitchCount, perQuestionTimesRef, recordAnswerTime, resetAntiCheat, getCheatReport } =
     useAntiCheat(gameState, currentIndex, isWrongBookMode);
@@ -1337,6 +1339,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
         )}
       </AnimatePresence>
       </React.Suspense>
+      {gameState === 'start' && <small className="mt-4 text-[10px] text-slate-500 dark:text-slate-400">版本 {__APP_VERSION__}</small>}
       </main>
 
       {/* 📱 手機底部原生 App 導覽列（桌面版自動隱藏，改由頂部列切換） */}
