@@ -490,3 +490,68 @@ test('bossBank_ reads MCQ_Pool directly, skips the slow Web App feed, and applie
   const badPool=new PoolSheet([['id','question'],['x','y']]);
   assert.equal(ctx.bossReadPool_({getSheetByName:()=>badPool}),null);
 });
+
+test('bossPickBatch_ restricts students to learned form assignments and focused practice, blocking poisoned wrong-book topics and default all-chapter dumps',()=>{
+  class TabularSheet extends Sheet { getLastColumn(){ return this.rows[0]?.length || 0; } }
+  const now=Date.parse('2026-12-20T05:10:00+08:00');
+  const f4={name:'4A01 Ada',sub:'sub-f4'};
+  const f6={name:'6B02 Ben',sub:'sub-f6'};
+  const target={name:'4C09 Cy',sub:'sub-f4c'};
+  const assignments=new TabularSheet([
+    ['Id','Title','Scope','Count','Due','By','At','Active','TargetForm','TargetStudents'],
+    ['a1','F4 Core','Ch.2, Ch.3',20,'','','',true,'4',''],
+    ['a2','F5 Core','Ch.15',20,'','','',true,'5',''],
+    ['a3','F6 Core','Ch.22',20,'','','',true,'6',''],
+    ['a4','Special','E1',20,'','','',true,'4',JSON.stringify(['4C09 Cy'])],
+    ['a5','Unpopulated','E4',20,'','','',true,'4',JSON.stringify(['4D01 Dan'])]
+  ]);
+  const allCore=Array.from({length:29},(_,i)=>'Ch.'+(i+2)).join(', ');
+  const dataSheet=new TabularSheet([
+    ['Time','Name','Score','Total','TimeMs','Acc','Mode','Date','Scope'],
+    [now,'4A01 Ada',10,20,1000,50,'20mc','2026-12-20',allCore],
+    [now,'4A01 Ada',15,20,1000,75,'20mc','2026-12-20','Ch.4'],
+    [now,'4A01 Ada',10,10,1000,100,'20mc','2026-12-20','每日溫習']
+  ]);
+  // Poisoned Ch.29 entry from an earlier random boss draw must not leak back in.
+  const wrong=new TabularSheet([['Name','ID'],['4A01 Ada','c29-0']]);
+  const bank=[
+    {id:'c2-0',category:'Ch.2 生命的基本單位',question:'C2',options:['a','b'],correctIndex:0},
+    {id:'c3-0',category:'Ch.3 物質穿越細胞膜',question:'C3',options:['a','b'],correctIndex:0},
+    {id:'c4-0',category:'Ch.4 酶和新陳代謝',question:'C4',options:['a','b'],correctIndex:0},
+    {id:'c15-0',category:'Ch.15 環境狀況的探測',question:'C15',options:['a','b'],correctIndex:0},
+    {id:'c22-0',category:'第22章 非傳染病',question:'C22',options:['a','b'],correctIndex:0},
+    {id:'c29-0',category:'Ch.29 進化 I',question:'C29',options:['a','b'],correctIndex:0},
+    {id:'e1-0',category:'E1 人類生理學',question:'E1',options:['a','b'],correctIndex:0}
+  ];
+  const sheets={Assignments:assignments,Data:dataSheet,WrongBook:wrong}, cache=new Map();
+  const doc={getSheetByName:n=>sheets[n],insertSheet:n=>(sheets[n]=new Sheet())};
+  const ctx=vm.createContext({
+    Date:class extends Date {static now(){return now}},jsonOut:x=>x,Utilities:{getUuid:randomUUID},SpreadsheetApp:{flush(){}},
+    CacheService:{getScriptCache:()=>({get:k=>cache.get(k),put:(k,v)=>cache.set(k,v),putAll:o=>Object.entries(o).forEach(([k,v])=>cache.set(k,v)),
+      getAll:keys=>Object.fromEntries(keys.filter(k=>cache.has(k)).map(k=>[k,cache.get(k)])),remove:k=>cache.delete(k)})},
+    UrlFetchApp:{fetchAll:()=>[bank,[],[]].map(rows=>({getContentText:()=>JSON.stringify(rows)}))},
+    LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})}
+  });
+  const main=fs.readFileSync('backend/MainBackend_Unified.gs','utf8');
+  vm.runInContext([main.slice(main.indexOf('function canonicalKey_'),main.indexOf('function sameStudent_')),
+    fs.readFileSync('backend/WorldBoss.gs','utf8')].join('\n'),ctx);
+
+  const f4Ids=new Set();
+  for (let i=0;i<30;i++) for (const q of ctx.bossPickBatch_(doc,f4,3,'',false,[])) f4Ids.add(q.id);
+  for (const forbidden of ['c15-0','c22-0','c29-0','e1-0']) assert.ok(!f4Ids.has(forbidden),'F4 must not see '+forbidden);
+  assert.ok(f4Ids.has('c2-0') && f4Ids.has('c3-0') && f4Ids.has('c4-0'),'F4 should see F4 assignments plus focused Ch.4 practice');
+
+  const f6Ids=new Set();
+  for (let i=0;i<30;i++) for (const q of ctx.bossPickBatch_(doc,f6,4,'',false,[])) f6Ids.add(q.id);
+  assert.ok(f6Ids.has('c22-0'),'F6 must match 第22章 via canonical CH.22 token');
+  assert.ok(f6Ids.has('c2-0') && f6Ids.has('c15-0'),'F6 inherits lower-form topics');
+  assert.ok(!f6Ids.has('e1-0') && !f6Ids.has('c29-0'),'F6 must not see unassigned E1 or C29');
+
+  const cyIds=new Set();
+  for (let i=0;i<20;i++) for (const q of ctx.bossPickBatch_(doc,target,3,'',false,[])) cyIds.add(q.id);
+  assert.ok(cyIds.has('e1-0'),'targeted student receives explicit assignment topic');
+  assert.ok(!cyIds.has('c22-0') && !cyIds.has('c15-0'),'targeted student must not see higher-form assignments');
+
+  // Assignment whose topic has no bank questions falls back instead of throwing.
+  assert.ok(ctx.bossPickBatch_(doc,{name:'4D01 Dan',sub:'sub-dan'},1,'',false,[]).length===1);
+});

@@ -123,7 +123,7 @@ function bossBank_(cache,doc) {
   return bank;
 }
 
-function bossQueueKey_(user,day) { return 'boss-q-'+user.sub+'-'+day; }
+function bossQueueKey_(user,day) { return 'boss-q2-'+user.sub+'-'+day; }
 function bossSeenKey_(user,day) { return 'boss-seen-'+user.sub+'-'+day; }
 
 function bossReadSeen_(cache,user,day) {
@@ -210,31 +210,129 @@ function bossShuffleOptions_(q) {
   return {...q,options};
 }
 
-// Infer learned chapters from the student's wrong book so boss questions stay
-// within studied topics instead of repeating a tiny handful of wrong items.
+// Normalize categories and scope tokens (e.g. "第22章 非傳染病" / "Ch.22" -> "CH.22").
+function bossTopicKey_(value) {
+  const s = String(value || '').trim();
+  const ch = s.match(/^(?:Ch\.\s*(\d+)(?!\d)|第\s*(\d+)\s*章)/i);
+  if (ch) return 'CH.' + Number(ch[1] || ch[2]);
+  const el = s.match(/^(E\d+)\b/i);
+  if (el) return el[1].toUpperCase();
+  return '';
+}
+
+function inTopicSet_(topic,set) { return Boolean(topic && set.has(topic)); }
+
+function bossScopeTokens_(scopeStr) {
+  return String(scopeStr || '').split('|')
+    .flatMap(p=>p.split(','))
+    .map(bossTopicKey_)
+    .filter(Boolean);
+}
+
+function bossUserForm_(user) {
+  const m = String(user?.name || '').match(/(?:^|\s)([4-6])[A-Z]\d+\s*/i);
+  return m ? Number(m[1]) : 0;
+}
+
+function bossReadAssignments_(doc,cache,reuse=true) {
+  const key = 'boss-assign-scopes-v1';
+  const saved = reuse && cache.get(key);
+  if (saved) return JSON.parse(saved);
+  const items = [];
+  const sheet = doc.getSheetByName('Assignments');
+  const rows = sheet?.getLastRow?.() || 0;
+  const lastCol = sheet?.getLastColumn?.() || 0;
+  if (rows>1 && lastCol>=3) {
+    const width = Math.min(8, lastCol-2);
+    for (const r of sheet.getRange(2,3,rows-1,width).getValues()) {
+      const tokens = bossScopeTokens_(r[0]);
+      if (!tokens.length) continue;
+      const targetForm = width>=7 ? String(r[6] || 'All').trim() : 'All';
+      let targets = [];
+      if (width>=8 && r[7]) {
+        try {
+          const parsed = JSON.parse(String(r[7]));
+          if (Array.isArray(parsed)) targets = parsed.map(canonicalKey_).filter(Boolean);
+        } catch (_) { /* ignore malformed student list */ }
+      }
+      items.push({tokens,form:targetForm,targets});
+    }
+  }
+  try { cache.put(key,JSON.stringify(items),600); } catch (_) { /* optional cache */ }
+  return items;
+}
+
+// Collect the student's learned topic keys from teacher assignments (for their
+// form or lower) and their own focused practice history (skipping default
+// all-chapter dumps). Cached per user so grading/draws stay fast.
+function bossLearnedTopics_(doc,user,cache,reuse=true) {
+  const key = 'boss-topics-'+user.sub;
+  const saved = reuse && cache.get(key);
+  if (saved) return new Set(JSON.parse(saved));
+  const topics = new Set();
+  const name = canonicalKey_(user.name);
+  const form = user.isTeacher ? 0 : bossUserForm_(user);
+  for (const a of bossReadAssignments_(doc,cache,reuse)) {
+    const match = a.targets.length
+      ? (name && a.targets.includes(name))
+      : (a.form==='All' || !a.form || (form>0 && /^[4-6]$/.test(a.form) && Number(a.form)<=form));
+    if (match) for (const t of a.tokens) topics.add(t);
+  }
+  const data = doc.getSheetByName('Data');
+  const rows = data?.getLastRow?.() || 0;
+  const lastCol = data?.getLastColumn?.() || 0;
+  if (name && rows>1 && lastCol>=9) {
+    for (const r of data.getRange(2,2,rows-1,8).getValues()) {
+      if (canonicalKey_(r[0])!==name) continue;
+      const tokens = bossScopeTokens_(r[7]);
+      // Skip default "all core chapters" sessions so one accidental click does not unlock the whole bank.
+      if (tokens.length && tokens.length<=12) for (const t of tokens) topics.add(t);
+    }
+  }
+  try { cache.put(key,JSON.stringify([...topics]),600); } catch (_) { /* optional cache */ }
+  return topics;
+}
+
+// Restrict World Boss picks to learned topics (assignments + focused practice),
+// falling back to wrong-book topics only when neither exists so poisoned wrong
+// book entries from earlier random draws cannot keep leaking unlearned chapters.
 function bossPickBatch_(doc,user,count=1,previous='',chain=false,recentIds=[]) {
   const cache = CacheService.getScriptCache();
   const wrong = bossWrongSet_(doc,user,cache,chain);
+  const learnedTopics = bossLearnedTopics_(doc,user,cache,chain);
   const index = JSON.parse(cache.get(BOSS_INDEX_KEY_) || 'null');
   const fresh = index ? null : bossBank_(cache,doc);
-  let ids;
+  let ids, cats;
   if (index) {
     ids = index.ids;
+    cats = index.cats || [];
   } else {
     const catMap = new Map();
+    cats = [];
     ids = [];
     for (const q of fresh.values()) {
       let catIdx = -1;
       if (q.category) {
-        if (!catMap.has(q.category)) catMap.set(q.category, catMap.size);
+        if (!catMap.has(q.category)) { catMap.set(q.category, cats.length); cats.push(q.category); }
         catIdx = catMap.get(q.category);
       }
       ids.push([q.id, -1, catIdx]);
     }
   }
-  const wrongEntries = ids.filter(([id])=>wrong.has(id));
-  const learnedCats = new Set(wrongEntries.map(([,,cat])=>cat).filter(cat=>cat>=0));
-  const scopeEntries = learnedCats.size ? ids.filter(([id,,cat])=>!wrong.has(id) && learnedCats.has(cat)) : [];
+  const catTopics = cats.map(bossTopicKey_);
+  const topicOf = ([, , cat]) => cat>=0 ? (catTopics[cat] || '') : '';
+  const allWrongEntries = ids.filter(([id])=>wrong.has(id));
+  const useExplicit = learnedTopics.size>0 && ids.some(entry=>inTopicSet_(topicOf(entry),learnedTopics));
+  const activeTopics = useExplicit
+    ? learnedTopics
+    : new Set(allWrongEntries.map(topicOf).filter(Boolean));
+  const inScope = entry => inTopicSet_(topicOf(entry),activeTopics);
+  const wrongEntries = useExplicit
+    ? allWrongEntries.filter(inScope)
+    : allWrongEntries;
+  const scopeEntries = activeTopics.size
+    ? ids.filter(entry=>!wrong.has(entry[0]) && inScope(entry))
+    : [];
   const used = new Set(recentIds);
   if (previous) used.add(previous);
   const picked = [];
@@ -242,7 +340,7 @@ function bossPickBatch_(doc,user,count=1,previous='',chain=false,recentIds=[]) {
   const choose = (list) => list[Math.floor(Math.random()*list.length)];
   for (let n=0;n<count;n++) {
     let entry = null, fromBook = false, fromScope = false;
-    if (learnedCats.size) {
+    if (activeTopics.size) {
       const freshWrong = wrongEntries.filter(([id])=>!used.has(id));
       const freshScope = scopeEntries.filter(([id])=>!used.has(id));
       if (freshWrong.length && freshScope.length) {
@@ -256,8 +354,10 @@ function bossPickBatch_(doc,user,count=1,previous='',chain=false,recentIds=[]) {
         const allLearned = scopeEntries.concat(wrongEntries);
         const relaxed = allLearned.length>1 ? allLearned.filter(([id])=>id!==lastId) : allLearned;
         entry = choose(relaxed);
-        fromBook = wrong.has(entry[0]);
-        fromScope = !fromBook;
+        if (entry) {
+          fromBook = wrong.has(entry[0]);
+          fromScope = !fromBook;
+        }
       }
     } else if (wrongEntries.length) {
       const freshWrong = wrongEntries.filter(([id])=>!used.has(id));

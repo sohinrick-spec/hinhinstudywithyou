@@ -346,7 +346,7 @@ export function WorldBoss({Report,Feedback,logAnswer,flush,collection,ready,acce
           <RaidReview Report={Report} Feedback={Feedback} mistakes={board.mistakes} questions={questions} format={format} openImage={openImage}/>
           {!won && !dead && <button type="button" className="raid-go" disabled={!ready||pending||refreshDay} onClick={()=>request('draw')}>
             {!ready?(accessError || '載入出戰寵物…'):pending?'正在出題…':board.turns?'下一題　→':'開始挑戰　→'}</button>}
-          <p>每題 60 秒，會按你錯題簿涵蓋嘅已學課題抽題並穿插重溫錯題，未有錯題就隨機出題。答啱扣 BOSS 1 HP，答錯或超時扣自己 1 HP。</p>
+          <p>每題 60 秒，會按老師派發俾你年級嘅課題、你練過嘅課題同錯題簿抽題並穿插重溫錯題；未有紀錄就隨機出題。答啱扣 BOSS 1 HP，答錯或超時扣自己 1 HP。</p>
           <p>累積答對 10 題，陣亡或離線仍保留資格。刷新前未能擊敗 BOSS 就不派獎。</p>
         </>}
       </div>

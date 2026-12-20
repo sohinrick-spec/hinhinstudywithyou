@@ -2,9 +2,9 @@
 
 ## 最新摘要
 - 而家由邊個改緊：無
-- 已核對 origin/main（2026-12-19）：`aa3ebeaede7f24585524c38a7ace1470278983a2`（v110，Apps Script 已部署確認 @41 `HinHin v110 aa3ebea`；Pages 未核對）。
+- 已核對 origin/main（2026-12-20）：`22646a939d6976f36ee4107783bf8885197e9736`（v111，Apps Script 已部署確認 @42 `HinHin v111 22646a9`；Pages 未核對）。
 - 回報電郵修復：已於 Apps Script 實測確診缺少 `https://www.googleapis.com/auth/script.send_mail`；用戶重新授權後驗證 `MailApp.getRemainingDailyQuota() = 100`，暫存診斷檔已刪。`mcq_dse1206`（`cc78afd6...`）待於網站重按回報以補寄並確認 `sohinrick@muse.ai` 實收。
-- v111（已 commit，基於 origin/main `aa3ebeaede7f24585524c38a7ace1470278983a2`）：世界 BOSS 提速第二層（前半）。`bossBank_` 經 `bossReadPool_` 直接讀同一個試算表嘅 `MCQ_Pool`（只留 `questions.json` 同 `image-corrections.json` 兩個靜態檔 fetch，表缺漏則 fallback 舊 API）；保留 `options` 原始空白以對齊 `image-corrections.json` 修正。`campaign_finish` 亦傳入 `doc`。`npm ci`、`npm run check`（70/70，含新回歸測試）、PvP（1/1）、build、`git diff --check` 通過。第二層後半（搬去 Render Node server）屬跨系統大功能，未動工，待確認後按 SPEC/PLAN 推進。
+- v112（已 commit，基於 origin/main `22646a939d6976f36ee4107783bf8885197e9736`）：修復世界 BOSS 抽出未學課題。`WorldBoss.gs` 新增 `bossTopicKey_`（統一 `Ch.22`／`第22章`／`E1`）、`bossReadAssignments_`（按年級 `<= form`／`All`／`TargetStudents`）同 `bossLearnedTopics_`（合併該年級任務＋`Data` 專題練習，略過 `>12` 章嘅預設全核心紀錄，快取 600 秒）；有明確已學範圍時，只從範圍內抽題同篩選錯題（阻斷舊隨機抽題污染嘅錯題回流）；無紀錄先回退錯題簿／隨機。隊列鍵升為 `boss-q2-` 以丟棄舊未篩選隊列。`world-boss.jsx` 更新說明文字。`npm run check`（71/71，含新測試）、PvP（1/1）、build、`git diff --check` 通過。
 - 待驗收：Render 運行版本、`mcq_dse1206` 補寄實收、學校帳戶寫表、手機實機排版、闖關同步及獎勵、心得頁同世界 BOSS 存檔。其他既有事項按需查「待處理／未解決」。
 <!-- 摘要完 -->
 
