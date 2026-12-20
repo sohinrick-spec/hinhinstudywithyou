@@ -695,7 +695,7 @@ test('fetchQuestions skips redundant live download during fresh cache TTL unless
   assert.equal(deck.cards.filter(c=>c.chapterKey==='Ch.13' && c.chapterTitle==='人體的生殖').length,36);
 
   const sample=[{id:'q1',question:'Q1',options:['A','B'],correctIndex:0}];
-  const store=new Map([['bio_question_sync_at_v1',String(Date.now())]]);
+  const store=new Map([['bio_question_sync_at_v2',String(Date.now())]]);
   let liveHits=0;
   const env=vm.createContext({
     window:{addEventListener(){},dispatchEvent(){}},CustomEvent:class{},AbortSignal:{},

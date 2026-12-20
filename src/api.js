@@ -252,7 +252,7 @@ const api = {
     return !!__ADMIN_TOKEN__;
   },
   async fetchQuestions({ onBaseReady, force = false } = {}) {
-    const syncKey = 'bio_question_sync_at_v1';
+    const syncKey = 'bio_question_sync_at_v2';
     const syncTtlMs = 2 * 60 * 60 * 1000;
     let lastSyncAt = 0;
     try { lastSyncAt = Number(localStorage.getItem(syncKey)) || 0; } catch {}

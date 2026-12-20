@@ -2,6 +2,7 @@
 
 ## 最新摘要
 - 而家由邊個改緊：無
+- v123 發佈內容（基於 origin/main `b25e9e724542e17e1a714feac17425d1d6c66dc4`）：`backend/MainBackend_Unified.gs` 於 `doGet(e)` 新增 `?action=questions` 唯讀路由 `getQuestionBankFeed_()` 直讀 Unified Backend `MCQ_Pool`（預設 `doGet` 維持 `authRequired: true`、唔傳 `feedback_*`/`misconception_*`、保留欄位空白兼容 `image-corrections.json`，未改 Sheet 欄位次序／`category`／concept key，亦無改動舊 Apps Script）；`src/config.js`、`render.yaml`、`backend/WorldBoss.gs` fallback 指向主後端 `?action=questions`，`src/api.js` 升級 `bio_question_sync_at_v2` 讓舊快取即時重抓，並補測試於 `scripts/world-boss.test.mjs`／`scripts/learning.test.mjs`、`version.json` 升為 `2026.12.20.v123`。實測線上 Apps Script 回傳 3,531 題（含 889 題 `aristo_`、59 題 `E3 微生物學`、33 個統一新章節名、0 筆舊章節名、預設 `doGet` 仍需登入），經 `mergeQuestionBank`／`loadQuestionPool` 合併為 3,481 題完整題目。`npm run check`（85/85）、`arena`（2/2）、`build`（`2026.12.20.v123`）及 `git diff --check` 通過。
 - v122：新增 MC PDF 匯入所需 1,361 張題圖及選項圖，九題有疑點暫不匯入。MCQ_Pool 寫入與題庫 API 更新獨立核對。
 - v121：保留第 2 章題庫原有嘅實驗圖及數據表。v120 兩張圖表已經喺 GitHub Pages 核對，3 題已新增至 MCQ_Pool 第 2654–2656 列。
 - v120：新增兩張由 MC PDF 頁面裁出嘅第 2 章圖表，保留印刷版標籤同箭嘴。題庫另行寫入與驗證。

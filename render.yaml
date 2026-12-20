@@ -15,6 +15,6 @@ services:
       - key: PET_ARENA_APP_URL
         value: https://sohinrick-spec.github.io/hinhinstudywithyou/
       - key: PET_ARENA_MCQ_FEED
-        value: https://script.google.com/macros/s/AKfycbykunoXUXnsCsjqzvHHsOGs4sG-B74Ia5Qz4eip-cNkfkilxZago15Vpe7u_LODtfqBEg/exec
+        value: https://script.google.com/macros/s/AKfycbxYIREG3e8h7tt0t-bWEPUg17yOAnPhWI99eViAW2pZyOzKYa3FbLlsOVbuDFgRpXpcRQ/exec?action=questions
       - key: PET_ARENA_SECRET
         sync: false

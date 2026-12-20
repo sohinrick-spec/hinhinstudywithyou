@@ -806,3 +806,50 @@ test('AI long-answer rate-limits & caches, getHomeData caches cutoff row hint, a
   env.handleToggleReflectionHidden_(doc,teacherUser,{restoreAll:true,rowNumbers:[2]});
   assert.equal(env.handleGetLessonReflections_(doc,teacherUser,{}).body.reflections[0].hidden,false);
 });
+
+test('doGet questions feed reads MCQ_Pool by header, preserves mergeQuestionBank compatibility, and keeps default doGet gated',()=>{
+  const backend=fs.readFileSync('backend/MainBackend_Unified.gs','utf8');
+  class PoolSheet extends Sheet { getLastColumn(){ return this.rows[0]?.length || 0; } }
+  const pool=new PoolSheet([
+    ['category','id','opt_3','opt_2','opt_1','opt_0','question','correctIndex','hint','explanation','question_img','opt_0_img','opt_1_img','opt_2_img','opt_3_img','explanation_img','type','model_answer','feedback_0','opt_4','opt_4_img'],
+    ['','','','','','','','','','','','','','','','','','','','',''],
+    ['Ch.4 酶和新陳代謝','mcq_ch4_10','被胃蛋白酶消化','沒有澱粉','pH 值太低 ','溫度太高','唾液澱粉酶在胃中會失去活性，因為：',1,'','胃酸很強。','','','','','','','','','secret_fb','',''],
+    ['E3 微生物學','aristo_BCCMC0380000001','(1)、(2) 和 (3)','只有 (2) 和 (3)','只有 (1) 和 (3)','只有 (2)','請參考題圖作答。','0','','','https://sohinrick-spec.github.io/hinhinstudywithyou/assets/aristo-mcq/pdf/39-001-stem.webp','','','','','','','','','optE','https://example.test/e.webp']
+  ]);
+  let opens=0;
+  const doc={getSheetByName:n=>n==='MCQ_Pool'?pool:null};
+  const env=vm.createContext({
+    SHEET_ID:'s1',
+    SpreadsheetApp:{openById:()=>{ opens++; return doc; }},
+    ContentService:{MimeType:{JSON:'application/json'},createTextOutput:t=>({body:JSON.parse(t),getContent:()=>t,setMimeType(){return this;}})}
+  });
+  vm.runInContext(backend,env);
+  const gated=env.doGet({}).body;
+  assert.equal(gated.authRequired,true);
+  assert.equal(opens,0);
+
+  const feed=env.doGet({parameter:{action:'questions'}}).body;
+  assert.equal(opens,1);
+  assert.equal(feed.length,2);
+  assert.equal(feed[0].id,'mcq_ch4_10');
+  assert.equal(feed[0].correctIndex,1);
+  assert.equal(feed[0].options[1],'pH 值太低 ');
+  assert.equal(Object.hasOwn(feed[0],'feedback_0'),false);
+  assert.equal(feed[1].id,'aristo_BCCMC0380000001');
+  assert.equal(feed[1].category,'E3 微生物學');
+  assert.equal(feed[1].correctIndex,0);
+  assert.deepEqual(feed[1].options,['只有 (2)','只有 (1) 和 (3)','只有 (2) 和 (3)','(1)、(2) 和 (3)','optE']);
+  assert.equal(feed[1].opt_4_img,'https://example.test/e.webp');
+
+  const cfgCtx=vm.createContext({});
+  vm.runInContext(fs.readFileSync('src/config.js','utf8')+'\nthis.CONFIG=CONFIG;',cfgCtx);
+  assert.equal(cfgCtx.CONFIG.QUESTION_API_URL,cfgCtx.CONFIG.GOOGLE_SCRIPT_URL+'?action=questions');
+
+  const apiCtx=vm.createContext({React:{},window:{addEventListener(){},dispatchEvent(){}},CustomEvent:class{}});
+  vm.runInContext(fs.readFileSync('src/config.js','utf8')+'\n'+fs.readFileSync('src/utils.js','utf8')+'\n'+fs.readFileSync('src/api.js','utf8')+'\nthis.mergeQuestionBank=mergeQuestionBank;',apiCtx);
+  const fixes=JSON.parse(fs.readFileSync('assets/past-paper-mcq/image-corrections.json','utf8'));
+  const merged=apiCtx.mergeQuestionBank(feed,[],fixes);
+  assert.equal(merged.length,2);
+  assert.equal(merged[0].options[3],'被膽汁乳化');
+  assert.equal(merged[1].category,'E3 微生物學');
+});

@@ -76,7 +76,7 @@ function bossBank_(cache,doc) {
   const urls = sheetRows
     ? [base+'questions.json', base+'image-corrections.json']
     : [
-      'https://script.google.com/macros/s/AKfycbykunoXUXnsCsjqzvHHsOGs4sG-B74Ia5Qz4eip-cNkfkilxZago15Vpe7u_LODtfqBEg/exec',
+      'https://script.google.com/macros/s/AKfycbxYIREG3e8h7tt0t-bWEPUg17yOAnPhWI99eViAW2pZyOzKYa3FbLlsOVbuDFgRpXpcRQ/exec?action=questions',
       base+'questions.json', base+'image-corrections.json'
     ];
   const fetched = UrlFetchApp.fetchAll(urls).map(response=>JSON.parse(response.getContentText()));

@@ -1415,6 +1415,8 @@ function computeNewDueDate(originalDueDate, recurrence) {
 // 8. doGet：回傳所有資料（含累計答對數 + 任務新欄位）
 // ==========================================
 function doGet(e) {
+  const action = String((e && e.parameter && e.parameter.action) || '').trim();
+  if (action === 'questions') return getQuestionBankFeed_();
   return jsonOut({ result: "error", authRequired: true, error: "請使用已登入的應用程式。" });
 }
 
@@ -2072,4 +2074,77 @@ function weeklyImprovement_(records, monday) {
       const [before, after] = weeks.map(w => w[0] / w[1]);
       return {name, change: Math.round((after - before) * 1000) / 10};
     }).filter(s => s.change > 0).sort((a,b) => b.change - a.change);
+}
+
+// Public read-only question bank feed from MCQ_Pool (excludes student data and review feedback columns).
+function getQuestionBankFeed_() {
+  try {
+    const pool = SpreadsheetApp.openById(SHEET_ID).getSheetByName('MCQ_Pool');
+    const lastRow = pool ? pool.getLastRow() : 0;
+    if (lastRow < 2) return jsonOut([]);
+    const lastCol = pool.getLastColumn();
+    if (!lastCol) return jsonOut([]);
+    const headers = pool.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim());
+    const col = Object.fromEntries(headers.map((h, i) => [h, i]));
+    const required = ['id', 'question', 'correctIndex', 'opt_0', 'opt_1', 'opt_2', 'opt_3'];
+    if (required.some(h => col[h] === undefined)) {
+      return jsonOut({ result: 'error', error: 'MCQ_Pool 缺少必要欄位' });
+    }
+    const readCols = ['id', 'category', 'question', 'correctIndex', 'hint', 'explanation',
+      'question_img', 'explanation_img', 'type', 'model_answer'];
+    for (let i = 0; i < 8; i++) readCols.push('opt_' + i, 'opt_' + i + '_img');
+    const maxCol = Math.max(...readCols.map(h => col[h] !== undefined ? col[h] : -1)) + 1;
+    const rows = pool.getRange(2, 1, lastRow - 1, maxCol).getValues();
+    const str = (r, key) => {
+      const idx = col[key];
+      if (idx === undefined) return '';
+      const v = r[idx];
+      return v === null || v === undefined ? '' : String(v);
+    };
+    const out = [];
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const id = str(r, 'id').trim();
+      if (!id) continue;
+      let lastOpt = 3;
+      for (let j = 4; j < 8; j++) {
+        if (str(r, 'opt_' + j) !== '' || str(r, 'opt_' + j + '_img') !== '') lastOpt = j;
+      }
+      const options = [];
+      for (let j = 0; j <= lastOpt; j++) options.push(str(r, 'opt_' + j));
+      const rawCi = col.correctIndex !== undefined ? r[col.correctIndex] : '';
+      let correctIndex = '';
+      if (typeof rawCi === 'number' && !isNaN(rawCi)) {
+        correctIndex = rawCi;
+      } else {
+        const ciStr = rawCi === null || rawCi === undefined ? '' : String(rawCi).trim();
+        correctIndex = /^\d+$/.test(ciStr) ? Number(ciStr) : ciStr;
+      }
+      const item = {
+        id,
+        category: str(r, 'category'),
+        question: str(r, 'question'),
+        correctIndex,
+        hint: str(r, 'hint'),
+        explanation: str(r, 'explanation'),
+        question_img: str(r, 'question_img'),
+        opt_0_img: str(r, 'opt_0_img'),
+        opt_1_img: str(r, 'opt_1_img'),
+        opt_2_img: str(r, 'opt_2_img'),
+        opt_3_img: str(r, 'opt_3_img'),
+        explanation_img: str(r, 'explanation_img'),
+        type: str(r, 'type'),
+        model_answer: str(r, 'model_answer'),
+        options
+      };
+      for (let j = 4; j <= lastOpt; j++) {
+        const img = str(r, 'opt_' + j + '_img');
+        if (img !== '') item['opt_' + j + '_img'] = img;
+      }
+      out.push(item);
+    }
+    return jsonOut(out);
+  } catch (err) {
+    return jsonOut({ result: 'error', error: err.toString() });
+  }
 }
