@@ -305,11 +305,11 @@ const [mySkipCards, setMySkipCards] = useState(0);
       const isElective = cat.toUpperCase().startsWith("E");
       if (isElective) {
         if (!cfg.enableElective) continue;
-        const code = cat.split(' ')[0].toUpperCase();
-        if (cfg.selectedElectives.includes(code)) out.push(q);
+        const em = cat.match(/^(E\d+)\b/i);
+        if (em && cfg.selectedElectives.includes(em[1].toUpperCase())) out.push(q);
         continue;
       }
-      const m = cat.match(/Ch\.(\d+)/);
+      const m = cat.match(/Ch\.\s*(\d+)/i);
       if (m) {
         if (!cfg.enableCore) continue;
         if (cfg.selectedChapters.includes(parseInt(m[1]))) out.push(q);

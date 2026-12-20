@@ -48,6 +48,30 @@ function getQuestionId(q) {
   return `${q.category || ''}::${String(title).slice(0, 80)}`;
 }
 
+// Legacy MCQ_Pool chapter names (40 -> 32) mapped to canonical names on read.
+const LEGACY_CATEGORY_MAP = {
+  'Ch.3 物質穿越細胞膜的活動': 'Ch.3 物質穿越細胞膜',
+  'Ch.8 人體內物質的轉運': 'Ch.8 人體內的物質轉運',
+  'Ch.8 人體體內物質的轉運': 'Ch.8 人體內的物質轉運',
+  'Ch.11 細胞週期與分裂': 'Ch.11 細胞週期和分裂',
+  'Ch.12 植物的生殖': 'Ch.12 有花植物的生殖',
+  'Ch.13 人的生殖': 'Ch.13 人體的生殖',
+  'Ch.27 生物科技': 'Ch.27 生物工程',
+  'E4 生物工程的應用': 'E4 生物科技'
+};
+
+function normalizeCategoryName(category) {
+  if (category === null || category === undefined) return '';
+  const raw = String(category).trim();
+  if (!raw) return '';
+  const compact = raw
+    .replace(/^Ch\.\s*(\d+)\s*/i, (_, num) => `Ch.${Number(num)} `)
+    .replace(/^(E\d+)\s*/i, (_, code) => `${code.toUpperCase()} `)
+    .replace(/\s+/g, ' ')
+    .trim();
+  return LEGACY_CATEGORY_MAP[compact] || LEGACY_CATEGORY_MAP[raw] || raw;
+}
+
 function isDseQuestion(q) {
   if (!q || typeof q !== 'object') return false;
   const id = String(q.id || '');
@@ -493,9 +517,12 @@ function computeChapterStats(records=[], wrongBook, history=[]) {
   const stats = {};
   function normalizeChapterKey(ch) {
     if (!ch) return ch;
-    const m = ch.match(/^(Ch\.\d+)/i);
-    if (m) return m[1];
-    return ch.trim();
+    const normalized = normalizeCategoryName(ch);
+    const m = normalized.match(/^Ch\.\s*(\d+)/i);
+    if (m) return `Ch.${Number(m[1])}`;
+    const el = normalized.match(/^(E\d+)\b/i);
+    if (el) return el[1].toUpperCase();
+    return normalized;
   }
 
   for (let i = 0; i < records.length; i++) {

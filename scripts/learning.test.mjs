@@ -460,7 +460,10 @@ test('calendarDayTone assigns green, yellow, red within range and empty outside 
 
 test('campaign answers merge once into HK activity, chapter stats and best per-level progress',()=>{
   const stats=vm.createContext({});
-  vm.runInContext(section('src/utils.js','function computeChapterStats','function computeDailyBestBattle'),stats);
+  vm.runInContext([
+    section('src/utils.js','const LEGACY_CATEGORY_MAP','function isDseQuestion'),
+    section('src/utils.js','function computeChapterStats','function computeDailyBestBattle')
+  ].join('\n'),stats);
   const history=[true,false].map((correct,i)=>({event:'campaign-test:'+i,at:Date.now(),category:'Ch.2 細胞',id:String(i),correct}));
   const a={history,merits:{forms:[1]},campaign:{stars:{1:3}}};
   const b={history,campaign:{stars:{1:1,2:2}},merits:{formVersion:2,forms:[0,1]}};
@@ -472,4 +475,98 @@ test('campaign answers merge once into HK activity, chapter stats and best per-l
   assert.equal(stats.computeChapterStats([],{},result.history)[0].accuracy,50);
   assert.deepEqual([...result.merits.legacyForms],[1]);
   assert.deepEqual([...result.merits.forms],[0,1]);
+});
+
+test('legacy chapter names normalize on read and merge in stats, daily plan and learning storage',()=>{
+  const cases=[
+    ['Ch.3 物質穿越細胞膜的活動','Ch.3 物質穿越細胞膜'],
+    ['Ch.8 人體內物質的轉運','Ch.8 人體內的物質轉運'],
+    ['Ch.8 人體體內物質的轉運','Ch.8 人體內的物質轉運'],
+    ['Ch.11 細胞週期與分裂','Ch.11 細胞週期和分裂'],
+    ['Ch.11細胞週期與分裂','Ch.11 細胞週期和分裂'],
+    ['ch. 11  細胞週期與分裂','Ch.11 細胞週期和分裂'],
+    ['Ch.12 植物的生殖','Ch.12 有花植物的生殖'],
+    ['Ch.13 人的生殖','Ch.13 人體的生殖'],
+    ['Ch.27 生物科技','Ch.27 生物工程'],
+    ['E4 生物工程的應用','E4 生物科技'],
+    ['E4生物工程的應用','E4 生物科技']
+  ];
+  for (const [oldName, expected] of cases) assert.equal(context.normalizeCategoryName(oldName), expected);
+
+  const local={
+    history:[{event:'e1',at:1,id:'q1',category:'Ch.11 細胞週期與分裂',correct:false},{event:'e2',at:2,id:'q2',category:'E4 生物工程的應用',correct:false}],
+    decorations:['Ch.11 細胞週期與分裂','E4 生物工程的應用']
+  };
+  const remote={
+    history:[{event:'e3',at:3,id:'q3',category:'Ch.11 細胞週期和分裂',correct:true},{event:'e4',at:4,id:'q4',category:'E4 生物科技',correct:true}],
+    decorations:['Ch.11 細胞週期和分裂','Ch.13 人的生殖']
+  };
+  const merged=context.mergeLearning(local,remote);
+  assert.equal(merged.history.length,4);
+  assert.deepEqual([...merged.history.map(h=>h.category)],[
+    'Ch.11 細胞週期和分裂','E4 生物科技','Ch.11 細胞週期和分裂','E4 生物科技'
+  ]);
+  assert.deepEqual([...merged.decorations],['Ch.11 細胞週期和分裂','Ch.13 人體的生殖','E4 生物科技']);
+
+  const savedStore={k:JSON.stringify(local)};
+  const readCtx=vm.createContext({
+    localStorage:{getItem:k=>savedStore[k] || null},
+    Date
+  });
+  vm.runInContext([
+    section('src/utils.js','const LEGACY_CATEGORY_MAP','function isDseQuestion'),
+    section('src/learning.js','function readLearning','function activityDays')
+  ].join('\n'),readCtx);
+  const migrated=readCtx.readLearning('k');
+  assert.equal(migrated.history[0].category,'Ch.11 細胞週期和分裂');
+  assert.equal(migrated.history[1].category,'E4 生物科技');
+  assert.deepEqual([...migrated.decorations],['Ch.11 細胞週期和分裂','E4 生物科技']);
+  assert.ok(savedStore.k.includes('Ch.11 細胞週期與分裂'));
+
+  const pool=[
+    ...Array.from({length:5},(_,i)=>({id:'c11-'+i,title:'Cell cycle '+i,category:'Ch.11 細胞週期和分裂',options:['a','b'],correctIndex:0})),
+    ...Array.from({length:5},(_,i)=>({id:'e4-'+i,title:'Biotech '+i,category:'E4 生物科技',options:['a','b'],correctIndex:0})),
+    ...Array.from({length:5},(_,i)=>({id:'c2-'+i,title:'Unit '+i,category:'Ch.2 生命的基本單位',options:['a','b'],correctIndex:0}))
+  ];
+  const plan=context.buildDailyPlan(pool,{},merged.history);
+  assert.ok(plan.weak>=3);
+  assert.ok(plan.challenge.length>0);
+  assert.ok(plan.challenge.every(q=>['Ch.11 細胞週期和分裂','E4 生物科技'].includes(q.category)));
+
+  const stats=vm.createContext({
+    parseScoreTotal:r=>({score:r[2],total:r[3]}),
+    parseScopeChapters:s=>s.split(',').map(x=>x.trim()).filter(Boolean)
+  });
+  vm.runInContext([
+    section('src/utils.js','const LEGACY_CATEGORY_MAP','function isDseQuestion'),
+    section('src/utils.js','function computeChapterStats','function computeDailyBestBattle')
+  ].join('\n'),stats);
+  const campaignHistory=[
+    {event:'campaign-1',category:'E4 生物工程的應用',correct:false},
+    {event:'campaign-2',category:'E4 生物科技',correct:true},
+    {event:'campaign-3',category:'Ch.11 細胞週期與分裂',correct:false},
+    {event:'campaign-4',category:'Ch.11 細胞週期和分裂',correct:true}
+  ];
+  const records=[[null,'A',2,2,1000,100,'20mc','2026-12-01','E4']];
+  const wrongBook={
+    w1:{wrongCount:1,correctStreak:0,question:{category:'Ch.8 人體體內物質的轉運'}},
+    w2:{wrongCount:0,correctStreak:1,question:{category:'Ch.8 人體內物質的轉運'}}
+  };
+  const chStats=stats.computeChapterStats(records,wrongBook,campaignHistory);
+  const byCh=Object.fromEntries(chStats.map(r=>[r.chapter,r]));
+  assert.deepEqual(Object.keys(byCh).sort(),['Ch.11','Ch.8','E4']);
+  assert.equal(byCh['E4'].attempts,3);
+  assert.equal(byCh['E4'].total,4);
+  assert.equal(byCh['E4'].accuracy,75);
+  assert.equal(byCh['Ch.11'].attempts,2);
+  assert.equal(byCh['Ch.11'].accuracy,50);
+  // computeChapterStats treats wrongCount||1 as 1, so merged w1(0/1) + w2(1/2) = 1/3 => 33%.
+  assert.equal(byCh['Ch.8'].total,5);
+  assert.equal(byCh['Ch.8'].accuracy,33);
+
+  const retry=progress.similarPractice(
+    [{detail:{id:'old',category:'Ch.13 人的生殖',title:'X',options:['a','b'],correctIndex:0},isCorrect:false}],
+    [{id:'new',category:'Ch.13 人體的生殖',title:'Y',options:['a','b'],correctIndex:0}]
+  );
+  assert.deepEqual(Array.from(retry,r=>r.id),['new']);
 });

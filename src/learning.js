@@ -10,13 +10,14 @@ function buildDailyPlan(pool, book, history, now = Date.now()) {
   const due = [], weak = [], mixed = [];
   const byChapter = new Map();
   for (const h of history) {
-    const counts = byChapter.get(h.category) || [0,0];
+    const cat = normalizeCategoryName(h.category);
+    const counts = byChapter.get(cat) || [0,0];
     counts[0] += Number(!h.correct);
     counts[1]++;
-    byChapter.set(h.category, counts);
+    byChapter.set(cat, counts);
   }
   const weakness = q => {
-    const [errors,total] = byChapter.get(q.category) || [0,0];
+    const [errors,total] = byChapter.get(normalizeCategoryName(q.category)) || [0,0];
     return (errors + 1) / (total + 2);
   };
   const weakChapters = new Set([...byChapter].filter(([, [errors,total]]) =>
@@ -25,14 +26,15 @@ function buildDailyPlan(pool, book, history, now = Date.now()) {
     const entry = book[getQuestionId(q)];
     if (entry) {
       if (reviewDueAt(entry) <= now) due.push(q);
-    } else if (weakChapters.has(q.category)) weak.push(q);
+    } else if (weakChapters.has(normalizeCategoryName(q.category))) weak.push(q);
     else mixed.push(q);
   }
   due.sort((a,b) => reviewDueAt(book[getQuestionId(a)]) - reviewDueAt(book[getQuestionId(b)]));
   weak.sort((a,b) => weakness(b) - weakness(a));
   const pick = [...due.slice(0,5), ...weak.slice(0,3), ...mixed.slice(0,2),
     ...due.slice(5), ...weak.slice(3), ...mixed.slice(2)].slice(0,10);
-  return { questions: pick, challenge: weak.filter(q => q.category === weak[0]?.category).slice(0,3), due: pick.filter(q => due.includes(q)).length,
+  const topWeakCat = normalizeCategoryName(weak[0]?.category);
+  return { questions: pick, challenge: topWeakCat ? weak.filter(q => normalizeCategoryName(q.category) === topWeakCat).slice(0,3) : [], due: pick.filter(q => due.includes(q)).length,
     weak: pick.filter(q => weak.includes(q)).length };
 }
 
@@ -78,7 +80,16 @@ function hkDay() {
 }
 
 function readLearning(key) {
-  try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
+  try {
+    const data = JSON.parse(localStorage.getItem(key)) || {};
+    if (Array.isArray(data.history)) {
+      data.history = data.history.map(h => h?.category ? {...h, category: normalizeCategoryName(h.category)} : h);
+    }
+    if (Array.isArray(data.decorations)) {
+      data.decorations = [...new Set(data.decorations.map(normalizeCategoryName).filter(Boolean))];
+    }
+    return data;
+  } catch { return {}; }
 }
 
 // Lifetime unlocks are monotonic. One maximum per HK date avoids counting the
@@ -173,7 +184,7 @@ function raidLearning(data,board,byId) {
     const q=byId.get(row.id);
     const concept=q && questionConcept(q).key;
     if (concept && row.correct) learned.add(concept);
-    events.set(event,{event,at:row.at,id:row.id,category:q?.category,correct:row.correct});
+    events.set(event,{event,at:row.at,id:row.id,category:q?.category ? normalizeCategoryName(q.category) : q?.category,correct:row.correct});
     changed=true;
   }
   const merits=mergeMerits(data.merits,{...board.journal,peak:Math.max(board.damage,board.journal?.peak || 0)});
@@ -231,7 +242,8 @@ function companionForm(art,peak,merits,choice) {
 function mergeLearning(local, remote) {
   const rows = new Map();
   for (const h of [...(remote.history || []), ...(local.history || [])]) {
-    rows.set(h.event || JSON.stringify(h), h);
+    const normalized = h?.category ? {...h, category: normalizeCategoryName(h.category)} : h;
+    rows.set(normalized.event || JSON.stringify(normalized), normalized);
   }
   const newest = (local.updated || 0) >= (remote.updated || 0) ? local : remote;
   const draft = (local.draftAt || 0) >= (remote.draftAt || 0) ? local : remote;
@@ -249,7 +261,7 @@ function mergeLearning(local, remote) {
   return {...newest, campaign:mergeCampaign(local.campaign,remote.campaign), activity:activityDays(local.activity,remote.activity,[...rows.values()]), merits:mergeMerits(local.merits,remote.merits), room, learned:[...new Set([...(remote.learned || []), ...(local.learned || [])])],
     fixed:plans[0], draft:draft.draft, draftAt:draft.draftAt,
     day:daily.day, streak:daily.streak, last:daily.last,
-    decorations:[...new Set([...(remote.decorations || []), ...(local.decorations || [])])].slice(-30),
+    decorations:[...new Set([...(remote.decorations || []), ...(local.decorations || [])].map(normalizeCategoryName).filter(Boolean))].slice(-30),
     history:[...rows.values()].sort((a,b) => (a.at || 0)-(b.at || 0)).slice(-150),
     follow:[...follow.values()].sort((a,b) => b.at-a.at).slice(0,300)};
 }
@@ -398,7 +410,8 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
       if (needsReview || (previous?.due && previous.due <= now)) {
         follow.set(id, {id, at:now, due:needsReview ? Date.parse(hkDay() + "T00:00:00+08:00") + 7 * REVIEW_DAY : 0});
       }
-      return {review,event:run + ':' + i, at:now, id, category:r.detail.category, correct:r.isCorrect, confidence:r.confidence};
+      const category = r.detail.category ? normalizeCategoryName(r.detail.category) : r.detail.category;
+      return {review,event:run + ':' + i, at:now, id, category, correct:r.isCorrect, confidence:r.confidence};
     });
     saved.activity=activityDays(saved.activity,{},history);
     saved.learned = [...learned];
@@ -406,8 +419,8 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
     if (answers.length) {
       const wins = answers.filter(r => r.isCorrect).length;
       saved.encouragement = wins === answers.length ? '全對！一齊挑戰下一章啦。' :
-        '今次答啱 ' + wins + ' 題，一齊重溫 ' + (answers.find(r => !r.isCorrect)?.detail.category || '錯題') + ' 啦！';
-      const chapters = new Set(saved.decorations || []);
+        '今次答啱 ' + wins + ' 題，一齊重溫 ' + (normalizeCategoryName(answers.find(r => !r.isCorrect)?.detail.category) || '錯題') + ' 啦！';
+      const chapters = new Set((saved.decorations || []).map(normalizeCategoryName).filter(Boolean));
       for (const category of new Set(history.map(h => h.category).filter(Boolean))) {
         const group = history.filter(h => h.category === category);
         if (group.length >= 3 && group.every(h => h.correct)) chapters.add(category);
@@ -517,8 +530,8 @@ function similarPractice(results, pool) {
       !used.has(getQuestionFingerprint(q)) && isQuestionComplete(q));
     if (choices.length) return shuffleArray(deduplicateQuestions(choices)).slice(0,3);
   }
-  for (const category of new Set(focus.map(r => r.detail.category))) {
-    const choices = pool.filter(q => q.category === category && !ids.has(getQuestionId(q)) &&
+  for (const category of new Set(focus.map(r => normalizeCategoryName(r.detail.category)))) {
+    const choices = pool.filter(q => normalizeCategoryName(q.category) === category && !ids.has(getQuestionId(q)) &&
       !used.has(getQuestionFingerprint(q)) && isQuestionComplete(q));
     if (choices.length) return shuffleArray(deduplicateQuestions(choices)).slice(0,3);
   }

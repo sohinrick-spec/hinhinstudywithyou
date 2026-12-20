@@ -12,13 +12,13 @@ function campaignDiagram(q) {
 function campaignDraw(l,pool,book,history,previous) {
   const recent=new Set(history.slice(-20).map(h=>h.id));
   const wrong=new Set(history.filter(h=>!h.correct).map(h=>h.id));
-  const weak=new Set(history.filter(h=>!h.correct).map(h=>h.category));
+  const weak=new Set(history.filter(h=>!h.correct).map(h=>normalizeCategoryName(h.category)));
   const avoid=new Set(pool.filter(q=>recent.has(getQuestionId(q))).concat(previous).map(getQuestionFingerprint));
   const all=deduplicateQuestions(shuffleArray(pool.filter(q=>isQuestionComplete(q) && !recent.has(getQuestionId(q)) && !avoid.has(getQuestionFingerprint(q)))));
   const local=all.filter(q=>campaignLocal(l,q.category));
   const adjacent=local.length>=30?[]:all.filter(q=>[l.w-1,l.w+1].some(w=>w>=1&&w<10&&campaignLocal({w},q.category)));
   const rank=(list,score)=>list.slice().sort((a,b)=>score(b)-score(a));
-  const mix=rank(all,q=>Number(weak.has(q.category)));
+  const mix=rank(all,q=>Number(weak.has(normalizeCategoryName(q.category))));
   if (l.kind==='revenge') return rank(mix,q=>book[getQuestionId(q)]?2:wrong.has(getQuestionId(q))?1:0).slice(0,l.count);
   if (l.kind==='collect') return rank(all.filter(campaignDiagram),q=>Number(!!q.question_img||resolveOptions(q).some((_,i)=>q['opt_'+i+'_img']))*2+Number(campaignLocal(l,q.category))).slice(0,l.count);
   const main=l.w===10?rank(local,q=>Number(isDseQuestion(q))):local;

@@ -179,8 +179,12 @@ function mergeQuestionBank(liveQuestions, supplement, questionCorrections) {
     ));
     return { ...question, ...updates };
   };
+  const normalizeCat = typeof normalizeCategoryName === 'function'
+    ? normalizeCategoryName
+    : value => String(value ?? '').trim();
   const combined = liveQuestions.concat(supplement.filter(question => !liveIds.has(String(question.id))))
-    .map(applyCorrection);
+    .map(applyCorrection)
+    .map(question => question && question.category ? { ...question, category: normalizeCat(question.category) } : question);
   // Remove duplicate entries within the same chapter while keeping intentional cross-chapter tags
   const seenByChapter = new Set();
   const seenIds = new Set();
