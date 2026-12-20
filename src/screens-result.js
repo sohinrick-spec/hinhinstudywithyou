@@ -428,7 +428,7 @@ function ResultScreen({ results, pool, onSimilar, onCards, invalidCount = 0, onR
             <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden shadow-sm">
               <div className="bg-gradient-to-r from-purple-600 to-indigo-600 dark:from-purple-700 dark:to-indigo-700 text-white p-3 font-bold flex justify-between items-center">
                 <span>⚡ 本週最強</span>
-                <span className="text-xs opacity-75">本週累積答對</span>
+                <span className="text-xs opacity-75">本週累積答對（全模式）</span>
               </div>
               {loadingRank && weeklyRank.length === 0
                 ? <div className="p-4 text-center text-gray-500 dark:text-gray-400"><i className="fas fa-spinner fa-spin mr-1"></i>連線中...</div>

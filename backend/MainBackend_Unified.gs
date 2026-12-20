@@ -1693,6 +1693,7 @@ function getHomeData_(userParam, canViewClassData, payload, doc) {
     dailyChallenge, dailyRewardPaid,
     records: visibleRecords,
     improvement: weeklyImprovement_(filteredRecords, weekStartStr),
+    weeklyCorrect: weeklyCorrectFromLogs_(doc, userSheet, userData, filteredRecords, weekStartStr, day),
     users: visibleUsers,
     wrongBook: userWrongBook,
     wrongBookAll: canViewClassData ? wrongBookAll : {},
@@ -1702,6 +1703,66 @@ function getHomeData_(userParam, canViewClassData, payload, doc) {
   };
 
   return jsonOut(response);
+}
+
+// shortcut: reads the current month's AnswerLog sheet(s) in full per get_home_data; cache/incrementally aggregate if a monthly sheet grows past ~20k rows.
+function weeklyCorrectFromLogs_(doc, userSheet, userData, records, weekStartStr, todayStr) {
+  if (!userSheet || !userData || userData.length <= 1) return null;
+  const months = [weekStartStr.slice(0, 7).replace('-', '')];
+  const todayMonth = todayStr.slice(0, 7).replace('-', '');
+  if (todayMonth !== months[0]) months.push(todayMonth);
+
+  const sheets = months.map(m => doc.getSheetByName('AnswerLog_' + m)).filter(s => s && s.getLastRow() > 1);
+  if (!sheets.length) return null;
+
+  if (userSheet.getRange(1, PET_ROOM_COLUMN_).getValue() !== PET_ROOM_HEADER_) return null;
+  const roomCells = userSheet.getRange(2, PET_ROOM_COLUMN_, userData.length - 1, 1).getValues();
+  const accountToName = new Map();
+  for (let i = 1; i < userData.length; i++) {
+    const rawName = String(userData[i][0] || '').trim();
+    if (!rawName || rawName === '訪客 (未登入)' || rawName === 'Guest') continue;
+    const cell = roomCells[i - 1][0];
+    if (!cell) continue;
+    try {
+      const room = JSON.parse(cell);
+      if (room && room.subject) accountToName.set(studyOwnerKey_({ sub: room.subject }), rawName);
+    } catch (_) {}
+  }
+  if (!accountToName.size) return null;
+
+  const counts = new Map();
+  const seenKeys = new Set();
+  for (const sheet of sheets) {
+    const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 14).getValues();
+    for (const row of rows) {
+      const rawAt = row[1];
+      if (!rawAt) continue;
+      const at = rawAt instanceof Date ? rawAt : new Date(rawAt);
+      if (isNaN(at.getTime())) continue;
+      const rowDay = Utilities.formatDate(at, 'Asia/Hong_Kong', 'yyyy-MM-dd');
+      if (rowDay < weekStartStr || rowDay > todayStr) continue;
+      if (ANSWER_MODES_.indexOf(String(row[8] || '')) === -1) continue;
+      const name = accountToName.get(String(row[3] || ''));
+      if (!name) continue;
+      seenKeys.add(canonicalKey_(name));
+      const isCorrect = row[13] === true || String(row[13]).toUpperCase() === 'TRUE';
+      counts.set(name, (counts.get(name) || 0) + (isCorrect ? 1 : 0));
+    }
+  }
+  if (!seenKeys.size) return null;
+
+  // Keep Data mc scores only for students with no AnswerLog entries this week (avoid double-counting).
+  for (const r of records) {
+    const name = String(r[1] || '').trim();
+    if (!name || name === '訪客 (未登入)' || name === 'Guest') continue;
+    if (!/mc/i.test(String(r[6] || ''))) continue;
+    const rowDay = dailyRecordDay_(r[7]) || (r[0] ? dailyRecordDay_(r[0]) : '');
+    if (!rowDay || rowDay < weekStartStr || rowDay > todayStr) continue;
+    if (seenKeys.has(canonicalKey_(name))) continue;
+    counts.set(name, (counts.get(name) || 0) + (Number(r[2]) || 0));
+  }
+
+  return Array.from(counts.entries()).filter(([, c]) => c > 0);
 }
 
 // ==========================================

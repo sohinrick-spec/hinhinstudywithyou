@@ -458,21 +458,32 @@ function computeRankings(leaderboardData, currentUserName, currentRunRecord, cur
     .slice(0, 20);
 
   const weeklyMap = new Map();
-  for (let i = 0; i < records.length; i++) {
-    const r = records[i];
-    const name = String(r[1] || "").trim();
-    if (!name || name === "訪客 (未登入)" || name === "Guest") continue;
-    const mode = String(r[6] || "").toLowerCase();
-    if (!mode.includes('mc')) continue;
+  const hasServerWeekly = Array.isArray(leaderboardData && leaderboardData.weeklyCorrect);
+  if (hasServerWeekly) {
+    for (let i = 0; i < leaderboardData.weeklyCorrect.length; i++) {
+      const entry = leaderboardData.weeklyCorrect[i];
+      const name = String((entry && entry[0]) || "").trim();
+      const count = Number(entry && entry[1]) || 0;
+      if (!name || name === "訪客 (未登入)" || name === "Guest" || count <= 0) continue;
+      weeklyMap.set(name, (weeklyMap.get(name) || 0) + count);
+    }
+  } else {
+    for (let i = 0; i < records.length; i++) {
+      const r = records[i];
+      const name = String(r[1] || "").trim();
+      if (!name || name === "訪客 (未登入)" || name === "Guest") continue;
+      const mode = String(r[6] || "").toLowerCase();
+      if (!mode.includes('mc')) continue;
 
-    const rowDateStr = extractRecordDateStr(r);
-    if (!rowDateStr || rowDateStr < weekStart) continue;
+      const rowDateStr = extractRecordDateStr(r);
+      if (!rowDateStr || rowDateStr < weekStart) continue;
 
-    const score = Number(r[2]) || 0;
-    weeklyMap.set(name, (weeklyMap.get(name) || 0) + score);
+      const score = Number(r[2]) || 0;
+      weeklyMap.set(name, (weeklyMap.get(name) || 0) + score);
+    }
   }
 
-  if (currentRunRecord && !currentRunAlreadyInRecords &&
+  if (currentRunRecord && !currentRunAlreadyInRecords && !hasServerWeekly &&
       currentRunRecord.name !== "訪客 (未登入)" && currentRunRecord.name !== "Guest") {
     weeklyMap.set(
       currentRunRecord.name,
