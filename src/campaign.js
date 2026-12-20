@@ -52,11 +52,25 @@ function CampaignCard({progress,open}) {
   </section>;
 }
 
-function Campaign({initial,progress,teacher,account,pool,book,history,saveCampaign,onAnswer,onExit,refreshWallet}) {
+function Campaign({initial,progress,teacher,account,pool,book,history,saveCampaign,onExit,refreshWallet}) {
+  const [serverStars,setServerStars]=useState(null);
   const current=Math.min(100,progress.cleared+1);
+  const serverCleared=serverStars!==null?mergeCampaign({stars:serverStars}).cleared:null;
+  const effectiveCurrent=account && !teacher && serverCleared!==null?Math.min(100,serverCleared+1):current;
   const page=useRef(null);
   const [selected,select]=useState(null), [run,setRun]=useState(null);
   const focus=useRef(null), previous=useRef([]), launched=useRef(false);
+  useEffect(()=>{
+    if (!account || teacher) return;
+    let active=true;
+    postCheckedMainApi_({action:'pet_room',command:'get'}).then(res=>{
+      if (!active || !res?.room) return;
+      const stars=res.room.campaignStars||{};
+      setServerStars(stars);
+      if (Object.keys(stars).length) saveCampaign({stars});
+    }).catch(()=>{});
+    return ()=>{active=false;};
+  },[account,teacher]);
   function start(n) {
     const level=campaignLevel(n);
     const questions=campaignDraw(level,pool,book,history,previous.current);
@@ -80,8 +94,11 @@ function Campaign({initial,progress,teacher,account,pool,book,history,saveCampai
   const back=()=>{if (run || selected) {setRun(null);select(null);} else onExit();};
   return <section ref={page} className="quest-page">
     <header><button onClick={back}>‹ {run||selected?'地圖':'主頁'}</button><b>闖關模式</b><strong>★ {progress.totalStars} / 300</strong></header>
+    {!run && !selected && account && !teacher && serverCleared!==null && progress.cleared>serverCleared &&
+      <p role="status">雲端紀錄已通關至第 {serverCleared} 關；訪客／離線紀錄唔會自動解鎖挑戰票，請先登入完成第 {serverCleared+1} 關。</p>}
     {run ? run.questions.length!==run.level.count ? <p>暫時未夠新題，請稍後再試。<button onClick={()=>start(run.level.n)}>重新抽題</button></p> :
       <CampaignBattle key={run.id} {...run} account={account} onAnswer={onAnswer} saveCampaign={saveCampaign}
+        onServerClear={(levelN,stars)=>setServerStars(prev=>({...prev,[levelN]:Math.max(prev?.[levelN]||0,stars)}))}
         retry={()=>start(run.level.n)} next={()=>{setRun(null);select(campaignLevel(run.level.n+1));}} back={back} refreshWallet={refreshWallet}/>
     : selected ? <article className="quest-stage">
       <BossArt form={selected.n-1}/><h2>第 {selected.n} 關 · {monsters[selected.n-1][0]}</h2>
@@ -92,10 +109,10 @@ function Campaign({initial,progress,teacher,account,pool,book,history,saveCampai
     </article> : campaignWorlds.map(([title],i)=><section className="quest-world" key={title}>
       <h2>世界 {i+1} · {title}</h2>
       {Array.from({length:10},(_,j)=>{
-        const n=i*10+j+1,l=campaignLevel(n),stars=progress.stars[n]||0,locked=!teacher&&n>current;
-        return <button ref={n===current?focus:null} key={n} disabled={locked} onClick={()=>{select(l);window.scrollTo(0,0);}}
-          className={stars?'cleared':n===current?'current':''}>
-          {n===current && <BossArt form={n-1}/>}<b>{locked?'🔒 ':''}{n} · {monsters[n-1][0]}</b>
+        const n=i*10+j+1,l=campaignLevel(n),stars=progress.stars[n]||0,locked=!teacher&&n>effectiveCurrent;
+        return <button ref={n===effectiveCurrent?focus:null} key={n} disabled={locked} onClick={()=>{select(l);window.scrollTo(0,0);}}
+          className={stars?'cleared':n===effectiveCurrent?'current':''}>
+          {n===effectiveCurrent && <BossArt form={n-1}/>}<b>{locked?'🔒 ':''}{n} · {monsters[n-1][0]}</b>
         {l.kind==='timed' && <small>每題詳解最多暫停 15 秒</small>}
         <small>{l.goal}</small><strong>{'★'.repeat(stars)}{'☆'.repeat(3-stars)}</strong>
         </button>;
@@ -140,11 +157,17 @@ function campaignHud(l,s) {
   }
 }
 
-function CampaignBattle({level:l,questions,account,onAnswer,saveCampaign,retry,next,back,refreshWallet}) {
+function requestCampaignTicket_(level,ids) {
+  return postCheckedMainApi_({action:'campaign_start',level,ids})
+    .catch(err=>({ticket:null,error:err?.message||'',serverRejected:!!err?.serverRejected}));
+}
+
+function CampaignBattle({level:l,questions,account,onAnswer,saveCampaign,onServerClear,retry,next,back,refreshWallet}) {
   const [awake,wake]=useState(l.kind!=='awaken');
   const [s,setState]=useState(()=>campaignInitial(l));
   const [feedback,show]=useState(null),[result,end]=useState(false),[zoom,enlarge]=useState('');
   const [now,tick]=useState(Date.now),[reward,setReward]=useState(null);
+  const [ticketError,setTicketError]=useState(null),[ticketFailed,setTicketFailed]=useState(false);
   const [logSession]=useState(()=>crypto.randomUUID());
   useAnswerSession(questions.map(getQuestionId),logSession);
   const hud=useRef(null);
@@ -155,23 +178,33 @@ function CampaignBattle({level:l,questions,account,onAnswer,saveCampaign,retry,n
   const q=questions[feedback?feedback.index:s.turn];
   const remaining=at=>timed?Math.max(0,l.duration-(at-clock.current.start)/1000):l.duration;
   const seconds=at=>Math.ceil(Math.min(timed?remaining(at):Infinity,limit-(at-clock.current.turn)/1000));
+  function startTicket() {
+    setTicketError(null);
+    setTicketFailed(false);
+    const req=requestCampaignTicket_(l.n,questions.map(getQuestionId));
+    ticket.current=req;
+    req.then(res=>{if(!res?.ticket) setTicketError({message:res?.error||'',serverRejected:!!res?.serverRejected});});
+    return req;
+  }
   useEffect(()=>{
     if (!awake||clock.current) return;
     const at=Date.now();
     clock.current={start:at,turn:at};
     tick(at);
-    if (account) ticket.current=postCheckedMainApi_({action:'campaign_start',level:l.n,ids:questions.map(getQuestionId)}).catch(()=>null);
+    if (account) startTicket();
   },[awake]);
   async function settle(left) {
     setReward('獎勵結算中…');
+    setTicketFailed(false);
     try {
       let issued=await ticket.current;
-      if (!issued?.ticket && !timed) {
-        ticket.current=postCheckedMainApi_({action:'campaign_start',level:l.n,ids:questions.map(getQuestionId)}).catch(()=>null);
-        issued=await ticket.current;
+      if (!issued?.ticket && !timed && !issued?.serverRejected) {
+        issued=await startTicket();
       }
       if (!issued?.ticket) {
-        setReward('未能取得挑戰票，請返回地圖確認解鎖進度再挑戰。');
+        setTicketFailed(true);
+        const detail=issued?.error;
+        setReward('未能取得挑戰票'+(detail?'：'+detail:'，請返回地圖確認解鎖進度再挑戰。'));
         return;
       }
       const res=await postCheckedMainApi_({action:'campaign_finish',ticket:issued.ticket,choices:choices.current,remaining:left});
@@ -179,10 +212,16 @@ function CampaignBattle({level:l,questions,account,onAnswer,saveCampaign,retry,n
       if (!r) throw Error();
       const stars=r.stars??0;
       setState(prev=>({...prev,stars}));
-      if (stars) saveCampaign({stars:{[l.n]:stars}});
+      if (stars) {
+        saveCampaign({stars:{[l.n]:stars}});
+        onServerClear?.(l.n,stars);
+      }
       setReward((r.chest?'已開星星寶箱 · ':'')+'獲得 '+r.coins+' 金幣'+(r.food?'、1 份食物':''));
       refreshWallet();
-    } catch { setReward(false); }
+    } catch (err) {
+      setReward(false);
+      setTicketError({message:err?.message||'',serverRejected:!!err?.serverRejected});
+    }
   }
   function answer(choice) {
     if (locked.current||s.done) return;
@@ -229,15 +268,23 @@ function CampaignBattle({level:l,questions,account,onAnswer,saveCampaign,retry,n
     hud.current?.scrollIntoView?.({block:'start'});
   }
   if (!awake) return <CampaignCards level={l} account={account} finish={()=>wake(true)}/>;
-  if (result) return <article className="quest-stage">
-    <BossArt form={l.n-1} phase={3}/><h2>{account && (reward===false || reward==='獎勵結算中…')?'等候確認成績':s.stars?'第 '+l.n+' 關突破！':'BOSS 逃走咗'}</h2>
-    <div className="quest-stars">{[1,2,3].map(i=><span key={i} style={{animationDelay:i*.2+'s'}}>{i<=s.stars?'★':'☆'}</span>)}</div>
-    <p>答啱 {s.hits} / {s.turn} · 最高連擊 {s.best}</p>
-    {!account?<p>進度已存喺本機，登入後挑戰可領獎。</p>:reward===false?<button onClick={()=>settle(feedback.left)}>未確認獎勵，按此重試</button>:<p>{reward}</p>}
-    {!!s.stars && l.n<100 && <div className="quest-next"><BossArt form={l.n} still/>下一關 · {campaignLevel(l.n+1).goal}</div>}
-    <button onClick={back}>回地圖</button>　<button className="quest-go" onClick={retry}>再挑戰</button>
-    {!!s.stars && l.n<100 && <button className="quest-go" onClick={next}>下一關 ›</button>}
+  if (account && !result && !s.done && ticketError?.serverRejected) return <article className="quest-stage">
+    <BossArt form={l.n-1} still/><h2>未能取得挑戰票</h2>
+    <p role="status">{ticketError.message||'請返回地圖確認解鎖進度再挑戰。'}</p>
+    <button className="quest-go" onClick={back}>回地圖</button>
   </article>;
+  if (result) {
+    const pendingOrFailed=account && (ticketFailed || reward===false || reward==='獎勵結算中…');
+    return <article className="quest-stage">
+      <BossArt form={l.n-1} phase={3}/><h2>{pendingOrFailed?(ticketFailed?'未能取得挑戰票':'等候確認成績'):s.stars?'第 '+l.n+' 關突破！':'BOSS 逃走咗'}</h2>
+      <div className="quest-stars">{[1,2,3].map(i=><span key={i} style={{animationDelay:i*.2+'s'}}>{i<=s.stars?'★':'☆'}</span>)}</div>
+      <p>答啱 {s.hits} / {s.turn} · 最高連擊 {s.best}</p>
+      {!account?<p>進度已存喺本機，登入後挑戰可領獎。</p>:reward===false?<button onClick={()=>settle(feedback.left)}>未確認獎勵{ticketError?.message?'（'+ticketError.message+'）':''}，按此重試</button>:<p>{reward}</p>}
+      {!!s.stars && l.n<100 && <div className="quest-next"><BossArt form={l.n} still/>下一關 · {campaignLevel(l.n+1).goal}</div>}
+      <button onClick={back}>回地圖</button>　<button className="quest-go" onClick={retry}>再挑戰</button>
+      {!!s.stars && l.n<100 && <button className="quest-go" onClick={next}>下一關 ›</button>}
+    </article>;
+  }
   const index=feedback?feedback.index:s.turn;
   const token=index+':'+getQuestionId(q);
   const picture=(src,label)=>src && <button className="raid-image" onClick={()=>enlarge(src)}><RaidImage key={token+src} src={src} alt={label}/></button>;

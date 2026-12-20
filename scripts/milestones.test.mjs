@@ -136,6 +136,7 @@ function createMiniDom() {
       this.style=makeStyle();
       this._className='';
     }
+    scrollIntoView(){}
     getContext(){return new Proxy({},{get:()=>()=>{}});}
     get className(){return this._className;}
     set className(v){
@@ -409,6 +410,60 @@ test('weakpoint fills only from neighbours and avoids impossible targets',()=>{
   assert.equal(draw.filter(q=>ctx.campaignLocal(l,q.category)).length,l.target);
   assert.ok(draw.every(q=>main.includes(q)||ctx.campaignLocal({w:2},q.category)));
   assert.equal(ctx.campaignDraw(l,rest,{},[],[]).length,0);
+});
+
+test('campaign ticket failures show the real reason and sync map locks from cloud stars',async()=>{
+  const {doc,rootEl}=createMiniDom();
+  const textOf=n=>n.nodeType===3?String(n.nodeValue??''):[n._text||'',n.textContent||'',...(n.childNodes||[]).map(textOf)].join('');
+  const before={document:globalThis.document,window:globalThis.window,HTMLIFrameElement:globalThis.HTMLIFrameElement,IS_REACT_ACT_ENVIRONMENT:globalThis.IS_REACT_ACT_ENVIRONMENT};
+  Object.assign(globalThis,{document:doc,window:globalThis,HTMLIFrameElement:class {},IS_REACT_ACT_ENVIRONMENT:true});
+  Object.assign(ctx,{document:doc,window:{matchMedia:()=>({matches:true}),scrollTo(){}},setInterval:()=>1,clearInterval(){}});
+  const root=createRoot(rootEl);
+  const click=async b=>React.act(async()=>{assert.ok(b);b.dispatch('click');});
+  try {
+    const l=ctx.campaignLevel(6);
+    const questions=Array.from({length:l.count},(_,i)=>({id:'q'+i,category:'Ch.2 細胞',question:'Q'+i,options:['A','B'],correctIndex:0}));
+    ctx.postCheckedMainApi_=async payload=>{
+      if (payload.action==='campaign_start') {
+        const err=new Error('關卡未解鎖（雲端紀錄已通關至第 1 關）');
+        err.serverRejected=true;
+        throw err;
+      }
+      return {result:'success',room:{campaignStars:{1:3}}};
+    };
+    const flush=()=>React.act(async()=>{for(let i=0;i<6;i++) await Promise.resolve();});
+    await React.act(async()=>root.render(React.createElement(ctx.CampaignBattle,{key:'reject',level:l,questions,
+      account:'4A01 Test',saveCampaign(){},onAnswer(){},retry(){},next(){},back(){},refreshWallet(){}})));
+    await flush();
+    assert.ok(textOf(rootEl).includes('未能取得挑戰票'),textOf(rootEl));
+    assert.ok(textOf(rootEl).includes('雲端紀錄已通關至第 1 關'),textOf(rootEl));
+    assert.ok(!textOf(rootEl).includes('BOSS 逃走咗'));
+
+    ctx.postCheckedMainApi_=async()=>{ throw new Error('網絡中斷'); };
+    await React.act(async()=>root.render(React.createElement(ctx.CampaignBattle,{key:'transient',level:l,questions,
+      account:'4A01 Test',saveCampaign(){},onAnswer(){},retry(){},next(){},back(){},refreshWallet(){}})));
+    await flush();
+    for (let i=0;i<l.count;i++) {
+      await click(rootEl.querySelector('.raid-choices').querySelectorAll('button')[0]);
+      await click(rootEl.querySelector('.quest-go'));
+    }
+    await flush();
+    assert.ok(textOf(rootEl).includes('未能取得挑戰票'),textOf(rootEl));
+    assert.ok(textOf(rootEl).includes('網絡中斷'),textOf(rootEl));
+    assert.ok(!textOf(rootEl).includes('BOSS 逃走咗'));
+
+    ctx.postCheckedMainApi_=async()=>({result:'success',room:{campaignStars:{1:3}}});
+    await React.act(async()=>root.render(React.createElement(ctx.Campaign,{key:'map',initial:null,
+      progress:{cleared:5,totalStars:15,stars:{1:3,2:3,3:3,4:3,5:3}},teacher:false,account:'4A01 Test',
+      pool:questions,book:{},history:[],saveCampaign(){},onAnswer(){},onExit(){},refreshWallet(){}})));
+    await flush();
+    assert.ok(textOf(rootEl).includes('雲端紀錄已通關至第 1 關'),textOf(rootEl));
+    const stage6=rootEl.querySelector('.quest-world').querySelectorAll('button')[5];
+    assert.ok(stage6.disabled || 'disabled' in stage6.attrs);
+  } finally {
+    await React.act(async()=>root.unmount());
+    Object.assign(globalThis,before);
+  }
 });
 
 test('300 distinct room decorations, valid traditional labels, slots and matching compressed artwork',()=>{

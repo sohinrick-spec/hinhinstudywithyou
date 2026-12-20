@@ -688,7 +688,7 @@ function campaignCheckLevel_(stars,level,user) {
   if (user?.isTeacher===true) return;
   let cleared=0;
   while (cleared<100 && stars?.[cleared+1]>0) cleared++;
-  if (level>cleared+1) throw Error('關卡未解鎖');
+  if (level>cleared+1) throw Error('關卡未解鎖（雲端紀錄已通關至第 '+cleared+' 關）');
 }
 
 function campaignRequest_(user,req,sheet,doc) {
@@ -701,7 +701,9 @@ function campaignRequest_(user,req,sheet,doc) {
     if (l.n>1 && user.isTeacher!==true) {
       const size=sheet.getLastRow()-1;
       const rows=size>0?sheet.getRange(2,PET_ROOM_COLUMN_,size,1).getValues():[];
-      const wallet=rows.map(([cell])=>cell && JSON.parse(cell)).find(s=>s && s.subject===user.sub);
+      // Skip malformed cells so one bad row cannot block level > 1 tickets for everyone.
+      const parseWallet=cell=>{ try { return typeof cell==='string' && cell ? JSON.parse(cell) : null; } catch (_) { return null; } };
+      const wallet=rows.map(([cell])=>parseWallet(cell)).find(s=>s && s.subject===user.sub);
       campaignCheckLevel_(wallet?.campaignStars,l.n,user);
     }
     const ticket=Utilities.getUuid();

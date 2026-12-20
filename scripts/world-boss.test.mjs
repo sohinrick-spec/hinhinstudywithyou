@@ -377,12 +377,15 @@ test('campaign grades actual choices, isolates accounts and awards one chest wit
   const wallet={subject:user.sub,campaignStars:{1:3,3:3,4:2}};
   const sheet={getLastRow:()=>2,getRange:()=>({getValues:()=>[[JSON.stringify(wallet)]]})};
   const start={action:'campaign_start',level:5,ids,isTeacher:true};
-  assert.throws(()=>ctx.campaignRequest_(user,start,sheet),/未解鎖/);
+  assert.throws(()=>ctx.campaignRequest_(user,start,sheet),/未解鎖.*第 1 關/);
   const jump={...claim,level:5,ticket:'jump'};
-  assert.throws(()=>ctx.campaignPayout_(wallet,jump,user),/未解鎖/);
+  assert.throws(()=>ctx.campaignPayout_(wallet,jump,user),/未解鎖.*第 1 關/);
   const teacher={...user,isTeacher:true};
   assert.ok(ctx.campaignRequest_(teacher,start,sheet).ticket);
   assert.equal(ctx.campaignPayout_({},jump,teacher).coins,40);
+  const fullWallet={subject:user.sub,campaignStars:{1:3,2:3,3:3,4:3,5:3}};
+  const noisySheet={getLastRow:()=>3,getRange:()=>({getValues:()=>[['not-json'],[JSON.stringify(fullWallet)]]})};
+  assert.ok(ctx.campaignRequest_(user,{action:'campaign_start',level:6,ids},noisySheet).ticket);
   wallet.campaignStars[2]=1;
   const timed=ctx.campaignRequest_(user,start,sheet);
   const key='campaign-'+timed.ticket;

@@ -2,7 +2,8 @@
 
 ## 最新摘要
 - 而家由邊個改緊：無
-- 已核對 origin/main（2026-12-20）：`22646a939d6976f36ee4107783bf8885197e9736`（v111，Apps Script 已部署確認 @42 `HinHin v111 22646a9`；Pages 未核對）。
+- 已核對 origin/main（2026-12-20）：`a9fc2d7`（v112，本機同 origin/main 一致；Apps Script／Pages 未核對本次改動部署）。
+- v113（已準備 commit，基於 origin/main `a9fc2d7`）：修復闖關模式「未能取得挑戰票」。`backend/WorldBoss.gs`（第 2–100 關 `campaign_start` 讀取 `Users` J 欄改為安全 `JSON.parse`，防單列損毀令全部人拎唔到票；`campaignCheckLevel_` 錯誤加入雲端已通關關數）；`src/campaign.js`（保留 `campaign_start`/`campaign_finish` 真正錯誤訊息，後端明確拒絕時即刻阻擋並顯示原因，失敗唔再誤顯示「BOSS 逃走咗」；開地圖時向 `pet_room` 取 `campaignStars` 同步鎖定狀態並提醒訪客／離線紀錄唔會自動解鎖挑戰票）；補齊 `scripts/world-boss.test.mjs`、`scripts/milestones.test.mjs` 迴歸測試。`npm run check`（72/72）、PvP（1/1）、build、`git diff --check` 通過。
 - 回報電郵修復：已於 Apps Script 實測確診缺少 `https://www.googleapis.com/auth/script.send_mail`；用戶重新授權後驗證 `MailApp.getRemainingDailyQuota() = 100`，暫存診斷檔已刪。`mcq_dse1206`（`cc78afd6...`）待於網站重按回報以補寄並確認 `sohinrick@muse.ai` 實收。
 - v112（已 commit，基於 origin/main `22646a939d6976f36ee4107783bf8885197e9736`）：修復世界 BOSS 抽出未學課題。`WorldBoss.gs` 新增 `bossTopicKey_`（統一 `Ch.22`／`第22章`／`E1`）、`bossReadAssignments_`（按年級 `<= form`／`All`／`TargetStudents`）同 `bossLearnedTopics_`（合併該年級任務＋`Data` 專題練習，略過 `>12` 章嘅預設全核心紀錄，快取 600 秒）；有明確已學範圍時，只從範圍內抽題同篩選錯題（阻斷舊隨機抽題污染嘅錯題回流）；無紀錄先回退錯題簿／隨機。隊列鍵升為 `boss-q2-` 以丟棄舊未篩選隊列。`world-boss.jsx` 更新說明文字。`npm run check`（71/71，含新測試）、PvP（1/1）、build、`git diff --check` 通過。
 - 待驗收：Render 運行版本、`mcq_dse1206` 補寄實收、學校帳戶寫表、手機實機排版、闖關同步及獎勵、心得頁同世界 BOSS 存檔。其他既有事項按需查「待處理／未解決」。
