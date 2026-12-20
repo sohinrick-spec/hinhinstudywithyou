@@ -2,6 +2,7 @@
 
 ## 最新摘要
 - 而家由邊個改緊：無
+- v121：保留第 2 章題庫原有嘅實驗圖及數據表。v120 兩張圖表已經喺 GitHub Pages 核對，3 題已新增至 MCQ_Pool 第 2654–2656 列。
 - v120：新增兩張由 MC PDF 頁面裁出嘅第 2 章圖表，保留印刷版標籤同箭嘴。題庫另行寫入與驗證。
 - v119 發佈內容：PWA `SHELL`（`vite.config.js`）改為納入全部 `dist/assets/*.js|css` 懶載入分包與 `apps/flipped-classroom/index.html`，並於 `src/app.js` 為 `<React.Suspense>` 加入 `LazyChunkErrorBoundary` 防止版本更新或斷網時切頁白屏；`src/screens-home.js` 及 `apps/lesson-reflection/index.html` 清除殘留變數插值 `innerHTML`，心得頁補全 `html.dark` 深色樣式；`src/app.js`、`src/screens-result.js`、`src/screens-review-shop.js` 補齊 `role="dialog"`/`Esc`/`aria-expanded`；`ERROR_TAGS`、`addWrong`、`buildDailyPlan`/`selectPracticeQuestions` 與 `WrongBookScreen` 新增 `#自信誤區`（`sure_wrong`）同步標記與優先重溫；`apps/flipped-classroom/main.jsx` 附帶 Google `credential` 供外接後端擴充驗證；`backend/arena/server.mjs` 新增無人連線空置 lobby 5 分鐘回收（`IDLE_LOBBY_MS`）。`npm run check`（84/84）、`arena`（2/2）、`build`（`2026.12.20.v119`）及 `git diff --check` 通過。
 - v118 發佈內容：移除死碼 `src/daily-quest.js` 並將 `WrongBookScreen`／`ShopScreen`（`src/screens-review-shop.js`）拆成 `virtual:hinhin-review-shop` 按需載入；錯題清零本新增「🖨️ 列印／另存溫習單」乾淨列印視窗；修復 `assets/flashcards/deck.json` 36 張 `Ch.13` 舊章節名「人的生殖」為「人體的生殖」；`sw.js` 排除 `.pdf` 大檔避免擠走圖片快取；`api.fetchQuestions`／`useQuestionPool` 新增 2 小時本機題庫 TTL（重整按鈕 `force = true` 可強制重抓）；後端 `MainBackend_Unified.gs` 加入 `getHomeData_` 90 日 `HOME_CUTOFF_ROW_V1` 快取索引、`handleEvaluateLongAnswer` 同答快取及每小時 30 次限流、以及 `LessonReflections` 第 12 欄 `TeacherHidden`＋`toggle_reflection_hidden` 跨機同步便利貼隱藏狀態，未登入提交心得時亦明確提示只存後備表。`npm run check`（83/83）、`arena`（1/1）、`build`（`2026.12.20.v118`）及 `git diff --check` 通過。
