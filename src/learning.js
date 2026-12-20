@@ -460,7 +460,22 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
 
 }
 
-function DailyLearningCard({plan, start, resume, discard, study, toggle, signedIn, pet}) {
+function DailyLearningCard({plan, start, resume, discard, study, toggle, signedIn, pet, claimExtra}) {
+  const [claimStatus, setClaimStatus] = useState('');
+  const [claimBusy, setClaimBusy] = useState(false);
+  const [claimed, setClaimed] = useState(false);
+  async function claimChallenge() {
+    setClaimBusy(true);
+    try {
+      const result = await claimExtra();
+      setClaimed(result.result === 'success' || !!result.duplicate);
+      setClaimStatus(result.result === 'success' ? '已領取 30 金幣及 100 XP' : result.message || '暫時未能領取');
+    } catch {
+      setClaimStatus('未能連線，請稍後再試');
+    } finally {
+      setClaimBusy(false);
+    }
+  }
   if (!plan) return null;
   const {questions, due, weak, done, streak, last} = plan;
   const count = questions.length;
@@ -478,7 +493,8 @@ function DailyLearningCard({plan, start, resume, discard, study, toggle, signedI
     </section>}
     <div className="bio-banner">
       <div className="bio-plan-title">
-      <h1>{done ? '今日計劃已完成' : '今日溫習計劃'}</h1>
+      <h1>{done ? '今日個人化溫習計劃已完成' : '今日個人化溫習計劃'}</h1>
+      {signedIn && <p>主要獎勵 · 今日首次答晒計劃內所有題目，同步後自動獲得 60 金幣及 1 份寵物糧。</p>}
       <div className="bio-duration"><StudyIcon name="clock"/>
         {count ? `約 ${Math.ceil(count * 0.8)} 分鐘` : plan.missing ? '待更新' : '正在準備題目…'}
         {done && ` · 連續 ${streak} 日 ${streak >= 7 ? '🏆' : ''}`}
@@ -500,9 +516,15 @@ function DailyLearningCard({plan, start, resume, discard, study, toggle, signedI
         <option value="study">學習模式</option><option value="quick">快速模式</option>
       </select><StudyIcon name="down"/></label>
       <small>{study ? '答錯可睇詳解' : '自動跳到下一題'}<span> · 老師任務用快速模式</span>
-        {signedIn && count > 0 && <span className="bio-reward">每日首次完成並同步獲 1 份寵物糧，重溫到期題答對加親密度。</span>}
+        {signedIn && count > 0 && <span className="bio-reward">重溫到期題答對加親密度。</span>}
       </small>
     </div>
+    {signedIn && <details>
+      <summary>自選挑戰 · 今日累計完成 60 題</summary>
+      <p>計已同步嘅測驗，達標可額外領取 30 金幣及 100 XP。</p>
+      <button type="button" disabled={claimBusy || claimed} onClick={claimChallenge}>{claimBusy ? '確認中…' : claimed ? '已領取' : '領取挑戰獎勵'}</button>
+      <span role="status">{claimStatus}</span>
+    </details>}
   </section>;
 }
 

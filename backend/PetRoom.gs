@@ -346,7 +346,10 @@ function handlePetRoom_(sheet, payload, pool, learningKind, campaignClaim) {
     state.roomOwned=[...roomEntitlements(null,false,false)];
     dirty=true;
   }
-  if (learningKind && applyLearningReward_(state, dayNumber, learningKind)) dirty = true;
+  if (learningKind && applyLearningReward_(state, dayNumber, learningKind)) {
+    if (learningKind === 'daily') coins += 60;
+    dirty = true;
+  }
   if (!learningKind && state.surprise && !state.challenge && command === 'get') {
     state.challenge = pickPetQuestion_(pool, state.lastQuestionId);
     if (!state.challenge) state.surprise = null;

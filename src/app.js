@@ -1082,7 +1082,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
                 🐾 寵物隱藏任務 · {plan.challenge[0].category} 特訓 {plan.challenge.length} 題
               </button> : null}
               campaignCard={<CampaignCard progress={learning.campaign} open={n=>{setCampaignStart(n);setGameState('campaign');}}/>}
-              dailyCard={<DailyLearningCard plan={plan} resume={resumePractice}
+              dailyCard={<DailyLearningCard key={userName + getHKDateString()} claimExtra={() => api.claimQuestReward({questId: "quest_60q"})} plan={plan} resume={resumePractice}
                 discard={() => { if (window.confirm('放棄未完成嘅練習？')) checkpoint(null); }} signedIn={!isGuest && !!userName}
                 start={qs => startSession(null, null, qs)} study={study}
                 toggle={enabled => { setStudy(enabled); try {localStorage.setItem('bio_study', JSON.stringify({enabled}));} catch {} }} />}

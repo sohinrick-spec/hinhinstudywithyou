@@ -31,7 +31,7 @@ const CONFIG = {
     wrongBookPrefix: 'bio_wrongbook_'
   },
   DAILY_QUESTS: [
-    { id: 'quest_60q',    label: '今日完成 60 題',         icon: '📚', reward: 30,  check: (stats) => stats.todayTotal >= 60 },
+    { id: 'quest_60q',    label: '自選挑戰：今日完成 60 題',         icon: '📚', reward: 30,  check: (stats) => stats.todayTotal >= 60 },
     { id: 'quest_perfect', label: '任一測驗達到 100% 正確率', icon: '🎯', reward: 50,  check: (stats) => stats.hadPerfect },
     { id: 'quest_10wrong', label: '消滅 10 題錯題',          icon: '🗑️', reward: 40,  check: (stats) => stats.wrongRemoved >= 10 },
   ]
