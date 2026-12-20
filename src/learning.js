@@ -596,7 +596,7 @@ function DailyLearningCard({plan, start, resume, discard, study, toggle, signedI
         <p>到期 {due} · 弱項 {weak}{confirm > 0 && ' · 待確認 '+confirm} · 綜合 {count-due-weak-confirm}{plan.follow > 0 && ' · 當中重測 '+plan.follow}</p>
         {!plan.draft && <div className="bio-banner-actions">
           {pet?.art && <span className="cat-preview-sprite bio-banner-pet" aria-hidden="true"
-            style={{backgroundImage:`url("src/cat-room-art/${pet.art}.png?v=125")`}}/>}
+            style={{backgroundImage:`url("src/cat-room-art/${pet.art}.png?v=126")`}}/>}
           <button type="button" onClick={() => start(questions)}>開始 {count} 題 <StudyIcon name="arrow"/></button>
         </div>}
       </>}

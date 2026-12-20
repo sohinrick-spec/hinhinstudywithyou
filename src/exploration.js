@@ -18,7 +18,7 @@ function petStage(peak) {
   return {level,title:stages[level-1][1],next:stages[level]?.[0]};
 }
 
-const PET_ART_VERSION = '125';
+const PET_ART_VERSION = '126';
 
 function PetPortrait({art,size=64}) {
   return <span aria-hidden="true" className="cat-preview-sprite field-portrait"

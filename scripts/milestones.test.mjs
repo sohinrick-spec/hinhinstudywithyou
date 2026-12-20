@@ -559,7 +559,7 @@ test('DailyLearningCard shows all three quests and ResultScreen renders cheatRep
     plan:{questions:[{id:'q1'}],due:1,weak:0,done:false,streak:2},
     signedIn:true,study:true,toggle(){},start(){},resume(){},discard(){},refresh(){},
     claimExtra:async()=>({result:'success'}),
-    challenge:{day:'2026-12-20',completedQuestions:60,hadPerfect:false,wrongReviewed:5,
+    challenge:{day:uiCtx.hkDay(),completedQuestions:60,hadPerfect:false,wrongReviewed:5,
       quests:{quest_60q:true,quest_perfect:false,quest_10wrong:false}}
   });
   assert.match(cardHtml,/今日完成 60 題/);
