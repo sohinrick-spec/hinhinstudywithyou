@@ -615,3 +615,38 @@ test('QuestionScopeSelector lists E3 and StatsScreen renders weak E3 drill actio
   assert.match(statsHtml,/立即特訓 E3/);
   assert.match(statsHtml,/title="特訓 E3"/);
 });
+
+test('HD 1536x256 sprites, evolution PNGs, and stage/species anchors render without SVG',()=>{
+  for (const pet of ctx.catalog) {
+    const buf=fs.readFileSync('src/cat-room-art/'+pet.art+'.png');
+    assert.equal(buf.readUInt32BE(16),1536,pet.art+' width');
+    assert.equal(buf.readUInt32BE(20),256,pet.art+' height');
+  }
+  for (const route of ['leaf','tide','star']) {
+    for (let stage=1;stage<=5;stage++) {
+      if (stage>=2) assert.ok(fs.existsSync(`src/cat-room-art/evolution/${route}-stage${stage}-headpiece.png`));
+      if (stage>=3) assert.ok(fs.existsSync(`src/cat-room-art/evolution/${route}-stage${stage}-wing.png`));
+      const html=render(ctx.EvolvedPet,{art:'mochi',level:stage,route});
+      assert.doesNotMatch(html,/<svg/);
+      assert.equal(html.includes('pet-crown'),stage>=2);
+      assert.equal(html.includes('pet-wings'),stage>=3);
+      assert.equal(html.includes('pet-sparkles'),stage===5);
+    }
+  }
+  const otter2=render(ctx.EvolvedPet,{art:'otter-mochacream',level:2,route:'tide'});
+  assert.match(otter2,/bottom:82\.03%/);
+  assert.match(otter2,/width:17\.19%/);
+  const otter5=render(ctx.EvolvedPet,{art:'otter-mochacream',level:5,route:'tide'});
+  assert.match(otter5,/bottom:79\.69%/);
+  assert.match(otter5,/width:35\.94%/);
+  const platypus=render(ctx.EvolvedPet,{art:'platypus-pudding',level:5,route:'tide'});
+  assert.match(platypus,/pet-crown[^>]*bottom:32\.81%/);
+  assert.match(platypus,/pet-wings[^>]*bottom:5\.47%/);
+  assert.match(render(ctx.EvolvedPet,{art:'capybara-onsen',level:5,route:'tide'}),/bottom:79\.69%/);
+  assert.match(render(ctx.EvolvedPet,{art:'kinako',level:5,route:'leaf'}),/bottom:82\.81%/);
+  assert.match(render(ctx.EvolvedPet,{art:'kangaroo-malt',level:5,route:'leaf'}),/bottom:75\.78%/);
+  assert.match(render(ctx.EvolvedPet,{art:'squirrel-hazelnut',level:5,route:'leaf'}),/bottom:74\.22%/);
+  const leaf3=render(ctx.EvolvedPet,{art:'dog-chacha',level:3,route:'leaf'});
+  assert.match(leaf3,/pet-crown[^>]*bottom:74\.22%/);
+  assert.match(leaf3,/pet-crown[^>]*width:37\.50%/);
+});
