@@ -19,17 +19,15 @@ const CORE_MODULES = [
   'src/campaign-rules.js', 'src/campaign.js',
   'src/screens-home.js',
   'src/screens-practice.js',
-  'src/screens-review-shop.js',
   'src/screens-result.js',
-  'src/daily-quest.js',
   'src/app.js'
 ];
 
 const SHARED_CORE_EXPORTS = [
-  'CONFIG', 'ALL_CHAPTERS', 'CLASS_DIST_BINS', 'FORM_TABS', 'ACHIEVEMENT_TIERS', 'LEVEL_TITLES',
-  'recordAnswer', 'useAnswerSession', 'flushAnswers', 'QuestionReport', 'OptionFeedback', 'ERROR_TAGS', 'SPACED_REP_DAYS', 'api', 'postMainApi_', 'postCheckedMainApi_', 'useToast',
-  'formatText', 'formatTime', 'formatScopeShort', 'shortenName', 'getStudentForm', 'isTeacher',
-  'findUser', 'getLevelInfo', 'getHKDateString', 'getWeekStartHK', 'calculateActiveStreak',
+  'CONFIG', 'ALL_CHAPTERS', 'CLASS_DIST_BINS', 'FORM_TABS', 'ACHIEVEMENT_TIERS', 'LEVEL_TITLES', 'SHOP_ITEMS',
+  'recordAnswer', 'useAnswerSession', 'flushAnswers', 'QuestionReport', 'OptionFeedback', 'ERROR_TAGS', 'SPACED_REP_DAYS', 'reviewDueAt', 'api', 'postMainApi_', 'postCheckedMainApi_', 'useToast',
+  'formatText', 'formatTime', 'formatScopeShort', 'shortenName', 'getCanonicalName', 'getStudentForm', 'isTeacher',
+  'findUser', 'getLevelInfo', 'getHKDateString', 'getWeekStartHK', 'calculateActiveStreak', 'chapterSettings',
   'getQuestionId', 'isDseQuestion', 'resolveOptions', 'resolveCorrectIndex', 'isQuestionComplete',
   'computeDailyTrend', 'computeChapterStats', 'parseScoreTotal', 'extractRecordDateStr',
   'buildStudentFormMap', 'resolveStudentForm', 'normalizeNameForMatch',
@@ -59,6 +57,11 @@ const LAZY_CHUNKS = {
     resolved: path.resolve(__dirname, 'src/__lazy_flashcards__.jsx'),
     source: 'src/screen-flashcards.js',
     exports: 'export default FlashcardDeckScreen;'
+  },
+  'virtual:hinhin-review-shop': {
+    resolved: path.resolve(__dirname, 'src/__lazy_review_shop__.jsx'),
+    source: 'src/screens-review-shop.js',
+    exports: 'export { WrongBookScreen, ShopScreen };'
   }
 };
 

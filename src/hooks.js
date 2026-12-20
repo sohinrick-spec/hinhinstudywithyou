@@ -354,12 +354,13 @@ function useQuestionPool() {
   const [error, setError] = useState(null);
 
   const generation=useRef(0);
-  const reload = useCallback(() => {
+  const reload = useCallback((force = true) => {
     const id=++generation.current;
     setLoading(true);
     setError(null);
     let settled=false;
     api.fetchQuestions({
+      force: force !== false,
       onBaseReady(rows) {
         if (settled || id !== generation.current || !Array.isArray(rows) || !rows.some(isQuestionComplete)) return;
         setPool(rows);
@@ -382,11 +383,12 @@ function useQuestionPool() {
       .finally(() => { if (id===generation.current) setLoading(false); });
   }, []);
 
-  useEffect(() => { reload(); }, [reload]);
+  useEffect(() => { reload(false); }, [reload]);
   useEffect(() => {
     if (source === 'live') return;
-    window.addEventListener('online', reload);
-    return () => window.removeEventListener('online', reload);
+    const syncOnline = () => reload(false);
+    window.addEventListener('online', syncOnline);
+    return () => window.removeEventListener('online', syncOnline);
   }, [source, reload]);
   return { pool, loading, error, reload, source };
 }

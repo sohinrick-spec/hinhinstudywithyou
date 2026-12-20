@@ -2,6 +2,7 @@
 
 ## 最新摘要
 - 而家由邊個改緊：無
+- v118 發佈內容：移除死碼 `src/daily-quest.js` 並將 `WrongBookScreen`／`ShopScreen`（`src/screens-review-shop.js`）拆成 `virtual:hinhin-review-shop` 按需載入；錯題清零本新增「🖨️ 列印／另存溫習單」乾淨列印視窗；修復 `assets/flashcards/deck.json` 36 張 `Ch.13` 舊章節名「人的生殖」為「人體的生殖」；`sw.js` 排除 `.pdf` 大檔避免擠走圖片快取；`api.fetchQuestions`／`useQuestionPool` 新增 2 小時本機題庫 TTL（重整按鈕 `force = true` 可強制重抓）；後端 `MainBackend_Unified.gs` 加入 `getHomeData_` 90 日 `HOME_CUTOFF_ROW_V1` 快取索引、`handleEvaluateLongAnswer` 同答快取及每小時 30 次限流、以及 `LessonReflections` 第 12 欄 `TeacherHidden`＋`toggle_reflection_hidden` 跨機同步便利貼隱藏狀態，未登入提交心得時亦明確提示只存後備表。`npm run check`（83/83）、`arena`（1/1）、`build`（`2026.12.20.v118`）及 `git diff --check` 通過。
 - v117 發佈內容：老師白名單改為 `Chi Hin So` 與 `Siu Yi Koo`（`backend/MainBackend_Unified.gs`、`apps/flipped-classroom/main.jsx`），`ADMIN_ACTIONS` 及 `handleCreateAssignment` 授權 `verifiedUser.isTeacher`；修復 `handleSubmitAssignment`／`getHomeData_` 班級格式 regex 雙反斜線誤寫、非老師略過 `wrongBookAll` 及 `playerRow` canonical 比對；停用 `wrongbook_reward`、`Double XP` 改由伺服器按 200 金幣＝20 題次數實扣、`handleWrongBookReview` 到期答對即計入每日錯題任務（門檻 5 題，手動刪題不計）、派發任務與計時挑戰新增獎勵；`PetRoom.gs` 用快取題庫抽題、盾牌保護缺席親密度並封頂扣 20、清理過期紀錄。前端 Font Awesome 非阻塞載入、`sw.js` 依版本號及分拆 `PET_CACHE`、先用本機題庫再背景合併遠端、`useAntiCheat` 只計分頁隱藏 ≥ 2 秒、`version-check` 改由更新提示條確認重整、學習模式「估中／不確定」亦睇詳解、`ResultScreen` 顯示被擋原因、`WrongBookScreen` 區分到期重溫及支援移除下架題、修復 `screen-arena.js` 個人獎勵同框被遮問題、`DailyLearningCard` 齊示三項每日挑戰及子應用 `iframe` 切分頁保留狀態。`npm run check`（81/81）、`arena`（1/1）、`build`（`2026.12.20.v117`）及 `git diff --check` 通過。
 - v116 發佈內容：結果頁顯示每日獎勵待同步、入帳、已領或未能確認；同一提交重試核對同筆入帳。薄弱章節要最少 4 道不同題，少樣本安排確認題，隔週優先用同概念另一題重測。首頁按狀態顯示開始、續做或查看結果；60 題挑戰顯示已同步題數及已領狀態。76 項測試、首頁渲染斷言、build 同 diff 檢查通過。已核對 origin/main `854f5ffa5021a6912ba731681ea648c73b4bfae8`。v115 正式版學生實測待重新登入，Chrome 當時顯示老師身份及需要重新連接。
 - v115 發佈內容：每日個人化計劃首次完成並同步加 60 金幣，保留寵物糧；首頁新增可收合嘅 60 題自選挑戰領獎入口。已核對 origin/main `330e291000243991b5a0fe1fed35ed1ccdf2218f`。73 項測試、build、diff 檢查通過；未實測學校帳戶領獎。
@@ -9,7 +10,7 @@
 - v114（準備 commit 並 push，基於 origin/main `6941f6e`）：統一 MCQ_Pool 舊→新章節名遷移（40→32）。`src/utils.js` 新增 `LEGACY_CATEGORY_MAP` 同 `normalizeCategoryName()`（涵蓋全部 8 條舊→新對照及空白變體），並於 `computeChapterStats` 統一合併 `Ch.<N>` 同 `E<N>`（修復 `E4 生物工程的應用`／`E4 生物科技`／`E4` 分開計算）。`src/learning.js`（`readLearning`、`mergeLearning`、`buildDailyPlan`、`similarPractice`、`record`、`raidLearning`）、`src/campaign.js`（`campaignDraw`）、`src/api.js`（`mergeQuestionBank`）於讀取／合併時自動正規化，唔刪學生數據。`src/app.js` 篩選改用 regex 兼容 `E4` 無空格／`Ch. 11`。更新 `src/concepts.js`（Ch.11／Ch.13 標題）及 `apps/simulation/index.html`（Ch.11／E4 標題）。盤點所有後端表：`StudyProgress` 由前端讀取合併，`WorldBoss.gs`／arena 已用代碼 key，`AnswerLog_YYYYMM`／`QuestionStats`／`WrongBook`／`Data`／`Assignments`／`FlashcardProgress` 無以中文 `category` 做統計 key。`npm run check`（73/73，含新測試）、PvP（1/1）、build、`git diff --check` 通過。
 - v113（已推送 `6941f6e`）：修復闖關模式「未能取得挑戰票」。
 - 回報電郵修復：已於 Apps Script 實測確診缺少 `https://www.googleapis.com/auth/script.send_mail`；用戶重新授權後驗證 `MailApp.getRemainingDailyQuota() = 100`，暫存診斷檔已刪。`mcq_dse1206`（`cc78afd6...`）待於網站重按回報以補寄並確認 `sohinrick@muse.ai` 實收。
-- 待驗收：Render 運行版本、`mcq_dse1206` 補寄實收、學校帳戶寫表、手機實機排版、闖關同步及獎勵、心得頁同世界 BOSS 存檔；`assets/flashcards/deck.json` 仍有 `人的生殖`（36 張閃卡，未改）。其他既有事項按需查「待處理／未解決」。
+- 待驗收：Render 運行版本、`mcq_dse1206` 補寄實收、學校帳戶寫表、手機實機排版、闖關同步及獎勵、心得頁同世界 BOSS 存檔（`assets/flashcards/deck.json` 36 張 Ch.13 閃卡已更新為「人體的生殖」）。其他既有事項按需查「待處理／未解決」。
 <!-- 摘要完 -->
 
 ## v104 交接（2026-12-18）

@@ -49,8 +49,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache version.json so update checks always see the latest release
-  if (url.pathname.endsWith('/version.json')) return;
+  // Never cache version.json or large PDF guides inside SW media slots
+  if (url.pathname.endsWith('/version.json') || /\.pdf$/i.test(url.pathname)) return;
 
   // Cache-first for Vite hashed assets & static media (MCQ figures, pet sprites)
   const isMedia = /\.(webp|png|jpg|jpeg|svg|ico|woff2)$/i.test(url.pathname);

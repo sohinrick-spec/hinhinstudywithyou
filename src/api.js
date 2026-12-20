@@ -251,7 +251,13 @@ const api = {
   isAdminUnlocked() {
     return !!__ADMIN_TOKEN__;
   },
-  async fetchQuestions({ onBaseReady } = {}) {
+  async fetchQuestions({ onBaseReady, force = false } = {}) {
+    const syncKey = 'bio_question_sync_at_v1';
+    const syncTtlMs = 2 * 60 * 60 * 1000;
+    let lastSyncAt = 0;
+    try { lastSyncAt = Number(localStorage.getItem(syncKey)) || 0; } catch {}
+    const hasFreshSync = !force && lastSyncAt > 0 && (Date.now() - lastSyncAt) < syncTtlMs;
+
     const readBank = async () => {
       try {
         const response = await fetch(CONFIG.QUESTION_API_URL, { signal: AbortSignal.timeout?.(20000) });
@@ -260,7 +266,6 @@ const api = {
         return Array.isArray(rows) && rows.some(isQuestionComplete) ? rows.filter(Boolean) : null;
       } catch { return null; }
     };
-    const livePromise = readBank();
     const [pastPaperQuestions, questionCorrections] = await Promise.all([
       fetch('./assets/past-paper-mcq/questions.json')
         .then(response => {
@@ -283,15 +288,14 @@ const api = {
     } catch { /* Private browsing can disable persistent storage. */ }
     const cached = Array.isArray(saved) ? saved : [];
     const baseSource = cached.length ? cached : pastPaperQuestions;
-    if (onBaseReady && baseSource.length) {
-      const baseBank = mergeQuestionBank(cached, pastPaperQuestions, questionCorrections);
-      if (baseBank.length) {
-        baseBank.source = cached.length ? 'saved' : 'papers';
-        onBaseReady(baseBank);
-      }
+    const baseBank = baseSource.length ? mergeQuestionBank(cached, pastPaperQuestions, questionCorrections) : [];
+    if (baseBank.length) {
+      baseBank.source = cached.length ? 'saved' : 'papers';
+      if (onBaseReady) onBaseReady(baseBank);
+      if (hasFreshSync && cached.length) return baseBank;
     }
 
-    const live = await livePromise;
+    const live = await readBank();
     const liveQuestions = live || cached;
     const supplement = pastPaperQuestions.length ? pastPaperQuestions : cached;
     if (!liveQuestions.length && !supplement.length) throw new Error('題庫暫時無法載入，請連線後重試。');
@@ -299,6 +303,7 @@ const api = {
     const questions = mergeQuestionBank(liveQuestions, supplement, questionCorrections);
     if (live && (pastPaperQuestions.length || !cached.length)) {
       try { await cache?.put(cacheKey, new Response(JSON.stringify(questions))); } catch {}
+      try { localStorage.setItem(syncKey, String(Date.now())); } catch {}
     }
     questions.source = live ? 'live' : cached.length ? 'saved' : 'papers';
     return questions;

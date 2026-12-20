@@ -14,6 +14,7 @@ function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, onRem
   const [filterStatus, setFilterStatus]   = useState('all');    // all | almost | progress | fresh | decayed | death
   const [filterSort, setFilterSort]       = useState('streakDesc'); // streakDesc | recent | wrongCount | addedAt
   const [editingNoteId, setEditingNoteId] = useState(null);
+  const toast = useToast();
 
   const now = Date.now();
   const threshold = CONFIG.WRONG_BOOK_MASTERY_THRESHOLD;
@@ -120,6 +121,59 @@ function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, onRem
   };
 
   const dueEntries = allEntries.filter(entry => reviewDueAt(entry) <= now && (questionById[entry.id] || entry.question));
+  const printFilteredWrongBook = () => {
+    const win = window.open('', '_blank', 'width=880,height=720');
+    if (!win) return toast('請允許開啟彈出視窗以列印錯題溫習單。', 'warning', 3500);
+    const doc = win.document;
+    doc.title = '軒軒陪你溫Bio · 錯題溫習清單';
+    const style = doc.createElement('style');
+    style.textContent = 'body{font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;max-width:820px;margin:24px auto;padding:0 16px;color:#111827;line-height:1.5}h1{font-size:20px;margin:0 0 4px}.meta{color:#4b5563;font-size:12px;margin-bottom:16px}.card{border:1px solid #d1d5db;border-radius:10px;padding:12px 14px;margin-bottom:12px;break-inside:avoid}.qhead{font-weight:700;font-size:13px;margin-bottom:6px}.stem{white-space:pre-line;margin:0 0 6px;font-size:14px}.ans{color:#047857;font-weight:700;font-size:13px}.note{background:#fef3c7;padding:6px 8px;border-radius:6px;margin-top:6px;font-size:12px;white-space:pre-wrap}.exp{background:#eff6ff;padding:6px 8px;border-radius:6px;margin-top:6px;font-size:12px;white-space:pre-wrap}';
+    doc.head.appendChild(style);
+    const h1 = doc.createElement('h1');
+    h1.textContent = '錯題清零溫習單';
+    const meta = doc.createElement('p');
+    meta.className = 'meta';
+    meta.textContent = `匯出題數：${filteredEntries.length} 題 · 生成時間：${new Date().toLocaleString('zh-HK', { timeZone: 'Asia/Hong_Kong' })}`;
+    doc.body.append(h1, meta);
+    filteredEntries.forEach((entry, idx) => {
+      const q = questionById[entry.id] || entry.question;
+      const card = doc.createElement('section');
+      card.className = 'card';
+      const head = doc.createElement('div');
+      head.className = 'qhead';
+      head.textContent = `${idx + 1}. [${q?.category || '未分類'}]（錯 ${entry.wrongCount || 1} 次 · 掌握 ${Math.min(threshold, entry.correctStreak || 0)}/${threshold}）`;
+      card.appendChild(head);
+      const stem = doc.createElement('p');
+      stem.className = 'stem';
+      stem.textContent = q ? formatText(q.title || q.question || '（圖片題目）') : `題目編號 ${entry.id}（題庫已下架）`;
+      card.appendChild(stem);
+      if (q) {
+        const opts = resolveOptions(q);
+        const ci = resolveCorrectIndex(q.correctIndex);
+        if (ci != null && ci < opts.length) {
+          const ans = doc.createElement('div');
+          ans.className = 'ans';
+          ans.textContent = `正確答案：${String.fromCharCode(65 + ci)}. ${String(opts[ci] || '圖片選項').trim()}`;
+          card.appendChild(ans);
+        }
+        if (q.explanation) {
+          const exp = doc.createElement('div');
+          exp.className = 'exp';
+          exp.textContent = `詳解：${formatText(q.explanation)}`;
+          card.appendChild(exp);
+        }
+      }
+      if (entry.note) {
+        const note = doc.createElement('div');
+        note.className = 'note';
+        note.textContent = `個人筆記：${entry.note}`;
+        card.appendChild(note);
+      }
+      doc.body.appendChild(card);
+    });
+    win.focus();
+    win.print();
+  };
   const motivateMsg = summary.almost.length > 0
     ? `🔥 有 ${summary.almost.length} 題只差最後 1 次答對就能徹底消滅！記得到期再試！`
     : summary.decayed.length > 0
@@ -284,6 +338,15 @@ function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, onRem
                   className="text-xs px-2.5 py-1.5 rounded-xl text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 font-bold"
                 >
                   ✕ 重設篩選
+                </button>
+              )}
+              {filteredEntries.length > 0 && (
+                <button
+                  type="button"
+                  onClick={printFilteredWrongBook}
+                  className="ml-auto text-xs px-3 py-1.5 rounded-xl font-bold border border-indigo-200 dark:border-indigo-700 bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-all"
+                >
+                  🖨️ 列印／另存溫習單
                 </button>
               )}
             </div>

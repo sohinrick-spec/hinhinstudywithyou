@@ -656,6 +656,7 @@
       submitButton.textContent = "正在安全儲存……";
       try {
         let saved = false;
+        let savedViaMain = false;
         let lastError = null;
         const auth = readMainAuth();
 
@@ -668,6 +669,7 @@
             });
             if (mainRes && (mainRes.success === true || mainRes.result === "success")) {
               saved = true;
+              savedViaMain = true;
             } else if (mainRes?.authRequired) {
               lastError = new Error("登入憑證已過期，請先返回主頁重新登入學校 Google 帳戶後再提交。");
             } else if (mainRes?.message || mainRes?.error) {
@@ -695,7 +697,13 @@
         if (!saved) {
           throw lastError || new Error("請先返回主頁登入學校 Google 帳戶，再提交課堂心得。");
         }
-        historyState.dirty = true;
+        const doneText = donePanel.querySelector("p");
+        if (doneText) {
+          doneText.textContent = savedViaMain
+            ? "謝謝你認真整理今天的學習。"
+            : "尚未登入學校 Google 帳戶，此回覆已存入後備試算表；登入主頁後提交才會同步到「我的心得」及老師便利貼牆。";
+        }
+        historyState.dirty = savedViaMain;
         form.hidden = true;
         donePanel.classList.add("show");
       } catch (error) {
@@ -810,18 +818,33 @@
       if (!id) return;
       boardState.hiddenIds.add(id);
       saveHiddenIds(boardState.hiddenIds);
+      const item = boardState.allReflections.find((it) => it.id === id);
       renderNotesWall();
+      if (item && item.rowNumber) {
+        void postAuthenticatedMain({
+          action: "toggle_reflection_hidden",
+          rowNumber: item.rowNumber,
+          submittedAt: item.submittedAt || "",
+          hidden: true
+        }).catch(() => {});
+      }
     }
 
     function restoreHiddenNotes() {
-      const loadedIds = new Set(boardState.allReflections.map((it) => it.id));
-      let removedAny = false;
-      for (const id of loadedIds) {
-        if (boardState.hiddenIds.delete(id)) removedAny = true;
+      const loadedItems = boardState.allReflections.filter((it) => boardState.hiddenIds.has(it.id));
+      const rowNumbers = loadedItems.map((it) => it.rowNumber).filter((n) => Number.isInteger(n) && n >= 2);
+      if (loadedItems.length > 0) {
+        for (const it of loadedItems) boardState.hiddenIds.delete(it.id);
+      } else {
+        boardState.hiddenIds.clear();
       }
-      if (!removedAny) boardState.hiddenIds.clear();
       saveHiddenIds(boardState.hiddenIds);
       renderNotesWall();
+      void postAuthenticatedMain({
+        action: "toggle_reflection_hidden",
+        restoreAll: true,
+        rowNumbers
+      }).catch(() => {});
     }
 
     function isWithinLast30Min(item, nowMs = Date.now()) {
@@ -1241,7 +1264,12 @@
             if (!boardState.seenIds.has(item.id)) newIds.add(item.id);
           }
         }
-        for (const item of incoming) boardState.seenIds.add(item.id);
+        for (const item of incoming) {
+          boardState.seenIds.add(item.id);
+          if (item.hidden === true) boardState.hiddenIds.add(item.id);
+          else if (item.hidden === false) boardState.hiddenIds.delete(item.id);
+        }
+        saveHiddenIds(boardState.hiddenIds);
         boardState.initialized = true;
         boardState.allReflections = incoming;
         boardState.dates = Array.isArray(res.dates) ? res.dates : [];

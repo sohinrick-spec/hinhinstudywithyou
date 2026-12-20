@@ -270,6 +270,8 @@ function doPost(e) {
       return handleGetMyLessonReflections_(doc, verifiedUser, payload);
     } else if (action === 'toggle_reflection_resolved') {
       return handleToggleReflectionResolved_(doc, verifiedUser, payload);
+    } else if (action === 'toggle_reflection_hidden') {
+      return handleToggleReflectionHidden_(doc, verifiedUser, payload);
     }
 
     if (action === 'get_home_data') {
@@ -570,6 +572,29 @@ function handleEvaluateLongAnswer(payload) {
     return jsonOut({ result: "error", message: "缺少 studentAnswer 或 modelAnswer" });
   }
 
+  const cache = typeof CacheService !== 'undefined' ? CacheService.getScriptCache() : null;
+  let cacheKey = '';
+  if (cache && typeof Utilities !== 'undefined' && typeof Utilities.computeDigest === 'function') {
+    const ownerKey = payload.authUser?.sub ? questOwnerKey_(payload.authUser) : canonicalKey_(name || 'anon');
+    const digest = Utilities.base64EncodeWebSafe(
+      Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, [question || '', modelAnswer, studentAnswer].join('\0'))
+    ).replace(/=+$/g, '').slice(0, 32);
+    cacheKey = 'LONG_EVAL_' + digest;
+    const cachedRaw = cache.get(cacheKey);
+    if (cachedRaw) {
+      try {
+        return jsonOut(Object.assign(JSON.parse(cachedRaw), { cached: true }));
+      } catch (_) {}
+    }
+    const hourBucket = Math.floor(Date.now() / 3600000);
+    const rateKey = 'LONG_RATE_' + ownerKey + '_' + hourBucket;
+    const used = Number(cache.get(rateKey) || 0);
+    if (used >= 30) {
+      return jsonOut({ result: "error", message: "長題批改每小時上限為 30 次，請稍後再試" });
+    }
+    cache.put(rateKey, String(used + 1), 3600);
+  }
+
   const apiKey = PropertiesService.getScriptProperties().getProperty('DEEPSEEK_API_KEY');
   if (!apiKey) {
     return jsonOut({ result: "error", message: "伺服器未設定 DEEPSEEK_API_KEY，請聯絡老師" });
@@ -633,12 +658,16 @@ function handleEvaluateLongAnswer(payload) {
       }
     }
 
-    return jsonOut({
+    const resultBody = {
       result: "success",
       correct: !!parsed.correct,
       score: Number(parsed.score) || 0,
       feedback: String(parsed.feedback || '（無評語）')
-    });
+    };
+    if (cache && cacheKey) {
+      try { cache.put(cacheKey, JSON.stringify(resultBody), 3600); } catch (_) {}
+    }
+    return jsonOut(resultBody);
 
   } catch (err) {
     return jsonOut({ result: "error", message: 'API 呼叫失敗：' + err.toString() });
@@ -1416,19 +1445,39 @@ function getHomeData_(userParam, canViewClassData, payload, doc) {
     ? submissionSheet.getRange(1, 1, submissionLastRow, 8).getValues()
     : [];
 
-  // Data is append-only. Scan its narrow date column first, then load the
-  // recent rows at full width instead of reading the whole history every time.
+  // Data is append-only. Cache the 90-day cutoff row hint in ScriptCache and
+  // validate the preceding row before scanning forward.
   const cutoff = new Date();
   cutoff.setDate(cutoff.getDate() - 90);
   const dataLastRow = dataSheet.getLastRow();
   let firstRecentRow = dataLastRow + 1;
   if (dataLastRow > 1) {
-    const dateValues = dataSheet.getRange(2, 1, dataLastRow - 1, 1).getValues();
+    const cache = typeof CacheService !== 'undefined' ? CacheService.getScriptCache() : null;
+    const cutoffDay = Utilities.formatDate(cutoff, 'GMT+8', 'yyyy-MM-dd');
+    let scanStart = 2;
+    if (cache) {
+      try {
+        const hint = JSON.parse(cache.get('HOME_CUTOFF_ROW_V1') || 'null');
+        if (hint && hint.day === cutoffDay && Number.isInteger(hint.row) && hint.row >= 2 && hint.row <= dataLastRow) {
+          const checkVal = hint.row === 2 ? null : dataSheet.getRange(hint.row - 1, 1).getValue();
+          const checkDate = checkVal ? (checkVal instanceof Date ? checkVal : new Date(checkVal)) : null;
+          if (hint.row === 2 || (checkDate && !isNaN(checkDate.getTime()) && checkDate < cutoff)) {
+            scanStart = hint.row;
+          }
+        }
+      } catch (_) {}
+    }
+    const dateValues = dataSheet.getRange(scanStart, 1, dataLastRow - scanStart + 1, 1).getValues();
     for (let i = 0; i < dateValues.length; i++) {
       const value = dateValues[i][0];
       if (!value) continue;
       const rowDate = value instanceof Date ? value : new Date(value);
-      if (rowDate >= cutoff && i + 2 < firstRecentRow) firstRecentRow = i + 2;
+      if (rowDate >= cutoff && i + scanStart < firstRecentRow) firstRecentRow = i + scanStart;
+    }
+    if (cache) {
+      try {
+        cache.put('HOME_CUTOFF_ROW_V1', JSON.stringify({ day: cutoffDay, row: Math.min(firstRecentRow, dataLastRow) }), 21600);
+      } catch (_) {}
     }
   }
   let filteredRecords = [];
@@ -1663,7 +1712,7 @@ function getLessonReflectionSheet_(doc) {
     sheet.appendRow([
       'SubmittedAt', 'LessonDate', 'Subject', 'LessonTitle',
       'StudentName', 'StudentEmail', 'Learned', 'Confidence',
-      'OpenQuestion', 'NextStep', 'ResolvedAt'
+      'OpenQuestion', 'NextStep', 'ResolvedAt', 'TeacherHidden'
     ]);
     sheet.setFrozenRows(1);
   }
@@ -1736,7 +1785,8 @@ function handleGetLessonReflections_(doc, verifiedUser, payload) {
   const filterLesson = String(payload.lessonTitle || '').trim();
   const limit = Math.min(200, Math.max(10, Number(payload.limit) || 120));
 
-  const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 10).getValues();
+  const colCount = Math.min(12, Math.max(10, sheet.getLastColumn()));
+  const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, colCount).getValues();
   const dateSet = new Set();
   const lessonSet = new Set();
   const rows = [];
@@ -1772,6 +1822,7 @@ function handleGetLessonReflections_(doc, verifiedUser, payload) {
 
     rows.push({
       id: 'ref_' + (i + 2) + '_' + (submittedIso || i),
+      rowNumber: i + 2,
       submittedAt: submittedIso,
       submittedTime: submittedTime,
       lessonDate: lessonDate,
@@ -1781,7 +1832,8 @@ function handleGetLessonReflections_(doc, verifiedUser, payload) {
       learned: learned,
       confidence: confidence,
       question: question,
-      nextStep: nextStep
+      nextStep: nextStep,
+      hidden: colCount >= 12 ? Boolean(String(r[11] || '').trim()) : false
     });
   }
 
@@ -1907,6 +1959,49 @@ function handleToggleReflectionResolved_(doc, verifiedUser, payload) {
     rowNumber: rowNumber,
     resolvedAt: resolvedAt
   });
+}
+
+function handleToggleReflectionHidden_(doc, verifiedUser, payload) {
+  const canView = Boolean(verifiedUser && verifiedUser.isTeacher) || verifyAdminToken_(payload.adminToken);
+  if (!canView) {
+    return jsonOut({ result: "error", success: false, message: "僅限老師管理便利貼顯示狀態。" });
+  }
+  const sheet = doc.getSheetByName('LessonReflections');
+  if (!sheet || sheet.getLastRow() < 2) {
+    return jsonOut({ result: "success", success: true });
+  }
+  if (!String(sheet.getRange(1, 12).getValue() || '').trim()) {
+    sheet.getRange(1, 12).setValue('TeacherHidden');
+  }
+
+  if (payload.restoreAll) {
+    const lastRow = sheet.getLastRow();
+    const rowNumbers = Array.isArray(payload.rowNumbers)
+      ? payload.rowNumbers.map(Number).filter(n => Number.isInteger(n) && n >= 2 && n <= lastRow)
+      : [];
+    if (rowNumbers.length > 0) {
+      rowNumbers.forEach(rn => sheet.getRange(rn, 12).setValue(''));
+    } else {
+      const empties = Array.from({ length: lastRow - 1 }, () => ['']);
+      sheet.getRange(2, 12, lastRow - 1, 1).setValues(empties);
+    }
+    return jsonOut({ result: "success", success: true, restored: true });
+  }
+
+  const rowNumber = Number(payload.rowNumber);
+  const hidden = Boolean(payload.hidden);
+  const expectedSubmittedAt = String(payload.submittedAt || '').trim();
+  if (!Number.isInteger(rowNumber) || rowNumber < 2 || rowNumber > sheet.getLastRow()) {
+    return jsonOut({ result: "error", success: false, message: "找不到對應的心得紀錄。" });
+  }
+  const r = sheet.getRange(rowNumber, 1, 1, Math.min(12, Math.max(10, sheet.getLastColumn()))).getValues()[0];
+  const actualSubmittedIso = parseReflectionTimestampIso_(r[0]);
+  if (expectedSubmittedAt && actualSubmittedIso && expectedSubmittedAt !== actualSubmittedIso) {
+    return jsonOut({ result: "error", success: false, message: "紀錄位置已更新，請重新整理後再試。" });
+  }
+  const hiddenAt = hidden ? new Date().toISOString() : '';
+  sheet.getRange(rowNumber, 12).setValue(hiddenAt);
+  return jsonOut({ result: "success", success: true, rowNumber: rowNumber, hiddenAt: hiddenAt });
 }
 
 function studyOwnerKey_(user) {

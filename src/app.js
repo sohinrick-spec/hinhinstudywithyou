@@ -7,6 +7,12 @@ const AssignmentReportScreen = React.lazy(() =>
 );
 const PetArena = React.lazy(() => import('virtual:hinhin-arena'));
 const FlashcardDeckScreen = React.lazy(() => import('virtual:hinhin-flashcards'));
+const WrongBookScreen = React.lazy(() =>
+  import('virtual:hinhin-review-shop').then((m) => ({ default: m.WrongBookScreen }))
+);
+const ShopScreen = React.lazy(() =>
+  import('virtual:hinhin-review-shop').then((m) => ({ default: m.ShopScreen }))
+);
 
 function LazyScreenFallback() {
   return (

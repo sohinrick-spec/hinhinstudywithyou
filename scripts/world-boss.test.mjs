@@ -735,3 +735,74 @@ test('PetRoom protects absent bonds with shield, caps loss at 20, reads cached p
   ctx.handlePetRoom_(bareSheet,{authUser:{name:'Ada',sub:'sub-a'},command:'get'},new Sheet([['id']]));
   assert.equal(JSON.parse(bareSheet.rows[1][9]).bonds[0],30);
 });
+
+test('AI long-answer rate-limits & caches, getHomeData caches cutoff row hint, and reflection hidden toggles persist on server',()=>{
+  const backend=fs.readFileSync('backend/MainBackend_Unified.gs','utf8');
+  class RichSheet extends Sheet {
+    getLastColumn(){ return this.rows[0]?.length || 0; }
+    getDataRange(){ return {getValues:()=>this.rows}; }
+  }
+  const today=new Date();
+  const oldDate=new Date(today.getTime()-120*86400000);
+  const dataSheet=new RichSheet([
+    ['Time','Name','Score','Total','TimeMs','Acc','Mode','Date','Scope'],
+    [oldDate,'Ada',5,10,5000,50,'20mc','2026-01-01','Ch.2'],
+    [today,'Ada',10,10,15000,100,'20mc','2026-12-20','Ch.2']
+  ]);
+  const userSheet=new RichSheet([
+    ['Name','XP','Date','Streak','Coins','Shields','DoubleXP','Skip','Cum'],
+    ['Ada',10,'2026-12-20',1,100,0,0,0,0]
+  ]);
+  const reflSheet=new RichSheet([
+    ['SubmittedAt','LessonDate','Subject','LessonTitle','StudentName','StudentEmail','Learned','Confidence','OpenQuestion','NextStep','ResolvedAt'],
+    [today,'2026-12-20','Bio','Ch.3','4A01 Ada','a@tcss.edu.hk','Diffusion','','','','']
+  ]);
+  const doc={getSheetByName:n=>n==='Users'?userSheet:n==='Data'?dataSheet:n==='LessonReflections'?reflSheet:new RichSheet([['Id','Title','Scope','Count','Due','By','At','Active','TargetForm','TargetStudents','Rec','RecEnd','TaskType','TimeLimitMin','TargetCorrect','Parent']])};
+  const cacheMap=new Map();
+  let apiFetchCalls=0;
+  const env=vm.createContext({
+    SHEET_ID:'s1', PET_ROOM_COLUMN_:10, PET_ROOM_HEADER_:'PetRoomV1',
+    Date, Logger:{log(){}},
+    Utilities:{
+      formatDate:(d,_tz,fmt)=>fmt==='HH:mm:ss'?'12:00:00':fmt==='HH:mm'?'12:00':fmt==='u'?'7':new Date(d).toISOString().slice(0,10),
+      DigestAlgorithm:{SHA_256:'sha256'},
+      computeDigest:(_a,s)=>Buffer.from(String(s)),
+      base64EncodeWebSafe:b=>Buffer.from(b).toString('base64url')
+    },
+    PropertiesService:{getScriptProperties:()=>({getProperty:k=>k==='DEEPSEEK_API_KEY'?'k':null,setProperty(){}})},
+    CacheService:{getScriptCache:()=>({get:k=>cacheMap.get(k)||null,put:(k,v)=>cacheMap.set(k,String(v))})},
+    SpreadsheetApp:{openById:()=>doc,flush(){}},
+    UrlFetchApp:{fetch:()=>{ apiFetchCalls++; return {getResponseCode:()=>200,getContentText:()=>JSON.stringify({choices:[{message:{content:JSON.stringify({correct:true,score:90,feedback:'Good'})}}]})}; }},
+    ContentService:{MimeType:{JSON:'application/json'},createTextOutput:t=>({body:JSON.parse(t),getContent:()=>t,setMimeType(){return this;}})},
+    weeklyImprovement_:()=>[]
+  });
+  vm.runInContext(backend.slice(0,backend.indexOf('function studyProgress_')),env);
+
+  const authStudent={name:'Ada',sub:'sub-ada',email:'a@tcss.edu.hk',isTeacher:false};
+  const eval1=env.handleEvaluateLongAnswer({authUser:authStudent,name:'Ada',question:'Q',modelAnswer:'Ans',studentAnswer:'Ans'}).body;
+  const eval2=env.handleEvaluateLongAnswer({authUser:authStudent,name:'Ada',question:'Q',modelAnswer:'Ans',studentAnswer:'Ans'}).body;
+  assert.equal(eval1.score,90);
+  assert.equal(eval2.cached,true);
+  assert.equal(apiFetchCalls,1);
+
+  const bucket=Math.floor(Date.now()/3600000);
+  const ownerKey=env.questOwnerKey_(authStudent);
+  cacheMap.set('LONG_RATE_'+ownerKey+'_'+bucket,'30');
+  const blocked=env.handleEvaluateLongAnswer({authUser:authStudent,name:'Ada',question:'Q',modelAnswer:'Ans',studentAnswer:'Different'}).body;
+  assert.equal(blocked.result,'error');
+
+  // Cutoff hint populated on first call, reused on second
+  env.getHomeData_('Ada',false,{authUser:authStudent},doc);
+  assert.ok(cacheMap.has('HOME_CUTOFF_ROW_V1'));
+  assert.equal(JSON.parse(cacheMap.get('HOME_CUTOFF_ROW_V1')).row,3);
+
+  // Teacher hides & restores reflection in col 12
+  const teacherUser={name:'Chi Hin So',sub:'sub-t',isTeacher:true};
+  assert.equal(env.handleToggleReflectionHidden_(doc,authStudent,{rowNumber:2,hidden:true}).body.success,false);
+  assert.equal(env.handleToggleReflectionHidden_(doc,teacherUser,{rowNumber:2,hidden:true}).body.success,true);
+  const hiddenList=env.handleGetLessonReflections_(doc,teacherUser,{}).body.reflections;
+  assert.equal(hiddenList[0].hidden,true);
+  assert.equal(hiddenList[0].rowNumber,2);
+  env.handleToggleReflectionHidden_(doc,teacherUser,{restoreAll:true,rowNumbers:[2]});
+  assert.equal(env.handleGetLessonReflections_(doc,teacherUser,{}).body.reflections[0].hidden,false);
+});

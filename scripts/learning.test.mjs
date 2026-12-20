@@ -87,7 +87,7 @@ test('legacy session is bound to the server account, preserved on network error,
   const env=vm.createContext({window:{addEventListener(){},dispatchEvent(){}},CustomEvent:class{},
     CONFIG:{},localStorage:{getItem:()=>JSON.stringify(session),setItem:(_,v)=>session=JSON.parse(v),removeItem:()=>session=null},
     fetch:async()=>{throw Error('offline')}});
-  vm.runInContext(read('src/api.js'),env);
+  vm.runInContext(read('src/api.js')+'\nthis.api=api;',env);
   await assert.rejects(env.restoreSessionOwner_());assert(session);
   env.fetch=async()=>Response.json({name:'Test',result:'success'});
   await env.restoreSessionOwner_();assert(env.accountCredential_('Test'));assert(!env.accountCredential_('Other'));
@@ -686,4 +686,34 @@ test('wrongbook due review credits quest_10wrong progress at 5 while manual remo
   assert.equal(claimed.result,'success');
   assert.equal(claimed.newCoins,141);
   assert.equal(claimed.newXP,110);
+});
+
+test('fetchQuestions skips redundant live download during fresh cache TTL unless forced and deck.json uses canonical Ch.13 title',async()=>{
+  const deckRaw=read('assets/flashcards/deck.json');
+  const deck=JSON.parse(deckRaw);
+  assert.equal(deck.cards.some(c=>c.chapterTitle==='人的生殖'),false);
+  assert.equal(deck.cards.filter(c=>c.chapterKey==='Ch.13' && c.chapterTitle==='人體的生殖').length,36);
+
+  const sample=[{id:'q1',question:'Q1',options:['A','B'],correctIndex:0}];
+  const store=new Map([['bio_question_sync_at_v1',String(Date.now())]]);
+  let liveHits=0;
+  const env=vm.createContext({
+    window:{addEventListener(){},dispatchEvent(){}},CustomEvent:class{},AbortSignal:{},
+    Response,CONFIG:{QUESTION_API_URL:'https://example.invalid/q'},
+    localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},
+    caches:{open:async()=>({match:async()=>Response.json(sample),put:async()=>{}})},
+    isQuestionComplete:q=>Boolean(q?.id),
+    mergeQuestionBank:(a)=>a,
+    fetch:async url=>{
+      if (String(url).includes('example.invalid')) { liveHits++; return Response.json(sample); }
+      return Response.json([]);
+    }
+  });
+  vm.runInContext(read('src/api.js')+'\nthis.api=api;',env);
+  const cachedRes=await env.api.fetchQuestions();
+  assert.equal(liveHits,0);
+  assert.equal(cachedRes.source,'saved');
+  const forcedRes=await env.api.fetchQuestions({force:true});
+  assert.equal(liveHits,1);
+  assert.equal(forcedRes.source,'live');
 });
