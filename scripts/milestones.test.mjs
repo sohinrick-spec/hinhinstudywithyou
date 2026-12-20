@@ -466,6 +466,31 @@ test('campaign ticket failures show the real reason and sync map locks from clou
   }
 });
 
+test('Campaign forwards onAnswer into CampaignBattle when starting a stage',async()=>{
+  const {doc,rootEl}=createMiniDom();
+  const before={document:globalThis.document,window:globalThis.window,HTMLIFrameElement:globalThis.HTMLIFrameElement,IS_REACT_ACT_ENVIRONMENT:globalThis.IS_REACT_ACT_ENVIRONMENT};
+  Object.assign(globalThis,{document:doc,window:globalThis,HTMLIFrameElement:class {},IS_REACT_ACT_ENVIRONMENT:true});
+  Object.assign(ctx,{document:doc,window:{matchMedia:()=>({matches:true}),scrollTo(){}},setInterval:()=>1,clearInterval(){}});
+  const root=createRoot(rootEl);
+  try {
+    const l=ctx.campaignLevel(1);
+    const questions=Array.from({length:l.count},(_,i)=>({id:'c'+i,category:'Ch.2 細胞',question:'CQ'+i,options:['A','B'],correctIndex:0}));
+    const answers=[];
+    await React.act(async()=>root.render(React.createElement(ctx.Campaign,{key:'run',initial:1,
+      progress:{cleared:0,totalStars:0,stars:{}},teacher:false,account:'',
+      pool:questions,book:{},history:[],saveCampaign(){},onAnswer:(q,ok)=>answers.push([q.id,ok]),onExit(){},refreshWallet(){}})));
+    const firstBtn=rootEl.querySelector('.raid-choices')?.querySelectorAll('button')[0];
+    assert.ok(firstBtn);
+    await React.act(async()=>{firstBtn.dispatch('click');});
+    assert.equal(answers.length,1);
+    assert.equal(answers[0][1],true);
+    assert.ok(questions.some(q=>q.id===answers[0][0]));
+  } finally {
+    await React.act(async()=>root.unmount());
+    Object.assign(globalThis,before);
+  }
+});
+
 test('300 distinct room decorations, valid traditional labels, slots and matching compressed artwork',()=>{
   const items=vm.runInContext('roomCatalog',ctx);
   const dir='src/cat-room-art/room/';

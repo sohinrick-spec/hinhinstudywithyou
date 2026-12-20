@@ -52,7 +52,7 @@ function CampaignCard({progress,open}) {
   </section>;
 }
 
-function Campaign({initial,progress,teacher,account,pool,book,history,saveCampaign,onExit,refreshWallet}) {
+function Campaign({initial,progress,teacher,account,pool,book,history,saveCampaign,onAnswer,onExit,refreshWallet}) {
   const [serverStars,setServerStars]=useState(null);
   const current=Math.min(100,progress.cleared+1);
   const serverCleared=serverStars!==null?mergeCampaign({stars:serverStars}).cleared:null;
