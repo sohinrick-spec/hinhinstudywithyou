@@ -5,9 +5,11 @@
  */
 
 const CACHE_PREFIX = 'hinhin-bio-';
-const STATIC_CACHE = `${CACHE_PREFIX}static-v1`;
+const BUILD_VERSION = 'v1';
+const STATIC_CACHE = `${CACHE_PREFIX}static-${BUILD_VERSION}`;
+const PET_CACHE = `${CACHE_PREFIX}pet-v1`;
 const MEDIA_CACHE = `${CACHE_PREFIX}media-v1`;
-const MAX_MEDIA_ENTRIES = 250;
+const MAX_MEDIA_ENTRIES = 800;
 
 // The build fills this list with the exact hashed assets used by index.html.
 const SHELL = [];
@@ -20,11 +22,12 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('activate', (event) => {
+  const keep = new Set([STATIC_CACHE, PET_CACHE, MEDIA_CACHE]);
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== STATIC_CACHE && key !== MEDIA_CACHE)
+          .filter((key) => key.startsWith(CACHE_PREFIX) && !keep.has(key))
           .map((key) => caches.delete(key))
       )
     ).then(() => self.clients.claim())
@@ -54,7 +57,8 @@ self.addEventListener('fetch', (event) => {
   const isHashedAsset = url.pathname.includes('/assets/') && /\.(js|css)$/i.test(url.pathname);
 
   if (isHashedAsset || isMedia) {
-    const targetCache = isMedia ? MEDIA_CACHE : STATIC_CACHE;
+    const isPetOrIcon = isMedia && (url.pathname.includes('/cat-room-art/') || /\/(?:hin-hin-icon\.jpg|study-flask\.svg)$/i.test(url.pathname));
+    const targetCache = isPetOrIcon ? PET_CACHE : isMedia ? MEDIA_CACHE : STATIC_CACHE;
     event.respondWith(
       caches.open(targetCache).then(async (cache) => {
         const cached = await cache.match(request);
@@ -62,7 +66,7 @@ self.addEventListener('fetch', (event) => {
         const response = await fetch(request);
         if (response.ok) {
           cache.put(request, response.clone());
-          if (isMedia) void trimCache(MEDIA_CACHE, MAX_MEDIA_ENTRIES);
+          if (isMedia && !isPetOrIcon) void trimCache(MEDIA_CACHE, MAX_MEDIA_ENTRIES);
         }
         return response;
       })

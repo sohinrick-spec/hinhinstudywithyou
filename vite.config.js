@@ -158,6 +158,7 @@ function hinhinAppPlugin() {
         ...Array.from(index.matchAll(/(?:href|src)="(\.\/assets\/[^"]+\.(?:js|css))"/g), m => m[1])];
       const worker = path.join(outDir, 'sw.js');
       fs.writeFileSync(worker, fs.readFileSync(worker,'utf8')
+        .replace("const BUILD_VERSION = 'v1';", 'const BUILD_VERSION = ' + JSON.stringify(appVersion) + ';')
         .replace('const SHELL = [];', 'const SHELL = ' + JSON.stringify(shell) + ';'));
     }
   };

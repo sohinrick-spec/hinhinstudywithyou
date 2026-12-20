@@ -536,3 +536,45 @@ test('HK Monday specials, seasonal availability, bilingual search and price orde
     }
   }
 });
+
+test('DailyLearningCard shows all three quests and ResultScreen renders cheatReport notice',()=>{
+  const uiCtx=vm.createContext({
+    React,...React,window:{addEventListener(){},removeEventListener(){}},
+    getHKDateString:()=>'2026-12-20',safeDateStr:()=>'',formatText:s=>s,chapterSettings:()=>null,
+    questionConcept:()=>({key:''}),confidenceLabel:()=>'',OptionFeedback:()=>null,LoadingImage:()=>null,
+    QuestionReport:()=>null,getSimulationsForCategory:()=>[],StudyIcon:()=>null,
+    MotionDiv:'div',AnimatePresence:({children})=>children,motion:{div:'div',button:'button'},
+    calculateBattlePoint:()=>0,findUser:()=>null,computeRankings:()=>({daily:[],weeklyRank:[]}),
+    ReviewActions:()=>null,LeaderboardTable:()=>null,
+    formatTime:()=>'10s',formatScoreTime:()=>'10s',confetti:()=>{},localStorage:{getItem:()=>null,setItem(){}},CONFIG:{DAILY_CHALLENGE_COUNT:60}
+  });
+  const uiCode=[
+    section(read('learning.js'),'function hkDay','function useDailyLearning'),
+    section(read('learning.js'),'function DailyRewardNotice','function confidenceLabel'),
+    read('screens-result.js')
+  ].join('\n');
+  vm.runInContext(transformSync(uiCode,{babelrc:false,configFile:false,presets:['@babel/preset-react']}).code,uiCtx);
+
+  const cardHtml=render(uiCtx.DailyLearningCard,{
+    plan:{questions:[{id:'q1'}],due:1,weak:0,done:false,streak:2},
+    signedIn:true,study:true,toggle(){},start(){},resume(){},discard(){},refresh(){},
+    claimExtra:async()=>({result:'success'}),
+    challenge:{day:'2026-12-20',completedQuestions:60,hadPerfect:false,wrongReviewed:5,
+      quests:{quest_60q:true,quest_perfect:false,quest_10wrong:false}}
+  });
+  assert.match(cardHtml,/今日完成 60 題/);
+  assert.match(cardHtml,/任一測驗達 100% 正確率/);
+  assert.match(cardHtml,/到期錯題重溫答對 5 題/);
+  assert.match(cardHtml,/5\/5/);
+  assert.match(cardHtml,/已領取/);
+  assert.match(cardHtml,/領取/);
+
+  const resHtml=render(uiCtx.ResultScreen,{
+    results:[{detail:{id:'q1',question:'Q',options:['A','B'],correctIndex:0},isCorrect:true,userSelectedIndex:0}],
+    pool:[],onSimilar(){},onCards(){},onRestart(){},totalTime:1000,leaderboardData:null,
+    userName:'4A01 Ada',loadingRank:false,isGuest:false,pendingSubmitCount:0,
+    cheatReport:{isSuspicious:true,reasons:['平均每題作答時間過短（< 1.0 秒）']}
+  });
+  assert.match(resHtml,/本次練習未記入成績、金幣及排行榜/);
+  assert.match(resHtml,/平均每題作答時間過短/);
+});

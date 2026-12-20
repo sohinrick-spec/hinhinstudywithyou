@@ -1,4 +1,4 @@
-function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, questionPool = [] }) {
+function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, onRemove, questionPool = [] }) {
   const questionById = useMemo(() => {
     const map = {};
     for (const q of questionPool) {
@@ -289,33 +289,45 @@ function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, quest
             </div>
 
             {/* ── 主要複習按鈕（針對當前篩選範圍） ── */}
-            <button
-              type="button"
-              disabled={filteredEntries.length === 0}
-              onClick={() => launchReviewFor(
-                filteredEntries,
-                filterStatus === 'almost' ? '🔥 臨門一腳清零特訓開始' : filterStatus === 'death' ? '💀 死穴弱點特訓開始' : ''
-              )}
-              className={`w-full mb-4 text-white font-extrabold py-3 px-6 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-45 disabled:cursor-not-allowed active:scale-[0.99] ${
-                filterStatus === 'almost'
-                  ? 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700'
-                  : filterStatus === 'death'
-                    ? 'bg-gradient-to-r from-red-700 to-rose-600 hover:from-red-800 hover:to-rose-700'
-                    : 'bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700'
-              }`}
-            >
-              <i className={`fas ${filterStatus === 'almost' ? 'fa-fire' : filterStatus === 'death' ? 'fa-skull' : 'fa-play'}`}></i>
-              <span>
-                {filterStatus === 'almost'
-                  ? `🔥 立即消滅這 ${filteredEntries.length} 題（只差最後 1 次！）`
-                  : filterStatus === 'death'
-                    ? `💀 開始死穴弱點特訓（${filteredEntries.length} 題）`
-                    : filterStatus !== 'all' || filterChapter !== 'all'
-                      ? `開始複習已篩選錯題（${filteredEntries.length} 題）`
-                      : `開始消滅全部錯題（${filteredEntries.length} 題）`}
-              </span>
-              <i className="fas fa-arrow-right"></i>
-            </button>
+            {(() => {
+              const dueInFilter = filteredEntries.filter(e => reviewDueAt(e) <= now).length;
+              return (
+                <>
+                  <button
+                    type="button"
+                    disabled={filteredEntries.length === 0}
+                    onClick={() => launchReviewFor(
+                      filteredEntries,
+                      filterStatus === 'almost' ? '🔥 臨門一腳清零特訓開始' : filterStatus === 'death' ? '💀 死穴弱點特訓開始' : ''
+                    )}
+                    className={`w-full mb-1.5 text-white font-extrabold py-3 px-6 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-45 disabled:cursor-not-allowed active:scale-[0.99] ${
+                      filterStatus === 'almost'
+                        ? 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700'
+                        : filterStatus === 'death'
+                          ? 'bg-gradient-to-r from-red-700 to-rose-600 hover:from-red-800 hover:to-rose-700'
+                          : 'bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700'
+                    }`}
+                  >
+                    <i className={`fas ${filterStatus === 'almost' ? 'fa-fire' : filterStatus === 'death' ? 'fa-skull' : 'fa-play'}`}></i>
+                    <span>
+                      {filterStatus === 'almost'
+                        ? `🔥 立即練習這 ${filteredEntries.length} 題（其中 ${dueInFilter} 題已到期）`
+                        : filterStatus === 'death'
+                          ? `💀 開始死穴弱點特訓（${filteredEntries.length} 題 · 到期 ${dueInFilter} 題）`
+                          : filterStatus !== 'all' || filterChapter !== 'all'
+                            ? `複習已篩選錯題（${filteredEntries.length} 題 · 到期 ${dueInFilter} 題）`
+                            : `自由重溫全部錯題（${filteredEntries.length} 題 · 到期 ${dueInFilter} 題）`}
+                    </span>
+                    <i className="fas fa-arrow-right"></i>
+                  </button>
+                  {filteredEntries.length > dueInFilter && (
+                    <p className="text-[11px] text-gray-500 dark:text-gray-400 mb-3 text-center">
+                      僅「已到期」題目答對會推進掌握 ⭐ 進度及加金幣；未到期題目可自由重溫鞏固。
+                    </p>
+                  )}
+                </>
+              );
+            })()}
 
             {/* ── 題目列表 ── */}
             {filteredEntries.length === 0 ? (
@@ -406,6 +418,15 @@ function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, quest
                           <p className="text-sm text-gray-800 dark:text-gray-100 break-words line-clamp-2 font-medium">
                             {formatText((qObj ? (qObj.title || qObj.question) : null) || '(題目已從題庫移除)')}
                           </p>
+                          {!qObj && onRemove && (
+                            <button
+                              type="button"
+                              onClick={() => onRemove(entry.id)}
+                              className="mt-1.5 text-[11px] px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 font-bold hover:bg-rose-100 dark:hover:bg-rose-900/50 transition"
+                            >
+                              移除此已下架題目
+                            </button>
+                          )}
                           {entry.note && expanded !== entry.id && (
                             <p className="mt-1 text-xs text-amber-700 dark:text-amber-400 italic truncate">
                               📝 {entry.note}

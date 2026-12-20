@@ -46,6 +46,22 @@ function BiologyFlashcardApp() {
   const [currentRunSubmittedAt, setCurrentRunSubmittedAt] = useState(null);
   const currentRunScore = useRef(null);
   const [dailyReward, setDailyReward] = useState(null);
+  const [updateAvailable, setUpdateAvailable] = useState(null);
+  const [openedApps, setOpenedApps] = useState(() => ({}));
+
+  useEffect(() => {
+    const onUpdate = (event) => {
+      if (event.detail?.version) setUpdateAvailable(event.detail);
+    };
+    window.addEventListener('app-update-available', onUpdate);
+    return () => window.removeEventListener('app-update-available', onUpdate);
+  }, []);
+
+  useEffect(() => {
+    if (gameState === 'flipped' || gameState === 'simulation' || gameState === 'reflection') {
+      setOpenedApps(prev => (prev[gameState] ? prev : { ...prev, [gameState]: true }));
+    }
+  }, [gameState]);
 
   const [isWrongBookMode, setIsWrongBookMode] = useState(false);
   const [currentWrongStreak, setCurrentWrongStreak] = useState(0);
@@ -183,6 +199,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     clearTimeout(answerAdvanceTimerRef.current);
     const timeUsed = Date.now() - timerStart;
     setTimerMs(timeUsed);
+    setDebugInfo({ error: null });
 
     const {valid, correct:correctCnt} = gradeRun(finalResults);
     if (!valid.length && finalResults.length) {
@@ -372,6 +389,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     setQuestions(selected);
     setIndex(0);
     setResults([]);
+    setDebugInfo({ error: null });
     currentRunScore.current = null;
     setCurrentRunSubmittedAt(null);
     lastSubmittedIndexRef.current = -1;
@@ -419,6 +437,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     setQuestions(qs);
     setIndex(0);
     setResults([]);
+    setDebugInfo({ error: null });
     currentRunScore.current = null;
     setCurrentRunSubmittedAt(null);
     lastSubmittedIndexRef.current = -1;
@@ -487,6 +506,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     customScope.current = d.scope;
     restoredFinal.current = rows.length === qs.length;
     nextStep.current = null;
+    setDebugInfo({ error: null });
     currentRunScore.current = null;
     setCurrentRunSubmittedAt(null);
     lastSubmittedIndexRef.current = rows.length-1;
@@ -704,8 +724,11 @@ const [mySkipCards, setMySkipCards] = useState(0);
         answerAdvanceTimerRef.current = setTimeout(() => finishPractice(newResults, answeredAt - timerStart), 500);
       }
     };
-    if (study && !activeAssignment && isCorrect === false) nextStep.current = advance;
-    else advance();
+    if (study && !activeAssignment && (isCorrect === false || (isCorrect !== null && (confidence === 'guess' || confidence === 'unsure')))) {
+      nextStep.current = advance;
+    } else {
+      advance();
+    }
   }, [finishPractice, addMerits, study, gameState, isSpeedrun, speedrunTimeLimitMs, speedrunTargetCorrect, finishSpeedrun, recordAnswerTime, questions, currentIndex, results, comboCount, isWrongBookMode, recordReviewAnswer, toast, userName, isGuest, refetchLeaderboard, addWrong, timerStart, settings, getCheatReport, submitGameResult, activeAssignment, queueAssignment, wrongBook, record]);
 
   const handleUseSkipCard = useCallback(async () => {
@@ -717,7 +740,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     skipRequestRef.current = request;
     setIsSkipping(true);
     try {
-      const { skipCards } = await api.syncUser();
+      const { skipCards } = await api.useSkipCard();
       if (skipRequestRef.current !== request) return;
       skipRequestRef.current = null;
       setMySkipCards(skipCards);
@@ -786,16 +809,6 @@ const [mySkipCards, setMySkipCards] = useState(0);
     setIsWrongBookMode(false);
   }, []);
 
-  const handleRemoveFromBook = useCallback((questionId) => {
-    removeFromBook(questionId);
-    toast(`🗑️ 已手動移除！\n🪙 +5 金幣  ✨ +2 經驗值`, "success", 3000);
-    if (userName && userName !== "訪客 (未登入)" && !isGuest) {
-      api.wrongBookReward({ questionId })
-        .then(() => setTimeout(refetchLeaderboard, 2000))
-        .catch(() => {});
-    }
-  }, [removeFromBook, userName, isGuest, toast, refetchLeaderboard]);
-
   // 🔐 進入管理員畫面前先驗證密碼
   const requireAdmin = useCallback((targetState) => {
     if (isAdmin) { setGameState(targetState); return; }
@@ -835,6 +848,22 @@ const [mySkipCards, setMySkipCards] = useState(0);
     <div className={`study-app ${atHome ? "bio-home" : ""} app-shell-bg min-h-[100dvh] flex flex-col transition-colors duration-300 relative ${showAppShell && !isEmbeddedApp ? 'pb-20 md:pb-6' : ''}`}>
 
       <NetworkStatusToast isOnline={isOnline} justReconnected={justReconnected} />
+      {updateAvailable && (
+        <div role="status" className="fixed bottom-20 md:bottom-4 right-3 z-[960] max-w-sm rounded-2xl border border-indigo-300 dark:border-indigo-700 bg-white/95 dark:bg-slate-800/95 shadow-xl px-4 py-3 text-xs text-slate-800 dark:text-slate-100 backdrop-blur flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="font-bold text-indigo-700 dark:text-indigo-300">發現新版本 {updateAvailable.version}</div>
+            {updateAvailable.releaseNote && <div className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-2 mt-0.5">{updateAvailable.releaseNote}</div>}
+          </div>
+          <button type="button" onClick={() => window.__applyAppUpdate?.(updateAvailable.version)}
+            className="shrink-0 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 cursor-pointer">
+            立即更新
+          </button>
+          <button type="button" aria-label="關閉更新提示" onClick={() => setUpdateAvailable(null)}
+            className="shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 px-1 cursor-pointer">
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* 🧭 統一 App 頂部導覽列（測驗 / 對戰全螢幕專注模式時自動隱藏） */}
       {showAppShell && (
@@ -1023,46 +1052,28 @@ const [mySkipCards, setMySkipCards] = useState(0);
         </button>
       )}
 
-      {/* 📱 整合式子應用畫布（桌面貼齊頂部列；手機自動預留底部導覽列高度） */}
-      {gameState === 'flipped' && (
-        <motion.div key="flipped" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-          className="flex-1 flex flex-col w-full h-[calc(100dvh-7.5rem)] md:h-[calc(100dvh-3.5rem)] bg-white dark:bg-gray-900">
+      {/* 📱 整合式子應用畫布（首次開啟後保留 iframe 實例，避免切換分頁失去進度） */}
+      {[
+        { id: 'flipped', src: 'apps/flipped-classroom/', title: '翻轉課堂', allow: 'autoplay; fullscreen' },
+        { id: 'simulation', src: 'apps/simulation/', title: '互動模擬', allow: 'autoplay; fullscreen' },
+        { id: 'reflection', src: 'apps/lesson-reflection/', title: '課堂學習心得', allow: 'fullscreen' }
+      ].map((app) => (openedApps[app.id] || gameState === app.id) && (
+        <div
+          key={app.id}
+          className={gameState === app.id
+            ? "flex-1 flex flex-col w-full h-[calc(100dvh-7.5rem)] md:h-[calc(100dvh-3.5rem)] bg-white dark:bg-gray-900"
+            : "hidden"}
+        >
           <iframe
-            src="apps/flipped-classroom/"
+            src={app.src}
             data-embedded-app="true"
             onLoad={(e) => syncEmbeddedTheme(e.currentTarget)}
             className="flex-1 w-full h-full min-h-[calc(100dvh-7.5rem)] md:min-h-[calc(100dvh-3.5rem)] block border-0"
-            allow="autoplay; fullscreen"
-            title="翻轉課堂"
+            allow={app.allow}
+            title={app.title}
           />
-        </motion.div>
-      )}
-      {gameState === 'simulation' && (
-        <motion.div key="simulation" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-          className="flex-1 flex flex-col w-full h-[calc(100dvh-7.5rem)] md:h-[calc(100dvh-3.5rem)] bg-white dark:bg-gray-900">
-          <iframe
-            src="apps/simulation/"
-            data-embedded-app="true"
-            onLoad={(e) => syncEmbeddedTheme(e.currentTarget)}
-            className="flex-1 w-full h-full min-h-[calc(100dvh-7.5rem)] md:min-h-[calc(100dvh-3.5rem)] block border-0"
-            allow="autoplay; fullscreen"
-            title="互動模擬"
-          />
-        </motion.div>
-      )}
-      {gameState === 'reflection' && (
-        <motion.div key="reflection" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-          className="flex-1 flex flex-col w-full h-[calc(100dvh-7.5rem)] md:h-[calc(100dvh-3.5rem)] bg-white dark:bg-gray-900">
-          <iframe
-            src="apps/lesson-reflection/"
-            data-embedded-app="true"
-            onLoad={(e) => syncEmbeddedTheme(e.currentTarget)}
-            className="flex-1 w-full h-full min-h-[calc(100dvh-7.5rem)] md:min-h-[calc(100dvh-3.5rem)] block border-0"
-            title="課堂學習心得"
-            allow="fullscreen"
-          />
-        </motion.div>
-      )}
+        </div>
+      ))}
 
       <main className={isEmbeddedApp ? 'hidden' : 'flex-1 w-full flex flex-col items-center justify-start sm:justify-center px-2.5 sm:px-4 py-3 sm:py-5'}>
       <React.Suspense fallback={<LazyScreenFallback />}>
@@ -1081,12 +1092,12 @@ const [mySkipCards, setMySkipCards] = useState(0);
               onMap={()=>setGameState('knowledge')} openGuide={()=>setGameState('guide')}
               petChallenge={plan?.challenge?.length ? <button type="button" className="w-full rounded-xl p-3 bg-amber-100 text-amber-950 text-sm font-bold"
                 onClick={() => startSession(null, null, plan.challenge, true)}>
-                🐾 寵物隱藏任務 · {plan.challenge[0].category} 特訓 {plan.challenge.length} 題
+                🎯 弱項特訓 · {plan.challenge[0].category} 特訓 {plan.challenge.length} 題
               </button> : null}
               campaignCard={<CampaignCard progress={learning.campaign} open={n=>{setCampaignStart(n);setGameState('campaign');}}/>}
               dailyCard={<DailyLearningCard key={userName + getHKDateString()} plan={plan} resume={resumePractice}
-                challenge={leaderboardData?.dailyChallenge} refresh={refetchLeaderboard} claimExtra={async () => {
-                  const result = await api.claimQuestReward({questId: 'quest_60q'});
+                challenge={leaderboardData?.dailyChallenge} refresh={refetchLeaderboard} claimExtra={async (questId) => {
+                  const result = await api.claimQuestReward({ questId: questId || 'quest_60q' });
                   refetchLeaderboard({fresh:true});
                   return result;
                 }}
@@ -1239,6 +1250,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
               onStartReview={startWrongBookSession}
               wrongBook={wrongBook}
               onUpdateNote={updateNote}
+              onRemove={removeFromBook}
               questionPool={questionPool}
             />
           </motion.div>
@@ -1337,6 +1349,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
               userName={userName}
               loadingRank={loadingRank}
               debugInfo={debugInfo}
+              cheatReport={debugInfo?.cheatReport}
               isGuest={isGuest}
               pendingSubmitCount={pendingSubmitCount}
               scope={lastScope}

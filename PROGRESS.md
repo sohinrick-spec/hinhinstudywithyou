@@ -2,6 +2,7 @@
 
 ## 最新摘要
 - 而家由邊個改緊：無
+- v117 發佈內容：老師白名單改為 `Chi Hin So` 與 `Siu Yi Koo`（`backend/MainBackend_Unified.gs`、`apps/flipped-classroom/main.jsx`），`ADMIN_ACTIONS` 及 `handleCreateAssignment` 授權 `verifiedUser.isTeacher`；修復 `handleSubmitAssignment`／`getHomeData_` 班級格式 regex 雙反斜線誤寫、非老師略過 `wrongBookAll` 及 `playerRow` canonical 比對；停用 `wrongbook_reward`、`Double XP` 改由伺服器按 200 金幣＝20 題次數實扣、`handleWrongBookReview` 到期答對即計入每日錯題任務（門檻 5 題，手動刪題不計）、派發任務與計時挑戰新增獎勵；`PetRoom.gs` 用快取題庫抽題、盾牌保護缺席親密度並封頂扣 20、清理過期紀錄。前端 Font Awesome 非阻塞載入、`sw.js` 依版本號及分拆 `PET_CACHE`、先用本機題庫再背景合併遠端、`useAntiCheat` 只計分頁隱藏 ≥ 2 秒、`version-check` 改由更新提示條確認重整、學習模式「估中／不確定」亦睇詳解、`ResultScreen` 顯示被擋原因、`WrongBookScreen` 區分到期重溫及支援移除下架題、修復 `screen-arena.js` 個人獎勵同框被遮問題、`DailyLearningCard` 齊示三項每日挑戰及子應用 `iframe` 切分頁保留狀態。`npm run check`（81/81）、`arena`（1/1）、`build`（`2026.12.20.v117`）及 `git diff --check` 通過。
 - v116 發佈內容：結果頁顯示每日獎勵待同步、入帳、已領或未能確認；同一提交重試核對同筆入帳。薄弱章節要最少 4 道不同題，少樣本安排確認題，隔週優先用同概念另一題重測。首頁按狀態顯示開始、續做或查看結果；60 題挑戰顯示已同步題數及已領狀態。76 項測試、首頁渲染斷言、build 同 diff 檢查通過。已核對 origin/main `854f5ffa5021a6912ba731681ea648c73b4bfae8`。v115 正式版學生實測待重新登入，Chrome 當時顯示老師身份及需要重新連接。
 - v115 發佈內容：每日個人化計劃首次完成並同步加 60 金幣，保留寵物糧；首頁新增可收合嘅 60 題自選挑戰領獎入口。已核對 origin/main `330e291000243991b5a0fe1fed35ed1ccdf2218f`。73 項測試、build、diff 檢查通過；未實測學校帳戶領獎。
 - 已核對 origin/main（2026-12-20）：`6941f6e`（v113，本機同 origin/main 一致；Apps Script／Pages 未另行核對本次改動部署）。

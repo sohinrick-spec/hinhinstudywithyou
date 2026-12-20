@@ -33,7 +33,7 @@ const CONFIG = {
   DAILY_QUESTS: [
     { id: 'quest_60q',    label: '自選挑戰：今日完成 60 題',         icon: '📚', reward: 30,  check: (stats) => stats.todayTotal >= 60 },
     { id: 'quest_perfect', label: '任一測驗達到 100% 正確率', icon: '🎯', reward: 50,  check: (stats) => stats.hadPerfect },
-    { id: 'quest_10wrong', label: '消滅 10 題錯題',          icon: '🗑️', reward: 40,  check: (stats) => stats.wrongRemoved >= 10 },
+    { id: 'quest_10wrong', label: '到期錯題重溫答對 5 題',          icon: '🗑️', reward: 40,  check: (stats) => (stats.wrongReviewed ?? stats.wrongRemoved ?? 0) >= 5 },
   ]
 };
 
@@ -50,14 +50,14 @@ const LEVEL_TITLES = [
 const SHOP_ITEMS = [
   {
     id: 'shield', userField: 'shields', col: 5, badgeLabel: '持有護盾', unit: '',
-    icon: '🛡️', name: '防斷火盾牌', desc: '忘記登入也不怕！結算時若缺席，將自動扣除護盾抵銷缺席天數。',
+    icon: '🛡️', name: '防斷火盾牌', desc: '忘記登入也不怕！結算與寵物小家會自動運用護盾抵銷缺席扣分。',
     price: 500, color: 'blue', maxOwn: CONFIG.MAX_SHIELDS,
     maxOwnMsg: `⚠️ 護盾最多只能持有 ${CONFIG.MAX_SHIELDS} 個喔！`
   },
   {
     id: 'doubleXP', userField: 'doubleXP', col: 6, badgeLabel: '雙倍卡剩餘', unit: '題',
     icon: '✨', name: '雙倍經驗卡', desc: '接下來的 20 題，每題結算時可獲得 2 點 XP（加速升級用）。',
-    price: 1000, color: 'purple'
+    price: 200, color: 'purple'
   },
   {
     id: 'skip', userField: 'skipCards', col: 7, badgeLabel: '跳題卡', unit: '張',

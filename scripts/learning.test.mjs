@@ -593,3 +593,97 @@ test('legacy chapter names normalize on read and merge in stats, daily plan and 
   );
   assert.deepEqual(Array.from(retry,r=>r.id),['new']);
 });
+
+test('assignment submissions grant completion and speedrun rewards cleanly',()=>{
+  const statsCalls=[];
+  const subRows=[[]];
+  const assignRows=[
+    ['Id','Title','Scope','Count','Due','By','At','Active','TargetForm','TargetStudents','Rec','RecEnd','TaskType','TimeLimitMin','TargetCorrect'],
+    ['std1','Std','Ch.2',5,'','','',true,'All','[]','','','standard',0,0],
+    ['spd1','Speed','Ch.3',10,'','','',true,'4','[]','','','speedrun',2,5]
+  ];
+  const makeSheet=rows=>({getDataRange:()=>({getValues:()=>rows}),appendRow:r=>rows.push(r)});
+  const users=makeSheet([['Name'],['4A01 Ada'],['5B02 Ben']]);
+  const env=vm.createContext({
+    jsonOut:x=>x, Utilities:{formatDate:()=>'2026-12-20'},
+    updateUserStats:(...args)=>statsCalls.push(args)
+  });
+  vm.runInContext([
+    section(main,'function canonicalKey_','function verifyGoogleCredential_'),
+    section(main,'function handleSubmitAssignment','function handleGetAssignmentReport')
+  ].join('\n'),env);
+  const std=env.handleSubmitAssignment(makeSheet(subRows),makeSheet(assignRows),users,{
+    assignmentId:'std1',studentName:'4A01 Ada',score:4,total:5,timeMs:12000
+  });
+  assert.deepEqual({...std},{result:'success',rewardCoins:15,rewardXP:0,speedrunPassed:''});
+  assert.deepEqual([...statsCalls[0].slice(1)],[ '4A01 Ada', 0, '2026-12-20', 15, false, 0 ]);
+
+  const spdPass=env.handleSubmitAssignment(makeSheet(subRows),makeSheet(assignRows),users,{
+    assignmentId:'spd1',studentName:'4A01 Ada',score:5,total:6,timeMs:60000
+  });
+  assert.deepEqual({...spdPass},{result:'success',rewardCoins:30,rewardXP:6,speedrunPassed:true});
+  assert.deepEqual([...statsCalls[1].slice(1)],[ '4A01 Ada', 6, '2026-12-20', 30, false, 5 ]);
+
+  const wrongForm=env.handleSubmitAssignment(makeSheet(subRows),makeSheet(assignRows),users,{
+    assignmentId:'spd1',studentName:'5B02 Ben',score:5,total:5,timeMs:40000
+  });
+  assert.equal(wrongForm.result,'error');
+});
+
+test('wrongbook due review credits quest_10wrong progress at 5 while manual removal does not',()=>{
+  const props=new Map();
+  const wbRows=[
+    ['Name','Id','Cat','Streak','Wrong','Added','LastWrong','LastReview'],
+    ['4A01 Ada','q1','Ch.2',0,1,new Date(),new Date(),''],
+    ['4A01 Ada','q2','Ch.2',0,1,new Date(),new Date(),'']
+  ];
+  const wbSheet={
+    getDataRange:()=>({getValues:()=>wbRows}),
+    getLastRow:()=>wbRows.length,
+    getRange:(r,c,nr=1)=>({
+      getValues:()=>wbRows.slice(r-1,r-1+nr).map(row=>[row[c-1]]),
+      setValue:v=>{wbRows[r-1][c-1]=v;}
+    }),
+    deleteRow:r=>wbRows.splice(r-1,1)
+  };
+  const userRows=[['Name','XP','Date','Streak','Coins'],['4A01 Ada',10,'2026-12-20',1,100]];
+  const userSheet={
+    getDataRange:()=>({getValues:()=>userRows}),
+    getRange:(r,c)=>({setValue:v=>{userRows[r-1][c-1]=v;}})
+  };
+  const dataSheet={getLastRow:()=>1};
+  const env=vm.createContext({
+    jsonOut:x=>x, Date,
+    Utilities:{
+      formatDate:()=>'2026-12-20',
+      DigestAlgorithm:{SHA_256:'sha256'},
+      computeDigest:(_a,s)=>Buffer.from(String(s)),
+      base64EncodeWebSafe:b=>Buffer.from(b).toString('base64url')
+    },
+    PropertiesService:{getScriptProperties:()=>({getProperty:k=>props.get(k)??null,setProperty:(k,v)=>props.set(k,v)})},
+    grantLearningReward_:()=>{},
+    findWrongBookRow:(sheet,name,qId)=>{
+      const i=wbRows.findIndex((r,idx)=>idx>0 && r[0]===name && String(r[1])===String(qId));
+      return i<0?null:{rowIndex:i+1,row:wbRows[i]};
+    }
+  });
+  vm.runInContext([
+    section(main,'function canonicalKey_','function verifyGoogleCredential_'),
+    section(main,'function addDailyWrongBookRemoval_','function handleUseSkipCard'),
+    section(main,'function questOwnerKey_','function handleWrongBookReward')
+  ].join('\n'),env);
+
+  const authUser={name:'4A01 Ada',sub:'sub-ada'};
+  env.handleWrongBookRemove(wbSheet,{name:'4A01 Ada',questionId:'q2'});
+  env.handleWrongBookClear(wbSheet,{name:'4A01 Ada'});
+  wbRows.push(['4A01 Ada','q3','Ch.2',0,1,new Date(),new Date(),'']);
+  assert.equal(env.handleWrongBookReview(wbSheet,userSheet,{authUser,name:'4A01 Ada',questionId:'q3',isCorrect:true}).newStreak,1);
+  // Early second review must not increment count; set 4 more completed reviews by updating streak/time directly.
+  assert.equal(env.handleWrongBookReview(wbSheet,userSheet,{authUser,name:'4A01 Ada',questionId:'q3',isCorrect:true}).early,true);
+  assert.equal(env.handleClaimQuestReward(userSheet,dataSheet,{authUser,name:'4A01 Ada',questId:'quest_10wrong'}).result,'error');
+  env.addDailyWrongBookRemoval_(authUser,4);
+  const claimed=env.handleClaimQuestReward(userSheet,dataSheet,{authUser,name:'4A01 Ada',questId:'quest_10wrong'});
+  assert.equal(claimed.result,'success');
+  assert.equal(claimed.newCoins,141);
+  assert.equal(claimed.newXP,110);
+});

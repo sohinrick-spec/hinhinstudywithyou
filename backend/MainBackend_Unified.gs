@@ -56,13 +56,13 @@ const ITEM_COL_MAP = {
 // ============================================================
 // 🆕 派卷功能：老師白名單
 // ============================================================
-const TEACHER_NAMES = ['Chi Hin So'];
+const TEACHER_NAMES = ['Chi Hin So', 'Siu Yi Koo'];
 
 function isTeacherName(name) {
   if (!name) return false;
   if (TEACHER_NAMES.length === 0) return true;
-  const n = String(name).trim();
-  return TEACHER_NAMES.some(t => String(t).trim() === n);
+  const key = canonicalKey_(name);
+  return TEACHER_NAMES.some(t => String(t).trim() === String(name).trim() || (key && canonicalKey_(t) === key));
 }
 
 // ============================================================
@@ -249,7 +249,7 @@ function doPost(e) {
       'get_assignment_report'
     ];
     if (ADMIN_ACTIONS.indexOf(action) !== -1) {
-      if (!verifyAdminToken_(payload.token)) {
+      if (!verifiedUser.isTeacher && !verifyAdminToken_(payload.token)) {
         return jsonOut({ result: "error", success: false, error: "未授權，請重新登入管理員" });
       }
     }
@@ -291,7 +291,7 @@ function doPost(e) {
     } else if (action === 'wrongbook_clear') {
       return handleWrongBookClear(getWrongBookSheet(doc), payload);
     } else if (action === 'wrongbook_reward') {
-      return handleWrongBookReward(userSheet, payload);
+      return jsonOut({ result: "error", error: "Unsupported action" });
     } else if (action === 'claim_quest_reward') {
       return handleClaimQuestReward(userSheet, dataSheet, payload);
     }
@@ -354,12 +354,8 @@ function handleGameSubmit(dataSheet, userSheet, payload) {
 
   let coinsEarned = score;
   let earnedXP = total;
-  let usedDoubleXP = false;
-  
-  if (payload.doubleXPActive) {
-    earnedXP *= 2;
-    usedDoubleXP = true; 
-  }
+  // Server owns doubleXP question charges rather than trusting the client boolean.
+  const useDoubleXP = true;
 
   const accuracy = total > 0 ? (score / total) * 100 : 0;
   const now = new Date();
@@ -391,7 +387,7 @@ function handleGameSubmit(dataSheet, userSheet, payload) {
   }
   dataSheet.appendRow(row);
   // 同時更新累計答對題目數（標準練習：+score）
-  updateUserStats(userSheet, name, earnedXP, dateStr, coinsEarned, usedDoubleXP, score);
+  updateUserStats(userSheet, name, earnedXP, dateStr, coinsEarned, useDoubleXP, score);
   return finishGameSubmission_(userSheet, payload, daily, dateStr, false);
 }
 
@@ -461,9 +457,11 @@ function updateUserStats(sheet, name, newQuestions, todayStr, coinsEarned, usedD
        newStreak = 1;
     }
     
+    const bonusXP = usedDoubleXP && currentDoubleXP > 0 ? Math.min(newQuestions, currentDoubleXP) : 0;
+    const nextDoubleXP = Math.max(0, currentDoubleXP - bonusXP);
     sheet.getRange(rowIndex, 2, 1, 6).setValues([[
-      currentTotal + newQuestions, todayStr, newStreak, currentCoins + coinsEarned,
-      currentShields, usedDoubleXP && currentDoubleXP > 0 ? currentDoubleXP - 1 : currentDoubleXP
+      currentTotal + newQuestions + bonusXP, todayStr, newStreak, currentCoins + coinsEarned,
+      currentShields, nextDoubleXP
     ]]);
     if (cumInc > 0) sheet.getRange(rowIndex, 9).setValue(currentCumulative + cumInc);
   }
@@ -474,7 +472,8 @@ function updateUserStats(sheet, name, newQuestions, todayStr, coinsEarned, usedD
 // ==========================================
 function handlePurchase(sheet, payload) {
   const { name, item } = payload;
-  const fixedCosts = { shield: 500, doubleXP: 1000, skip: 200 };
+  const fixedCosts = { shield: 500, doubleXP: 200, skip: 200 };
+  const grantCounts = { shield: 1, doubleXP: 20, skip: 1 };
   const cost = fixedCosts[item];
   if (cost === undefined) return jsonOut({ result: "error", message: "無效的商品" });
   const data = sheet.getDataRange().getValues();
@@ -492,7 +491,7 @@ function handlePurchase(sheet, payload) {
   const itemCol = ITEM_COL_MAP[item];
   if (itemCol !== undefined) {
     const currentItemCount = Number(data[rowIdx0][itemCol - 1]) || 0;
-    sheet.getRange(rowIndex, itemCol).setValue(currentItemCount + 1);
+    sheet.getRange(rowIndex, itemCol).setValue(currentItemCount + (grantCounts[item] || 1));
   }
   
   return jsonOut({ "result": "success", "newCoins": newCoins });
@@ -776,11 +775,11 @@ function handleWrongBookReview(sheet, userSheet, payload) {
 
     if (removed) {
       sheet.deleteRow(existing.rowIndex);
-      addDailyWrongBookRemoval_(payload.authUser, 1);
     } else {
       sheet.getRange(existing.rowIndex, 4).setValue(newStreak);
       sheet.getRange(existing.rowIndex, 8).setValue(now);
     }
+    addDailyWrongBookRemoval_(payload.authUser, 1);
     awardWrongBookCoinsAndXp_(userSheet, name, coinReward, xpReward, payload.embedded ? 0 : 2);
     if (stage > 0) grantLearningReward_(userSheet, payload.authUser, 'review');
     return jsonOut({ result: "success", removed: removed, newStreak: newStreak, coinsAwarded: coinReward });
@@ -832,7 +831,6 @@ function handleWrongBookRemove(sheet, payload) {
   const existing = findWrongBookRow(sheet, name, questionId);
   if (existing) {
     sheet.deleteRow(existing.rowIndex);
-    addDailyWrongBookRemoval_(payload.authUser, 1);
   }
   return jsonOut({ result: "success" });
 }
@@ -850,7 +848,6 @@ function handleWrongBookClear(sheet, payload) {
       removedCount++;
     }
   }
-  if (removedCount) addDailyWrongBookRemoval_(payload.authUser, removedCount);
   return jsonOut({ result: "success", removedCount: removedCount });
 }
 
@@ -916,7 +913,7 @@ function handleClaimQuestReward(sheet, dataSheet, payload) {
   if (questId === 'quest_perfect') completed = hadPerfect;
   if (questId === 'quest_10wrong') {
     const state = JSON.parse(props.getProperty('WRONGBOOK_REMOVED_' + userKey) || '{}');
-    completed = state.day === day && Number(state.count) >= 10;
+    completed = state.day === day && Number(state.count) >= 5;
   }
   if (!completed) return jsonOut({ result: "error", message: "伺服器尚未記錄此任務已完成" });
   const data = sheet.getDataRange().getValues();
@@ -1015,7 +1012,7 @@ function handleCreateAssignment(sheet, payload) {
     taskType, timeLimitMin, targetCorrect
   } = payload;
   
-  if (!isTeacherName(createdBy)) {
+  if (!payload.authUser?.isTeacher && !verifyAdminToken_(payload.token) && !isTeacherName(createdBy)) {
     return jsonOut({ result: "error", success: false, error: "您不是老師，無法派卷" });
   }
   if (!title || !scope) {
@@ -1092,7 +1089,7 @@ function handleSubmitAssignment(sheet, assignmentSheet, userSheet, payload) {
     let form = '';
     for (let i = 1; i < users.length; i++) {
       if (canonicalKey_(users[i][0]) !== studentKey) continue;
-      const match = String(users[i][0] || '').match(/(?:^|\\s)([4-6])[A-Z]\\d+\\s*/i);
+      const match = String(users[i][0] || '').match(/(?:^|\s)([4-6])[A-Z]\d+\s*/i);
       if (match) form = match[1];
       break;
     }
@@ -1128,8 +1125,18 @@ function handleSubmitAssignment(sheet, assignmentSheet, userSheet, payload) {
     new Date(),
     speedrunPassed
   ]);
-  
-  return jsonOut({ result: "success" });
+
+  // Standard assignments also run submit_game on the client, so grant a
+  // completion coin bonus here; speedruns run standalone and receive XP too.
+  const rewardCoins = 15 + (speedrunPassed === true ? 15 : 0);
+  const rewardXP = isSpeedrun ? tt : 0;
+  const rewardCum = isSpeedrun ? sc : 0;
+  if (userSheet && typeof updateUserStats === 'function') {
+    const dateStr = Utilities.formatDate(new Date(), "GMT+8", "yyyy-MM-dd");
+    updateUserStats(userSheet, studentName, rewardXP, dateStr, rewardCoins, false, rewardCum);
+  }
+
+  return jsonOut({ result: "success", rewardCoins, rewardXP, speedrunPassed });
 }
 
 /* 6-3. 老師查看任務成績單 */
@@ -1542,25 +1549,27 @@ function getHomeData_(userParam, canViewClassData, payload, doc) {
   // 🆕 全班錯題本聚合（給教師儀表板「班級易錯題 Top 10」用）
   // 結構：{ 學生原始全名: { 題目ID: { wrongCount, correctStreak, ... } } }
   const wrongBookAll = {};
-  for (let i = 1; i < wrongBookData.length; i++) {
-    const row = wrongBookData[i];
-    const sName = String(row[0] || '').trim();
-    const qId = row[1] ? String(row[1]) : '';
-    if (!sName || !qId) continue;
-    if (!wrongBookAll[sName]) wrongBookAll[sName] = {};
-    wrongBookAll[sName][qId] = {
-      correctStreak: Number(row[3]) || 0,
-      wrongCount:    Number(row[4]) || 0,
-      addedAt:       row[5] ? new Date(row[5]).getTime() : 0,
-      lastWrongAt:   row[6] ? new Date(row[6]).getTime() : 0,
-      lastReviewAt:  row[7] ? new Date(row[7]).getTime() : 0
-    };
+  if (canViewClassData) {
+    for (let i = 1; i < wrongBookData.length; i++) {
+      const row = wrongBookData[i];
+      const sName = String(row[0] || '').trim();
+      const qId = row[1] ? String(row[1]) : '';
+      if (!sName || !qId) continue;
+      if (!wrongBookAll[sName]) wrongBookAll[sName] = {};
+      wrongBookAll[sName][qId] = {
+        correctStreak: Number(row[3]) || 0,
+        wrongCount:    Number(row[4]) || 0,
+        addedAt:       row[5] ? new Date(row[5]).getTime() : 0,
+        lastWrongAt:   row[6] ? new Date(row[6]).getTime() : 0,
+        lastReviewAt:  row[7] ? new Date(row[7]).getTime() : 0
+      };
+    }
   }
 
   const currentUserName = userParam;
   let currentStudentForm = "";
   const formForName = function(name) {
-    const match = String(name || '').match(/(?:^|\\s)([4-6])[A-Z]\\d+\\s*/i);
+    const match = String(name || '').match(/(?:^|\s)([4-6])[A-Z]\d+\s*/i);
     return match ? match[1] : "";
   };
   for (let i = 1; i < userData.length; i++) {
@@ -1609,10 +1618,19 @@ function getHomeData_(userParam, canViewClassData, payload, doc) {
   let dailyChallenge = null;
   let dailyRewardPaid = null;
   if (payload.authUser?.sub) {
-    const {completedQuestions} = dailyQuestProgress_(filteredRecords, userKey, day);
-    const claimKey = 'QUEST_CLAIM_' + questOwnerKey_(payload.authUser) + '_quest_60q';
-    dailyChallenge = {day, completedQuestions, claimed:PropertiesService.getScriptProperties().getProperty(claimKey) === day};
-    const playerRow = userData.findIndex((row, i) => i > 0 && row[0] === userParam);
+    const props = PropertiesService.getScriptProperties();
+    const owner = questOwnerKey_(payload.authUser);
+    const { completedQuestions, hadPerfect } = dailyQuestProgress_(filteredRecords, userKey, day);
+    let wrongState = {};
+    try { wrongState = JSON.parse(props.getProperty('WRONGBOOK_REMOVED_' + owner) || '{}'); } catch (_) {}
+    const wrongReviewed = wrongState.day === day ? (Number(wrongState.count) || 0) : 0;
+    const quests = {
+      quest_60q: props.getProperty('QUEST_CLAIM_' + owner + '_quest_60q') === day,
+      quest_perfect: props.getProperty('QUEST_CLAIM_' + owner + '_quest_perfect') === day,
+      quest_10wrong: props.getProperty('QUEST_CLAIM_' + owner + '_quest_10wrong') === day
+    };
+    dailyChallenge = { day, completedQuestions, hadPerfect, wrongReviewed, claimed: quests.quest_60q, quests };
+    const playerRow = userData.findIndex((row, i) => i > 0 && canonicalKey_(row[0]) === userKey);
     if (playerRow > 0 && userSheet.getRange(1, PET_ROOM_COLUMN_).getValue() === PET_ROOM_HEADER_) {
       try {
         const room = JSON.parse(userSheet.getRange(playerRow + 1, PET_ROOM_COLUMN_).getValue() || 'null');

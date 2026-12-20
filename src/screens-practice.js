@@ -60,14 +60,23 @@ function FlashCard({ sessionId, mode, reviewAttempt, study, onNext,
     onSubmit(isCorrect, item.text, item.origIdx, false, shuffledData.map(option => option.origIdx), confidence);
   }, [showAnswer, isSkipping, data, onSubmit, soundEnabled, comboCount, shuffledData, confidence, mode, sessionId, study, reviewAttempt]);
 
+  const showStudyDetail = Boolean(study && showAnswer && (isAnswerCorrect === false || confidence === 'guess' || confidence === 'unsure'));
+
   useEffect(() => {
     const onKey = (e) => {
       if (showQuitConfirm) {
         if (e.key === 'Escape') setShowQuitConfirm(false);
         return;
       }
-      if (showAnswer || !shuffledData.length) return;
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (showStudyDetail) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          onNext?.();
+        }
+        return;
+      }
+      if (showAnswer || !shuffledData.length) return;
 
       const letterIdx = ['a','b','c','d','e','f'].indexOf(e.key.toLowerCase());
       const numIdx = ['1','2','3','4','5','6'].indexOf(e.key);
@@ -79,7 +88,7 @@ function FlashCard({ sessionId, mode, reviewAttempt, study, onNext,
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [showQuitConfirm, showAnswer, shuffledData, handleOptionClick]);
+  }, [showQuitConfirm, showStudyDetail, showAnswer, shuffledData, handleOptionClick, onNext]);
 
   const handleRefreshImages = useCallback(() => {
     const urls = collectImageUrls(data);
@@ -339,14 +348,16 @@ function FlashCard({ sessionId, mode, reviewAttempt, study, onNext,
         </div>
       </div>
 
-      {study && showAnswer && isAnswerCorrect === false && (
+      {showStudyDetail && (
         <section aria-live="polite" className="my-3 p-4 text-left rounded-2xl bg-blue-50 dark:bg-blue-950 text-blue-950 dark:text-blue-100">
-          <h3 className="font-bold">正確答案 · {String.fromCharCode(65 + shuffledData.indexOf(correct))}　{formatText(correct?.text || '')}</h3>
+          <h3 className="font-bold">
+            {isAnswerCorrect ? '✓ 答對（再確認正解與詳解）' : '正確答案'} · {String.fromCharCode(65 + shuffledData.indexOf(correct))}　{formatText(correct?.text || '')}
+          </h3>
           {correct?.img && <LoadingImage src={correct.img} alt="正確選項" className="max-h-40 object-contain bg-white" />}
-          <OptionFeedback question={data} index={shuffledData[selectedIdx]?.origIdx} />
+          {!isAnswerCorrect && <OptionFeedback question={data} index={shuffledData[selectedIdx]?.origIdx} />}
           <p className="whitespace-pre-line mt-2">{formatText(data.explanation || data.hint || '暫未有詳解，請對照上方標示的正確選項。')}</p>
           {data.explanation_img && <LoadingImage src={data.explanation_img} alt="解釋圖片" className="max-h-64 object-contain bg-white" />}
-          <button type="button" autoFocus className="mt-3 w-full bg-blue-700 text-white min-h-11 rounded-xl font-bold" onClick={onNext}>
+          <button type="button" className="mt-3 w-full bg-blue-700 text-white min-h-11 rounded-xl font-bold" onClick={onNext}>
             {currentIndex + 1 === totalCount ? '查看結果' : '下一題 →'}
           </button>
         </section>

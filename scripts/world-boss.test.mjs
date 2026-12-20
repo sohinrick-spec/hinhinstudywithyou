@@ -622,3 +622,116 @@ test('daily submission credits food and bonus once and confirms a lost response 
   assert.equal(food(),2);
   assert.equal(ctx.dailyQuestProgress_(scores.rows.slice(1),user.name,date).completedQuestions,10);
 });
+
+test('teacher whitelist, server doubleXP charges and doPost gates enforce rules',()=>{
+  const backend=fs.readFileSync('backend/MainBackend_Unified.gs','utf8');
+  class FullSheet extends Sheet {
+    getLastColumn(){ return this.rows[0]?.length || 0; }
+    getDataRange(){ return {getValues:()=>this.rows}; }
+  }
+  const userSheet=new FullSheet([
+    ['Name','XP','Date','Streak','Coins','Shields','DoubleXP','Skip','Cum'],
+    ['4A01 Ada',100,'2026-12-19',2,300,1,0,0,50]
+  ]);
+  const assignSheet=new FullSheet([['Id','Title','Scope','Count','Due','By','At','Active','TargetForm','TargetStudents','Rec','RecEnd','TaskType','TimeLimitMin','TargetCorrect','Parent']]);
+  const wrongSheet=new FullSheet([['Name','Id','Cat','Streak','Wrong','Added','LastWrong','LastReview','Note'],['4A01 Ada','q1','Ch.2',0,1,new Date(),new Date(),'','']]);
+  const doc={
+    getSheetByName:n=>n==='Users'?userSheet:n==='Assignments'?assignSheet:n==='WrongBook'?wrongSheet:new FullSheet([['T','N','S','Tot','Ms','Acc','M','D','Sc']]),
+    insertSheet:()=>new FullSheet([['Header']])
+  };
+  const env=vm.createContext({
+    SHEET_ID:'sheet-1',
+    Utilities:{
+      formatDate:()=>'2026-12-20',
+      DigestAlgorithm:{SHA_256:'sha256'},
+      computeDigest:(_a,s)=>Buffer.from(String(s)),
+      base64EncodeWebSafe:b=>Buffer.from(b).toString('base64url')
+    },
+    PropertiesService:{getScriptProperties:()=>({getProperty:()=>null,setProperty(){}})},
+    SpreadsheetApp:{openById:()=>doc,flush(){}},
+    LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},
+    PET_ROOM_COLUMN_:10,PET_ROOM_HEADER_:'PetRoomV1',
+    ContentService:{
+      MimeType:{JSON:'application/json'},
+      createTextOutput:text=>({body:JSON.parse(text),getContent:()=>text,setMimeType(){return this;}})
+    },
+    verifyGoogleCredential_:()=>null,
+    weeklyImprovement_:()=>[],
+    verifyAppSession_:token=>token==='teacher'?{name:' chi hin so ',sub:'sub-t',isTeacher:true}:{name:'4A01 Ada',sub:'sub-s',isTeacher:false}
+  });
+  vm.runInContext(backend.slice(0,backend.indexOf('function studyProgress_')),env);
+
+  assert.equal(env.isTeacherName('Chi Hin So'),true);
+  assert.equal(env.isTeacherName('  Siu Yi Koo '),true);
+  assert.equal(env.isTeacherName('Cheung Sir'),false);
+
+  const post=(action,appSession='student',extra={})=>env.doPost({
+    postData:{contents:JSON.stringify({action,appSession,...extra})}
+  }).body;
+  assert.equal(post('wrongbook_reward').error,'Unsupported action');
+  assert.equal(post('create_assignment','student',{title:'Test',scope:'Ch.2',questionCount:5}).success,false);
+  const created=post('create_assignment','teacher',{title:'Quiz',scope:'Ch.2',questionCount:5});
+  assert.equal(created.result,'success');
+
+  const bought=env.handlePurchase(userSheet,{name:'4A01 Ada',item:'doubleXP'}).body;
+  assert.deepEqual({...bought},{result:'success',newCoins:100});
+  assert.equal(userSheet.rows[1][6],20);
+
+  env.updateUserStats(userSheet,'4A01 Ada',15,'2026-12-20',15,true,15);
+  assert.equal(userSheet.rows[1][1],130);
+  assert.equal(userSheet.rows[1][6],5);
+  env.updateUserStats(userSheet,'4A01 Ada',10,'2026-12-20',10,true,10);
+  assert.equal(userSheet.rows[1][1],145);
+  assert.equal(userSheet.rows[1][6],0);
+
+  const home=env.getHomeData_('4A01 Ada',false,{authUser:{name:'4A01 Ada',sub:'sub-s'}},doc).body;
+  assert.deepEqual({...home.wrongBookAll},{});
+  assert.equal(Object.keys(home.wrongBook).length,1);
+  assert.deepEqual({...home.dailyChallenge.quests},{quest_60q:false,quest_perfect:false,quest_10wrong:false});
+});
+
+test('PetRoom protects absent bonds with shield, caps loss at 20, reads cached pool and prunes expired receipts',()=>{
+  const now=Date.now();
+  const todayDay=Math.floor(Date.parse('2026-12-20T00:00:00Z')/86400000);
+  const initialRoom={
+    subject:'sub-a',version:1,day:5,loginDay:todayDay-3,
+    owned:['mochi'],bonds:[50],peakBonds:[50],food:0,
+    surprise:['0'],challenge:null,lastQuestionId:'',
+    arenaRewards:[{id:'old',expires:now-1000},{id:'keep',expires:now+60000}],
+    arenaSettlements:[{id:'old',expires:now-1}],
+    campaignReceipts:[{id:'old',expires:now-1},{id:'keep',expires:now+60000}]
+  };
+  const makeUsers=shields=>new Sheet([[...Array(9),'PetRoomV1'],['Ada',10,'',1,100,shields,0,0,0,JSON.stringify(initialRoom)]]);
+  const cacheStore=new Map([
+    ['boss_idx',JSON.stringify({prefix:'c_',ids:[['q-cache',0]]})],
+    ['c_0',JSON.stringify([{id:'q-cache',text:'Cell?',correct:1,options:[{index:0,text:'A'},{index:1,text:'B'},{index:2,text:'C'},{index:3,text:'D'}]}])]
+  ]);
+  const ctx=vm.createContext({
+    BOSS_INDEX_KEY_:'boss_idx',
+    SpreadsheetApp:{flush(){}},
+    CacheService:{getScriptCache:()=>({get:k=>cacheStore.get(k)||null})},
+    Utilities:{formatDate:()=>'2026-12-20'},
+    canonicalKey_:s=>s, sameStudent_:(a,b)=>a===b, findExactCell_:()=>null,
+    studyOwnerKey_:u=>u.sub, jsonOut:body=>({body})
+  });
+  vm.runInContext([fs.readFileSync('src/room-catalog.js','utf8'),fs.readFileSync('backend/PetRoom.gs','utf8')].join('\n'),ctx);
+
+  const cachedQ=ctx.pickPetQuestion_(null,'');
+  assert.equal(cachedQ.id,'q-cache');
+  assert.equal(cachedQ.correctIndex,1);
+
+  const shieldedSheet=makeUsers(3);
+  ctx.handlePetRoom_(shieldedSheet,{authUser:{name:'Ada',sub:'sub-a'},command:'get'},new Sheet([['id']]));
+  assert.equal(shieldedSheet.rows[1][5],3);
+  const savedProtected=JSON.parse(shieldedSheet.rows[1][9]);
+  assert.equal(savedProtected.bonds[0],50);
+  assert.equal(savedProtected.arenaRewards.length,1);
+  assert.equal(savedProtected.arenaSettlements.length,0);
+  assert.equal(savedProtected.campaignReceipts.length,1);
+
+  // Without shields over a 5-day gap (loginDay = todayDay - 6 -> missed = 5), decay is capped at 20 (50 -> 30).
+  const unshieldedRoom={...initialRoom,loginDay:todayDay-6};
+  const bareSheet=new Sheet([[...Array(9),'PetRoomV1'],['Ada',10,'',1,100,0,0,0,0,JSON.stringify(unshieldedRoom)]]);
+  ctx.handlePetRoom_(bareSheet,{authUser:{name:'Ada',sub:'sub-a'},command:'get'},new Sheet([['id']]));
+  assert.equal(JSON.parse(bareSheet.rows[1][9]).bonds[0],30);
+});

@@ -15,7 +15,7 @@ const CONFIG = {
   GOOGLE_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbxpig3FZWvjw1vtv-bZFYrHHcspYBNr85v8H5KuK3DPctNzN5vjRDg7CcpHlefnRQ3u6Q/exec',
   GOOGLE_CLIENT_ID: '1009693128680-5g65g888ss72cqr8dkdl84ci77rc7qv1.apps.googleusercontent.com',
   ALLOWED_EMAIL_DOMAIN: '@tcss.edu.hk',
-  TEACHER_NAMES: ['Chi Hin So'],
+  TEACHER_NAMES: ['Chi Hin So', 'Siu Yi Koo'],
   VIDEO_UNLOCK_THRESHOLD: 80,
   VIDEO_COMPLETE_THRESHOLD: 90,
   TICK_MS: 1000,

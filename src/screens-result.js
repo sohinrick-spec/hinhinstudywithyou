@@ -228,7 +228,7 @@ const ReviewItem = memo(function ReviewItem({ idx, res, onCards, isExpanded, onT
   );
 });
 
-function ResultScreen({ results, pool, onSimilar, onCards, invalidCount = 0, onRestart, totalTime, leaderboardData, userName, loadingRank, debugInfo, isGuest, pendingSubmitCount, scope, isWrongBookMode, wrongBookRemovedCount, wrongBookCoinsEarned = 0, currentRunSubmittedAt, isDailyPlan, dailyRewardStatus }) {
+function ResultScreen({ results, pool, onSimilar, onCards, invalidCount = 0, onRestart, totalTime, leaderboardData, userName, loadingRank, debugInfo, isGuest, pendingSubmitCount, scope, isWrongBookMode, wrongBookRemovedCount, wrongBookCoinsEarned = 0, currentRunSubmittedAt, isDailyPlan, dailyRewardStatus, cheatReport = null }) {
   const [showDebug, setShowDebug] = useState(false);
   const [expanded, setExpanded] = useState(new Set());
   const [imgRefreshKey, setImgRefreshKey] = useState(0);
@@ -338,13 +338,24 @@ function ResultScreen({ results, pool, onSimilar, onCards, invalidCount = 0, onR
                 <i className="fas fa-trophy text-4xl text-yellow-600 dark:text-yellow-400"></i>
               </div>
               <h2 className="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-2">{isDailyPlan ? '個人化溫習結果' : '練習完成！'}</h2>
-              {dailyRewardStatus && <DailyRewardNotice status={dailyRewardStatus} />}
-
-              {pendingSubmitCount > 0 && isRecorded && (
-                <div className="bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 rounded-lg p-3 mt-4 mb-4 text-sm text-amber-700 dark:text-amber-300">
-                  <i className="fas fa-cloud-arrow-up mr-1"></i>
-                  目前有 {pendingSubmitCount} 筆成績正在等待網路恢復後自動上傳…
+              {cheatReport?.isSuspicious ? (
+                <div role="alert" className="bg-rose-50 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-800 rounded-xl p-3 mt-3 mb-4 text-left text-sm text-rose-800 dark:text-rose-200">
+                  <div className="font-bold mb-1">🚫 本次練習未記入成績、金幣及排行榜</div>
+                  <ul className="list-disc pl-5 text-xs space-y-0.5">
+                    {cheatReport.reasons.map((r, i) => <li key={i}>{r}</li>)}
+                  </ul>
                 </div>
+              ) : (
+                <>
+                  {dailyRewardStatus && <DailyRewardNotice status={dailyRewardStatus} />}
+
+                  {pendingSubmitCount > 0 && isRecorded && (
+                    <div className="bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 rounded-lg p-3 mt-4 mb-4 text-sm text-amber-700 dark:text-amber-300">
+                      <i className="fas fa-cloud-arrow-up mr-1"></i>
+                      目前有 {pendingSubmitCount} 筆成績正在等待網路恢復後自動上傳…
+                    </div>
+                  )}
+                </>
               )}
             </>
           )}

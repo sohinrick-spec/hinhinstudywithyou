@@ -201,6 +201,13 @@ function mergeQuestionBank(liveQuestions, supplement, questionCorrections) {
   });
 }
 
+async function parseJsonResponse_(res) {
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.message || data?.error || `HTTP ${res.status}`);
+  if (!data || typeof data !== 'object') throw new Error('伺服器回應格式異常');
+  return data;
+}
+
 const api = {
   setGoogleCredential(token) {
     if (!token) return;
@@ -244,7 +251,7 @@ const api = {
   isAdminUnlocked() {
     return !!__ADMIN_TOKEN__;
   },
-  async fetchQuestions() {
+  async fetchQuestions({ onBaseReady } = {}) {
     const readBank = async () => {
       try {
         const response = await fetch(CONFIG.QUESTION_API_URL, { signal: AbortSignal.timeout?.(20000) });
@@ -253,8 +260,8 @@ const api = {
         return Array.isArray(rows) && rows.some(isQuestionComplete) ? rows.filter(Boolean) : null;
       } catch { return null; }
     };
-    const [live, pastPaperQuestions, questionCorrections] = await Promise.all([
-      readBank(),
+    const livePromise = readBank();
+    const [pastPaperQuestions, questionCorrections] = await Promise.all([
       fetch('./assets/past-paper-mcq/questions.json')
         .then(response => {
           if (!response.ok) throw new Error('Past-paper question snapshot unavailable');
@@ -272,9 +279,19 @@ const api = {
     let cache, saved;
     try {
       cache = await caches.open('bio-questions-v1');
-      if (!live || !pastPaperQuestions.length) saved = await (await cache.match(cacheKey))?.json();
+      saved = await (await cache.match(cacheKey))?.json();
     } catch { /* Private browsing can disable persistent storage. */ }
     const cached = Array.isArray(saved) ? saved : [];
+    const baseSource = cached.length ? cached : pastPaperQuestions;
+    if (onBaseReady && baseSource.length) {
+      const baseBank = mergeQuestionBank(cached, pastPaperQuestions, questionCorrections);
+      if (baseBank.length) {
+        baseBank.source = cached.length ? 'saved' : 'papers';
+        onBaseReady(baseBank);
+      }
+    }
+
+    const live = await livePromise;
     const liveQuestions = live || cached;
     const supplement = pastPaperQuestions.length ? pastPaperQuestions : cached;
     if (!liveQuestions.length && !supplement.length) throw new Error('題庫暫時無法載入，請連線後重試。');
@@ -305,35 +322,35 @@ const api = {
   },
   async buyItem({ name, item }) {
     const res = await postMainApi_({ action: "buy_item", name, item });
-    return res.json();
+    return parseJsonResponse_(res);
+  },
+  useSkipCard() {
+    return postCheckedMainApi_({ action: "use_skip_card" });
   },
   syncUser() {
-    return postCheckedMainApi_({ action: "use_skip_card" });
+    return this.useSkipCard();
   },
   async claimQuestReward({ questId }) {
     const res = await postMainApi_({ action: "claim_quest_reward", questId });
-    return res.json();
-  },
-  wrongBookReward({ questionId }) {
-    return postMainApi_({ action: "wrongbook_reward", questionId });
+    return parseJsonResponse_(res);
   },
   async createAssignment(payload) {
     const res = await postMainApi_({ action: "create_assignment", token: __ADMIN_TOKEN__, ...payload });
-    return res.json();
+    return parseJsonResponse_(res);
   },
   async submitAssignment(payload) {
     return postCheckedMainApi_({ action: "submit_assignment", ...payload });
   },
   async getAssignmentReport(assignmentId) {
     const res = await postMainApi_({ action: "get_assignment_report", token: __ADMIN_TOKEN__, assignmentId });
-    return res.json();
+    return parseJsonResponse_(res);
   },
   async toggleAssignment(assignmentId, active) {
-    return postMainApi_({ action: "toggle_assignment", token: __ADMIN_TOKEN__, assignmentId, active });
+    return postCheckedMainApi_({ action: "toggle_assignment", token: __ADMIN_TOKEN__, assignmentId, active });
   },
   async updateAssignment(payload) {
     const res = await postMainApi_({ action: "update_assignment", token: __ADMIN_TOKEN__, ...payload });
-    return res.json();
+    return parseJsonResponse_(res);
   },
   async fetchFlashcards() {
     if (this._flashcardDeckPromise) return this._flashcardDeckPromise;

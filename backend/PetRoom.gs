@@ -16,6 +16,31 @@ const PET_CATALOG_IDS_ = [
 const PET_CARE_ACTIONS_ = ['pet', 'brush', 'toy', 'call', 'playdate'];
 
 function pickPetQuestion_(pool, previousId) {
+  if (typeof CacheService !== 'undefined' && typeof BOSS_INDEX_KEY_ !== 'undefined') {
+    try {
+      const cache = CacheService.getScriptCache();
+      const index = JSON.parse(cache.get(BOSS_INDEX_KEY_) || 'null');
+      if (index?.ids?.length) {
+        const entries = index.ids.filter(([id]) => id !== previousId);
+        const pick = (entries.length ? entries : index.ids)[Math.floor(Math.random() * (entries.length || index.ids.length))];
+        const chunk = pick && JSON.parse(cache.get(index.prefix + pick[1]) || '[]');
+        const q = Array.isArray(chunk) && chunk.find(item => item.id === pick[0]);
+        if (q && q.options?.length <= 4 && q.options.every((o, i) => o.index === i) &&
+            Number.isInteger(q.correct) && q.correct >= 0 && q.correct < q.options.length) {
+          return {
+            id: q.id,
+            prompt: q.text || '',
+            image: /^https:\/\/[^\s]+$/i.test(q.image || '') ? q.image : '',
+            options: q.options.map(o => ({
+              text: o.text || '',
+              image: /^https:\/\/[^\s]+$/i.test(o.image || '') ? o.image : ''
+            })),
+            correctIndex: q.correct
+          };
+        }
+      }
+    } catch (_) { /* Fallback to MCQ_Pool sheet scan when cache is cold or incompatible. */ }
+  }
   if (!pool || pool.getLastRow() < 2) return null;
   const headers = pool.getRange(1, 1, 1, pool.getLastColumn()).getValues()[0];
   const required = ['id', 'question', 'correctIndex', 'opt_0', 'opt_1', 'opt_2', 'opt_3'];
@@ -335,8 +360,14 @@ function handlePetRoom_(sheet, payload, pool, learningKind, campaignClaim) {
     state.challenge = null;
     state.surpriseUsed = false;
     if (missed) {
-      state.bonds = state.bonds.map(bond => Math.max(0, bond - 10 * missed));
-      message = `錯過 ${missed} 個香港日曆日，每隻寵物親密度扣減 ${10 * missed}（最低為 0）。`;
+      const shields = Math.max(0, Number(rows[index][5]) || 0);
+      if (shields >= missed) {
+        message = `🛡️ 防斷火盾牌已保護寵物免於缺席扣親密度（錯過 ${missed} 日）。`;
+      } else {
+        const penalty = Math.min(20, 10 * missed);
+        state.bonds = state.bonds.map(bond => Math.max(0, bond - penalty));
+        message = `錯過 ${missed} 個香港日曆日，每隻寵物親密度扣減 ${penalty}（最低為 0，單次最多扣 20）。`;
+      }
     }
     dirty = true;
   }
@@ -511,6 +542,10 @@ function handlePetRoom_(sheet, payload, pool, learningKind, campaignClaim) {
 
   state.peakBonds = state.bonds.map((bond, i) => Math.max(bond, previousPeaks[i] ?? 0));
   if (dirty || !hadPeaks || !hadBond100List) {
+    const nowMs = Date.now();
+    if (Array.isArray(state.arenaRewards)) state.arenaRewards = state.arenaRewards.filter(r => r && r.expires > nowMs);
+    if (Array.isArray(state.arenaSettlements)) state.arenaSettlements = state.arenaSettlements.filter(r => r && r.expires > nowMs);
+    if (Array.isArray(state.campaignReceipts)) state.campaignReceipts = state.campaignReceipts.filter(r => r && r.expires > nowMs);
     state.version++;
     if (coins !== originalCoins) {
       // Commit the debit and pet state together in one range write, preserving F:I.

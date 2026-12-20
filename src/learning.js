@@ -509,25 +509,54 @@ function DailyRewardNotice({status}) {
 }
 
 function DailyLearningCard({plan, start, resume, discard, study, toggle, signedIn, pet, claimExtra, challenge, refresh, rewardStatus}) {
-  const [claimStatus, setClaimStatus] = useState('');
-  const [claimBusy, setClaimBusy] = useState(false);
-  const [claimed, setClaimed] = useState(false);
-  async function claimChallenge() {
-    setClaimBusy(true);
+  const [claimStatus, setClaimStatus] = useState({});
+  const [claimBusy, setClaimBusy] = useState('');
+  const [claimedMap, setClaimedMap] = useState({});
+  async function claimChallenge(questId, rewardCoins) {
+    if (claimBusy) return;
+    setClaimBusy(questId);
     try {
-      const result = await claimExtra();
-      setClaimed(result.result === 'success' || !!result.duplicate);
-      setClaimStatus(result.result === 'success' ? '已領取 30 金幣及 100 XP' : result.message || '暫時未能領取');
+      const result = await claimExtra(questId);
+      const ok = result.result === 'success' || !!result.duplicate;
+      if (ok) setClaimedMap(prev => ({ ...prev, [questId]: true }));
+      setClaimStatus(prev => ({
+        ...prev,
+        [questId]: result.result === 'success' ? `已領取 ${rewardCoins} 金幣及 100 XP` : result.message || '暫時未能領取'
+      }));
     } catch {
-      setClaimStatus('未能連線，請稍後再試');
+      setClaimStatus(prev => ({ ...prev, [questId]: '未能連線，請稍後再試' }));
     } finally {
-      setClaimBusy(false);
+      setClaimBusy('');
     }
   }
   if (!plan) return null;
   const {questions, due, weak, confirm = 0, done, streak, last} = plan;
   const todayChallenge = challenge?.day === hkDay() ? challenge : null;
-  const canClaim = todayChallenge?.completedQuestions >= 60 && !claimed && !todayChallenge.claimed;
+  const serverClaimed = todayChallenge?.quests || { quest_60q: Boolean(todayChallenge?.claimed) };
+  const questRows = [
+    {
+      id: 'quest_60q',
+      label: '今日完成 60 題',
+      progress: todayChallenge ? `${Math.min(todayChallenge.completedQuestions || 0, 60)}/60` : '0/60',
+      ready: (todayChallenge?.completedQuestions || 0) >= 60,
+      reward: 30
+    },
+    {
+      id: 'quest_perfect',
+      label: '任一測驗達 100% 正確率',
+      progress: todayChallenge?.hadPerfect ? '1/1' : '0/1',
+      ready: Boolean(todayChallenge?.hadPerfect),
+      reward: 50
+    },
+    {
+      id: 'quest_10wrong',
+      label: '到期錯題重溫答對 5 題',
+      progress: todayChallenge ? `${Math.min(todayChallenge.wrongReviewed || 0, 5)}/5` : '0/5',
+      ready: (todayChallenge?.wrongReviewed || 0) >= 5,
+      reward: 40
+    }
+  ];
+  const claimableCount = questRows.filter(q => q.ready && !claimedMap[q.id] && !serverClaimed[q.id]).length;
   const count = questions.length;
   return <section className="bio-daily" data-draft={!!plan.draft} aria-label="今日計劃">
     {plan.source === 'saved' && <p className="ink-note" role="status">○ 使用上次儲存嘅題庫，部分圖片需連線。</p>}
@@ -568,16 +597,29 @@ function DailyLearningCard({plan, start, resume, discard, study, toggle, signedI
       <label><select aria-label="自主練習模式" value={study ? 'study' : 'quick'} onChange={e => toggle(e.target.value === 'study')}>
         <option value="study">學習模式</option><option value="quick">快速模式</option>
       </select><StudyIcon name="down"/></label>
-      <small>{study ? '答錯可睇詳解' : '自動跳到下一題'}<span> · 老師任務用快速模式</span>
+      <small>{study ? '答錯或估中可睇詳解' : '自動跳到下一題'}<span> · 老師任務用快速模式</span>
         {signedIn && count > 0 && <span className="bio-reward">重溫到期題答對加親密度。</span>}
       </small>
     </div>
     {signedIn && <details className="bio-challenge">
-      <summary>60 題自選挑戰{todayChallenge && ` · 已同步 ${Math.min(todayChallenge.completedQuestions, 60)}/60 題`}{(claimed || todayChallenge?.claimed) && ' · 已領取'}</summary>
-      <p>今日已同步嘅測驗累計達 60 題，可額外領取 30 金幣及 100 XP。</p>
+      <summary>每日額外挑戰{todayChallenge ? ` · 今日已同步 ${todayChallenge.completedQuestions || 0} 題` : ''}{claimableCount > 0 ? ` · ${claimableCount} 項可領獎` : ''}</summary>
+      <p>以下目標按今日已同步紀錄結算，各項獎勵每日可領一次（另加 100 XP）。</p>
       {!todayChallenge && <button type="button" onClick={() => refresh({fresh:true})}>刷新已同步進度</button>}
-      {canClaim && <button type="button" disabled={claimBusy} onClick={claimChallenge}>{claimBusy ? '確認中…' : '領取挑戰獎勵'}</button>}
-      <span role="status">{claimStatus}</span>
+      <div className="bio-challenge-list">
+        {questRows.map(q => {
+          const isClaimed = Boolean(claimedMap[q.id] || serverClaimed[q.id]);
+          const canClaim = q.ready && !isClaimed;
+          return <div key={q.id} className="bio-challenge-row">
+            <div><strong>{q.label}</strong><small>進度 {q.progress} · +{q.reward} 金幣 · +100 XP</small></div>
+            {isClaimed ? <span>已領取</span> : canClaim ? (
+              <button type="button" disabled={!!claimBusy} onClick={() => claimChallenge(q.id, q.reward)}>
+                {claimBusy === q.id ? '確認中…' : '領取'}
+              </button>
+            ) : <small>未達標</small>}
+            {claimStatus[q.id] && <span role="status">{claimStatus[q.id]}</span>}
+          </div>;
+        })}
+      </div>
     </details>}
   </section>;
 }

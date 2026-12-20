@@ -48,7 +48,10 @@ function useSubmissions(userName, isGuest, isOnline, toast, refetchLeaderboard, 
         try {
           if (payload.assignmentId != null) {
             const response = await api.submitAssignment(payload);
-            toast(response.duplicate ? '老師已收到這份功課' : '功課已提交', 'success', 3000);
+            const bonus = response.rewardCoins > 0
+              ? `（+${response.rewardCoins} 金幣${response.rewardXP ? `、+${response.rewardXP} XP` : ''}）`
+              : '';
+            toast(response.duplicate ? '老師已收到這份功課' : `功課已提交${bonus}`, 'success', 3500);
           } else {
             if (!payload.submissionId) {
               payload.submissionId = crypto.randomUUID();

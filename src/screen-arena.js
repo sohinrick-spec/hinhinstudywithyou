@@ -358,33 +358,34 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
     return () => { clearInterval(timer); controller.abort(); };
   }, [session, access, phase === 'finished' || phase === 'cancelled']);
 
-  // Legacy bond reward (1v1 winner)
+  // Settle wager coins first, then apply 1v1 winner pet bond reward sequentially so both never collide on GAS ScriptLock.
   React.useEffect(() => {
-    if (!reward || settlement) return;
-    let active = true;
-    setRewardStatus('saving');
-    postCheckedMainApi_({ action: 'pet_room', command: 'arena_reward', reward }).then(response => {
-      if (active) setRewardStatus(response.rewardPoints);
-    }).catch(() => { if (active) setRewardStatus('error'); });
-    return () => { active = false; };
-  }, [reward, settlement, rewardRetry]);
-
-  // Signed wager coin settlement (for all participants)
-  React.useEffect(() => {
-    if (phase !== 'finished' || !settlement) return;
+    if (phase !== 'finished') return;
     let active = true;
     const matchId = state?.matchId || '';
-    setSettleState(prev => ({ ...prev, status: 'saving', matchId }));
-    postCheckedMainApi_({ action: 'pet_room', command: 'arena_settle', settlement }).then(res => {
-      if (!active) return;
-      setSettleState({ status: 'done', coins: res.coins, delta: res.delta, matchId });
-      setAccess(prev => prev ? { ...prev, coins: res.coins, ticket: res.ticket || prev.ticket } : prev);
-      onWalletChange?.({ fresh: true });
-    }).catch(() => {
-      if (active) setSettleState(prev => ({ ...prev, status: 'error', matchId }));
-    });
+    const claimBondReward = () => {
+      if (!reward) return;
+      setRewardStatus('saving');
+      postCheckedMainApi_({ action: 'pet_room', command: 'arena_reward', reward }).then(response => {
+        if (active) setRewardStatus(response.rewardPoints);
+      }).catch(() => { if (active) setRewardStatus('error'); });
+    };
+    if (settlement) {
+      setSettleState(prev => ({ ...prev, status: 'saving', matchId }));
+      postCheckedMainApi_({ action: 'pet_room', command: 'arena_settle', settlement }).then(res => {
+        if (!active) return;
+        setSettleState({ status: 'done', coins: res.coins, delta: res.delta, matchId });
+        setAccess(prev => prev ? { ...prev, coins: res.coins, ticket: res.ticket || prev.ticket } : prev);
+        claimBondReward();
+        onWalletChange?.({ fresh: true });
+      }).catch(() => {
+        if (active) setSettleState(prev => ({ ...prev, status: 'error', matchId }));
+      });
+    } else if (reward) {
+      claimBondReward();
+    }
     return () => { active = false; };
-  }, [phase, settlement, state?.matchId, rewardRetry]);
+  }, [phase, settlement, reward, state?.matchId, rewardRetry]);
 
   const roundImages = JSON.stringify([state?.question?.image, ...(state?.question?.optionImages ?? [])].filter(Boolean));
   const clockReady = clock !== null;
@@ -989,8 +990,8 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
             </div>
           )}
 
-          {/* 舊版 1v1 親密度獎勵顯示 */}
-          {reward && !state.settlement && <div className="pet-arena-reward-box" aria-live="polite">
+          {/* 1v1 勝方寵物親密度獎勵顯示 */}
+          {reward && <div className="pet-arena-reward-box" aria-live="polite">
             {rewardStatus === 'saving' || rewardStatus === null ? '✨ 正在儲存親密度獎勵…'
               : rewardStatus === 'error' ? <button type="button" onClick={() => setRewardRetry(attempt => attempt + 1)}>重試領取親密度</button>
               : rewardStatus === 0 ? '出戰寵物的親密度或對戰獎勵已達上限' : `💖 ${petLabel(me.pet)} 親密度 +${rewardStatus}`}

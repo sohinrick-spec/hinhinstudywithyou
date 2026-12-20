@@ -519,3 +519,7 @@
 .bio-plan-details summary,.bio-challenge summary {cursor:pointer;font-weight:700}
 .bio-plan-details[open] > :not(summary),.bio-challenge[open] > :not(summary) {margin-top:6px}
 .bio-challenge button {padding:4px 10px;border:1px solid var(--ui-border);border-radius:8px}
+.bio-challenge-list {display:grid;gap:6px;margin-top:8px}
+.bio-challenge-row {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 8px;border:1px solid var(--ui-border);border-radius:10px}
+.bio-challenge-row > div {display:grid;gap:2px}
+.bio-challenge-row small {color:var(--ui-muted,#64748b);font-size:12px}

@@ -358,20 +358,15 @@ function useQuestionPool() {
     const id=++generation.current;
     setLoading(true);
     setError(null);
-    // Start the live refresh immediately. A prior complete bank can be used
-    // while Apps Script wakes up, without replacing an active practice run.
     let settled=false;
-    if (id===1 && window.caches) {
-      caches.open('bio-questions-v1').then(cache=>cache.match('./assets/mcq-bank-v1'))
-        .then(response=>response?.json()).then(rows=>{
-          if (!settled && id===generation.current && Array.isArray(rows) && rows.some(isQuestionComplete)) {
-            setPool(rows);
-            setSource('saved');
-            setLoading(false);
-          }
-        }).catch(()=>{});
-    }
-    api.fetchQuestions()
+    api.fetchQuestions({
+      onBaseReady(rows) {
+        if (settled || id !== generation.current || !Array.isArray(rows) || !rows.some(isQuestionComplete)) return;
+        setPool(rows);
+        setSource(rows.source || 'papers');
+        setLoading(false);
+      }
+    })
       .then(data => {
         if (id!==generation.current) return;
         settled=true;
@@ -488,28 +483,34 @@ function useAntiCheat(gameState, currentIndex, isWrongBookMode) {
   const perQuestionTimesRef  = useRef([]);
   const hasWarnedRef         = useRef(false);
 
+  const hiddenAtRef          = useRef(0);
+
   useEffect(() => {
-    if (gameState !== 'playing' || isWrongBookMode) return;
+    if (gameState !== 'playing' || isWrongBookMode) {
+      hiddenAtRef.current = 0;
+      return;
+    }
 
     const handleVisibility = () => {
       if (document.hidden) {
+        hiddenAtRef.current = Date.now();
+      } else if (hiddenAtRef.current) {
+        const awayMs = Date.now() - hiddenAtRef.current;
+        hiddenAtRef.current = 0;
+        // Ignore transient focus blips (< 2s) such as OS notifications or split-view adjustments.
+        if (awayMs < 2000) return;
         setTabSwitchCount(c => c + 1);
-      } else if (CONFIG.ANTI_CHEAT.warnOnTabSwitch && !hasWarnedRef.current) {
-        toast('⚠️ 偵測到離開頁面！請勿切換視窗或查閱外部資料，否則本次成績可能不被記錄。', 'warning', 5000);
-        hasWarnedRef.current = true;
-        setTimeout(() => { hasWarnedRef.current = false; }, 10000);
+        if (CONFIG.ANTI_CHEAT.warnOnTabSwitch && !hasWarnedRef.current) {
+          toast('⚠️ 偵測到離開頁面！請勿切換視窗或查閱外部資料，否則本次成績可能不被記錄。', 'warning', 5000);
+          hasWarnedRef.current = true;
+          setTimeout(() => { hasWarnedRef.current = false; }, 10000);
+        }
       }
     };
 
-    const handleBlur = () => {
-      if (!document.hidden) setTabSwitchCount(c => c + 1);
-    };
-
     document.addEventListener('visibilitychange', handleVisibility);
-    window.addEventListener('blur', handleBlur);
     return () => {
       document.removeEventListener('visibilitychange', handleVisibility);
-      window.removeEventListener('blur', handleBlur);
     };
   }, [gameState, isWrongBookMode, toast]);
 
