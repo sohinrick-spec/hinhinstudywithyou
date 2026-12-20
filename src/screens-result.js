@@ -228,7 +228,7 @@ const ReviewItem = memo(function ReviewItem({ idx, res, onCards, isExpanded, onT
   );
 });
 
-function ResultScreen({ results, pool, onSimilar, onCards, invalidCount = 0, onRestart, totalTime, leaderboardData, userName, loadingRank, debugInfo, isGuest, pendingSubmitCount, scope, isWrongBookMode, wrongBookRemovedCount, wrongBookCoinsEarned = 0, currentRunSubmittedAt }) {
+function ResultScreen({ results, pool, onSimilar, onCards, invalidCount = 0, onRestart, totalTime, leaderboardData, userName, loadingRank, debugInfo, isGuest, pendingSubmitCount, scope, isWrongBookMode, wrongBookRemovedCount, wrongBookCoinsEarned = 0, currentRunSubmittedAt, isDailyPlan, dailyRewardStatus }) {
   const [showDebug, setShowDebug] = useState(false);
   const [expanded, setExpanded] = useState(new Set());
   const [imgRefreshKey, setImgRefreshKey] = useState(0);
@@ -337,7 +337,8 @@ function ResultScreen({ results, pool, onSimilar, onCards, invalidCount = 0, onR
               <div className="inline-block p-4 rounded-full bg-yellow-100 dark:bg-yellow-900/50 mb-4">
                 <i className="fas fa-trophy text-4xl text-yellow-600 dark:text-yellow-400"></i>
               </div>
-              <h2 className="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-2">練習完成！</h2>
+              <h2 className="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-2">{isDailyPlan ? '個人化溫習結果' : '練習完成！'}</h2>
+              {dailyRewardStatus && <DailyRewardNotice status={dailyRewardStatus} />}
 
               {pendingSubmitCount > 0 && isRecorded && (
                 <div className="bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 rounded-lg p-3 mt-4 mb-4 text-sm text-amber-700 dark:text-amber-300">
@@ -427,7 +428,7 @@ function ResultScreen({ results, pool, onSimilar, onCards, invalidCount = 0, onR
         )}
 
         <button onClick={onRestart} className="bg-indigo-600 dark:bg-indigo-700 hover:bg-indigo-700 dark:hover:bg-indigo-600 text-white font-bold py-3 px-8 rounded-xl shadow transition-colors">
-          {isWrongBookMode ? '回到主頁' : '再來一局'}
+          {isWrongBookMode || isDailyPlan ? '回到主頁' : '再來一局'}
         </button>
       </div>
     </div>

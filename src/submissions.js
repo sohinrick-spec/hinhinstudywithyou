@@ -1,4 +1,4 @@
-function useSubmissions(userName, isGuest, isOnline, toast, refetchLeaderboard, currentRunScore, setCurrentRunSubmittedAt) {
+function useSubmissions(userName, isGuest, isOnline, toast, refetchLeaderboard, currentRunScore, setCurrentRunSubmittedAt, setDailyReward) {
   const scoreQueue = useMemo(() => {
     const key = userName && !isGuest && userName !== "訪客 (未登入)"
       ? 'bio_pending_scores:' + userName
@@ -54,12 +54,18 @@ function useSubmissions(userName, isGuest, isOnline, toast, refetchLeaderboard, 
               payload.submissionId = crypto.randomUUID();
               saveScoreQueue();
             }
-            await api.submitGame(payload);
+            const response = await api.submitGame(payload);
+            if (payload.dailyPlan && activeScoreQueue.current === scoreQueue && currentRunScore.current === payload) {
+              setDailyReward({run:payload.submissionId, status:response.dailyReward || 'unavailable'});
+            }
           }
           uploaded = true;
           if (currentRunScore.current === payload) setCurrentRunSubmittedAt(Date.now());
         } catch (error) {
           if (!error.serverRejected || (payload.assignmentId != null && !/未指派|不存在|已停止|資料無效|缺少/.test(error.message))) break;
+          if (payload.dailyPlan && activeScoreQueue.current === scoreQueue && currentRunScore.current === payload) {
+            setDailyReward({run:payload.submissionId, status:'rejected'});
+          }
           toast(`成績未獲接受：${error.message}`, "error", 5000);
         }
         scoreQueue.pending.shift();
@@ -70,10 +76,10 @@ function useSubmissions(userName, isGuest, isOnline, toast, refetchLeaderboard, 
     } finally {
       scoreQueue.sending = false;
       if (uploaded && activeScoreQueue.current === scoreQueue) {
-        refetchLeaderboard();
+        refetchLeaderboard({fresh:true});
       }
     }
-  }, [scoreQueue, isOnline, userName, toast, refetchLeaderboard, saveScoreQueue]);
+  }, [scoreQueue, isOnline, userName, toast, refetchLeaderboard, saveScoreQueue, setDailyReward]);
 
   useEffect(() => {
     if (!isOnline || !scoreQueue.key) return;

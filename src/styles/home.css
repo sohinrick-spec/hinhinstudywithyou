@@ -513,3 +513,9 @@
   .room-shop {font-size:13px}
   .room-tabs button {padding-inline:0}
 }
+
+.bio-plan-details {grid-column:1/-1}
+.bio-challenge {padding:8px 12px;border-top:1px solid var(--ui-border);font-size:13px}
+.bio-plan-details summary,.bio-challenge summary {cursor:pointer;font-weight:700}
+.bio-plan-details[open] > :not(summary),.bio-challenge[open] > :not(summary) {margin-top:6px}
+.bio-challenge button {padding:4px 10px;border:1px solid var(--ui-border);border-radius:8px}

@@ -367,6 +367,7 @@ function handleGameSubmit(dataSheet, userSheet, payload) {
   
   // The route holds the write lock through flush. Older clients omit the ID.
   const row = [now, name, score, total, time, accuracy, mode, dateStr, scope];
+  const daily = payload.dailyPlan === true && total <= 10;
   if (payload.submissionId) {
     if (!/^[a-zA-Z0-9_-]{16,80}$/.test(payload.submissionId)) return jsonOut({result:'error', message:'提交編號無效'});
     const key = studyOwnerKey_(payload.authUser) + ':' + payload.submissionId;
@@ -377,8 +378,13 @@ function handleGameSubmit(dataSheet, userSheet, payload) {
       col = width + 1;
       if (col > dataSheet.getMaxColumns()) dataSheet.insertColumnAfter(width);
       dataSheet.getRange(1, col).setValue('SubmissionId');
-    } else if (findExactCell_(dataSheet, col, key)) {
-      return jsonOut({result:'success', duplicate:true});
+    } else {
+      const existing = findExactCell_(dataSheet, col, key);
+      if (existing) {
+        if (!daily) return jsonOut({result:'success', duplicate:true});
+        const stored = dataSheet.getRange(existing.getRow(), 1, 1, 9).getValues()[0];
+        return finishGameSubmission_(userSheet, payload, stored[8] === '每日溫習', dailyRecordDay_(stored[7]), true);
+      }
     }
     while (row.length < col - 1) row.push('');
     row.push(key);
@@ -386,9 +392,25 @@ function handleGameSubmit(dataSheet, userSheet, payload) {
   dataSheet.appendRow(row);
   // 同時更新累計答對題目數（標準練習：+score）
   updateUserStats(userSheet, name, earnedXP, dateStr, coinsEarned, usedDoubleXP, score);
-  if (payload.dailyPlan === true && total <= 10) grantLearningReward_(userSheet, payload.authUser, 'daily');
-  
-  return jsonOut({ "result": "success" });
+  return finishGameSubmission_(userSheet, payload, daily, dateStr, false);
+}
+
+function finishGameSubmission_(sheet, payload, daily, date, duplicate) {
+  if (!daily) return jsonOut(duplicate ? {result:'success', duplicate:true} : {result:'success'});
+  const today = Utilities.formatDate(new Date(), 'Asia/Hong_Kong', 'yyyy-MM-dd');
+  if (date !== today) return jsonOut({result:'success', duplicate, dailyReward:'expired'});
+
+  // A retry may follow a successful write whose response was lost. The
+  // receipt lives in the same write as the coin and food balances.
+  try {
+    const reward = JSON.parse(handlePetRoom_(sheet, {
+      authUser:payload.authUser, command:'get', submissionId:payload.submissionId
+    }, [], 'daily').getContent());
+    return jsonOut({result:'success', duplicate, dailyReward:reward.dailyReward || 'unavailable'});
+  } catch (error) {
+    console.warn('Daily study reward pending:', error.message);
+    return jsonOut({result:'error', retryable:true, message:'每日獎勵待同步，稍後重試'});
+  }
 }
 
 function updateUserStats(sheet, name, newQuestions, todayStr, coinsEarned, usedDoubleXP, cumulativeIncrement) {
@@ -848,6 +870,28 @@ function handleUseSkipCard(sheet, payload) {
   return jsonOut({ result: "success", skipCards: remaining - 1 });
 }
 
+function questOwnerKey_(auth) {
+  return Utilities.base64EncodeWebSafe(
+    Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, auth.sub)
+  ).replace(/=+$/g, '').slice(0, 32);
+}
+
+function dailyRecordDay_(value) {
+  return value instanceof Date ? Utilities.formatDate(value, 'Asia/Hong_Kong', 'yyyy-MM-dd') : String(value || '');
+}
+
+function dailyQuestProgress_(rows, userKey, day) {
+  let completedQuestions = 0;
+  let hadPerfect = false;
+  for (const row of rows) {
+    if (canonicalKey_(row[1]) !== userKey || dailyRecordDay_(row[7]) !== day) continue;
+    const total = Number(row[3]) || 0;
+    completedQuestions += total;
+    if (total > 0 && Number(row[2]) === total) hadPerfect = true;
+  }
+  return {completedQuestions, hadPerfect};
+}
+
 // Reward amounts and daily claim limits are controlled by the server.
 function handleClaimQuestReward(sheet, dataSheet, payload) {
   const rewards = { quest_60q: 30, quest_perfect: 50, quest_10wrong: 40 };
@@ -857,28 +901,16 @@ function handleClaimQuestReward(sheet, dataSheet, payload) {
   }
   const auth = payload.authUser;
   const day = Utilities.formatDate(new Date(), "GMT+8", "yyyy-MM-dd");
-  const userKey = Utilities.base64EncodeWebSafe(
-    Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, auth.sub)
-  ).replace(/=+$/g, '').slice(0, 32);
+  const userKey = questOwnerKey_(auth);
   const props = PropertiesService.getScriptProperties();
   const claimKey = 'QUEST_CLAIM_' + userKey + '_' + questId;
   if (props.getProperty(claimKey) === day) {
     return jsonOut({ result: "error", duplicate: true, message: "今日已領取此獎勵" });
   }
 
-  let completedQuestions = 0;
-  let hadPerfect = false;
   const recordLastRow = dataSheet.getLastRow();
-  if (recordLastRow > 1) {
-    const rows = dataSheet.getRange(2, 1, recordLastRow - 1, 8).getValues();
-    for (let i = 0; i < rows.length; i++) {
-      if (canonicalKey_(rows[i][1]) !== canonicalKey_(payload.name) || String(rows[i][7]) !== day) continue;
-      const score = Number(rows[i][2]) || 0;
-      const total = Number(rows[i][3]) || 0;
-      completedQuestions += total;
-      if (total > 0 && score === total) hadPerfect = true;
-    }
-  }
+  const rows = recordLastRow > 1 ? dataSheet.getRange(2, 1, recordLastRow - 1, 8).getValues() : [];
+  const {completedQuestions, hadPerfect} = dailyQuestProgress_(rows, canonicalKey_(payload.name), day);
   let completed = false;
   if (questId === 'quest_60q') completed = completedQuestions >= 60;
   if (questId === 'quest_perfect') completed = hadPerfect;
@@ -1573,7 +1605,23 @@ function getHomeData_(userParam, canViewClassData, payload, doc) {
     return canonicalKey_(row[0]) === userKey ? row.slice(0, 9) : [row[0], row[1]];
   });
 
+  const day = Utilities.formatDate(now, "GMT+8", "yyyy-MM-dd");
+  let dailyChallenge = null;
+  let dailyRewardPaid = null;
+  if (payload.authUser?.sub) {
+    const {completedQuestions} = dailyQuestProgress_(filteredRecords, userKey, day);
+    const claimKey = 'QUEST_CLAIM_' + questOwnerKey_(payload.authUser) + '_quest_60q';
+    dailyChallenge = {day, completedQuestions, claimed:PropertiesService.getScriptProperties().getProperty(claimKey) === day};
+    const playerRow = userData.findIndex((row, i) => i > 0 && row[0] === userParam);
+    if (playerRow > 0 && userSheet.getRange(1, PET_ROOM_COLUMN_).getValue() === PET_ROOM_HEADER_) {
+      try {
+        const room = JSON.parse(userSheet.getRange(playerRow + 1, PET_ROOM_COLUMN_).getValue() || 'null');
+        dailyRewardPaid = room?.subject === payload.authUser.sub && room.planDay === Math.floor(Date.parse(day) / 86400000);
+      } catch (_) {}
+    }
+  }
   const response = {
+    dailyChallenge, dailyRewardPaid,
     records: visibleRecords,
     improvement: weeklyImprovement_(filteredRecords, weekStartStr),
     users: visibleUsers,

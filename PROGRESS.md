@@ -2,6 +2,7 @@
 
 ## 最新摘要
 - 而家由邊個改緊：無
+- v116 發佈內容：結果頁顯示每日獎勵待同步、入帳、已領或未能確認；同一提交重試核對同筆入帳。薄弱章節要最少 4 道不同題，少樣本安排確認題，隔週優先用同概念另一題重測。首頁按狀態顯示開始、續做或查看結果；60 題挑戰顯示已同步題數及已領狀態。76 項測試、首頁渲染斷言、build 同 diff 檢查通過。已核對 origin/main `854f5ffa5021a6912ba731681ea648c73b4bfae8`。v115 正式版學生實測待重新登入，Chrome 當時顯示老師身份及需要重新連接。
 - v115 發佈內容：每日個人化計劃首次完成並同步加 60 金幣，保留寵物糧；首頁新增可收合嘅 60 題自選挑戰領獎入口。已核對 origin/main `330e291000243991b5a0fe1fed35ed1ccdf2218f`。73 項測試、build、diff 檢查通過；未實測學校帳戶領獎。
 - 已核對 origin/main（2026-12-20）：`6941f6e`（v113，本機同 origin/main 一致；Apps Script／Pages 未另行核對本次改動部署）。
 - v114（準備 commit 並 push，基於 origin/main `6941f6e`）：統一 MCQ_Pool 舊→新章節名遷移（40→32）。`src/utils.js` 新增 `LEGACY_CATEGORY_MAP` 同 `normalizeCategoryName()`（涵蓋全部 8 條舊→新對照及空白變體），並於 `computeChapterStats` 統一合併 `Ch.<N>` 同 `E<N>`（修復 `E4 生物工程的應用`／`E4 生物科技`／`E4` 分開計算）。`src/learning.js`（`readLearning`、`mergeLearning`、`buildDailyPlan`、`similarPractice`、`record`、`raidLearning`）、`src/campaign.js`（`campaignDraw`）、`src/api.js`（`mergeQuestionBank`）於讀取／合併時自動正規化，唔刪學生數據。`src/app.js` 篩選改用 regex 兼容 `E4` 無空格／`Ch. 11`。更新 `src/concepts.js`（Ch.11／Ch.13 標題）及 `apps/simulation/index.html`（Ch.11／E4 標題）。盤點所有後端表：`StudyProgress` 由前端讀取合併，`WorldBoss.gs`／arena 已用代碼 key，`AnswerLog_YYYYMM`／`QuestionStats`／`WrongBook`／`Data`／`Assignments`／`FlashcardProgress` 無以中文 `category` 做統計 key。`npm run check`（73/73，含新測試）、PvP（1/1）、build、`git diff --check` 通過。

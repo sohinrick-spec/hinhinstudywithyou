@@ -6,11 +6,16 @@ function reviewDueAt(entry) {
     [0,1,3,7,14][Math.min(4, stage)] * REVIEW_DAY : 0);
 }
 
-function buildDailyPlan(pool, book, history, now = Date.now()) {
-  const due = [], weak = [], mixed = [];
+function buildDailyPlan(pool, book, history, now = Date.now(), limit = 10) {
+  const due = [], weak = [], confirm = [], mixed = [];
   const byChapter = new Map();
-  for (const h of history) {
+  const seen = new Set();
+  for (const h of [...history].reverse()) {
     const cat = normalizeCategoryName(h.category);
+    if (h.id != null) {
+      if (seen.has(h.id)) continue;
+      seen.add(h.id);
+    }
     const counts = byChapter.get(cat) || [0,0];
     counts[0] += Number(!h.correct);
     counts[1]++;
@@ -20,22 +25,26 @@ function buildDailyPlan(pool, book, history, now = Date.now()) {
     const [errors,total] = byChapter.get(normalizeCategoryName(q.category)) || [0,0];
     return (errors + 1) / (total + 2);
   };
-  const weakChapters = new Set([...byChapter].filter(([, [errors,total]]) =>
-    errors && errors / total >= 0.3).map(([name]) => name));
   for (const q of deduplicateQuestions(pool).filter(isQuestionComplete)) {
-    const entry = book[getQuestionId(q)];
+    const id = getQuestionId(q);
+    const entry = book[id];
+    const [errors, total] = byChapter.get(normalizeCategoryName(q.category)) || [0,0];
     if (entry) {
       if (reviewDueAt(entry) <= now) due.push(q);
-    } else if (weakChapters.has(normalizeCategoryName(q.category))) weak.push(q);
+    } else if (total >= 4 && errors / total >= 0.3) weak.push(q);
+    else if (total < 4 && errors && !seen.has(id)) confirm.push(q);
     else mixed.push(q);
   }
   due.sort((a,b) => reviewDueAt(book[getQuestionId(a)]) - reviewDueAt(book[getQuestionId(b)]));
   weak.sort((a,b) => weakness(b) - weakness(a));
-  const pick = [...due.slice(0,5), ...weak.slice(0,3), ...mixed.slice(0,2),
-    ...due.slice(5), ...weak.slice(3), ...mixed.slice(2)].slice(0,10);
+  const confirmation = confirm.slice(0,2);
+  const weakCount = 3 - confirmation.length;
+  const pick = [...due.slice(0,5), ...weak.slice(0,weakCount), ...confirmation, ...mixed.slice(0,2),
+    ...due.slice(5), ...weak.slice(weakCount), ...mixed.slice(2), ...confirm.slice(confirmation.length)].slice(0,limit);
   const topWeakCat = normalizeCategoryName(weak[0]?.category);
-  return { questions: pick, challenge: topWeakCat ? weak.filter(q => normalizeCategoryName(q.category) === topWeakCat).slice(0,3) : [], due: pick.filter(q => due.includes(q)).length,
-    weak: pick.filter(q => weak.includes(q)).length };
+  return { questions: pick, challenge: topWeakCat ? weak.filter(q => normalizeCategoryName(q.category) === topWeakCat).slice(0,3) : [],
+    due: pick.filter(q => due.includes(q)).length, weak: pick.filter(q => weak.includes(q)).length,
+    confirm: pick.filter(q => confirmation.includes(q)).length };
 }
 
 function assignmentQuestions(questionPool, assignment) {
@@ -267,15 +276,36 @@ function mergeLearning(local, remote) {
 }
 
 function freezePlan(pool, book, saved, date, now) {
-  const dueAgain = new Set((saved.follow || []).filter(x => x.due && x.due <= now).map(x => x.id));
-  const priority = pool.filter(q => dueAgain.has(getQuestionId(q)) && isQuestionComplete(q));
-  const rest = pool.filter(q => !dueAgain.has(getQuestionId(q)));
-  const mix = buildDailyPlan(shuffleArray(rest), book, saved.history || [], now);
-  const questions = deduplicateQuestions([...priority, ...mix.questions]).slice(0,10);
-  const ids = questions.map(getQuestionId);
-  const due = ids.filter(id => dueAgain.has(id) || book[id]).length;
-  return {date, created:now, ids, challenge:mix.challenge.map(getQuestionId), due,
-    weak:Math.min(mix.weak, ids.length - due), follow:Math.min(priority.length, ids.length)};
+  const available = deduplicateQuestions(pool.filter(isQuestionComplete));
+  const byId = new Map(available.map(q => [getQuestionId(q), q]));
+  const dueAgain = (saved.follow || []).filter(item => item.due && item.due <= now).sort((a,b) => a.due-b.due);
+  const sourceIds = new Set(dueAgain.map(item => item.id));
+  const seen = new Set((saved.history || []).map(row => row.id));
+  const retests = {};
+  const used = new Set();
+  const priority = [];
+  for (const item of dueAgain) {
+    if (priority.length === 5) break;
+    const original = byId.get(item.id);
+    if (!original) continue;
+    const concept = questionConcept(original).key;
+    const candidates = concept ? available.filter(q => {
+      const id = getQuestionId(q);
+      return !sourceIds.has(id) && !used.has(id) && !book[id] && questionConcept(q).key === concept;
+    }) : [];
+    const candidate = candidates.find(q => !seen.has(getQuestionId(q))) || candidates[0] || original;
+    const id = getQuestionId(candidate);
+    used.add(id);
+    priority.push(candidate);
+    if (id !== item.id) retests[id] = {id:item.id, at:item.at};
+  }
+  const rest = available.filter(q => !used.has(getQuestionId(q)) && !sourceIds.has(getQuestionId(q)));
+  const mix = buildDailyPlan(shuffleArray(rest), book, saved.history || [], now, 10 - priority.length);
+  const ids = [...priority, ...mix.questions].slice(0,10).map(getQuestionId);
+  const due = ids.filter(id => used.has(id) || book[id]).length;
+  const follow = priority.length;
+  return {date, created:now, ids, retests, challenge:mix.challenge.map(getQuestionId), due, follow,
+    weak:mix.weak, confirm:mix.confirm};
 }
 
 function useDailyLearning(userName, pool, book, screen, ready, source) {
@@ -406,6 +436,11 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
       if (concept && r.isCorrect) learned.add(concept);
       const id = getQuestionId(r.detail);
       const needsReview = !r.isCorrect || ['guess','unsure'].includes(r.confidence);
+      const retest = daily ? saved.fixed?.retests?.[id] : null;
+      const source = retest && follow.get(retest.id);
+      if (source?.due && source.due <= now && source.at === retest.at) {
+        follow.set(source.id, {id:source.id, at:now, due:0});
+      }
       const previous = follow.get(id);
       if (needsReview || (previous?.due && previous.due <= now)) {
         follow.set(id, {id, at:now, due:needsReview ? Date.parse(hkDay() + "T00:00:00+08:00") + 7 * REVIEW_DAY : 0});
@@ -460,7 +495,20 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
 
 }
 
-function DailyLearningCard({plan, start, resume, discard, study, toggle, signedIn, pet, claimExtra}) {
+function DailyRewardNotice({status}) {
+  const message = {
+    paid:'已入帳：每日獎勵 60 金幣及 1 份寵物糧。',
+    'already-paid':'今日嘅每日獎勵已入帳，每日派一次。',
+    pending:'每日獎勵待同步，連線後會自動確認。',
+    rejected:'今次成績未獲接納，未能發放每日獎勵。',
+    ineligible:'答晒計劃內所有有效題目並成功同步，先可以獲得每日獎勵。',
+    expired:'呢次提交嘅獎勵確認已跨日，請查看帳戶紀錄。',
+    unavailable:'成績已同步，暫時未能確認每日獎勵有冇入帳。'
+  }[status];
+  return message ? <p role="status">{message}</p> : null;
+}
+
+function DailyLearningCard({plan, start, resume, discard, study, toggle, signedIn, pet, claimExtra, challenge, refresh, rewardStatus}) {
   const [claimStatus, setClaimStatus] = useState('');
   const [claimBusy, setClaimBusy] = useState(false);
   const [claimed, setClaimed] = useState(false);
@@ -477,7 +525,9 @@ function DailyLearningCard({plan, start, resume, discard, study, toggle, signedI
     }
   }
   if (!plan) return null;
-  const {questions, due, weak, done, streak, last} = plan;
+  const {questions, due, weak, confirm = 0, done, streak, last} = plan;
+  const todayChallenge = challenge?.day === hkDay() ? challenge : null;
+  const canClaim = todayChallenge?.completedQuestions >= 60 && !claimed && !todayChallenge.claimed;
   const count = questions.length;
   return <section className="bio-daily" data-draft={!!plan.draft} aria-label="今日計劃">
     {plan.source === 'saved' && <p className="ink-note" role="status">○ 使用上次儲存嘅題庫，部分圖片需連線。</p>}
@@ -494,21 +544,24 @@ function DailyLearningCard({plan, start, resume, discard, study, toggle, signedI
     <div className="bio-banner">
       <div className="bio-plan-title">
       <h1>{done ? '今日個人化溫習計劃已完成' : '今日個人化溫習計劃'}</h1>
-      {signedIn && <p>主要獎勵 · 今日首次答晒計劃內所有題目，同步後自動獲得 60 金幣及 1 份寵物糧。</p>}
+      {signedIn && !done && <p>主要獎勵 · 今日首次答晒計劃內所有題目，同步後自動獲得 60 金幣及 1 份寵物糧。</p>}
       <div className="bio-duration"><StudyIcon name="clock"/>
         {count ? `約 ${Math.ceil(count * 0.8)} 分鐘` : plan.missing ? '待更新' : '正在準備題目…'}
         {done && ` · 連續 ${streak} 日 ${streak >= 7 ? '🏆' : ''}`}
       </div>
       </div>
-      {count > 0 && <>
-        <p>{done ? '答啱 '+last : '到期 '+due+' · 弱項 '+weak+' · 綜合 '+(count-due-weak)}{plan.follow > 0 && ' · 重測 '+plan.follow}</p>
-        <div className="bio-banner-actions">
+      {done ? <details className="bio-plan-details">
+        <summary>查看今日結果</summary>
+        {last && <p>答啱 {last} 題 · 連續 {streak} 日</p>}
+        <DailyRewardNotice status={rewardStatus} />
+        {count > 0 && !plan.draft && <button type="button" onClick={() => start(questions)}>再練習 {count} 題</button>}
+      </details> : count > 0 && <>
+        <p>到期 {due} · 弱項 {weak}{confirm > 0 && ' · 待確認 '+confirm} · 綜合 {count-due-weak-confirm}{plan.follow > 0 && ' · 當中重測 '+plan.follow}</p>
+        {!plan.draft && <div className="bio-banner-actions">
           {pet?.art && <span className="cat-preview-sprite bio-banner-pet" aria-hidden="true"
             style={{backgroundImage:`url("src/cat-room-art/${pet.art}.png?v=98")`}}/>}
-          <button type="button" onClick={() => start(questions)}>
-            {done ? '再練習' : '開始'} {count} 題 <StudyIcon name="arrow"/>
-          </button>
-        </div>
+          <button type="button" onClick={() => start(questions)}>開始 {count} 題 <StudyIcon name="arrow"/></button>
+        </div>}
       </>}
     </div>
     <div className="bio-mode">
@@ -519,10 +572,11 @@ function DailyLearningCard({plan, start, resume, discard, study, toggle, signedI
         {signedIn && count > 0 && <span className="bio-reward">重溫到期題答對加親密度。</span>}
       </small>
     </div>
-    {signedIn && <details>
-      <summary>自選挑戰 · 今日累計完成 60 題</summary>
-      <p>計已同步嘅測驗，達標可額外領取 30 金幣及 100 XP。</p>
-      <button type="button" disabled={claimBusy || claimed} onClick={claimChallenge}>{claimBusy ? '確認中…' : claimed ? '已領取' : '領取挑戰獎勵'}</button>
+    {signedIn && <details className="bio-challenge">
+      <summary>60 題自選挑戰{todayChallenge && ` · 已同步 ${Math.min(todayChallenge.completedQuestions, 60)}/60 題`}{(claimed || todayChallenge?.claimed) && ' · 已領取'}</summary>
+      <p>今日已同步嘅測驗累計達 60 題，可額外領取 30 金幣及 100 XP。</p>
+      {!todayChallenge && <button type="button" onClick={() => refresh({fresh:true})}>刷新已同步進度</button>}
+      {canClaim && <button type="button" disabled={claimBusy} onClick={claimChallenge}>{claimBusy ? '確認中…' : '領取挑戰獎勵'}</button>}
       <span role="status">{claimStatus}</span>
     </details>}
   </section>;

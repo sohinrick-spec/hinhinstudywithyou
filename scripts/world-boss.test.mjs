@@ -558,3 +558,67 @@ test('bossPickBatch_ restricts students to learned form assignments and focused 
   // Assignment whose topic has no bank questions falls back instead of throwing.
   assert.ok(ctx.bossPickBatch_(doc,{name:'4D01 Dan',sub:'sub-dan'},1,'',false,[]).length===1);
 });
+
+test('daily submission credits food and bonus once and confirms a lost response on retry',()=>{
+  let date='2026-12-18';
+  let failRewardWrite=false;
+  const user={name:'Ada',sub:'user'};
+  const wallet=new Sheet([[...Array(9),'PetRoomV1'],['Ada',1,'',0,100,'','','','','']]);
+  const scores=new Sheet([[...Array(9),'SubmissionId']]);
+  scores.getLastColumn=()=>10;
+  const walletRange=wallet.getRange.bind(wallet);
+  wallet.getRange=(...args)=>{
+    const range=walletRange(...args);
+    const write=range.setValues;
+    range.setValues=values=>{
+      if (failRewardWrite && args[1] === 5 && args[3] === 6) throw Error('temporary sheet write failure');
+      return write(values);
+    };
+    return range;
+  };
+  const ctx=vm.createContext({
+    Utilities:{formatDate:()=>date}, SpreadsheetApp:{flush(){}}, console:{warn(){}},
+    jsonOut:body=>({body,getContent:()=>JSON.stringify(body)}),
+    findExactCell_:(sheet,col,value)=>{
+      const at=sheet.rows.findIndex(row=>row[col-1]===value);
+      return at<0 ? null : {getRow:()=>at+1};
+    },
+    studyOwnerKey_:u=>u.sub,
+    updateUserStats:(_sheet,_name,_xp,_date,coins)=>{wallet.rows[1][4]+=coins;}
+  });
+  const backend=fs.readFileSync('backend/MainBackend_Unified.gs','utf8');
+  vm.runInContext([
+    ...['src/room-catalog.js','backend/PetRoom.gs'].map(f=>fs.readFileSync(f,'utf8')),
+    backend.slice(backend.indexOf('function handleGameSubmit'),backend.indexOf('function updateUserStats')),
+    backend.slice(backend.indexOf('function dailyRecordDay_'),backend.indexOf('function handleWrongBookReward'))
+  ].join('\n'),ctx);
+  ctx.canonicalKey_=name=>name;
+  const submit=(id,score)=>ctx.handleGameSubmit(scores,wallet,{
+    name:user.name,authUser:user,mode:'20mc',scope:'每日溫習',dailyPlan:true,total:10,time:100000,score,submissionId:id
+  }).body;
+  const food=()=>JSON.parse(wallet.rows[1][9]).food;
+  assert.equal(submit('first-daily-123456',4).dailyReward,'paid');
+  assert.equal(wallet.rows[1][4],164);
+  assert.equal(food(),1);
+  const retry=submit('first-daily-123456',4);
+  assert.equal(retry.dailyReward,'paid');
+  assert.equal(retry.duplicate,true);
+  assert.equal(wallet.rows[1][4],164);
+  assert.equal(food(),1);
+  assert.equal(submit('replay-daily-123456',3).dailyReward,'already-paid');
+  assert.equal(wallet.rows[1][4],167);
+  assert.equal(food(),1);
+  assert.equal(ctx.dailyQuestProgress_(scores.rows.slice(1),user.name,date).completedQuestions,20);
+
+  date='2026-12-19';
+  failRewardWrite=true;
+  const pending=submit('new-day-daily-123456',4);
+  assert.equal(pending.retryable,true);
+  assert.equal(wallet.rows[1][4],171);
+  assert.equal(food(),1);
+  failRewardWrite=false;
+  assert.equal(submit('new-day-daily-123456',4).dailyReward,'paid');
+  assert.equal(wallet.rows[1][4],231);
+  assert.equal(food(),2);
+  assert.equal(ctx.dailyQuestProgress_(scores.rows.slice(1),user.name,date).completedQuestions,10);
+});

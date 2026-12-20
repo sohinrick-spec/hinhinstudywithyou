@@ -45,6 +45,7 @@ function BiologyFlashcardApp() {
   // 🆕 [H2 修復] 記錄最近一次成績上傳完成的時間戳，用於週榜去重
   const [currentRunSubmittedAt, setCurrentRunSubmittedAt] = useState(null);
   const currentRunScore = useRef(null);
+  const [dailyReward, setDailyReward] = useState(null);
 
   const [isWrongBookMode, setIsWrongBookMode] = useState(false);
   const [currentWrongStreak, setCurrentWrongStreak] = useState(0);
@@ -128,7 +129,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
   const [debugInfo, setDebugInfo] = useState({ error: null });
 
   const {scoreQueue, pendingSubmitCount, saveScoreQueue, uploadPendingScores, queueAssignment} =
-    useSubmissions(userName, isGuest, isOnline, toast, refetchLeaderboard, currentRunScore, setCurrentRunSubmittedAt);
+    useSubmissions(userName, isGuest, isOnline, toast, refetchLeaderboard, currentRunScore, setCurrentRunSubmittedAt, setDailyReward);
   const [campaignStart,setCampaignStart]=useState(null);
   const {plan, saveCampaign, record, checkpoint, follow, learning, decorate, addMerits, recordRaid, byId} = useDailyLearning(userName, questionPool, wrongBook,
     gameState, leaderboardData || leaderboardError, bankSource);
@@ -536,7 +537,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     startSession(null);
   }, [startSession, startWrongBookSession, settings]);
 
-  const submitGameResult = useCallback(async (finalResults, timeUsed, scopeStr) => {
+  const submitGameResult = useCallback(async (finalResults, timeUsed, scopeStr, completedDaily) => {
     if (isGuest || userName === "訪客 (未登入)") return;
     if (isWrongBookMode) return;
 
@@ -552,7 +553,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
       total: finalResults.length,
       time: timeUsed,
       doubleXPActive: hasDoubleXP,
-      dailyPlan: dailyRun.current && finalResults.every(r => !r.skipped),
+      dailyPlan: completedDaily,
       scope: scopeStr
     };
 
@@ -589,7 +590,8 @@ const [mySkipCards, setMySkipCards] = useState(0);
       setGameState('start');
       return;
     }
-    if (isWrongBookMode || isGuest || !userName || userName === "訪客 (未登入)") record(valid, dailyRun.current, runId.current, isWrongBookMode);
+    const completedDaily = dailyRun.current && total === newResults.length && valid.every(r => !r.skipped);
+    if (isWrongBookMode || isGuest || !userName || userName === "訪客 (未登入)") record(valid, completedDaily, runId.current, isWrongBookMode);
     const acc = correctCnt / total;
 
     if (!isWrongBookMode && userName && !isGuest && userName !== "訪客 (未登入)") {
@@ -605,8 +607,8 @@ const [mySkipCards, setMySkipCards] = useState(0);
         );
         console.warn('[Anti-Cheat] 異常成績被擋:', report);
       } else {
-        record(valid, dailyRun.current, runId.current, isWrongBookMode);
-        submitGameResult(valid, timeUsed, scopeStr);
+        record(valid, completedDaily, runId.current, isWrongBookMode);
+        submitGameResult(valid, timeUsed, scopeStr, completedDaily);
 
         if (activeAssignment) {
           queueAssignment({
@@ -1082,7 +1084,15 @@ const [mySkipCards, setMySkipCards] = useState(0);
                 🐾 寵物隱藏任務 · {plan.challenge[0].category} 特訓 {plan.challenge.length} 題
               </button> : null}
               campaignCard={<CampaignCard progress={learning.campaign} open={n=>{setCampaignStart(n);setGameState('campaign');}}/>}
-              dailyCard={<DailyLearningCard key={userName + getHKDateString()} claimExtra={() => api.claimQuestReward({questId: "quest_60q"})} plan={plan} resume={resumePractice}
+              dailyCard={<DailyLearningCard key={userName + getHKDateString()} plan={plan} resume={resumePractice}
+                challenge={leaderboardData?.dailyChallenge} refresh={refetchLeaderboard} claimExtra={async () => {
+                  const result = await api.claimQuestReward({questId: 'quest_60q'});
+                  refetchLeaderboard({fresh:true});
+                  return result;
+                }}
+                rewardStatus={leaderboardData?.dailyChallenge?.day === getHKDateString() && leaderboardData.dailyRewardPaid
+                  ? 'already-paid' : scoreQueue.pending.some(p => p.dailyPlan) ? 'pending'
+                  : dailyReward?.run === runId.current ? dailyReward.status : null}
                 discard={() => { if (window.confirm('放棄未完成嘅練習？')) checkpoint(null); }} signedIn={!isGuest && !!userName}
                 start={qs => startSession(null, null, qs)} study={study}
                 toggle={enabled => { setStudy(enabled); try {localStorage.setItem('bio_study', JSON.stringify({enabled}));} catch {} }} />}
@@ -1334,6 +1344,10 @@ const [mySkipCards, setMySkipCards] = useState(0);
               wrongBookRemovedCount={wrongBookRemovedRef.current}
               wrongBookCoinsEarned={wrongBookCoinsRef.current}
               currentRunSubmittedAt={currentRunSubmittedAt}
+              isDailyPlan={dailyRun.current}
+              dailyRewardStatus={dailyRun.current && !isGuest && userName && userName !== '訪客 (未登入)'
+                ? dailyReward?.run === runId.current ? dailyReward.status
+                : currentRunScore.current?.dailyPlan ? 'pending' : 'ineligible' : null}
             />
           </motion.div>
         )}

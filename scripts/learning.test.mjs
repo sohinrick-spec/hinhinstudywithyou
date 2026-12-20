@@ -28,7 +28,8 @@ test('daily mix respects due times, chapter history, duplicates and missing data
   const book = Object.fromEntries(pool.slice(0,6).map(q=>[q.id,{correctStreak:0}]));
   book[6]={correctStreak:1,lastReviewAt:Date.now()};
   const plan=context.buildDailyPlan([...pool,pool[0],{id:21}],book,[{category:'A',correct:false}]);
-  assert.equal(plan.due,5);assert.equal(plan.weak,3);assert.equal(plan.questions.length,10);
+  assert.equal(plan.due,6);assert.equal(plan.weak,0);assert.equal(plan.confirm,2);
+  assert.equal(plan.challenge.length,0);assert.equal(plan.questions.length,10);
   assert.equal(new Set(plan.questions.map(q=>q.id)).size,10);
   assert(!plan.questions.some(q=>q.id===6 || q.id===21));
   assert.equal(context.buildDailyPlan([pool[6]],book,[]).questions.length,0);
@@ -169,6 +170,28 @@ test('one week follow-up has priority even when the ordinary review date is late
   assert.equal(plan.ids[0],'14');
   assert.equal(plan.ids.length,10);
   assert.equal(plan.due,1);
+});
+
+test('a due one-week retest prefers an unseen question on the same concept',()=>{
+  const q=(id,title)=>({id,title,category:'Ch.2',options:['a','b'],correctIndex:0});
+  const original=q('original','線粒體的功能');
+  const seen=q('seen','哪個構造含有線粒體？');
+  const fresh=q('fresh','線粒體為細胞提供甚麼？');
+  assert.ok(progress.questionConcept(original).key);
+  assert.equal(progress.questionConcept(original).key,progress.questionConcept(fresh).key);
+  const saved={follow:[{id:'original',at:1,due:7*day}],history:[{id:'seen',category:'Ch.2',correct:true}]};
+  const plan=progress.freezePlan([original,seen,fresh],{},saved,'2026-12-11',7*day);
+  assert.equal(plan.ids[0],'fresh');
+  assert.equal(plan.retests.fresh.id,'original');
+  assert.ok(!plan.ids.includes('original'));
+});
+
+test('four distinct recent questions can identify a weak chapter',()=>{
+  const pool=Array.from({length:10},(_,i)=>({id:String(i),title:'Question '+i,category:'Ch.2',options:['a','b'],correctIndex:0}));
+  const history=pool.slice(0,4).map((q,i)=>({id:q.id,category:q.category,correct:i>=2}));
+  const plan=context.buildDailyPlan(pool,{},history);
+  assert.ok(plan.weak>=3);
+  assert.equal(plan.challenge.length,3);
 });
 
 test('same-chapter retry omits repeated stems, prioritizes a confident error and labels guesses',()=>{
@@ -529,9 +552,9 @@ test('legacy chapter names normalize on read and merge in stats, daily plan and 
     ...Array.from({length:5},(_,i)=>({id:'c2-'+i,title:'Unit '+i,category:'Ch.2 生命的基本單位',options:['a','b'],correctIndex:0}))
   ];
   const plan=context.buildDailyPlan(pool,{},merged.history);
-  assert.ok(plan.weak>=3);
-  assert.ok(plan.challenge.length>0);
-  assert.ok(plan.challenge.every(q=>['Ch.11 細胞週期和分裂','E4 生物科技'].includes(q.category)));
+  assert.equal(plan.weak,0);
+  assert.equal(plan.confirm,2);
+  assert.equal(plan.challenge.length,0);
 
   const stats=vm.createContext({
     parseScoreTotal:r=>({score:r[2],total:r[3]}),
