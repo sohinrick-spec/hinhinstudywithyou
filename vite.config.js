@@ -26,7 +26,7 @@ const CORE_MODULES = [
 const SHARED_CORE_EXPORTS = [
   'CONFIG', 'ALL_CHAPTERS', 'CLASS_DIST_BINS', 'FORM_TABS', 'ACHIEVEMENT_TIERS', 'LEVEL_TITLES', 'SHOP_ITEMS',
   'recordAnswer', 'useAnswerSession', 'flushAnswers', 'QuestionReport', 'OptionFeedback', 'ERROR_TAGS', 'SPACED_REP_DAYS', 'reviewDueAt', 'api', 'postMainApi_', 'postCheckedMainApi_', 'useToast',
-  'formatText', 'formatTime', 'formatScopeShort', 'shortenName', 'getCanonicalName', 'getStudentForm', 'isTeacher',
+  'formatText', 'formatTime', 'formatScopeShort', 'parseScopeChapters', 'shortenName', 'getCanonicalName', 'getStudentForm', 'isTeacher',
   'findUser', 'getLevelInfo', 'getHKDateString', 'getWeekStartHK', 'calculateActiveStreak', 'chapterSettings',
   'getQuestionId', 'isDseQuestion', 'resolveOptions', 'resolveCorrectIndex', 'isQuestionComplete',
   'computeDailyTrend', 'computeChapterStats', 'parseScoreTotal', 'extractRecordDateStr',

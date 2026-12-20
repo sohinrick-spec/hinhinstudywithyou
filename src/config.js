@@ -9,7 +9,7 @@ const CONFIG = {
   ALLOWED_EMAIL_DOMAIN: "@tcss.edu.hk",
   QUESTIONS_PER_SESSION: 20,
   CHAPTER_RANGE: { start: 2, end: 30 },
-  ELECTIVES: ['E1', 'E2', 'E4'],
+  ELECTIVES: ['E1', 'E2', 'E3', 'E4'],
   GAME_MODE: '20mc',
   TEACHER_NAMES: ['Chi Hin So','Siu Yi Koo'],
   ANTI_CHEAT: {

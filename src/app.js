@@ -831,14 +831,18 @@ const [mySkipCards, setMySkipCards] = useState(0);
     setGameState('start');
   }, [results, isSpeedrun, isWrongBookMode, isGuest, userName, leaderboardData, toast]);
 
-  const startChapterDrill = useCallback((chapterNumbers, count = 15) => {
-    const validChapters = (chapterNumbers || []).map(Number).filter(n => !isNaN(n));
-    if (!validChapters.length) return;
+  const startChapterDrill = useCallback((chapterTargets, count = 15) => {
+    const list = Array.isArray(chapterTargets) ? chapterTargets : [];
+    const validChapters = list.map(Number).filter(n => !isNaN(n));
+    const validElectives = list
+      .filter(t => typeof t === 'string' && /^E\d+$/i.test(t.trim()))
+      .map(t => t.trim().toUpperCase());
+    if (!validChapters.length && !validElectives.length) return;
     startSession(null, {
-      enableCore: true,
+      enableCore: validChapters.length > 0,
       selectedChapters: validChapters,
-      enableElective: false,
-      selectedElectives: [],
+      enableElective: validElectives.length > 0,
+      selectedElectives: validElectives,
       count,
       showHints: settings.showHints
     });

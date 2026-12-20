@@ -642,7 +642,7 @@ function confidenceLabel(row) {
 function chapterSettings(category) {
   const core = String(category).match(/Ch\.\s*(\d+)/i);
   if (core) return {enableCore:true, selectedChapters:[Number(core[1])], enableElective:false, selectedElectives:[]};
-  const elective = String(category).match(/\bE[124]\b/i);
+  const elective = String(category).match(/\bE[1-4]\b/i);
   return elective ? {enableCore:false, selectedChapters:[], enableElective:true, selectedElectives:[elective[0].toUpperCase()]} : null;
 }
 

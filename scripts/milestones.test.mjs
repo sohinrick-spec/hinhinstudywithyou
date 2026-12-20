@@ -578,3 +578,40 @@ test('DailyLearningCard shows all three quests and ResultScreen renders cheatRep
   assert.match(resHtml,/本次練習未記入成績、金幣及排行榜/);
   assert.match(resHtml,/平均每題作答時間過短/);
 });
+
+test('QuestionScopeSelector lists E3 and StatsScreen renders weak E3 drill action',()=>{
+  const ssrCtx=vm.createContext({
+    React,...React,
+    CONFIG:{ELECTIVES:['E1','E2','E3','E4'],WRONG_BOOK_MASTERY_THRESHOLD:5,LEVEL:{baseXp:40,increment:20,maxLevel:100}},
+    ALL_CHAPTERS:[2,3],ERROR_TAGS:[],SPACED_REP_DAYS:7,
+    ALL_CH_FILTER:null,LEVEL_TITLES:[{min:1,name:'新手'}],
+    MotionDiv:'div',AnimatePresence:({children})=>children,motion:{div:'div',button:'button'},
+    useToast:()=>()=>{},isTeacher:()=>false,shortenName:n=>n,
+    getStudentRecords:(r)=>r,parseScoreTotal:(r)=>({score:Number(r[2]),total:Number(r[3])}),
+    extractRecordDateStr:(r)=>r[7],getHKDateString:()=>'2026-12-20',
+    calculateActiveStreak:()=>1,findUser:()=>({totalQuestions:10}),getLevelInfo:()=>({level:1,title:'Lv.1'}),
+    computeChapterStats:()=>[{chapter:'E3',chapterNum:null,accuracy:40,total:10,attempts:2,reliability:'medium',confidenceScore:2}],
+    computeDailyBestBattle:()=>[],getSimulationsForCategory:()=>[],
+    KPICard:()=>null,DonutChart:()=>null,ChapterMasteryGrid:()=>null,LineChart:()=>null,StudyIcon:()=>null,ActivityCalendar:()=>null,
+    formatScopeShort:s=>s
+  });
+  const code=[
+    section(read('screens-home.js'),'function QuestionScopeSelector','function StudySheet'),
+    section(read('screens-practice.js'),'function StatsScreen','function LeaderboardScreen')
+  ].join('\n');
+  vm.runInContext(transformSync(code,{babelrc:false,configFile:false,presets:['@babel/preset-react']}).code,ssrCtx);
+
+  const scopeHtml=render(ssrCtx.QuestionScopeSelector,{
+    settings:{enableCore:true,selectedChapters:[2],enableElective:true,selectedElectives:['E3']},
+    setSettings(){}
+  });
+  assert.match(scopeHtml,/E1, E2, E3, E4/);
+  assert.match(scopeHtml,/>E3</);
+
+  const statsHtml=render(ssrCtx.StatsScreen,{
+    onBack(){},userName:'4A01 Ada',leaderboardData:{records:[['','4A01 Ada',2,5,1000,40,'20mc','2026-12-20','E3']],users:[]},
+    wrongBookCount:0,wrongBook:{},onPracticeChapters(){},onShowWrongBook(){}
+  });
+  assert.match(statsHtml,/立即特訓 E3/);
+  assert.match(statsHtml,/title="特訓 E3"/);
+});

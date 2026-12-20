@@ -751,3 +751,44 @@ test('sure_wrong confident mistakes sync tags and take priority in due selection
   assert.deepEqual(saved.book.q99.tags,['sure_wrong']);
   assert.deepEqual(saved.pending.map(p=>p.action),['wrongbook_add','wrongbook_note']);
 });
+
+test('E3 Microbiology works in CONFIG.ELECTIVES, chapterSettings, assignments, weak practice, and chapter stats',()=>{
+  const cfg=vm.createContext({});
+  vm.runInContext(read('src/config.js')+'\nthis.CONFIG=CONFIG;',cfg);
+  assert.deepEqual(Array.from(cfg.CONFIG.ELECTIVES),['E1','E2','E3','E4']);
+
+  const e3Questions=Array.from({length:6},(_,i)=>({
+    id:'aristo_e3_'+i,category:'E3 微生物學',title:'Microbiology '+i,options:['A','B'],correctIndex:0
+  }));
+  const otherQ={id:'c2_1',category:'Ch.2 生命的基本單位',title:'Cell',options:['A','B'],correctIndex:0};
+
+  // Scope selection via assignmentQuestions & chapterSettings
+  assert.equal(progress.assignmentQuestions([otherQ,...e3Questions],{scope:'E3'}).length,6);
+  assert.deepEqual(JSON.parse(JSON.stringify(progress.chapterSettings('E3 微生物學'))),
+    {enableCore:false,selectedChapters:[],enableElective:true,selectedElectives:['E3']});
+
+  // Weak-chapter detection in buildDailyPlan & similarPractice
+  const history=e3Questions.slice(0,4).map((q,i)=>({id:q.id,category:q.category,correct:i===0}));
+  const plan=progress.buildDailyPlan([otherQ,...e3Questions],{},history,Date.now(),6);
+  assert.ok(plan.weak>=2);
+  assert.equal(plan.challenge[0].category,'E3 微生物學');
+  const retry=progress.similarPractice([{detail:e3Questions[0],isCorrect:false}],[otherQ,...e3Questions]);
+  assert.ok(retry.length>0 && retry.every(q=>q.category==='E3 微生物學'));
+
+  // Chapter stats aggregation for E3 scope records & E3 微生物學 wrongBook
+  const statsCtx=vm.createContext({});
+  vm.runInContext([
+    read('src/config.js'),
+    section('src/utils.js','function getQuestionId','function isDseQuestion'),
+    section('src/utils.js','function parseScopeCount','function formatScopeShort'),
+    section('src/utils.js','function parseScoreTotal','function extractRecordDateStr'),
+    section('src/utils.js','function computeChapterStats','function computeDailyBestBattle')
+  ].join('\n'),statsCtx);
+  const byCh=Object.fromEntries(statsCtx.computeChapterStats(
+    [[null,'Ada',3,5,1000,60,'20mc','2026-12-20','E3']],
+    {e3_w:{wrongCount:2,correctStreak:0,question:{category:'E3 微生物學'}}}
+  ).map(r=>[r.chapter,r]));
+  assert.equal(byCh.E3.total,8);
+  assert.equal(byCh.E3.attempts,1);
+  assert.equal(byCh.E3.reliability,'medium');
+});

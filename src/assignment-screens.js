@@ -240,11 +240,15 @@ function AssignmentAdminScreen({ onBack, leaderboardData, currentUserName, onVie
     setTimeLimitMin(a.timeLimitMin || 10);
     setTargetCorrect(a.targetCorrect || 15);
 
-    // 解析 scope → 章節 + 選修
-    const scopeParts = (a.scope || '').split('|');
-    const chapters = (scopeParts[0] || '')
-      .split(',').map(c => parseInt(c.replace('Ch.', ''), 10)).filter(n => !isNaN(n));
-    const electives = (scopeParts[1] || '').split(',').filter(Boolean);
+    // 解析 scope → 章節 + 選修（兼容純選修任務如 "E3"）
+    const tokens = parseScopeChapters(a.scope || '');
+    const chapters = tokens
+      .map(t => t.match(/^Ch\.\s*(\d+)$/i)?.[1])
+      .filter(Boolean)
+      .map(Number);
+    const electives = tokens
+      .filter(t => /^E\d+$/i.test(t))
+      .map(t => t.toUpperCase());
     setEnableCore(chapters.length > 0);
     setSelectedChapters(chapters.length > 0 ? chapters : [25]);
     setEnableElective(electives.length > 0);

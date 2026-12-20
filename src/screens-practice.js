@@ -660,6 +660,13 @@ function StatsScreen({
     };
   }, [activeWrongBook]);
 
+  const parseDrillTarget = (chapter) => {
+    const ch = String(chapter || '').match(/^Ch\.(\d+)/i);
+    if (ch) return { target: Number(ch[1]), label: `Ch.${Number(ch[1])}` };
+    const el = String(chapter || '').match(/^(E\d+)\b/i);
+    return el ? { target: el[1].toUpperCase(), label: el[1].toUpperCase() } : null;
+  };
+
   const studyRecommendations = useMemo(() => {
     const tips = [];
 
@@ -679,8 +686,7 @@ function StatsScreen({
     const urgentWeak = weakSpots.filter(w => w.accuracy < 75);
     if (urgentWeak.length > 0) {
       const topWeak = urgentWeak[0];
-      const chMatch = String(topWeak.chapter || '').match(/^Ch\.(\d+)/i);
-      const chNum = chMatch ? Number(chMatch[1]) : null;
+      const drill = parseDrillTarget(topWeak.chapter);
       const sims = getSimulationsForCategory(topWeak.chapter);
       tips.push({
         id: 'weak_chapter',
@@ -691,8 +697,8 @@ function StatsScreen({
           ? `除了 ${topWeak.chapter}，${urgentWeak.slice(1).map(w => `${w.chapter} (${w.accuracy}%)`).join('、')} 亦低於 75%。建議先集中單章操練 15 題，徹底釐清核心定義與因果機制。`
           : `此課目前低於 75% 穩固線。建議只選 ${topWeak.chapter} 做 15 題專項操練，配合錯題詳解重溫失分點。`,
         tone: 'rose',
-        actionLabel: isViewingSelf && chNum && onPracticeChapters ? `立即特訓 Ch.${chNum}` : null,
-        onAction: chNum && onPracticeChapters ? () => onPracticeChapters([chNum], 15) : null,
+        actionLabel: isViewingSelf && drill && onPracticeChapters ? `立即特訓 ${drill.label}` : null,
+        onAction: drill && onPracticeChapters ? () => onPracticeChapters([drill.target], 15) : null,
         simLink: sims[0] || null
       });
     }
@@ -1101,8 +1107,7 @@ function StatsScreen({
                   ) : (
                     <div className="space-y-2">
                       {weakSpots.map((w, i) => {
-                        const chM = String(w.chapter || '').match(/^Ch\.(\d+)/i);
-                        const chNum = chM ? Number(chM[1]) : null;
+                        const drill = parseDrillTarget(w.chapter);
                         return (
                           <div key={i} className="flex items-center gap-2 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200/70 dark:border-rose-900/50">
                             <span className="text-xs font-extrabold text-rose-700 dark:text-rose-400">#{i + 1}</span>
@@ -1113,11 +1118,11 @@ function StatsScreen({
                               </div>
                             </div>
                             <span className="text-sm font-extrabold text-rose-600 dark:text-rose-400">{w.accuracy}%</span>
-                            {isViewingSelf && chNum && onPracticeChapters && (
+                            {isViewingSelf && drill && onPracticeChapters && (
                               <button
                                 type="button"
-                                onClick={() => onPracticeChapters([chNum], 15)}
-                                title={`特訓 Ch.${chNum}`}
+                                onClick={() => onPracticeChapters([drill.target], 15)}
+                                title={`特訓 ${drill.label}`}
                                 className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold shrink-0 transition"
                               >
                                 特訓
