@@ -2,9 +2,9 @@
 
 ## 最新摘要
 - 而家由邊個改緊：無
-- 已核對 origin/main（2026-12-19）：`9808404634796135bd4aef0dead45af8dc400d52`，v108。已完成 v109：將 7 個模式／檢視嘅「回報此題」按鈕全部移到答題／詳解模板最下方；`npm run check`（69/69）、PvP 測試（1/1）、build 通過。
+- 已核對 origin/main（2026-12-19）：`aa3ebeaede7f24585524c38a7ace1470278983a2`（v110，Apps Script 已部署確認 @41 `HinHin v110 aa3ebea`；Pages 未核對）。
 - 回報電郵修復：已於 Apps Script 實測確診缺少 `https://www.googleapis.com/auth/script.send_mail`；用戶重新授權後驗證 `MailApp.getRemainingDailyQuota() = 100`，暫存診斷檔已刪。`mcq_dse1206`（`cc78afd6...`）待於網站重按回報以補寄並確認 `sohinrick@muse.ai` 實收。
-- v110（已 commit，基於 origin/main `2f8f9da9126a4f6320f10e7ebb7efb9e612e5813`）：世界 BOSS 提速第一層。answer 只喺答啱時由預載隊列 pop 下一題（隊列空就交前端 draw）；答錯原地更新 `boss-wrong-` 快取（600 秒）、draw 改用快取錯題簿；題庫 index／chunk 快取 25 分鐘→約 6 小時，chunk 用 `getAll` 一次讀；隊列每請求只讀一次；snapshot 移到放鎖後；`handleWrongBookAdd` 3 次寫入合併為 1 次；app session 快取 300 秒（撤銷同步清快取）；RaidImage 先載同源圖；選項即時顯示「判定中」。check 69/69、PvP、build 通過。未量度線上耗時；要部署 Apps Script 先見效。
+- v111（已 commit，基於 origin/main `aa3ebeaede7f24585524c38a7ace1470278983a2`）：世界 BOSS 提速第二層（前半）。`bossBank_` 經 `bossReadPool_` 直接讀同一個試算表嘅 `MCQ_Pool`（只留 `questions.json` 同 `image-corrections.json` 兩個靜態檔 fetch，表缺漏則 fallback 舊 API）；保留 `options` 原始空白以對齊 `image-corrections.json` 修正。`campaign_finish` 亦傳入 `doc`。`npm ci`、`npm run check`（70/70，含新回歸測試）、PvP（1/1）、build、`git diff --check` 通過。第二層後半（搬去 Render Node server）屬跨系統大功能，未動工，待確認後按 SPEC/PLAN 推進。
 - 待驗收：Render 運行版本、`mcq_dse1206` 補寄實收、學校帳戶寫表、手機實機排版、闖關同步及獎勵、心得頁同世界 BOSS 存檔。其他既有事項按需查「待處理／未解決」。
 <!-- 摘要完 -->
 

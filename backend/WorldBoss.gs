@@ -33,15 +33,54 @@ function bossQuestionImages_(q) {
   return [...new Set(urls)];
 }
 
+// Read MCQ_Pool from the same spreadsheet to avoid the slow cross-Web-App fetch.
+function bossReadPool_(doc) {
+  const pool = doc?.getSheetByName?.('MCQ_Pool');
+  const count = pool?.getLastRow?.() || 0;
+  if (count < 2) return null;
+  const lastCol = pool.getLastColumn();
+  if (!lastCol) return null;
+  const headers = pool.getRange(1,1,1,lastCol).getValues()[0].map(h=>String(h || '').trim());
+  const required = ['id','question','correctIndex','opt_0','opt_1','opt_2','opt_3'];
+  if (required.some(h=>!headers.includes(h))) return null;
+  const colIdx = Object.fromEntries(headers.map((h,i)=>[h,i]));
+  const fields = ['id','category','question','question_img','explanation','explanation_img','correctIndex'];
+  for (let i=0;i<8;i++) fields.push('opt_'+i,'opt_'+i+'_img');
+  const maxCol = Math.max(...fields.map(h=>colIdx[h] ?? -1))+1;
+  const data = pool.getRange(2,1,count-1,maxCol).getValues();
+  const rows = [];
+  for (const r of data) {
+    const rawId = r[colIdx.id];
+    if (rawId==='' || rawId==null) continue;
+    const row = {id:String(rawId).trim()};
+    for (const f of fields) {
+      if (f!=='id' && colIdx[f]!==undefined) row[f] = r[colIdx[f]];
+    }
+    const options = [];
+    for (let i=0;i<4;i++) options.push(colIdx['opt_'+i]!==undefined ? String(r[colIdx['opt_'+i]] ?? '') : '');
+    for (let i=4;i<8;i++) {
+      const v = colIdx['opt_'+i]!==undefined ? r[colIdx['opt_'+i]] : '';
+      if (v!=='' && v!=null) options.push(String(v));
+    }
+    row.options = options;
+    rows.push(row);
+  }
+  return rows.length ? rows : null;
+}
+
 // Only the shared question bank is cached. No identities or answers from
 // clients are used to build it. Keep each cache item below 100 KB in UTF-8.
-function bossBank_(cache) {
+function bossBank_(cache,doc) {
   const base = 'https://sohinrick-spec.github.io/hinhinstudywithyou/assets/past-paper-mcq/';
-  const urls = [
-    'https://script.google.com/macros/s/AKfycbykunoXUXnsCsjqzvHHsOGs4sG-B74Ia5Qz4eip-cNkfkilxZago15Vpe7u_LODtfqBEg/exec',
-    base+'questions.json', base+'image-corrections.json'
-  ];
-  const [live,past,fixes] = UrlFetchApp.fetchAll(urls).map(response=>JSON.parse(response.getContentText()));
+  const sheetRows = bossReadPool_(doc);
+  const urls = sheetRows
+    ? [base+'questions.json', base+'image-corrections.json']
+    : [
+      'https://script.google.com/macros/s/AKfycbykunoXUXnsCsjqzvHHsOGs4sG-B74Ia5Qz4eip-cNkfkilxZago15Vpe7u_LODtfqBEg/exec',
+      base+'questions.json', base+'image-corrections.json'
+    ];
+  const fetched = UrlFetchApp.fetchAll(urls).map(response=>JSON.parse(response.getContentText()));
+  const [live,past,fixes] = sheetRows ? [sheetRows,fetched[0],fetched[1]] : fetched;
   const corrections = new Map(fixes.map(f=>[f.id,f]));
   const bank = new Map();
   for (const row of live.concat(past)) {
@@ -177,7 +216,7 @@ function bossPickBatch_(doc,user,count=1,previous='',chain=false,recentIds=[]) {
   const cache = CacheService.getScriptCache();
   const wrong = bossWrongSet_(doc,user,cache,chain);
   const index = JSON.parse(cache.get(BOSS_INDEX_KEY_) || 'null');
-  const fresh = index ? null : bossBank_(cache);
+  const fresh = index ? null : bossBank_(cache,doc);
   let ids;
   if (index) {
     ids = index.ids;
@@ -252,7 +291,7 @@ function bossPickBatch_(doc,user,count=1,previous='',chain=false,recentIds=[]) {
       q = chunkCache.get(index.prefix+chunk).find(item=>item.id===id);
     }
     if (!q) {
-      fallbackBank = bossBank_(cache);
+      fallbackBank = bossBank_(cache,doc);
       q = fallbackBank.get(id);
     }
     if (q) result.push({...bossShuffleOptions_(q),fromBook,fromScope});
@@ -552,7 +591,7 @@ function campaignCheckLevel_(stars,level,user) {
   if (level>cleared+1) throw Error('關卡未解鎖');
 }
 
-function campaignRequest_(user,req,sheet) {
+function campaignRequest_(user,req,sheet,doc) {
   const cache=CacheService.getScriptCache();
   if (req.action==='campaign_start') {
     if (!Number.isInteger(req.level) || req.level<1 || req.level>100) throw Error('關卡無效');
@@ -582,7 +621,7 @@ function campaignRequest_(user,req,sheet) {
   if (keys.length) for (const chunk of Object.values(cache.getAll(keys))) {
     for (const q of JSON.parse(chunk)) bank.set(q.id,q);
   }
-  const source=run.ids.every(id=>bank.has(id))?bank:bossBank_(cache);
+  const source=run.ids.every(id=>bank.has(id))?bank:bossBank_(cache,doc);
   let state=campaignInitial(l);
   for (const choice of req.choices) {
     const q=source.get(run.ids[state.turn]);

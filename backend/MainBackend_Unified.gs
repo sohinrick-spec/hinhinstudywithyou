@@ -210,7 +210,7 @@ function doPost(e) {
     const doc = sessionOnly ? null : SpreadsheetApp.openById(SHEET_ID);
     // Boss reads and question downloads run outside the shared wallet lock.
     if (action === 'campaign_start') return campaignRequest_(verifiedUser,payload,doc.getSheetByName('Users'));
-    const campaignClaim = action === 'campaign_finish' ? campaignRequest_(verifiedUser,payload) : null;
+    const campaignClaim = action === 'campaign_finish' ? campaignRequest_(verifiedUser,payload,null,doc) : null;
     if (action === 'world_boss') return worldBoss_(doc, verifiedUser, payload);
 
     // Reports are read-only. Every other route can write and must serialize

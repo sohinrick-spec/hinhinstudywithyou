@@ -452,3 +452,41 @@ test('legacy wallet keeps unrestricted decorations, teacher and earned plants st
   assert.equal(ctx.roomTransaction_(wallet,{},deal,deal.quote-1,cal,false).applied,false);
   assert.equal(ctx.roomTransaction_(wallet,{},deal,deal.quote,cal,false).coins,0);
 });
+
+test('bossBank_ reads MCQ_Pool directly, skips the slow Web App feed, and applies options corrections',()=>{
+  const fetched=[];
+  class PoolSheet extends Sheet { getLastColumn(){ return this.rows[0]?.length || 0; } }
+  const pool=new PoolSheet([
+    ['id','category','question','correctIndex','opt_0','opt_1','opt_2','opt_3','opt_2_img','ignored_col'],
+    ['','','',0,'','','','','',''],
+    ['mcq_fix','Ch.4 酶','Fix Q',1,'A','B ','C','D','','x'],
+    ['mcq_fix','Ch.4 酶','Dup Q',0,'dup','dup','dup','dup','','x'],
+    ['mcq_img','Ch.2 細胞','Img Q','C','p','q','r','s','https://img.test/cell.png','x']
+  ]);
+  const past=[{id:'past_1',category:'Ch.2 細胞',question:'Past Q',options:['a','b','c','d'],correctIndex:0}];
+  const fixes=[{id:'mcq_fix',before:{options:['A','B ','C','D']},after:{options:['A','B fixed','C','D']}}];
+  const cache=new Map();
+  const ctx=vm.createContext({
+    Date,jsonOut:x=>x,Utilities:{getUuid:randomUUID},SpreadsheetApp:{flush(){}},
+    CacheService:{getScriptCache:()=>({get:k=>cache.get(k),put:(k,v)=>cache.set(k,v),putAll:o=>Object.entries(o).forEach(([k,v])=>cache.set(k,v))})},
+    UrlFetchApp:{fetchAll:urls=>{
+      fetched.push(...urls);
+      assert.equal(urls.length,2,'must fetch only past-paper JSON and corrections, not the Web App feed');
+      assert.ok(urls.every(u=>!u.includes('script.google.com')));
+      return [past,fixes].map(rows=>({getContentText:()=>JSON.stringify(rows)}));
+    }},
+    LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})}
+  });
+  vm.runInContext(fs.readFileSync('backend/WorldBoss.gs','utf8'),ctx);
+  const bank=ctx.bossBank_(ctx.CacheService.getScriptCache(),{getSheetByName:n=>n==='MCQ_Pool'?pool:null});
+  assert.equal(fetched.length,2);
+  assert.equal(bank.size,3);
+  assert.equal(bank.get('mcq_fix').options[1].text,'B fixed');
+  assert.equal(bank.get('mcq_fix').text,'Fix Q');
+  assert.equal(bank.get('mcq_img').options[2].image,'https://img.test/cell.png');
+  assert.equal(bank.get('mcq_img').correct,2);
+  assert.equal(bank.has('past_1'),true);
+  // Missing required header falls back cleanly.
+  const badPool=new PoolSheet([['id','question'],['x','y']]);
+  assert.equal(ctx.bossReadPool_({getSheetByName:()=>badPool}),null);
+});
