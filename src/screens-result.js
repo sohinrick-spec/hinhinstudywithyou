@@ -78,7 +78,7 @@ const ReviewItem = memo(function ReviewItem({ idx, res, onCards, isExpanded, onT
 
   return (
     <div className={`${isRight ? 'bg-green-50/30 dark:bg-green-900/10' : 'bg-red-50/30 dark:bg-red-900/10'}`}>
-      <button onClick={onToggle} className="w-full p-4 flex items-start gap-3 hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-left">
+      <button type="button" aria-expanded={isExpanded} onClick={onToggle} className="w-full p-4 flex items-start gap-3 hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-left">
         <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold mt-0.5 flex-shrink-0 ${
           isRight ? 'bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400' : 'bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-400'}`}>
           {idx + 1}

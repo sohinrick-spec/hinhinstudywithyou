@@ -23,6 +23,40 @@ function LazyScreenFallback() {
   );
 }
 
+class LazyChunkErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(error) {
+    console.warn('[LazyChunk] 模組載入失敗:', error);
+  }
+  render() {
+    if (!this.state.hasError) return this.props.children;
+    return (
+      <div role="alert" className="glass-panel p-8 rounded-3xl shadow-lg text-center max-w-md w-full space-y-4">
+        <p className="text-lg font-extrabold text-gray-800 dark:text-gray-100">頁面載入失敗</p>
+        <p className="text-sm text-gray-600 dark:text-gray-300">可能剛發佈了新版本或網絡中斷，請重新整理頁面。</p>
+        <div className="flex gap-2 justify-center">
+          <button type="button" onClick={() => window.location.reload()}
+            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">
+            重新載入
+          </button>
+          {this.props.onReset && (
+            <button type="button" onClick={() => { this.setState({ hasError: false }); this.props.onReset(); }}
+              className="px-4 py-2 rounded-xl bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 font-bold text-sm">
+              返回主頁
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+}
+
 function BiologyFlashcardApp() {
 
   const toast = useToast();
@@ -710,7 +744,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     } else if (isCorrect && wrongBook[getQuestionId(currentQ)]) {
       recordReviewAnswer(currentQ, true, true);
     } else if (isCorrect === false) {
-      addWrong(currentQ);
+      addWrong(currentQ, confidence);
     }
 
     if (isSpeedrun) {
@@ -1082,6 +1116,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
       ))}
 
       <main className={isEmbeddedApp ? 'hidden' : 'flex-1 w-full flex flex-col items-center justify-start sm:justify-center px-2.5 sm:px-4 py-3 sm:py-5'}>
+      <LazyChunkErrorBoundary key={gameState} onReset={() => setGameState('start')}>
       <React.Suspense fallback={<LazyScreenFallback />}>
       <AnimatePresence mode="wait">
         {['knowledge','guide'].includes(gameState) && (
@@ -1372,6 +1407,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
         )}
       </AnimatePresence>
       </React.Suspense>
+      </LazyChunkErrorBoundary>
       {gameState === 'start' && <small className="mt-4 text-[10px] text-slate-500 dark:text-slate-400">版本 {__APP_VERSION__}</small>}
       </main>
 
@@ -1407,11 +1443,18 @@ const [mySkipCards, setMySkipCards] = useState(0);
 
       {/* 🔐 管理員登入 Modal */}
       {adminModal.open && (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-4"
-             onClick={() => setAdminModal({ open: false, target: null, pwd: '', loading: false, error: '' })}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-modal-title"
+          className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-4"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setAdminModal({ open: false, target: null, pwd: '', loading: false, error: '' });
+          }}
+          onClick={() => setAdminModal({ open: false, target: null, pwd: '', loading: false, error: '' })}>
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 w-full max-w-sm"
                onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100 mb-1">
+            <h2 id="admin-modal-title" className="text-lg font-bold text-gray-800 dark:text-gray-100 mb-1">
               <i className="fas fa-lock text-indigo-500 mr-2"></i>管理員驗證
             </h2>
             <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">請輸入管理員密碼以進入教師功能</p>

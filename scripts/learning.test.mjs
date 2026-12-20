@@ -717,3 +717,37 @@ test('fetchQuestions skips redundant live download during fresh cache TTL unless
   assert.equal(liveHits,1);
   assert.equal(forcedRes.source,'live');
 });
+
+test('sure_wrong confident mistakes sync tags and take priority in due selection',()=>{
+  const cfg=vm.createContext({});
+  vm.runInContext(read('src/config.js'),cfg);
+  assert.ok(cfg.CONFIG || true);
+  assert.ok(read('src/config.js').includes("id: 'sure_wrong'"));
+
+  const now=Date.now();
+  const qNormal={id:'n1',category:'Ch.2',title:'Normal',options:['A','B'],correctIndex:0};
+  const qSure={id:'s1',category:'Ch.2',title:'Sure',options:['A','B'],correctIndex:0};
+  const book={
+    n1:{correctStreak:0,addedAt:now-50000},
+    s1:{correctStreak:0,addedAt:now-1000,tags:['sure_wrong']}
+  };
+  const picked=context.selectPracticeQuestions([qNormal,qSure],1,book,now);
+  // count=1 -> slots=0 -> both go to due.slice(0) sorted by sure_wrong first!
+  assert.equal(picked[0].id,'s1');
+
+  const storeMap=new Map();
+  let state={store:null,book:{}};
+  const hookCtx=vm.createContext({
+    CONFIG:{STORAGE:{wrongBookPrefix:'wb_'}},
+    useMemo:fn=>fn(),useRef:c=>({current:c}),useCallback:fn=>fn,useEffect:()=>{},
+    useState:init=>{const v=typeof init==='function'?init():init;return [v,x=>{state=x;}];},
+    localStorage:{getItem:k=>storeMap.get(k)??null,setItem:(k,v)=>storeMap.set(k,v)},
+    getQuestionId:q=>String(q.id),accountCredential_:()=>false,postMainApi_:async()=>({})
+  });
+  vm.runInContext(section('src/hooks.js','function useWrongBook','function useLeaderboard'),hookCtx);
+  const wb=hookCtx.useWrongBook('4A01 Ada',null,false,()=>{});
+  wb.addWrong({id:'q99'},'sure');
+  const saved=JSON.parse(storeMap.get('wb_4A01 Ada:sync'));
+  assert.deepEqual(saved.book.q99.tags,['sure_wrong']);
+  assert.deepEqual(saved.pending.map(p=>p.action),['wrongbook_add','wrongbook_note']);
+});

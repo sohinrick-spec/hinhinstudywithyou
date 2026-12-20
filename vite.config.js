@@ -155,10 +155,17 @@ function hinhinAppPlugin() {
         /\.\/assets\/manifest-[\w-]+\.webmanifest/, './manifest.webmanifest'
       );
       fs.writeFileSync(indexPath, index);
-      const shell = ['./index.html', './manifest.webmanifest', './assets/hin-hin-icon.jpg',
-        './assets/study-flask.svg', './assets/past-paper-mcq/questions.json',
-        './assets/past-paper-mcq/image-corrections.json',
-        ...Array.from(index.matchAll(/(?:href|src)="(\.\/assets\/[^"]+\.(?:js|css))"/g), m => m[1])];
+      const outAssetsDir = path.join(outDir, 'assets');
+      const builtAssets = fs.existsSync(outAssetsDir)
+        ? fs.readdirSync(outAssetsDir).filter((f) => /\.(?:js|css)$/i.test(f)).map((f) => './assets/' + f)
+        : [];
+      const shell = [...new Set([
+        './index.html', './apps/flipped-classroom/index.html', './manifest.webmanifest',
+        './assets/hin-hin-icon.jpg', './assets/study-flask.svg',
+        './assets/past-paper-mcq/questions.json', './assets/past-paper-mcq/image-corrections.json',
+        ...Array.from(index.matchAll(/(?:href|src)="(\.\/assets\/[^"]+\.(?:js|css))"/g), m => m[1]),
+        ...builtAssets
+      ])];
       const worker = path.join(outDir, 'sw.js');
       fs.writeFileSync(worker, fs.readFileSync(worker,'utf8')
         .replace("const BUILD_VERSION = 'v1';", 'const BUILD_VERSION = ' + JSON.stringify(appVersion) + ';')

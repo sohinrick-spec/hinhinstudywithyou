@@ -35,7 +35,11 @@ function buildDailyPlan(pool, book, history, now = Date.now(), limit = 10) {
     else if (total < 4 && errors && !seen.has(id)) confirm.push(q);
     else mixed.push(q);
   }
-  due.sort((a,b) => reviewDueAt(book[getQuestionId(a)]) - reviewDueAt(book[getQuestionId(b)]));
+  due.sort((a,b) => {
+    const ea = book[getQuestionId(a)], eb = book[getQuestionId(b)];
+    const sw = (eb.tags?.includes('sure_wrong') ? 1 : 0) - (ea.tags?.includes('sure_wrong') ? 1 : 0);
+    return sw || reviewDueAt(ea) - reviewDueAt(eb);
+  });
   weak.sort((a,b) => weakness(b) - weakness(a));
   const confirmation = confirm.slice(0,2);
   const weakCount = 3 - confirmation.length;
@@ -74,7 +78,11 @@ function selectPracticeQuestions(pool, count, book, now = Date.now()) {
     else if (reviewDueAt(entry) <= now) due.push(q);
     else early.push(q);
   }
-  due.sort((a,b) => reviewDueAt(book[getQuestionId(a)]) - reviewDueAt(book[getQuestionId(b)]));
+  due.sort((a,b) => {
+    const ea = book[getQuestionId(a)], eb = book[getQuestionId(b)];
+    const sw = (eb.tags?.includes('sure_wrong') ? 1 : 0) - (ea.tags?.includes('sure_wrong') ? 1 : 0);
+    return sw || reviewDueAt(ea) - reviewDueAt(eb);
+  });
   const slots = Math.min(3, Math.floor(count / 5));
   return shuffleArray([...due.slice(0,slots), ...fresh, ...due.slice(slots), ...early].slice(0,count));
 }

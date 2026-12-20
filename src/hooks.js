@@ -183,16 +183,24 @@ function useWrongBook(userName, leaderboardData, isOnline, refetchLeaderboard) {
     };
   }, [storageKey, isOnline, sync]);
 
-  const addWrong = useCallback(question => {
+  const addWrong = useCallback((question, confidence = '') => {
     const questionId = getQuestionId(question);
     if (!storageKey || !questionId) return;
     const entry = Object.prototype.hasOwnProperty.call(store.book, questionId) ? store.book[questionId] : {};
     const now = Date.now();
+    const existingTags = Array.isArray(entry.tags) ? entry.tags : [];
+    const nextTags = confidence === 'sure' && !existingTags.includes('sure_wrong')
+      ? [...existingTags, 'sure_wrong']
+      : existingTags;
     store.pending.push({ action: 'wrongbook_add', questionId });
+    if (confidence === 'sure' && !existingTags.includes('sure_wrong')) {
+      store.pending.push({ action: 'wrongbook_note', questionId, note: entry.note || '', tags: nextTags });
+    }
     publish({
       ...store.book,
       [questionId]: {
         ...entry,
+        tags: nextTags,
         correctStreak: 0,
         wrongCount: (Number(entry.wrongCount) || 0) + 1,
         addedAt: entry.addedAt || now,

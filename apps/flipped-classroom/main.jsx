@@ -254,6 +254,11 @@ const LocalProgress={
 };
 
 /* ===================== 網絡寫入佇列 ===================== */
+function readFcCredential_(){
+  try{
+    return sessionStorage.getItem('fc_google_credential')||localStorage.getItem('hinhin_google_credential')||sessionStorage.getItem('hinhin_google_credential')||'';
+  }catch{return '';}
+}
 const progressQueueKey=CONFIG.STORAGE.progress+':pending';
 const SaveQueue={
   pending:new Map(), timer:null, inFlight:null,
@@ -284,10 +289,11 @@ const SaveQueue={
   },
   async send(){
     try{
+      const credential=readFcCredential_();
       while(this.pending.size){
         const entries=[...this.pending].slice(0,10);
         const records=entries.map(([,record])=>record);
-        const body=JSON.stringify({action:'saveProgressBatch',appVersion:APP_VERSION,records});
+        const body=JSON.stringify({action:'saveProgressBatch',appVersion:APP_VERSION,credential,records});
         const response=await fetch(CONFIG.GOOGLE_SCRIPT_URL,{method:'POST',redirect:'follow',
           headers:{'Content-Type':'text/plain;charset=utf-8'},body});
         const result=await response.json();
@@ -315,7 +321,7 @@ function registerUserOnLogin(userName, credential){
   try{const last=localStorage.getItem(ck);if(last&&Date.now()-Number(last)<6*3600*1000)return;}catch{}
   fetch(CONFIG.GOOGLE_SCRIPT_URL,{method:'POST',redirect:'follow',
     headers:{'Content-Type':'text/plain;charset=utf-8'},
-body:JSON.stringify({action:'registerUser',userName,credential:credential||'',
+body:JSON.stringify({action:'registerUser',userName,credential:credential||readFcCredential_(),
       form:parseUserForm(userName)||'',role:isTeacher(userName)?'teacher':'student',
       loginAt:new Date().toISOString(),device:navigator.userAgent.slice(0,120)})
   }).then(()=>{try{localStorage.setItem(ck,String(Date.now()));}catch{}}).catch(()=>{});
@@ -415,7 +421,8 @@ function useGoogleSignIn(userName,setUserName,enabled=true){
           try{
             const p=decodeJwt(r.credential);const email=p.email||'';const name=p.name||email;
             if(!CONFIG.ALLOWED_EMAIL_DOMAIN||email.endsWith(CONFIG.ALLOWED_EMAIL_DOMAIN)){
-              setUserName(name);localStorage.setItem(CONFIG.STORAGE.username,name);registerUserOnLogin(name);
+              try{sessionStorage.setItem('fc_google_credential',r.credential);}catch{}
+              setUserName(name);localStorage.setItem(CONFIG.STORAGE.username,name);registerUserOnLogin(name,r.credential);
             }else alert(`請使用學校電郵 (${CONFIG.ALLOWED_EMAIL_DOMAIN}) 登入`);
           }catch{alert('登入失敗，請重試');}
         }});

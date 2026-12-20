@@ -16,6 +16,7 @@ const MAX_WAGER = 10_000;
 const INACTIVE_MS = 60_000;
 const ROUND_MS = 15_000;
 const ROOM_TTL = 30 * 60_000;
+const IDLE_LOBBY_MS = Math.max(50, Number(process.env.PET_ARENA_IDLE_LOBBY_MS) || 5 * 60_000);
 const MODE_TEAM_SIZE = { '1v1': 1, '2v2': 2, '3v3': 3 };
 
 let questions = [];
@@ -33,15 +34,17 @@ const rooms = new Map();
 const sessions = new Map();
 
 setInterval(() => {
+  const now = Date.now();
   for (const room of rooms.values()) {
-    if (Date.now() >= room.expires) {
+    const idleExpired = room.phase === 'lobby' && room.idleLobbySince && now - room.idleLobbySince >= IDLE_LOBBY_MS;
+    if (now >= room.expires || idleExpired) {
       clearTimeout(room.timer);
       room.phase = 'cancelled';
       publish(room);
       closeRoom(room);
     }
   }
-}, 30_000).unref();
+}, Math.min(30_000, IDLE_LOBBY_MS)).unref();
 
 function parseMode(raw) {
   const mode = String(raw || '1v1').trim().toLowerCase();
@@ -381,6 +384,11 @@ function activeMatchPlayers(room) {
 function checkPresence(room, now = Date.now()) {
   if (['finished', 'cancelled'].includes(room.phase)) return;
   if (room.phase === 'lobby') {
+    if (room.idleLobbySince && now - room.idleLobbySince >= IDLE_LOBBY_MS && room.players.every(p => !p.stream)) {
+      room.phase = 'cancelled';
+      closeRoom(room);
+      return;
+    }
     for (let i = room.players.length - 1; i >= 0; i--) {
       if (room.players.length > 1 && now - room.players[i].lastSeen >= INACTIVE_MS) {
         removeLobbyPlayer(room, i);
@@ -572,6 +580,7 @@ function createRoom(profile, pet, deckPool, topicIds, scope, { mode = '1v1', wag
     topicIds,
     deck: shuffle(deckPool).slice(0, MATCH_QUESTIONS),
     scope,
+    idleLobbySince: Date.now(),
     expires: Date.now() + ROOM_TTL
   };
   rooms.set(code, room);
@@ -617,6 +626,7 @@ const server = createServer(async (req, res) => {
     player.lastSeen = Date.now();
     player.stream?.end();
     player.stream = res;
+    room.idleLobbySince = null;
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'X-Accel-Buffering': 'no' });
     res.write('retry: 750\ndata: ' + JSON.stringify(snapshot(room, index)) + '\n\n');
     if (canStartRoom(room)) nextRound(room);
@@ -632,6 +642,9 @@ const server = createServer(async (req, res) => {
     res.on('close', () => {
       clearInterval(heartbeat);
       if (player.stream === res) player.stream = null;
+      if (room.phase === 'lobby' && room.players.every(p => !p.stream)) {
+        room.idleLobbySince = Date.now();
+      }
     });
     return;
   }

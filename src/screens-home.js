@@ -1044,7 +1044,17 @@ function mountCatRoomPreview(root, userName, requestRoom, onWalletChange, getPro
       const message = '暫時無法同步寵物。請重試或重新登入。' +
         (waiting ? '等候中的互動已取消。' : '');
       if (ready) render(message);
-      else root.innerHTML = `<div role="status">${message} <button type="button" data-action="get">重試</button></div>`;
+      else {
+        const status = document.createElement('div');
+        status.setAttribute('role', 'status');
+        status.textContent = message + ' ';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.action = 'get';
+        btn.textContent = '重試';
+        status.appendChild(btn);
+        root.replaceChildren(status);
+      }
     } finally {
       syncing = false;
       if (!closed) {

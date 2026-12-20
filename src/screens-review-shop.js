@@ -36,6 +36,7 @@ function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, onRem
     const fresh = [];
     const decayed = [];
     const death = [];
+    const sureWrong = [];
     let earnedStars = 0;
 
     for (const e of allEntries) {
@@ -46,11 +47,12 @@ function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, onRem
       else fresh.push(e);
       if (isDecayed(e)) decayed.push(e);
       if ((e.wrongCount || 0) >= 3 || (streak === 0 && (e.wrongCount || 0) > 0)) death.push(e);
+      if (Array.isArray(e.tags) && e.tags.includes('sure_wrong')) sureWrong.push(e);
     }
 
     const totalStars = allEntries.length * threshold;
     const clearPct = totalStars > 0 ? Math.round((earnedStars / totalStars) * 100) : 100;
-    return { almost, progress, fresh, decayed, death, earnedStars, totalStars, clearPct };
+    return { almost, progress, fresh, decayed, death, sureWrong, earnedStars, totalStars, clearPct };
   }, [allEntries, threshold, isDecayed]);
 
   // 所有章節清單（用於篩選器）
@@ -71,6 +73,7 @@ function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, onRem
     else if (filterStatus === 'fresh') list = summary.fresh;
     else if (filterStatus === 'decayed') list = summary.decayed;
     else if (filterStatus === 'death') list = summary.death;
+    else if (filterStatus === 'sure_wrong') list = summary.sureWrong;
 
     if (filterChapter !== 'all') {
       list = list.filter(e => (questionById[e.id]?.category || '') === filterChapter);
@@ -331,6 +334,20 @@ function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, onRem
                 💀 死穴弱點 ({summary.death.length})
               </button>
 
+              {summary.sureWrong.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setFilterStatus(filterStatus === 'sure_wrong' ? 'all' : 'sure_wrong')}
+                  className={`text-xs px-3 py-1.5 rounded-xl font-bold border transition-all ${
+                    filterStatus === 'sure_wrong'
+                      ? 'bg-pink-600 text-white border-pink-700 shadow-sm'
+                      : 'bg-white dark:bg-gray-800 text-pink-600 dark:text-pink-400 border-pink-300 dark:border-pink-700 hover:bg-pink-50 dark:hover:bg-pink-900/20'
+                  }`}
+                >
+                  ⚠️ 自信誤區 ({summary.sureWrong.length})
+                </button>
+              )}
+
               {(filterStatus !== 'all' || filterChapter !== 'all') && (
                 <button
                   type="button"
@@ -496,7 +513,7 @@ function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, onRem
                             </p>
                           )}
                         </div>
-                        <button onClick={() => handleExpandToggle(entry.id)}
+                        <button type="button" aria-expanded={expanded === entry.id} aria-label="展開或收合錯題詳解" onClick={() => handleExpandToggle(entry.id)}
                           className="text-xs text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 px-2 py-1.5 rounded-lg flex-shrink-0">
                           <i className={`fas fa-chevron-${expanded === entry.id ? 'up' : 'down'}`}></i>
                         </button>

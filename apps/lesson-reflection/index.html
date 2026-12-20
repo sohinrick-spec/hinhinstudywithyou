@@ -258,6 +258,19 @@
     html.dark .history-card-foot{border-top-color:rgba(148,163,184,.16)}
     html.dark .mastery-btn.is-undo{background:#1e293b;border-color:#334155;color:#cbd5e1}
     html.dark .mastery-btn.is-undo:hover{border-color:#40a3a6;color:#fff}
+    html.dark .card{background:#13212c;border-color:#263b47;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+    html.dark .section-title,html.dark .hero h1{color:#f8fafc}
+    html.dark .eyebrow{color:#5eead4}
+    html.dark label,html.dark .field-label{color:#cbd5e1}
+    html.dark input,html.dark textarea,html.dark select{background:#0f172a;border-color:#334155;color:#f1f5f9}
+    html.dark input:focus,html.dark textarea:focus,html.dark select:focus{background:#0f172a;border-color:#40a3a6}
+    html.dark input[readonly]{background:#1e293b;color:#94a3b8}
+    html.dark .confidence span{background:#0f172a;border-color:#334155;color:#cbd5e1}
+    html.dark .confidence input:checked+span{background:rgba(21,113,117,.35);border-color:#2dd4bf;color:#99f6e4}
+    html.dark .reset{background:#1e293b;border-color:#334155;color:#7ad6cf}
+    html.dark .reset.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+    html.dark .message.success{background:rgba(6,78,59,.4);color:#86efac}
+    html.dark .message.error{background:rgba(127,29,29,.4);color:#fca5a5}
 
     @media(max-width:560px){
       .top{padding:14px 14px 4px}
@@ -1603,9 +1616,12 @@
         toggleLiveBtn.classList.toggle("active", boardState.live);
         toggleLiveBtn.textContent = boardState.live ? "🟢 即時更新中" : "⏸ 已暫停更新";
         tabLiveDot.classList.toggle("paused", !boardState.live);
-        liveStatusText.innerHTML = boardState.live
-          ? '<span class="live-dot"></span> 即時自動更新（每 5 秒）'
-          : '<span class="live-dot paused"></span> 已暫停自動更新';
+        const dot = document.createElement("span");
+        dot.className = boardState.live ? "live-dot" : "live-dot paused";
+        liveStatusText.replaceChildren(
+          dot,
+          document.createTextNode(boardState.live ? " 即時自動更新（每 5 秒）" : " 已暫停自動更新")
+        );
         if (boardState.live) {
           void fetchLiveReflections(false);
           startPolling();

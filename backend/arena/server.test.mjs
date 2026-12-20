@@ -202,3 +202,33 @@ test('arena supports wagers, coins > wager check, streak +1 ATK on 4th hit, dire
   assert.equal((await action({ type: 'ready', token: zHost.token })).status, 200);
   assert.equal((await action({ type: 'ready', token: zGuest.token })).status, 200);
 });
+
+test('arena sweeps disconnected idle lobbies well before 30-minute ROOM_TTL', { timeout: 15_000 }, async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'arena-idle-'));
+  const fixture = join(dir, 'mcq.json');
+  await writeFile(fixture, JSON.stringify(questions));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const server = spawn(process.execPath, [new URL('./server.mjs', import.meta.url).pathname], {
+    env: { ...process.env, HOST: '127.0.0.1', PORT: '18788', PET_ARENA_ORIGIN: origin, PET_ARENA_SECRET: secret, PET_ARENA_QUESTIONS: fixture, PET_ARENA_IDLE_LOBBY_MS: '120' },
+    stdio: 'inherit'
+  });
+  t.after(() => server.kill());
+  const base = 'http://127.0.0.1:18788';
+  for (let i = 0; i < 40; i++) {
+    try { if ((await fetch(base + '/time')).ok) break; } catch {}
+    await sleep(50);
+  }
+  const created = await (await fetch(base + '/action', {
+    method: 'POST', headers: { Origin: origin },
+    body: JSON.stringify({ type: 'create', ticket: ticket('GHOST', 50, 'Ghost'), pet: 'mochi', isPublic: true, topics: ['Ch.2'] })
+  })).json();
+  assert.ok(created.state.code);
+  await sleep(320);
+  const { rooms } = await (await fetch(base + '/rooms')).json();
+  assert.equal(rooms.length, 0);
+  const joinRes = await fetch(base + '/action', {
+    method: 'POST', headers: { Origin: origin },
+    body: JSON.stringify({ type: 'join', code: created.state.code, ticket: ticket('J1', 50, 'Joiner'), pet: 'mochi' })
+  });
+  assert.equal(joinRes.status, 409);
+});
