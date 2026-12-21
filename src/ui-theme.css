@@ -1335,9 +1335,20 @@ html:root :is(.study-app,.flipped-app,.simulation-library,.lesson-reflection) [c
   background:var(--ui-surface-soft)!important;
   color:var(--ui-ink)!important;
 }
-html:root :is(.study-app,.flipped-app,.simulation-library,.lesson-reflection) :is(button,a,header,.text-white)[class*="bg-gradient-"],
+html:root :is(.study-app,.flipped-app,.simulation-library,.lesson-reflection) :is(button,a,header)[class*="bg-gradient-"],
 html:root .lesson-reflection :is(.submit,.confidence input:checked + span) {
   background:var(--ui-ink)!important;color:var(--ui-bg)!important;
+}
+/* White text and nested light accents need a dark surface in either theme. */
+html:root :is(.study-app,.flipped-app,.simulation-library,.lesson-reflection) .text-white[class*="bg-gradient-"] {
+  background:#20211e!important;
+  color:#f5f3ea!important;
+}
+.review-progress-track {
+  background:#555750;
+}
+.review-progress-fill {
+  background:#6ee7b7;
 }
 html:root :is(.study-app,.flipped-app,.simulation-library,.lesson-reflection) :is(.font-extrabold,.font-black) {font-weight:700}
 html:root :is(.study-app,.flipped-app,.simulation-library,.lesson-reflection) :is([class*="text-[10px]"],[class*="text-[11px]"],[class*="text-[9px]"]) {font-size:12px}

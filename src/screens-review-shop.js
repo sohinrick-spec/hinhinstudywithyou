@@ -248,9 +248,9 @@ function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, onRem
               </div>
 
               {/* 總進度條 */}
-              <div className="w-full h-3 bg-white/15 rounded-full overflow-hidden p-0.5">
+              <div className="review-progress-track w-full h-3 rounded-full overflow-hidden p-0.5">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-amber-400 via-emerald-400 to-teal-300 transition-all duration-700 relative"
+                  className="review-progress-fill h-full rounded-full transition-all duration-700 relative"
                   style={{ width: `${Math.max(4, summary.clearPct)}%` }}
                 />
               </div>
@@ -258,16 +258,17 @@ function WrongBookScreen({ onBack, onStartReview, wrongBook, onUpdateNote, onRem
               {/* 四大狀態篩選卡（點擊即篩選） */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[
-                  { id: 'almost',   label: '🔥 只差1次消滅', count: summary.almost.length,   cls: 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200', activeCls: 'bg-emerald-500 text-white border-emerald-300 ring-2 ring-emerald-300/60' },
-                  { id: 'progress', label: '⚡ 進行中', count: summary.progress.length, cls: 'bg-amber-500/20 border-amber-400/40 text-amber-200',     activeCls: 'bg-amber-500 text-white border-amber-300 ring-2 ring-amber-300/60' },
-                  { id: 'fresh',    label: '🎯 待突破 (0/5)', count: summary.fresh.length,    cls: 'bg-rose-500/20 border-rose-400/40 text-rose-200',        activeCls: 'bg-rose-500 text-white border-rose-300 ring-2 ring-rose-300/60' },
-                  { id: 'decayed',  label: `⏰ 超過${SPACED_REP_DAYS}天`, count: summary.decayed.length, cls: 'bg-sky-500/20 border-sky-400/40 text-sky-200', activeCls: 'bg-sky-500 text-white border-sky-300 ring-2 ring-sky-300/60' }
+                  { id: 'almost',   label: '🔥 只差1次消滅', count: summary.almost.length,   cls: 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200', activeCls: 'bg-emerald-500 text-slate-950 border-emerald-300 ring-2 ring-emerald-300/60' },
+                  { id: 'progress', label: '⚡ 進行中', count: summary.progress.length, cls: 'bg-amber-500/20 border-amber-400/40 text-amber-200',     activeCls: 'bg-amber-500 text-slate-950 border-amber-300 ring-2 ring-amber-300/60' },
+                  { id: 'fresh',    label: '🎯 待突破 (0/5)', count: summary.fresh.length,    cls: 'bg-rose-500/20 border-rose-400/40 text-rose-200',        activeCls: 'bg-rose-500 text-slate-950 border-rose-300 ring-2 ring-rose-300/60' },
+                  { id: 'decayed',  label: `⏰ 超過${SPACED_REP_DAYS}天`, count: summary.decayed.length, cls: 'bg-sky-500/20 border-sky-400/40 text-sky-200', activeCls: 'bg-sky-500 text-slate-950 border-sky-300 ring-2 ring-sky-300/60' }
                 ].map(bucket => {
                   const isActive = filterStatus === bucket.id;
                   return (
                     <button
                       key={bucket.id}
                       type="button"
+                      aria-pressed={isActive}
                       onClick={() => setFilterStatus(isActive ? 'all' : bucket.id)}
                       className={`px-2.5 py-2 rounded-xl border text-left transition-all active:scale-95 ${isActive ? bucket.activeCls : bucket.cls} hover:brightness-110`}
                     >
