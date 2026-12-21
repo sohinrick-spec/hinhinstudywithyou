@@ -144,18 +144,18 @@ function FlashCard({ sessionId, mode, reviewAttempt, study, onNext,
       <QuestionProgressBar current={currentIndex + 1} total={totalCount} results={results} />
 
       {isWrongBookMode && (
-        <div className="mb-3 p-2 bg-gradient-to-r from-red-50 to-pink-50 dark:from-red-900/30 dark:to-pink-900/30 border border-red-200 dark:border-red-800 rounded-lg flex items-center justify-between text-xs">
-          <span className="text-red-700 dark:text-red-300 font-bold flex items-center gap-1">
+        <div className="mb-3 p-2 bg-rose-100 dark:bg-rose-950 border border-rose-300 dark:border-rose-700 rounded-lg flex items-center justify-between text-xs text-rose-950 dark:text-rose-50">
+          <span className="text-rose-950 dark:text-rose-50 font-bold flex items-center gap-1">
             <i className="fas fa-book-bookmark"></i> 錯題簿複習模式
           </span>
           <div className="flex items-center gap-2">
-            <span className="text-red-600 dark:text-red-400">
+            <span className="text-rose-900 dark:text-rose-100 font-semibold">
               本題進度: {wrongBookStreak}/{CONFIG.WRONG_BOOK_MASTERY_THRESHOLD}
               <span className="ml-1">{'⭐'.repeat(wrongBookStreak)}{'☆'.repeat(Math.max(0, CONFIG.WRONG_BOOK_MASTERY_THRESHOLD - wrongBookStreak))}</span>
             </span>
             <button
               onClick={onExitWrongBook}
-              className="flex items-center gap-1 bg-white dark:bg-gray-700 hover:bg-red-50 dark:hover:bg-red-900/40 text-red-500 dark:text-red-400 border border-red-200 dark:border-red-700 px-2 py-1 rounded-lg transition-colors font-bold">
+              className="flex items-center gap-1 bg-white dark:bg-gray-800 hover:bg-rose-50 dark:hover:bg-rose-900 text-rose-800 dark:text-rose-100 border border-rose-300 dark:border-rose-600 px-2 py-1 rounded-lg transition-colors font-bold">
               <i className="fas fa-door-open text-[10px]"></i>
               <span>退出</span>
             </button>
