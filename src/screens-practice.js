@@ -315,15 +315,15 @@ function FlashCard({ sessionId, mode, reviewAttempt, study, onNext,
                     e.currentTarget.blur();
                     handleOptionClick(idx, item);
                   }}
-                  className={`practice-option text-left p-2.5 sm:p-3 rounded-xl border-2 transition-all flex flex-col items-center justify-center ${cls}`}>
-                  <div className="flex items-start w-full mb-1 text-left gap-2">
+                  className={`practice-option text-left ${item.img ? 'p-2.5 sm:p-3' : 'px-2.5 sm:px-3 py-2'} rounded-xl border-2 transition-all flex flex-col items-center justify-center ${cls}`}>
+                  <div className={`flex items-start w-full text-left gap-2 ${item.img ? 'mb-1' : ''}`}>
                     <kbd className="w-6 h-6 rounded-lg border border-gray-300 dark:border-gray-500 bg-gray-50 dark:bg-gray-700/80 shadow-[0_1px_0_rgba(0,0,0,0.08)] flex items-center justify-center mt-0.5 text-[11px] font-mono font-bold shrink-0 text-gray-700 dark:text-gray-200">
                       {String.fromCharCode(65 + idx)}
                     </kbd>
                     <span className="text-sm text-gray-700 dark:text-gray-200 break-words whitespace-pre-line flex-1">
                       {showAnswer && (isSelected || (study && item === correct)) &&
                         <strong>{item === correct ? '✓ 正確　' : '✕ 答錯　'}</strong>}
-                      {formatText(item.text)}
+                      {item.img ? formatText(item.text) : formatText(item.text).trim()}
                     </span>
                   </div>
                   {item.img && (

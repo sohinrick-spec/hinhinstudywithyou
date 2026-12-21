@@ -573,7 +573,7 @@ function DailyLearningCard({plan, start, resume, discard, study, toggle, signedI
     {plan.missing && <p className="ink-note">今日部分題目未載入，請連線更新題庫。</p>}
     {plan.draft && <section className="ink-resume" aria-label="未完成練習">
       <div><strong>{plan.draft.title || '未完成練習'}</strong>
-        <p>已答 {plan.draft.answers.length}/{plan.draft.ids.length} 題<span> · {plan.pending ? '待同步' : signedIn ? '已同步' : '本機儲存'}</span></p></div>
+        <p>已答 {plan.draft.answers.length}/{plan.draft.ids.length} 題<span> · {plan.pending ? '練習進度待同步' : signedIn ? '練習進度已同步' : '本機儲存'}</span></p></div>
       <button type="button" className="ink-primary" onClick={() => resume(false)}>繼續練習</button>
       <button type="button" onClick={() => resume(true)}>重新開始</button>
       <button type="button" onClick={discard}>放棄</button>
@@ -610,7 +610,7 @@ function DailyLearningCard({plan, start, resume, discard, study, toggle, signedI
       </small>
     </div>
     {signedIn && <details className="bio-challenge">
-      <summary>每日額外挑戰{todayChallenge ? ` · 今日已同步 ${todayChallenge.completedQuestions || 0} 題` : ''}{claimableCount > 0 ? ` · ${claimableCount} 項可領獎` : ''}</summary>
+      <summary>每日額外挑戰{todayChallenge ? ` · 今日已計入挑戰 ${todayChallenge.completedQuestions || 0} 題` : ''}{claimableCount > 0 ? ` · ${claimableCount} 項可領獎` : ''}</summary>
       <p>以下目標按今日已同步紀錄結算，各項獎勵每日可領一次（另加 100 XP）。</p>
       {!todayChallenge && <button type="button" onClick={() => refresh({fresh:true})}>刷新已同步進度</button>}
       <div className="bio-challenge-list">
