@@ -332,7 +332,7 @@ function AssignmentAdminScreen({ onBack, leaderboardData, currentUserName, onVie
             <i className="fas fa-paper-plane text-pink-500"></i>任務管理
           </h2>
           <span className="text-xs bg-pink-100 dark:bg-pink-900/40 text-pink-700 dark:text-pink-300 px-3 py-1 rounded-full font-bold">
-            <i className="fas fa-user-tie mr-1"></i>{shortenName(currentUserName)}
+            <i className="fas fa-user-tie mr-1"></i><PlayerAvatar name={currentUserName}/> {shortenName(currentUserName)}
           </span>
         </div>
 
@@ -622,7 +622,7 @@ function AssignmentAdminScreen({ onBack, leaderboardData, currentUserName, onVie
                           : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700'
                       }`}>
                       {selectedStudents.includes(s) && <i className="fas fa-check mr-1"></i>}
-                      {shortenName(s)}
+                      <PlayerAvatar name={s}/> {shortenName(s)}
                     </button>
                   ))}
                 </div>
@@ -828,7 +828,7 @@ const submittedNames = new Set((report || []).map(r => normalizeNameForMatch(r.s
                 {sorted.map((r, i) => (
                   <tr key={i} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50">
                     <td className="py-2 px-2 font-bold text-gray-400">{i + 1}</td>
-                    <td className="py-2 px-2 font-medium text-gray-800 dark:text-gray-100">{shortenName(r.studentName)}</td>
+                    <td className="py-2 px-2 font-medium text-gray-800 dark:text-gray-100"><PlayerAvatar name={r.studentName}/> {shortenName(r.studentName)}</td>
                     <td className="py-2 px-2 text-right font-mono">{r.score}/{r.total}
                       {typeof r.speedrunPassed === 'boolean' && (
                         <span className="block text-xs">{r.speedrunPassed ? '達標' : '未達標'}</span>
@@ -855,7 +855,7 @@ const submittedNames = new Set((report || []).map(r => normalizeNameForMatch(r.s
             <div className="flex flex-wrap gap-1">
               {notSubmitted.map((n, i) => (
                 <span key={i} className="text-xs bg-white dark:bg-red-900/40 text-red-700 dark:text-red-300 px-2 py-0.5 rounded border border-red-200 dark:border-red-800">
-                  {shortenName(n)}
+                  <PlayerAvatar name={n}/> {shortenName(n)}
                 </span>
               ))}
             </div>

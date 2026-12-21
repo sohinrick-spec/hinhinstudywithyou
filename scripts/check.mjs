@@ -14,6 +14,7 @@ if (index.includes("@babel/standalone") || index.includes("cdn.tailwindcss.com")
 
 const frontendModules = [
   "src/config.js",
+  "src/avatar-display.js",
   "src/utils.js",
   "src/api.js",
   "src/toast.js",
@@ -62,7 +63,8 @@ try {
     "createContext", "memo", "motion", "AnimatePresence"
   ]);
   const coreFiles = [
-    "src/config.js", "src/utils.js", "src/api.js", "src/toast.js", "src/concepts.js", "src/room-catalog.js", "src/room-shop.js", "src/exploration.js", "src/learning.js", "src/answer-rules.js", "src/answer-log.js", "src/submissions.js", "src/hooks.js",
+    "src/config.js",
+  "src/avatar-display.js", "src/utils.js", "src/api.js", "src/toast.js", "src/concepts.js", "src/room-catalog.js", "src/room-shop.js", "src/exploration.js", "src/learning.js", "src/answer-rules.js", "src/answer-log.js", "src/submissions.js", "src/hooks.js",
     "src/campaign-rules.js", "src/campaign.js",
     "src/components.js", "src/screens-home.js", "src/screens-practice.js",
     "src/screens-result.js", "src/app.js"

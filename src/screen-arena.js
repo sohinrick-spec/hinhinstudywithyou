@@ -608,7 +608,7 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
         <div className="pet-arena-header-actions">
           {signedIn && (
             <span className="pet-arena-wallet-pill" title={`目前玩家：${displaySelfName}`}>
-              <span>{displaySelfName}</span>
+              <span><PlayerAvatar name={access?.playerName || userName}/> {displaySelfName}</span>
               <strong>{walletCoins ?? '—'} 金幣</strong>
             </span>
           )}
@@ -730,7 +730,7 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
                         return (
                           <div key={room.code} className="pet-arena-public-row">
                             <div className="pet-arena-public-info">
-                              <strong>[{room.mode.toUpperCase()}] {playerDisplayName(room.hostName)}</strong>
+                              <strong>[{room.mode.toUpperCase()}] <PlayerAvatar name={room.hostName}/> {playerDisplayName(room.hostName)}</strong>
                               <small>🪙 {room.wager} 金幣 · {room.playerCount}/{room.maxPlayers} 人</small>
                             </div>
                             <button
@@ -913,8 +913,8 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
           </div>
           <h2 role="status">{resultHeading}</h2>
           <p className="pet-arena-result-reason">{state.finishReason === 'inactive'
-            ? state.forfeited == null ? '玩家超過 1 分鐘沒有回應' : state.forfeited === state.you ? '你超過 1 分鐘沒有回應' : `${playerDisplayName(state.players[state.forfeited]?.name)} 超過 1 分鐘沒有回應`
-            : state.finishReason === 'give-up' ? state.forfeited === state.you ? '你已放棄對戰' : `${playerDisplayName(state.players[state.forfeited]?.name)} 已放棄對戰`
+            ? state.forfeited == null ? '玩家超過 1 分鐘沒有回應' : state.forfeited === state.you ? '你超過 1 分鐘沒有回應' : <><PlayerAvatar name={state.players[state.forfeited]?.name}/> {playerDisplayName(state.players[state.forfeited]?.name)} 超過 1 分鐘沒有回應</>
+            : state.finishReason === 'give-up' ? state.forfeited === state.you ? '你已放棄對戰' : <><PlayerAvatar name={state.players[state.forfeited]?.name}/> {playerDisplayName(state.players[state.forfeited]?.name)} 已放棄對戰</>
             : `完成 ${state.totalQuestions || 10} 題搶答對戰 · 對局金額 ${state.wager} 金幣`}</p>
 
           {!isTeamMode ? (
@@ -925,7 +925,7 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
                   <div key={index} className={`pet-arena-result-card ${isWinnerCard ? 'is-winner' : ''}`}>
                     {isWinnerCard && <span className="pet-arena-crown">👑 勝出</span>}
                     <span className="pet-arena-sprite" style={{ backgroundImage: `url(${spriteUrl(player.pet.id)})` }} />
-                    <strong>👤 {playerDisplayName(player.name)}{index === state.you ? '（你）' : ''}</strong>
+                    <strong><PlayerAvatar name={player.name}/> {playerDisplayName(player.name)}{index === state.you ? '（你）' : ''}</strong>
                     <small className="pet-arena-pet-subname">🐾 {petLabel(player.pet)}</small>
                     <div className="pet-arena-hp-track">
                       <div className={`pet-arena-hp-fill ${hpTier(player.hp)}`} style={{ width: `${(player.hp / 20) * 100}%` }} />
@@ -960,7 +960,7 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
                         <div key={player.idx} className={`pet-arena-result-member ${player.idx === state.you ? 'is-self' : ''}`}>
                           <span className="pet-arena-sprite" style={{ backgroundImage: `url(${spriteUrl(player.pet.id)})` }} />
                           <div className="pet-arena-result-member-meta">
-                            <strong>{playerDisplayName(player.name)}{player.idx === state.you ? '（你）' : ''}</strong>
+                            <strong><PlayerAvatar name={player.name}/> {playerDisplayName(player.name)}{player.idx === state.you ? '（你）' : ''}</strong>
                             <small>🐾 {petLabel(player.pet)}</small>
                           </div>
                           <span className={`pet-arena-delta-pill ${(player.lastDelta || 0) > 0 ? 'is-plus' : (player.lastDelta || 0) < 0 ? 'is-minus' : ''}`}>
@@ -1153,7 +1153,7 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
                           {team.members.map(member => (
                             <div key={member.idx} className={`pet-arena-team-member-row ${member.idx === state.you ? 'is-you' : ''}`}>
                               <span className="pet-arena-member-identity">
-                                {playerDisplayName(member.name)}
+                                <PlayerAvatar name={member.name}/> {playerDisplayName(member.name)}
                                 {member.isHost && <span className="pet-arena-host-tag">房主</span>}
                                 {member.idx === state.you && <span className="pet-arena-you-tag">你</span>}
                               </span>
@@ -1182,7 +1182,7 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
             <div className={`pet-arena-stage ${hasHit ? `has-impact impact-from-${hit}` : ''} ${hasHit && state.result?.comboBoost ? 'is-combo-impact' : ''}`} key={`${state.round}:${hasHit}`}>
               {hasHit && state.result?.comboBoost && (
                 <div className="pet-arena-combo-banner" role="status">
-                  🔥 {attackerName} 連續答對 {state.result.streak} 題！連擊特效發動 · 攻擊力 +1（−{state.result.damage} HP）
+                  🔥 <PlayerAvatar name={attacker?.name}/> {attackerName} 連續答對 {state.result.streak} 題！連擊特效發動 · 攻擊力 +1（−{state.result.damage} HP）
                 </div>
               )}
 
@@ -1212,7 +1212,7 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
                       <div className="pet-arena-hud-top">
                         <div className="pet-arena-hud-names">
                           <strong>
-                            {fighter ? `👤 ${playerDisplayName(fighter.name)}` : '等待對手加入…'}
+                            {fighter ? <><PlayerAvatar name={fighter.name}/> {playerDisplayName(fighter.name)}</> : '等待對手加入…'}
                           </strong>
                           {fighter && <small className="pet-arena-pet-subname">🐾 {petLabel(fighter.pet)}</small>}
                         </div>
@@ -1287,7 +1287,7 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
             phase !== 'lobby' && <div className={`pet-arena-stage ${hasHit ? `has-impact impact-from-${state.result?.winningTeam || 'blue'}` : ''} ${hasHit && state.result?.comboBoost ? 'is-combo-impact' : ''}`} key={`${state.round}:${hasHit}`}>
               {hasHit && state.result?.comboBoost && (
                 <div className="pet-arena-combo-banner" role="status">
-                  🔥 {attackerName} 連續答對 {state.result.streak} 題！連擊特效發動 · 攻擊力 +1（−{state.result.damage} HP）
+                  🔥 <PlayerAvatar name={attacker?.name}/> {attackerName} 連續答對 {state.result.streak} 題！連擊特效發動 · 攻擊力 +1（−{state.result.damage} HP）
                 </div>
               )}
 
@@ -1345,7 +1345,7 @@ function PetArena({ startRaid, titles, questions, onProgress, learning, onBack, 
                           <div key={fighter.idx} className={`pet-arena-roster-card ${fighter.idx === state.you ? 'is-you' : ''}${action}`}>
                             <div className="pet-arena-roster-names">
                               <span className="pet-arena-player-name" title={fighter.name}>
-                                {playerDisplayName(fighter.name)}
+                                <PlayerAvatar name={fighter.name}/> {playerDisplayName(fighter.name)}
                                 {fighter.isHost && <span className="pet-arena-host-tag">房主</span>}
                                 {fighter.idx === state.you && <span className="pet-arena-you-tag">你</span>}
                               </span>

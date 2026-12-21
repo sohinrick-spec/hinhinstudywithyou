@@ -622,6 +622,7 @@ test('QuestionScopeSelector lists E3 and StatsScreen renders weak E3 drill actio
   });
   const code=[
     section(read('screens-home.js'),'function QuestionScopeSelector','function StudySheet'),
+    section(read('components.js'),'function PlayerAvatar','const LeaderboardTable'),
     section(read('screens-practice.js'),'function StatsScreen','function LeaderboardScreen')
   ].join('\n');
   vm.runInContext(transformSync(code,{babelrc:false,configFile:false,presets:['@babel/preset-react']}).code,ssrCtx);
@@ -637,6 +638,7 @@ test('QuestionScopeSelector lists E3 and StatsScreen renders weak E3 drill actio
     onBack(){},userName:'4A01 Ada',leaderboardData:{records:[['','4A01 Ada',2,5,1000,40,'20mc','2026-12-20','E3']],users:[]},
     wrongBookCount:0,wrongBook:{},onPracticeChapters(){},onShowWrongBook(){}
   });
+  assert.match(statsHtml,/<hinhin-avatar name="4A01 Ada"/);
   assert.match(statsHtml,/立即特訓 E3/);
   assert.match(statsHtml,/title="特訓 E3"/);
 });

@@ -39,9 +39,9 @@ function RaidField({board,pet,effect}) {
 function RaidStats({board,display,titles}) {
   return <details className="raid-ranks" open={!board.question}>
     <summary>傷害排行榜 <span>全校 {board.players} 人參戰</span></summary>
-    {board.lastHit && <p>最後一擊　{display(board.lastHit)}</p>}
+    {board.lastHit && <p>最後一擊　<hinhin-avatar name={board.lastHit} initial={display(board.lastHit)?.[0]}/> {display(board.lastHit)}</p>}
     {board.leaders.length ? <ol>{board.leaders.map((p,i)=>
-      <li key={i} className={p.mine?'mine':''}><b>{p.rank}</b><span>{display(p.name)}{p.mine?'（你）':''}{p.badge && <small>{titles.entries.find(t=>t.id===p.badge)?.name}</small>}</span><strong>{p.damage}</strong></li>)}</ol>
+      <li key={i} className={p.mine?'mine':''}><b>{p.rank}</b><span><hinhin-avatar name={p.name} initial={display(p.name)?.[0]}/> {display(p.name)}{p.mine?'（你）':''}{p.badge && <small>{titles.entries.find(t=>t.id===p.badge)?.name}</small>}</span><strong>{p.damage}</strong></li>)}</ol>
       : <p>今日未有人出戰，等你打出第一擊。</p>}
     {board.players>10 && <small>顯示首 10 位，傷害相同並列。</small>}
   </details>;
@@ -160,7 +160,7 @@ function RaidJournal({collection,board,display,journal,titles}) {
       <div className="raid-feed"><b>最近出擊</b>
         {board.recent?.length ? board.recent.map((p,i)=><div key={i}>
           <time>{new Date(p.at+28800000).toISOString().slice(11,16)}</time>
-          <span>{display(p.name)}</span><b>累計 {p.damage}</b></div>) : <p>等緊第一擊。</p>}
+          <span><hinhin-avatar name={p.name} initial={display(p.name)?.[0]}/> {display(p.name)}</span><b>累計 {p.damage}</b></div>) : <p>等緊第一擊。</p>}
       </div>
       <RaidStats board={board} display={display} titles={titles}/>
     </> : page==='history' ? <div className="raid-history">

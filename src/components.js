@@ -216,6 +216,14 @@ const QuestionProgressBar = memo(function QuestionProgressBar({ current, total, 
   );
 });
 
+function PlayerAvatar({name, image}) {
+  if (image === undefined) return <hinhin-avatar name={name} initial={Array.from(shortenName(name) || '?')[0]}/>;
+  return <span className="player-avatar" aria-hidden="true">
+    {image ? <img src={'data:image/png;base64,' + image} alt="" width="96" height="96"/>
+      : Array.from(shortenName(name) || '?')[0]}
+  </span>;
+}
+
 const LeaderboardTable = memo(function LeaderboardTable({ rows, type, currentUserName, emptyMsg }) {
   if (rows.length === 0) {
     return <p className="text-gray-400 dark:text-gray-500 text-center py-4">{emptyMsg}</p>;
@@ -234,7 +242,9 @@ const LeaderboardTable = memo(function LeaderboardTable({ rows, type, currentUse
                 {idx < 3 ? ['🥇','🥈','🥉'][idx] : idx + 1}
               </td>
               <td className="py-2 px-2 font-medium max-w-[140px]">
-                <div className="flex flex-col leading-tight">
+                <div className="rank-player">
+                  <PlayerAvatar name={rank.name}/>
+                  <div className="flex flex-col leading-tight min-w-0">
                   <span className="truncate">
                     {displayName}
                     {isMe && <span className="ml-1 text-xs text-indigo-500 dark:text-indigo-400">(你)</span>}
@@ -242,6 +252,7 @@ const LeaderboardTable = memo(function LeaderboardTable({ rows, type, currentUse
                   <span className="text-[10px] text-indigo-500 dark:text-indigo-400 font-bold mt-0.5">
                     <i className="fas fa-medal mr-0.5"></i>Lv.{levelInfo.level}
                   </span>
+                  </div>
                 </div>
               </td>
               <td className="py-2 px-2 text-right">
@@ -277,7 +288,7 @@ const UserProfileCard = memo(function UserProfileCard({ titleName, openTitles, u
     <>
       <div className="bio-identity">
         {user && !showStatus && !isLoading && <b className="profile-level">個人進度 · Lv.{levelInfo.level}{teacher?' · 老師':''}</b>}
-        <span className="bio-avatar" aria-hidden="true">{Array.from(shortenName(userName) || '?')[0]}</span>
+        <span className="bio-avatar"><PlayerAvatar name={userName}/></span>
         <div><b>{shortenName(userName)}{teacher && ' · 老師'}</b>
           {isLoading ? <small>正在載入進度…</small> : user && <button type="button" className="title-link" onClick={openTitles} aria-label={'我的稱號 · '+titleName}>Lv.{levelInfo.level}　{titleName} ›</button>}
         </div>
@@ -745,7 +756,7 @@ const MasteryMatrix = memo(function MasteryMatrix({
               <tr key={i}>
                 <td className="sticky left-0 bg-white dark:bg-gray-800 py-1 px-2 font-medium text-gray-700 dark:text-gray-200 whitespace-nowrap z-10 border-r border-gray-100 dark:border-gray-700">
                   <div className="flex items-center gap-2">
-                    <span>{s.name}</span>
+                    <span><PlayerAvatar name={s.rawName || s.name}/> {s.name}</span>
                     <button
                       onClick={() => setSelectedStudent(s.rawName || s.name)}
                       className="text-[10px] px-2 py-1 rounded bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-200 dark:hover:bg-indigo-800 transition"

@@ -887,12 +887,24 @@
       return TILTS[hashString(item.id || item.learned) % TILTS.length];
     }
 
+    function setNoteAuthor(element, author) {
+      element.className = "note-author" + (author.isAnon ? " is-anon" : "");
+      if (author.isAnon) {
+        element.textContent = "🙈 " + author.text;
+        return;
+      }
+      const avatar = document.createElement("hinhin-avatar");
+      if (author.name) avatar.setAttribute("name", author.name);
+      avatar.setAttribute("initial", Array.from(author.text)[0] || "?");
+      element.append(avatar, " " + author.text);
+    }
+
     function getDisplayAuthor(item, idx, total) {
       if (boardState.hideNames) {
         const anonNum = Math.max(1, total - idx);
         return { text: `匿名同學 #${anonNum}`, isAnon: true };
       }
-      return { text: item.studentName || "未填寫姓名", isAnon: false };
+      return { text: item.studentName || "未填寫姓名", name: item.verifiedAuthor ? item.studentName : "", isAnon: false };
     }
 
     function renderDateAndLessonOptions() {
@@ -1038,8 +1050,7 @@
       head.className = "note-head";
       const authorInfo = getDisplayAuthor(item, flatIndex, displayTotal);
       const authorEl = document.createElement("span");
-      authorEl.className = "note-author" + (authorInfo.isAnon ? " is-anon" : "");
-      authorEl.textContent = (authorInfo.isAnon ? "🙈 " : "👤 ") + authorInfo.text;
+      setNoteAuthor(authorEl, authorInfo);
 
       const badges = document.createElement("div");
       badges.className = "note-badges";
@@ -1183,8 +1194,7 @@
       const head = document.getElementById("spotlightHead");
       head.innerHTML = "";
       const authorEl = document.createElement("span");
-      authorEl.className = "note-author" + (authorInfo.isAnon ? " is-anon" : "");
-      authorEl.textContent = (authorInfo.isAnon ? "🙈 " : "👤 ") + authorInfo.text;
+      setNoteAuthor(authorEl, authorInfo);
       const confPill = document.createElement("span");
       confPill.className = "note-conf-pill";
       confPill.textContent = `把握度 ${item.confidence || "—"}/5`;
@@ -1669,5 +1679,6 @@
     }
   </script>
   <script src="../../src/ui-theme.js"></script>
+  <script src="../../src/avatar-display.js"></script>
 </body>
 </html>

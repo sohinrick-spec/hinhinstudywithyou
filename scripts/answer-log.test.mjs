@@ -240,3 +240,89 @@ test('computeRankings uses server weeklyCorrect without double counting and fall
     {name:'4A01 Ada',correctCount:20}
   ]);
 });
+
+function avatarBackendFixture() {
+  const members = {
+    alice:{name:'4A01 Ada',sub:'alice-private'},
+    secondDevice:{name:'4A01 Ada',sub:'alice-private'},
+    bob:{name:'4A02 Ben',sub:'bob-private'}
+  };
+  const sheets = new Map();
+  function sheet(rows = []) {
+    return {
+      rows,
+      getLastRow:()=>rows.length,
+      getRange:(r,c,h=1,w=1)=>{
+        const getValue = ()=>rows[r-1]?.[c-1] || '';
+        return {
+          getValue,
+          getValues:()=>rows.slice(r-1,r-1+h).map(row=>row.slice(c-1,c-1+w)),
+          setValues:values=>values.forEach((row,i)=>{rows[r-1+i]=Array.from(row)}),
+          createTextFinder:key=>({
+            useRegularExpression(){return this},
+            matchCase(){return this},
+            matchEntireCell(){return this},
+            findNext(){
+              const idx=rows.findIndex((row,i)=>i>=r-1 && i<r-1+h && row[c-1]===key);
+              return idx<0 ? null : {getRow:()=>idx+1};
+            }
+          })
+        };
+      }
+    };
+  }
+  const users = sheet([
+    ['Name', 'PetRoomV1'],
+    [members.alice.name, JSON.stringify({subject:members.alice.sub})],
+    [members.bob.name, JSON.stringify({subject:members.bob.sub})]
+  ]);
+  sheets.set('Users',users);
+  const doc = {getSheetByName:name=>sheets.get(name),insertSheet(name){
+    const target=sheet();sheets.set(name,target);return target;
+  }};
+  let writes=0;
+  const ctx=vm.createContext({
+    SHEET_ID:'mock',PET_ROOM_COLUMN_:2,PET_ROOM_HEADER_:'PetRoomV1',
+    jsonOut:result=>result,verifyAppSession_:key=>members[key],verifyGoogleCredential_:()=>null,
+    SpreadsheetApp:{openById:()=>doc,flush(){}},
+    LockService:{getScriptLock:()=>({tryLock(){writes++;return true},releaseLock(){}})},
+    Utilities:{DigestAlgorithm:{SHA_256:'sha256'},computeDigest:(_,value)=>Buffer.from(value),
+      base64EncodeWebSafe:bytes=>Buffer.from(bytes).toString('base64url'),base64Decode:value=>Array.from(Buffer.from(value,'base64'))}
+  });
+  const main = read('backend/MainBackend_Unified.gs');
+  const piece=(from,to)=>main.slice(main.indexOf(from),main.indexOf(to,main.indexOf(from)));
+  vm.runInContext([
+    piece('function canonicalKey_','function sameStudent_'),
+    piece('function doPost','// 共用工具').replace(/\/\/ =+\s*$/,''),
+    piece('const PLAYER_AVATAR_SHEET_','// One versioned snapshot')
+  ].join('\n'),ctx);
+  const request=(action,appSession,params={})=>ctx.doPost({postData:{contents:JSON.stringify({action,appSession,...params})}});
+  return {request,users,members,sheets,writeCount:()=>writes};
+}
+
+const avatarPng = 'iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAAACXBIWXMAAAPoAAAD6AG1e1JrAAABCElEQVR4nO3ZsQ3DMADEQA/nGbhE9u8zQdIYxqs4QBMQfEaKr/uTc/+GcKFz/1UEoADqyUoYFEAxqPd+akwsgGJQJtbqQqtBARSDMrE0qDP/VxDpAIpBmVga1LzHIh1AMSgTa94dF8UAikGZWPMAeawGUAzKxNKg5jEW6QCKQZlY8+i4KAZQDMrEOuT4shpAMSgTS4Oa91ikAygGZWLNu+OiGEAxKBNrHiCP1QCKQZlYGtQ8xiIdQDEoE2seHRfFAIpBmViHHF9WAygGZWJpUPMei3QAxaBMrHl3XBQDKAZlYs0D5LEaQDEoE0uDmsdYpAMoBmVizaPjohhAMSgT65Djy2oA9cSgLzPUth1xCM9KAAAAAElFTkSuQmCC';
+test('avatar uploads use verified ownership and are visible across sessions and on the leaderboard',()=>{
+  const {request,users,members,sheets,writeCount}=avatarBackendFixture();
+  assert.equal(request('avatar_list','unknown',{names:[members.alice.name]}).authRequired,true);
+  assert.equal(request('avatar_save','alice',{image:'A'.repeat(48004)}).result,'error');
+  assert.equal(request('avatar_save','alice',{image:Buffer.from('<svg/>').toString('base64')}).result,'error');
+  assert.equal(sheets.has('PlayerAvatars'),false);
+  assert.equal(request('avatar_save','alice',{image:avatarPng}).result,'success');
+  assert.equal(request('avatar_get','secondDevice').image,avatarPng);
+  assert.equal(request('avatar_get','bob',{name:members.alice.name}).image,'');
+  const beforeRead=writeCount();
+  const names=[members.alice.name,members.bob.name];
+  const publicView=request('avatar_list','bob',{names});
+  assert.equal(JSON.stringify(publicView.avatars),JSON.stringify([[members.alice.name,avatarPng]]));
+  assert.doesNotMatch(JSON.stringify(publicView),/private|AccountKey/);
+  assert.equal(writeCount(),beforeRead);
+  assert.equal(request('avatar_list','bob',{names:Array(61).fill(members.alice.name)}).result,'error');
+  users.rows.push(['5A09 Ada',JSON.stringify({subject:'other-ada'})]);
+  assert.equal(request('avatar_list','bob',{names}).avatars.length,0);
+  users.rows.pop();
+  assert.equal(request('avatar_save','bob',{image:'',name:members.alice.name}).result,'success');
+  assert.equal(request('avatar_get','alice').image,avatarPng);
+  assert.equal(request('avatar_save','secondDevice',{image:''}).result,'success');
+  assert.equal(request('avatar_get','alice').image,'');
+  assert.equal(request('avatar_list','bob',{names}).avatars.length,0);
+});

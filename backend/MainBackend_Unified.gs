@@ -213,6 +213,9 @@ function doPost(e) {
     const campaignClaim = action === 'campaign_finish' ? campaignRequest_(verifiedUser,payload,null,doc) : null;
     if (action === 'world_boss') return worldBoss_(doc, verifiedUser, payload);
 
+    if (action === 'avatar_get') return readPlayerAvatar_(doc, verifiedUser);
+    if (action === 'avatar_list') return listPlayerAvatars_(doc, payload.names);
+
     // Reports are read-only. Every other route can write and must serialize
     // its read-modify-write work against concurrent submissions.
     if (action !== 'get_assignment_report' && action !== 'get_home_data' && action !== 'flashcard_get' && action !== 'get_lesson_reflections' && action !== 'get_my_lesson_reflections') {
@@ -227,6 +230,7 @@ function doPost(e) {
       }
     }
 
+    if (action === 'avatar_save') return savePlayerAvatar_(doc, verifiedUser, payload.image);
     if (action === 'answer_log_submit') return submitAnswerLog_(doc, verifiedUser, payload.events);
     if (action === 'question_report_submit') return submitQuestionReport_(doc, verifiedUser, payload);
     if (action === 'create_app_session') {
@@ -1892,6 +1896,7 @@ function handleGetLessonReflections_(doc, verifiedUser, payload) {
       subject: subject,
       lessonTitle: lessonTitle,
       studentName: studentName,
+      verifiedAuthor: String(r[5] || '').trim().toLowerCase().endsWith('@' + SCHOOL_EMAIL_DOMAIN_.toLowerCase()),
       learned: learned,
       confidence: confidence,
       question: question,
@@ -2065,6 +2070,85 @@ function handleToggleReflectionHidden_(doc, verifiedUser, payload) {
   const hiddenAt = hidden ? new Date().toISOString() : '';
   sheet.getRange(rowNumber, 12).setValue(hiddenAt);
   return jsonOut({ result: "success", success: true, rowNumber: rowNumber, hiddenAt: hiddenAt });
+}
+
+const PLAYER_AVATAR_SHEET_ = 'PlayerAvatars';
+const PLAYER_AVATAR_SIZE_ = 96;
+
+function validPlayerAvatar_(image) {
+  if (typeof image !== 'string' || image.length > 48000 || image.length % 4 !== 0 ||
+      !/^[A-Za-z0-9+/]+={0,2}$/.test(image)) return false;
+  const bytes = Utilities.base64Decode(image).map(byte => byte & 255);
+  const header = [137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,
+    0,0,0,PLAYER_AVATAR_SIZE_,0,0,0,PLAYER_AVATAR_SIZE_];
+  const end = [0,0,0,0,73,69,78,68,174,66,96,130];
+  return bytes.length > 45 && header.every((byte, i) => bytes[i] === byte) &&
+    end.every((byte, i) => bytes[bytes.length - end.length + i] === byte);
+}
+
+function readPlayerAvatar_(doc, user) {
+  if (!user.sub) return jsonOut({result:'error',authRequired:true});
+  const sheet = doc.getSheetByName(PLAYER_AVATAR_SHEET_);
+  const cell = sheet && findExactCell_(sheet, 1, studyOwnerKey_(user));
+  const image = cell ? sheet.getRange(cell.getRow(), 2).getValue() : '';
+  return jsonOut({result:'success',image});
+}
+
+function savePlayerAvatar_(doc, user, image) {
+  if (!user.sub) return jsonOut({result:'error',authRequired:true});
+  if (image !== '' && !validPlayerAvatar_(image)) {
+    return jsonOut({result:'error',error:'頭像格式或大小不符，請重新選擇圖片。'});
+  }
+  let sheet = doc.getSheetByName(PLAYER_AVATAR_SHEET_);
+  if (!sheet) {
+    if (!image) return jsonOut({result:'success',image:''});
+    sheet = doc.insertSheet(PLAYER_AVATAR_SHEET_);
+    sheet.getRange(1, 1, 1, 2).setValues([['AccountKey','PngBase64']]);
+  }
+  const owner = studyOwnerKey_(user);
+  const cell = findExactCell_(sheet, 1, owner);
+  const row = cell ? cell.getRow() : sheet.getLastRow() + 1;
+  sheet.getRange(row, 1, 1, 2).setValues([[owner, image]]);
+  return jsonOut({result:'success',image});
+}
+
+function listPlayerAvatars_(doc, names) {
+  if (!Array.isArray(names) || names.length > 60 || names.some(name => typeof name !== 'string' || name.length > 150)) {
+    return jsonOut({result:'error',error:'排行榜頭像名單格式不符。'});
+  }
+  const sheet = doc.getSheetByName(PLAYER_AVATAR_SHEET_);
+  if (!names.length || !sheet || sheet.getLastRow() < 2) return jsonOut({result:'success',avatars:[]});
+  const users = doc.getSheetByName('Users');
+  if (!users || users.getLastRow() < 2 ||
+      users.getRange(1, PET_ROOM_COLUMN_).getValue() !== PET_ROOM_HEADER_) {
+    return jsonOut({result:'success',avatars:[]});
+  }
+  const count = users.getLastRow() - 1;
+  const registeredNames = users.getRange(2, 1, count, 1).getValues();
+  const rooms = users.getRange(2, PET_ROOM_COLUMN_, count, 1).getValues();
+  const members = new Map();
+  registeredNames.forEach(([name], index) => {
+    const key = canonicalKey_(name);
+    if (!key) return;
+    if (members.has(key)) {
+      members.set(key, null);
+      return;
+    }
+    let subject;
+    try { subject = JSON.parse(rooms[index][0] || 'null')?.subject; } catch (_) {}
+    members.set(key, {name:String(name).trim(),subject});
+  });
+  const ownerRows = new Map(sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues()
+    .map(([owner],index) => [owner,index + 2]));
+  const avatars = [];
+  for (const name of new Set(names)) {
+    const member = members.get(canonicalKey_(name));
+    if (!member?.subject || member.name !== name) continue;
+    const row = ownerRows.get(studyOwnerKey_({sub:member.subject}));
+    const image = row ? sheet.getRange(row, 2).getValue() : '';
+    if (image) avatars.push([name,image]);
+  }
+  return jsonOut({result:'success',avatars});
 }
 
 function studyOwnerKey_(user) {

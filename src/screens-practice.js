@@ -438,7 +438,7 @@ function LeaderboardScreen({ onBack, leaderboardData, userName, loadingRank }) {
 
   const daily = useMemo(() => filterByForm(dailyAll), [dailyAll, filterByForm]);
   const weeklyRank = useMemo(() => filterByForm(weeklyAll), [weeklyAll, filterByForm]);
-
+  const improvement = useMemo(()=>filterByForm(leaderboardData?.improvement || []).slice(0,20),[leaderboardData,filterByForm]);
   const lbFormTabs = [
     { id: 'All', label: '全校' },
     { id: '4',   label: 'F.4' },
@@ -494,7 +494,7 @@ function LeaderboardScreen({ onBack, leaderboardData, userName, loadingRank }) {
           </div>
         </div>
 
-        <ImprovementBoard rows={filterByForm(leaderboardData?.improvement || []).slice(0,20)} loading={loadingRank && !leaderboardData} />
+        <ImprovementBoard rows={improvement} loading={loadingRank && !leaderboardData} />
         <button onClick={onBack} className="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-slate-500 text-gray-700 dark:text-gray-200 font-bold py-3 px-8 rounded-xl shadow transition-colors">
           <i className="fas fa-home mr-2"></i> 回到主頁
         </button>
@@ -843,14 +843,14 @@ function StatsScreen({
             <div className="min-w-0">
               <h2 className="text-lg sm:text-2xl font-extrabold text-gray-800 dark:text-gray-100 flex items-center gap-2 truncate">
                 <i className="fas fa-chart-line text-indigo-600 dark:text-indigo-400"></i>
-                {selectedStudent ? `${shortenName(selectedStudent)} 的學習診斷` : '個人學習統計與診斷'}
+                {selectedStudent ? <><PlayerAvatar name={selectedStudent}/> {shortenName(selectedStudent)} 的學習診斷</> : '個人學習統計與診斷'}
               </h2>
               <p className="text-xs text-gray-500 dark:text-gray-400 hidden sm:block">聚焦弱項突破、課程覆蓋與答題節奏分析</p>
             </div>
           </div>
           <div className="flex flex-col items-end gap-1.5 shrink-0">
             <span className="text-xs font-bold text-gray-500 dark:text-gray-400">
-              {shortenName(viewingUser)}
+              <PlayerAvatar name={viewingUser}/> {shortenName(viewingUser)}
             </span>
             {isTeacherUser && (
               <div className="flex items-center gap-1.5">

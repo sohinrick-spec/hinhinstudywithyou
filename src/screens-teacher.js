@@ -264,7 +264,7 @@ function TeacherStatsScreen({ onBack, leaderboardData, currentUserName, question
             </h2>
           </div>
           <span className="text-xs md:text-sm bg-gradient-to-r from-amber-100 to-orange-100 dark:from-amber-900/50 dark:to-orange-900/50 text-amber-800 dark:text-amber-300 px-3 py-1 rounded-full font-bold">
-            <i className="fas fa-user-tie mr-1"></i>{shortenName(currentUserName)}
+            <i className="fas fa-user-tie mr-1"></i><PlayerAvatar name={currentUserName}/> {shortenName(currentUserName)}
           </span>
         </div>
 
@@ -316,7 +316,7 @@ function TeacherStatsScreen({ onBack, leaderboardData, currentUserName, question
                   <button key={i} onClick={() => setSelectedStudent(s.rawName)}
                     title={`點擊查看 ${s.name} 的詳細統計`}
                     className="text-xs bg-green-50 dark:bg-green-900/30 hover:bg-green-100 dark:hover:bg-green-900/50 text-green-700 dark:text-green-300 px-2 py-1 rounded-md border border-green-200 dark:border-green-800 transition flex items-center gap-1.5">
-                    <span className="font-medium">{s.name}</span>
+                    <span className="font-medium"><PlayerAvatar name={s.rawName || s.name}/> {s.name}</span>
                     <span className="font-mono bg-white dark:bg-green-900/60 px-1.5 rounded text-[10px]">{s.todayQuestions}題</span>
                     <span className={`font-mono text-[10px] ${s.todayAcc >= 80 ? 'text-green-600' : s.todayAcc >= 60 ? 'text-yellow-600 dark:text-yellow-400' : 'text-red-600 dark:text-red-400'}`}>
                       {s.todayAcc}%
@@ -337,7 +337,7 @@ function TeacherStatsScreen({ onBack, leaderboardData, currentUserName, question
               <div className="flex flex-wrap gap-1">
                 {todayNotPracticed.slice(0, 30).map((s, i) => (
                   <span key={i} className="text-xs bg-white dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 px-2 py-0.5 rounded border border-orange-200 dark:border-orange-800">
-                    {s.name}
+                    <PlayerAvatar name={s.rawName || s.name}/> {s.name}
                   </span>
                 ))}
                 {todayNotPracticed.length > 30 && (
@@ -409,7 +409,7 @@ function TeacherStatsScreen({ onBack, leaderboardData, currentUserName, question
                       <button key={i} onClick={() => setSelectedStudent(s.rawName)}
                         title={`查看 ${s.name} 的統計`}
                         className="text-[11px] leading-none truncate bg-white dark:bg-red-900/40 text-red-700 dark:text-red-300 px-1.5 py-1.5 rounded border border-red-200 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-900/60 transition text-center">
-                        {s.name}
+                        <PlayerAvatar name={s.rawName || s.name}/> {s.name}
                       </button>
                     ))}
                     {inactiveStudents.length > 80 && (
@@ -431,7 +431,7 @@ function TeacherStatsScreen({ onBack, leaderboardData, currentUserName, question
                       <button key={i} onClick={() => setSelectedStudent(s.rawName)}
                         title={`${s.name}　最後練習：${s.lastPracticeDate || '—'}`}
                         className="text-[11px] leading-none bg-white dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300 px-1.5 py-1.5 rounded border border-yellow-200 dark:border-yellow-800 hover:bg-yellow-100 dark:hover:bg-yellow-900/60 transition flex items-center justify-between gap-1">
-                        <span className="truncate">{s.name}</span>
+                        <span className="truncate"><PlayerAvatar name={s.rawName || s.name}/> {s.name}</span>
                         <span className="text-[9px] text-yellow-500 font-mono flex-shrink-0">
                           {s.lastPracticeDate ? String(s.lastPracticeDate).slice(5) : '—'}
                         </span>
@@ -536,7 +536,7 @@ function TeacherStatsScreen({ onBack, leaderboardData, currentUserName, question
                   <tr><td colSpan="7" className="text-center text-gray-400 dark:text-gray-500 py-6">暫無學生數據</td></tr>
                 ) : sortedStudents.map((s, i) => (
                   <tr key={i} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-slate-600/50">
-                    <td className="py-2 px-2 font-medium text-gray-800 dark:text-gray-100">{s.name}</td>
+                    <td className="py-2 px-2 font-medium text-gray-800 dark:text-gray-100"><PlayerAvatar name={s.rawName || s.name}/> {s.name}</td>
                     <td className="py-2 px-2 text-right bg-amber-50/50 dark:bg-amber-900/10">
                       {s.todayQuestions > 0 ? (
                         <div className="flex flex-col items-end">

@@ -833,7 +833,10 @@ function ImprovementBoard({rows, loading}) {
     <p>星期一起計，今週同上週各答滿 10 題，按正確率上升嘅百分點排名。</p>
     {loading ? <p>載入中…</p> : !rows.length ? <p>暫時未有符合條件嘅紀錄。</p> :
       <ol>{rows.map((student,i) => <li className="ink-rank" key={student.name}>
-        <span>{i+1}　{shortenName(student.name)}</span><strong>+{student.change.toFixed(1)} 個百分點</strong>
+        <span className="rank-player">{i+1}
+          <PlayerAvatar name={student.name}/>
+          {shortenName(student.name)}
+        </span><strong>+{student.change.toFixed(1)} 個百分點</strong>
       </li>)}</ol>}
   </section>;
 }

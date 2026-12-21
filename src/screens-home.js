@@ -121,7 +121,7 @@ function StudySheet({title, close, children}) {
     return () => node.close();
   },[]);
   return <dialog className="study-sheet" ref={dialog} aria-label={title}
-    onCancel={close} onClick={e=>{if(e.target===dialog.current) close();}}>
+    onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===dialog.current) close();}}>
     <div>
       <header><b>{title}</b><button type="button" onClick={close}>關閉</button></header>
       {children}
@@ -154,7 +154,90 @@ function TitleGallery({titles,select,close,learning}) {
   </StudySheet>;
 }
 
+async function preparePlayerAvatar(file) {
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+    throw new Error('請選擇 10 MB 以內嘅 JPG、PNG 或 WebP 圖片。');
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const {naturalWidth: width, naturalHeight: height} = image;
+    const side = Math.min(width,height);
+    if (!side) throw new Error('圖片無法開啟。');
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 96;
+    const context = canvas.getContext('2d', {alpha:false});
+    context.fillStyle = '#fff';
+    context.fillRect(0,0,96,96);
+    context.drawImage(image,(width-side)/2,(height-side)/2,side,side,0,0,96,96);
+    return canvas.toDataURL('image/png').split(',')[1];
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function AvatarEditor({name, image, save, close}) {
+  const [draft,setDraft] = useState(null);
+  const [busy,setBusy] = useState(false);
+  const [error,setError] = useState('');
+  const pending = useRef(false);
+  const run = async (operation, fallback) => {
+    if (pending.current) return;
+    pending.current = true;
+    setError('');
+    setBusy(true);
+    try { await operation(); }
+    catch (err) { setError(err.serverRejected ? err.message : fallback); }
+    finally { pending.current = false;setBusy(false); }
+  };
+  return <StudySheet title="更換頭像" close={()=>{if (!pending.current) close();}}>
+    <div className="avatar-editor">
+      <PlayerAvatar name={name} image={draft || image}/>
+      <p>頭像會跨裝置同步，其他已登入用戶可以喺排行榜及顯示你名字嘅頁面睇到。</p>
+      <label>選擇圖片
+        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy}
+          onChange={e=>{
+            const file = e.currentTarget.files?.[0];
+            e.currentTarget.value = '';
+            if (!file) return;
+            setDraft(null);
+            run(async ()=>setDraft(await preparePlayerAvatar(file)), '請選擇可開啟、10 MB 以內嘅 JPG、PNG 或 WebP 圖片。');
+          }}/>
+      </label>
+      {error && <p role="alert">{error}</p>}
+      <div className="avatar-editor-actions">
+        {image && <button type="button" disabled={busy} onClick={()=>run(()=>save(''),'未能移除頭像，請稍後再試。')}>移除頭像</button>}
+        <button type="button" className="ink-primary" disabled={busy || !draft}
+          onClick={()=>run(()=>save(draft),'未能上傳頭像，請稍後再試。')}>儲存頭像</button>
+      </div>
+      {busy && <p role="status">處理中…</p>}
+    </div>
+  </StudySheet>;
+}
+
 function HomePulse({userName,title,records,learning,openBoss,openTitles,openCalendar}) {
+  const [avatar,setAvatar] = useState('');
+  const [editingAvatar,setEditingAvatar] = useState(false);
+  const avatarRequest = useRef(0);
+  useEffect(()=>{
+    const request = ++avatarRequest.current;
+    postCheckedMainApi_({action:'avatar_get'}).then(({image})=>{
+      if (avatarRequest.current === request) setAvatar(image || '');
+    }).catch(()=>{});
+    return ()=>{ avatarRequest.current++; };
+  },[userName]);
+  async function saveAvatar(image) {
+    const request = avatarRequest.current;
+    const saved = await postCheckedMainApi_({action:'avatar_save',image});
+    if (avatarRequest.current !== request) return;
+    avatarRequest.current++;
+    setAvatar(saved.image || '');
+    window.dispatchEvent(new Event('hinhin-avatar-updated'));
+    try { localStorage.setItem('hinhin_avatar_refresh',String(Date.now())); } catch (_) {}
+    setEditingAvatar(false);
+  }
   const [boss,setBoss]=useState(null);
   const [failed,setFailed]=useState(false);
   const [now,setNow]=useState(Date.now);
@@ -186,7 +269,13 @@ function HomePulse({userName,title,records,learning,openBoss,openTitles,openCale
   const key={green:'答啱至少 10 題',yellow:'有練習，答啱不足 10 題',red:'未練習'};
   return <section className="home-pulse" aria-label="個人及全校進度">
     <div className="pulse-person">
-      <button type="button" onClick={openTitles}><b>{shortenName(userName)}</b><small>{title}</small></button>
+      <div className="pulse-identity">
+        <button type="button" className="pulse-avatar-button" aria-label="更換頭像" onClick={()=>setEditingAvatar(true)}>
+          <PlayerAvatar name={userName} image={avatar}/>
+        </button>
+        <button type="button" onClick={openTitles}><b>{shortenName(userName)}</b><small>{title}</small></button>
+      </div>
+      {editingAvatar && <AvatarEditor name={userName} image={avatar} save={saveAvatar} close={()=>setEditingAvatar(false)}/>}
       <span className="pulse-key">近 30 日<small>每日答啱 10 題</small></span>
       <button type="button" className="pulse-grid" onClick={openCalendar} aria-label="最近 30 日溫習紀錄，右下為今日。綠色答啱至少 10 題，黃色不足 10 題，紅色未練習">
         {grid.map(({date,tone})=><span key={date} data-tone={records?tone:'loading'} title={date+' · '+(records?key[tone]:'載入中')}/>)}

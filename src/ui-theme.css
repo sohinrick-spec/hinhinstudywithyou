@@ -1488,3 +1488,14 @@ html:root .study-app .ink-resume button {min-height:44px}
   }
 }
 .personal-calendar .embedded-calendar-label {display:none}
+
+hinhin-avatar {
+  display:inline-grid;place-items:center;vertical-align:middle;
+  flex:none;width:var(--avatar-size,24px);height:var(--avatar-size,24px);
+  overflow:hidden;border:1px solid var(--ui-border);
+  background:var(--ui-surface-soft);color:var(--ui-ink);
+  font-size:12px;font-weight:700;line-height:1;
+}
+hinhin-avatar img {display:block;width:100%;height:100%;object-fit:cover}
+.bio-avatar hinhin-avatar {--avatar-size:100%}
+.note-author hinhin-avatar {--avatar-size:20px}

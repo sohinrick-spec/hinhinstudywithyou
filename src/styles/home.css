@@ -550,3 +550,21 @@
 .bio-challenge-row {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 8px;border:1px solid var(--ui-border);border-radius:10px}
 .bio-challenge-row > div {display:grid;gap:2px}
 .bio-challenge-row small {color:var(--ui-muted,#64748b);font-size:12px}
+
+.pulse-identity,.rank-player {display:flex;align-items:center;gap:7px;min-width:0}
+.player-avatar {
+  display:inline-grid;place-items:center;
+  flex:none;width:26px;height:26px;
+  overflow:hidden;border:1px solid var(--ui-border);
+  background:var(--ui-surface-soft);color:var(--ui-ink);
+  font-size:13px;font-weight:700;
+}
+.player-avatar img {width:100%;height:100%;object-fit:cover}
+.home-pulse .pulse-avatar-button {display:grid;place-items:center;flex:none;width:44px}
+.pulse-avatar-button .player-avatar {width:34px;height:34px}
+.avatar-editor {display:grid;gap:12px;padding:14px;line-height:1.5}
+.avatar-editor > .player-avatar {width:96px;height:96px;justify-self:center;font-size:32px}
+.avatar-editor label {display:grid;gap:4px}
+.avatar-editor input {min-width:0;max-width:100%}
+.avatar-editor-actions {display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.avatar-editor-actions button {padding:6px 12px;border:1px solid var(--ui-border)}

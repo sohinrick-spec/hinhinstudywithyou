@@ -31,7 +31,7 @@ const SHARED_CORE_EXPORTS = [
   'getQuestionId', 'isDseQuestion', 'resolveOptions', 'resolveCorrectIndex', 'isQuestionComplete',
   'computeDailyTrend', 'computeChapterStats', 'parseScoreTotal', 'extractRecordDateStr',
   'buildStudentFormMap', 'resolveStudentForm', 'normalizeNameForMatch',
-  'getSimulationsForCategory', 'LoadingImage', 'KPICard', 'DonutChart', 'RadarChart',
+  'getSimulationsForCategory', 'LoadingImage', 'PlayerAvatar', 'KPICard', 'DonutChart', 'RadarChart',
   'LineChart', 'BarChart', 'MasteryMatrix', 'ChapterMasteryGrid', 'CollapsibleSection',
   'DailyTrendChart', 'QuestionScopeSelector', 'StatsScreen', 'petRoomCatalog',
   'EvolvedPet', 'companionForm', 'shuffleArray', 'preloadImage', 'playQuizSound'
@@ -70,6 +70,7 @@ const STATIC_COPY_PATHS = [
   'src/cat-room-art',
   'src/ui-theme.css',
   'src/ui-theme.js',
+  'src/avatar-display.js',
   'apps/simulation',
   'apps/lesson-reflection',
   'version.json',
@@ -161,7 +162,7 @@ function hinhinAppPlugin() {
         : [];
       const shell = [...new Set([
         './index.html', './apps/flipped-classroom/index.html', './manifest.webmanifest',
-        './assets/hin-hin-icon.jpg', './assets/study-flask.svg',
+        './assets/hin-hin-icon.jpg', './assets/study-flask.svg', './src/avatar-display.js',
         './assets/past-paper-mcq/questions.json', './assets/past-paper-mcq/image-corrections.json',
         ...Array.from(index.matchAll(/(?:href|src)="(\.\/assets\/[^"]+\.(?:js|css))"/g), m => m[1]),
         ...builtAssets

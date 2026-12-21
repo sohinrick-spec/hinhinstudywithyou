@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { motion as _motion, AnimatePresence as _AnimatePresence } from "framer-motion";
 import "./styles.css";
 import "../../src/ui-theme.css";
+import "../../src/avatar-display.js";
 window.Motion = { motion: _motion, AnimatePresence: _AnimatePresence };
 /* ========================================================================
  * 軒軒翻轉課室 — 學習追蹤強化版
@@ -82,6 +83,9 @@ function matchesTargetForm(tf,uf){
   if(g&&U[0]===g[1])return true;
   if(T.includes(','))return T.split(',').map(x=>x.trim()).some(t=>t===U||(/^[4-6]$/.test(t)&&U[0]===t));
   return false;
+}
+function StudentAvatar({name, size}) {
+  return <hinhin-avatar name={name} initial={getInitials(name)} style={size ? {'--avatar-size':size} : undefined}/>;
 }
 function normName(n){return n?shortenName(n).toLowerCase().trim().split(/\s+/).filter(Boolean).sort().join(' '):'';}
 const TEACHER_SET=new Set(CONFIG.TEACHER_NAMES.map(normName));
@@ -990,7 +994,7 @@ function HomeScreen(props){
       <div className="hero-gradient px-5 py-4 text-white relative flex-shrink-0">
         <div className="flex items-center justify-between relative">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center font-bold">{getInitials(userName)}</div>
+            <StudentAvatar name={userName} size="44px"/>
             <div className="min-w-0"><p className="text-[11px] text-white/80">{greeting.text}{greeting.emoji}</p>
               <h2 className="font-bold text-base truncate flex items-center gap-1.5">{shortenName(userName)}
                 <span className="text-[10px] bg-amber-500 px-1.5 py-0.5 rounded-full font-bold">老師</span></h2></div></div>
@@ -1013,7 +1017,9 @@ function HomeScreen(props){
               <p className="text-xs font-bold text-red-600 dark:text-red-300"><i className="fas fa-bell mr-1"></i>需要跟進（{analytics.followUp.length} 項）</p>
               <button onClick={onOpenTeacher} className="text-[11px] font-bold text-red-500">查看全部 <i className="fas fa-chevron-right"></i></button></div>
             <p className="text-[11px] text-red-500 dark:text-red-400">
-              {analytics.followUp.slice(0,3).map(f=>`${f.student.form||''} ${shortenName(f.student.name)}（${f.lesson.title}）`).join('、')}
+              {analytics.followUp.slice(0,3).map((f,index)=><React.Fragment key={index}>
+                {index > 0 && '、'}<StudentAvatar name={f.student.name}/> {f.student.form} {shortenName(f.student.name)}（{f.lesson.title}）
+              </React.Fragment>)}
               {analytics.followUp.length>3?' 等…':''}</p></div>)}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4">
           <button onClick={onOpenTeacher} className="bg-gradient-to-br from-amber-500 to-orange-500 text-white p-3.5 rounded-xl shadow text-left">
@@ -1053,14 +1059,14 @@ function HomeScreen(props){
     {previewStudent&&(
       <div className="mb-3 flex items-center justify-between bg-amber-500 text-white px-4 py-2.5 rounded-2xl shadow-lg">
         <div className="flex items-center gap-2 text-sm font-bold"><i className="fas fa-user-graduate"></i>
-          <span>預覽中（唯讀）：{shortenName(previewStudent)}</span></div>
+          <span>預覽中（唯讀）：<StudentAvatar name={previewStudent}/> {shortenName(previewStudent)}</span></div>
         <button onClick={()=>setPreviewStudent(null)} className="flex items-center gap-1.5 bg-white/20 text-xs font-bold px-3 py-1.5 rounded-lg">
           <i className="fas fa-arrow-left text-[10px]"></i>返回教師視角</button></div>)}
     <div className="glass-panel rounded-3xl shadow-xl overflow-hidden flex flex-col" style={{maxHeight:'94vh'}}>
       <div className="hero-gradient p-5 sm:p-6 text-white relative flex-shrink-0">
         <div className="flex items-start justify-between mb-3 relative">
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center font-bold text-lg">{getInitials(userName)}</div>
+            <StudentAvatar name={userName} size="48px"/>
             <div className="min-w-0"><p className="text-xs text-white/80">{greeting.text}{greeting.emoji}</p>
               <h2 className="font-bold text-base sm:text-lg truncate">{shortenName(userName)}</h2>
               {userForm&&<p className="text-[10px] text-white/70 mt-0.5"><i className="fas fa-school mr-1"></i>{userForm}班</p>}</div></div>
@@ -1644,7 +1650,7 @@ function OverviewTab({analytics,onViewLessonReport,onViewStudent}){
             <button key={i} onClick={()=>onViewStudent(f.student.name)}
               className={`w-full text-left rounded-lg border px-3 py-2 flex items-center gap-2 ${f.overdue?'border-red-200 dark:border-red-800/50 bg-red-50/60 dark:bg-red-900/10':'border-amber-200 dark:border-amber-800/50 bg-amber-50/60 dark:bg-amber-900/10'}`}>
               <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white dark:bg-gray-700 text-gray-500 flex-shrink-0">{f.student.form||'??'}</span>
-              <span className="text-xs font-bold text-gray-700 dark:text-gray-200 flex-shrink-0">{shortenName(f.student.name)}</span>
+              <span className="text-xs font-bold text-gray-700 dark:text-gray-200 flex-shrink-0"><StudentAvatar name={f.student.name}/> {shortenName(f.student.name)}</span>
               <span className="text-[11px] text-gray-400 truncate flex-1">{f.lesson.title}</span>
               <span className={`text-[10px] font-bold flex-shrink-0 ${f.overdue?'text-red-500':'text-amber-600'}`}>
                 {f.overdue?`逾期 ${Math.abs(f.days)} 天`:f.days===0?'今日截止':`${f.days} 天後`}</span>
@@ -1672,7 +1678,7 @@ function OverviewTab({analytics,onViewLessonReport,onViewStudent}){
       <div className="space-y-1 max-h-56 overflow-y-auto custom-scrollbar pr-1">
         {recent.length===0?<p className="text-xs text-gray-400">尚無活動紀錄</p>:recent.map((r,i)=>(
           <div key={i} className="flex items-center gap-2 text-[11px] px-2 py-1.5 rounded-lg bg-white dark:bg-gray-800 border border-gray-50 dark:border-gray-700/50">
-            <span className="w-6 h-6 rounded-full bg-indigo-50 dark:bg-indigo-900/40 text-[9px] font-bold text-indigo-500 flex items-center justify-center flex-shrink-0">{getInitials(r.name)}</span>
+            <StudentAvatar name={r.name} size="24px"/>
             <span className="font-bold text-gray-700 dark:text-gray-200 flex-shrink-0">{shortenName(r.name)}</span>
             <span className="text-gray-400 truncate flex-1">{r.lesson.title}</span>
             <span className={`font-bold flex-shrink-0 ${watchPctColor(r.p.watchPct)}`}>{fmtPct(r.p.watchPct)}</span>
@@ -1770,7 +1776,7 @@ function StudentsTab({analytics,onViewStudent}){
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700 text-gray-500">{s.form||'??'}{s.number?`-${s.number}`:''}</span>
-                <p className="text-sm font-bold text-gray-800 dark:text-gray-100 truncate">{shortenName(s.name)}</p>
+                <p className="text-sm font-bold text-gray-800 dark:text-gray-100 truncate"><StudentAvatar name={s.name}/> {shortenName(s.name)}</p>
                 {s.overdue>0&&<span className="text-[10px] bg-red-100 dark:bg-red-900/40 text-red-600 px-1.5 py-0.5 rounded font-bold">{s.overdue} 逾期</span>}
                 {s.flags>0&&<span className="text-[10px] bg-orange-100 dark:bg-orange-900/40 text-orange-600 px-1.5 py-0.5 rounded font-bold">⚠ {s.flags}</span>}
               </div>
@@ -1844,7 +1850,7 @@ function MatrixTab({analytics,onViewLessonReport,onViewStudent}){
               <td className="matrix-sticky-l px-2 py-1.5">
                 <button onClick={()=>onViewStudent(s.name)} className="text-left w-full">
                   <span className="text-[9px] text-gray-400 mr-1">{s.form}{s.number?`-${s.number}`:''}</span>
-                  <span className="font-bold text-gray-700 dark:text-gray-200 truncate">{shortenName(s.name)}</span></button></td>
+                  <span className="font-bold text-gray-700 dark:text-gray-200 truncate"><StudentAvatar name={s.name}/> {shortenName(s.name)}</span></button></td>
               {lessons.map(l=>{
                 const p=cellOf(s.name,l);
                 const pct=p?.watchPct||0;
@@ -1889,7 +1895,7 @@ function TeacherStudentDetailScreen({studentName,analytics,onBack,onViewLessonRe
     <div className="hero-gradient p-5 text-white relative flex-shrink-0">
       <div className="flex items-center gap-3 mb-3 relative">
         <button onClick={onBack} className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center"><i className="fas fa-arrow-left"></i></button>
-        <div className="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center font-bold">{getInitials(s.name)}</div>
+        <StudentAvatar name={s.name} size="44px"/>
         <div className="flex-1 min-w-0"><h2 className="font-bold text-lg truncate">{shortenName(s.name)}</h2>
           <p className="text-xs text-white/80">{s.form||'未知班別'}{s.number?`（${s.number}號）`:''} · 最近活躍 {fmtRel(s.lastActive)}</p></div>
         <button onClick={exportOne} className="h-9 px-3 rounded-full bg-white/20 text-xs font-bold"><i className="fas fa-file-csv mr-1"></i>匯出</button>
@@ -2104,7 +2110,7 @@ function TeacherLessonReportScreen({lesson,analytics,onBack,onViewStudent}){
             return (<div key={student.name} className="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl overflow-hidden">
               <div className="px-3 py-2.5 flex items-center gap-2">
                 <button onClick={()=>onViewStudent(student.name)} className="flex items-center gap-2 min-w-0" style={{width:'34%'}}>
-                  <span className="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/40 dark:to-purple-900/40 flex items-center justify-center text-[10px] font-bold text-indigo-600 dark:text-indigo-300 flex-shrink-0">{getInitials(student.name)}</span>
+                  <StudentAvatar name={student.name} size="28px"/>
                   <span className="min-w-0 text-left">
                     <span className="block text-sm font-bold text-gray-700 dark:text-gray-200 truncate">{shortenName(student.name)}</span>
                     <span className="block text-[9px] text-gray-400">{student.form||'??'}{student.number?`-${student.number}`:''}</span></span></button>
@@ -2453,7 +2459,7 @@ function AssignedLessonCard({stat,onEdit,onDelete}){
           return (<div key={student.name} className={`rounded-lg border px-3 py-2 ${p?.completedAt?'border-green-200 dark:border-green-800 bg-green-50/50 dark:bg-green-900/10':'border-gray-100 dark:border-gray-700/50'}`}>
             <div className="flex items-center gap-2">
               <span className="text-sm">{p?.completedAt?'✅':p?.watchPct>=80?'▶️':'👁️'}</span>
-              <span className="text-xs font-bold text-gray-700 dark:text-gray-200 flex-1 truncate">{shortenName(student.name)}</span>
+              <span className="text-xs font-bold text-gray-700 dark:text-gray-200 flex-1 truncate"><StudentAvatar name={student.name}/> {shortenName(student.name)}</span>
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 <div className="w-14 h-1.5 bg-gray-200 dark:bg-gray-600 rounded-full overflow-hidden">
                   <div className={`h-full bg-gradient-to-r ${watchPctGradient(p?.watchPct)}`} style={{width:fmtPct(p?.watchPct)}}/></div>
@@ -2464,7 +2470,7 @@ function AssignedLessonCard({stat,onEdit,onDelete}){
       {notStarted.length>0&&(<div className="p-3 bg-red-50/30 dark:bg-red-900/10 border-t border-gray-50 dark:border-gray-700/50">
         <p className="text-[11px] font-bold text-red-400 mb-2"><i className="fas fa-eye-slash mr-1"></i>未開始（{notStarted.length}）</p>
         <div className="flex flex-wrap gap-1.5">{notStarted.map(n=>(
-          <span key={n} className="text-[11px] bg-red-100 dark:bg-red-900/30 text-red-600 px-2 py-0.5 rounded-full font-medium border border-red-200 dark:border-red-800/50">{shortenName(n)}</span>))}
+          <span key={n} className="text-[11px] bg-red-100 dark:bg-red-900/30 text-red-600 px-2 py-0.5 rounded-full font-medium border border-red-200 dark:border-red-800/50"><StudentAvatar name={n}/> {shortenName(n)}</span>))}
         </div></div>)}
     </div>)}
   </div>);
