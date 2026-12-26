@@ -6,24 +6,24 @@
 <title>呼吸模擬器 — HinHin Biology</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
-  
+
   :root {
     /* Scientific Laboratory Dashboard / Precision Instrument Palette */
     --bg: #f4f6f9;
     --surface: #ffffff;
     --border: #d4dbe6;
-    
+
     /* Text Colors */
     --text: #1a2332;
     --text-dim: #4a5a70;
     --label: #8a9ab0;
-    
+
     /* Semantic Accents */
     --inhale: #1976d2; /* Primary Cyan */
     --exhale: #e65100; /* Warning Amber */
     --pressure-line: #c62828; /* Danger/Reset Rose */
     --volume-line: #1976d2; /* Primary Cyan */
-    
+
     /* Auto Toggle States */
     --auto: #5e35b1; /* Special Violet */
     --auto-active: #2e7d32; /* Success/Energy Green */
@@ -31,7 +31,7 @@
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  
+
   body {
     background: var(--bg);
     color: var(--text);
@@ -97,19 +97,24 @@
     border: 1px solid var(--border);
     border-radius: 4px;
     margin-bottom: 20px;
-  }  
+  }
 
-  /* Enclosing the SVGs in dark scientific chambers preserves the contrast 
+  /* Enclosing the SVGs in dark scientific chambers preserves the contrast
      for the light-colored dynamically injected JS text overlays. */
   #bell-jar-svg, #ribcage-svg {
     width: 100%;
-    max-width: 250px;
+    max-width: 268px;
     height: auto;
     overflow: visible;
-    background: #0f151c;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 10px;
+    background: radial-gradient(ellipse at 50% 35%, #162638 0%, #0d1620 75%, #091018 100%);
+    border: 1px solid #2a3f54;
+    border-radius: 10px;
+    padding: 12px 10px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 22px rgba(10, 20, 32, 0.22);
+  }
+  html.dark #bell-jar-svg, html.dark #ribcage-svg {
+    border-color: #2b4554;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 8px 24px rgba(0, 0, 0, 0.45);
   }
 
   .charts-row {
@@ -215,7 +220,7 @@
     border-color: #4527a0;
   }
   .btn-auto:hover { filter: brightness(1.1); }
-  
+
   .btn-auto.is-auto {
     background: var(--auto-active);
     border-color: #1b5e20;
@@ -261,6 +266,93 @@
     pointer-events: none;
     opacity: 0;
   }
+  .controls {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btn-toggle {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    max-width: 210px;
+    font-size: 0.8rem;
+  }
+  .btn-toggle:hover { border-color: var(--inhale); }
+  .btn-toggle.active-forced {
+    background: #b45309;
+    border-color: #92400e;
+    color: #fff;
+  }
+  .btn-toggle.active-pneumo {
+    background: #c62828;
+    border-color: #8e1c1c;
+    color: #fff;
+  }
+  .muscle-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 0.72rem;
+    max-width: 340px;
+  }
+  .m-pill {
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+  .m-pill.contract { background: #e0f2fe; border-color: #0284c7; color: #0c4a6e; }
+  .m-pill.contract-force { background: #ffedd5; border-color: #ea580c; color: #7c2d12; }
+  .m-pill.relax { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+  .comp-wrap {
+    margin: 0 16px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+  }
+  .comp-wrap summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: var(--text);
+  }
+  .comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 0.8rem;
+  }
+  .comp-table th, .comp-table td {
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .comp-table th { background: var(--bg); font-weight: 700; }
+
+  html.dark {
+    --bg: #0c151c;
+    --surface: #14232c;
+    --border: #2b414b;
+    --text: #edf6f7;
+    --text-dim: #a9c0c8;
+  }
+  html.dark .model-panel:first-child { border-color: #2b414b; }
+  html.dark .btn-toggle { background: #1a2c36; color: #edf6f7; border-color: #36505c; }
+  html.dark .m-pill.contract { background: #0c354f; border-color: #38bdf8; color: #bae6fd; }
+  html.dark .m-pill.contract-force { background: #4a230b; border-color: #fb923c; color: #fed7aa; }
+  html.dark .m-pill.relax { background: #1a2c36; border-color: #36505c; color: #b6c8ce; }
+  html.dark .comp-table th { background: #1a2c36; color: #edf6f7; }
+  @media (max-width: 720px) {
+    .models-row { flex-direction: column; }
+    .model-panel:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+  }
   @keyframes inhale-particle {
     0% { opacity: 0; transform: translateY(-18px) scale(0.5); }
     20% { opacity: 0.85; }
@@ -276,7 +368,7 @@
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
+<link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 </head>
 <body>
 <header>
@@ -293,28 +385,90 @@
           <feGaussianBlur stdDeviation="2.5" result="blur"/>
           <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
+        <linearGradient id="bj-glass-fill" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.16"/>
+          <stop offset="16%" stop-color="#e0f2fe" stop-opacity="0.10"/>
+          <stop offset="50%" stop-color="#0ea5e9" stop-opacity="0.02"/>
+          <stop offset="86%" stop-color="#e0f2fe" stop-opacity="0.12"/>
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.20"/>
+        </linearGradient>
+        <linearGradient id="bj-glass-rim" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.85"/>
+          <stop offset="35%" stop-color="#60a5fa" stop-opacity="0.55"/>
+          <stop offset="72%" stop-color="#38bdf8" stop-opacity="0.65"/>
+          <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.9"/>
+        </linearGradient>
+        <linearGradient id="bj-tube-grad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#475569"/>
+          <stop offset="28%" stop-color="#cbd5e1"/>
+          <stop offset="55%" stop-color="#64748b"/>
+          <stop offset="100%" stop-color="#334155"/>
+        </linearGradient>
+        <linearGradient id="bj-bung-grad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#3b2f2a"/>
+          <stop offset="32%" stop-color="#786357"/>
+          <stop offset="100%" stop-color="#2b211d"/>
+        </linearGradient>
+        <radialGradient id="bj-lung-grad" cx="38%" cy="32%" r="72%">
+          <stop offset="0%" stop-color="#fda4af"/>
+          <stop offset="48%" stop-color="#e15b70"/>
+          <stop offset="88%" stop-color="#a63649"/>
+          <stop offset="100%" stop-color="#7a2434"/>
+        </radialGradient>
+        <linearGradient id="bj-sheet-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="#b45309" stop-opacity="0.06"/>
+        </linearGradient>
+        <linearGradient id="bj-rubber-stroke" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#b45309"/>
+          <stop offset="35%" stop-color="#fbbf24"/>
+          <stop offset="68%" stop-color="#d97706"/>
+          <stop offset="100%" stop-color="#92400e"/>
+        </linearGradient>
+        <radialGradient id="bj-knob-grad" cx="35%" cy="32%" r="65%">
+          <stop offset="0%" stop-color="#fde68a"/>
+          <stop offset="55%" stop-color="#d97706"/>
+          <stop offset="100%" stop-color="#78350f"/>
+        </radialGradient>
       </defs>
+      <!-- Glass bell-jar body -->
       <path d="M 40 22 Q 40 12 100 12 Q 160 12 160 22 L 164 176 Q 164 190 100 190 Q 36 190 36 176 Z"
-        fill="none" stroke="#4a6a8a" stroke-width="2.5"/>
-      <rect x="91" y="2" width="18" height="36" rx="4" fill="#5a9ab0" opacity=".85"/>
-      <rect id="bj-trachea-flow" x="94" y="4" width="12" height="32" rx="3" fill="none" stroke="rgba(128,220,180,0)" stroke-width="2"/>
+        fill="url(#bj-glass-fill)" stroke="url(#bj-glass-rim)" stroke-width="2.6"/>
+      <!-- Shaded lower glass flange rim -->
+      <ellipse cx="100" cy="176" rx="64" ry="8" fill="none" stroke="rgba(186,230,253,0.22)" stroke-width="1"/>
+      <!-- Rubber stopper sealing neck -->
+      <path d="M 85 11 L 115 11 L 112 24 L 88 24 Z" fill="url(#bj-bung-grad)" stroke="#241c18" stroke-width="0.9"/>
+      <!-- Glass Y-tube (trachea + bronchi) -->
+      <rect x="91" y="2" width="18" height="38" rx="4" fill="url(#bj-tube-grad)" stroke="rgba(226,232,240,0.45)" stroke-width="0.9"/>
+      <rect id="bj-trachea-flow" x="94" y="4" width="12" height="34" rx="3" fill="none" stroke="rgba(128,220,180,0)" stroke-width="2"/>
+      <path d="M 100 38 Q 80 60 73 84" fill="none" stroke="url(#bj-tube-grad)" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M 100 38 Q 120 60 127 84" fill="none" stroke="url(#bj-tube-grad)" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M 100 38 Q 80 60 73 84" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M 100 38 Q 120 60 127 84" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" stroke-linecap="round"/>
       <g id="bj-flow-arrows">
         <text id="bj-arrow1" x="100" y="-2" text-anchor="middle" font-size="11" fill="rgba(120,230,180,0)" font-weight="bold">▼</text>
         <text id="bj-arrow2" x="100" y="10" text-anchor="middle" font-size="11" fill="rgba(120,230,180,0)" font-weight="bold">▼</text>
         <text id="bj-arrow3" x="100" y="22" text-anchor="middle" font-size="11" fill="rgba(120,230,180,0)" font-weight="bold">▼</text>
       </g>
-      <text x="100" y="52" text-anchor="middle" fill="#7ab0c8" font-size="9" font-family="Noto Sans TC">氣管</text>
-      <ellipse id="bj-ll" cx="73" cy="115" rx="24" ry="34" fill="#e07080" opacity=".72"/>
-      <ellipse id="bj-lr" cx="127" cy="115" rx="24" ry="34" fill="#e07080" opacity=".72"/>
-      <path d="M 100 38 Q 80 60 73 80" fill="none" stroke="#5a9ab0" stroke-width="3" stroke-linecap="round"/>
-      <path d="M 100 38 Q 120 60 127 80" fill="none" stroke="#5a9ab0" stroke-width="3" stroke-linecap="round"/>
-      <path id="bj-diap" d="M 36 176 Q 100 196 164 176" fill="none" stroke="#d4924a" stroke-width="4" stroke-linecap="round"/>
-      <line id="bj-hline" x1="100" y1="196" x2="100" y2="220" stroke="#d4924a" stroke-width="3"/>
-      <circle id="bj-knob" cx="100" cy="222" r="7" fill="#d4924a"/>
-      <text id="bj-arr" x="114" y="214" fill="#d4924a" font-size="12">↕</text>
-      <text x="160" y="186" fill="#d4924a" font-size="8" font-family="Noto Sans TC">橡皮膜</text>
-      <text x="160" y="197" fill="#d4924a" font-size="8" font-family="Noto Sans TC">（橫膈膜）</text>
-      <text x="60" y="126" text-anchor="middle" fill="#f0b0b8" font-size="8" font-family="Noto Sans TC">氣球（肺）</text>
+      <text x="100" y="55" text-anchor="middle" fill="#93c5fd" font-size="8.5" font-weight="600" font-family="Noto Sans TC">Y型管（氣管）</text>
+      <!-- Shaded elastic balloons (lungs) with specular gloss -->
+      <ellipse id="bj-ll" cx="73" cy="115" rx="24" ry="34" fill="url(#bj-lung-grad)" stroke="#f9a8d4" stroke-opacity="0.4" stroke-width="1"/>
+      <ellipse id="bj-ll-hl" cx="67" cy="103" rx="6" ry="12" transform="rotate(-14 67 103)" fill="rgba(255,255,255,0.34)"/>
+      <ellipse id="bj-lr" cx="127" cy="115" rx="24" ry="34" fill="url(#bj-lung-grad)" stroke="#f9a8d4" stroke-opacity="0.4" stroke-width="1"/>
+      <ellipse id="bj-lr-hl" cx="121" cy="103" rx="6" ry="12" transform="rotate(-14 121 103)" fill="rgba(255,255,255,0.34)"/>
+      <!-- Glass bell-jar specular reflections (rendered over balloons) -->
+      <path d="M 48 28 Q 48 21 68 18" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M 46 38 L 43 164" fill="none" stroke="rgba(224,242,254,0.32)" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M 154 42 L 157 160" fill="none" stroke="rgba(186,230,253,0.16)" stroke-width="2" stroke-linecap="round"/>
+      <!-- Shaded rubber sheet diaphragm -->
+      <path id="bj-diap-fill" d="M 36 176 Q 100 196 164 176 L 164 182 Q 100 202 36 182 Z" fill="url(#bj-sheet-grad)"/>
+      <path id="bj-diap" d="M 36 176 Q 100 196 164 176" fill="none" stroke="url(#bj-rubber-stroke)" stroke-width="4.5" stroke-linecap="round"/>
+      <line id="bj-hline" x1="100" y1="196" x2="100" y2="220" stroke="url(#bj-rubber-stroke)" stroke-width="3.4" stroke-linecap="round"/>
+      <circle id="bj-knob" cx="100" cy="222" r="7.5" fill="url(#bj-knob-grad)" stroke="#fde68a" stroke-opacity="0.45" stroke-width="1"/>
+      <text id="bj-arr" x="115" y="214" fill="#fbbf24" font-size="13" font-weight="bold">↕</text>
+      <text x="160" y="186" fill="#fbbf24" font-size="8" font-family="Noto Sans TC" font-weight="600">橡皮膜</text>
+      <text x="160" y="197" fill="#fcd34d" font-size="7.5" font-family="Noto Sans TC">（橫膈膜）</text>
+      <text x="73" y="128" text-anchor="middle" fill="rgba(255,241,242,0.92)" font-size="7.8" font-weight="600" font-family="Noto Sans TC">氣球（肺）</text>
       <text id="bj-flow-label" x="100" y="-10" text-anchor="middle" font-size="8.5" font-family="Noto Sans TC" font-weight="700" fill="rgba(60,220,150,0)">空氣進入</text>
       <g id="bj-airflow" filter="url(#bj-glow)">
         <circle class="bj-ap" cx="97"  cy="8"  r="2.5" fill="#a0e8c8" opacity="0"/>
@@ -335,22 +489,120 @@
           <feGaussianBlur stdDeviation="2.5" result="blur"/>
           <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
+        <filter id="rc-rib-shadow" x="-15%" y="-15%" width="130%" height="130%">
+          <feDropShadow dx="0" dy="1.2" stdDeviation="1.1" flood-color="#050b12" flood-opacity="0.72"/>
+        </filter>
+        <radialGradient id="rc-cavity-grad" cx="50%" cy="44%" r="60%">
+          <stop offset="0%" stop-color="#233c54"/>
+          <stop offset="70%" stop-color="#152738"/>
+          <stop offset="100%" stop-color="#0d1a26"/>
+        </radialGradient>
+        <linearGradient id="rc-sternum-grad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#64748b"/>
+          <stop offset="38%" stop-color="#dbeafe"/>
+          <stop offset="72%" stop-color="#94a3b8"/>
+          <stop offset="100%" stop-color="#475569"/>
+        </linearGradient>
+        <linearGradient id="rc-rib-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e2e8f0"/>
+          <stop offset="50%" stop-color="#93b4d4"/>
+          <stop offset="100%" stop-color="#537294"/>
+        </linearGradient>
+        <radialGradient id="rc-lung-grad" cx="42%" cy="32%" r="72%">
+          <stop offset="0%" stop-color="#fda4af"/>
+          <stop offset="44%" stop-color="#df667a"/>
+          <stop offset="84%" stop-color="#9f3649"/>
+          <stop offset="100%" stop-color="#6d2232"/>
+        </radialGradient>
+        <radialGradient id="rc-lung-collapsed" cx="42%" cy="36%" r="70%">
+          <stop offset="0%" stop-color="#9e6d77"/>
+          <stop offset="65%" stop-color="#6c424c"/>
+          <stop offset="100%" stop-color="#472830"/>
+        </radialGradient>
+        <linearGradient id="rc-trach-grad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#3b697c"/>
+          <stop offset="35%" stop-color="#a5d8e8"/>
+          <stop offset="70%" stop-color="#5b97ae"/>
+          <stop offset="100%" stop-color="#2c4e5e"/>
+        </linearGradient>
+        <linearGradient id="rc-diap-stroke" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#b45309"/>
+          <stop offset="35%" stop-color="#fb923c"/>
+          <stop offset="50%" stop-color="#fed7aa"/>
+          <stop offset="65%" stop-color="#fb923c"/>
+          <stop offset="100%" stop-color="#9a3412"/>
+        </linearGradient>
+        <linearGradient id="rc-diap-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ea580c" stop-opacity="0.42"/>
+          <stop offset="100%" stop-color="#7c2d12" stop-opacity="0.12"/>
+        </linearGradient>
       </defs>
+      <!-- Thoracic cavity shell + subtle pleural membrane double-border -->
       <path d="M 56 5 Q 56 0 100 0 Q 144 0 144 5 L 147 172 Q 147 186 100 186 Q 53 186 53 172 Z"
-        fill="#1a2d40" stroke="#2a4060" stroke-width="1.5"/>
-      <rect x="96" y="10" width="8" height="158" rx="4" fill="#3a5570" opacity=".5"/>
-      <ellipse id="rc-ll" cx="78" cy="95" rx="19" ry="40" fill="#c8606e" opacity=".7"/>
-      <ellipse id="rc-lr" cx="122" cy="95" rx="19" ry="40" fill="#c8606e" opacity=".7"/>
-      <rect x="93" y="2" width="14" height="34" rx="4" fill="#5a9ab0" opacity=".9"/>
-      <rect id="rc-trachea-flow" x="95" y="4" width="10" height="30" rx="3" fill="none" stroke="rgba(128,220,180,0)" stroke-width="2"/>
+        fill="url(#rc-cavity-grad)" stroke="#3b6285" stroke-width="1.8"/>
+      <path d="M 58 7 Q 58 3 100 3 Q 142 3 142 7 L 144.5 170 Q 144.5 182 100 182 Q 55.5 182 55.5 170 Z"
+        fill="none" stroke="rgba(125,211,252,0.22)" stroke-width="1" stroke-dasharray="3 2"/>
+      <!-- Right pleural air pocket tint shown only during pneumothorax -->
+      <path id="rc-pneumo-air" d="M 104 28 Q 142 30 143 86 Q 143 136 104 146 Z" fill="rgba(239,68,68,0.12)" stroke="rgba(248,113,113,0.45)" stroke-width="0.9" stroke-dasharray="2 2" opacity="0"/>
+      <!-- 3D shaded Sternum (manubrium + body + xiphoid process) -->
+      <path d="M 94 22 L 106 22 L 104 34 L 104.5 130 L 100 142 L 95.5 130 L 96 34 Z" fill="url(#rc-sternum-grad)" opacity="0.62" stroke="rgba(226,232,240,0.25)" stroke-width="0.7"/>
+      <!-- Shaded pink lung parenchyma -->
+      <ellipse id="rc-ll" cx="78" cy="86" rx="18" ry="30" fill="url(#rc-lung-grad)" opacity=".88" stroke="#fda4af" stroke-opacity="0.35" stroke-width="0.8"/>
+      <ellipse id="rc-lr" cx="122" cy="86" rx="18" ry="30" fill="url(#rc-lung-grad)" opacity=".88" stroke="#fda4af" stroke-opacity="0.35" stroke-width="0.8"/>
+      <!-- Subtle bronchial branching trees & lobe gloss synced with lungs in updateModels() -->
+      <g id="rc-tree-l" transform="translate(78,86) scale(0.95,0.95)" pointer-events="none">
+        <ellipse cx="-6" cy="-12" rx="4.5" ry="9" transform="rotate(-14 -6 -12)" fill="rgba(255,255,255,0.22)"/>
+        <path d="M 4 -15 Q 0 -6 -3 4 M 1 -8 Q -6 -4 -9 2 M -1 -2 Q 4 4 6 12 M -3 4 Q -8 10 -10 17" fill="none" stroke="rgba(255,228,230,0.46)" stroke-width="1.1" stroke-linecap="round"/>
+      </g>
+      <g id="rc-tree-r" transform="translate(122,86) scale(0.95,0.95)" pointer-events="none">
+        <ellipse cx="-5" cy="-12" rx="4.2" ry="8.5" transform="rotate(-12 -5 -12)" fill="rgba(255,255,255,0.22)"/>
+        <path d="M -4 -15 Q 0 -6 3 4 M -1 -8 Q 6 -4 9 2 M 1 -2 Q -4 4 -6 12 M 3 4 Q 8 10 10 17" fill="none" stroke="rgba(255,228,230,0.46)" stroke-width="1.1" stroke-linecap="round"/>
+      </g>
+      <!-- 肋間肌：外肋間肌（藍斜向）與內肋間肌（橙斜向，拮抗作用） -->
+      <g id="rc-ext-icm" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2" opacity=".45">
+        <line x1="59" y1="53" x2="68" y2="66"/>
+        <line x1="57" y1="73" x2="67" y2="87"/>
+        <line x1="57" y1="93" x2="67" y2="107"/>
+        <line x1="141" y1="53" x2="132" y2="66"/>
+        <line x1="143" y1="73" x2="133" y2="87"/>
+        <line x1="143" y1="93" x2="133" y2="107"/>
+      </g>
+      <g id="rc-int-icm" stroke="#fb923c" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2" opacity=".2">
+        <line x1="68" y1="53" x2="59" y2="66"/>
+        <line x1="67" y1="73" x2="57" y2="87"/>
+        <line x1="67" y1="93" x2="57" y2="107"/>
+        <line x1="132" y1="53" x2="141" y2="66"/>
+        <line x1="133" y1="73" x2="143" y2="87"/>
+        <line x1="133" y1="93" x2="143" y2="107"/>
+      </g>
+      <!-- 氣胸破裂示意（預設隱藏） -->
+      <g id="rc-pneumo-fx" opacity="0">
+        <path d="M 169 92 L 146 92" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/>
+        <polygon points="143,92 151,87.5 151,96.5" fill="#ef4444"/>
+        <circle cx="139" cy="84" r="2.2" fill="#fca5a5"/>
+        <circle cx="142" cy="100" r="2" fill="#fca5a5"/>
+        <circle cx="135" cy="112" r="2.4" fill="#fca5a5"/>
+        <text x="171" y="83" text-anchor="middle" fill="#f87171" font-size="8" font-weight="bold" font-family="Noto Sans TC">破口</text>
+        <text x="171" y="106" text-anchor="middle" fill="#fca5a5" font-size="7.5" font-family="Noto Sans TC">空氣進入</text>
+      </g>
+      <!-- Shaded cartilage-ringed trachea & bronchi -->
+      <rect x="93" y="2" width="14" height="35" rx="4" fill="url(#rc-trach-grad)" stroke="rgba(224,242,254,0.38)" stroke-width="0.7"/>
+      <g stroke="rgba(224,242,254,0.45)" stroke-width="1" fill="none">
+        <path d="M 94.5 9 Q 100 10.5 105.5 9"/>
+        <path d="M 94.5 15 Q 100 16.5 105.5 15"/>
+        <path d="M 94.5 21 Q 100 22.5 105.5 21"/>
+        <path d="M 94.5 27 Q 100 28.5 105.5 27"/>
+      </g>
+      <rect id="rc-trachea-flow" x="95" y="4" width="10" height="31" rx="3" fill="none" stroke="rgba(128,220,180,0)" stroke-width="2"/>
       <g id="rc-flow-arrows">
         <text id="rc-arrow1" x="100" y="-1" text-anchor="middle" font-size="10" fill="rgba(120,230,180,0)" font-weight="bold">▼</text>
         <text id="rc-arrow2" x="100" y="10" text-anchor="middle" font-size="10" fill="rgba(120,230,180,0)" font-weight="bold">▼</text>
         <text id="rc-arrow3" x="100" y="21" text-anchor="middle" font-size="10" fill="rgba(120,230,180,0)" font-weight="bold">▼</text>
       </g>
-      <path d="M 100 36 Q 82 54 78 52" fill="none" stroke="#5a9ab0" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M 100 36 Q 118 54 122 52" fill="none" stroke="#5a9ab0" stroke-width="2.5" stroke-linecap="round"/>
-      <g id="rc-ribs" fill="none" stroke="#8ab0cc" stroke-width="2.5" stroke-linecap="round">
+      <path d="M 100 36 Q 82 54 78 52" fill="none" stroke="#6bb1c7" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 100 36 Q 118 54 122 52" fill="none" stroke="#6bb1c7" stroke-width="2.8" stroke-linecap="round"/>
+      <!-- 3D shaded ribs with drop shadow -->
+      <g id="rc-ribs" fill="none" stroke="url(#rc-rib-grad)" stroke-width="3" stroke-linecap="round" filter="url(#rc-rib-shadow)">
         <path class="rl" d="M 96 30 Q 56 32 53 50 Q 51 65 70 68"/>
         <path class="rr" d="M 104 30 Q 144 32 147 50 Q 149 65 130 68"/>
         <path class="rl" d="M 96 48 Q 55 50 52 70 Q 50 88 69 91"/>
@@ -366,14 +618,18 @@
         <path class="rl" d="M 97 133 Q 63 138 62 155"/>
         <path class="rr" d="M 103 133 Q 137 138 138 155"/>
       </g>
-      <path id="rc-diap" d="M 53 166 Q 100 183 147 166" fill="none" stroke="#d4924a" stroke-width="3.5" stroke-linecap="round"/>
-      <path id="rc-dfill" d="M 53 166 Q 100 183 147 166 L 147 186 Q 100 186 53 186 Z" fill="#d4924a" opacity=".12"/>
-      <text x="30" y="100" text-anchor="middle" fill="#d4924a" font-size="8" font-family="Noto Sans TC">橫膈膜</text>
-      <line x1="40" y1="98" x2="62" y2="174" stroke="#d4924a" stroke-width=".8" opacity=".5"/>
-      <text x="30" y="38" text-anchor="middle" fill="#8ab0cc" font-size="8" font-family="Noto Sans TC">肋骨</text>
-      <line x1="40" y1="36" x2="57" y2="46" stroke="#8ab0cc" stroke-width=".8" opacity=".5"/>
-      <text x="170" y="38" text-anchor="middle" fill="#c8606e" font-size="8" font-family="Noto Sans TC">肺</text>
-      <line x1="162" y1="40" x2="145" y2="58" stroke="#c8606e" stroke-width=".8" opacity=".5"/>
+      <!-- Muscular upward-dome resting diaphragm (Q 100 122 preserved!) -->
+      <path id="rc-dfill" d="M 53 166 Q 100 122 147 166 L 147 186 Q 100 186 53 186 Z" fill="url(#rc-diap-fill)"/>
+      <path id="rc-diap" d="M 53 166 Q 100 122 147 166" fill="none" stroke="url(#rc-diap-stroke)" stroke-width="4" stroke-linecap="round"/>
+      <text x="27" y="148" text-anchor="middle" fill="#fbbf24" font-size="8" font-weight="600" font-family="Noto Sans TC">橫膈膜</text>
+      <line x1="40" y1="146" x2="72" y2="146" stroke="#fbbf24" stroke-width=".9" opacity=".65"/>
+      <text x="27" y="76" text-anchor="middle" fill="#7dd3fc" font-size="7.5" font-weight="600" font-family="Noto Sans TC">肋間肌</text>
+      <line x1="40" y1="74" x2="58" y2="78" stroke="#7dd3fc" stroke-width=".9" opacity=".65"/>
+      <text x="30" y="38" text-anchor="middle" fill="#cbd5e1" font-size="8" font-weight="600" font-family="Noto Sans TC">肋骨</text>
+      <line x1="40" y1="36" x2="57" y2="46" stroke="#cbd5e1" stroke-width=".9" opacity=".55"/>
+      <text x="170" y="38" text-anchor="middle" fill="#fda4af" font-size="8" font-weight="600" font-family="Noto Sans TC">肺</text>
+      <line x1="162" y1="40" x2="145" y2="58" stroke="#fda4af" stroke-width=".9" opacity=".55"/>
+      <text id="rc-abdo-lbl" x="100" y="198" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="Noto Sans TC">腹肌：舒張</text>
       <text id="rc-flow-label" x="100" y="-6" text-anchor="middle" font-size="8.5" font-family="Noto Sans TC" font-weight="700" fill="rgba(60,220,150,0)">空氣進入</text>
       <g id="rc-airflow" filter="url(#rc-glow)">
         <circle class="rc-ap" cx="97"  cy="4"  r="2.5" fill="#a0e8c8" opacity="0"/>
@@ -384,6 +640,12 @@
       </g>
     </svg>
     <div class="state-lbl" id="rc-state">靜止</div>
+    <div class="muscle-strip" id="muscle-strip">
+      <span class="m-pill relax" id="m-ext">外肋間肌：舒張</span>
+      <span class="m-pill relax" id="m-int">內肋間肌：舒張</span>
+      <span class="m-pill relax" id="m-diap">橫膈膜：舒張（圓頂）</span>
+      <span class="m-pill relax" id="m-abdo">腹肌：舒張</span>
+    </div>
   </div>
 </div>
 
@@ -418,7 +680,28 @@
     onpointerdown="manualBreath('exhale')" onpointerup="manualEnd()" onpointerleave="manualEnd()">
     ▲ 呼氣
   </button>
+  <button class="btn btn-toggle" id="btn-forced" onclick="toggleForcedExhale()">
+    💨 用力呼氣：關
+  </button>
+  <button class="btn btn-toggle" id="btn-pneumo" onclick="togglePneumothorax()">
+    ⚠️ 氣胸模擬：關
+  </button>
 </div>
+
+<details class="comp-wrap" open>
+  <summary>鐘型罩模型 vs 人體胸腔對照表（HKDSE 常見限制題）</summary>
+  <table class="comp-table">
+    <thead>
+      <tr><th>構造／機制</th><th>鐘型罩模型</th><th>人體胸腔（真實情況）</th><th>模型的局限</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>胸廓壁</td><td>剛性玻璃壁，體積固定</td><td>肋骨及胸骨可向外、向上移動</td><td>無法模擬肋骨籠擴張</td></tr>
+      <tr><td>肋間肌</td><td>沒有</td><td>外肋間肌與內肋間肌拮抗收縮／舒張</td><td>不能展示胸廓橫向及前後徑改變</td></tr>
+      <tr><td>橫膈膜</td><td>橡皮膜（靜止時平面／下垂，靠人手拉動）</td><td>肌肉主動收縮變扁平，舒張時向上呈圓頂狀</td><td>靜止形態相反；被動回彈非主動拉動</td></tr>
+      <tr><td>肺與胸膜腔</td><td>氣球掛在管下，罩內直接存空氣</td><td>雙層胸膜及胸膜液潤滑；胸膜腔維持負壓</td><td>沒有胸膜液及密閉負壓（破口即氣胸塌陷）</td></tr>
+    </tbody>
+  </table>
+</details>
 
 <script>
 // ── Physical model ──────────────────────────────────────────────────────────
@@ -455,8 +738,10 @@
 const ATMOS = 760;
 const VOL_REST = 0.50, VOL_MAX = 0.95, VOL_MIN = 0.10;
 const PRESS_DELTA = 4.0;   // mmHg peak deviation (enlarged for teaching clarity)
-const P_AX_MIN = ATMOS - PRESS_DELTA - 0.5;
-const P_AX_MAX = ATMOS + PRESS_DELTA + 0.5;
+const BASE_P_MIN = ATMOS - PRESS_DELTA - 0.5;
+const BASE_P_MAX = ATMOS + PRESS_DELTA + 0.5;
+let forcedExhale = false;
+let pneumothorax = false;
 
 // ── Breathing is driven by a continuous phase angle θ (radians) ────────────
 //
@@ -560,7 +845,7 @@ function animateParticles(dt){
   // 物理/生物學修正：當氣流強度(氣壓差)真正歸零時才隱藏動畫，而非單純依賴 UI 按鈕狀態。
   // 這樣才能視覺化呈現胸腔彈性回縮時的「被動呼氣」氣流。
   const flowIntensity = pressureAmp;
-  
+
   if(flowIntensity < 0.05){
     ['bj-ap','rc-ap'].forEach(cls=>{
       document.querySelectorAll('.'+cls).forEach(el=>{
@@ -665,12 +950,18 @@ function animateParticles(dt){
 }
 
 function resize(){
+  const dpr = Math.min(2.5, window.devicePixelRatio || 1);
   [cvV,cvP].forEach(c=>{
-    c.width=c.offsetWidth*devicePixelRatio;
-    c.height=c.offsetHeight*devicePixelRatio;
+    c.width = Math.max(1, Math.round(c.offsetWidth * dpr));
+    c.height = Math.max(1, Math.round(c.offsetHeight * dpr));
   });
 }
 window.addEventListener('resize',resize);
+if (typeof ResizeObserver !== 'undefined') {
+  const ro = new ResizeObserver(resize);
+  ro.observe(cvV); ro.observe(cvP);
+}
+resize();
 setTimeout(resize,60);
 
 function tick(ts){
@@ -683,7 +974,8 @@ function tick(ts){
   if (autoPaused) {
     updateModels();
     drawChart(ctxV,cvV,dataV,0,1.0,'#61afef','rgba(97,175,239,.20)','rgba(97,175,239,.01)',v=>(v*100).toFixed(0)+'%', VOL_REST, 0, 1.05, 'vol');
-    drawChart(ctxP,cvP,dataP,P_AX_MIN,P_AX_MAX,'#e06c75','rgba(224,108,117,.20)','rgba(224,108,117,.01)',v=>v.toFixed(1)+' mmHg', ATMOS, P_AX_MIN, P_AX_MAX, 'mmHg');
+    const pRange = getPressureAxisRange(dataP);
+    drawChart(ctxP,cvP,dataP,pRange.min,pRange.max,'#e06c75','rgba(224,108,117,.20)','rgba(224,108,117,.01)',v=>v.toFixed(1)+' mmHg', ATMOS, pRange.min, pRange.max, 'mmHg');
     return; // 直接返回，不執行下方的物理運算
   }
   // ----------------------------------------
@@ -699,35 +991,26 @@ function tick(ts){
   if (phase === 'inhale') {
     targetDTheta = OMEGA;
   } else if (phase === 'exhale') {
-    targetDTheta = -OMEGA;
+    // 用力呼氣時，內肋間肌＋腹肌同時收縮，加速排氣產生更大正壓
+    targetDTheta = forcedExhale ? -OMEGA * 1.9 : -OMEGA;
   } else {
-    // 靜止時使用指數衰減回歸 FRC，這樣速度會逐漸變慢，氣壓也會平滑歸零
-    targetDTheta = -theta * 2.0; // 2.0 是回歸速率，可根據需要調整
+    targetDTheta = -theta * (forcedExhale ? 3.2 : 2.0);
   }
-  
-  // 加入呼吸肌肉的「平滑加速度」，完美消除手動點擊時的氣壓折角
+
   smoothThetaDt += (targetDTheta - smoothThetaDt) * Math.min(1, 15.0 * dt);
-  
+
   theta += smoothThetaDt * dt;
-  theta = Math.max(-HALF_PI, Math.min(HALF_PI, theta)); // 限制在極值內
-  
+  theta = Math.max(-HALF_PI, Math.min(HALF_PI, theta));
+
   volFrac = volFromTheta(theta);
 
 // ── 2. Calculate Pressure (Physiological Sine Curve) ─────────────────────
-// 生物學修正：壓力變化應始終由體積變化率 (dV/dt) 決定，遵循波以耳定律。
-// 即使在 phase === 'rest' 的狀態，肺部彈性回縮導致體積減小時，仍會產生推動空氣外流的正壓。
-// smoothThetaDt 代表相位的角速度，Math.cos(theta) 則是體積正弦函數的導數因子。
 const dVdt = smoothThetaDt * Math.cos(theta);
-
-// 透過正規化因子調整顯示幅度 (OMEGA 是主動呼吸時的最大角速度)
-const normalizedFlow = dVdt / OMEGA; 
-
-// 壓力 = 大氣壓 - (常數 * 體積變化率)
-// 當 dV/dt 為正 (體積膨脹)，P < 大氣壓 (吸氣)；當 dV/dt 為負 (體積縮小)，P > 大氣壓 (呼氣)
-pressure = ATMOS - (PRESS_DELTA * normalizedFlow);
-
-// 同步更新 pressureAmp 讓空氣粒子的動畫能完美貼合真實的氣壓流速
-pressureAmp = Math.abs(pressure - ATMOS) / PRESS_DELTA;
+const normalizedFlow = dVdt / OMEGA;
+// 氣胸時右肺塌陷，單側有效通氣減弱
+const effGain = pneumothorax ? PRESS_DELTA * 0.65 : PRESS_DELTA;
+pressure = ATMOS - (effGain * normalizedFlow);
+pressureAmp = Math.min(1, Math.abs(pressure - ATMOS) / PRESS_DELTA);
 
   // Airflow particles
   animateParticles(dt);
@@ -748,21 +1031,41 @@ pressureAmp = Math.abs(pressure - ATMOS) / PRESS_DELTA;
   updateModels();
   drawChart(ctxV,cvV,dataV,0,1.0,'#61afef','rgba(97,175,239,.20)','rgba(97,175,239,.01)',
     v=>(v*100).toFixed(0)+'%', VOL_REST, 0, 1.05, 'vol');
-  drawChart(ctxP,cvP,dataP,P_AX_MIN,P_AX_MAX,'#e06c75','rgba(224,108,117,.20)','rgba(224,108,117,.01)',
-    v=>v.toFixed(1)+' mmHg', ATMOS, P_AX_MIN, P_AX_MAX, 'mmHg');
+  const pRange = getPressureAxisRange(dataP);
+  drawChart(ctxP,cvP,dataP,pRange.min,pRange.max,'#e06c75','rgba(224,108,117,.20)','rgba(224,108,117,.01)',
+    v=>v.toFixed(1)+' mmHg', ATMOS, pRange.min, pRange.max, 'mmHg');
+}
+
+function getPressureAxisRange(data){
+  let lo = BASE_P_MIN, hi = BASE_P_MAX;
+  for (let i = Math.max(0, data.length - 600); i < data.length; i++) {
+    if (data[i].v < lo) lo = data[i].v;
+    if (data[i].v > hi) hi = data[i].v;
+  }
+  return { min: Math.floor((lo - 0.8) * 2) / 2, max: Math.ceil((hi + 0.8) * 2) / 2 };
 }
 
 function updateModels(){
   const t=volFrac;
-  // Bell jar balloons
+  // Bell jar balloons + glossy specular highlights
   const sc=0.55+t*0.80;
-  document.getElementById('bj-ll').setAttribute('rx',24*sc*.85);
-  document.getElementById('bj-ll').setAttribute('ry',34*sc);
-  document.getElementById('bj-lr').setAttribute('rx',24*sc*.85);
-  document.getElementById('bj-lr').setAttribute('ry',34*sc);
+  const bRx = 24*sc*.85, bRy = 34*sc;
+  document.getElementById('bj-ll').setAttribute('rx', bRx);
+  document.getElementById('bj-ll').setAttribute('ry', bRy);
+  document.getElementById('bj-lr').setAttribute('rx', bRx);
+  document.getElementById('bj-lr').setAttribute('ry', bRy);
+  document.getElementById('bj-ll-hl').setAttribute('cx', (73 - bRx * 0.25).toFixed(1));
+  document.getElementById('bj-ll-hl').setAttribute('cy', (115 - bRy * 0.34).toFixed(1));
+  document.getElementById('bj-ll-hl').setAttribute('rx', (bRx * 0.25).toFixed(1));
+  document.getElementById('bj-ll-hl').setAttribute('ry', (bRy * 0.35).toFixed(1));
+  document.getElementById('bj-lr-hl').setAttribute('cx', (127 - bRx * 0.25).toFixed(1));
+  document.getElementById('bj-lr-hl').setAttribute('cy', (115 - bRy * 0.34).toFixed(1));
+  document.getElementById('bj-lr-hl').setAttribute('rx', (bRx * 0.25).toFixed(1));
+  document.getElementById('bj-lr-hl').setAttribute('ry', (bRy * 0.35).toFixed(1));
   // Bell jar diaphragm
   const sag=196+(t-VOL_REST)*30;
   document.getElementById('bj-diap').setAttribute('d',`M 36 176 Q 100 ${sag} 164 176`);
+  document.getElementById('bj-diap-fill').setAttribute('d',`M 36 176 Q 100 ${sag} 164 176 L 164 182 Q 100 ${sag+6} 36 182 Z`);
   document.getElementById('bj-hline').setAttribute('y1',sag);
   document.getElementById('bj-hline').setAttribute('y2',sag+24);
   document.getElementById('bj-knob').setAttribute('cy',sag+26);
@@ -795,32 +1098,90 @@ function updateModels(){
     }
   }
   ['bj-state','rc-state'].forEach(id=>{
-    document.getElementById(id).textContent=lbl;
-    document.getElementById(id).style.color=col;
+    document.getElementById(id).textContent = (id==='rc-state' && pneumothorax) ? lbl + '｜右肺氣胸塌陷' : lbl;
+    document.getElementById(id).style.color = (id==='rc-state' && pneumothorax) ? '#f87171' : col;
   });
 
-  // Ribcage lungs
-  const rs=0.52+t*0.85;
-  document.getElementById('rc-ll').setAttribute('rx',19*rs*.9);
-  document.getElementById('rc-ll').setAttribute('ry',40*rs*.95);
-  document.getElementById('rc-lr').setAttribute('rx',19*rs*.9);
-  document.getElementById('rc-lr').setAttribute('ry',40*rs*.95);
-  // Ribcage diaphragm
-  const dsag=183+(t-VOL_REST)*28;
-  document.getElementById('rc-diap').setAttribute('d',`M 53 166 Q 100 ${dsag} 147 166`);
-  document.getElementById('rc-dfill').setAttribute('d',`M 53 166 Q 100 ${dsag} 147 166 L 147 186 Q 100 186 53 186 Z`);
+  // Ribcage lungs (左肺正常，氣胸時右肺失去胸膜腔負壓而塌陷)
+  const rs = 0.56 + t * 0.78;
+  const lungCy = 86 + (t - VOL_REST) * 12;
+  const lRx = 18 * rs * 0.92, lRy = 30 * rs;
+  const ll = document.getElementById('rc-ll');
+  const lr = document.getElementById('rc-lr');
+  const treeL = document.getElementById('rc-tree-l');
+  const treeR = document.getElementById('rc-tree-r');
+  ll.setAttribute('cx', 78);
+  ll.setAttribute('cy', lungCy.toFixed(1));
+  ll.setAttribute('rx', lRx.toFixed(1));
+  ll.setAttribute('ry', lRy.toFixed(1));
+  treeL.setAttribute('transform', `translate(78,${lungCy.toFixed(1)}) scale(${(lRx/18).toFixed(3)},${(lRy/30).toFixed(3)})`);
+  if (pneumothorax) {
+    lr.setAttribute('cx', 113);
+    lr.setAttribute('cy', 88);
+    lr.setAttribute('rx', 9);
+    lr.setAttribute('ry', 16);
+    lr.setAttribute('fill', 'url(#rc-lung-collapsed)');
+    lr.setAttribute('opacity', '.78');
+    treeR.setAttribute('transform', 'translate(113,88) scale(0.5,0.53)');
+    treeR.setAttribute('opacity', '0.5');
+  } else {
+    lr.setAttribute('cx', 122);
+    lr.setAttribute('cy', lungCy.toFixed(1));
+    lr.setAttribute('rx', lRx.toFixed(1));
+    lr.setAttribute('ry', lRy.toFixed(1));
+    lr.setAttribute('fill', 'url(#rc-lung-grad)');
+    lr.setAttribute('opacity', '.88');
+    treeR.setAttribute('transform', `translate(122,${lungCy.toFixed(1)}) scale(${(lRx/18).toFixed(3)},${(lRy/30).toFixed(3)})`);
+    treeR.setAttribute('opacity', '1');
+  }
+  document.getElementById('rc-pneumo-fx').setAttribute('opacity', pneumothorax ? '1' : '0');
+  document.getElementById('rc-pneumo-air').setAttribute('opacity', pneumothorax ? '1' : '0');
+
+  // Ribcage diaphragm — 靜止（呼氣末）呈向上拱起的圓頂狀 (Q 100 122)，吸氣收縮向下扁平化，呼氣舒張回升圓頂
+  const dsag = 122 + (t - VOL_REST) * 96; // t=0.1→83.6(超拱), t=0.5→122(拱頂), t=0.95→165.2(扁平)
+  const clampedDsag = Math.max(92, Math.min(176, dsag));
+  document.getElementById('rc-diap').setAttribute('d', `M 53 166 Q 100 ${clampedDsag.toFixed(1)} 147 166`);
+  document.getElementById('rc-dfill').setAttribute('d', `M 53 166 Q 100 ${clampedDsag.toFixed(1)} 147 166 L 147 186 Q 100 186 53 186 Z`);
+
   // Rib expand — bucket-handle motion: ribs move outward AND upward
-  const rx=(t-VOL_REST)*9;
-  const ry_shift=(t-VOL_REST)*-5; // ribs also rise slightly during inhale
-  document.querySelectorAll('.rl').forEach(r=>r.style.transform=`translate(${-rx}px,${ry_shift}px)`);
-  document.querySelectorAll('.rr').forEach(r=>r.style.transform=`translate(${rx}px,${ry_shift}px)`);
+  const rx = (t - VOL_REST) * (forcedExhale && phase === 'exhale' ? 12 : 9);
+  const ry_shift = (t - VOL_REST) * -5;
+  document.querySelectorAll('.rl').forEach(r => r.style.transform = `translate(${-rx}px,${ry_shift}px)`);
+  document.querySelectorAll('.rr').forEach(r => r.style.transform = `translate(${rx}px,${ry_shift}px)`);
+
+  // 拮抗肋間肌＋橫膈膜＋腹肌狀態更新
+  const inhaling = phase === 'inhale' || (phase === 'rest' && pressure < ATMOS - 0.35);
+  const forceExhaling = forcedExhale && (phase === 'exhale' || pressure > ATMOS + 0.35);
+  document.getElementById('rc-ext-icm').setAttribute('opacity', inhaling ? '1' : '0.2');
+  document.getElementById('rc-int-icm').setAttribute('opacity', forceExhaling ? '1' : '0.18');
+  const mExt = document.getElementById('m-ext');
+  const mInt = document.getElementById('m-int');
+  const mDiap = document.getElementById('m-diap');
+  const mAbdo = document.getElementById('m-abdo');
+  mExt.textContent = inhaling ? '外肋間肌：收縮（拉高肋骨）' : '外肋間肌：舒張';
+  mExt.className = 'm-pill ' + (inhaling ? 'contract' : 'relax');
+  mInt.textContent = forceExhaling ? '內肋間肌：收縮（壓低肋骨）' : '內肋間肌：舒張';
+  mInt.className = 'm-pill ' + (forceExhaling ? 'contract-force' : 'relax');
+  mDiap.textContent = inhaling ? '橫膈膜：收縮（下降扁平）' : '橫膈膜：舒張（向上呈圓頂）';
+  mDiap.className = 'm-pill ' + (inhaling ? 'contract' : 'relax');
+  mAbdo.textContent = forceExhaling ? '腹肌：收縮（推高橫膈膜）' : '腹肌：舒張';
+  mAbdo.className = 'm-pill ' + (forceExhaling ? 'contract-force' : 'relax');
+  document.getElementById('rc-abdo-lbl').textContent = forceExhaling ? '腹肌：收縮 ↑' : '腹肌：舒張';
+  document.getElementById('rc-abdo-lbl').setAttribute('fill', forceExhaling ? '#fb923c' : '#8a9ab0');
 }
 
 function drawChart(ctx,cv,data,yMin,yMax,lineCol,bgCol1,bgCol2,valFmt,refV,axMin,axMax,unit){
-  const W=cv.width,H=cv.height,dpr=devicePixelRatio||1;
+  const W=cv.width,H=cv.height,dpr=Math.min(2.5,window.devicePixelRatio||1);
   ctx.clearRect(0,0,W,H);
+  // Subtle oscilloscope backdrop gradient
+  const panelGrad = ctx.createLinearGradient(0,0,0,H);
+  panelGrad.addColorStop(0,'#111a24');
+  panelGrad.addColorStop(1,'#0b1118');
+  ctx.fillStyle = panelGrad;
+  ctx.fillRect(0,0,W,H);
+
   if(data.length<2)return;
-  const PL=46*dpr,PR=12*dpr,PT=8*dpr,PB=22*dpr;
+  const PL=50*dpr,PR=14*dpr,PT=10*dpr,PB=22*dpr;
   const cw=W-PL-PR,ch=H-PT-PB;
   const tEnd=data[data.length-1].t;
   const tStart=Math.max(0,tEnd-10);
@@ -828,24 +1189,23 @@ function drawChart(ctx,cv,data,yMin,yMax,lineCol,bgCol1,bgCol2,valFmt,refV,axMin
   const yOf=v=>PT+ch-(v-axMin)/(axMax-axMin)*ch;
   const visible=data.filter(d=>d.t>=tStart);
 
-  // Grid
-  ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=.6*dpr;
+  // Horizontal gridlines
+  ctx.strokeStyle='rgba(148,163,184,.08)';ctx.lineWidth=.8*dpr;
   for(let i=1;i<4;i++){const y=PT+ch/4*i;ctx.beginPath();ctx.moveTo(PL,y);ctx.lineTo(PL+cw,y);ctx.stroke();}
 
-  // Phase bg bands
-  let prevX=xOf(visible[0]?.t??tStart), prevPhaseIsInhale=null;
-  if(visible.length>1){
-    // color based on pressure relative to atmos
+  // Phase bg bands driven by actual alveolar pressure vs atmospheric pressure
+  const pVisible = dataP.filter(d=>d.t>=tStart);
+  if(pVisible.length>1){
     ctx.save();
     ctx.beginPath();ctx.rect(PL,PT,cw,ch);ctx.clip();
-    let bandStart=xOf(visible[0].t);
-    let bandType=visible[0].v<ATMOS?'inhale':'exhale';
-    for(let i=1;i<visible.length;i++){
-      const d=visible[i];
+    let bandStart=xOf(pVisible[0].t);
+    let bandType=pVisible[0].v<ATMOS?'inhale':'exhale';
+    for(let i=1;i<pVisible.length;i++){
+      const d=pVisible[i];
       const thisType=d.v<ATMOS?'inhale':'exhale';
-      if(thisType!==bandType||i===visible.length-1){
+      if(thisType!==bandType||i===pVisible.length-1){
         const bx=xOf(d.t);
-        ctx.fillStyle=bandType==='inhale'?'rgba(76,175,138,.07)':'rgba(232,168,76,.07)';
+        ctx.fillStyle=bandType==='inhale'?'rgba(56,189,248,.055)':'rgba(251,146,60,.055)';
         ctx.fillRect(bandStart,PT,bx-bandStart,ch);
         bandStart=bx;bandType=thisType;
       }
@@ -853,60 +1213,88 @@ function drawChart(ctx,cv,data,yMin,yMax,lineCol,bgCol1,bgCol2,valFmt,refV,axMin
     ctx.restore();
   }
 
-  // Reference line
+  // Reference line (VOL_REST or ATMOS=760)
   const ry=yOf(refV);
-  ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=.8*dpr;
+  ctx.strokeStyle='rgba(226,232,240,.28)';ctx.lineWidth=1*dpr;
   ctx.setLineDash([4*dpr,4*dpr]);
   ctx.beginPath();ctx.moveTo(PL,ry);ctx.lineTo(PL+cw,ry);ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle='rgba(255,255,255,.4)';ctx.font=`${7.5*dpr}px JetBrains Mono`;
+  ctx.fillStyle='rgba(226,232,240,.62)';ctx.font=`600 ${8*dpr}px "IBM Plex Mono", monospace`;
   ctx.textAlign='right';
-  ctx.fillText(refV,PL-3*dpr,ry+3*dpr);
+  ctx.fillText(unit==='mmHg'?refV.toFixed(0):(refV*100).toFixed(0)+'%',PL-5*dpr,ry+2.5*dpr);
 
   // Y axis labels
-  ctx.fillStyle='rgba(160,185,210,.65)';ctx.font=`${7.5*dpr}px JetBrains Mono`;ctx.textAlign='right';
-  const fmtAx=v=>unit==='mmHg'?v.toFixed(1):v.toFixed(2);
-  ctx.fillText(fmtAx(axMax),PL-3*dpr,PT+6*dpr);
-  ctx.fillText(fmtAx(axMin),PL-3*dpr,PT+ch+1*dpr);
+  ctx.fillStyle='rgba(160,185,210,.72)';ctx.font=`${7.5*dpr}px "IBM Plex Mono", monospace`;ctx.textAlign='right';
+  const fmtAx=v=>unit==='mmHg'?v.toFixed(1):(v*100).toFixed(0)+'%';
+  ctx.fillText(fmtAx(axMax),PL-5*dpr,PT+6*dpr);
+  ctx.fillText(fmtAx(axMin),PL-5*dpr,PT+ch+1*dpr);
 
   // X ticks
-  ctx.fillStyle='rgba(160,185,210,.5)';ctx.font=`${7*dpr}px JetBrains Mono`;ctx.textAlign='center';
+  ctx.fillStyle='rgba(160,185,210,.55)';ctx.font=`${7.5*dpr}px "IBM Plex Mono", monospace`;ctx.textAlign='center';
   for(let s=Math.ceil(tStart);s<=tEnd;s++){
     const x=xOf(s);
-    ctx.fillText(s+'s',x,PT+ch+15*dpr);
-    ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=.5*dpr;
+    ctx.fillText(s+'s',x,PT+ch+14*dpr);
+    ctx.strokeStyle='rgba(148,163,184,.07)';ctx.lineWidth=.7*dpr;
     ctx.beginPath();ctx.moveTo(x,PT);ctx.lineTo(x,PT+ch);ctx.stroke();
   }
 
-  // Gradient fill
+  // Smooth gradient area fill (anchored to baseline for volume, to ATMOS line for pressure!)
   if(visible.length>1){
+    const fillBaseY = unit==='mmHg' ? ry : PT+ch;
     const g=ctx.createLinearGradient(0,PT,0,PT+ch);
-    g.addColorStop(0,bgCol1);g.addColorStop(1,bgCol2);
+    if(unit==='mmHg'){
+      const refFrac = Math.max(0,Math.min(1,(ry-PT)/ch));
+      g.addColorStop(0,'rgba(248,113,113,.30)');
+      g.addColorStop(refFrac,'rgba(248,113,113,.04)');
+      g.addColorStop(refFrac,'rgba(52,211,153,.04)');
+      g.addColorStop(1,'rgba(52,211,153,.28)');
+    } else {
+      g.addColorStop(0,bgCol1);g.addColorStop(1,bgCol2);
+    }
     ctx.beginPath();
-    ctx.moveTo(xOf(visible[0].t),yOf(visible[0].v));
+    ctx.moveTo(xOf(visible[0].t),fillBaseY);
     visible.forEach(d=>ctx.lineTo(xOf(d.t),yOf(d.v)));
-    ctx.lineTo(xOf(visible[visible.length-1].t),PT+ch);
-    ctx.lineTo(xOf(visible[0].t),PT+ch);
+    ctx.lineTo(xOf(visible[visible.length-1].t),fillBaseY);
     ctx.closePath();ctx.fillStyle=g;ctx.fill();
   }
 
-  // Line
-  ctx.beginPath();ctx.strokeStyle=lineCol;ctx.lineWidth=2*dpr;ctx.lineJoin='round';ctx.lineCap='round';
+  // Luminous glowing curve stroke
+  ctx.save();
+  ctx.shadowColor=lineCol;
+  ctx.shadowBlur=6*dpr;
+  ctx.beginPath();ctx.strokeStyle=lineCol;ctx.lineWidth=2.2*dpr;ctx.lineJoin='round';ctx.lineCap='round';
   let first=true;
   visible.forEach(d=>{first?ctx.moveTo(xOf(d.t),yOf(d.v)):ctx.lineTo(xOf(d.t),yOf(d.v));first=false;});
   ctx.stroke();
+  ctx.restore();
 
-  // Dot + value
+  // Live point halo + pill badge readout
   if(visible.length>0){
     const last=visible[visible.length-1];
     const lx=xOf(last.t),ly=yOf(last.v);
-    ctx.beginPath();ctx.arc(lx,ly,3.5*dpr,0,Math.PI*2);ctx.fillStyle=lineCol;ctx.fill();
-    ctx.fillStyle=lineCol;ctx.font=`bold ${8.5*dpr}px JetBrains Mono`;ctx.textAlign='left';
-    ctx.fillText(valFmt(last.v),lx+6*dpr,ly-2*dpr);
+    const halo=ctx.createRadialGradient(lx,ly,0,lx,ly,9*dpr);
+    halo.addColorStop(0,lineCol);halo.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.globalAlpha=0.55;ctx.fillStyle=halo;
+    ctx.beginPath();ctx.arc(lx,ly,9*dpr,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=1;
+    ctx.beginPath();ctx.arc(lx,ly,3.4*dpr,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();
+    ctx.beginPath();ctx.arc(lx,ly,2.4*dpr,0,Math.PI*2);ctx.fillStyle=lineCol;ctx.fill();
+
+    const txt=valFmt(last.v);
+    ctx.font=`700 ${8.5*dpr}px "IBM Plex Mono", monospace`;
+    const tw=ctx.measureText(txt).width;
+    const nearRight = lx > PL + cw * 0.78;
+    const bx = nearRight ? lx - tw - 14*dpr : lx + 8*dpr;
+    const by = Math.max(PT + 3*dpr, Math.min(PT + ch - 16*dpr, ly - 7*dpr));
+    ctx.fillStyle='rgba(15,23,36,0.88)';
+    ctx.strokeStyle=lineCol;ctx.lineWidth=0.9*dpr;
+    ctx.beginPath();ctx.roundRect(bx,by,tw+8*dpr,13*dpr,3*dpr);ctx.fill();ctx.stroke();
+    ctx.fillStyle=lineCol;ctx.textAlign='left';
+    ctx.fillText(txt,bx+4*dpr,by+9.5*dpr);
   }
 
   // Axes
-  ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=dpr;
+  ctx.strokeStyle='rgba(186,230,253,.24)';ctx.lineWidth=dpr;
   ctx.beginPath();ctx.moveTo(PL,PT);ctx.lineTo(PL,PT+ch);ctx.lineTo(PL+cw,PT+ch);ctx.stroke();
 }
 
@@ -973,6 +1361,18 @@ function manualBreath(p){
 }
 function manualEnd(){
   if(!autoMode) phase='rest';
+}
+function toggleForcedExhale(){
+  forcedExhale = !forcedExhale;
+  const btn = document.getElementById('btn-forced');
+  btn.textContent = forcedExhale ? '💨 用力呼氣：開' : '💨 用力呼氣：關';
+  btn.classList.toggle('active-forced', forcedExhale);
+}
+function togglePneumothorax(){
+  pneumothorax = !pneumothorax;
+  const btn = document.getElementById('btn-pneumo');
+  btn.textContent = pneumothorax ? '⚠️ 氣胸模擬：開（右肺塌陷）' : '⚠️ 氣胸模擬：關';
+  btn.classList.toggle('active-pneumo', pneumothorax);
 }
 document.querySelectorAll('.btn').forEach(b=>b.addEventListener('contextmenu',e=>e.preventDefault()));
 requestAnimationFrame(tick);

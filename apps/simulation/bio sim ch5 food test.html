@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg-app:#f4f6f9;
+    --bg-app:#f1f5f9;
     --bg-panel:#ffffff;
     --border:#d4dbe6;
     --text-primary:#1a2332;
@@ -21,6 +21,7 @@
     --green:#2e7d32;
     --amber:#e65100;
     --violet:#5e35b1;
+    --panel-shadow:0 1px 2px rgba(15,23,42,.05), 0 8px 20px -6px rgba(15,23,42,.07);
   }
   *{box-sizing:border-box;}
   html, body{ height:100%; }
@@ -36,49 +37,52 @@
   .panel{
     background:var(--bg-panel);
     border:1px solid var(--border);
-    border-radius:6px;
+    border-radius:10px;
+    box-shadow:var(--panel-shadow);
   }
   .btn{
     border:1px solid var(--border);
-    border-radius:4px;
+    border-radius:7px;
     padding:8px 12px;
     font-size:13px;
-    font-weight:500;
+    font-weight:600;
     background:#fff;
     color:var(--text-primary);
-    transition:all .15s ease;
+    box-shadow:0 1px 2px rgba(15,23,42,.04);
+    transition:all .16s ease;
     cursor:pointer;
   }
-  .btn:hover{ border-color:var(--cyan); color:var(--cyan-dark); }
-  .btn:disabled{ opacity:.4; cursor:not-allowed; }
-  .btn-primary{ background:var(--cyan); border-color:var(--cyan); color:#fff; }
-  .btn-primary:hover{ background:var(--cyan-dark); border-color:var(--cyan-dark); color:#fff; }
-  .btn-danger{ background:var(--rose); border-color:var(--rose); color:#fff; }
-  .btn-danger:hover{ background:#8e1c1c; border-color:#8e1c1c; color:#fff; }
-  .btn-amber{ background:var(--amber); border-color:var(--amber); color:#fff; }
-  .btn-amber:hover{ background:#b23a00; border-color:#b23a00; color:#fff; }
-  .btn-violet{ background:var(--violet); border-color:var(--violet); color:#fff; }
-  .btn-violet:hover{ background:#472a8c; border-color:#472a8c; color:#fff; }
+  .btn:hover:not(:disabled){ border-color:var(--cyan); color:var(--cyan-dark); transform:translateY(-1px); box-shadow:0 3px 8px rgba(25,118,210,.12); }
+  .btn:active:not(:disabled){ transform:translateY(0); }
+  .btn:disabled{ opacity:.42; cursor:not-allowed; box-shadow:none; }
+  .btn-primary{ background:linear-gradient(180deg,#2183e3 0%,#1976d2 100%); border-color:#1565c0; color:#fff; }
+  .btn-primary:hover:not(:disabled){ background:linear-gradient(180deg,#1976d2 0%,#0d47a1 100%); border-color:var(--cyan-dark); color:#fff; }
+  .btn-danger{ background:linear-gradient(180deg,#d32f2f 0%,#c62828 100%); border-color:#b71c1c; color:#fff; }
+  .btn-danger:hover:not(:disabled){ background:#991b1b; border-color:#8e1c1c; color:#fff; box-shadow:0 3px 8px rgba(198,40,40,.22); }
+  .btn-amber{ background:linear-gradient(180deg,#f57c00 0%,#e65100 100%); border-color:#d84315; color:#fff; }
+  .btn-amber:hover:not(:disabled){ background:#bf360c; border-color:#b23a00; color:#fff; box-shadow:0 3px 8px rgba(230,81,0,.22); }
+  .btn-violet{ background:linear-gradient(180deg,#7144cc 0%,#5e35b1 100%); border-color:#512da8; color:#fff; }
+  .btn-violet:hover:not(:disabled){ background:#4527a0; border-color:#3b1f8c; color:#fff; box-shadow:0 3px 8px rgba(94,53,177,.22); }
 
   .test-tab{
     border:1px solid var(--border);
-    border-radius:4px;
-    padding:8px 10px;
+    border-radius:7px;
+    padding:8px 11px;
     cursor:pointer;
     background:#fff;
     transition:all .15s ease;
   }
-  .test-tab:hover{ border-color:var(--cyan); }
+  .test-tab:hover{ border-color:var(--cyan); background:#f8fbff; }
   .test-tab.active{
     border-color:var(--cyan);
-    background:#e8f1fb;
-    box-shadow:inset 3px 0 0 var(--cyan);
+    background:linear-gradient(90deg,#e6f1fc 0%,#f3f8fe 100%);
+    box-shadow:inset 3.5px 0 0 var(--cyan), 0 2px 6px rgba(25,118,210,.08);
   }
   .test-tab.active .test-tab-title{ color:var(--cyan-dark); }
 
   .sample-chip{
     border:1px solid var(--border);
-    border-radius:4px;
+    border-radius:7px;
     padding:6px 8px;
     font-size:12px;
     text-align:center;
@@ -86,19 +90,21 @@
     background:#fff;
     transition:all .15s ease;
   }
-  .sample-chip:hover{ border-color:var(--cyan); }
+  .sample-chip:hover{ border-color:var(--cyan); background:#f8fbff; }
   .sample-chip.active{
     border-color:var(--violet);
-    background:#f1ecfa;
+    background:linear-gradient(180deg,#f4effd 0%,#ebe2fb 100%);
     color:var(--violet);
     font-weight:600;
+    box-shadow:0 1px 4px rgba(94,53,177,.14);
   }
 
   .stat-box{
     border:1px solid var(--border);
-    border-radius:4px;
-    padding:8px 10px;
-    background:#fbfcfe;
+    border-radius:8px;
+    padding:8px 11px;
+    background:linear-gradient(180deg,#ffffff 0%,#f8fafd 100%);
+    box-shadow:0 1px 2px rgba(15,23,42,.03);
   }
   .stat-label{
     font-size:12px;
@@ -118,23 +124,24 @@
     display:inline-flex;
     align-items:center;
     gap:6px;
-    padding:4px 10px;
-    border-radius:4px;
+    padding:4px 11px;
+    border-radius:999px;
+    border:1px solid transparent;
     font-family:'IBM Plex Mono',monospace;
     font-weight:700;
     font-size:12px;
     letter-spacing:.04em;
   }
-  .status-idle{ background:#eef1f6; color:var(--text-secondary); }
-  .status-progress{ background:#fff3e0; color:var(--amber); }
-  .status-positive{ background:#e6f4ea; color:var(--green); }
-  .status-negative{ background:#fdecea; color:var(--rose); }
+  .status-idle{ background:#eef2f7; border-color:#d5dde8; color:var(--text-secondary); }
+  .status-progress{ background:#fff3e0; border-color:#ffcc80; color:var(--amber); }
+  .status-positive{ background:#e6f4ea; border-color:#a5d6a7; color:var(--green); }
+  .status-negative{ background:#fdecea; border-color:#ef9a9a; color:var(--rose); }
 
   /* Log terminal: white background, bounded height */
   .log-terminal{
-    background:#ffffff;
+    background:#fafcff;
     border:1px solid var(--border);
-    border-radius:4px;
+    border-radius:8px;
     padding:10px;
     height:220px;
     max-height:220px;
@@ -158,7 +165,7 @@
 
   select{
     border:1px solid var(--border);
-    border-radius:4px;
+    border-radius:6px;
     padding:6px 8px;
     font-size:13px;
     background:#fff;
@@ -166,63 +173,65 @@
   }
 
   .bench-card{
-    background:linear-gradient(180deg,#fafcff 0%, #f3f7fb 100%);
+    background:radial-gradient(ellipse at 50% 25%, #ffffff 0%, #f3f7fc 65%, #e8eff8 100%);
     border:1px solid var(--border);
-    border-radius:6px;
+    border-radius:10px;
     min-height:340px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -10px 24px rgba(15,23,42,.03);
   }
 
   .liquid-transition{ transition: fill 0.9s ease, opacity .6s ease; }
-  .fade-in{ animation: fadeIn .4s ease; }
+  .fade-in{ animation: fadeIn .38s ease; }
   @keyframes fadeIn{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
-
-  .bubble{
-    position:absolute;
-    border-radius:50%;
-    background:rgba(255,255,255,.65);
-    animation: rise 1.6s linear infinite;
-  }
-  @keyframes rise{
-    0%{ transform:translateY(0) scale(.6); opacity:0; }
-    20%{ opacity:.8; }
-    100%{ transform:translateY(-50px) scale(1); opacity:0; }
-  }
 
   /* --- Authentic lab-action animations --- */
   .dropper{ transform-origin:center top; }
   .dropper.squeeze{ animation: dropperSqueeze .55s ease; }
   @keyframes dropperSqueeze{
     0%,100%{ transform:scaleY(1); }
-    35%{ transform:scaleY(.8); }
-    55%{ transform:scaleY(1.08); }
-    75%{ transform:scaleY(.96); }
+    35%{ transform:scaleY(.82); }
+    55%{ transform:scaleY(1.07); }
+    75%{ transform:scaleY(.97); }
   }
   .drop-fall{ animation: dropFall .55s cubic-bezier(.55,0,.85,.35) forwards; }
   @keyframes dropFall{
     0%{ transform:translateY(0); opacity:1; }
-    80%{ opacity:1; }
-    100%{ transform:translateY(86px); opacity:0; }
+    82%{ opacity:1; }
+    100%{ transform:translateY(82px); opacity:0; }
   }
   .ripple{ transform-origin:center; animation: rippleAnim .6s ease-out forwards; }
   @keyframes rippleAnim{
     0%{ transform:scale(.25); opacity:.9; }
-    100%{ transform:scale(2.6); opacity:0; }
+    100%{ transform:scale(2.4); opacity:0; }
   }
-  .flame{ transform-origin:center bottom; animation: flicker 1s ease-in-out infinite; }
+  .flame{ transform-origin:148px 224px; animation: flicker .85s ease-in-out infinite; }
   @keyframes flicker{
     0%,100%{ transform:scale(1,1); opacity:1; }
-    50%{ transform:scale(.88,1.1); opacity:.8; }
+    50%{ transform:scale(.9,1.08); opacity:.86; }
   }
-  .steam{ animation: steamRise 1.8s ease-in infinite; }
-  @keyframes steamRise{
-    0%{ transform:translateY(0) scale(.7); opacity:0; }
-    25%{ opacity:.55; }
-    100%{ transform:translateY(-40px) scale(1.3); opacity:0; }
+  .vapour-wisp{ animation: vapourRise 2.1s ease-out infinite; }
+  @keyframes vapourRise{
+    0%{ transform:translateY(6px) scale(.78); opacity:0; }
+    24%{ opacity:.62; }
+    75%{ opacity:.32; }
+    100%{ transform:translateY(-38px) scale(1.22); opacity:0; }
+  }
+  .heat-ripple{ animation: heatShimmer 1.3s ease-in-out infinite; }
+  @keyframes heatShimmer{
+    0%,100%{ transform:translateX(-1.6px) translateY(0); opacity:.28; }
+    50%{ transform:translateX(1.6px) translateY(-2px); opacity:.72; }
+  }
+  .co2-bubble{ animation: co2Rise 1.15s ease-in infinite; }
+  @keyframes co2Rise{
+    0%{ transform:translateY(0) scale(.65); opacity:0; }
+    18%{ opacity:.92; }
+    85%{ opacity:.78; }
+    100%{ transform:translateY(-44px) scale(1.15); opacity:0; }
   }
   .air-line{ animation: airFlow 1.1s ease-in-out infinite; }
   @keyframes airFlow{
     0%,100%{ opacity:.15; transform:translateX(-4px); }
-    50%{ opacity:.65; transform:translateX(4px); }
+    50%{ opacity:.72; transform:translateX(4px); }
   }
   .strip-dip{ animation: stripDipAnim .9s ease-in-out; }
   @keyframes stripDipAnim{
@@ -234,31 +243,108 @@
   .pour-tilt{ transform-origin:10% 90%; animation: pourTiltAnim 1s ease-in-out; }
   @keyframes pourTiltAnim{
     0%{ transform:rotate(0deg); }
-    40%{ transform:rotate(-60deg); }
-    70%{ transform:rotate(-60deg); }
+    40%{ transform:rotate(-56deg); }
+    70%{ transform:rotate(-56deg); }
     100%{ transform:rotate(0deg); }
   }
-  .swirl{ transform-origin:50% 95%; animation: swirlAnim .6s ease-in-out; }
+  .swirl{ transform-origin:115px 245px; animation: swirlAnim .6s ease-in-out; }
   @keyframes swirlAnim{
     0%{ transform:rotate(0deg); }
-    25%{ transform:rotate(9deg); }
-    60%{ transform:rotate(-7deg); }
+    25%{ transform:rotate(7deg); }
+    60%{ transform:rotate(-6deg); }
     100%{ transform:rotate(0deg); }
   }
   .light-glow{ animation: glowPulse 1.4s ease-in-out infinite; }
   @keyframes glowPulse{
-    0%,100%{ opacity:.35; }
-    50%{ opacity:.9; }
+    0%,100%{ opacity:.4; }
+    50%{ opacity:.95; }
   }
 
   .progress-track{
-    width:100%; height:6px; border-radius:3px;
+    width:100%; height:7px; border-radius:999px;
     background:#e3e8f0; overflow:hidden; border:1px solid var(--border);
   }
   .progress-fill{
-    height:100%; background:var(--amber); width:0%;
+    height:100%; background:linear-gradient(90deg,#f59e0b,#e65100); width:0%;
+    border-radius:999px;
     transition:width .1s linear;
   }
+
+  /* Dark mode contrast fixes (ui-theme.css overrides --primary/--secondary in html.dark) */
+  html.dark{
+    --bg-app:#0c151c;
+    --bg-panel:#14232c;
+    --border:#2b414b;
+    --text-primary:#edf6f7;
+    --text-secondary:#c6d6db;
+    --text-dim:#9db4bc;
+    --cyan:#3898ec;
+    --cyan-dark:#1e6fd9;
+    --rose:#e55353;
+    --green:#3aa76d;
+    --amber:#f59e0b;
+    --violet:#8b63e8;
+    --panel-shadow:0 4px 20px rgba(0,0,0,.32);
+  }
+  html.dark header{ background:#14232c !important; border-color:var(--border) !important; }
+  html.dark .btn, html.dark .test-tab, html.dark .sample-chip, html.dark select{
+    background:#1a2c36; color:#edf6f7; border-color:#2b414b;
+  }
+  html.dark .btn:hover:not(:disabled), html.dark .test-tab:hover, html.dark .sample-chip:hover{
+    border-color:#5eead4; color:#edf6f7; background:#203642;
+  }
+  html.dark .btn-primary{ background:linear-gradient(180deg,#2484dd 0%,#1976d2 100%); border-color:#3898ec; color:#fff; }
+  html.dark .btn-primary:hover:not(:disabled){ background:#1565c0; border-color:#58a6ff; color:#fff; }
+  html.dark .btn-danger{ background:linear-gradient(180deg,#d32f2f 0%,#b71c1c 100%); border-color:#e55353; color:#fff; }
+  html.dark .btn-danger:hover:not(:disabled){ background:#991b1b; color:#fff; }
+  html.dark .btn-amber{ background:linear-gradient(180deg,#d9530f 0%,#b43d09 100%); border-color:#f59e0b; color:#fff; }
+  html.dark .btn-amber:hover:not(:disabled){ background:#9a3412; color:#fff; }
+  html.dark .btn-violet{ background:linear-gradient(180deg,#7044c9 0%,#5e35b1 100%); border-color:#8b63e8; color:#fff; }
+  html.dark .btn-violet:hover:not(:disabled){ background:#4a2794; color:#fff; }
+  html.dark .btn-teal{ background:linear-gradient(180deg,#148f85 0%,#0f766e 100%); border-color:#2dd4bf; color:#fff; }
+  html.dark .btn-teal:hover:not(:disabled){ background:#0d5f59; color:#fff; }
+  html.dark .test-tab.active{ background:linear-gradient(90deg,#163850 0%,#1a2f3e 100%); border-color:#3898ec; }
+  html.dark .test-tab.active .test-tab-title{ color:#7dd3fc !important; }
+  html.dark .test-tab-title{ color:#edf6f7 !important; }
+  html.dark .sample-chip.active{ background:linear-gradient(180deg,#2d2050 0%,#241940 100%); border-color:#a78bfa; color:#ddd6fe; }
+  html.dark .stat-box{ background:linear-gradient(180deg,#1b2e39 0%,#15252f 100%); border-color:#2b414b; }
+  html.dark .bench-card{
+    background:radial-gradient(ellipse at 50% 25%, #172b38 0%, #101e28 65%, #0b151d 100%);
+    border-color:#2b414b;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04), inset 0 -12px 28px rgba(0,0,0,.3);
+  }
+  html.dark .log-terminal{ background:#0f1a22; border-color:#2b414b; color:#dce9ed; }
+  html.dark .log-sys{ color:#7dd3fc; }
+  html.dark .log-ok{ color:#6ee7b7; }
+  html.dark .log-warn{ color:#fcd34d; }
+  html.dark .log-err{ color:#fda4af; }
+  html.dark .status-idle{ background:#1f3340; border-color:#334f60; color:#c6d6db; }
+  html.dark .status-progress{ background:#432d09; border-color:#92610c; color:#fcd34d; }
+  html.dark .status-positive{ background:#123828; border-color:#226b4c; color:#6ee7b7; }
+  html.dark .status-negative{ background:#431b1f; border-color:#7f2d36; color:#fda4af; }
+  html.dark .progress-track{ background:#1f3340; border-color:#2b414b; }
+  html.dark .challenge-card{ background:#192b37; border-color:#354e5e; }
+  html.dark .gradient-bar-label{ color:#c6d6db; }
+  html.dark .hydro-step{ background:#1a2c36; border-color:#2b414b; color:#c6d6db; }
+  html.dark .hydro-step.done{ background:#123828; border-color:#34d399; color:#a7f3d0; }
+  html.dark .hydro-step.active{ background:#432d09; border-color:#f59e0b; color:#fde68a; }
+
+  .btn-teal{ background:linear-gradient(180deg,#148f85 0%,#0f766e 100%); border-color:#0d635c; color:#fff; }
+  .btn-teal:hover:not(:disabled){ background:#0d5f59; border-color:#0b524d; color:#fff; box-shadow:0 3px 8px rgba(15,118,110,.22); }
+  .challenge-card{
+    background:linear-gradient(180deg,#faf7ff 0%,#f3edfd 100%); border:1px solid #d7c9f5; border-radius:8px; padding:10px 12px; width:100%; max-width:440px;
+    box-shadow:0 2px 8px rgba(94,53,177,.07);
+  }
+  .hydro-step{
+    font-size:11.5px; padding:3px 8px; border-radius:999px; border:1px solid var(--border);
+    background:#f4f6f9; color:var(--text-secondary);
+  }
+  .hydro-step.done{ background:#e6f4ea; border-color:#66bb6a; color:#1b5e20; font-weight:600; }
+  .hydro-step.active{ background:#fff3e0; border-color:#f59e0b; color:#b45309; font-weight:600; }
+  .swatch-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:5px; width:100%; max-width:350px; }
+  .swatch-item{ text-align:center; font-size:11px; line-height:1.25; }
+  .swatch-dot{ height:13px; border-radius:4px; border:1px solid rgba(0,0,0,.16); margin-bottom:2px; box-shadow:inset 0 2px 2px rgba(255,255,255,.35); }
+  .swatch-item.matched .swatch-dot{ outline:2px solid var(--cyan); outline-offset:1.5px; }
 
   ::-webkit-scrollbar{ width:8px; height:8px; }
   ::-webkit-scrollbar-thumb{ background:#b9c2d0; border-radius:4px; }
@@ -266,7 +352,7 @@
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
+<link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 </head>
 <body class="min-h-screen lg:h-screen lg:overflow-hidden lg:flex lg:flex-col">
 
@@ -303,7 +389,10 @@
       </div>
 
       <div class="border-t pt-3" style="border-color:var(--border);">
-        <p class="stat-label mb-2 font-tc">樣本選擇</p>
+        <div class="flex items-center justify-between mb-2">
+          <p class="stat-label font-tc">樣本選擇</p>
+          <button id="shuffleUnknownBtn" class="text-[11px] font-tc px-1.5 py-0.5 rounded border" style="border-color:var(--violet);color:var(--violet);" title="隨機更換樣本 X / Y 的隱藏成分">🎲 抽換 X/Y</button>
+        </div>
         <div id="sampleGrid" class="grid grid-cols-2 gap-1.5"></div>
       </div>
 
@@ -371,27 +460,76 @@
     const mix = a.map(function(c,i){ return Math.round(c + (b[i]-c)*t); });
     return 'rgb('+mix.join(',')+')';
   }
+  function parseColorRgb(col){
+    if (!col) return [210, 226, 242];
+    if (col.startsWith('rgb')) {
+      const m = col.match(/\d+/g);
+      return m ? [Number(m[0]), Number(m[1]), Number(m[2])] : [210, 226, 242];
+    }
+    return hexToRgb(col);
+  }
+  function shadeColor(col, factor){
+    const rgb = parseColorRgb(col);
+    const out = rgb.map(function(v){
+      if (factor >= 0) return Math.min(255, Math.round(v + (255 - v) * factor));
+      return Math.max(0, Math.round(v * (1 + factor)));
+    });
+    return 'rgb(' + out.join(',') + ')';
+  }
+  function rgbaColor(col, a){
+    const rgb = parseColorRgb(col);
+    return 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a + ')';
+  }
 
   /* ============================================================
      DATA MODEL
   ============================================================ */
 
-  // "glucose" = 對葡萄糖專一酵素試紙呈陽性
-  // "reducingSugar" = 對本立德試驗呈陽性（還原糖，如葡萄糖、乳糖；蔗糖不屬還原糖）
-  // "color" = 樣本本身未加任何試劑時的顏色
+  // sugarLevel: 0=無(藍), 1=微量(綠), 2=低(黃), 3=中(橙), 4=高(磚紅)
   const SAMPLES = {
-    water:   { id:'water',   nameTC:'蒸餾水 (對照)',       glucose:false, reducingSugar:false, starch:false, protein:false, oil:false, vitaminC:'none',    color:'#eaf3fb' },
-    glucose: { id:'glucose', nameTC:'葡萄糖溶液',           glucose:true,  reducingSugar:true,  starch:false, protein:false, oil:false, vitaminC:'none',    color:'#fdf6d8' },
-    sucrose: { id:'sucrose', nameTC:'蔗糖溶液 (非還原糖)',  glucose:false, reducingSugar:false, starch:false, protein:false, oil:false, vitaminC:'none',    color:'#fdf8ea' },
-    starch:  { id:'starch',  nameTC:'澱粉溶液',             glucose:false, reducingSugar:false, starch:true,  protein:false, oil:false, vitaminC:'none',    color:'#f4f1e6' },
-    albumen: { id:'albumen', nameTC:'蛋白溶液',             glucose:false, reducingSugar:false, starch:false, protein:true,  oil:false, vitaminC:'none',    color:'#f6f7f1' },
-    milk:    { id:'milk',    nameTC:'牛奶',                 glucose:false, reducingSugar:true,  starch:false, protein:true,  oil:true,  vitaminC:'none',    color:'#fffdf6' },
-    oil:     { id:'oil',     nameTC:'食油',                 glucose:false, reducingSugar:false, starch:false, protein:false, oil:true,  vitaminC:'none',    color:'#f2df9c' },
-    vitc:    { id:'vitc',    nameTC:'維他命C溶液 (新鮮)',   glucose:false, reducingSugar:false, starch:false, protein:false, oil:false, vitaminC:'fresh',   color:'#eef7d8' },
-    orangeJuice:{ id:'orangeJuice', nameTC:'橙汁',          glucose:true,  reducingSugar:true,  starch:false, protein:false, oil:false, vitaminC:'dilute1', color:'#f5a83c' },
-    lemonJuice: { id:'lemonJuice',  nameTC:'檸檬汁',        glucose:true,  reducingSugar:true,  starch:false, protein:false, oil:false, vitaminC:'dilute2', color:'#f2ec8f' },
-    vitcHeated:{ id:'vitcHeated', nameTC:'維他命C溶液 (已加熱)', glucose:false, reducingSugar:false, starch:false, protein:false, oil:false, vitaminC:'heated', color:'#eef7d8' }
+    water:   { id:'water',   nameTC:'蒸餾水 (對照)',       glucose:false, reducingSugar:false, sugarLevel:0, starch:false, protein:false, oil:false, vitaminC:'none',    color:'#eaf3fb' },
+    glucose: { id:'glucose', nameTC:'葡萄糖溶液',           glucose:true,  reducingSugar:true,  sugarLevel:4, starch:false, protein:false, oil:false, vitaminC:'none',    color:'#fdf6d8' },
+    sucrose: { id:'sucrose', nameTC:'蔗糖溶液 (非還原糖)',  glucose:false, reducingSugar:false, sugarLevel:0, nonReducing:true, starch:false, protein:false, oil:false, vitaminC:'none', color:'#fdf8ea' },
+    starch:  { id:'starch',  nameTC:'澱粉溶液',             glucose:false, reducingSugar:false, sugarLevel:0, starch:true,  protein:false, oil:false, vitaminC:'none',    color:'#f4f1e6' },
+    albumen: { id:'albumen', nameTC:'蛋白溶液',             glucose:false, reducingSugar:false, sugarLevel:0, starch:false, protein:true,  oil:false, vitaminC:'none',    color:'#f6f7f1' },
+    milk:    { id:'milk',    nameTC:'牛奶',                 glucose:false, reducingSugar:true,  sugarLevel:3, starch:false, protein:true,  oil:true,  vitaminC:'none',    color:'#fffdf6' },
+    oil:     { id:'oil',     nameTC:'食油',                 glucose:false, reducingSugar:false, sugarLevel:0, starch:false, protein:false, oil:true,  vitaminC:'none',    color:'#f2df9c' },
+    vitc:    { id:'vitc',    nameTC:'維他命C溶液 (新鮮)',   glucose:false, reducingSugar:false, sugarLevel:0, starch:false, protein:false, oil:false, vitaminC:'fresh',   color:'#eef7d8' },
+    orangeJuice:{ id:'orangeJuice', nameTC:'橙汁',          glucose:true,  reducingSugar:true,  sugarLevel:2, starch:false, protein:false, oil:false, vitaminC:'dilute1', color:'#f5a83c' },
+    lemonJuice: { id:'lemonJuice',  nameTC:'檸檬汁',        glucose:true,  reducingSugar:true,  sugarLevel:1, starch:false, protein:false, oil:false, vitaminC:'dilute2', color:'#f2ec8f' },
+    vitcHeated:{ id:'vitcHeated', nameTC:'維他命C溶液 (已加熱)', glucose:false, reducingSugar:false, sugarLevel:0, starch:false, protein:false, oil:false, vitaminC:'heated', color:'#eef7d8' },
+    unknownX:{ id:'unknownX', nameTC:'樣本 X (盲測)', isUnknown:true, glucose:false, reducingSugar:false, sugarLevel:0, nonReducing:false, starch:false, protein:false, oil:false, vitaminC:'none', color:'#f5f4ec' },
+    unknownY:{ id:'unknownY', nameTC:'樣本 Y (盲測)', isUnknown:true, glucose:false, reducingSugar:false, sugarLevel:0, nonReducing:false, starch:false, protein:false, oil:false, vitaminC:'none', color:'#f3f6f2' }
   };
+
+  // 半定量本立德顏色階梯 (0..4)
+  const BENEDICT_SCALE = [
+    { level:0, label:'無 (0)',    liquid:'#1e6fd9', precip:null,      desc:'保持藍色，沒有沉澱（陰性）' },
+    { level:1, label:'微量 (+)',  liquid:'#2e8b57', precip:'#266e44', desc:'綠色混濁，微量沉澱' },
+    { level:2, label:'低 (++)',   liquid:'#d4a017', precip:'#b8860b', desc:'黃色沉澱' },
+    { level:3, label:'中 (+++)',  liquid:'#df7418', precip:'#b85408', desc:'橙色沉澱' },
+    { level:4, label:'高 (++++)', liquid:'#b23a1e', precip:'#82220d', desc:'磚紅色沉澱（大量）' }
+  ];
+
+  // shortcut: fixed pool of 6 realistic unknown food profiles; enough for HKDSE diagnostic practice
+  const UNKNOWN_POOL = [
+    { hint:'蔗糖 + 澱粉', glucose:false, reducingSugar:false, sugarLevel:0, nonReducing:true,  starch:true,  protein:false, oil:false, vitaminC:'none' },
+    { hint:'葡萄糖 + 蛋白', glucose:true, reducingSugar:true, sugarLevel:4, nonReducing:false, starch:false, protein:true,  oil:false, vitaminC:'none' },
+    { hint:'乳糖類(低) + 蛋白 + 脂質', glucose:false, reducingSugar:true, sugarLevel:2, nonReducing:false, starch:false, protein:true, oil:true, vitaminC:'none' },
+    { hint:'澱粉 + 脂質', glucose:false, reducingSugar:false, sugarLevel:0, nonReducing:false, starch:true,  protein:false, oil:true,  vitaminC:'none' },
+    { hint:'葡萄糖(中) + 維他命C', glucose:true, reducingSugar:true, sugarLevel:3, nonReducing:false, starch:false, protein:false, oil:false, vitaminC:'fresh' },
+    { hint:'非還原糖 (蔗糖) + 蛋白', glucose:false, reducingSugar:false, sugarLevel:0, nonReducing:true, starch:false, protein:true, oil:false, vitaminC:'none' }
+  ];
+
+  function assignUnknownProfiles(){
+    const idxX = Math.floor(Math.random() * UNKNOWN_POOL.length);
+    let idxY = Math.floor(Math.random() * (UNKNOWN_POOL.length - 1));
+    if (idxY >= idxX) idxY++;
+    Object.assign(SAMPLES.unknownX, UNKNOWN_POOL[idxX], { revealed:false, guess:null });
+    Object.assign(SAMPLES.unknownY, UNKNOWN_POOL[idxY], { revealed:false, guess:null });
+    state.unknownSolved = { unknownX:false, unknownY:false };
+    state.unknownRecord = { unknownX:{}, unknownY:{} };
+  }
 
   const TESTS = {
     glucoseStrip: { id:'glucoseStrip', nameTC:'尿糖試紙測試', icon:'📏' },
@@ -415,6 +553,11 @@
     stripDipping: false,
     heatBathRunning: false,
     heatBathDone: false,
+    sugarOverride: null,       // 用於葡萄糖半定量濃度滑桿 (1..4)
+    acidHydrolysed: false,     // 步驟1：稀 HCl 煮沸水解非還原糖
+    acidBoilAnim: false,       // HCl 煮沸視覺蒸氣與對流波紋
+    neutralised: false,        // 步驟2：NaHCO₃ 中和酸性
+    fizzAnim: false,
     paperDropped: false,
     paperDried: false,
     paperDrying: false,
@@ -425,8 +568,11 @@
     greaseDropAnim: false,
     solventAnim: false,
     dcpipDropAnim: false,
+    unknownSolved: { unknownX:false, unknownY:false },
+    unknownRecord: { unknownX:{}, unknownY:{} },
     timerHandle: null
   };
+  assignUnknownProfiles();
 
   /* ============================================================
      LOGGING
@@ -454,30 +600,187 @@
   }
 
   /* ============================================================
-     SHARED LAB-EQUIPMENT SVG HELPERS
+     SHARED HIGH-CRAFT LAB-EQUIPMENT SVG HELPERS
   ============================================================ */
 
-  function dropperGraphic(x, y, liquidColor, animating){
+  function isDarkTheme(){
+    return document.documentElement.classList.contains('dark');
+  }
+
+  function labGlassDefs(uid, liquidColor){
+    const dark = isDarkTheme();
+    const liqLight = shadeColor(liquidColor, 0.24);
+    const liqMid = liquidColor;
+    const liqDeep = shadeColor(liquidColor, -0.24);
+    const liqMeniscus = shadeColor(liquidColor, 0.44);
+    const glassEdge = dark ? 'rgba(186,230,253,0.42)' : 'rgba(148,184,212,0.45)';
+    const glassSpec = dark ? 'rgba(224,242,254,0.52)' : 'rgba(255,255,255,0.82)';
+
     return (
-      '<g transform="translate('+x+','+y+')">' +
+      '<defs>' +
+        '<filter id="'+uid+'_shadow" x="-25%" y="-20%" width="150%" height="150%">' +
+          '<feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="'+(dark?'#000000':'#0f172a')+'" flood-opacity="'+(dark?'0.45':'0.14')+'"/>' +
+        '</filter>' +
+        '<linearGradient id="'+uid+'_glass" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0%" stop-color="'+glassEdge+'"/>' +
+          '<stop offset="16%" stop-color="'+glassSpec+'"/>' +
+          '<stop offset="32%" stop-color="rgba(255,255,255,0.08)"/>' +
+          '<stop offset="72%" stop-color="rgba(186,230,253,0.04)"/>' +
+          '<stop offset="88%" stop-color="'+(dark?'rgba(186,230,253,0.28)':'rgba(255,255,255,0.55)')+'"/>' +
+          '<stop offset="100%" stop-color="'+glassEdge+'"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="'+uid+'_shine" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="rgba(255,255,255,0.78)"/>' +
+          '<stop offset="65%" stop-color="rgba(255,255,255,0.28)"/>' +
+          '<stop offset="100%" stop-color="rgba(255,255,255,0.05)"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="'+uid+'_liqH" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0%" stop-color="'+liqDeep+'" stop-opacity="0.92"/>' +
+          '<stop offset="24%" stop-color="'+liqLight+'" stop-opacity="0.88"/>' +
+          '<stop offset="56%" stop-color="'+liqMid+'" stop-opacity="0.90"/>' +
+          '<stop offset="100%" stop-color="'+liqDeep+'" stop-opacity="0.95"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="'+uid+'_liqV" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="rgba(255,255,255,0.16)"/>' +
+          '<stop offset="50%" stop-color="rgba(255,255,255,0)"/>' +
+          '<stop offset="100%" stop-color="rgba(15,23,42,0.18)"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="'+uid+'_meniscus" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0%" stop-color="'+liqMid+'" stop-opacity="0.85"/>' +
+          '<stop offset="35%" stop-color="'+liqMeniscus+'" stop-opacity="0.96"/>' +
+          '<stop offset="70%" stop-color="'+liqLight+'" stop-opacity="0.92"/>' +
+          '<stop offset="100%" stop-color="'+liqMid+'" stop-opacity="0.85"/>' +
+        '</linearGradient>' +
+        '<radialGradient id="'+uid+'_bulb" cx="35%" cy="28%" r="70%">' +
+          '<stop offset="0%" stop-color="#f7a89c"/>' +
+          '<stop offset="48%" stop-color="#dc6458"/>' +
+          '<stop offset="100%" stop-color="#8b2c23"/>' +
+        '</radialGradient>' +
+        '<linearGradient id="'+uid+'_wood" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0%" stop-color="#8b623d"/>' +
+          '<stop offset="22%" stop-color="#bc8d5e"/>' +
+          '<stop offset="55%" stop-color="#a6794d"/>' +
+          '<stop offset="85%" stop-color="#be9265"/>' +
+          '<stop offset="100%" stop-color="#7c5634"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="'+uid+'_woodDark" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#6b4a2b"/>' +
+          '<stop offset="100%" stop-color="#4e351e"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="'+uid+'_metal" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0%" stop-color="#526275"/>' +
+          '<stop offset="35%" stop-color="#b8c7d9"/>' +
+          '<stop offset="65%" stop-color="#7f91a6"/>' +
+          '<stop offset="100%" stop-color="#475569"/>' +
+        '</linearGradient>' +
+      '</defs>'
+    );
+  }
+
+  function dropperGraphic(x, y, liquidColor, animating, uid){
+    uid = uid || 'drp';
+    const dark = isDarkTheme();
+    const glassStroke = dark ? '#8eb3cc' : '#8ea3b8';
+    const tipColor = liquidColor || '#3898ec';
+    return (
+      '<g transform="translate('+x+','+y+')" filter="url(#'+uid+'_shadow)">' +
         '<g class="dropper'+(animating?' squeeze':'')+'">' +
-          '<ellipse cx="0" cy="6" rx="8" ry="11" fill="#e3766b" stroke="#a4453c" stroke-width="1.4"/>' +
-          '<rect x="-3" y="15" width="6" height="30" fill="#d9dee6" stroke="#9aa7ba" stroke-width="1"/>' +
-          '<rect x="-1.6" y="45" width="3.2" height="8" fill="#c7d0dc"/>' +
+          // Rubber squeeze bulb with 3D radial shading & specular sheen
+          '<path d="M-8 10 C-9 1 -4 -4 0 -4 C4 -4 9 1 8 10 C7.5 16 5.2 20 5.2 22 L-5.2 22 C-5.2 20 -7.5 16 -8 10 Z" fill="url(#'+uid+'_bulb)" stroke="#7f261e" stroke-width="1"/>' +
+          '<ellipse cx="-2.8" cy="4.5" rx="2.3" ry="5" transform="rotate(-10 -2.8 4.5)" fill="rgba(255,255,255,0.42)"/>' +
+          // Flange collar
+          '<rect x="-6.2" y="21" width="12.4" height="3.6" rx="1.6" fill="#cfd8e3" stroke="'+glassStroke+'" stroke-width="0.9"/>' +
+          // Tapered borosilicate glass pipette stem
+          '<path d="M-3.6 24.6 L3.6 24.6 L3.1 45 L1.4 55 L-1.4 55 L-3.1 45 Z" fill="rgba(232,244,252,0.42)" stroke="'+glassStroke+'" stroke-width="1"/>' +
+          // Trapped reagent liquid column inside stem
+          '<path d="M-2.5 34 L2.5 34 L2.3 45 L1.0 54 L-1.0 54 L-2.3 45 Z" fill="'+tipColor+'" opacity="0.88"/>' +
+          '<ellipse cx="0" cy="34" rx="2.5" ry="0.9" fill="'+shadeColor(tipColor, 0.38)+'"/>' +
+          // Specular glass reflection streak
+          '<line x1="-1.8" y1="26" x2="-1.2" y2="51" stroke="rgba(255,255,255,0.78)" stroke-width="1.1" stroke-linecap="round"/>' +
         '</g>' +
-        (animating ? '<circle class="drop-fall" cx="0" cy="55" r="3.2" fill="'+liquidColor+'"/>' : '') +
+        (animating ?
+          '<g class="drop-fall">' +
+            '<path d="M0 55 C2.6 59 4.2 61.8 4.2 64 C4.2 66.4 2.3 68.2 0 68.2 C-2.3 68.2 -4.2 66.4 -4.2 64 C-4.2 61.8 -2.6 59 0 55 Z" fill="'+tipColor+'" stroke="'+shadeColor(tipColor, -0.25)+'" stroke-width="0.7"/>' +
+            '<ellipse cx="-1.3" cy="63.2" rx="1.1" ry="1.8" fill="rgba(255,255,255,0.68)"/>' +
+          '</g>' : '') +
       '</g>'
     );
   }
 
   function rippleGraphic(cx, cy){
-    return '<circle class="ripple" cx="'+cx+'" cy="'+cy+'" r="9" fill="none" stroke="#ffffff" stroke-width="2"/>';
+    return (
+      '<g>' +
+        '<ellipse class="ripple" cx="'+cx+'" cy="'+cy+'" rx="12" ry="4" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="1.8"/>' +
+        '<ellipse class="ripple" cx="'+cx+'" cy="'+cy+'" rx="7" ry="2.4" fill="none" stroke="rgba(186,230,253,0.9)" stroke-width="1.3" style="animation-delay:0.1s;"/>' +
+      '</g>'
+    );
   }
 
-  function rackGraphic(cx, y){
+  function rackBackGraphic(cx, deckY, baseY, w, uid){
+    const half = w / 2;
+    const xL = cx - half, xR = cx + half;
+    const dark = isDarkTheme();
     return (
-      '<rect x="'+(cx-60)+'" y="'+y+'" width="120" height="30" rx="6" fill="#a9825a" stroke="#7a5a3a" stroke-width="2"/>' +
-      '<ellipse cx="'+cx+'" cy="'+y+'" rx="16" ry="6" fill="#5b4128"/>'
+      '<g>' +
+        // Soft bench cast shadow
+        '<ellipse cx="'+cx+'" cy="'+(baseY+11)+'" rx="'+(half+10)+'" ry="7" fill="'+(dark?'rgba(0,0,0,0.45)':'rgba(15,23,42,0.12)')+'"/>' +
+        // Side pillars
+        '<rect x="'+(xL+8)+'" y="'+(deckY+4)+'" width="9" height="'+(baseY-deckY)+'" rx="2" fill="url(#'+uid+'_wood)" stroke="#6b4a2b" stroke-width="1"/>' +
+        '<rect x="'+(xR-17)+'" y="'+(deckY+4)+'" width="9" height="'+(baseY-deckY)+'" rx="2" fill="url(#'+uid+'_wood)" stroke="#6b4a2b" stroke-width="1"/>' +
+        // Base platform
+        '<rect x="'+xL+'" y="'+baseY+'" width="'+w+'" height="11" rx="3.5" fill="url(#'+uid+'_wood)" stroke="#6b4a2b" stroke-width="1.2"/>' +
+        '<line x1="'+(xL+3)+'" y1="'+(baseY+2)+'" x2="'+(xR-3)+'" y2="'+(baseY+2)+'" stroke="rgba(255,238,214,0.35)" stroke-width="1"/>' +
+        // Recessed tube cradle on base
+        '<ellipse cx="'+cx+'" cy="'+(baseY+3)+'" rx="22" ry="4.5" fill="url(#'+uid+'_woodDark)" opacity="0.65"/>' +
+        // Upper rack deck (back half behind tube)
+        '<rect x="'+xL+'" y="'+(deckY-5)+'" width="'+w+'" height="10" rx="3" fill="url(#'+uid+'_wood)" stroke="#6b4a2b" stroke-width="1.2"/>' +
+        '<ellipse cx="'+cx+'" cy="'+deckY+'" rx="29" ry="6.5" fill="url(#'+uid+'_woodDark)"/>' +
+      '</g>'
+    );
+  }
+
+  function rackFrontGraphic(cx, deckY, w, uid){
+    const half = w / 2;
+    const xL = cx - half;
+    return (
+      '<g>' +
+        // Front lip of upper deck hugging in front of the test tube
+        '<path d="M '+xL+' '+(deckY+1)+' L '+(cx-28)+' '+(deckY+1)+' Q '+cx+' '+(deckY+10)+' '+(cx+28)+' '+(deckY+1)+' L '+(xL+w)+' '+(deckY+1)+' L '+(xL+w)+' '+(deckY+8)+' Q '+(xL+w)+' '+(deckY+11)+' '+(xL+w-3)+' '+(deckY+11)+' L '+(xL+3)+' '+(deckY+11)+' Q '+xL+' '+(deckY+11)+' '+xL+' '+(deckY+8)+' Z" fill="url(#'+uid+'_wood)" stroke="#6b4a2b" stroke-width="1.1"/>' +
+        '<path d="M '+(xL+4)+' '+(deckY+4)+' L '+(cx-26)+' '+(deckY+4)+' Q '+cx+' '+(deckY+11.5)+' '+(cx+26)+' '+(deckY+4)+' L '+(xL+w-4)+' '+(deckY+4)+'" fill="none" stroke="rgba(255,240,220,0.36)" stroke-width="1"/>' +
+      '</g>'
+    );
+  }
+
+  function tubePathD(cx, topY, bottomY, halfW){
+    const r = halfW;
+    const straightBottom = bottomY - r;
+    return 'M '+(cx-halfW)+' '+topY+' L '+(cx-halfW)+' '+straightBottom+' A '+r+' '+r+' 0 0 0 '+(cx+halfW)+' '+straightBottom+' L '+(cx+halfW)+' '+topY+' Z';
+  }
+
+  function tubeGlassOverlay(cx, topY, bottomY, halfW, uid, ticks){
+    const dark = isDarkTheme();
+    const rimStroke = dark ? '#8bb6d4' : '#8da5bc';
+    const d = tubePathD(cx, topY, bottomY, halfW);
+    const shineX = cx - halfW + Math.max(3, halfW * 0.2);
+    const shineW = Math.max(2.6, halfW * 0.22);
+    const tickHtml = ticks ? ticks.map(function(ty, idx){
+      const tw = idx % 2 === 0 ? Math.min(8, halfW * 0.42) : Math.min(5, halfW * 0.26);
+      return '<line x1="'+(cx+halfW-tw-1.5)+'" y1="'+ty+'" x2="'+(cx+halfW-1.5)+'" y2="'+ty+'" stroke="'+(dark?'rgba(186,230,253,0.45)':'rgba(71,85,105,0.35)')+'" stroke-width="0.9"/>';
+    }).join('') : '';
+    return (
+      '<g pointer-events="none">' +
+        '<path d="'+d+'" fill="url(#'+uid+'_glass)"/>' +
+        // Left specular highlight band
+        '<rect x="'+shineX.toFixed(1)+'" y="'+(topY+5)+'" width="'+shineW.toFixed(1)+'" height="'+(bottomY-topY-halfW-6).toFixed(1)+'" rx="'+(shineW/2).toFixed(1)+'" fill="url(#'+uid+'_shine)"/>' +
+        // Right subtle edge catchlight
+        '<line x1="'+(cx+halfW-2.5)+'" y1="'+(topY+8)+'" x2="'+(cx+halfW-2.5)+'" y2="'+(bottomY-halfW-2)+'" stroke="rgba(255,255,255,0.4)" stroke-width="1.1" stroke-linecap="round"/>' +
+        tickHtml +
+        // Outer tube glass contour
+        '<path d="'+d+'" fill="none" stroke="'+rimStroke+'" stroke-width="1.6"/>' +
+        // Flared rolled borosilicate rim
+        '<rect x="'+(cx-halfW-3.5)+'" y="'+(topY-3.5)+'" width="'+(halfW*2+7)+'" height="6" rx="3" fill="'+(dark?'rgba(186,230,253,0.22)':'rgba(241,247,252,0.85)')+'" stroke="'+rimStroke+'" stroke-width="1.3"/>' +
+        '<line x1="'+(cx-halfW-1)+'" y1="'+(topY-1.5)+'" x2="'+(cx+halfW+1)+'" y2="'+(topY-1.5)+'" stroke="rgba(255,255,255,0.75)" stroke-width="1.1" stroke-linecap="round"/>' +
+      '</g>'
     );
   }
 
@@ -560,6 +863,10 @@
     state.stripDipping = false;
     state.heatBathRunning = false;
     state.heatBathDone = false;
+    state.acidHydrolysed = false;
+    state.acidBoilAnim = false;
+    state.neutralised = false;
+    state.fizzAnim = false;
     state.paperDropped = false;
     state.paperDried = false;
     state.paperDrying = false;
@@ -570,6 +877,21 @@
     state.greaseDropAnim = false;
     state.solventAnim = false;
     state.dcpipDropAnim = false;
+  }
+
+  // 記錄盲測推斷用之觀察結果
+  function recordUnknownResult(testId, summary){
+    const sample = SAMPLES[state.selectedSample];
+    if (sample && sample.isUnknown && state.unknownRecord[sample.id]) {
+      state.unknownRecord[sample.id][testId] = summary;
+    }
+  }
+
+  // 取得目前樣本於本立德試驗中的有效糖度級別 (0..4)
+  function getEffectiveSugarLevel(sample){
+    if (state.acidHydrolysed && state.neutralised && sample.nonReducing) return 4;
+    if (sample.id === 'glucose' && state.sugarOverride !== null) return state.sugarOverride;
+    return sample.sugarLevel || 0;
   }
 
   function resetStation(){
@@ -674,7 +996,7 @@
     const guides = {
       glucoseStrip: '步驟：選擇樣本後按「浸入試紙」，試紙會浸入置於試管架上的樣本試管中。只有含游離葡萄糖的樣本（如葡萄糖溶液、橙汁、檸檬汁）會由綠轉棕；蔗糖及乳糖（牛奶）不會令此試紙變色。',
       proteinStrip: '步驟：選擇樣本後按「浸入試紙」。若樣本含蛋白質（蛋白溶液、牛奶），試紙將由黃色轉為藍綠色；其他樣本保持黃色。',
-      benedict: '步驟：按「加入本立德試劑」，藍色試劑會滴入以支架固定的試管中；再按「開始水浴加熱」，試管會置於以三腳架、耐火網及本生燈加熱的水浴中（模擬5分鐘）。含還原糖的樣本會出現磚紅色沉澱；蔗糖屬非還原糖，加熱後仍保持藍色。',
+      benedict: '步驟：先按「加入本立德試劑」再「開始水浴加熱」（模擬5分鐘）。還原糖會產生由綠→黃→橙→磚紅的半定量沉澱。非還原糖（如蔗糖）直接加熱保持藍色；需先進行酸水解：①加稀 HCl 煮沸 → ②加 NaHCO₃ 中和 → ③重做本立德加熱才現磚紅色！',
       iodine: '步驟：按「滴加碘液」，觀察碘液滴在白色點滴板上的樣本後顏色的變化。若樣本含澱粉，會立即轉為藍黑色；否則呈樣本原色混合碘液的淡棕色調。',
       grease: '步驟：按「滴在濾紙上」，再按「開始風乾」（模擬5分鐘，可見氣流線）。風乾後對著光源檢查是否出現半透明油漬點，再按「加入有機溶劑」，以洗瓶沖洗觀察油漬點會否溶解消失。',
       dcpip: '步驟：按「加一滴」，將樣本逐滴加入試管架上盛有藍色DCPIP溶液的試管，並輕輕搖動混合。新鮮維他命C溶液只需最少滴數即可完全使其褪色，褪色後溶液會呈樣本本身的顏色；橙汁次之，檸檬汁再次之；已加熱破壞的維他命C樣本需要非常多滴數；其他樣本則難以完全使其褪色。'
@@ -682,15 +1004,94 @@
     guide.textContent = guides[state.currentTest];
   }
 
-  function benchWrap(inner){
-    return '<div class="w-full flex items-center justify-center fade-in">' + inner + '</div>';
+  // --- 盲測挑戰診斷卡片 ---
+  function unknownChallengeHTML(){
+    const sample = SAMPLES[state.selectedSample];
+    if (!sample || !sample.isUnknown) return '';
+    const rec = state.unknownRecord[sample.id] || {};
+    const recKeys = Object.keys(rec);
+    const items = [
+      { key:'glucose',       label:'游離葡萄糖' },
+      { key:'reducingSugar', label:'還原糖' },
+      { key:'nonReducing',   label:'非還原糖 (蔗糖)' },
+      { key:'starch',        label:'澱粉' },
+      { key:'protein',       label:'蛋白質' },
+      { key:'oil',           label:'脂質 (油)' },
+      { key:'hasVitC',       label:'維他命 C' }
+    ];
+    const obsText = recKeys.length
+      ? recKeys.map(k => '<span class="hydro-step done">'+k+': '+rec[k]+'</span>').join(' ')
+      : '<span class="text-[11px]" style="color:var(--text-dim);">尚未完成任何測試，請切換左方測試項目並操作。</span>';
+
+    return (
+      '<div class="challenge-card mt-2 font-tc">' +
+        '<div class="flex items-center justify-between mb-1.5">' +
+          '<p class="text-[12px] font-bold" style="color:var(--violet);">🕵️ 盲測診斷：' + sample.nameTC + '</p>' +
+          '<span class="text-[11px]" style="color:var(--text-dim);">' + (state.unknownSolved[sample.id] ? '已驗證' : '請勾選檢出的成分') + '</span>' +
+        '</div>' +
+        '<div class="flex flex-wrap gap-1 mb-2">' + obsText + '</div>' +
+        '<div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 mb-2">' +
+          items.map(it =>
+            '<label class="flex items-center gap-1.5 text-[12px] cursor-pointer">' +
+              '<input type="checkbox" class="unk-chk" data-key="'+it.key+'"' + (sample.guess && sample.guess[it.key] ? ' checked' : '') + '>' +
+              '<span>'+it.label+'</span>' +
+            '</label>'
+          ).join('') +
+        '</div>' +
+        '<div class="flex items-center gap-2">' +
+          '<button id="submitUnknownBtn" class="btn btn-violet text-[12px] py-1 px-3">提交推斷</button>' +
+          '<span id="unknownFeedback" class="text-[12px] font-semibold"></span>' +
+        '</div>' +
+      '</div>'
+    );
   }
 
-  // --- 尿糖 / 尿蛋白試紙測試：試紙浸入置於試管架上的樣本試管 ---
+  function bindUnknownChallenge(){
+    const btn = document.getElementById('submitUnknownBtn');
+    if (!btn) return;
+    const sample = SAMPLES[state.selectedSample];
+    const fb = document.getElementById('unknownFeedback');
+    btn.addEventListener('click', function(){
+      const guess = {};
+      document.querySelectorAll('.unk-chk').forEach(ch => { guess[ch.dataset.key] = ch.checked; });
+      sample.guess = guess;
+      const truth = {
+        glucose: !!sample.glucose,
+        reducingSugar: !!sample.reducingSugar,
+        nonReducing: !!sample.nonReducing,
+        starch: !!sample.starch,
+        protein: !!sample.protein,
+        oil: !!sample.oil,
+        hasVitC: sample.vitaminC !== 'none'
+      };
+      const wrong = Object.keys(truth).filter(k => Boolean(guess[k]) !== truth[k]);
+      const nameMap = { glucose:'游離葡萄糖', reducingSugar:'還原糖', nonReducing:'非還原糖(蔗糖)', starch:'澱粉', protein:'蛋白質', oil:'脂質', hasVitC:'維他命C' };
+      if (wrong.length === 0) {
+        state.unknownSolved[sample.id] = true;
+        fb.style.color = 'var(--green)';
+        fb.textContent = '✓ 完全正確！（' + sample.hint + '）';
+        log('盲測診斷成功！' + sample.nameTC + ' 成分為：' + sample.hint, 'ok');
+      } else {
+        fb.style.color = 'var(--rose)';
+        fb.textContent = '✗ 有 ' + wrong.length + ' 項未符：' + wrong.map(k => nameMap[k]).join('、');
+        log('盲測診斷未完全正確，請再核對：' + wrong.map(k => nameMap[k]).join('、'), 'warn');
+      }
+    });
+  }
+
+  function benchWrap(inner){
+    const challenge = unknownChallengeHTML();
+    setTimeout(bindUnknownChallenge, 0);
+    return '<div class="w-full flex flex-col items-center justify-center fade-in gap-2">' + inner + challenge + '</div>';
+  }
+
+  // --- 尿糖 / 尿蛋白試紙測試：高質感玻璃試管置於立體木質試管架 ---
   function stripBenchSVG(kind){
     const sample = SAMPLES[state.selectedSample];
     const dipped = state.stripDipped;
     const dipping = state.stripDipping;
+    const uid = 'stp_' + kind;
+    const dark = isDarkTheme();
     let padColor, label;
     if (kind === 'glucose') {
       const positive = sample.glucose;
@@ -701,18 +1102,50 @@
       padColor = !dipped ? '#f4d941' : (positive ? '#2e8b6f' : '#f4d941');
       label = !dipped ? '未浸入（黃色）' : (positive ? '陽性：顯色（藍綠）' : '陰性：黃色不變');
     }
+    const cx = 115, topY = 112, botY = 258, halfW = 24, liqY = 162;
+    const innerD = tubePathD(cx, topY + 2, botY - 2, halfW - 2.2);
+    const padLight = shadeColor(padColor, 0.25);
+    const padDeep = shadeColor(padColor, -0.2);
+
     return benchWrap(
-      '<div class="flex flex-col items-center gap-4">' +
-        '<svg width="220" height="290" viewBox="0 0 220 290">' +
-          rackGraphic(110,230) +
-          '<rect x="80" y="120" width="60" height="120" rx="8" fill="#fafcff" stroke="#d4dbe6" stroke-width="2"/>' +
-          '<rect x="86" y="160" width="48" height="76" rx="4" fill="'+sample.color+'"/>' +
-          '<g class="'+(dipping?'strip-dip':'')+'">' +
-            '<path d="M100 4 L120 4 L114 14 L106 14 Z" fill="#c7d0dc"/>' +
-            '<rect x="102" y="0" width="16" height="150" rx="4" fill="#eef1f6" stroke="#d4dbe6" stroke-width="2"/>' +
-            '<rect x="105" y="112" width="10" height="30" rx="2" class="liquid-transition" fill="'+padColor+'"/>' +
+      '<div class="flex flex-col items-center gap-3">' +
+        '<svg width="230" height="292" viewBox="0 0 230 292">' +
+          labGlassDefs(uid, sample.color) +
+          '<defs>' +
+            '<clipPath id="'+uid+'_clip"><path d="'+innerD+'"/></clipPath>' +
+            '<linearGradient id="'+uid+'_strip" x1="0" y1="0" x2="1" y2="0">' +
+              '<stop offset="0%" stop-color="#e5eaf0"/>' +
+              '<stop offset="30%" stop-color="#ffffff"/>' +
+              '<stop offset="100%" stop-color="#d7dfe9"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="'+uid+'_pad" x1="0" y1="0" x2="1" y2="1">' +
+              '<stop offset="0%" stop-color="'+padLight+'"/>' +
+              '<stop offset="60%" stop-color="'+padColor+'"/>' +
+              '<stop offset="100%" stop-color="'+padDeep+'"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          rackBackGraphic(cx, 206, 264, 140, uid) +
+          // Back tube wall subtle fill
+          '<path d="'+tubePathD(cx, topY, botY, halfW)+'" fill="'+(dark?'rgba(186,230,253,0.06)':'rgba(255,255,255,0.68)')+'" filter="url(#'+uid+'_shadow)"/>' +
+          // Translucent liquid with curved meniscus sheen
+          '<g clip-path="url(#'+uid+'_clip)">' +
+            '<rect x="'+(cx-halfW)+'" y="'+liqY+'" width="'+(halfW*2)+'" height="'+(botY-liqY)+'" fill="url(#'+uid+'_liqH)"/>' +
+            '<rect x="'+(cx-halfW)+'" y="'+liqY+'" width="'+(halfW*2)+'" height="'+(botY-liqY)+'" fill="url(#'+uid+'_liqV)"/>' +
+            '<ellipse cx="'+cx+'" cy="'+liqY+'" rx="'+(halfW-2)+'" ry="5.2" fill="url(#'+uid+'_meniscus)"/>' +
+            '<path d="M '+(cx-halfW+3)+' '+liqY+' Q '+cx+' '+(liqY+6.5)+' '+(cx+halfW-3)+' '+liqY+'" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.3"/>' +
           '</g>' +
-          (dipping ? rippleGraphic(110,160) : '') +
+          // Test strip dipping into sample
+          '<g class="'+(dipping?'strip-dip':'')+'" filter="url(#'+uid+'_shadow)">' +
+            '<rect x="'+(cx-8)+'" y="8" width="16" height="142" rx="3.5" fill="url(#'+uid+'_strip)" stroke="#b8c4d4" stroke-width="1.3"/>' +
+            '<path d="M '+(cx-8)+' 12 L '+(cx+8)+' 12 L '+(cx+8)+' 24 L '+(cx-8)+' 24 Z" fill="#cbd5e1" opacity="0.55"/>' +
+            '<line x1="'+(cx-4)+'" y1="16" x2="'+(cx+4)+'" y2="16" stroke="#94a3b8" stroke-width="1"/>' +
+            '<line x1="'+(cx-4)+'" y1="20" x2="'+(cx+4)+'" y2="20" stroke="#94a3b8" stroke-width="1"/>' +
+            '<rect x="'+(cx-5.5)+'" y="114" width="11" height="29" rx="2" class="liquid-transition" fill="url(#'+uid+'_pad)" stroke="rgba(15,23,42,0.18)" stroke-width="0.9"/>' +
+            '<rect x="'+(cx-4.2)+'" y="116" width="2.4" height="24" rx="1" fill="rgba(255,255,255,0.32)"/>' +
+          '</g>' +
+          (dipping ? rippleGraphic(cx, liqY) : '') +
+          tubeGlassOverlay(cx, topY, botY, halfW, uid, [142, 160, 178, 196, 214]) +
+          rackFrontGraphic(cx, 206, 140, uid) +
         '</svg>' +
         '<div class="stat-box text-center px-4">' +
           '<p class="stat-label">試紙讀數</p>' +
@@ -724,97 +1157,303 @@
   function renderGlucoseStripBench(){ document.getElementById('benchArea').innerHTML = stripBenchSVG('glucose'); }
   function renderProteinStripBench(){ document.getElementById('benchArea').innerHTML = stripBenchSVG('protein'); }
 
-  // --- 本立德試驗：支架固定試管，置於三腳架、耐火網及本生燈加熱的水浴中 ---
+  // --- 本立德試驗：高質感水浴燒杯、對流熱波、蒸氣絲、CO₂ 微氣泡與五級沉澱 ---
   function renderBenedictBench(){
     const sample = SAMPLES[state.selectedSample];
-    const positive = sample.reducingSugar;
+    const effLevel = getEffectiveSugarLevel(sample);
+    const scaleItem = BENEDICT_SCALE[effLevel];
+    const uid = 'ben';
+    const dark = isDarkTheme();
     let liquidColor = sample.color;
-    let precipitate = '';
     let label = '未加入試劑：試管內為'+sample.nameTC+'原色';
 
+    if (state.acidHydrolysed && !state.neutralised && !state.heatBathDone && state.reagentVolume === 0) {
+      liquidColor = '#e8f3fc';
+      label = '已完成步驟 ①：加稀 HCl 煮沸，非還原糖水解（仍呈強酸性，需先中和）';
+    } else if (state.acidHydrolysed && state.neutralised && state.reagentVolume === 0) {
+      liquidColor = '#dcf5e7';
+      label = '已完成步驟 ②：加 NaHCO₃ 中和至弱鹼性，可加入本立德試劑重測';
+    }
     if (state.reagentVolume > 0) {
       liquidColor = '#1e6fd9';
-      label = '已加入本立德試劑（藍色），等待加熱';
+      label = (state.acidHydrolysed && !state.neutralised)
+        ? '⚠️ 已加本立德試劑，但溶液仍為酸性！請先加 NaHCO₃ 中和'
+        : '已加入本立德試劑（藍色），等待水浴加熱';
     }
     if (state.heatBathRunning) {
-      label = '水浴加熱中…';
+      label = '水浴加熱中（模擬5分鐘）…';
     }
+    const hasPrecip = state.heatBathDone && !(state.acidHydrolysed && !state.neutralised) && effLevel > 0;
     if (state.heatBathDone) {
-      if (positive) {
-        liquidColor = '#b23a1e';
-        precipitate = '<ellipse cx="130" cy="180" rx="13" ry="9" fill="#8c2a12" opacity="0.9"/>';
-        label = '陽性：出現磚紅色沉澱物';
+      if (state.acidHydrolysed && !state.neutralised) {
+        liquidColor = '#1e6fd9';
+        label = '陰性（失敗）：酸性環境抑制本立德試劑還原！請先用 NaHCO₃ 中和';
+      } else if (effLevel > 0) {
+        liquidColor = scaleItem.liquid;
+        label = (state.acidHydrolysed && state.neutralised && sample.nonReducing ? '水解後陽性：' : '陽性：') + scaleItem.desc;
       } else {
         liquidColor = '#1e6fd9';
-        label = '陰性：保持藍色，沒有沉澱';
+        label = sample.nonReducing
+          ? '直接測試陰性：蔗糖屬非還原糖，保持藍色（請依酸水解步驟 ①→②→③ 重測）'
+          : '陰性：保持藍色，沒有沉澱';
       }
     }
 
-    const bubbles = state.heatBathRunning ? [0,1,2,3].map(function(i){
-      const left = 100 + i*16;
-      const delay = (i*0.3).toFixed(2);
-      return '<div class="bubble" style="width:5px;height:5px;left:'+left+'px;bottom:6px;animation-delay:'+delay+'s;"></div>';
-    }).join('') : '';
+    const cx = 148, tTop = 86, tBot = 198, tHalfW = 14, tLiqY = 134;
+    const tubeInnerD = tubePathD(cx, tTop + 1.5, tBot - 1.5, tHalfW - 1.6);
+    const isHotSteam = state.heatBathRunning || state.acidBoilAnim;
 
-    const steam = state.heatBathRunning ? [0,1].map(function(i){
-      const cx = 122 + i*16;
-      const delay = (i*0.5).toFixed(2);
-      return '<ellipse class="steam" cx="'+cx+'" cy="140" rx="5" ry="8" fill="#ffffff" style="animation-delay:'+delay+'s;"/>';
-    }).join('') : '';
+    // 5-level realistic granular/layered settled precipitate at rounded tube bottom
+    let precipDefs = '';
+    let precipLayer = '';
+    if (hasPrecip) {
+      const pDepth = 8 + effLevel * 4.8; // 12.8px (level 1) -> 27.2px (level 4)
+      const pTopY = tBot - pDepth;
+      const pBase = shadeColor(scaleItem.precip, -0.34);
+      const pMid = scaleItem.precip;
+      const pTop = shadeColor(scaleItem.precip, 0.22);
+      precipDefs =
+        '<linearGradient id="'+uid+'_precG" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="'+pTop+'" stop-opacity="0.35"/>' +
+          '<stop offset="32%" stop-color="'+pMid+'" stop-opacity="0.92"/>' +
+          '<stop offset="100%" stop-color="'+pBase+'" stop-opacity="0.99"/>' +
+        '</linearGradient>';
+      // Deterministic granular oxide specks proportional to sugar level
+      const speckCount = 6 + effLevel * 6;
+      let specks = '';
+      for (let i = 0; i < speckCount; i++) {
+        const sx = cx - 10 + ((i * 7.3) % 20);
+        const sy = pTopY + 2 + ((i * 5.7) % Math.max(4, pDepth - 3));
+        const sr = 0.75 + (i % 3) * 0.42;
+        const scol = i % 2 === 0 ? pBase : pTop;
+        specks += '<circle cx="'+sx.toFixed(1)+'" cy="'+sy.toFixed(1)+'" r="'+sr.toFixed(2)+'" fill="'+scol+'" opacity="0.82"/>';
+      }
+      precipLayer =
+        '<g>' +
+          '<rect x="'+(cx-tHalfW)+'" y="'+pTopY.toFixed(1)+'" width="'+(tHalfW*2)+'" height="'+(pDepth+2).toFixed(1)+'" fill="url(#'+uid+'_precG)"/>' +
+          '<ellipse cx="'+cx+'" cy="'+(pTopY+3).toFixed(1)+'" rx="'+(tHalfW-2.5)+'" ry="2.6" fill="'+pMid+'" opacity="0.68"/>' +
+          specks +
+        '</g>';
+    }
 
-    const flame = state.heatBathRunning ?
-      '<g class="flame">' +
-        '<path d="M130 210 q-8 -20 0 -30 q8 10 0 30 z" fill="#ff9800"/>' +
-        '<path d="M130 210 q-4 -11 0 -17 q4 6 0 17 z" fill="#ffe082"/>' +
-      '</g>' : '';
+    // Heat convection ripples inside beaker & test tube during heating or HCl boiling
+    const bathConvection = state.heatBathRunning ? (
+      '<g>' +
+        '<path class="heat-ripple" d="M 110 190 Q 124 186 138 190 T 178 190" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="1.2" stroke-linecap="round"/>' +
+        '<path class="heat-ripple" d="M 112 176 Q 126 172 140 176 T 180 176" fill="none" stroke="rgba(186,230,253,0.55)" stroke-width="1.1" stroke-linecap="round" style="animation-delay:0.4s;"/>' +
+        '<path class="heat-ripple" d="M 108 163 Q 124 160 142 163 T 182 163" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1" stroke-linecap="round" style="animation-delay:0.8s;"/>' +
+      '</g>'
+    ) : '';
 
-    const reagentDropper = state.reagentDropAnim ? dropperGraphic(130,30,'#1e6fd9', true) : '';
-    const reagentRipple = state.reagentDropAnim ? rippleGraphic(130,100) : '';
+    const tubeConvection = isHotSteam ? (
+      '<g>' +
+        '<path class="heat-ripple" d="M '+(cx-9)+' 178 Q '+cx+' 174 '+(cx+9)+' 178" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.1" stroke-linecap="round"/>' +
+        '<path class="heat-ripple" d="M '+(cx-8)+' 160 Q '+cx+' 156 '+(cx+8)+' 160" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1" stroke-linecap="round" style="animation-delay:0.45s;"/>' +
+      '</g>'
+    ) : '';
+
+    // Effervescent CO₂ micro-bubbles (NaHCO₃ neutralization) or boiling micro-bubbles (water bath / HCl)
+    const bubbleSpecs = state.fizzAnim
+      ? [
+          { x:-8, y:190, r:1.4, d:0.0 }, { x:-4, y:186, r:2.0, d:0.18 }, { x:0, y:192, r:1.6, d:0.32 },
+          { x:4, y:184, r:2.1, d:0.12 }, { x:8, y:189, r:1.5, d:0.45 }, { x:-6, y:176, r:1.8, d:0.55 },
+          { x:2, y:178, r:1.4, d:0.68 }, { x:7, y:172, r:1.9, d:0.25 }, { x:-2, y:168, r:1.7, d:0.82 },
+          { x:5, y:164, r:1.3, d:0.38 }
+        ]
+      : (isHotSteam
+        ? [
+            { x:-6, y:190, r:1.4, d:0.0 }, { x:1, y:188, r:1.8, d:0.3 },
+            { x:6, y:191, r:1.3, d:0.6 }, { x:-2, y:180, r:1.6, d:0.9 },
+            { x:4, y:178, r:1.5, d:0.45 }
+          ]
+        : []);
+
+    const tubeBubbles = bubbleSpecs.map(function(b){
+      return '<circle class="co2-bubble" cx="'+(cx+b.x)+'" cy="'+b.y+'" r="'+b.r+'" fill="rgba(255,255,255,0.85)" stroke="rgba(186,230,253,0.9)" stroke-width="0.45" style="animation-delay:'+b.d.toFixed(2)+'s;"/>';
+    }).join('');
+
+    // Fizzy CO₂ foam collar on meniscus during NaHCO₃ neutralization
+    const fizzFoam = state.fizzAnim ? (
+      '<g opacity="0.92">' +
+        '<ellipse cx="'+cx+'" cy="'+(tLiqY-1)+'" rx="'+(tHalfW-2.5)+'" ry="3.2" fill="rgba(255,255,255,0.85)"/>' +
+        '<circle cx="'+(cx-7)+'" cy="'+(tLiqY-2.5)+'" r="2.2" fill="#ffffff"/>' +
+        '<circle cx="'+(cx-2)+'" cy="'+(tLiqY-3.2)+'" r="2.6" fill="#ffffff"/>' +
+        '<circle cx="'+(cx+4)+'" cy="'+(tLiqY-2.4)+'" r="2.1" fill="#ffffff"/>' +
+        '<circle cx="'+(cx+8)+'" cy="'+(tLiqY-1.5)+'" r="1.7" fill="#ffffff"/>' +
+      '</g>'
+    ) : '';
+
+    // Rising vapour wisps from tube & hot water bath
+    const vapourWisps = isHotSteam ? (
+      '<g>' +
+        '<path class="vapour-wisp" d="M '+(cx-4)+' 80 Q '+(cx-9)+' 68 '+(cx-3)+' 56 T '+(cx-5)+' 38" fill="none" stroke="'+(dark?'rgba(224,242,254,0.58)':'rgba(148,175,200,0.68)')+'" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path class="vapour-wisp" d="M '+(cx+4)+' 82 Q '+(cx+10)+' 69 '+(cx+3)+' 57 T '+(cx+6)+' 40" fill="none" stroke="'+(dark?'rgba(224,242,254,0.46)':'rgba(148,175,200,0.55)')+'" stroke-width="2" stroke-linecap="round" style="animation-delay:0.65s;"/>' +
+        (state.heatBathRunning ?
+          '<path class="vapour-wisp" d="M 116 146 Q 110 134 117 122 T 113 104" fill="none" stroke="'+(dark?'rgba(224,242,254,0.42)':'rgba(148,175,200,0.5)')+'" stroke-width="2.2" stroke-linecap="round" style="animation-delay:0.35s;"/>' +
+          '<path class="vapour-wisp" d="M 178 146 Q 184 134 177 122 T 181 104" fill="none" stroke="'+(dark?'rgba(224,242,254,0.42)':'rgba(148,175,200,0.5)')+'" stroke-width="2.2" stroke-linecap="round" style="animation-delay:1.05s;"/>'
+        : '') +
+      '</g>'
+    ) : '';
+
+    // Bunsen burner multi-layer flame + thermal under-glow
+    const flame = state.heatBathRunning ? (
+      '<g>' +
+        '<ellipse cx="'+cx+'" cy="212" rx="34" ry="12" fill="url(#'+uid+'_heatGlow)"/>' +
+        '<g class="flame">' +
+          '<path d="M '+cx+' 224 C '+(cx-11)+' 212 '+(cx-8)+' 198 '+cx+' 188 C '+(cx+8)+' 198 '+(cx+11)+' 212 '+cx+' 224 Z" fill="url(#'+uid+'_flameOut)"/>' +
+          '<path d="M '+cx+' 224 C '+(cx-5.5)+' 216 '+(cx-4.5)+' 206 '+cx+' 199 C '+(cx+4.5)+' 206 '+(cx+5.5)+' 216 '+cx+' 224 Z" fill="url(#'+uid+'_flameIn)"/>' +
+        '</g>' +
+      '</g>'
+    ) : '';
+
+    const bathWaterColor = (state.heatBathRunning || state.heatBathDone) ? '#a9d7f5' : '#cfe7f8';
+    const reagentDropper = state.reagentDropAnim ? dropperGraphic(cx, 18, '#1e6fd9', true, uid) : '';
+    const reagentRipple = state.reagentDropAnim ? rippleGraphic(cx, tLiqY) : '';
+    const glassRim = dark ? '#8bb6d4' : '#8da5bc';
+
+    const concControl = sample.id === 'glucose' ?
+      '<div class="flex items-center gap-2 text-[12px] font-tc mt-1">' +
+        '<span style="color:var(--text-secondary);">葡萄糖濃度：</span>' +
+        '<input type="range" id="sugarConcSlider" min="1" max="4" step="1" value="'+(state.sugarOverride ?? 4)+'" style="width:110px;">' +
+        '<span class="font-mono font-bold" style="color:var(--amber);">'+BENEDICT_SCALE[state.sugarOverride ?? 4].label+'</span>' +
+      '</div>' : '';
+
+    const hydroBar = (sample.nonReducing || sample.isUnknown || state.acidHydrolysed) ?
+      '<div class="flex flex-wrap items-center justify-center gap-1 mt-1 font-tc">' +
+        '<span class="hydro-step '+(state.acidHydrolysed?'done':'')+'">① 稀 HCl 煮沸水解</span>' +
+        '<span style="color:var(--text-dim);">→</span>' +
+        '<span class="hydro-step '+(state.neutralised?'done':(state.acidHydrolysed?'active':''))+'">② NaHCO₃ 中和</span>' +
+        '<span style="color:var(--text-dim);">→</span>' +
+        '<span class="hydro-step '+((state.acidHydrolysed&&state.neutralised&&state.heatBathDone)?'done':'')+'">③ 本立德加熱</span>' +
+      '</div>' : '';
+
+    const matchedLevel = (state.heatBathDone && !(state.acidHydrolysed && !state.neutralised)) ? effLevel : -1;
+    const swatchBar =
+      '<div class="swatch-grid mt-1">' +
+        BENEDICT_SCALE.map(s =>
+          '<div class="swatch-item gradient-bar-label'+(matchedLevel===s.level?' matched':'')+'">' +
+            '<div class="swatch-dot" style="background:'+s.liquid+';"></div>' +
+            '<div>'+s.label+'</div>' +
+          '</div>'
+        ).join('') +
+      '</div>';
 
     document.getElementById('benchArea').innerHTML = benchWrap(
-      '<div class="flex flex-col items-center gap-3">' +
+      '<div class="flex flex-col items-center gap-2.5">' +
         '<div class="relative">' +
-          '<svg width="260" height="300" viewBox="0 0 260 300">' +
-            '<rect x="15" y="282" width="55" height="8" rx="2" fill="#8a9ab0"/>' +
-            '<rect x="38" y="70" width="6" height="215" fill="#8a9ab0"/>' +
-            '<rect x="38" y="86" width="70" height="6" fill="#8a9ab0"/>' +
-            '<rect x="104" y="83" width="7" height="13" fill="#5a6b80"/>' +
-            '<rect x="119" y="83" width="7" height="13" fill="#5a6b80"/>' +
-            '<ellipse cx="130" cy="205" rx="46" ry="6" fill="none" stroke="#8a9ab0" stroke-width="3"/>' +
-            '<line x1="130" y1="205" x2="95" y2="270" stroke="#8a9ab0" stroke-width="3"/>' +
-            '<line x1="130" y1="205" x2="165" y2="270" stroke="#8a9ab0" stroke-width="3"/>' +
-            '<line x1="130" y1="205" x2="130" y2="272" stroke="#8a9ab0" stroke-width="3"/>' +
-            '<rect x="92" y="199" width="76" height="5" fill="none" stroke="#a9b4c4" stroke-width="1"/>' +
+          '<svg width="286" height="278" viewBox="0 16 286 278">' +
+            labGlassDefs(uid, liquidColor) +
+            '<defs>' +
+              '<clipPath id="'+uid+'_tClip"><path d="'+tubeInnerD+'"/></clipPath>' +
+              '<clipPath id="'+uid+'_bClip"><rect x="105" y="139" width="86" height="66" rx="5"/></clipPath>' +
+              '<linearGradient id="'+uid+'_bath" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="'+shadeColor(bathWaterColor, 0.25)+'" stop-opacity="0.58"/>' +
+                '<stop offset="100%" stop-color="'+shadeColor(bathWaterColor, -0.14)+'" stop-opacity="0.72"/>' +
+              '</linearGradient>' +
+              '<radialGradient id="'+uid+'_heatGlow" cx="50%" cy="50%" r="50%">' +
+                '<stop offset="0%" stop-color="#fb923c" stop-opacity="0.52"/>' +
+                '<stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>' +
+              '</radialGradient>' +
+              '<linearGradient id="'+uid+'_flameOut" x1="0" y1="1" x2="0" y2="0">' +
+                '<stop offset="0%" stop-color="#2563eb"/>' +
+                '<stop offset="35%" stop-color="#f97316"/>' +
+                '<stop offset="100%" stop-color="#fde047"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="'+uid+'_flameIn" x1="0" y1="1" x2="0" y2="0">' +
+                '<stop offset="0%" stop-color="#38bdf8"/>' +
+                '<stop offset="100%" stop-color="#e0f2fe"/>' +
+              '</linearGradient>' +
+              precipDefs +
+            '</defs>' +
+            // Bench surface shadow
+            '<ellipse cx="148" cy="285" rx="92" ry="6" fill="'+(dark?'rgba(0,0,0,0.45)':'rgba(15,23,42,0.1)')+'"/>' +
+            // Retort stand & clamp
+            '<rect x="16" y="276" width="66" height="9" rx="3" fill="url(#'+uid+'_metal)" stroke="#475569" stroke-width="1"/>' +
+            '<rect x="44" y="64" width="6.5" height="214" rx="2" fill="url(#'+uid+'_metal)"/>' +
+            '<rect x="40" y="99" width="14" height="14" rx="2.5" fill="#475569" stroke="#334155" stroke-width="1"/>' +
+            '<rect x="52" y="103" width="80" height="6" rx="2" fill="url(#'+uid+'_metal)"/>' +
+            '<rect x="126" y="99" width="7" height="14" rx="2" fill="#334155"/>' +
+            '<rect x="163" y="99" width="7" height="14" rx="2" fill="#334155"/>' +
+            // Tripod & wire gauze
+            '<line x1="112" y1="212" x2="96" y2="282" stroke="#64748b" stroke-width="3.4" stroke-linecap="round"/>' +
+            '<line x1="184" y1="212" x2="200" y2="282" stroke="#64748b" stroke-width="3.4" stroke-linecap="round"/>' +
+            '<line x1="'+cx+'" y1="214" x2="'+cx+'" y2="283" stroke="#475569" stroke-width="2.8" stroke-linecap="round"/>' +
+            '<ellipse cx="'+cx+'" cy="212" rx="48" ry="5.5" fill="none" stroke="#7c8ea3" stroke-width="3"/>' +
+            // Wire gauze with ceramic center disc
+            '<rect x="98" y="206" width="100" height="5" rx="1.5" fill="#94a3b8" stroke="#64748b" stroke-width="0.9"/>' +
+            '<ellipse cx="'+cx+'" cy="208.5" rx="22" ry="2.2" fill="#e2e8f0" opacity="0.9"/>' +
+            // Bunsen burner
             flame +
-            '<rect x="122" y="215" width="16" height="35" fill="#8a97a8"/>' +
-            '<rect x="118" y="248" width="24" height="8" rx="2" fill="#5a6b80"/>' +
-            '<rect x="108" y="256" width="44" height="10" rx="2" fill="#3d4a5c"/>' +
-            '<rect x="98" y="150" width="64" height="55" rx="4" fill="none" stroke="#8a9ab0" stroke-width="2"/>' +
-            '<rect x="101" y="163" width="58" height="40" fill="'+(state.heatBathRunning||state.heatBathDone?'#cfe4f7':'#e6eef7')+'"/>' +
-            steam +
-            '<rect x="122" y="96" width="16" height="110" rx="6" fill="#fafcff" stroke="#d4dbe6" stroke-width="2"/>' +
-            '<rect x="125" y="150" width="10" height="50" rx="4" class="liquid-transition" fill="'+liquidColor+'"/>' +
-            precipitate +
+            '<rect x="141" y="224" width="14" height="34" rx="1.5" fill="url(#'+uid+'_metal)" stroke="#475569" stroke-width="0.9"/>' +
+            '<rect x="137" y="255" width="22" height="9" rx="2" fill="#526275" stroke="#334155" stroke-width="0.9"/>' +
+            '<circle cx="'+cx+'" cy="259.5" r="2.2" fill="#1e293b"/>' +
+            '<path d="M 124 276 Q 128 264 137 264 L 159 264 Q 168 264 172 276 Z" fill="#334155" stroke="#1e293b" stroke-width="1"/>' +
+            '<rect x="121" y="274" width="54" height="6" rx="2.5" fill="#475569"/>' +
+            // Water-bath glass beaker (back wall)
+            '<path d="M 102 138 L 105 138 L 105 201 Q 105 206 111 206 L 185 206 Q 191 206 191 201 L 191 138 L 194 138" fill="'+(dark?'rgba(186,230,253,0.06)':'rgba(255,255,255,0.58)')+'" stroke="'+glassRim+'" stroke-width="1.6" stroke-linejoin="round"/>' +
+            // Beaker water & convection shimmer (behind test tube)
+            '<g clip-path="url(#'+uid+'_bClip)">' +
+              '<rect x="105" y="152" width="86" height="54" fill="url(#'+uid+'_bath)"/>' +
+              '<ellipse cx="'+cx+'" cy="152" rx="43" ry="4" fill="'+(dark?'rgba(224,242,254,0.34)':'rgba(255,255,255,0.68)')+'"/>' +
+              bathConvection +
+            '</g>' +
+            // Test tube back wall
+            '<path d="'+tubePathD(cx, tTop, tBot, tHalfW)+'" fill="'+(dark?'rgba(186,230,253,0.08)':'rgba(255,255,255,0.72)')+'"/>' +
+            // Test tube translucent liquid + precipitate + bubbles + convection
+            '<g clip-path="url(#'+uid+'_tClip)">' +
+              '<rect x="'+(cx-tHalfW)+'" y="'+tLiqY+'" width="'+(tHalfW*2)+'" height="'+(tBot-tLiqY)+'" class="liquid-transition" fill="url(#'+uid+'_liqH)"/>' +
+              '<rect x="'+(cx-tHalfW)+'" y="'+tLiqY+'" width="'+(tHalfW*2)+'" height="'+(tBot-tLiqY)+'" fill="url(#'+uid+'_liqV)"/>' +
+              precipLayer +
+              tubeConvection +
+              tubeBubbles +
+              '<ellipse cx="'+cx+'" cy="'+tLiqY+'" rx="'+(tHalfW-2)+'" ry="3.2" fill="url(#'+uid+'_meniscus)"/>' +
+              '<path d="M '+(cx-tHalfW+2.5)+' '+tLiqY+' Q '+cx+' '+(tLiqY+4)+' '+(cx+tHalfW-2.5)+' '+tLiqY+'" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="1.1"/>' +
+              fizzFoam +
+            '</g>' +
+            // Test tube glass specular overlay & clamp front grip
+            tubeGlassOverlay(cx, tTop, tBot, tHalfW, uid, [118, 134, 150, 166]) +
+            '<rect x="'+(cx-tHalfW-2)+'" y="103" width="'+(tHalfW*2+4)+'" height="5.5" rx="2" fill="#475569" stroke="#1e293b" stroke-width="0.9"/>' +
+            // Beaker front specular glass overlay & volumetric markings
+            '<rect x="110" y="142" width="7" height="58" rx="3.5" fill="url(#'+uid+'_shine)" opacity="0.8"/>' +
+            '<line x1="186" y1="144" x2="186" y2="200" stroke="rgba(255,255,255,0.45)" stroke-width="1.3" stroke-linecap="round"/>' +
+            '<g stroke="'+(dark?'rgba(186,230,253,0.45)':'rgba(71,85,105,0.38)')+'" stroke-width="1">' +
+              '<line x1="176" y1="162" x2="184" y2="162"/><line x1="179" y1="174" x2="184" y2="174"/><line x1="176" y1="186" x2="184" y2="186"/>' +
+            '</g>' +
+            '<path d="M 101 138 Q 104 134 108 138 L 188 138 Q 192 134 195 138" fill="none" stroke="'+glassRim+'" stroke-width="1.8" stroke-linecap="round"/>' +
+            vapourWisps +
             reagentDropper +
             reagentRipple +
           '</svg>' +
-          '<div class="absolute" style="left:118px; bottom:96px; width:22px; height:50px; overflow:hidden;">'+bubbles+'</div>' +
         '</div>' +
         '<div class="stat-box text-center px-4">' +
           '<p class="stat-label">試管讀數</p>' +
           '<p class="font-tc text-[13px] font-semibold mt-1" style="color:var(--text-primary);">'+label+'</p>' +
         '</div>' +
+        swatchBar +
+        concControl +
+        hydroBar +
         (state.heatBathRunning ? '<div class="w-56"><div class="progress-track"><div class="progress-fill" id="benedictProgress"></div></div></div>' : '') +
       '</div>'
     );
+
+    const slider = document.getElementById('sugarConcSlider');
+    if (slider) {
+      slider.addEventListener('input', function(){
+        state.sugarOverride = Number(this.value);
+        renderBenedictBench();
+        renderMetrics();
+      });
+    }
   }
 
-  // --- 碘液試驗：白色點滴板 ---
+  // --- 碘液試驗：高質感白瓷點滴板 ---
   function renderIodineBench(){
     const sample = SAMPLES[state.selectedSample];
     const positive = sample.starch;
     const dropped = state.dropsAdded > 0;
     const animating = state.ioDropAnim;
+    const uid = 'iod';
+    const dark = isDarkTheme();
     let color = sample.color;
     let label = '樣本原色（未滴加碘液）';
     if (dropped && !animating) {
@@ -828,15 +1467,45 @@
     } else if (animating) {
       label = '滴加中…';
     }
+    const wellLight = shadeColor(color, 0.28);
+    const wellDeep = shadeColor(color, -0.28);
+
     document.getElementById('benchArea').innerHTML = benchWrap(
-      '<div class="flex flex-col items-center gap-4">' +
-        '<svg width="240" height="240" viewBox="0 0 240 240">' +
-          dropperGraphic(120,40,'#8a5a2b', animating) +
-          '<rect x="30" y="120" width="180" height="90" rx="10" fill="#f5f5f2" stroke="#c9d0da" stroke-width="2"/>' +
-          '<ellipse cx="75" cy="165" rx="20" ry="13" fill="#e9ecf0" stroke="#c9d0da" stroke-width="1.5"/>' +
-          '<ellipse cx="165" cy="165" rx="20" ry="13" fill="#e9ecf0" stroke="#c9d0da" stroke-width="1.5"/>' +
-          '<ellipse cx="120" cy="165" rx="22" ry="14" fill="'+color+'" class="liquid-transition" stroke="#c9d0da" stroke-width="1.5"/>' +
-          (animating ? rippleGraphic(120,165) : '') +
+      '<div class="flex flex-col items-center gap-3">' +
+        '<svg width="256" height="244" viewBox="0 0 256 244">' +
+          labGlassDefs(uid, color) +
+          '<defs>' +
+            '<linearGradient id="'+uid+'_tile" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#ffffff"/>' +
+              '<stop offset="72%" stop-color="#f2f4f8"/>' +
+              '<stop offset="100%" stop-color="#dde3ec"/>' +
+            '</linearGradient>' +
+            '<radialGradient id="'+uid+'_emptyWell" cx="42%" cy="35%" r="68%">' +
+              '<stop offset="0%" stop-color="#dfe5ee"/>' +
+              '<stop offset="70%" stop-color="#eef2f7"/>' +
+              '<stop offset="100%" stop-color="#ffffff"/>' +
+            '</radialGradient>' +
+            '<radialGradient id="'+uid+'_fillWell" cx="38%" cy="32%" r="68%">' +
+              '<stop offset="0%" stop-color="'+wellLight+'"/>' +
+              '<stop offset="60%" stop-color="'+color+'"/>' +
+              '<stop offset="100%" stop-color="'+wellDeep+'"/>' +
+            '</radialGradient>' +
+          '</defs>' +
+          dropperGraphic(128, 22, '#8a5a2b', animating, uid) +
+          // Porcelain spotting tile with 3D edge bevel & cast shadow
+          '<g filter="url(#'+uid+'_shadow)">' +
+            '<rect x="28" y="124" width="200" height="94" rx="12" fill="#cbd3df"/>' +
+            '<rect x="28" y="118" width="200" height="92" rx="12" fill="url(#'+uid+'_tile)" stroke="'+(dark?'#9fb2c7':'#c7d0dc')+'" stroke-width="1.6"/>' +
+            '<line x1="40" y1="121" x2="216" y2="121" stroke="rgba(255,255,255,0.9)" stroke-width="1.5" stroke-linecap="round"/>' +
+          '</g>' +
+          // Empty reference wells
+          '<ellipse cx="74" cy="164" rx="22" ry="14" fill="url(#'+uid+'_emptyWell)" stroke="#c7d0dc" stroke-width="1.4"/>' +
+          '<ellipse cx="182" cy="164" rx="22" ry="14" fill="url(#'+uid+'_emptyWell)" stroke="#c7d0dc" stroke-width="1.4"/>' +
+          // Active sample well with glossy liquid meniscus highlight
+          '<ellipse cx="128" cy="164" rx="24" ry="15.5" fill="url(#'+uid+'_emptyWell)" stroke="#b8c4d4" stroke-width="1.6"/>' +
+          '<ellipse cx="128" cy="165" rx="21.5" ry="13.2" fill="url(#'+uid+'_fillWell)" class="liquid-transition"/>' +
+          '<ellipse cx="121" cy="160" rx="8.5" ry="3.2" fill="rgba(255,255,255,0.44)"/>' +
+          (animating ? rippleGraphic(128, 165) : '') +
         '</svg>' +
         '<div class="stat-box text-center px-4">' +
           '<p class="stat-label">點滴板讀數</p>' +
@@ -846,10 +1515,11 @@
     );
   }
 
-  // --- 油漬試驗：滴管滴樣本 → 風乾（氣流線）→ 對光檢查 → 洗瓶沖洗 ---
+  // --- 油漬試驗：纖維濾紙、背光光源檢查與擠壓洗瓶 ---
   function renderGreaseBench(){
     const sample = SAMPLES[state.selectedSample];
     const positive = sample.oil;
+    const uid = 'grs';
     let spotOpacity = 0;
     let label = '濾紙：乾淨';
     const animating = state.greaseDropAnim;
@@ -857,13 +1527,13 @@
 
     if (state.paperDropped && !state.paperDried && !state.paperDrying) {
       label = '樣本已滴下，等待風乾';
-      spotOpacity = positive ? 0.18 : 0.06;
+      spotOpacity = positive ? 0.24 : 0.08;
     } else if (state.paperDrying) {
       label = '風乾中…';
-      spotOpacity = positive ? 0.32 : 0.08;
+      spotOpacity = positive ? 0.42 : 0.1;
     } else if (state.paperDried && !state.solventAdded) {
       label = positive ? '陽性：對著光源可見半透明油漬點' : '陰性：對著光源沒有明顯油漬點';
-      spotOpacity = positive ? 0.55 : 0.05;
+      spotOpacity = positive ? 0.78 : 0.06;
       showLightCheck = true;
     } else if (state.solventAdded) {
       label = positive ? '陽性確認：以有機溶劑沖洗後油漬點溶解消失' : '陰性：本來就沒有油漬點';
@@ -871,40 +1541,75 @@
     }
 
     const airLines = state.paperDrying ? [0,1,2].map(function(i){
-      const y = 50 + i*36;
-      const delay = (i*0.2).toFixed(2);
-      return '<line class="air-line" x1="6" y1="'+y+'" x2="22" y2="'+y+'" stroke="#8a9ab0" stroke-width="2" style="animation-delay:'+delay+'s;"/>';
+      const y = 62 + i*48;
+      const delay = (i*0.22).toFixed(2);
+      return '<path class="air-line" d="M 6 '+y+' Q 16 '+(y-5)+' 26 '+y+' T 42 '+y+'" fill="none" stroke="#6488a8" stroke-width="2" stroke-linecap="round" style="animation-delay:'+delay+'s;"/>';
     }).join('') : '';
 
-    const dropperPart = animating ? dropperGraphic(120,0,sample.color,true) : '';
-    const ripplePart = animating ? rippleGraphic(120,110) : '';
+    const dropperPart = animating ? dropperGraphic(120, 4, sample.color, true, uid) : '';
+    const ripplePart = animating ? rippleGraphic(120, 118) : '';
     const wetDrop = (state.paperDropped && !state.paperDrying && !state.paperDried && !animating)
-      ? '<circle cx="120" cy="120" r="9" fill="'+sample.color+'" opacity="0.85"/>' : '';
+      ? '<ellipse cx="120" cy="118" rx="11" ry="10" fill="'+sample.color+'" stroke="'+shadeColor(sample.color,-0.18)+'" stroke-width="0.9" opacity="0.9"/>' +
+        '<ellipse cx="116" cy="114" rx="3.8" ry="2.2" fill="rgba(255,255,255,0.68)"/>' : '';
 
     const lightCheck = showLightCheck ?
       '<g>' +
-        '<circle cx="225" cy="120" r="16" fill="#ffe9a8" class="light-glow"/>' +
-        '<line x1="209" y1="120" x2="168" y2="120" stroke="#ffd76b" stroke-width="2" class="light-glow"/>' +
-        '<line x1="213" y1="105" x2="172" y2="95" stroke="#ffd76b" stroke-width="2" class="light-glow"/>' +
-        '<line x1="213" y1="135" x2="172" y2="145" stroke="#ffd76b" stroke-width="2" class="light-glow"/>' +
+        '<circle cx="234" cy="118" r="24" fill="url(#'+uid+'_lampGlow)" class="light-glow"/>' +
+        '<polygon points="222,108 164,84 164,152 222,128" fill="url(#'+uid+'_beam)" class="light-glow"/>' +
+        '<circle cx="234" cy="118" r="11" fill="#fef08a" stroke="#eab308" stroke-width="1.5"/>' +
+        '<circle cx="231" cy="115" r="3.5" fill="#ffffff" opacity="0.85"/>' +
       '</g>' : '';
 
     const solventBottle = (state.solventAdded && state.solventAnim)
-      ? '<g class="pour-tilt" transform="translate(190,6)">' +
-          '<path d="M0 30 L0 8 Q0 0 8 0 L18 0 Q22 0 22 6 L22 14 L34 24 L34 34 L18 34 L18 60 L0 60 Z" fill="#bcd8f5" stroke="#8fb8e6" stroke-width="1.5"/>' +
-          '<rect x="18" y="0" width="4" height="14" fill="#8fb8e6"/>' +
+      ? '<g class="pour-tilt" transform="translate(194,12)" filter="url(#'+uid+'_shadow)">' +
+          '<path d="M 2 22 Q 2 14 10 14 L 22 14 Q 30 14 30 22 L 30 62 Q 30 68 24 68 L 8 68 Q 2 68 2 62 Z" fill="url(#'+uid+'_washB)" stroke="#7fa6cf" stroke-width="1.3"/>' +
+          '<rect x="9" y="6" width="14" height="9" rx="2" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/>' +
+          '<path d="M 16 6 L 16 -4 Q 16 -10 8 -10 L -6 -6" fill="none" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/>' +
+          '<path d="M -8 -5 Q -24 2 -32 24" fill="none" stroke="rgba(125,211,252,0.85)" stroke-width="2" stroke-dasharray="4 3"/>' +
         '</g>' : '';
 
     document.getElementById('benchArea').innerHTML = benchWrap(
-      '<div class="flex flex-col items-center gap-4">' +
-        '<svg width="260" height="250" viewBox="0 0 260 250">' +
-          dropperPart +
-          '<rect x="40" y="20" width="160" height="190" rx="4" fill="#fdfdfb" stroke="#d4dbe6" stroke-width="2"/>' +
-          '<circle cx="120" cy="120" r="45" fill="#e8dcc0" opacity="'+spotOpacity+'" class="liquid-transition"/>' +
+      '<div class="flex flex-col items-center gap-3">' +
+        '<svg width="272" height="248" viewBox="0 0 272 248">' +
+          labGlassDefs(uid, sample.color) +
+          '<defs>' +
+            '<linearGradient id="'+uid+'_paper" x1="0" y1="0" x2="1" y2="1">' +
+              '<stop offset="0%" stop-color="#ffffff"/>' +
+              '<stop offset="100%" stop-color="#f3f1ea"/>' +
+            '</linearGradient>' +
+            '<radialGradient id="'+uid+'_spot" cx="50%" cy="50%" r="50%">' +
+              '<stop offset="0%" stop-color="'+(showLightCheck&&positive?'#fde68a':'#e3d3aa')+'" stop-opacity="0.95"/>' +
+              '<stop offset="58%" stop-color="'+(showLightCheck&&positive?'#f3ce74':'#e6d9b8')+'" stop-opacity="0.78"/>' +
+              '<stop offset="100%" stop-color="#ede5cf" stop-opacity="0"/>' +
+            '</radialGradient>' +
+            '<radialGradient id="'+uid+'_lampGlow" cx="50%" cy="50%" r="50%">' +
+              '<stop offset="0%" stop-color="#fde047" stop-opacity="0.85"/>' +
+              '<stop offset="100%" stop-color="#fde047" stop-opacity="0"/>' +
+            '</radialGradient>' +
+            '<linearGradient id="'+uid+'_beam" x1="1" y1="0" x2="0" y2="0">' +
+              '<stop offset="0%" stop-color="#fef08a" stop-opacity="0.52"/>' +
+              '<stop offset="100%" stop-color="#fef08a" stop-opacity="0"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="'+uid+'_washB" x1="0" y1="0" x2="1" y2="0">' +
+              '<stop offset="0%" stop-color="#a5cdf2"/>' +
+              '<stop offset="35%" stop-color="#e0f0fc"/>' +
+              '<stop offset="100%" stop-color="#8eb8e5"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          // Filter paper sheet with soft shadow & cellulose grain
+          '<g filter="url(#'+uid+'_shadow)">' +
+            '<rect x="42" y="24" width="156" height="190" rx="5" fill="url(#'+uid+'_paper)" stroke="#cbd4df" stroke-width="1.6"/>' +
+            '<g stroke="#e5e0d4" stroke-width="0.6" opacity="0.65">' +
+              '<line x1="56" y1="48" x2="184" y2="48"/><line x1="56" y1="84" x2="184" y2="84"/>' +
+              '<line x1="56" y1="154" x2="184" y2="154"/><line x1="56" y1="190" x2="184" y2="190"/>' +
+            '</g>' +
+          '</g>' +
+          '<circle cx="120" cy="118" r="46" fill="url(#'+uid+'_spot)" opacity="'+spotOpacity+'" class="liquid-transition"/>' +
           wetDrop +
           ripplePart +
           airLines +
           lightCheck +
+          dropperPart +
           solventBottle +
         '</svg>' +
         '<div class="stat-box text-center px-4">' +
@@ -916,9 +1621,11 @@
     );
   }
 
-  // --- DCPIP 溶液測試：試管架上的試管，逐滴加入樣本並搖動混合 ---
+  // --- DCPIP 溶液測試：高質感玻璃試管置於立體木質試管架，逐滴加入樣本並搖動混合 ---
   function renderDcpipBench(){
     const sample = SAMPLES[state.selectedSample];
+    const uid = 'dcp';
+    const dark = isDarkTheme();
     let threshold = null;
     if (sample.vitaminC === 'fresh') threshold = 4;
     else if (sample.vitaminC === 'dilute1') threshold = 9;
@@ -945,16 +1652,28 @@
       label = '褪色中…（已滴加 '+state.dropsAdded+' 滴，並輕輕搖動混合）';
     }
 
+    const cx = 115, topY = 82, botY = 250, halfW = 26, liqY = 142;
+    const innerD = tubePathD(cx, topY + 2, botY - 2, halfW - 2.2);
+
     document.getElementById('benchArea').innerHTML = benchWrap(
-      '<div class="flex flex-col items-center gap-4">' +
-        '<svg width="220" height="280" viewBox="0 0 220 280">' +
-          dropperGraphic(110,0,sample.color, state.dcpipDropAnim) +
-          rackGraphic(110,210) +
+      '<div class="flex flex-col items-center gap-3">' +
+        '<svg width="230" height="292" viewBox="0 0 230 292">' +
+          labGlassDefs(uid, liquidColor) +
+          '<defs><clipPath id="'+uid+'_clip"><path d="'+innerD+'"/></clipPath></defs>' +
+          dropperGraphic(cx, 6, sample.color, state.dcpipDropAnim, uid) +
+          rackBackGraphic(cx, 200, 258, 146, uid) +
           '<g class="'+(state.dcpipDropAnim?'swirl':'')+'">' +
-            '<rect x="75" y="60" width="70" height="150" rx="8" fill="#fafcff" stroke="#d4dbe6" stroke-width="2"/>' +
-            '<rect x="81" y="120" width="58" height="86" rx="4" class="liquid-transition" fill="'+liquidColor+'"/>' +
+            '<path d="'+tubePathD(cx, topY, botY, halfW)+'" fill="'+(dark?'rgba(186,230,253,0.06)':'rgba(255,255,255,0.68)')+'" filter="url(#'+uid+'_shadow)"/>' +
+            '<g clip-path="url(#'+uid+'_clip)">' +
+              '<rect x="'+(cx-halfW)+'" y="'+liqY+'" width="'+(halfW*2)+'" height="'+(botY-liqY)+'" class="liquid-transition" fill="url(#'+uid+'_liqH)"/>' +
+              '<rect x="'+(cx-halfW)+'" y="'+liqY+'" width="'+(halfW*2)+'" height="'+(botY-liqY)+'" fill="url(#'+uid+'_liqV)"/>' +
+              '<ellipse cx="'+cx+'" cy="'+liqY+'" rx="'+(halfW-2.2)+'" ry="5.5" fill="url(#'+uid+'_meniscus)"/>' +
+              '<path d="M '+(cx-halfW+3)+' '+liqY+' Q '+cx+' '+(liqY+6.8)+' '+(cx+halfW-3)+' '+liqY+'" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.3"/>' +
+            '</g>' +
+            tubeGlassOverlay(cx, topY, botY, halfW, uid, [118, 138, 158, 178, 198]) +
           '</g>' +
-          (state.dcpipDropAnim ? rippleGraphic(110,120) : '') +
+          (state.dcpipDropAnim ? rippleGraphic(cx, liqY) : '') +
+          rackFrontGraphic(cx, 200, 146, uid) +
         '</svg>' +
         '<div class="stat-box text-center px-4">' +
           '<p class="stat-label">溶液讀數</p>' +
@@ -986,8 +1705,19 @@
     if (test === 'glucoseStrip' || test === 'proteinStrip') {
       addBtn('浸入試紙', 'btn-primary', function(){ dipStrip(test); }, state.stripDipped);
     } else if (test === 'benedict') {
+      const sample = SAMPLES[state.selectedSample];
       addBtn('加入本立德試劑', 'btn-primary', function(){ addBenedictReagent(); }, state.reagentVolume > 0);
       addBtn('開始水浴加熱', 'btn-amber', function(){ startHeatBath(); }, state.reagentVolume <= 0 || state.heatBathRunning || state.heatBathDone);
+      if (sample.nonReducing || sample.isUnknown || state.acidHydrolysed) {
+        const sep = document.createElement('div');
+        sep.className = 'text-[11px] font-tc pt-2 border-t';
+        sep.style.borderColor = 'var(--border)';
+        sep.style.color = 'var(--text-dim)';
+        sep.textContent = '非還原糖（蔗糖）酸水解流程：';
+        box.appendChild(sep);
+        addBtn('① 稀 HCl 煮沸水解', 'btn-violet', doAcidHydrolysis, state.acidHydrolysed || state.heatBathRunning);
+        addBtn('② NaHCO₃ 中和酸性', 'btn-teal', doNeutralise, !state.acidHydrolysed || state.neutralised || state.heatBathRunning);
+      }
     } else if (test === 'iodine') {
       addBtn('滴加碘液', 'btn-primary', function(){ addIodineDrop(); }, state.dropsAdded > 0);
     } else if (test === 'grease') {
@@ -1017,6 +1747,7 @@
       const sample = SAMPLES[state.selectedSample];
       const positive = test === 'glucoseStrip' ? sample.glucose : sample.protein;
       state.testStatus = positive ? 'positive' : 'negative';
+      recordUnknownResult(test === 'glucoseStrip' ? '尿糖試紙' : '尿蛋白試紙', positive ? '陽性' : '陰性');
       log('試紙顏色反應完成：' + (positive ? '陽性' : '陰性'), positive ? 'ok' : 'dim');
       renderBench();
       renderMetrics();
@@ -1027,6 +1758,30 @@
   /* ============================================================
      ACTIONS: BENEDICT'S TEST
   ============================================================ */
+
+  function doAcidHydrolysis(){
+    state.acidHydrolysed = true;
+    state.acidBoilAnim = true;
+    state.neutralised = false;
+    state.reagentVolume = 0;
+    state.heatBathDone = false;
+    state.testStatus = 'idle';
+    state.temperature = 95.0;
+    log('① 已加入稀鹽酸 (HCl) 並煮沸 2 分鐘：蔗糖水解為葡萄糖與果糖（還原糖）。下一步必須先用 NaHCO₃ 中和！', 'warn');
+    renderBench(); renderActionButtons(); renderMetrics(); renderStatusBadge();
+    setTimeout(function(){ state.acidBoilAnim = false; if (state.currentTest === 'benedict') renderBench(); }, 2200);
+  }
+
+  function doNeutralise(){
+    state.neutralised = true;
+    state.acidBoilAnim = false;
+    state.fizzAnim = true;
+    state.reagentVolume = 0;
+    state.heatBathDone = false;
+    log('② 已加入過量碳酸氫鈉 (NaHCO₃) 中和稀鹽酸，釋出 CO₂ 氣泡；溶液回復弱鹼性。現在可重做本立德試驗！', 'ok');
+    renderBench(); renderActionButtons(); renderMetrics();
+    setTimeout(function(){ state.fizzAnim = false; if (state.currentTest === 'benedict') renderBench(); }, 1800);
+  }
 
   function addBenedictReagent(){
     state.reagentVolume = 2.0;
@@ -1070,9 +1825,19 @@
         state.heatBathRunning = false;
         state.heatBathDone = true;
         const sample = SAMPLES[state.selectedSample];
-        const positive = sample.reducingSugar;
+        const acidBlocked = state.acidHydrolysed && !state.neutralised;
+        const effLevel = acidBlocked ? 0 : getEffectiveSugarLevel(sample);
+        const positive = effLevel > 0;
+        const scaleItem = BENEDICT_SCALE[effLevel];
         state.testStatus = positive ? 'positive' : 'negative';
-        log('水浴加熱完成。' + (positive ? '溶液出現磚紅色沉澱物：陽性' : '溶液保持藍色：陰性'), positive ? 'ok' : 'dim');
+        recordUnknownResult(state.acidHydrolysed && state.neutralised ? '酸水解本立德' : '本立德', acidBlocked ? '未中和(失敗)' : (positive ? scaleItem.label : '陰性(藍)'));
+        if (acidBlocked) {
+          log('酸性未中和：本立德試劑需要鹼性環境才能被還原，保持藍色。請先按「② NaHCO₃ 中和酸性」。', 'warn');
+        } else if (positive) {
+          log('水浴加熱完成：' + scaleItem.desc + (state.acidHydrolysed ? '（確認原本含非還原糖／蔗糖）' : ''), 'ok');
+        } else {
+          log('水浴加熱完成。溶液保持藍色：陰性' + (sample.nonReducing ? '（蔗糖為非還原糖，請進行酸水解步驟①→②再測）' : ''), 'dim');
+        }
         renderBench();
         renderActionButtons();
         renderMetrics();
@@ -1099,6 +1864,7 @@
       const sample = SAMPLES[state.selectedSample];
       const positive = sample.starch;
       state.testStatus = positive ? 'positive' : 'negative';
+      recordUnknownResult('碘液', positive ? '藍黑(陽性)' : '棕(陰性)');
       log('已滴加1滴碘液。' + (positive ? '顏色即時轉為藍黑色：陽性' : '顏色保持樣本原色混合碘液的棕色調：陰性'), positive ? 'ok' : 'dim');
       renderBench();
       renderMetrics();
@@ -1170,6 +1936,7 @@
       const sample = SAMPLES[state.selectedSample];
       const positive = sample.oil;
       state.testStatus = positive ? 'positive' : 'negative';
+      recordUnknownResult('油漬', positive ? '半透明油漬(陽性)' : '無油漬(陰性)');
       log('已加入有機溶劑。' + (positive ? '油漬點完全溶解消失：確認陽性' : '沒有油漬點可被溶解：陰性'), positive ? 'ok' : 'dim');
       renderBench();
       renderActionButtons();
@@ -1192,9 +1959,11 @@
 
     if (threshold !== null && state.dropsAdded >= threshold) {
       state.testStatus = 'positive';
+      recordUnknownResult('DCPIP', '褪色('+state.dropsAdded+'滴,陽性)');
       log('已加入第 ' + state.dropsAdded + ' 滴。DCPIP溶液完全被還原，溶液呈' + sample.nameTC + '本身的顏色：陽性（樣本含維他命C）。', 'ok');
     } else if (threshold === null && state.dropsAdded >= maxDrops) {
       state.testStatus = 'negative';
+      recordUnknownResult('DCPIP', '未褪色(陰性)');
       log('已加入第 ' + state.dropsAdded + ' 滴，DCPIP溶液仍未完全褪色：陰性（樣本不含足夠維他命C）。', 'dim');
     } else {
       log('已加入第 ' + state.dropsAdded + ' 滴樣本，並搖動混合…', 'sys');
@@ -1223,6 +1992,17 @@
   }
 
   document.getElementById('resetBtn').addEventListener('click', resetStation);
+  document.getElementById('shuffleUnknownBtn').addEventListener('click', function(){
+    assignUnknownProfiles();
+    resetTransientFlags();
+    state.testStatus = 'idle';
+    renderAll();
+    log('已重新隨機分配盲測樣本 X 與 Y 的成分。', 'sys');
+  });
+
+  new MutationObserver(function(){ renderBench(); }).observe(document.documentElement, {
+    attributes:true, attributeFilter:['class']
+  });
 
   renderAll();
   log('食物測試實驗模擬器已啟動，請選擇測試項目及樣本。', 'sys');

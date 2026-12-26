@@ -1,158 +1,1210 @@
-<!doctype html><html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>體溫調節 · HinHin 生物學</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f7f5;color:#193933;font:15px/1.6 system-ui,"PingFang HK",sans-serif;--soft:color-mix(in srgb,var(--c) 9%,white)}main{width:min(1180px,94%);margin:auto;padding-bottom:32px}header,.row,.tools,.tabs,nav,.choices{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.row,nav{justify-content:space-between}header{border-bottom:1px solid #dce6df;padding:16px 0}a{text-decoration:none;color:inherit}header a{font-weight:700}header a:first-child{font-size:18px}small,.sub{font-size:13px;color:#526d68}nav{margin:22px 0}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,34px);line-height:1.3;margin-bottom:5px}h2{font-size:18px}h3{font-size:15px}b,output{color:var(--c);font-weight:700}button,select,.link{border-radius:10px;background:white;color:#284942;border:1px solid #d9e4df;padding:8px 13px;line-height:1.55;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}button:hover,.link:hover,button.active{background:var(--soft);border-color:var(--c);color:var(--c)}button.primary,.primary{color:white;background:var(--c);border-color:var(--c)}button:disabled{opacity:.48;cursor:default}.tag{background:var(--soft);color:var(--c);border-radius:24px;padding:5px 12px;font-size:13px;font-weight:bold}.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(316px,1fr);gap:18px;align-items:start}section,aside,article,details{background:white;border-radius:19px;border:1px solid #dce6df;overflow:hidden;box-shadow:0 6px 24px #14372f04}aside,article,details,.pad{padding:20px}aside>*+*,article>*+*,details p{margin-top:14px}.tabs{padding:14px 18px}.tabs button{flex:1}.stage{background:linear-gradient(155deg,var(--soft),#fbfdfc);overflow:auto}svg{display:block;width:100%;font:600 16px system-ui,sans-serif;fill:#22423e}.tools{padding:14px 18px}.tools input{flex:1;min-width:100px}.tools select{max-width:120px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;padding:0 16px 16px}.stats div{background:#f5f8f7;border-radius:12px;padding:10px 12px}.stats b{font-size:20px;display:block;line-height:1.4;font-variant-numeric:tabular-nums}.choices>*{flex:1;padding:8px 6px}input{accent-color:var(--c);width:100%;margin:7px 0 0;cursor:pointer}input[type=checkbox]{width:17px;height:17px;margin:0 7px 0 0;vertical-align:middle}label{display:block;font-weight:600}.hint{background:var(--soft);border-radius:13px;padding:13px;font-size:14px}.bottom{margin:16px 0;grid-template-columns:1.4fr 1fr;align-items:stretch}.path{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.path span{background:var(--soft);padding:5px 10px;border-radius:8px;font-weight:600;font-size:14px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}summary{cursor:pointer;font-weight:700}details{margin-top:14px}table{width:100%;border-collapse:collapse;font-size:14px;text-align:center}td,th{padding:6px;border-bottom:1px solid #edf0ef}tr.active{background:var(--soft)}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.cards a{display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid #dae5df;border-radius:18px;background:white}.cards a:hover{border-color:var(--c);box-shadow:0 10px 34px #1236}.cards svg{border-radius:12px;background:var(--soft)}.cards b{margin-top:auto}.foot{margin-top:18px}.scroll{overflow:auto}.scroll svg{min-width:520px}#extra:empty{display:none}@media(max-width:940px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,1fr)}.stage svg{min-width:530px}.stage:after{content:"左右滑動查看全圖";display:block;font-size:12px;color:#56736c;padding:4px 15px}header small{display:none}}@media(max-width:580px){.cards{grid-template-columns:1fr}.tools,.tabs,aside,article{padding:12px}.tools button,.tabs button{padding:8px}.choices{gap:5px}.choices button{font-size:13px}.grid{gap:12px}.tabs button{white-space:nowrap}nav{margin:14px 0}.stage svg{min-width:490px}}@media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}.stage svg{min-width:0}.stage:after{display:none}.stage:has(#ref2) svg,.stage:has(#ref1) svg{min-width:630px}.stage:has(#ref2):after,.stage:has(#ref1):after{display:block}.tabs button{white-space:normal;min-width:72px}.tabs{gap:4px}.tabs button{font-size:13px;padding:7px 3px}.stats{padding:0 10px 12px}.choices{flex-wrap:wrap}.choices>*{min-width:48px}.stage:fullscreen{display:grid;place-items:center}}@media(max-width:550px){.stage svg{font-size:19px}.stage{padding:4px 0}.tools small{display:none}}
-.stage{background:linear-gradient(145deg,#fbfdfd,var(--soft));border-block:1px solid #e4ece9}
-.stage svg text{font-family:system-ui,"PingFang HK",sans-serif;font-weight:600}
-.steam{animation:rise 1.75s infinite ease-out}
-@keyframes rise{from{transform:translateY(10px);opacity:.1}40%{opacity:.9}to{transform:translateY(-15px);opacity:0}}
-.view{display:flex;gap:12px;justify-content:flex-end;padding:8px 16px 0}.view button{border:0;background:transparent;color:var(--c);padding:2px 5px;font-size:13px}
-.stage.hide svg text,.stage.hide svg .pointer{display:none}.stage.zoom svg{min-width:1050px}.stage.zoom{max-height:75vh}
-.cards svg{background:linear-gradient(145deg,#f9fbfb,var(--soft))}.cards a{padding:12px 12px 18px}.cards a>*:not(svg){margin-inline:7px}.cards a:hover{box-shadow:0 10px 30px #1232}
-@media(max-width:600px){.stage.zoom svg{min-width:730px}.tabs{padding-bottom:6px}}</style><link rel="stylesheet" href="../../src/ui-theme.css"><script defer src="../../src/ui-theme.js"></script><link rel="stylesheet" href="readability.css">
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>體溫調節 · HinHin 生物學</title>
 <style>
-html.dark body{--soft:color-mix(in srgb,var(--c) 23%,#14232c);--accent:color-mix(in srgb,var(--c) 42%,white)}
-html.dark :is(section,aside,article,details,button,.link,.stats div){background:#14232c;color:#edf6f7;border-color:#39545c}
-html.dark :is(.stats div,button.active,button:hover,.hint,.tag,.path span){background:var(--soft)}
-html.dark :is(b,output,.tag,button.active,.view button,button:hover){color:var(--accent)}
-html.dark :is(small,.sub,#extra){color:#bdcfd3!important}
-html.dark :is(.stage,.stage table){background:#f4f8f7;color:#193933;--soft:#d6eee8}
-html.dark .stage .sub{color:#355a57!important}
-html.dark :is(.legend,.stage,header,td,th){border-color:#39545c}
-html.dark button.primary{background:var(--c);color:white}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f5;color:#193933;font:15px/1.6 system-ui,"PingFang HK","Noto Sans TC",sans-serif;--soft:color-mix(in srgb,var(--c) 10%,white);--accent:var(--c)}
+main{width:min(1180px,94%);margin:auto;padding-bottom:32px}
+header,.row,.tabs,nav,.choices{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.row,nav{justify-content:space-between}
+header{border-bottom:1px solid #dce6df;padding:16px 0}
+a{text-decoration:none;color:inherit}
+header a{font-weight:700}
+header a:first-child{font-size:18px}
+small,.sub{font-size:13px;color:#526d68}
+nav{margin:20px 0 18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.3;margin-bottom:4px}
+h2{font-size:18px}
+h3{font-size:14px;color:#345650;margin-top:10px}
+b,output{color:var(--c);font-weight:700}
+button,select,.link{border-radius:10px;background:white;color:#284942;border:1px solid #d4e2dc;padding:8px 13px;line-height:1.45;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s ease}
+button:hover,.link:hover,button.active{background:var(--soft);border-color:var(--c);color:var(--c)}
+button:active{transform:scale(.98)}
+button.primary,.primary{color:white;background:var(--c);border-color:var(--c)}
+button.primary:hover{filter:brightness(.94);color:white;background:var(--c)}
+button:disabled{opacity:.48;cursor:default}
+.tag{background:var(--soft);color:var(--c);border-radius:24px;padding:5px 12px;font-size:13px;font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1.98fr) minmax(308px,1fr);gap:18px;align-items:start}
+section,aside,article,details{background:white;border-radius:19px;border:1px solid #dce6df;overflow:hidden;box-shadow:0 6px 24px #14372f08}
+aside,article,details{padding:20px}
+aside>*+*,article>*+*,details p{margin-top:14px}
+.tabs{padding:12px 16px;gap:7px}
+.tabs button{flex:1 1 auto;padding:8px 10px;font-size:13.5px;white-space:nowrap}
+.stage{position:relative;background:linear-gradient(160deg,#fbf9f6,#f4ece4);border-block:1px solid #e4ddd6;overflow:hidden;line-height:0}
+.stage canvas{display:block;width:100%;height:auto;aspect-ratio:840/480;touch-action:pan-y}
+.stage.zoom{overflow:auto;max-height:76vh}
+.stage.zoom canvas{width:1120px;max-width:none}
+.view{display:flex;gap:14px;justify-content:flex-end;align-items:center;padding:8px 16px 2px}
+.view button{border:0;background:transparent;color:var(--c);padding:3px 6px;font-size:13px}
+.view button:hover{background:var(--soft)}
+/* Playback Dock */
+.playback-dock{padding:10px 16px 14px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #e6efec}
+.dock-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dock-row button{padding:7px 11px;font-size:13.5px}
+.speed-group{display:inline-flex;border-radius:10px;overflow:hidden;border:1px solid #d4e2dc;background:#f4f8f7}
+.speed-group button{border:0;border-radius:0;padding:7px 10px;font-size:13px;background:transparent;color:#365852}
+.speed-group button+button{border-left:1px solid #d4e2dc}
+.speed-group button.active{background:var(--c);color:white}
+.phase-pill{margin-left:auto;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap}
+.scrubber-wrap{display:flex;flex-direction:column;gap:5px}
+.scrubber-wrap input[type=range]{width:100%;margin:0;height:22px;cursor:pointer;accent-color:var(--c);background:transparent}
+.milestones{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
+.milestones button{border:0;background:transparent;padding:3px 7px;border-radius:7px;font-size:12px;font-weight:600;color:#51706b;white-space:nowrap}
+.milestones button:hover{background:var(--soft);color:var(--c)}
+.milestones button.active{background:var(--soft);color:var(--c);font-weight:700}
+/* Stats & Controls */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 16px 14px}
+.stats div{background:#f4f8f7;border-radius:12px;padding:9px 11px;border:1px solid #e5efec}
+.stats b{font-size:18px;display:block;line-height:1.35;font-variant-numeric:tabular-nums}
+#extra{padding:0 16px 14px;font-size:13px;color:#4a6a65}
+#extra:empty{display:none}
+.ctrl-body{display:flex;flex-direction:column;gap:11px}
+.ctrl-body h3{margin:2px 0 -4px}
+.auto-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:13px;border:1px solid color-mix(in srgb,var(--c) 30%,#d4e2dc);background:var(--soft);cursor:pointer;font-weight:700;font-size:13.5px;color:#4a2611}
+.auto-card span{line-height:1.35}
+.auto-card small{display:block;font-weight:500;font-size:12px;color:#6f4a33;margin-top:2px}
+.auto-card input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;margin:0;accent-color:var(--c);cursor:pointer}
+.choices{gap:6px}
+.choices>*{flex:1 1 0;padding:7px 5px;font-size:13px;text-align:center}
+label.slider-label{display:block;font-weight:600;font-size:13.5px}
+label.slider-label input[type=range]{width:100%;margin:5px 0 0;cursor:pointer;accent-color:var(--c);background:transparent}
+.hint{background:var(--soft);border-radius:13px;padding:13px;font-size:13.5px;line-height:1.58}
+.bottom{margin:16px 0;grid-template-columns:1.4fr 1fr;align-items:stretch}
+.path{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.path span{background:var(--soft);padding:5px 10px;border-radius:8px;font-weight:600;font-size:13.5px}
+summary{cursor:pointer;font-weight:700}
+details{margin-top:14px}
+.foot{margin-top:18px}
+@media(max-width:940px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  header small{display:none}
+}
+@media(max-width:600px){
+  aside,article,details{padding:14px}
+  .tabs,.playback-dock{padding:10px 12px}
+  .stats{padding:10px 12px}
+  .stage.zoom canvas{width:840px}
+  .phase-pill{margin-left:0}
+  nav{margin:14px 0}
+}
+</style>
+<link rel="stylesheet" href="../../src/ui-theme.css">
+<script defer src="../../src/ui-theme.js"></script>
+<link rel="stylesheet" href="readability.css">
+<script defer src="sim-shell.js"></script>
+<style>
+html.dark body{--soft:color-mix(in srgb,var(--c) 26%,#14232c);--accent:#f8a978}
+html.dark :is(section,aside,article,details,button,.link){background:#14232c;color:#edf6f7;border-color:#2e4854}
+html.dark .stats div{background:#192c37;border-color:#2e4854;color:#edf6f7}
+html.dark :is(button.active,button:hover,.hint,.tag,.path span,.phase-pill,.auto-card){background:var(--soft);border-color:color-mix(in srgb,var(--accent) 45%,#2e4854)}
+html.dark :is(b,output,.tag,button.active,.view button,button:hover,.phase-pill){color:var(--accent)}
+html.dark :is(small,.sub,#extra,.milestones button){color:#b5ccd4!important}
+html.dark .milestones button.active{color:var(--accent)!important;background:var(--soft)}
+html.dark h3{color:#c9dde3}
+html.dark .auto-card{color:#f9ece4}
+html.dark .auto-card small{color:#d2c0b6!important}
+html.dark .stage{background:linear-gradient(160deg,#121a21,#1b242c);border-color:#2b4552}
+html.dark .playback-dock,html.dark header{border-color:#2b4552}
+html.dark .speed-group{background:#10202a;border-color:#2e4854}
+html.dark .speed-group button{background:transparent;color:#c2d7de;border-color:#2e4854}
+html.dark .speed-group button.active{background:var(--c);color:white}
+html.dark button.primary{background:var(--c);border-color:var(--c);color:white}
+html.dark button.primary:hover{background:#c5652c;color:white}
+html.dark .view button{background:transparent;border-color:transparent}
+html.dark input[type=range]{background:transparent!important;border-color:transparent!important}
 html.dark details a{color:var(--accent)!important}
-</style></head><body style="--c:#ac5523"><main><header><a href="index.html">🌿 HinHin 生物學　<small>/　模擬器　/　E1 調節與控制</small></a><a class="tag" href="index.html">返回模擬器</a></header><nav><div><small>第 2 章　/　E1 · 03</small><h1>體溫調節</h1><p>同樣是炎熱的天氣，濕度如何影響汗液的散熱效果？</p></div><button onclick="reset()">↺　重設實驗</button></nav>
- <div class="grid"><section><div class="tabs" id="tabs"></div><div class="stage" id="scene"></div><div class="view"><button onclick="this.textContent=$('scene').classList.toggle('zoom')?'− 還原大小':'＋ 放大圖像'">＋ 放大圖像</button><button onclick="this.textContent=$('scene').classList.toggle('hide')?'顯示標籤':'隱藏標籤'">隱藏標籤</button></div><div id="tools"><div class="tools"><button class="primary" id="play" onclick="play()">▶ 開始</button><button id="next" onclick="next()"></button><select id="speed" aria-label="播放速度" onchange="if(timer){pause();play()}"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><small>連續觀察</small></div></div><div class="stats" id="stats"></div><div id="extra" style="padding:0 18px 16px;font-size:13px;color:#496965"></div></section>
- <aside><h2>實驗設定</h2><article style="border:0;padding:0;box-shadow:none" id="controls"></article><div id="hint" class="hint"></div></aside></div>
- <div class="grid bottom"><article><h2>觀察與解釋</h2><div class="path" id="path"></div><p id="reason"></p></article><article><h2>試一試</h2><p>在相同氣溫和排汗量下，濕度增加會怎樣影響散熱？</p><div class="choices"><button onclick="answer(0)">蒸發加快</button><button onclick="answer(1)">沒有影響</button><button onclick="answer(2)">蒸發減慢</button></div><div id="result" aria-live="polite"></div></article></div>
- <details><summary>模型假設與延伸閱讀</summary><p>以 37°C 為示意調定點。步數並非分鐘，數值只用於比較趨勢。未計脫水和長期代謝適應。 數據僅供生物學教學，不作個人健康預測。</p>
- <a style="color:#ac5523;text-decoration:underline" href="https://openstax.org/books/anatomy-and-physiology-2e/pages/24-6-energy-and-heat-balance">OpenStax · 體溫調節 ↗</a>　<a style="color:#ac5523;text-decoration:underline" href="https://pressbooks-dev.oer.hawaii.edu/anatomyandphysiology/chapter/accessory-structures-of-the-skin/">解剖圖參考 · University of Hawaiʻi ↗</a></details>
- <div class="row foot"><a class="link" href="index.html">← 全部模擬器</a><a class="link" href="bio sim E1 Ch3 Cardiac output and respiratory regulation.html">心臟與呼吸調節 →</a></div>
- 
- <script>const meta=["2","體溫調節","同樣是炎熱的天氣，濕度如何影響汗液的散熱效果？","#ac5523","在相同氣溫和排汗量下，濕度增加會怎樣影響散熱？",["蒸發加快","沒有影響","蒸發減慢"],2,"空氣愈潮濕，皮膚與空氣之間的水蒸氣壓差愈小。只有蒸發的汗液才會帶走大量潛熱。"]
- const $=id=>document.getElementById(id), put=(id,v)=>$(id).innerHTML=v, round=Math.round,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v))
-const c=meta[3],blue='#247eb4',red='#c04853',gold='#bc711d',green='#087966',purple='#8959b4'
-const txt=(x,y,v,color='#24443f',size=16)=>`<text x="${x}" y="${y}" fill="${color}" font-size="${size}" text-anchor="middle">${v}</text>`
-const rect=(x,y,w,h,col,r=13)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" rx="${r}"/>`
-const dot=(x,y,r,col,stroke='none',sw=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="${stroke}" stroke-width="${sw}"/>`
-const line=(d,col,w=3,fill='none',attr='')=>`<path d="${d}" stroke="${col}" stroke-width="${w}" fill="${fill}" stroke-linecap="round" stroke-linejoin="round" ${attr}/>`
-const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
-const svg=(body,h=365)=>`<svg viewBox="0 0 720 ${h}" role="img" aria-label="${meta[1]} 示意圖">${body}</svg>`
-const flow=(d,color,n=4,r=5,duration=2)=>repeat(n,i=>`<circle r="${r}" fill="${color}"><animateMotion path="${d}" dur="${duration}s" begin="-${i*duration/n}s" repeatCount="indefinite"/></circle>`)
-const legend=items=>`<div class="legend">${items.map(([label,col])=>`<span><i style="background:${col}"></i>${label}</span>`).join('')}</div>`
-let tab=0, timer=null, state={}, initial={},draw,step,period=900,tabNames=[],time=0
-function set(key,value){state[key]=value;render()}
-function slider(key,title,min,max,step=1,unit='',format=null){
- return `<label><span class="row">${title}<output id="out${key}">${format?format(state[key]):state[key]+unit}</output></span><input type="range" min="${min}" max="${max}" step="${step}" value="${state[key]}" aria-label="${title}" oninput="set('${key}',+this.value)" id="s${key}"></label>`
-}
-function buttons(key,names){return `<div class="choices">${names.map((n,i)=>`<button class="${state[key]===i?'active':''}" aria-pressed="${state[key]===i}" onclick="set('${key}',${i})">${n}</button>`).join('')}</div>`}
-function toggle(key,title){return `<label><input type="checkbox" ${state[key]?'checked':''} onchange="set('${key}',this.checked)">${title}</label>`}
-function preset(o){pause();Object.assign(state,o);time=0;render()}
-function reset(){tab=0;pause();time=0;state={...initial};$('speed').value='1';render();answer(-1)}
-function changeTab(i){if(meta[0]==='3')pause();tab=i;render()}
-function pause(){clearInterval(timer);timer=null;$('play').textContent='▶ 開始'}
-function play(){if(timer){pause();return}timer=setInterval(()=>{step();render()},period/$('speed').value);$('play').textContent='Ⅱ 暫停'}
-function next(){pause();step();render()}
-function answer(i){
- put('result',i<0?'':`<div class="hint"><b>${i===meta[6]?'答對了！':'再想一想。'}</b>${meta[7]}</div>`)
-}
-function report(stats,path,reason,hint,extra=''){
- put('stats',stats.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join(''))
- put('path',path.map(v=>`<span>${v}</span>`).join(' → '))
- put('reason',reason);put('hint',hint);put('extra',extra)
-}
-function render(){
- const focus=document.activeElement
- put('tabs',tabNames.map((v,i)=>`<button class="${tab===i?'active':''}" aria-pressed="${tab===i}" onclick="changeTab(${i})">${v}</button>`).join(''))
- draw()
- if(focus?.id && $(focus.id)!==focus)$(focus.id)?.focus({preventScroll:true})
-}
-function controls(html){
- const p=$('controls')
- if(p.contains(document.activeElement)&&document.activeElement.type==='range'&&document.activeElement.matches(':active')){
- const tpl=document.createElement('template');tpl.innerHTML=html
- for(const node of tpl.content.querySelectorAll('output'))if($(node.id))put(node.id,node.textContent)
- Array.from(tpl.content.children).forEach((node,i)=>{if(!p.children[i].contains(document.activeElement))p.children[i].replaceWith(node.cloneNode(true))});delete p.dataset.last
- return
- }
- if(p.dataset.last!==html){p.innerHTML=html;p.dataset.last=html}
-}
-function setup(data,tabs,label,ms,advance,show){
- initial=data;tabNames=tabs;period=ms;step=advance;draw=show;put('next',label)
- if(!advance)$('tools').hidden=true
- reset()
-}
-const pal={artery:['#9f2a44','#f97878','#cf334c','#8b1e3e'],vein:['#244e92','#69bbef','#3584cf','#264d92'],duct:['#af652f','#ffe2a2','#f5b958','#bf732e'],aqua:['#085084','#6ee1f5','#22acd7','#1463a0'],muscle:['#f69786','#d95357','#9b2c47'],wall:['#ffcbc1','#f78881','#be4661'],ovary:['#ffe7ca','#f6b896','#ce7068'],tissue:['#ffdec1','#ffc19e','#e5997a'],fat:['#fff6bf','#ffda74','#edac44'],nucleus:['#dea2dc','#9960a6','#623872'],golden:['#fff6a6','#efb440','#cd6b1c'],oxy:['#fff0eb','#ffa69a','#ec6162'],deoxy:['#e4f7ff','#92ceed','#4b8ed0'],plasma:['#ffe7e0','#ffb3ad','#f88486'],water:['#fff','#61d5fa','#0877bc']}
-const paint=k=>`url(#${k})`
-const grad=Object.entries(pal).map(([k,v])=>{
- let radial=['water','fat','nucleus','golden','ovary','oxy','deoxy'].includes(k),g=radial?'radialGradient':'linearGradient'
- return `<${g} id="${k}" ${radial?'cx=".35" cy=".26" r=".85"':'x2="0" y2="1"'}>${v.map((color,i)=>`<stop offset="${i/(v.length-1)}" stop-color="${color}"/>`).join('')}</${g}>`
-}).join('')
-const defs=`<defs>${grad}<filter id="shadow" x="-30%" width="160%" y="-30%" height="170%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#673343" flood-opacity=".15"/></filter><pattern id="dots" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".95" fill="#557a87" opacity=".13"/></pattern></defs>`
-const plate=(art,h=412)=>svg(defs+rect(0,0,720,h,paint('dots'),0)+art,h)
-const group=(art,a='')=>`<g ${a}>${art}</g>`
-const shadow=art=>group(art,'filter="url(#shadow)"')
-const blob=(path,key,border='#943947',w=1.7)=>line(path,border,w,paint(key))
-const ellipse=(x,y,w,h,fill,angle=0,border='none',sw=1)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${fill}" stroke="${border}" stroke-width="${sw}" transform="rotate(${angle} ${x} ${y})"/>`
-const tube=(d,key,w)=>line(d,pal[key][0],w+2)+line(d,pal[key][2],w)+line(d,pal[key][1],w*.62)+group(line(d,'white',w*.16),'opacity=".36" transform="translate(0 -1)"')
-const tag=(x,y,s,col='#21443f',w=s.length*16+22)=>group(rect(x-w/2,y-14,w,28,'#ffffffed',9)+txt(x,y+5,s,col,15),'class="pointer"')
-const pin=(x,y,u,v,s,col='#294644',w=s.length*16+20)=>group(line(`M${x} ${y}L${u+(x<u?-1:1)*w*.72} ${v}H${u}`,'white',3.7)+line(`M${x} ${y}L${u+(x<u?-1:1)*w*.72} ${v}H${u}`,col,1.35)+dot(x,y,3.6,col,'white',1.5)+tag(u,v,s,col,w),'class="pointer"')
-const cell=(x,y,a=0,r=10)=>ellipse(x,y,r,r*.7,'#be3349',a,'#a12440')+ellipse(x,y,r*.85,r*.54,'#fb7670',a)+ellipse(x,y,r*.49,r*.29,'#cf374a',a)
-const move=(d,shape,n=3,duration=3)=>repeat(n,i=>`<g>${shape}<animateMotion path="${d}" dur="${duration}s" begin="-${i*duration/n}s" repeatCount="indefinite" rotate="auto"/></g>`)
-const droplet=(x,y,r)=>group(blob('M0 -13Q-15 5 -6 10Q0 15 6 10Q15 5 0 -13Z','water','#178ac1',1)+ellipse(-3,3,2,3,'white',28),`transform="translate(${x} ${y}) scale(${r/10})"`)
- ;(function(){
-function model(){
- const {temp,humidity,wind,clothes,activity,core}=state
- const demand=(temp-24)*.065+(clothes-1)*.28+activity*.55-wind*.08*(temp<34?1:-.25)
- const signal=clamp(demand+(core-37)*2,-1,1),hot=Math.max(0,signal),cold=Math.max(0,-signal)
- const evaporation=hot*(1-humidity/110)*(1+wind*.12)/(1+clothes*.16)
- const net=demand+cold*1.6-hot*clamp((35-temp)/10,-.2,.6)-evaporation*1.9-(core-37)*.35
- return {hot,cold,signal,evaporation,net}
-}
-let trail=[37]
-setup({temp:24,humidity:50,wind:0,clothes:1,activity:0,core:37},['皮膚橫切面','核心體溫曲線'],'下一步',900,()=>{
- state.core=clamp(state.core+.085*model().net,33,41)
- time++;trail.push(state.core);if(trail.length>41)trail.shift()
- if(state.core===33||state.core===41)pause()
-},()=>{
- if(!time)trail=[37]
- let {cold,hot,signal,evaporation,net}=model(),{temp,humidity,core}=state
- controls(`<div class="choices"><button onclick="preset({...initial,temp:4,wind:3})">寒風</button><button onclick="preset({...initial,temp:35,humidity:20})">乾熱</button><button onclick="preset({...initial,temp:35,humidity:92})">濕熱</button></div>`+
- slider('temp','氣溫',-10,45,1,' °C')+slider('humidity','相對濕度',0,100,5,'%')+slider('wind','風速',0,8,1,' m/s')+'<h3>衣物</h3>'+buttons('clothes',['輕薄','一般','厚重'])+'<h3>活動量</h3>'+buttons('activity',['休息','步行','跑步']))
- const xh=190+80*cold,yh=74-55*cold,wide=8+signal*5
- let art=shadow(blob('M124 111L164 86H617L576 111Z','ovary','#d89075')+blob('M576 111L617 86V334L576 363Z','tissue','#c07a63')+rect(124,109,452,251,paint('tissue'),5))
- art+=blob('M124 298Q154 282 185 301T248 299T316 301T410 296T481 298T576 299V361H124Z','fat','#e3a250')
- art+=repeat(3,row=>repeat(18,i=>ellipse(137+i*25+(row%2)*4,308+row*19+4*Math.sin(i*3+row),12+Math.sin(i),10,paint('fat'),i*31,'#dc9f46',.7)))
- art+=group(repeat(100,i=>line(`M${128+i*37%418} ${169+i*61%123}q10 -6 24 2`,'#bd695b',1.3)),'opacity=".25"')
- art+=blob('M124 111H576V152'+repeat(14,i=>'q-8 -14 -16 0t-16 0')+'H124Z','wall','#b45f53')
- art+=line('M128 112H573','#f9c39e',8)+line('M128 120H573','#ffddbe',4)+repeat(37,i=>ellipse(131+i*12,134+Math.sin(i)*2,5,6,'#f7b7a1',0,'#d97b72',.8))
- art+=blob('M576 111L617 86V128L576 152Z','wall','#b96359',1)+blob('M576 299L617 273V334L576 362Z','fat','#db9a3b',1)
- const arterial='M138 285C190 266 193 301 251 284S361 264 411 283S500 273 565 280',venous='M138 302C193 284 203 317 254 300S350 282 406 300S502 292 565 296'
- art+=repeat(5,i=>{
- const x=[155,207,349,394,530][i]
- return tube(`M${x} 283q-22 -42 0 -69t6 -48`,'artery',wide*.55)+tube(`M${x+6} 166q15 -16 19 6q9 21 0 38t2 84`,'vein',wide*.48)
- })
- art+=tube(venous,'vein',wide+2)+tube(arterial,'artery',wide)+flow(arterial,'#ffe4dc',6,wide*.26,5-3*signal)
- art+=tube('M280 322Q190 341 194 255T176 196','duct',3)+ellipse(176,194,10,18,'#ffe594',-26,'#c68329',1.4)
- art+=blob('M272 113Q276 189 258 239C240 293 299 305 299 253Q295 209 289 113Z','wall','#b75c50',2)
- art+=blob(`M279 264Q265 267 277 217Q284 146 274 114Q247 ${yh+4} ${xh} ${yh}Q257 ${yh-8} 286 111Q299 189 284 221Q300 267 279 264Z`,'muscle','#633228',2).replace(paint('muscle'),'#51352a')
- art+=line(`M282 231Q292 134 278 110Q257 ${yh+3} ${xh+10} ${yh}`,'#af7351',2)
- art+=tube(`M293 231Q${327-11*cold} 185 ${370-24*cold} 150`,'artery',8+cold*5)
- art+=repeat(6,i=>ellipse(264-11*(i%3),162+14*Math.floor(i/3)+Math.sin(i)*6,10,9,paint('golden'),i*47,'#b67844'))
- const coil='M461 102q-12 7 0 14t0 14t0 14Q474 171 457 210C392 258 482 294 498 244S433 199 424 236S498 287 498 232S416 220 447 255S492 212 462 226S446 258 471 253'
- art+=tube(coil,'aqua',9)+ellipse(461,102,9,3,'#177798')
- if(hot>.01)art+=move('M467 247Q439 239 457 210Q468 170 461 102',dot(0,0,3,'#dfffff'),6,2)+repeat(1+round(6*hot),i=>droplet(461+(i%2?-1:1)*i*13,95-i%3*4,5+humidity*.03))+repeat(round(9*evaporation),i=>line(`M${430+i*12} 72q-7 -10 0 -20t0 -21`,'#369eb7',2,'none','class="steam"'))
- art+=pin(271,100,100,65,'毛髮')+pin(250,164,57,160,'皮脂腺')+pin(272,250,56,227,'毛囊')+pin(320,192,329,52,'豎毛肌',red)+pin(460,98,549,48,'汗孔',blue)+pin(554,134,667,116,'表皮')+pin(545,195,667,183,'真皮')+pin(490,246,665,246,'汗腺',blue)+pin(545,331,660,343,'皮下脂肪')+pin(210,282,64,294,'小動脈',red)+pin(333,292,355,390,'小靜脈',blue)
- const radius=13+signal*8
- art+=dot(66,359,29,paint('wall'),'#b74a48',2)+dot(66,359,radius,'#a72338','#ffccac',3)+cell(66,359,30,Math.min(8,radius*.7))+tag(180,372,hot>.04?'小動脈舒張':cold>.04?'小動脈收縮':'血管橫切面',red)
- if(tab){
- const Y=v=>175-(v-37)*32
- art=rect(70,Y(37.5),605,32,'#d8f2e7',0)+repeat(5,i=>line(`M70 ${Y(33+i*2)}H675`,i===2?green:'#d4dfdc',1)+txt(38,Y(33+i*2)+5,33+2*i+'°'))+
- line(trail.map((v,i)=>(i?'L':'M')+(70+i*15)+' '+Y(v)).join(' '),c,4)+dot(70+15*(trail.length-1),Y(core),6,c)+txt(360,344,'模擬步數　'+Math.max(0,time-40)+' – '+Math.max(40,time))+txt(608,150,'調定點 37°C',green)
- }
- put('scene',tab?svg(art):plate(art))
- const mode=signal>.04?'散熱':signal<-.04?'保溫及產熱':'平衡'
- report([['核心體溫',core.toFixed(2)+' °C'],['皮膚小動脈',mode==='平衡'?'正常':hot?'舒張':'收縮'],['排汗強度',round(hot*100)+'%'],['肌肉顫抖',cold>.45?'增加':'無']],
- ['溫度感受器','下丘腦',mode,Math.abs(net)<.05?'趨於穩定':net>0?'體溫上升':'體溫下降'],
- (cold?'皮膚血流減少，限制熱量散失。寒冷刺激較強時，骨骼肌顫抖產熱。豎毛在人體的保溫作用有限。':hot?'皮膚血流增加。當環境接近或高於皮膚溫度，汗液蒸發尤其重要。濕度高時，大量出汗也未必能有效降溫。':'產熱與散熱大致平衡。')+'核心體溫的變化會反過來調節效應器的活動。',
- core===33||core===41?'已達示意範圍邊界，請重設或調整環境。':'比較乾熱和濕熱情境。按開始後，切換曲線查看調節能否令體溫維持在 37°C 附近。',`第 ${time} 步　｜　長期適應：持續寒冷可透過甲狀腺激素調節代謝產熱，這裏只模擬短期反應。`)
-})
-})()
- </script></main></body></html>
+</style>
+</head>
+<body style="--c:#ac5523">
+<main>
+  <header>
+    <a href="index.html">🌿 HinHin 生物學　<small>/　模擬器　/　E1 調節與控制</small></a>
+    <a class="tag" href="index.html">返回模擬器</a>
+  </header>
+  <nav>
+    <div>
+      <small>第 2 章　/　E1 · 03</small>
+      <h1>體溫調節</h1>
+      <p>60fps 觀察皮膚小動脈舒張／收縮、表皮微血管血流、排汗蒸發、豎毛肌與發燒調定點的完整負反饋。</p>
+    </div>
+    <button onclick="resetSim()">↺　重設實驗</button>
+  </nav>
+
+  <div class="grid">
+    <section>
+      <div class="tabs" id="tabs">
+        <button class="active" aria-pressed="true" onclick="changeTab(0)">皮膚橫切面與負反饋動態</button>
+        <button aria-pressed="false" onclick="changeTab(1)">核心體溫負反饋曲線</button>
+      </div>
+
+      <div class="stage" id="scene">
+        <canvas id="simCanvas" width="840" height="480" role="img" aria-label="體溫調節皮膚橫切面與核心體溫曲線"></canvas>
+      </div>
+
+      <div class="view" id="viewBar">
+        <button id="zoomBtn" onclick="toggleZoom()">＋ 放大圖像</button>
+        <button id="labelBtn" onclick="toggleLabels()">隱藏標籤</button>
+      </div>
+
+      <div class="playback-dock">
+        <div class="dock-row">
+          <button class="primary" id="playBtn" onclick="togglePlay()">⏸ 暫停</button>
+          <button id="nextBtn" onclick="nextScenario()">⏭ 下一情境</button>
+          <button id="loopBtn" class="active" aria-pressed="true" onclick="toggleLoop()">🔁 循環播放：開</button>
+          <div class="speed-group" role="group" aria-label="播放速度">
+            <button data-spd="0.5" onclick="setSpeed(0.5)">0.5×</button>
+            <button data-spd="1" class="active" onclick="setSpeed(1)">1×</button>
+            <button data-spd="2" onclick="setSpeed(2)">2×</button>
+          </div>
+          <span class="phase-pill" id="phasePill">常溫平衡 · 37.0°C</span>
+        </div>
+        <div class="scrubber-wrap">
+          <input type="range" id="scrubber" min="0" max="100" step="0.2" value="25" aria-label="環境情境循環進度">
+          <div class="milestones" id="milestones">
+            <button data-ms="0" onclick="jumpScenario(0)">❄ 寒風 4°C</button>
+            <button data-ms="1" class="active" onclick="jumpScenario(1)">🌿 常溫 24°C</button>
+            <button data-ms="2" onclick="jumpScenario(2)">☀ 乾熱 35°C</button>
+            <button data-ms="3" onclick="jumpScenario(3)">💧 濕熱 92%</button>
+            <button data-ms="4" onclick="jumpScenario(4)">🤒 發燒 39°C</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+      <div id="extra"></div>
+    </section>
+
+    <aside>
+      <h2>實驗設定</h2>
+      <div class="ctrl-body">
+        <label class="auto-card">
+          <span>🔄 自動循環情境演示<small>依序流暢演示寒風 → 常溫 → 乾熱 → 濕熱 → 發燒</small></span>
+          <input type="checkbox" id="chkAutoCycle" checked onchange="onAutoCycle(this.checked)">
+        </label>
+
+        <div class="choices">
+          <button onclick="applyPreset(0)">寒風</button>
+          <button onclick="applyPreset(2)">乾熱</button>
+          <button onclick="applyPreset(3)">濕熱</button>
+          <button onclick="applyPreset(4)">發燒 39°C</button>
+        </div>
+
+        <label class="slider-label">
+          <span class="row">環境氣溫 <output id="outTemp">24 °C</output></span>
+          <input type="range" id="slTemp" min="-10" max="45" step="1" value="24" oninput="onManual('temp',+this.value)">
+        </label>
+        <label class="slider-label">
+          <span class="row">下丘腦調定點 <output id="outSetPoint">37.0 °C</output></span>
+          <input type="range" id="slSetPoint" min="36" max="40" step="0.5" value="37" oninput="onManual('setPoint',+this.value)">
+        </label>
+        <label class="slider-label">
+          <span class="row">相對濕度 <output id="outHumidity">50%</output></span>
+          <input type="range" id="slHumidity" min="0" max="100" step="5" value="50" oninput="onManual('humidity',+this.value)">
+        </label>
+        <label class="slider-label">
+          <span class="row">風速 <output id="outWind">0 m/s</output></span>
+          <input type="range" id="slWind" min="0" max="8" step="1" value="0" oninput="onManual('wind',+this.value)">
+        </label>
+
+        <h3>衣物厚度</h3>
+        <div class="choices" id="clothesBtns">
+          <button onclick="onManual('clothes',0)">輕薄</button>
+          <button class="active" onclick="onManual('clothes',1)">一般</button>
+          <button onclick="onManual('clothes',2)">厚重</button>
+        </div>
+        <h3>活動量</h3>
+        <div class="choices" id="actBtns">
+          <button class="active" onclick="onManual('activity',0)">休息</button>
+          <button onclick="onManual('activity',1)">步行</button>
+          <button onclick="onManual('activity',2)">跑步</button>
+        </div>
+      </div>
+      <div id="hint" class="hint"></div>
+    </aside>
+  </div>
+
+  <div class="grid bottom">
+    <article>
+      <h2>觀察與解釋</h2>
+      <div class="path" id="path"></div>
+      <p id="reason"></p>
+    </article>
+    <article>
+      <h2>試一試</h2>
+      <p>在相同氣溫和排汗量下，濕度增加會怎樣影響散熱？</p>
+      <div class="choices">
+        <button onclick="answer(0)">蒸發加快</button>
+        <button onclick="answer(1)">沒有影響</button>
+        <button onclick="answer(2)">蒸發減慢</button>
+      </div>
+      <div id="result" aria-live="polite"></div>
+    </article>
+  </div>
+
+  <details>
+    <summary>模型假設與延伸閱讀</summary>
+    <p>正常下丘腦調定點約為 37.0°C；發燒時致熱原將調定點上調（例如 39.0°C），身體在 37°C 時亦會啟動產熱與保溫機制（寒顫與小動脈收縮）。注意 HKDSE 重點：表皮微血管壁不含平滑肌，不能主動收縮或舒張，血流量變化由真皮<strong>小動脈</strong>平滑肌調節。數值僅作生物學教學示範。</p>
+    <a style="color:#ac5523;text-decoration:underline" href="https://openstax.org/books/anatomy-and-physiology-2e/pages/24-6-energy-and-heat-balance">OpenStax · 體溫調節 ↗</a>　
+    <a style="color:#ac5523;text-decoration:underline" href="https://pressbooks-dev.oer.hawaii.edu/anatomyandphysiology/chapter/accessory-structures-of-the-skin/">解剖圖參考 · University of Hawaiʻi ↗</a>
+  </details>
+
+  <div class="row foot">
+    <a class="link" href="index.html">← 全部模擬器</a>
+    <a class="link" href="bio sim E1 Ch3 Cardiac output and respiratory regulation.html">心臟與呼吸調節 →</a>
+  </div>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const W = 840, H = 480;
+
+  const SCENARIOS = [
+    { name: '寒風保溫', temp: 4, humidity: 45, wind: 4, clothes: 1, activity: 0, setPoint: 37 },
+    { name: '常溫平衡', temp: 24, humidity: 50, wind: 0, clothes: 1, activity: 0, setPoint: 37 },
+    { name: '乾熱散熱', temp: 35, humidity: 20, wind: 2, clothes: 0, activity: 0, setPoint: 37 },
+    { name: '濕熱難蒸發', temp: 35, humidity: 92, wind: 0, clothes: 0, activity: 0, setPoint: 37 },
+    { name: '發燒 39°C', temp: 24, humidity: 50, wind: 0, clothes: 1, activity: 0, setPoint: 39 }
+  ];
+
+  const state = {
+    tab: 0,
+    playing: true,
+    loop: true,
+    autoCycle: true,
+    speed: 1,
+    cyclePos: 0.22, // 0..1 across 5 scenarios
+    clock: 0,
+    temp: 24,
+    humidity: 50,
+    wind: 0,
+    clothes: 1,
+    activity: 0,
+    setPoint: 37,
+    core: 37,
+    showLabels: true,
+    zoomed: false,
+    scrubbing: false,
+    // Damped visual states for silky 60fps transitions (zero snapping!)
+    visSignal: 0,
+    visHot: 0,
+    visCold: 0,
+    visEvap: 0,
+    visHumidity: 50
+  };
+
+  // Rolling history for Tab 2 curve (160 samples)
+  const TRAIL_LEN = 160;
+  let trail = [];
+  let sampleAccum = 0;
+
+  let isDark = document.documentElement.classList.contains('dark');
+  const canvas = $('simCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // shortcut: lumped thermal balance model for responsive classroom feedback curves
+  function computeModel() {
+    const { temp, humidity, wind, clothes, activity, core, setPoint } = state;
+    const demand = (temp - 24) * 0.062 + (clothes - 1) * 0.25 + activity * 0.55 - wind * 0.075 * (temp < 34 ? 1 : -0.22);
+    const err = core - setPoint;
+    const signal = clamp(demand * 0.8 + err * 1.45, -1, 1);
+    const hot = Math.max(0, signal);
+    const cold = Math.max(0, -signal);
+    const evaporation = hot * (1 - humidity / 108) * (1 + wind * 0.1) / (1 + clothes * 0.14);
+    const shivering = clamp((cold - 0.32) / 0.68, 0, 1);
+    const net = demand + cold * 1.35 + shivering * 0.65 - hot * clamp((35 - temp) / 11, -0.18, 0.58) - evaporation * 1.85 - err * 0.42;
+    return { signal, hot, cold, evaporation, shivering, net };
+  }
+
+  function applyScenarioFromCycle(pos) {
+    const idx = Math.min(SCENARIOS.length - 1, Math.floor(pos * SCENARIOS.length));
+    const sc = SCENARIOS[idx];
+    state.temp = sc.temp;
+    state.humidity = sc.humidity;
+    state.wind = sc.wind;
+    state.clothes = sc.clothes;
+    state.activity = sc.activity;
+    state.setPoint = sc.setPoint;
+    return idx;
+  }
+
+  function initTrail() {
+    trail = Array.from({ length: TRAIL_LEN }, () => ({ core: state.core, sp: state.setPoint }));
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawCallout(px, py, lx, ly, text, accent) {
+    if (!state.showLabels) return;
+    ctx.save();
+    ctx.font = '600 12px system-ui,"PingFang HK","Noto Sans TC",sans-serif';
+    const tw = ctx.measureText(text).width;
+    const bw = tw + 15, bh = 22;
+    const bx = clamp(lx - bw / 2, 8, W - bw - 8);
+    const by = clamp(ly - bh / 2, 8, H - bh - 8);
+
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(bx + bw / 2, by + bh / 2);
+    ctx.strokeStyle = isDark ? 'rgba(15,26,33,0.88)' : 'rgba(255,255,255,0.92)';
+    ctx.lineWidth = 3.4;
+    ctx.stroke();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+    ctx.fillStyle = accent;
+    ctx.fill();
+    ctx.strokeStyle = isDark ? '#0f1c24' : '#ffffff';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    roundRect(bx, by, bw, bh, 7);
+    ctx.fillStyle = isDark ? 'rgba(18,34,44,0.94)' : 'rgba(255,255,255,0.95)';
+    ctx.fill();
+    ctx.strokeStyle = isDark ? 'rgba(148,195,204,0.34)' : 'rgba(105,65,40,0.22)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = accent;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + bw / 2, by + bh / 2 + 0.5);
+    ctx.restore();
+  }
+
+  function drawRBC(x, y, angle, r = 5.5) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r, r * 0.62, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#e11d48';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 0.45, r * 0.25, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#fda4af';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // --- Tab 1: High-Craft 60fps Skin Cross-Section ---
+  function renderSkin(M) {
+    const t = state.clock;
+    const hot = state.visHot;
+    const cold = state.visCold;
+    const sig = state.visSignal;
+    const evap = state.visEvap;
+    const hum = state.visHumidity;
+    const shiv = clamp((cold - 0.28) / 0.72, 0, 1);
+
+    // 1. Ambient sky/air backdrop tinted by ambient temperature
+    const airGrad = ctx.createLinearGradient(0, 0, 0, 145);
+    if (isDark) {
+      airGrad.addColorStop(0, cold > 0.2 ? '#0c2130' : hot > 0.2 ? '#2b1812' : '#121e28');
+      airGrad.addColorStop(1, '#14242f');
+    } else {
+      airGrad.addColorStop(0, cold > 0.2 ? '#e0f2fe' : hot > 0.2 ? '#ffedd5' : '#f1f5f9');
+      airGrad.addColorStop(1, '#faf7f2');
+    }
+    ctx.fillStyle = airGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle wind streaks in air when wind > 0
+    if (state.wind > 0) {
+      ctx.save();
+      ctx.strokeStyle = isDark ? 'rgba(148,210,235,0.22)' : 'rgba(56,140,180,0.22)';
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 6; i++) {
+        const wx = ((t * (55 + state.wind * 18) + i * 150) % (W + 140)) - 70;
+        const wy = 24 + (i % 3) * 26;
+        ctx.beginPath();
+        ctx.moveTo(wx, wy);
+        ctx.quadraticCurveTo(wx + 24, wy - 4, wx + 54, wy);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Main 3D skin block geometry
+    const X0 = 152, X1 = 682, Y_TOP = 132, Y_EPI = 172, Y_FAT = 328, Y_MUS = 398, Y_BOT = 446;
+
+    // 2. Insulating trapped air layer above epidermis when hair erects in cold!
+    if (cold > 0.12) {
+      ctx.save();
+      const airH = 12 + cold * 34;
+      const insGrad = ctx.createLinearGradient(0, Y_TOP - airH, 0, Y_TOP);
+      insGrad.addColorStop(0, `rgba(125, 211, 252, 0)`);
+      insGrad.addColorStop(1, `rgba(125, 211, 252, ${cold * (isDark ? 0.26 : 0.34)})`);
+      ctx.fillStyle = insGrad;
+      ctx.fillRect(X0 + 8, Y_TOP - airH, X1 - X0 - 16, airH);
+      if (state.showLabels && cold > 0.32) {
+        ctx.fillStyle = isDark ? '#bae6fd' : '#0369a1';
+        ctx.font = '700 11.5px system-ui,"PingFang HK",sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('滯留靜止空氣層（減慢熱傳導散失）', 298, Y_TOP - airH + 13);
+      }
+      ctx.restore();
+    }
+
+    // 3. Heat-loss radiation waves rising from skin surface (scales with vasodilation & gradient)
+    const radStrength = clamp(0.15 + hot * 0.85, 0, 1) * clamp((state.core - state.temp + 8) / 24, 0.15, 1.1);
+    if (radStrength > 0.22) {
+      const waveCount = Math.round(2 + radStrength * 5);
+      ctx.save();
+      for (let i = 0; i < waveCount; i++) {
+        const phase = (t * (0.7 + hot * 0.6) + i / waveCount) % 1;
+        const wx = 205 + i * 74;
+        const wy = Y_TOP - 8 - phase * 58;
+        ctx.globalAlpha = Math.sin(phase * Math.PI) * 0.72;
+        ctx.strokeStyle = isDark ? '#fb923c' : '#ea580c';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(wx, wy + 18);
+        ctx.bezierCurveTo(wx - 7, wy + 12, wx + 7, wy + 6, wx, wy);
+        ctx.stroke();
+        // Tiny arrowhead
+        ctx.beginPath();
+        ctx.moveTo(wx - 4, wy + 4);
+        ctx.lineTo(wx, wy - 2);
+        ctx.lineTo(wx + 4, wy + 4);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 4. Layered Tissue Block (Dermis, Epidermis, Subcutaneous Fat, Deep Skeletal Muscle)
+    // Dermis
+    const dermGrad = ctx.createLinearGradient(0, Y_EPI, 0, Y_FAT);
+    const flushMix = clamp(hot * 0.35, 0, 0.35);
+    dermGrad.addColorStop(0, flushMix > 0.12 ? '#ffd1c2' : '#ffdfc8');
+    dermGrad.addColorStop(1, flushMix > 0.12 ? '#f3b29e' : '#efc0a1');
+    ctx.fillStyle = dermGrad;
+    ctx.fillRect(X0, Y_EPI, X1 - X0, Y_FAT - Y_EPI);
+
+    // Subtle dermis collagen fibres
+    ctx.save();
+    ctx.strokeStyle = 'rgba(176, 102, 82, 0.16)';
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i < 42; i++) {
+      const fx = X0 + 18 + (i * 53) % (X1 - X0 - 44);
+      const fy = Y_EPI + 16 + (i * 37) % (Y_FAT - Y_EPI - 28);
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.quadraticCurveTo(fx + 14, fy - 5, fx + 28, fy + 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Epidermis (undulating basal boundary + stratum corneum surface)
+    const epiGrad = ctx.createLinearGradient(0, Y_TOP, 0, Y_EPI);
+    epiGrad.addColorStop(0, '#eab08c');
+    epiGrad.addColorStop(0.35, '#f4c5a3');
+    epiGrad.addColorStop(1, '#d78470');
+    ctx.beginPath();
+    ctx.moveTo(X0, Y_TOP);
+    ctx.lineTo(X1, Y_TOP);
+    ctx.lineTo(X1, Y_EPI);
+    for (let x = X1; x >= X0; x -= 24) {
+      ctx.quadraticCurveTo(x - 12, Y_EPI + (x % 48 === 0 ? -9 : 7), Math.max(X0, x - 24), Y_EPI);
+    }
+    ctx.closePath();
+    ctx.fillStyle = epiGrad;
+    ctx.fill();
+    ctx.strokeStyle = '#b46252';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Subcutaneous fat lobules
+    const fatGrad = ctx.createLinearGradient(0, Y_FAT, 0, Y_MUS);
+    fatGrad.addColorStop(0, '#fde68a');
+    fatGrad.addColorStop(1, '#eab308');
+    ctx.fillStyle = fatGrad;
+    ctx.fillRect(X0, Y_FAT, X1 - X0, Y_MUS - Y_FAT);
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 19; col++) {
+        const lx = X0 + 15 + col * 27.5 + (row % 2) * 8;
+        if (lx > X1 - 12) continue;
+        const ly = Y_FAT + 13 + row * 21 + Math.sin(col * 2.1 + row) * 2.5;
+        ctx.beginPath();
+        ctx.ellipse(lx, ly, 12.5, 9.5, (col % 3 - 1) * 0.25, 0, Math.PI * 2);
+        ctx.fillStyle = '#fef08a';
+        ctx.fill();
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+      }
+    }
+
+    // Deep Skeletal Muscle Layer (VISIBLY SHIVERS when cold or fever chill!)
+    const shivDx = shiv > 0.05 ? Math.sin(t * 46) * shiv * 3.8 : 0;
+    const shivDy = shiv > 0.05 ? Math.cos(t * 54) * shiv * 1.4 : 0;
+    ctx.save();
+    ctx.translate(shivDx, shivDy);
+    const musGrad = ctx.createLinearGradient(0, Y_MUS, 0, Y_BOT);
+    musGrad.addColorStop(0, '#b9414e');
+    musGrad.addColorStop(1, '#822332');
+    roundRect(X0, Y_MUS, X1 - X0, Y_BOT - Y_MUS, 6);
+    ctx.fillStyle = musGrad;
+    ctx.fill();
+    // Striated muscle fibre lines
+    ctx.strokeStyle = 'rgba(255,214,208,0.28)';
+    ctx.lineWidth = 1.4;
+    for (let y = Y_MUS + 9; y < Y_BOT - 4; y += 9) {
+      ctx.beginPath();
+      ctx.moveTo(X0 + 12, y);
+      ctx.lineTo(X1 - 12, y);
+      ctx.stroke();
+    }
+    // Golden ATP/metabolic heat sparks during shivering!
+    if (shiv > 0.08) {
+      for (let i = 0; i < 12; i++) {
+        const sp = (t * 2.4 + i * 0.27) % 1;
+        const sx = X0 + 36 + (i * 45) % (X1 - X0 - 72);
+        const sy = Y_MUS + 26 - sp * 20;
+        ctx.globalAlpha = Math.sin(sp * Math.PI) * shiv;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.8, 0, Math.PI * 2);
+        ctx.fillStyle = '#fde047';
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#fef08a';
+      ctx.font = '700 12px system-ui,"PingFang HK",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('⚡ 骨骼肌快速不自主顫抖 → 呼吸作用產熱 ↑', (X0 + X1) / 2, Y_MUS + 26);
+    } else {
+      ctx.fillStyle = 'rgba(255,235,230,0.78)';
+      ctx.font = '600 11.5px system-ui,"PingFang HK",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('深層骨骼肌層（正常張力）', (X0 + X1) / 2, Y_MUS + 26);
+    }
+    ctx.restore();
+
+    // Block border
+    ctx.strokeStyle = isDark ? 'rgba(148,195,204,0.34)' : 'rgba(130,85,60,0.35)';
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(X0, Y_TOP, X1 - X0, Y_BOT - Y_TOP);
+
+    // 5. Superficial Skin Capillary Loops — STRICTLY CONSTANT WALL THICKNESS & POSITION!
+    const capXs = [212, 276, 396, 464, 620];
+    // Color & flow speed driven strictly by arteriole dilation/constriction
+    const capR = Math.round(lerp(178, 228, clamp((sig + 1) / 2)));
+    const capG = Math.round(lerp(132, 46, clamp((sig + 1) / 2)));
+    const capB = Math.round(lerp(142, 68, clamp((sig + 1) / 2)));
+    const capCol = `rgb(${capR},${capG},${capB})`;
+    const capSpeed = lerp(0.14, 0.92, clamp((sig + 1) / 2));
+
+    capXs.forEach((cx, idx) => {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - 12, 304);
+      ctx.bezierCurveTo(cx - 24, 244, cx - 18, 184, cx, 178);
+      ctx.bezierCurveTo(cx + 18, 184, cx + 22, 244, cx + 12, 318);
+      // Outer constant-width capillary wall (5.6px ALWAYS!)
+      ctx.strokeStyle = '#6f3e47';
+      ctx.lineWidth = 5.6;
+      ctx.stroke();
+      // Inner constant-width lumen (3.4px ALWAYS!)
+      ctx.strokeStyle = capCol;
+      ctx.lineWidth = 3.4;
+      ctx.stroke();
+
+      // Animated blood flow micro-dots inside capillary (more & faster when arterioles dilate!)
+      const nDots = hot > 0.15 ? 4 : cold > 0.2 ? 1 : 2;
+      for (let k = 0; k < nDots; k++) {
+        const u = (t * capSpeed + idx * 0.19 + k / nDots) % 1;
+        let px, py;
+        if (u < 0.5) {
+          const f = u * 2;
+          px = lerp(cx - 12, cx, f) - Math.sin(f * Math.PI) * 14;
+          py = lerp(304, 178, f);
+        } else {
+          const f = (u - 0.5) * 2;
+          px = lerp(cx, cx + 12, f) + Math.sin(f * Math.PI) * 14;
+          py = lerp(178, 318, f);
+        }
+        ctx.beginPath();
+        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = hot > 0.15 ? '#ffe4e6' : '#f8d4da';
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+
+    // 6. Dermal Venule (constant-ish) & Arteriole (SMOOTHLY DILATES / CONSTRICTS!)
+    const artW = 10 + sig * 5.2; // 4.8px (constricted) .. 15.2px (dilated)
+    const drawVessel = (yOff, outer, mid, inner, w) => {
+      ctx.save();
+      ctx.lineCap = 'round';
+      const pathFn = () => {
+        ctx.beginPath();
+        ctx.moveTo(X0 + 10, yOff);
+        ctx.bezierCurveTo(280, yOff - 12, 380, yOff + 14, 480, yOff - 4);
+        ctx.bezierCurveTo(560, yOff - 14, 620, yOff + 8, X1 - 10, yOff);
+      };
+      pathFn(); ctx.strokeStyle = outer; ctx.lineWidth = w + 3; ctx.stroke();
+      pathFn(); ctx.strokeStyle = mid; ctx.lineWidth = w; ctx.stroke();
+      pathFn(); ctx.strokeStyle = inner; ctx.lineWidth = w * 0.45; ctx.stroke();
+      ctx.restore();
+    };
+    drawVessel(316, '#1e4273', '#2e74bd', '#7cc4fa', 12);
+    drawVessel(298, '#7c172c', '#cc2a45', '#ff9494', artW);
+
+    // RBCs streaming through arteriole (speed scales with dilation)
+    const rbcSpeed = lerp(0.16, 0.72, clamp((sig + 1) / 2));
+    for (let i = 0; i < 8; i++) {
+      const u = (t * rbcSpeed + i / 8) % 1;
+      const rx = lerp(X0 + 18, X1 - 18, u);
+      const ry = 298 + Math.sin(u * Math.PI * 2.4) * 5;
+      drawRBC(rx, ry, 0, clamp(artW * 0.34, 2.6, 5.2));
+    }
+
+    // 7. Hair Follicle + Sebaceous Gland + Erector Pili Muscle + Hair Shaft (smooth angle!)
+    const hairAngle = lerp(-0.88, -0.08, cold); // lies flat in heat/normal -> stands upright in cold!
+    ctx.save();
+    // Follicle pocket in dermis
+    ctx.beginPath();
+    ctx.moveTo(318, Y_TOP + 2);
+    ctx.quadraticCurveTo(324, 210, 312, 266);
+    ctx.quadraticCurveTo(304, 286, 326, 288);
+    ctx.quadraticCurveTo(344, 286, 338, 258);
+    ctx.quadraticCurveTo(336, 206, 332, Y_TOP + 2);
+    ctx.fillStyle = '#cf7f6c';
+    ctx.fill();
+    ctx.strokeStyle = '#99483b';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Sebaceous gland lobules
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.ellipse(302 - (i % 2) * 10, 198 + Math.floor(i / 2) * 14, 9, 7, 0.3, 0, Math.PI * 2);
+      ctx.fillStyle = '#fde68a';
+      ctx.fill();
+      ctx.strokeStyle = '#c27b29';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+    }
+
+    // Erector pili muscle (thickens & reddens as it contracts in cold!)
+    ctx.beginPath();
+    ctx.moveTo(334, 254);
+    ctx.quadraticCurveTo(364 - cold * 12, 216, 404 - cold * 22, Y_EPI + 4);
+    ctx.strokeStyle = cold > 0.15 ? '#dc2626' : '#c9716d';
+    ctx.lineWidth = 6 + cold * 5;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.strokeStyle = '#fca5a5';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Hair shaft rising above epidermis smoothly
+    ctx.save();
+    ctx.translate(325, Y_TOP + 4);
+    ctx.rotate(hairAngle);
+    ctx.beginPath();
+    ctx.moveTo(-4, 140);
+    ctx.quadraticCurveTo(-5, 60, -3.5, 0);
+    ctx.quadraticCurveTo(-2, -45, 0, -86);
+    ctx.quadraticCurveTo(3, -45, 3.5, 0);
+    ctx.quadraticCurveTo(4, 60, 4, 140);
+    ctx.closePath();
+    ctx.fillStyle = '#3f271e';
+    ctx.fill();
+    ctx.strokeStyle = '#92624a';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+
+    // 8. Coiled Sweat Gland + Duct + Pore + Evaporation Vapour vs Pooling Sweat Drops!
+    ctx.save();
+    // Duct going straight/wavy down from pore at x=546
+    ctx.strokeStyle = '#0e5a7a';
+    ctx.lineWidth = 9;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(546, Y_TOP);
+    ctx.bezierCurveTo(536, 165, 556, 195, 544, 232);
+    ctx.stroke();
+    ctx.strokeStyle = '#67d5f0';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    // Coiled secretory gland knot in deep dermis
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath();
+      ctx.ellipse(544 + Math.cos(i * 1.4) * 14, 260 + Math.sin(i * 1.4) * 12, 16, 9, i * 0.7, 0, Math.PI * 2);
+      ctx.strokeStyle = '#0e5a7a';
+      ctx.lineWidth = 7.5;
+      ctx.stroke();
+      ctx.strokeStyle = '#56ccf2';
+      ctx.lineWidth = 4.2;
+      ctx.stroke();
+    }
+    // Sweat pore opening
+    ctx.beginPath();
+    ctx.ellipse(546, Y_TOP, 7, 2.6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#0c4a6e';
+    ctx.fill();
+
+    // Animated sweat droplets moving up duct & onto skin when hot > 0.04
+    if (hot > 0.04) {
+      const nUp = Math.max(2, Math.round(hot * 6));
+      for (let i = 0; i < nUp; i++) {
+        const u = (t * (0.4 + hot * 0.6) + i / nUp) % 1;
+        const dy = lerp(262, Y_TOP + 2, u);
+        const dx = 546 + Math.sin(u * Math.PI * 4) * 4;
+        ctx.beginPath();
+        ctx.arc(dx, dy, 2.8, 0, Math.PI * 2);
+        ctx.fillStyle = '#e0f7ff';
+        ctx.fill();
+      }
+      // Surface sweat beads (larger & pooling in HUMID heat!)
+      const beadCount = 2 + Math.round(hot * 5);
+      const beadScale = 0.75 + (hum / 100) * 0.85;
+      for (let i = 0; i < beadCount; i++) {
+        const spread = (i - (beadCount - 1) / 2) * 17;
+        const bx = 546 + spread;
+        const by = Y_TOP - 2 - (hum > 70 ? 0 : Math.abs(Math.sin(t * 2 + i)) * 2);
+        ctx.beginPath();
+        ctx.arc(bx, by, 3.8 * beadScale, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(bx - 1.2, by - 1.2, 1.2 * beadScale, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+      }
+      // Evaporation vapour waves (abundant in DRY heat, tiny in HUMID heat!)
+      const vapCount = Math.round(evap * 10);
+      for (let i = 0; i < vapCount; i++) {
+        const u = (t * (0.55 + evap * 0.5) + i / Math.max(1, vapCount)) % 1;
+        const vx = 506 + (i * 15) % 86;
+        const vy = Y_TOP - 10 - u * 72;
+        ctx.globalAlpha = Math.sin(u * Math.PI) * 0.88;
+        ctx.strokeStyle = isDark ? '#5eead4' : '#0284c7';
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.moveTo(vx, vy + 18);
+        ctx.bezierCurveTo(vx - 6, vy + 12, vx + 6, vy + 6, vx, vy);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      if (state.showLabels) {
+        const evapMsg = hum > 75 ? '高濕度：汗液難以蒸發（積聚成珠）' : '汗液蒸發帶走大量潛熱 ↑';
+        drawCallout(546, Y_TOP - 26, 616, 44, evapMsg, hum > 75 ? (isDark ? '#fbbf24' : '#b45309') : (isDark ? '#38bdf8' : '#0369a1'));
+      }
+    }
+    ctx.restore();
+
+    // 9. Bottom-left Zoomed Arteriole Cross-Section Inset (smoothly dilates/constricts!)
+    ctx.save();
+    const ix = 76, iy = 382;
+    roundRect(14, 314, 124, 152, 14);
+    ctx.fillStyle = isDark ? 'rgba(18,34,44,0.92)' : 'rgba(255,255,255,0.94)';
+    ctx.fill();
+    ctx.strokeStyle = isDark ? 'rgba(148,195,204,0.34)' : 'rgba(172,85,35,0.28)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Smooth muscle ring (outer radius fixed 38, inner lumen radius varies!)
+    const lumR = 16 + sig * 9.5; // 6.5px .. 25.5px
+    ctx.beginPath();
+    ctx.arc(ix, iy, 36, 0, Math.PI * 2);
+    ctx.fillStyle = '#e8958a';
+    ctx.fill();
+    ctx.strokeStyle = '#a3353e';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(ix, iy, lumR, 0, Math.PI * 2);
+    ctx.fillStyle = '#9f1239';
+    ctx.fill();
+    ctx.strokeStyle = '#ffd7c2';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Pulsing RBCs inside lumen inset
+    const nIn = hot > 0.1 ? 5 : cold > 0.15 ? 1 : 3;
+    for (let i = 0; i < nIn; i++) {
+      const a = t * (1.2 + hot * 2.2) + (i * Math.PI * 2) / nIn;
+      const dist = nIn === 1 ? 0 : lumR * 0.48;
+      drawRBC(ix + Math.cos(a) * dist, iy + Math.sin(a) * dist, a, Math.min(5.5, lumR * 0.42));
+    }
+
+    ctx.fillStyle = isDark ? '#f8a978' : '#ac5523';
+    ctx.font = '700 11.5px system-ui,"PingFang HK",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('小動脈橫切面', ix, 333);
+    ctx.fillStyle = isDark ? '#edf6f7' : '#23423d';
+    ctx.fillText(hot > 0.06 ? '平滑肌放鬆 → 舒張' : cold > 0.06 ? '平滑肌收縮 → 收窄' : '管徑正常', ix, 444);
+    ctx.restore();
+
+    // 10. Non-Overlapping Leader Callouts
+    drawCallout(276, 178, 224, 34, '表皮微血管網（管徑不變）', isDark ? '#fda4af' : '#be123c');
+    drawCallout(378, 200, 424, 52, cold > 0.15 ? '豎毛肌收縮（毛髮豎起）' : '豎毛肌放鬆', isDark ? '#fda4af' : '#be123c');
+    drawCallout(302, 202, 74, 194, '皮脂腺', isDark ? '#fcd34d' : '#a16207');
+    drawCallout(320, 268, 74, 252, '毛囊', isDark ? '#f8a978' : '#9a3412');
+    drawCallout(668, 150, 762, 146, '表皮', isDark ? '#f8a978' : '#9a3412');
+    drawCallout(668, 230, 762, 224, '真皮', isDark ? '#f8a978' : '#9a3412');
+    drawCallout(562, 264, 762, 286, '盤曲汗腺', isDark ? '#38bdf8' : '#0369a1');
+    drawCallout(668, 360, 762, 356, '皮下脂肪', isDark ? '#fcd34d' : '#a16207');
+    drawCallout(620, 298, 762, 416, '真皮小動脈', isDark ? '#fda4af' : '#be123c');
+  }
+
+  // --- Tab 2: Smooth 60fps Core Temperature Negative Feedback Curve + Effector Bars ---
+  function renderCurve(M) {
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    if (isDark) { bg.addColorStop(0, '#0f1c24'); bg.addColorStop(1, '#142632'); }
+    else { bg.addColorStop(0, '#fbfcfa'); bg.addColorStop(1, '#f0f6f4'); }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const gx0 = 78, gx1 = 796, gy0 = 42, gy1 = 312;
+    const Y = v => lerp(gy1, gy0, clamp((v - 34) / 7, 0, 1)); // 34°C .. 41°C
+
+    // Plot box
+    roundRect(gx0, gy0, gx1 - gx0, gy1 - gy0, 10);
+    ctx.fillStyle = isDark ? 'rgba(14,27,36,0.9)' : '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = isDark ? '#2a4552' : '#d5e2de';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Normal comfort zone (36.5 - 37.5°C)
+    ctx.fillStyle = isDark ? 'rgba(16, 185, 129, 0.14)' : 'rgba(16, 185, 129, 0.14)';
+    ctx.fillRect(gx0 + 1, Y(37.5), gx1 - gx0 - 2, Y(36.5) - Y(37.5));
+
+    // Horizontal gridlines
+    ctx.font = '600 12px system-ui,"PingFang HK",sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let deg = 34; deg <= 41; deg++) {
+      const y = Y(deg);
+      ctx.beginPath();
+      ctx.moveTo(gx0, y);
+      ctx.lineTo(gx1, y);
+      ctx.strokeStyle = deg === 37
+        ? (isDark ? 'rgba(52,211,153,0.45)' : 'rgba(5,150,105,0.4)')
+        : (isDark ? 'rgba(148,195,204,0.12)' : 'rgba(148,163,184,0.22)');
+      ctx.lineWidth = deg === 37 ? 1.5 : 1;
+      ctx.stroke();
+      ctx.fillStyle = isDark ? '#a8c4ce' : '#4a6560';
+      ctx.fillText(deg + '°C', gx0 - 10, y);
+    }
+
+    // Set-point dashed history line
+    ctx.beginPath();
+    trail.forEach((pt, i) => {
+      const x = lerp(gx0 + 6, gx1 - 12, i / (TRAIL_LEN - 1));
+      const y = Y(pt.sp);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Core temperature continuous curve
+    ctx.beginPath();
+    trail.forEach((pt, i) => {
+      const x = lerp(gx0 + 6, gx1 - 12, i / (TRAIL_LEN - 1));
+      const y = Y(pt.core);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = isDark ? '#fb923c' : '#ac5523';
+    ctx.lineWidth = 3.6;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Live head dot & numeric tags
+    const headX = gx1 - 12, headY = Y(state.core), spY = Y(state.setPoint);
+    ctx.beginPath();
+    ctx.arc(headX, headY, 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = isDark ? '#fb923c' : '#ac5523';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = isDark ? '#fca5a5' : '#b91c1c';
+    ctx.font = '700 12.5px system-ui,"PingFang HK",sans-serif';
+    ctx.fillText(`下丘腦調定點 ${state.setPoint.toFixed(1)}°C`, gx0 + 14, spY - 12);
+
+    ctx.fillStyle = isDark ? '#fed7aa' : '#9a3412';
+    ctx.fillText(`核心體溫 ${state.core.toFixed(2)}°C`, gx0 + 14, 24);
+
+    // 4-channel live Effector Intensity Strip below chart
+    const bars = [
+      { label: '皮膚小動脈舒張', val: state.visHot, col: '#f97316' },
+      { label: '汗液蒸發散熱', val: clamp(state.visEvap * 1.1, 0, 1), col: '#0284c7' },
+      { label: '皮膚小動脈收縮', val: state.visCold, col: '#6366f1' },
+      { label: '骨骼肌顫抖產熱', val: clamp((state.visCold - 0.28) / 0.72, 0, 1), col: '#ef4444' }
+    ];
+    ctx.fillStyle = isDark ? '#cde2e8' : '#2d4d48';
+    ctx.font = '700 13px system-ui,"PingFang HK",sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('即時效應器活動強度（負反饋輸出）', gx0, 344);
+
+    bars.forEach((b, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const bx = gx0 + col * 370, by = 362 + row * 50, bw = 344;
+      ctx.fillStyle = isDark ? '#d9ebf0' : '#2b4a45';
+      ctx.font = '600 12.5px system-ui,"PingFang HK",sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(b.label, bx, by + 10);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = b.col;
+      ctx.fillText(Math.round(b.val * 100) + '%', bx + bw, by + 10);
+
+      roundRect(bx, by + 20, bw, 11, 6);
+      ctx.fillStyle = isDark ? '#1c3340' : '#dde8e5';
+      ctx.fill();
+      if (b.val > 0.01) {
+        roundRect(bx, by + 20, Math.max(10, bw * b.val), 11, 6);
+        ctx.fillStyle = b.col;
+        ctx.fill();
+      }
+    });
+  }
+
+  let lastUiKey = '';
+  function syncUI(force = false) {
+    const M = computeModel();
+    const scIdx = Math.min(SCENARIOS.length - 1, Math.floor(state.cyclePos * SCENARIOS.length));
+    const activeName = state.autoCycle ? SCENARIOS[scIdx].name : (state.setPoint > 37.5 ? '發燒調定點' : state.temp < 15 ? '寒冷環境' : state.temp > 30 ? (state.humidity > 70 ? '濕熱環境' : '乾熱環境') : '手動設定');
+
+    if (!state.scrubbing) $('scrubber').value = (state.cyclePos * 100).toFixed(1);
+    $('phasePill').textContent = `${activeName} · ${state.core.toFixed(1)}°C`;
+
+    const uiKey = [
+      state.tab, state.autoCycle ? scIdx : -1, state.temp, state.setPoint, state.humidity,
+      state.wind, state.clothes, state.activity, Math.round(state.core * 20), isDark ? 1 : 0
+    ].join('|');
+    if (!force && uiKey === lastUiKey) return;
+    lastUiKey = uiKey;
+
+    Array.from($('tabs').children).forEach((b, i) => {
+      b.classList.toggle('active', i === state.tab);
+      b.setAttribute('aria-pressed', String(i === state.tab));
+    });
+    $('viewBar').style.display = state.tab === 1 ? 'none' : 'flex';
+
+    Array.from($('milestones').children).forEach((b, i) => b.classList.toggle('active', state.autoCycle && i === scIdx));
+
+    $('chkAutoCycle').checked = state.autoCycle;
+    $('outTemp').textContent = `${state.temp} °C`; $('slTemp').value = state.temp;
+    $('outSetPoint').textContent = `${state.setPoint.toFixed(1)} °C`; $('slSetPoint').value = state.setPoint;
+    $('outHumidity').textContent = `${state.humidity}%`; $('slHumidity').value = state.humidity;
+    $('outWind').textContent = `${state.wind} m/s`; $('slWind').value = state.wind;
+    Array.from($('clothesBtns').children).forEach((b, i) => b.classList.toggle('active', i === state.clothes));
+    Array.from($('actBtns').children).forEach((b, i) => b.classList.toggle('active', i === state.activity));
+
+    const mode = M.signal > 0.05 ? '散熱機制啟動' : M.signal < -0.05 ? '保溫及產熱啟動' : '產熱散熱平衡';
+    $('stats').innerHTML = [
+      ['核心體溫', state.core.toFixed(2) + ' °C'],
+      ['下丘腦調定點', state.setPoint.toFixed(1) + ' °C'],
+      ['皮膚小動脈', M.hot > 0.05 ? '舒張（血流↑）' : M.cold > 0.05 ? '收縮（血流↓）' : '正常'],
+      ['骨骼肌顫抖', M.shivering > 0.15 ? '顫抖產熱 ↑' : '無']
+    ].map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('');
+
+    $('path').innerHTML = [
+      '溫度感受器',
+      `下丘腦（調定點 ${state.setPoint.toFixed(1)}°C）`,
+      mode,
+      Math.abs(M.net) < 0.08 ? '趨於平衡' : M.net > 0 ? '體溫上升' : '體溫下降'
+    ].map(v => `<span>${v}</span>`).join(' → ');
+
+    $('reason').textContent =
+      (state.setPoint > 37.2 && state.core < state.setPoint - 0.25
+        ? `發燒時致熱原把下丘腦調定點上調至 ${state.setPoint.toFixed(1)}°C，即使核心體溫已達 ${state.core.toFixed(1)}°C 仍被判為「偏冷」，觸發寒顫產熱及皮膚小動脈收縮！`
+        : M.cold > 0.05
+          ? '寒冷刺激使皮膚小動脈平滑肌收縮，減少流經表皮微血管網的血量（微血管本身無平滑肌，管徑不變）；同時豎毛肌收縮滯留空氣，較冷時骨骼肌不自主顫抖產熱。'
+          : M.hot > 0.05
+            ? (state.humidity > 75
+              ? '炎熱促使皮膚小動脈舒張增加散熱並大量排汗；但高濕度令汗液難以蒸發，汗珠積聚在皮膚表面，蒸發散熱效率大幅下降。'
+              : '炎熱促使皮膚小動脈舒張，加快流經表皮微血管網的血液以輻射散熱，同時汗腺分泌汗液在低濕度空氣中迅速蒸發帶走大量潛熱。')
+            : '產熱速率與散熱速率大致相等，核心體溫穩定維持在調定點附近。') +
+      ' 核心體溫的改變會反過來調節效應器強度（負反饋）。';
+
+    $('hint').textContent = '開啟「自動循環情境演示」可無縫循環對比寒風、常溫、乾熱、濕熱與發燒 39°C 五大教學情境；拖動任何滑桿即可即時切換為手動探究模式。';
+    $('extra').textContent = `蒸發散熱效率：${Math.round(clamp(M.evaporation * 100, 0, 100))}%　｜　注意：表皮微血管管徑固定不變，血流量由小動脈調控。`;
+  }
+
+  // --- Controls ---
+  window.changeTab = i => { state.tab = i; syncUI(true); };
+  window.togglePlay = () => {
+    state.playing = !state.playing;
+    $('playBtn').textContent = state.playing ? '⏸ 暫停' : '▶ 播放';
+  };
+  window.toggleLoop = () => {
+    state.loop = !state.loop;
+    const b = $('loopBtn');
+    b.classList.toggle('active', state.loop);
+    b.setAttribute('aria-pressed', String(state.loop));
+    b.textContent = state.loop ? '🔁 循環播放：開' : '🔁 循環播放：關';
+  };
+  window.setSpeed = spd => {
+    state.speed = spd;
+    document.querySelectorAll('.speed-group button').forEach(b => b.classList.toggle('active', +b.dataset.spd === spd));
+  };
+  window.onAutoCycle = on => {
+    state.autoCycle = on;
+    if (on) applyScenarioFromCycle(state.cyclePos);
+    syncUI(true);
+  };
+  window.jumpScenario = idx => {
+    state.autoCycle = true;
+    state.cyclePos = (idx + 0.08) / SCENARIOS.length;
+    applyScenarioFromCycle(state.cyclePos);
+    syncUI(true);
+  };
+  window.nextScenario = () => {
+    const cur = Math.min(SCENARIOS.length - 1, Math.floor(state.cyclePos * SCENARIOS.length));
+    window.jumpScenario((cur + 1) % SCENARIOS.length);
+  };
+  window.applyPreset = idx => {
+    state.autoCycle = false;
+    const sc = SCENARIOS[idx];
+    state.temp = sc.temp; state.humidity = sc.humidity; state.wind = sc.wind;
+    state.clothes = sc.clothes; state.activity = sc.activity; state.setPoint = sc.setPoint;
+    if (idx === 4) state.core = 37.0; // show fever chill response starting at 37°C!
+    state.cyclePos = (idx + 0.08) / SCENARIOS.length;
+    syncUI(true);
+  };
+  window.onManual = (k, v) => {
+    state.autoCycle = false;
+    state[k] = v;
+    syncUI(true);
+  };
+  window.toggleZoom = () => {
+    state.zoomed = !state.zoomed;
+    $('scene').classList.toggle('zoom', state.zoomed);
+    $('zoomBtn').textContent = state.zoomed ? '− 還原大小' : '＋ 放大圖像';
+  };
+  window.toggleLabels = () => {
+    state.showLabels = !state.showLabels;
+    $('labelBtn').textContent = state.showLabels ? '隱藏標籤' : '顯示標籤';
+  };
+  window.answer = i => {
+    $('result').innerHTML = i < 0 ? '' : `<div class="hint" style="margin-top:10px"><b>${i === 2 ? '答對了！' : '再想一想。'}</b>空氣愈潮濕，皮膚表面與空氣的水蒸氣濃度差愈小，汗液蒸發減慢；只有蒸發的汗液才能吸收並帶走大量潛熱。</div>`;
+  };
+  window.resetSim = () => {
+    state.tab = 0; state.playing = true; state.loop = true; state.autoCycle = true;
+    state.speed = 1; state.cyclePos = 0.22; state.core = 37;
+    state.showLabels = true; state.zoomed = false;
+    applyScenarioFromCycle(state.cyclePos);
+    initTrail();
+    $('scene').classList.remove('zoom');
+    $('zoomBtn').textContent = '＋ 放大圖像';
+    $('labelBtn').textContent = '隱藏標籤';
+    $('playBtn').textContent = '⏸ 暫停';
+    $('loopBtn').classList.add('active');
+    $('loopBtn').textContent = '🔁 循環播放：開';
+    window.setSpeed(1);
+    window.answer(-1);
+    syncUI(true);
+  };
+
+  const scrub = $('scrubber');
+  scrub.addEventListener('pointerdown', () => { state.scrubbing = true; });
+  window.addEventListener('pointerup', () => { state.scrubbing = false; });
+  scrub.addEventListener('input', () => {
+    state.autoCycle = true;
+    state.cyclePos = clamp(+scrub.value / 100, 0, 0.999);
+    applyScenarioFromCycle(state.cyclePos);
+    syncUI(false);
+  });
+
+  new MutationObserver(() => {
+    const nextDark = document.documentElement.classList.contains('dark');
+    if (nextDark !== isDark) { isDark = nextDark; syncUI(true); }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+  // 60fps main loop
+  applyScenarioFromCycle(state.cyclePos);
+  initTrail();
+  let lastTs = performance.now();
+  function frame(ts) {
+    const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+    lastTs = ts;
+
+    if (state.playing) {
+      state.clock += dt * state.speed;
+      if (state.autoCycle && !state.scrubbing) {
+        // Complete 5-scenario cycle in ~28s at 1x speed
+        state.cyclePos += (dt * state.speed) / 28;
+        if (state.cyclePos >= 1) {
+          if (state.loop) state.cyclePos %= 1;
+          else {
+            state.cyclePos = 0.999;
+            state.playing = false;
+            $('playBtn').textContent = '▶ 播放';
+          }
+        }
+        applyScenarioFromCycle(state.cyclePos);
+      }
+      const M = computeModel();
+      // Smooth continuous core temperature regulation (never permanently freezes when looping!)
+      state.core = clamp(state.core + M.net * 0.28 * dt * state.speed, 34.4, 40.4);
+      sampleAccum += dt * state.speed;
+      if (sampleAccum >= 0.14) {
+        sampleAccum = 0;
+        trail.push({ core: state.core, sp: state.setPoint });
+        if (trail.length > TRAIL_LEN) trail.shift();
+      }
+    }
+
+    const M = computeModel();
+    const k = 1 - Math.exp(-dt * 5.5);
+    state.visSignal = lerp(state.visSignal, M.signal, k);
+    state.visHot = lerp(state.visHot, M.hot, k);
+    state.visCold = lerp(state.visCold, M.cold, k);
+    state.visEvap = lerp(state.visEvap, M.evaporation, k);
+    state.visHumidity = lerp(state.visHumidity, state.humidity, k);
+
+    const dpr = Math.max(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (state.tab === 0) renderSkin(M);
+    else renderCurve(M);
+
+    syncUI(false);
+    requestAnimationFrame(frame);
+  }
+
+  syncUI(true);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

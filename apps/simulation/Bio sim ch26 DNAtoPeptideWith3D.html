@@ -3,588 +3,587 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>DNA轉換成胺基酸序列與3D結構示意</title>
+  <title>DNA 轉錄與轉譯 · 3D 多肽結構示意</title>
   <style>
+    * { box-sizing: border-box; }
     body {
-      font-family: Arial, sans-serif;
-      margin: 0; /* Remove default margin */
-      padding: 0;
-      background-color: #f4f4f4;
-      display: flex; /* Use flexbox for layout */
-      min-height: 100vh; /* Ensure body takes full height */
+      font-family: "Noto Sans TC", "PingFang HK", system-ui, sans-serif;
+      margin: 0; padding: 0;
+      background-color: #eaf1f4; color: #162a2c;
+      display: flex; min-height: 100vh;
     }
     .sidebar {
-        width: 450px; /* Fixed width for controls */
-        padding: 20px;
-        background-color: white;
-        box-shadow: 2px 0 5px rgba(0,0,0,0.1);
-        overflow-y: auto; /* Allow scrolling if content overflows */
-        z-index: 10; /* Keep sidebar above canvas */
-        display: flex;
-        flex-direction: column;
-        max-height: 100vh; /* Prevent sidebar from exceeding viewport height */
+      width: min(440px, 100%); padding: 18px 18px 20px;
+      background: linear-gradient(180deg, #ffffff 0%, #f7fbfc 100%);
+      box-shadow: 4px 0 24px rgba(15, 41, 48, 0.08);
+      overflow-y: auto; z-index: 10;
+      display: flex; flex-direction: column; gap: 11px;
+      max-height: calc(100vh - var(--hinhin-bar-h, 38px));
+      border-right: 1px solid #d2e0e4;
     }
     .main-content {
-        flex-grow: 1; /* Canvas takes remaining space */
-        position: relative; /* Needed for absolute positioning of canvas */
-        min-height: 100vh; /* Ensure it can contain full height canvas */
+      flex: 1 1 0; min-width: 0; position: relative;
+      height: calc(100vh - var(--hinhin-bar-h, 38px)); min-height: 420px;
+      background: #eaf1f4;
     }
-    #peptideCanvas {
-        display: block; /* Remove extra space below canvas */
-        width: 100%;
-        height: 100%; /* Fill the main content area */
-        position: absolute; /* Position relative to main-content */
-        top: 0;
-        left: 0;
+    #peptideCanvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+    h1 { text-align: center; margin: 0 0 2px; font-size: 1.2rem; color: #0f4c5c; letter-spacing: 0.01em; }
+    label { display: block; font-size: 0.86rem; font-weight: 700; color: #1d3c44; }
+    input[type="text"], select {
+      width: 100%; padding: 9px 11px; font-size: 0.9rem;
+      border: 1px solid #bdd0d5; border-radius: 10px;
+      background: #fff; color: #162a2c; font-family: ui-monospace, monospace;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    h1 {
-      text-align: center;
-      color: #333;
-      margin-top: 0; /* Remove default margin */
-      font-size: 1.5em; /* Adjust title size */
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: #0f766e;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
     }
-    label {
-      display: block;
-      margin-bottom: 8px;
-      font-size: 16px;
-      font-weight: bold;
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      flex: 1; padding: 9px 12px; font-size: 0.86rem; font-weight: 700;
+      border: 1px solid transparent; border-radius: 10px; cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.15s ease;
     }
-    input, button {
-      width: 100%;
-      padding: 12px;
-      margin-bottom: 20px;
-      font-size: 16px;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-      box-sizing: border-box;
+    .btn:hover { filter: brightness(0.97); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
     }
-    button {
-      background-color: #5cb85c;
-      color: white;
-      cursor: pointer;
-      transition: background-color 0.2s;
-    }
-    button:hover {
-      background-color: #4cae4c;
-    }
+    .btn-preset { background: #e6f5f3; color: #0f5f59; border-color: #99d6d0; font-size: 0.79rem; padding: 7px 9px; }
+    .btn-warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; font-size: 0.79rem; padding: 7px 9px; }
+    .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+    .toggle-row input { width: 16px; height: 16px; accent-color: #0f766e; margin: 0; }
     #output {
-      background-color: #e9f7df;
-      padding: 15px;
-      border-radius: 5px;
-      font-size: 13px; /* Smaller font for more text */
-      margin-top: 10px; /* Reduced margin */
-      border: 1px solid #d0e9c6;
-      flex-shrink: 1; /* Allow output to shrink if needed */
-      overflow-y: auto; /* Scroll if text is long */
-      word-wrap: break-word; /* Wrap long sequences */
-      min-height: 100px; /* Ensure minimum height */
+      background: linear-gradient(160deg, #ecfdf5, #f0fdfa);
+      padding: 12px 13px; border-radius: 12px;
+      font-size: 0.81rem; border: 1px solid #a7f3d0;
+      overflow-wrap: anywhere; line-height: 1.55;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
     }
-    #output p {
-        margin: 5px 0; /* Tighter spacing */
+    #output p { margin: 4px 0; }
+    #output .lbl { font-weight: 700; color: #065f46; }
+    #output .mono { font-family: ui-monospace, monospace; font-size: 0.79rem; }
+    #stopNote { color: #b91c1c; font-weight: 700; font-size: 0.8rem; margin-top: 4px; }
+    #legend {
+      padding: 11px 13px; background: #f8fbfc;
+      border: 1px solid #cbd9de; border-radius: 12px;
+      font-size: 0.78rem; line-height: 1.5;
     }
-    #output span:first-child {
-      font-weight: bold;
-      color: #3c763d;
-      min-width: 150px; /* Adjust alignment */
-      display: inline-block;
+    #legend h2 { margin: 0 0 7px; font-size: 0.86rem; text-align: center; color: #0f4c5c; }
+    .legend-item { display: flex; align-items: center; margin-bottom: 4px; }
+    .legend-dot { width: 11px; height: 11px; border-radius: 50%; margin-right: 7px; border: 1px solid rgba(0,0,0,0.2); flex-shrink: 0; }
+    .legend-ribbon { display: inline-block; width: 16px; height: 6px; border-radius: 999px; margin-right: 7px; background: linear-gradient(90deg, rgba(20, 184, 166, 0.55), rgba(45, 212, 191, 0.95)); border: 1px solid rgba(13, 148, 136, 0.55); flex-shrink: 0; }
+    #canvasHint {
+      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 15; pointer-events: none; white-space: nowrap;
+      padding: 6px 14px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em;
+      color: #0f3a44;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.84), rgba(241, 248, 250, 0.72));
+      border: 1px solid rgba(15, 76, 92, 0.18);
+      backdrop-filter: blur(12px) saturate(145%);
+      -webkit-backdrop-filter: blur(12px) saturate(145%);
+      box-shadow: 0 8px 22px rgba(15, 41, 48, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.7);
     }
-     #legend {
-        margin-top: 15px;
-        padding: 10px;
-        background-color: #fafafa;
-        border: 1px solid #ddd;
-        border-radius: 5px;
-        font-size: 12px; /* Smaller legend font */
-        line-height: 1.5; /* Adjust line height */
-        flex-shrink: 0; /* Prevent legend from shrinking */
+    #tooltip {
+      position: absolute; pointer-events: none; z-index: 20;
+      padding: 9px 12px; border-radius: 10px; font-size: 0.82rem;
+      background: rgba(12, 22, 34, 0.9); color: #f8fafc;
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 22px rgba(2, 6, 23, 0.35);
+      display: none; max-width: 248px; line-height: 1.45;
     }
-    #legend h2 {
-        text-align: center;
-        margin-top: 0;
-        margin-bottom: 8px; /* Reduced margin */
-        color: #555;
-        font-size: 14px; /* Adjust size */
+    html.dark body { background-color: #0c1620; color: #edf6f7; }
+    html.dark .sidebar { background: linear-gradient(180deg, #12212b 0%, #0e1a23 100%); color: #edf6f7; border-right-color: #243947; box-shadow: 4px 0 28px rgba(2, 6, 23, 0.4); }
+    html.dark .main-content { background-color: #0c1620; }
+    html.dark h1, html.dark #legend h2 { color: #5eead4; }
+    html.dark label { color: #d6eaee; }
+    html.dark input[type="text"], html.dark select { background: #172834 !important; color: #edf6f7 !important; border-color: #314b5a !important; }
+    html.dark input[type="text"]:focus, html.dark select:focus { border-color: #2dd4bf !important; box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.18); }
+    html.dark .btn-primary { background: linear-gradient(135deg, #0d9488, #0f766e); color: #ffffff; box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35); }
+    html.dark .btn-preset { background: #153438; color: #99f6e4; border-color: #285f64; }
+    html.dark .btn-warn { background: #451a03; color: #fde68a; border-color: #92400e; }
+    html.dark #output { background: linear-gradient(160deg, #0f2928, #0e2226); border-color: #1f5c54; color: #e2f5f2; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+    html.dark #output .lbl { color: #5eead4; }
+    html.dark #stopNote { color: #fca5a5; }
+    html.dark #legend { background: #142530; border-color: #283f4d; color: #d5e4e8; }
+    html.dark #canvasHint {
+      color: #dff5f6;
+      background: linear-gradient(155deg, rgba(16, 30, 44, 0.84), rgba(10, 20, 32, 0.74));
+      border-color: rgba(148, 210, 224, 0.25);
+      box-shadow: 0 10px 26px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
-    .legend-item {
-        display: flex;
-        align-items: center;
-        margin-bottom: 3px; /* Tighter spacing */
-    }
-    .legend-color-box {
-        width: 11px; /* Slightly smaller */
-        height: 11px;
-        border-radius: 50%;
-        margin-right: 6px; /* Adjust spacing */
-        border: 1px solid #ccc; /* Add border for visibility */
-        flex-shrink: 0; /* Prevent shrinking */
-    }
-    .legend-path-info {
-        font-style: italic;
-        color: #666;
-        margin-top: 5px;
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; max-height: none; border-right: 0; border-bottom: 1px solid #d7e2e4; }
+      .main-content { min-height: 60vh; }
     }
   </style>
-<link rel="stylesheet" href="../../src/ui-theme.css">
-<script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
+  <link rel="stylesheet" href="../../src/ui-theme.css">
+  <script defer src="../../src/ui-theme.js"></script>
+  <link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 </head>
 <body>
-
   <div class="sidebar">
-    <h1>DNA轉換成胺基酸序列與3D結構示意</h1>
-    <label for="dna">輸入DNA編碼股序列：</label>
-    <input type="text" id="dna" placeholder="例如：TTTGCTTCAACT (會自動移除ATCG以外字元)" />
-    <button onclick="convert()">轉換</button>
+    <h1>DNA 轉錄與轉譯 · 3D 多肽結構</h1>
 
-    <div id="output">
-      <p><span>處理後DNA序列：</span><span id="cleanedDnaDisplay"></span></p>
-      <p><span>mRNA序列：</span><span id="mrna"></span></p>
-      <p><span>胺基酸序列（英文縮寫）：</span><span id="aminoAcidsFull"></span></p>
-      <p><span>胺基酸序列（縮寫字母）：</span><span id="aminoAcidsShort"></span></p>
-      <p><span>胺基酸序列（中文名稱）：</span><span id="aminoAcidsChinese"></span></p>
+    <label for="strandMode">輸入股類型（Strand）：</label>
+    <select id="strandMode">
+      <option value="template" selected>3'→5' 模板鏈 (template strand, 預設)</option>
+      <option value="coding">5'→3' 編碼鏈 (coding strand)</option>
+    </select>
+
+    <label for="dna">DNA 序列：</label>
+    <input type="text" id="dna" placeholder="例如：TACCACCACGAACTCGAGGTTATT" />
+
+    <label class="toggle-row">
+      <input type="checkbox" id="startAtAug" checked />
+      從首個 AUG 起始密碼子開始轉譯
+    </label>
+
+    <div class="row">
+      <button class="btn btn-primary" id="convertBtn">轉錄並繪製 3D 結構</button>
+    </div>
+    <div class="row">
+      <button class="btn btn-preset" id="presetNormal">正常 HbA 片段</button>
+      <button class="btn btn-warn" id="presetSickle">鐮狀細胞突變 (CTC→CAC)</button>
+      <button class="btn btn-preset" id="presetHelix">多肽折疊示範</button>
     </div>
 
-    <!-- Legend for 3D View -->
+    <div id="output">
+      <p><span class="lbl">3'→5' 模板鏈：</span><span class="mono" id="templateDna"></span></p>
+      <p><span class="lbl">5'→3' 編碼鏈：</span><span class="mono" id="codingDna"></span></p>
+      <p><span class="lbl">5'→3' mRNA 密碼子：</span><span class="mono" id="mrna"></span></p>
+      <p><span class="lbl">胺基酸序列（英文）：</span><span id="aminoAcidsFull"></span></p>
+      <p><span class="lbl">胺基酸序列（單字母）：</span><span class="mono" id="aminoAcidsShort"></span></p>
+      <p><span class="lbl">胺基酸序列（中文）：</span><span id="aminoAcidsChinese"></span></p>
+      <p id="stopNote"></p>
+    </div>
+
     <div id="legend">
-        <h2>3D結構圖例</h2>
-        <div class="legend-item">
-            <span class="legend-color-box" style="background-color: #4682B4;"></span> 親水性 (Hydrophilic)
-        </div>
-        <div class="legend-item">
-            <span class="legend-color-box" style="background-color: #FFB347;"></span> 疏水性 (Hydrophobic)
-        </div>
-        <div class="legend-item">
-            <span class="legend-color-box" style="background-color: #808080;"></span> 中性/特殊 (Neutral/Special)
-        </div>
-         <div class="legend-item">
-            <span class="legend-color-box" style="background-color: #DC143C;"></span> 終止 (Stop)
-        </div>
-         <div class="legend-item">
-            <span style="display: inline-block; width: 12px; height: 4px; background-color: #555555; margin-right: 8px; vertical-align: middle;"></span> 胜肽鍵 (Peptide Bond)
-        </div>
-        <div class="legend-path-info">
-            路徑形狀示意 (相同序列結果固定)：<br> <!-- Added note about consistency -->
-            - 隨機彎曲: 無規捲曲 (Coil)<br>
-            - 螺旋狀: α-螺旋 (Alpha Helix)<br>
-            - 較直線段: β-摺疊 (Beta Sheet)
-        </div>
-        <p style="font-size: 12px; text-align: center; margin-top: 8px;">使用滑鼠拖曳旋轉、滾輪縮放</p>
+      <h2>3D 結構圖例（疏水核心吸引啟發式折疊）</h2>
+      <div class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span>親水性 (Hydrophilic) — 傾向朝向外側水環境</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>疏水性 (Hydrophobic) — 傾向向內聚集成疏水核心</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#94a3b8"></span>中性 / 特殊（Gly / Pro）</div>
+      <div class="legend-item"><span style="display:inline-block;width:14px;height:4px;background:#64748b;margin-right:7px;border-radius:2px"></span>肽鍵 (Peptide Bond)</div>
+      <div class="legend-item"><span class="legend-ribbon"></span>多肽主鏈絲帶（N-端 → C-端 合成方向）</div>
+      <div style="margin-top:5px;font-size:0.75rem;opacity:0.85">終止密碼子（UAA/UAG/UGA）會招募釋放因子並終止轉譯，<b>不形成胺基酸球體與肽鍵</b>。拖曳旋轉、滾輪縮放；滑過或點擊殘基查看詳情。</div>
     </div>
   </div>
 
   <div class="main-content">
-      <canvas id="peptideCanvas"></canvas>
+    <canvas id="peptideCanvas"></canvas>
+    <div id="canvasHint">拖曳旋轉 · 滾輪縮放 · 懸停檢視胺基酸</div>
+    <div id="tooltip"></div>
   </div>
 
-  <!-- Include Three.js library and OrbitControls -->
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.162.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.162.0/examples/jsm/"
-      }
-    }
-  </script>
-
   <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import * as THREE from 'https://esm.sh/three@0.162.0';
+    import { OrbitControls } from 'https://esm.sh/three@0.162.0/examples/jsm/controls/OrbitControls.js';
 
-    // --- Codon Table (with property) ---
     const codonTable = {
-        // Hydrophilic (Polar or Charged) - Blue: #4682B4
-        "UCA": {short: "S", full: "Ser", chinese: "絲氨酸", property: "hydrophilic"}, "UCG": {short: "S", full: "Ser", chinese: "絲氨酸", property: "hydrophilic"}, "AGU": {short: "S", full: "Ser", chinese: "絲氨酸", property: "hydrophilic"}, "AGC": {short: "S", full: "Ser", chinese: "絲氨酸", property: "hydrophilic"}, "ACU": {short: "T", full: "Thr", chinese: "蘇氨酸", property: "hydrophilic"}, "ACC": {short: "T", full: "Thr", chinese: "蘇氨酸", property: "hydrophilic"}, "ACA": {short: "T", full: "Thr", chinese: "蘇氨酸", property: "hydrophilic"}, "ACG": {short: "T", full: "Thr", chinese: "蘇氨酸", property: "hydrophilic"}, "UGU": {short: "C", full: "Cys", chinese: "半胱氨酸", property: "hydrophilic"}, "UGC": {short: "C", full: "Cys", chinese: "半胱氨酸", property: "hydrophilic"}, "UAU": {short: "Y", full: "Tyr", chinese: "酪氨酸", property: "hydrophilic"}, "UAC": {short: "Y", full: "Tyr", chinese: "酪氨酸", property: "hydrophilic"}, "AAU": {short: "N", full: "Asn", chinese: "天冬酰胺", property: "hydrophilic"}, "AAC": {short: "N", full: "Asn", chinese: "天冬酰胺", property: "hydrophilic"}, "CAA": {short: "Q", full: "Gln", chinese: "谷氨酰胺", property: "hydrophilic"}, "CAG": {short: "Q", full: "Gln", chinese: "谷氨酰胺", property: "hydrophilic"}, "GAU": {short: "D", full: "Asp", chinese: "天冬氨酸", property: "hydrophilic"}, "GAC": {short: "D", full: "Asp", chinese: "天冬氨酸", property: "hydrophilic"}, "GAA": {short: "E", full: "Glu", chinese: "谷氨酸", property: "hydrophilic"}, "GAG": {short: "E", full: "Glu", chinese: "谷氨酸", property: "hydrophilic"}, "CAU": {short: "H", full: "His", chinese: "組氨酸", property: "hydrophilic"}, "CAC": {short: "H", full: "His", chinese: "組氨酸", property: "hydrophilic"}, "AAA": {short: "K", full: "Lys", chinese: "賴氨酸", property: "hydrophilic"}, "AAG": {short: "K", full: "Lys", chinese: "賴氨酸", property: "hydrophilic"}, "CGU": {short: "R", full: "Arg", chinese: "精氨酸", property: "hydrophilic"}, "CGC": {short: "R", full: "Arg", chinese: "精氨酸", property: "hydrophilic"}, "CGA": {short: "R", full: "Arg", chinese: "精氨酸", property: "hydrophilic"}, "CGG": {short: "R", full: "Arg", chinese: "精氨酸", property: "hydrophilic"}, "AGA": {short: "R", full: "Arg", chinese: "精氨酸", property: "hydrophilic"}, "AGG": {short: "R", full: "Arg", chinese: "精氨酸", property: "hydrophilic"},
-        // Hydrophobic (Nonpolar) - Orange: #FFB347
-        "UUU": {short: "F", full: "Phe", chinese: "苯丙氨酸", property: "hydrophobic"}, "UUC": {short: "F", full: "Phe", chinese: "苯丙氨酸", property: "hydrophobic"}, "UUA": {short: "L", full: "Leu", chinese: "亮氨酸", property: "hydrophobic"}, "UUG": {short: "L", full: "Leu", chinese: "亮氨酸", property: "hydrophobic"}, "CUU": {short: "L", full: "Leu", chinese: "亮氨酸", property: "hydrophobic"}, "CUC": {short: "L", full: "Leu", chinese: "亮氨酸", property: "hydrophobic"}, "CUA": {short: "L", full: "Leu", chinese: "亮氨酸", property: "hydrophobic"}, "CUG": {short: "L", full: "Leu", chinese: "亮氨酸", property: "hydrophobic"}, "AUU": {short: "I", full: "Ile", chinese: "異亮氨酸", property: "hydrophobic"}, "AUC": {short: "I", full: "Ile", chinese: "異亮氨酸", property: "hydrophobic"}, "AUA": {short: "I", full: "Ile", chinese: "異亮氨酸", property: "hydrophobic"}, "AUG": {short: "M", full: "Met", chinese: "甲硫氨酸", property: "hydrophobic"}, "GUU": {short: "V", full: "Val", chinese: "纈氨酸", property: "hydrophobic"}, "GUC": {short: "V", full: "Val", chinese: "纈氨酸", property: "hydrophobic"}, "GUA": {short: "V", full: "Val", chinese: "纈氨酸", property: "hydrophobic"}, "GUG": {short: "V", full: "Val", chinese: "纈氨酸", property: "hydrophobic"}, "GCU": {short: "A", full: "Ala", chinese: "丙氨酸", property: "hydrophobic"}, "GCC": {short: "A", full: "Ala", chinese: "丙氨酸", property: "hydrophobic"}, "GCA": {short: "A", full: "Ala", chinese: "丙氨酸", property: "hydrophobic"}, "GCG": {short: "A", full: "Ala", chinese: "丙氨酸", property: "hydrophobic"}, "UGG": {short: "W", full: "Trp", chinese: "色氨酸", property: "hydrophobic"},
-        // Neutral / Special - Gray: #808080
-        "UCU": {short: "S", full: "Ser", chinese: "絲氨酸", property: "hydrophilic"}, "UCC": {short: "S", full: "Ser", chinese: "絲氨酸", property: "hydrophilic"}, // Reclassified Ser as hydrophilic
-        "CCU": {short: "P", full: "Pro", chinese: "脯氨酸", property: "neutral"}, "CCC": {short: "P", full: "Pro", chinese: "脯氨酸", property: "neutral"}, "CCA": {short: "P", full: "Pro", chinese: "脯氨酸", property: "neutral"}, "CCG": {short: "P", full: "Pro", chinese: "脯氨酸", property: "neutral"}, "GGU": {short: "G", full: "Gly", chinese: "甘氨酸", property: "neutral"}, "GGC": {short: "G", full: "Gly", chinese: "甘氨酸", property: "neutral"}, "GGA": {short: "G", full: "Gly", chinese: "甘氨酸", property: "neutral"}, "GGG": {short: "G", full: "Gly", chinese: "甘氨酸", property: "neutral"},
-        // Stop Codons - Red: #DC143C
-        "UAA": {short: "Stop", full: "Stop", chinese: "終止", property: "stop"}, "UAG": {short: "Stop", full: "Stop", chinese: "終止", property: "stop"}, "UGA": {short: "Stop", full: "Stop", chinese: "終止", property: "stop"}
+      UCU:{short:"S",full:"Ser",chinese:"絲氨酸",property:"hydrophilic"},UCC:{short:"S",full:"Ser",chinese:"絲氨酸",property:"hydrophilic"},
+      UCA:{short:"S",full:"Ser",chinese:"絲氨酸",property:"hydrophilic"},UCG:{short:"S",full:"Ser",chinese:"絲氨酸",property:"hydrophilic"},
+      AGU:{short:"S",full:"Ser",chinese:"絲氨酸",property:"hydrophilic"},AGC:{short:"S",full:"Ser",chinese:"絲氨酸",property:"hydrophilic"},
+      ACU:{short:"T",full:"Thr",chinese:"蘇氨酸",property:"hydrophilic"},ACC:{short:"T",full:"Thr",chinese:"蘇氨酸",property:"hydrophilic"},
+      ACA:{short:"T",full:"Thr",chinese:"蘇氨酸",property:"hydrophilic"},ACG:{short:"T",full:"Thr",chinese:"蘇氨酸",property:"hydrophilic"},
+      UGU:{short:"C",full:"Cys",chinese:"半胱氨酸",property:"hydrophilic"},UGC:{short:"C",full:"Cys",chinese:"半胱氨酸",property:"hydrophilic"},
+      UAU:{short:"Y",full:"Tyr",chinese:"酪氨酸",property:"hydrophilic"},UAC:{short:"Y",full:"Tyr",chinese:"酪氨酸",property:"hydrophilic"},
+      AAU:{short:"N",full:"Asn",chinese:"天冬酰胺",property:"hydrophilic"},AAC:{short:"N",full:"Asn",chinese:"天冬酰胺",property:"hydrophilic"},
+      CAA:{short:"Q",full:"Gln",chinese:"谷氨酰胺",property:"hydrophilic"},CAG:{short:"Q",full:"Gln",chinese:"谷氨酰胺",property:"hydrophilic"},
+      GAU:{short:"D",full:"Asp",chinese:"天冬氨酸",property:"hydrophilic"},GAC:{short:"D",full:"Asp",chinese:"天冬氨酸",property:"hydrophilic"},
+      GAA:{short:"E",full:"Glu",chinese:"谷氨酸",property:"hydrophilic"},GAG:{short:"E",full:"Glu",chinese:"谷氨酸",property:"hydrophilic"},
+      CAU:{short:"H",full:"His",chinese:"組氨酸",property:"hydrophilic"},CAC:{short:"H",full:"His",chinese:"組氨酸",property:"hydrophilic"},
+      AAA:{short:"K",full:"Lys",chinese:"賴氨酸",property:"hydrophilic"},AAG:{short:"K",full:"Lys",chinese:"賴氨酸",property:"hydrophilic"},
+      CGU:{short:"R",full:"Arg",chinese:"精氨酸",property:"hydrophilic"},CGC:{short:"R",full:"Arg",chinese:"精氨酸",property:"hydrophilic"},
+      CGA:{short:"R",full:"Arg",chinese:"精氨酸",property:"hydrophilic"},CGG:{short:"R",full:"Arg",chinese:"精氨酸",property:"hydrophilic"},
+      AGA:{short:"R",full:"Arg",chinese:"精氨酸",property:"hydrophilic"},AGG:{short:"R",full:"Arg",chinese:"精氨酸",property:"hydrophilic"},
+      UUU:{short:"F",full:"Phe",chinese:"苯丙氨酸",property:"hydrophobic"},UUC:{short:"F",full:"Phe",chinese:"苯丙氨酸",property:"hydrophobic"},
+      UUA:{short:"L",full:"Leu",chinese:"亮氨酸",property:"hydrophobic"},UUG:{short:"L",full:"Leu",chinese:"亮氨酸",property:"hydrophobic"},
+      CUU:{short:"L",full:"Leu",chinese:"亮氨酸",property:"hydrophobic"},CUC:{short:"L",full:"Leu",chinese:"亮氨酸",property:"hydrophobic"},
+      CUA:{short:"L",full:"Leu",chinese:"亮氨酸",property:"hydrophobic"},CUG:{short:"L",full:"Leu",chinese:"亮氨酸",property:"hydrophobic"},
+      AUU:{short:"I",full:"Ile",chinese:"異亮氨酸",property:"hydrophobic"},AUC:{short:"I",full:"Ile",chinese:"異亮氨酸",property:"hydrophobic"},
+      AUA:{short:"I",full:"Ile",chinese:"異亮氨酸",property:"hydrophobic"},AUG:{short:"M",full:"Met",chinese:"甲硫氨酸（起始）",property:"hydrophobic"},
+      GUU:{short:"V",full:"Val",chinese:"纈氨酸",property:"hydrophobic"},GUC:{short:"V",full:"Val",chinese:"纈氨酸",property:"hydrophobic"},
+      GUA:{short:"V",full:"Val",chinese:"纈氨酸",property:"hydrophobic"},GUG:{short:"V",full:"Val",chinese:"纈氨酸",property:"hydrophobic"},
+      GCU:{short:"A",full:"Ala",chinese:"丙氨酸",property:"hydrophobic"},GCC:{short:"A",full:"Ala",chinese:"丙氨酸",property:"hydrophobic"},
+      GCA:{short:"A",full:"Ala",chinese:"丙氨酸",property:"hydrophobic"},GCG:{short:"A",full:"Ala",chinese:"丙氨酸",property:"hydrophobic"},
+      UGG:{short:"W",full:"Trp",chinese:"色氨酸",property:"hydrophobic"},
+      CCU:{short:"P",full:"Pro",chinese:"脯氨酸",property:"neutral"},CCC:{short:"P",full:"Pro",chinese:"脯氨酸",property:"neutral"},
+      CCA:{short:"P",full:"Pro",chinese:"脯氨酸",property:"neutral"},CCG:{short:"P",full:"Pro",chinese:"脯氨酸",property:"neutral"},
+      GGU:{short:"G",full:"Gly",chinese:"甘氨酸",property:"neutral"},GGC:{short:"G",full:"Gly",chinese:"甘氨酸",property:"neutral"},
+      GGA:{short:"G",full:"Gly",chinese:"甘氨酸",property:"neutral"},GGG:{short:"G",full:"Gly",chinese:"甘氨酸",property:"neutral"},
+      UAA:{short:"Stop",full:"Stop",chinese:"終止",property:"stop"},UAG:{short:"Stop",full:"Stop",chinese:"終止",property:"stop"},UGA:{short:"Stop",full:"Stop",chinese:"終止",property:"stop"}
     };
 
-    // --- Global Variables for Three.js ---
-    let scene, camera, renderer, controls, peptideGroup;
+    const complementDna = { A:'T', T:'A', C:'G', G:'C' };
+    const transcribeBase = { A:'U', T:'A', C:'G', G:'C' };
+    const colors = { hydrophilic: 0x3b82f6, hydrophobic: 0xf59e0b, neutral: 0x94a3b8, bond: 0x64748b };
+    const emissiveTint = { hydrophilic: 0x1d4ed8, hydrophobic: 0xb45309, neutral: 0x475569 };
+
     const canvas = document.getElementById('peptideCanvas');
     const mainContent = document.querySelector('.main-content');
+    const tooltip = document.getElementById('tooltip');
+    let scene, camera, renderer, controls, peptideGroup, hemiLight;
+    const residueMeshes = [];
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
 
-    // --- Color Mapping ---
-    const colors = {
-        hydrophilic: 0x4682B4, // Steel Blue
-        hydrophobic: 0xFFB347, // Pastel Orange
-        neutral: 0x808080,     // Gray
-        stop: 0xDC143C,         // Crimson Red
-        bond: 0x555555         // Dark Gray for bonds
+    function syncSceneBg() {
+      if (!scene) return;
+      const dark = document.documentElement.classList.contains('dark');
+      scene.background = new THREE.Color(dark ? 0x0c1620 : 0xeaf1f4);
+      if (hemiLight) {
+        hemiLight.color.setHex(dark ? 0xdbeafe : 0xf0f9ff);
+        hemiLight.groundColor.setHex(dark ? 0x1e293b : 0x94a3b8);
+        hemiLight.intensity = dark ? 0.72 : 0.92;
+      }
+    }
+
+    function initThree() {
+      scene = new THREE.Scene();
+
+      const w = mainContent.clientWidth || 640;
+      const h = mainContent.clientHeight || 520;
+      camera = new THREE.PerspectiveCamera(50, w / h, 0.1, 1000);
+      camera.position.set(0, 4, 14);
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.1;
+      if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) {
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+      }
+
+      // 3-point molecular studio lighting rig
+      hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x334155, 0.85);
+      scene.add(hemiLight);
+      const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.45);
+      keyLight.position.set(8, 14, 12);
+      scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.95);
+      rimLight.position.set(-10, 6, -12);
+      scene.add(rimLight);
+      const fillLight = new THREE.DirectionalLight(0xcbd5e1, 0.36);
+      fillLight.position.set(-8, -10, 8);
+      scene.add(fillLight);
+
+      syncSceneBg();
+      new MutationObserver(syncSceneBg).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+
+      peptideGroup = new THREE.Group();
+      scene.add(peptideGroup);
+
+      window.addEventListener('resize', onResize);
+      new ResizeObserver(() => requestAnimationFrame(onResize)).observe(mainContent);
+      canvas.addEventListener('pointermove', (e) => showTooltip(e, false));
+      canvas.addEventListener('click', (e) => showTooltip(e, true));
+      canvas.addEventListener('pointerleave', () => { tooltip.style.display = 'none'; });
+      animate();
+    }
+
+    function showTooltip(e, lock) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(residueMeshes, false);
+      if (hits.length > 0) {
+        const d = hits[0].object.userData;
+        const propLabel = { hydrophilic:'親水性（偏向外側）', hydrophobic:'疏水性（偏向核心）', neutral:'中性 / 特殊' }[d.info.property] || '';
+        tooltip.innerHTML = `<b>#${d.index + 1} ${d.info.full} (${d.info.short}) · ${d.info.chinese}</b><br>密碼子：<code>${d.codon}</code><br>${propLabel}`;
+        tooltip.style.left = `${Math.min(rect.width - 210, e.clientX - rect.left + 12)}px`;
+        tooltip.style.top = `${Math.max(8, e.clientY - rect.top - 12)}px`;
+        tooltip.style.display = 'block';
+      } else if (!lock) {
+        tooltip.style.display = 'none';
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    function onResize() {
+      const w = Math.max(mainContent.clientWidth || 640, 200);
+      const h = Math.max(mainContent.clientHeight || 520, 240);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+    }
+
+    function createTerminusSprite(text, bg, border, fg) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 96;
+      const g = c.getContext('2d');
+      const r = 24;
+      g.beginPath();
+      g.moveTo(8 + r, 12);
+      g.lineTo(248 - r, 12);
+      g.quadraticCurveTo(248, 12, 248, 12 + r);
+      g.lineTo(248, 84 - r);
+      g.quadraticCurveTo(248, 84, 248 - r, 84);
+      g.lineTo(8 + r, 84);
+      g.quadraticCurveTo(8, 84, 8, 84 - r);
+      g.lineTo(8, 12 + r);
+      g.quadraticCurveTo(8, 12, 8 + r, 12);
+      g.closePath();
+      g.fillStyle = bg;
+      g.fill();
+      g.lineWidth = 4;
+      g.strokeStyle = border;
+      g.stroke();
+      g.font = 'bold 34px "Noto Sans TC", system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillStyle = fg;
+      g.fillText(text, 128, 49);
+      const tex = new THREE.CanvasTexture(c);
+      if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(1.85, 0.7, 1);
+      return sprite;
+    }
+
+    function disposePeptideGroup() {
+      const disposedGeos = new Set();
+      const disposedMats = new Set();
+      peptideGroup.traverse(obj => {
+        if (obj.geometry && !disposedGeos.has(obj.geometry)) {
+          disposedGeos.add(obj.geometry);
+          obj.geometry.dispose();
+        }
+        if (obj.material && !disposedMats.has(obj.material)) {
+          disposedMats.add(obj.material);
+          obj.material.map?.dispose?.();
+          obj.material.dispose();
+        }
+      });
+      peptideGroup.clear();
+    }
+
+    function mulberry32(a) {
+      return () => {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+    function simpleHash(str) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) h = ((h << 5) - h) + str.charCodeAt(i) | 0;
+      return h;
+    }
+
+    function drawPeptide(residues, rng) {
+      disposePeptideGroup();
+      residueMeshes.length = 0;
+      if (!residues.length) return;
+
+      // shortcut: deterministic hydrophobic-core attraction along open helical backbone rather than MD
+      const bondDist = 1.45;
+      const sphereR = 0.44;
+      const positions = [new THREE.Vector3(0, 0, 0)];
+      for (let i = 1; i < residues.length; i++) {
+        const prev = positions[i - 1];
+        const aa = residues[i].info;
+        const center = new THREE.Vector3();
+        positions.forEach(p => center.add(p));
+        center.divideScalar(positions.length);
+
+        // Open 3D helical progression ensures backbone never folds back onto prev
+        const theta = i * 1.45;
+        const stepDir = new THREE.Vector3(0.72, Math.sin(theta) * 0.62, Math.cos(theta) * 0.62);
+        const toCenter = center.clone().sub(prev);
+        if (toCenter.lengthSq() > 0.04) {
+          toCenter.normalize();
+          if (aa.property === 'hydrophobic') stepDir.addScaledVector(toCenter, 0.36);
+          else if (aa.property === 'hydrophilic') stepDir.addScaledVector(toCenter, -0.32);
+        }
+        stepDir.add(new THREE.Vector3((rng() - 0.5) * 0.25, (rng() - 0.5) * 0.25, (rng() - 0.5) * 0.25));
+        if (stepDir.lengthSq() < 1e-4) stepDir.set(1, 0.3, 0.2);
+        stepDir.normalize();
+
+        let next = prev.clone().addScaledVector(stepDir, bondDist);
+        // Steric repulsion against earlier non-adjacent residues (skip prev = i - 1!)
+        for (let j = 0; j < i - 1; j++) {
+          const diff = next.clone().sub(positions[j]);
+          const d = diff.length();
+          if (d < 1.15 && d > 1e-4) next.addScaledVector(diff.divideScalar(d), 1.15 - d);
+        }
+        const delta = next.clone().sub(prev);
+        if (delta.lengthSq() < 1e-4) delta.set(0.8, 0.4, 0.4);
+        next.copy(prev).add(delta.normalize().multiplyScalar(bondDist));
+        positions.push(next);
+      }
+
+      const sphereGeo = new THREE.SphereGeometry(sphereR, 28, 22);
+      const bondGeo = new THREE.CylinderGeometry(0.105, 0.105, 1, 16);
+      const bondMat = new THREE.MeshPhysicalMaterial({
+        color: colors.bond, roughness: 0.28, metalness: 0.22, clearcoat: 0.35, clearcoatRoughness: 0.22
+      });
+      const residueMats = {};
+      ['hydrophilic', 'hydrophobic', 'neutral'].forEach(prop => {
+        residueMats[prop] = new THREE.MeshPhysicalMaterial({
+          color: colors[prop],
+          emissive: emissiveTint[prop],
+          emissiveIntensity: 0.14,
+          roughness: 0.28,
+          metalness: 0.08,
+          clearcoat: 0.35,
+          clearcoatRoughness: 0.2
+        });
+      });
+
+      residues.forEach((item, i) => {
+        const mat = residueMats[item.info.property] || residueMats.neutral;
+        const mesh = new THREE.Mesh(sphereGeo, mat);
+        mesh.position.copy(positions[i]);
+        mesh.userData = { info: item.info, codon: item.codon, index: i };
+        peptideGroup.add(mesh);
+        residueMeshes.push(mesh);
+
+        if (i > 0) {
+          const v = positions[i].clone().sub(positions[i - 1]);
+          const len = v.length();
+          const cyl = new THREE.Mesh(bondGeo, bondMat);
+          cyl.scale.set(1, len, 1);
+          cyl.position.copy(positions[i - 1]).addScaledVector(v, 0.5);
+          cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize());
+          peptideGroup.add(cyl);
+        }
+      });
+
+      if (positions.length >= 2) {
+        const backboneCurve = new THREE.CatmullRomCurve3(positions);
+        const backboneGeo = new THREE.TubeGeometry(backboneCurve, Math.max(24, positions.length * 14), 0.18, 14, false);
+        const backboneMat = new THREE.MeshPhysicalMaterial({
+          color: 0x2dd4bf,
+          emissive: 0x14b8a6,
+          emissiveIntensity: 0.42,
+          roughness: 0.22,
+          metalness: 0.05,
+          clearcoat: 0.5,
+          transparent: true,
+          opacity: 0.32,
+          depthWrite: false
+        });
+        peptideGroup.add(new THREE.Mesh(backboneGeo, backboneMat));
+      }
+
+      // Crisp N-terminus / C-terminus directional badges
+      const nLabel = createTerminusSprite('N-端 (NH₃⁺)', 'rgba(13, 148, 136, 0.92)', '#5eead4', '#f0fdfa');
+      const cLabel = createTerminusSprite('C-端 (COO⁻)', 'rgba(190, 24, 93, 0.9)', '#f9a8d4', '#fdf2f8');
+      if (positions.length >= 2) {
+        const startDir = positions[1].clone().sub(positions[0]).normalize();
+        const endDir = positions[positions.length - 1].clone().sub(positions[positions.length - 2]).normalize();
+        nLabel.position.copy(positions[0]).addScaledVector(startDir, -0.85).add(new THREE.Vector3(0, 0.62, 0));
+        cLabel.position.copy(positions[positions.length - 1]).addScaledVector(endDir, 0.85).add(new THREE.Vector3(0, 0.62, 0));
+      } else {
+        nLabel.position.copy(positions[0]).add(new THREE.Vector3(-0.9, 0.72, 0));
+        cLabel.position.copy(positions[0]).add(new THREE.Vector3(0.9, 0.72, 0));
+      }
+      peptideGroup.add(nLabel, cLabel);
+
+      const box = new THREE.Box3().setFromObject(peptideGroup);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z, 2);
+      const dist = (maxDim / (2 * Math.tan((camera.fov * Math.PI) / 360))) * 1.65;
+      camera.position.set(center.x + maxDim * 0.25, center.y + maxDim * 0.22, center.z + dist);
+      controls.target.copy(center);
+      controls.update();
+    }
+
+    function convert() {
+      const raw = document.getElementById('dna').value.toUpperCase().replace(/[^ATCG]/g, '');
+      const strandMode = document.getElementById('strandMode').value;
+      const startAtAug = document.getElementById('startAtAug').checked;
+      if (!raw) return;
+
+      const template = strandMode === 'template' ? raw : raw.split('').map(b => complementDna[b]).join('');
+      const coding = strandMode === 'coding' ? raw : raw.split('').map(b => complementDna[b]).join('');
+      const fullMrna = template.split('').map(b => transcribeBase[b]).join('');
+
+      let startIdx = 0;
+      if (startAtAug) {
+        const idx = fullMrna.indexOf('AUG');
+        startIdx = idx >= 0 ? idx : 0;
+      }
+      const codingMrna = fullMrna.slice(startIdx);
+
+      const residues = [];
+      let hitStopCodon = null;
+      for (let i = 0; i + 2 < codingMrna.length; i += 3) {
+        const codon = codingMrna.slice(i, i + 3);
+        const info = codonTable[codon];
+        if (!info) continue;
+        if (info.property === 'stop') {
+          hitStopCodon = codon;
+          break; // Stop codon recruits release factors — NO amino acid sphere/bond added!
+        }
+        residues.push({ codon, info });
+      }
+
+      document.getElementById('templateDna').textContent = "3'-" + template + "-5'";
+      document.getElementById('codingDna').textContent = "5'-" + coding + "-3'";
+      document.getElementById('mrna').textContent = "5'-" + (codingMrna.match(/.{1,3}/g) || []).join(' ') + "-3'";
+      document.getElementById('aminoAcidsFull').textContent = residues.map(r => r.info.full).join(' - ') || '（無）';
+      document.getElementById('aminoAcidsShort').textContent = residues.map(r => r.info.short).join('') || '（無）';
+      document.getElementById('aminoAcidsChinese').textContent = residues.map(r => r.info.chinese).join(' - ') || '（無）';
+      document.getElementById('stopNote').textContent = hitStopCodon
+        ? `⛔ 已於終止密碼子 ${hitStopCodon} 處終止轉譯（釋放因子結合，不編碼胺基酸，故 3D 模型不繪製終止球體或肽鍵）。`
+        : '';
+
+      drawPeptide(residues, mulberry32(simpleHash(codingMrna)));
+    }
+
+    // Default HbA beta-globin N-terminal template strand (3'->5'): Met-Val-His-Leu-Thr-Pro-Glu-Glu + Stop(ATT->UAA)
+    const HBA_NORMAL_TEMPLATE = 'TACCACGTGGACTGAGGACTCCTCATT';
+    const HBA_SICKLE_TEMPLATE = 'TACCACGTGGACTGAGGACACCTCATT'; // CTC -> CAC (Glu -> Val!)
+    const HELIX_DEMO_TEMPLATE = 'TACCGACGGTTTCGTAAACGAATTAAGCGAATTCTGCAAGTCAGACTTATT';
+
+    document.getElementById('convertBtn').onclick = convert;
+    document.getElementById('strandMode').onchange = convert;
+    document.getElementById('startAtAug').onchange = convert;
+    document.getElementById('dna').addEventListener('keypress', e => { if (e.key === 'Enter') { e.preventDefault(); convert(); } });
+    document.getElementById('presetNormal').onclick = () => {
+      document.getElementById('strandMode').value = 'template';
+      document.getElementById('dna').value = HBA_NORMAL_TEMPLATE;
+      convert();
+    };
+    document.getElementById('presetSickle').onclick = () => {
+      document.getElementById('strandMode').value = 'template';
+      document.getElementById('dna').value = HBA_SICKLE_TEMPLATE;
+      convert();
+    };
+    document.getElementById('presetHelix').onclick = () => {
+      document.getElementById('strandMode').value = 'template';
+      document.getElementById('dna').value = HELIX_DEMO_TEMPLATE;
+      convert();
     };
 
-    // --- Seedable Pseudo-Random Number Generator (Mulberry32) ---
-    function mulberry32(a) {
-        return function() {
-          var t = a += 0x6D2B79F5;
-          t = Math.imul(t ^ t >>> 15, t | 1);
-          t ^= t + Math.imul(t ^ t >>> 7, t | 61);
-          return ((t ^ t >>> 14) >>> 0) / 4294967296;
-        }
-    }
-
-    // --- Simple String Hash Function (for seeding) ---
-    function simpleHash(str) {
-        let hash = 0;
-        if (str.length === 0) return hash;
-        for (let i = 0; i < str.length; i++) {
-            const char = str.charCodeAt(i);
-            hash = ((hash << 5) - hash) + char;
-            hash |= 0; // Convert to 32bit integer
-        }
-        return hash;
-    }
-
-    // --- Initialize Three.js Scene ---
-    function initThree() {
-        scene = new THREE.Scene();
-        scene.background = new THREE.Color(0xeeeeee); // Light gray background
-
-        const aspectRatio = mainContent.clientWidth / mainContent.clientHeight;
-        camera = new THREE.PerspectiveCamera(75, aspectRatio, 0.1, 1000);
-        camera.position.z = 15; // Start further back
-        camera.position.y = 5;
-
-        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
-        renderer.setSize(mainContent.clientWidth, mainContent.clientHeight);
-        renderer.setPixelRatio(window.devicePixelRatio); // For sharper rendering on high DPI screens
-
-        // Lights
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6); // Softer ambient light
-        scene.add(ambientLight);
-        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
-        directionalLight.position.set(5, 10, 7.5);
-        scene.add(directionalLight);
-
-        // Controls
-        controls = new OrbitControls(camera, renderer.domElement);
-        controls.enableDamping = true; // Smooths out the controls
-        controls.dampingFactor = 0.1;
-        controls.screenSpacePanning = false; // Pan in plane parallel to camera
-
-        // Group to hold peptide chain objects
-        peptideGroup = new THREE.Group();
-        scene.add(peptideGroup);
-
-        // Handle window resize
-        window.addEventListener('resize', onWindowResize, false);
-
-        // Start animation loop
-        animate();
-    }
-
-    // --- Animation Loop ---
-    function animate() {
-        requestAnimationFrame(animate);
-        controls.update(); // Only required if controls.enableDamping or controls.autoRotate are set to true
-        renderer.render(scene, camera);
-    }
-
-    // --- Resize Handler ---
-    function onWindowResize() {
-        const width = mainContent.clientWidth;
-        const height = mainContent.clientHeight;
-
-        camera.aspect = width / height;
-        camera.updateProjectionMatrix();
-        renderer.setSize(width, height);
-    }
-
-    // --- Draw Peptide Structure in 3D (Now accepts a PRNG) ---
-    function drawPeptideStructure3D(aminoAcidsData, seededRandom) { // Added seededRandom parameter
-        // Clear previous peptide model
-        peptideGroup.clear(); // Remove all children from the group
-
-        if (!aminoAcidsData || aminoAcidsData.length === 0) {
-            renderer.render(scene, camera); // Render the empty scene
-            return; // Nothing to draw
-        }
-
-        // If no PRNG provided (e.g., initial call), use Math.random (non-deterministic)
-        // This shouldn't happen with the current flow but acts as a fallback.
-        const randomFunc = seededRandom || Math.random;
-
-        const sphereRadius = 0.5;
-        const bondRadius = 0.1;
-        const bondDistance = 1.5; // Distance between sphere centers
-
-        let currentPosition = new THREE.Vector3(0, 0, 0);
-        let previousPosition = new THREE.Vector3(0, 0, 0);
-
-        // --- Structure Generation State ---
-        let currentStructure = 'coil'; // 'coil', 'helix', 'sheet'
-        let remainingInStructure = 0;
-        let direction = new THREE.Vector3(1, 0, 0); // Initial direction
-        let helixAxis = new THREE.Vector3(0, 1, 0); // Axis for helix rotation
-        const helixAngleStep = Math.PI / 3; // Angle per residue in helix (adjust for tightness)
-        const tempVec = new THREE.Vector3(); // Reusable vector for calculations
-        const tempVec2 = new THREE.Vector3(); // Another reusable vector
-
-        // Helper function to get a random integer using the provided PRNG
-        function getRandomInt(min, max, rng) { // Added rng parameter
-            min = Math.ceil(min);
-            max = Math.floor(max);
-            return Math.floor(rng() * (max - min + 1)) + min;
-        }
-
-        // Helper function for random vector component using the provided PRNG
-        function randomComponent(rng) {
-            return rng() - 0.5;
-        }
-
-        for (let i = 0; i < aminoAcidsData.length; i++) {
-            const aa = aminoAcidsData[i];
-            const color = colors[aa.property] || colors.neutral;
-
-            // --- Determine Structure Type ---
-            if (remainingInStructure <= 0) {
-                const rand = randomFunc(); // Use the seeded PRNG
-                if (rand < 0.25 && aminoAcidsData.length - i >= 5) { // Start Helix (25% chance, min length 5)
-                    currentStructure = 'helix';
-                    remainingInStructure = getRandomInt(5, 12, randomFunc); // Use seeded PRNG
-                    // Define helix axis roughly perpendicular to current direction
-                    tempVec.set(0, 1, 0); // Use Y axis as default 'up'
-                    if (Math.abs(direction.y) > 0.9) tempVec.set(1, 0, 0); // If direction is vertical, use X axis
-                    helixAxis.crossVectors(direction, tempVec).normalize();
-                    if (helixAxis.lengthSq() < 0.1) helixAxis.set(0, 1, 0); // Fallback if cross product fails
-
-                } else if (rand < 0.45 && aminoAcidsData.length - i >= 4) { // Start Sheet (20% chance, min length 4)
-                    currentStructure = 'sheet';
-                    remainingInStructure = getRandomInt(4, 10, randomFunc); // Use seeded PRNG
-                    // Sheet direction will tend to persist, maybe slight curve
-                    // Use seeded random for the bend
-                    direction.add(tempVec2.set(randomComponent(randomFunc), randomComponent(randomFunc), randomComponent(randomFunc)).multiplyScalar(0.1)).normalize();
-
-                } else { // Default to Coil (55% chance or if near end)
-                    currentStructure = 'coil';
-                    remainingInStructure = getRandomInt(3, 8, randomFunc); // Use seeded PRNG
-                }
-                 // Ensure structure doesn't exceed remaining AAs
-                 remainingInStructure = Math.min(remainingInStructure, aminoAcidsData.length - i);
-            }
-
-
-            // --- Calculate Position based on Structure ---
-            if (i > 0) {
-                previousPosition.copy(currentPosition);
-
-                // Move base position forward
-                currentPosition.addScaledVector(direction, bondDistance);
-
-                // Apply structure-specific modifications to direction for the *next* step
-                switch (currentStructure) {
-                    case 'helix':
-                        // Rotate the direction vector around the helix axis
-                        direction.applyAxisAngle(helixAxis, helixAngleStep);
-                        // Optional: Add a slight drift to the helix axis itself over time (use seeded random)
-                        helixAxis.lerp(tempVec2.set(randomComponent(randomFunc), randomComponent(randomFunc), randomComponent(randomFunc)).normalize(), 0.05).normalize();
-                        break;
-                    case 'sheet':
-                        // Keep direction relatively stable, maybe slight random wobble (use seeded random)
-                        direction.add(tempVec2.set(randomComponent(randomFunc), randomComponent(randomFunc), randomComponent(randomFunc)).multiplyScalar(0.05)).normalize();
-                        break;
-                    case 'coil':
-                    default:
-                        // Apply larger random changes for coil (use seeded random)
-                        const axisY = new THREE.Vector3(0, 1, 0);
-                        const axisZ = new THREE.Vector3(0, 0, 1);
-                        direction.applyAxisAngle(axisY, (randomFunc() - 0.5) * 0.6); // Yaw
-                        direction.applyAxisAngle(axisZ, (randomFunc() - 0.5) * 0.6); // Pitch
-                        direction.normalize();
-                        // Occasionally make a bigger turn (use seeded random)
-                        if (randomFunc() < 0.1) {
-                             direction.applyAxisAngle(axisY, (randomFunc() - 0.5) * Math.PI / 2);
-                        }
-                        break;
-                }
-                direction.normalize(); // Ensure unit vector
-
-            } else {
-                 // First amino acid at origin
-                 currentPosition.set(0, 0, 0);
-                 previousPosition.set(0,0,0); // Initialize previous for first bond
-            }
-
-            // --- Create Amino Acid Sphere ---
-            const sphereGeometry = new THREE.SphereGeometry(sphereRadius, 16, 12);
-            const sphereMaterial = new THREE.MeshStandardMaterial({
-                color: color,
-                roughness: 0.5,
-                metalness: 0.1
-            });
-            const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
-            sphere.position.copy(currentPosition);
-            sphere.userData = { type: 'aminoAcid', info: aa, index: i, structure: currentStructure }; // Store structure type
-            peptideGroup.add(sphere);
-
-            // --- Create Peptide Bond (Cylinder) ---
-            if (i > 0) {
-                const bondVector = tempVec.subVectors(currentPosition, previousPosition); // Use tempVec
-                const bondLength = bondVector.length();
-                // Ensure bond length isn't zero (can happen with complex paths)
-                if (bondLength > 0.01) {
-                    const bondGeometry = new THREE.CylinderGeometry(bondRadius, bondRadius, bondLength, 8);
-                    const bondMaterial = new THREE.MeshStandardMaterial({
-                        color: colors.bond,
-                        roughness: 0.8,
-                        metalness: 0.0
-                    });
-                    const bondCylinder = new THREE.Mesh(bondGeometry, bondMaterial);
-
-                    // Position the cylinder halfway between the spheres
-                    bondCylinder.position.copy(previousPosition).addScaledVector(bondVector, 0.5);
-
-                    // Orient the cylinder
-                    bondCylinder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), bondVector.normalize());
-
-                    peptideGroup.add(bondCylinder);
-                }
-            }
-
-            remainingInStructure--; // Decrement counter
-        }
-
-        // --- Adjust Camera to Fit the Peptide ---
-        if (aminoAcidsData.length > 0) {
-            setTimeout(() => { // Use setTimeout to ensure bounding box is calculated correctly
-                const boundingBox = new THREE.Box3().setFromObject(peptideGroup);
-                const center = new THREE.Vector3();
-                const size = new THREE.Vector3();
-                boundingBox.getCenter(center);
-                boundingBox.getSize(size);
-
-                if (!isFinite(size.x) || !isFinite(size.y) || !isFinite(size.z) || size.lengthSq() === 0) {
-                    console.warn("Invalid bounding box size. Resetting camera.");
-                    size.set(1, 1, 1); // Minimal size
-                    center.set(0,0,0); // Center at origin
-                }
-
-                const maxDim = Math.max(size.x, size.y, size.z);
-                const fov = camera.fov * (Math.PI / 180);
-                let cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2));
-                cameraZ = Math.max(cameraZ, sphereRadius * 5); // Ensure minimum distance based on sphere size
-                cameraZ *= 1.6; // Add slightly more padding
-
-                const newCamPos = new THREE.Vector3(center.x + size.x / 5, center.y + size.y / 5, center.z + cameraZ); // Adjust offset slightly
-                camera.position.copy(newCamPos);
-                camera.lookAt(center);
-                controls.target.copy(center);
-                controls.update();
-            }, 0);
-        } else {
-            // Reset camera if no peptide
-            camera.position.set(0, 5, 15);
-            camera.lookAt(0, 0, 0);
-            controls.target.set(0, 0, 0);
-            controls.update();
-        }
-    }
-
-
-    // --- Original DNA/RNA Logic ---
-
-    function dnaToMrna(dna) {
-      // Assumes input dna is already cleaned and uppercase ATCG string
-      const dnaToMrnaMap = { 'A': 'A', 'T': 'U', 'C': 'C', 'G': 'G' };
-      return dna.split('').map(nucleotide => dnaToMrnaMap[nucleotide]).join('');
-    }
-
-    // --- Global convert function (accessible by button) ---
-    window.convert = function() {
-      const dnaInput = document.getElementById('dna').value; // Get raw input
-
-      // --- Clean the input ---
-      const cleanedDnaInput = dnaInput.replace(/[^ATCG]/gi, '');
-
-      // Display the cleaned DNA sequence in the output area
-      document.getElementById('cleanedDnaDisplay').textContent = cleanedDnaInput.toUpperCase(); // Show cleaned version
-
-      // Use the cleaned input for checks and processing
-      if (cleanedDnaInput.length === 0) {
-        alert("請輸入有效的DNA序列 (已自動移除空白、換行、'-'及無效字元)");
-        // Clear previous results if input becomes empty after cleaning
-        document.getElementById('mrna').textContent = '';
-        document.getElementById('aminoAcidsFull').textContent = '';
-        document.getElementById('aminoAcidsShort').textContent = '';
-        document.getElementById('aminoAcidsChinese').textContent = '';
-        drawPeptideStructure3D([]); // Clear 3D view (no PRNG needed here)
-        return;
-      }
-
-      // --- Generate Seed and PRNG ---
-      const seed = simpleHash(cleanedDnaInput);
-      const seededRandom = mulberry32(seed); // Create the PRNG instance for this conversion
-
-      // Process the cleaned DNA
-      const dna = cleanedDnaInput.toUpperCase(); // Ensure uppercase
-      const mrna = dnaToMrna(dna);
-      const aminoAcidsFull = [];
-      const aminoAcidsShort = [];
-      const aminoAcidsChinese = [];
-      const aminoAcidsData = []; // Array for 3D visualization data
-
-      for (let i = 0; i < mrna.length; i += 3) {
-        const codon = mrna.slice(i, i + 3);
-        // Ensure codon is complete (3 bases) before lookup
-        if (codon.length === 3) {
-            if (codonTable[codon]) {
-                const aaInfo = codonTable[codon];
-                aminoAcidsFull.push(aaInfo.full);
-                aminoAcidsShort.push(aaInfo.short);
-                aminoAcidsChinese.push(aaInfo.chinese);
-                aminoAcidsData.push(aaInfo);
-                if (aaInfo.property === 'stop') {
-                    break; // Stop translation and visualization
-                }
-            } else {
-                // Handle unknown codons
-                aminoAcidsFull.push("?");
-                aminoAcidsShort.push("?");
-                aminoAcidsChinese.push("未知");
-                aminoAcidsData.push({short: "?", full: "Unknown", chinese: "未知", property: "neutral"});
-            }
-        }
-         // If codon.length < 3, it's the end of sequence, ignore incomplete codon
-      }
-
-      // Display text results
-      document.getElementById('mrna').textContent = mrna;
-      document.getElementById('aminoAcidsFull').textContent = aminoAcidsFull.join("-");
-      document.getElementById('aminoAcidsShort').textContent = aminoAcidsShort.join("-");
-      document.getElementById('aminoAcidsChinese').textContent = aminoAcidsChinese.join("-");
-
-      // Draw the 3D structure using the seeded PRNG
-      drawPeptideStructure3D(aminoAcidsData, seededRandom); // Pass the PRNG instance
-    }
-
-    // --- Initialization ---
-    initThree(); // Set up the Three.js environment on load
-
-    // Optional: Trigger conversion on Enter key
-    document.getElementById('dna').addEventListener('keypress', function(event) {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            window.convert(); // Call the globally exposed function
-        }
-    });
-
-     // Optional: Draw empty or example on load
-     drawPeptideStructure3D([]); // Start empty (no PRNG needed)
-     // Clear output fields on load as well
-     document.getElementById('cleanedDnaDisplay').textContent = '';
-     document.getElementById('mrna').textContent = '';
-     document.getElementById('aminoAcidsFull').textContent = '';
-     document.getElementById('aminoAcidsShort').textContent = '';
-     document.getElementById('aminoAcidsChinese').textContent = '';
-
-     // Example on load:
-     // document.getElementById('dna').value = 'ATG'.repeat(5) + 'GCG'.repeat(10) + 'GTG'.repeat(8) + 'CCC'.repeat(5) + 'AAA'.repeat(12) + 'TAG';
-     // window.convert();
-
+    initThree();
+    document.getElementById('dna').value = HBA_NORMAL_TEMPLATE;
+    convert();
   </script>
 </body>
 </html>

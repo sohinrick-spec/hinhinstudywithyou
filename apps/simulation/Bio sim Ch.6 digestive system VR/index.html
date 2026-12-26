@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="style-modular.css">
 <link rel="stylesheet" href="../../../src/ui-theme.css">
 <script defer src="../../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="../readability.css">
+<link rel="stylesheet" href="../readability.css"><script defer src="../sim-shell.js"></script>
 </head>
 
 <body>
@@ -57,15 +57,133 @@
     <!-- 主题切换按钮 -->
     <button id="theme-switcher-btn" class="theme-switcher-btn" title="切換主題">🎨</button>
 
+    <!-- 可收合生理與生態探究 HUD（支援全 4 個主題） -->
+    <aside id="vr-hud" class="vr-hud" aria-label="生理與生態資訊">
+        <button type="button" id="vr-hud-toggle" class="vr-hud-toggle">
+            <span id="vr-hud-title">📊 生理／生態資訊</span>
+            <span id="vr-hud-caret">▾</span>
+        </button>
+        <div id="vr-hud-body" class="vr-hud-body"></div>
+    </aside>
+
     <!-- 动态加载主题和初始化 -->
     <script>
         // 可用的主题列表
         const AVAILABLE_THEMES = [
-            { id: 'digestive-system', name: '消化系統', emoji: '🫀' },
+            { id: 'digestive-system', name: '消化系統', emoji: '🍽️' },
             { id: 'plant-transport', name: '植物運輸', emoji: '🌿' },
             { id: 'respiratory-system', name: '呼吸系統', emoji: '🫁' },
             { id: 'ecosystem', name: '生態系', emoji: '🌍' }
         ];
+
+        const hudState = { themeId: 'digestive-system', sceneKey: '', bolus: 'starch', activity: 20, transp: 50 };
+
+        const DIGESTIVE_HUD = {
+            mouth: { ph: 7.0, label: '口腔', note: '牙齒咀嚼（物理消化）＋唾液澱粉酶開始分解澱粉為麥芽糖（化學消化）。', bolus: { starch: '麥芽糖產生（唾液澱粉酶）', protein: '未化學消化（僅咀嚼）', lipid: '未化學消化（僅咀嚼）' } },
+            pharynx: { ph: 7.0, label: '咽部', note: '吞嚥時會厭蓋住氣管入口，防止食團誤入呼吸道。', bolus: { starch: '食團通過（無新分泌）', protein: '食團通過', lipid: '食團通過' } },
+            esophagus: { ph: 7.0, label: '食道', note: '藉環肌與縱肌交替收縮（蠕動 Peristalsis）推送食團入胃。', bolus: { starch: '物理推送（無新消化）', protein: '物理推送', lipid: '物理推送' } },
+            stomach: { ph: 2.0, label: '胃', note: '胃酸 (HCl, pH ≈ 2) 殺菌並激活胃蛋白酶，令唾液澱粉酶失活。', bolus: { starch: '停止分解（pH 過低令澱粉酶變性）', protein: '胃蛋白酶分解為多肽（化學消化）', lipid: '未化學消化（攪動物理混合）' } },
+            small_intestine: { ph: 8.0, label: '小腸', note: '吸收核心：葡萄糖與氨基酸 → 微血管；脂肪酸與甘油 → 乳糜管 (Lacteal)。', bolus: { starch: '胰澱粉酶＋麥芽糖酶 → 葡萄糖', protein: '胰蛋白酶＋肽酶 → 氨基酸', lipid: '膽汁乳化（物理作用，非化學！）增大表面積 → 脂肪酶分解為脂肪酸＋甘油' } },
+            big_intestine: { ph: 7.0, label: '大腸', note: '主要吸收剩餘水分及礦物質，形成糞便並由直腸排出。', bolus: { starch: '幾乎已全部吸收', protein: '幾乎已全部吸收', lipid: '幾乎已全部吸收' } }
+        };
+
+        const RESPIRATORY_HUD = {
+            nasal_cavity: '鼻毛過濾塵埃；微血管網絡預熱空氣；黏液濕潤空氣並黏附病原體。',
+            pharynx: '空氣與食物的共同通道；向下連接喉與氣管。',
+            larynx: '內有聲帶，受會厭保護以免食物進入氣管。',
+            trachea: '具 C 形軟骨環支撐管壁，保持呼吸道暢通（開口朝向食道以利吞嚥）。纖毛上皮擺動推送黏液向上排出。',
+            bronchi: '逐級分支為細支氣管，將調節好之溫濕潔淨空氣送達肺泡。',
+            alveoli: '肺泡壁僅厚一層細胞且表面濕潤，周圍密布微血管，讓 O₂ 與 CO₂ 沿分壓梯度快速擴散。'
+        };
+
+        const WATER_POTENTIAL_STEPS = [
+            { key: 'soil_root', name: '土壤→根毛', wp: '-0.1 → -0.3 MPa' },
+            { key: 'xylem', name: '木質部', wp: '-0.8 MPa' },
+            { key: 'mesophyll', name: '葉肉細胞', wp: '-1.5 MPa' },
+            { key: 'outside_plant', name: '大氣（氣孔外）', wp: '-100 MPa' }
+        ];
+
+        const BIOME_HUD = {
+            tundra: { temp: '-30 ~ 10°C', rain: '< 250 mm', light: '日照季節差異大・永凍層', adapt: '地衣／苔蘚貼地抗風；北極狐厚毛與小耳減少散熱；短食物鏈。' },
+            taiga: { temp: '-20 ~ 18°C', rain: '300–850 mm', light: '中低光度・酸性土壤', adapt: '針葉樹角質層厚、樹冠呈圓錐形卸雪；駝鹿、狼為主要消費層。' },
+            deciduous_forest: { temp: '0 ~ 25°C', rain: '750–1500 mm', light: '四季分明', adapt: '秋冬落葉減少蒸散；棕熊冬眠、候鳥遷徙；落葉分解形成肥沃腐殖質。' },
+            evergreen_forest: { temp: '10 ~ 28°C', rain: '1000–2000 mm', light: '溫和濕潤', adapt: '全年常綠闊葉林；林下層多蕨類與苔蘚。' },
+            rainforest: { temp: '24 ~ 30°C', rain: '> 2000 mm', light: '垂直分層顯著', adapt: '板根固樹、滴水葉尖排雨、附生植物爭取光照；養分主要儲存在生物量內，生物多樣性最高。' },
+            temperate_grassland: { temp: '-5 ~ 28°C', rain: '300–900 mm', light: '開闊強光', adapt: '禾草具地下深根防旱防火；大型食草動物集群活動。' },
+            highland_grassland: { temp: '-10 ~ 15°C', rain: '250–600 mm', light: '強紫外線・低氣壓', adapt: '植株低矮密集抗寒風；高原動物血紅蛋白含量較高以適應缺氧。' },
+            savanna: { temp: '20 ~ 32°C', rain: '500–1300 mm（乾濕季）', light: '強光', adapt: '稀樹草原；樹木厚皮抗野火，斑馬與羚羊隨雨季遷徙。' },
+            desert: { temp: '0 ~ 45°C（溫差極大）', rain: '< 250 mm', light: '極強光照', adapt: '仙人掌葉退化為刺、肉質莖儲水並具厚角質層；駱駝減少排汗尿量；夜行性動物避熱。' },
+            lentic_water: { temp: '4 ~ 26°C', rain: '淡水（鹽度低）', light: '表層透光強', adapt: '靜止湖泊／池塘；浮游藻類為主要生產者，底層具分解者循環養分。' },
+            lotic_water: { temp: '6 ~ 22°C', rain: '淡水・水流急', light: '透光良好・溶氧高', adapt: '溪流昆蟲具吸盤或扁平體型免被沖走；沿岸落葉輸入為重要能量來源。' },
+            estuary: { temp: '12 ~ 28°C', rain: '汽水（鹽度波動大）', light: '混濁度較高', adapt: '河口紅樹林具呼吸根與排鹽／濾鹽機制；為眾多魚苗與候鳥覓食育幼場。' },
+            intertidal_zone: { temp: '波動大', rain: '海水周期性乾濕交替', light: '退潮強光', adapt: '藤壺、貝類緊閉外殼防乾涸與海浪衝擊；海藻具固著器與黏液保濕。' },
+            shallow_sea: { temp: '18 ~ 28°C', rain: '海水 ~35‰', light: '透光區（生產力高）', adapt: '珊瑚與蟲黃藻共生；豐富浮游植物支撐複雜海洋食物網。' },
+            deep_sea: { temp: '2 ~ 4°C', rain: '海水 ~35‰・極高水壓', light: '幾乎無光（無光合作用）', adapt: '依賴表層沉降有機碎屑（海雪）或深海熱泉化能合成細菌作生產者；生物具發光器吸引獵物。' }
+        };
+
+        window.updateVRHud = function(themeId, sceneKey) {
+            if (themeId) hudState.themeId = themeId;
+            if (sceneKey) hudState.sceneKey = sceneKey;
+            const titleEl = document.getElementById('vr-hud-title');
+            const bodyEl = document.getElementById('vr-hud-body');
+            if (!titleEl || !bodyEl) return;
+
+            if (hudState.themeId === 'digestive-system') {
+                const d = DIGESTIVE_HUD[hudState.sceneKey] || DIGESTIVE_HUD.mouth;
+                titleEl.textContent = `🍽️ 消化生理 HUD · ${d.label} (pH ≈ ${d.ph})`;
+                const pct = ((d.ph / 14) * 100).toFixed(1);
+                const phColor = d.ph < 4 ? '#ef4444' : d.ph < 6.5 ? '#f59e0b' : d.ph <= 7.5 ? '#22c55e' : '#3b82f6';
+                bodyEl.innerHTML =
+                    `<div class="hud-kv"><span>目前環境 pH</span><strong style="color:${phColor}">pH ${d.ph.toFixed(1)}</strong></div>` +
+                    `<div class="ph-bar" style="--ph-color:${phColor}"><div class="ph-marker" style="left:${pct}%;border-color:${phColor}"></div></div>` +
+                    `<div class="ph-scale"><span>0 強酸</span><span>7 中性</span><span>14 強鹼</span></div>` +
+                    `<div class="hud-ctrl"><label><span>食團追蹤：</span><span>${{starch:'澱粉',protein:'蛋白質',lipid:'脂質'}[hudState.bolus]}</span></label>` +
+                    `<div class="hud-chips">` +
+                    [['starch','澱粉'],['protein','蛋白質'],['lipid','脂質']].map(([k,lbl]) =>
+                        `<button type="button" class="hud-chip${hudState.bolus===k?' active':''}" data-bolus="${k}">${lbl}</button>`
+                    ).join('') + `</div></div>` +
+                    `<div class="hud-note"><strong>消化狀態：</strong>${d.bolus[hudState.bolus]}</div>` +
+                    `<div class="hud-note">${d.note}</div>`;
+                bodyEl.querySelectorAll('[data-bolus]').forEach(btn => {
+                    btn.onclick = () => { hudState.bolus = btn.dataset.bolus; window.updateVRHud(); };
+                });
+            } else if (hudState.themeId === 'respiratory-system') {
+                const act = hudState.activity;
+                const po2Alv = Math.round(104 - (act / 100) * 6);
+                const po2Cap = Math.round(40 - (act / 100) * 12);
+                const pco2Cap = Math.round(45 + (act / 100) * 15);
+                const pco2Alv = 40;
+                const note = RESPIRATORY_HUD[hudState.sceneKey] || RESPIRATORY_HUD.alveoli;
+                titleEl.textContent = '🫁 呼吸生理 HUD · 氣體交換與空氣調節';
+                bodyEl.innerHTML =
+                    `<div class="hud-note">${note}</div>` +
+                    `<div class="hud-ctrl"><label><span>活動強度（靜止 → 劇烈運動）</span><strong>${act < 35 ? '靜止' : (act < 75 ? '快步' : '劇烈運動')}</strong></label>` +
+                    `<input type="range" id="respActSlider" min="0" max="100" value="${act}"></div>` +
+                    `<div class="hud-kv"><span>O₂ 分壓梯度 (肺泡 → 微血管)</span><strong>${po2Alv} → ${po2Cap} mmHg</strong></div>` +
+                    `<div class="hud-kv"><span>CO₂ 分壓梯度 (微血管 → 肺泡)</span><strong>${pco2Cap} → ${pco2Alv} mmHg</strong></div>`;
+                document.getElementById('respActSlider').oninput = (e) => { hudState.activity = +e.target.value; window.updateVRHud(); };
+            } else if (hudState.themeId === 'plant-transport') {
+                const tr = hudState.transp;
+                const rate = (0.4 + (tr / 100) * 2.1).toFixed(1);
+                titleEl.textContent = '🌿 植物運輸 HUD · 水勢階梯 (Ψ)';
+                bodyEl.innerHTML =
+                    `<div class="wp-ladder">` +
+                    WATER_POTENTIAL_STEPS.map(s => `<span class="wp-step${s.key===hudState.sceneKey?' cur':''}">${s.name}<br>${s.wp}</span>`).join(' → ') +
+                    `</div>` +
+                    `<div class="hud-ctrl"><label><span>蒸散環境因子（強光／大風／低濕度）</span><strong>速率 ${rate}×</strong></label>` +
+                    `<input type="range" id="transpSlider" min="0" max="100" value="${tr}"></div>` +
+                    `<div class="hud-note">水由<strong>較高水勢（較不負）</strong>經根毛、木質部導管及葉肉細胞流向<strong>極低水勢</strong>的大氣。蒸散愈快，拉力愈強！</div>`;
+                document.getElementById('transpSlider').oninput = (e) => { hudState.transp = +e.target.value; window.updateVRHud(); };
+            } else if (hudState.themeId === 'ecosystem') {
+                const b = BIOME_HUD[hudState.sceneKey] || BIOME_HUD.tundra;
+                titleEl.textContent = '🌍 生態系 HUD · 非生物因子與適應';
+                bodyEl.innerHTML =
+                    `<div class="hud-kv"><span>氣溫</span><strong>${b.temp}</strong></div>` +
+                    `<div class="hud-kv"><span>降雨／鹽度</span><strong>${b.rain}</strong></div>` +
+                    `<div class="hud-kv"><span>光照／環境</span><strong>${b.light}</strong></div>` +
+                    `<div class="hud-note"><strong>適應與能量流：</strong>${b.adapt}</div>`;
+            }
+        };
 
         let currentViewer = null;
 
@@ -73,13 +191,23 @@
          * 动态加载主题并初始化
          */
         function loadTheme(themeId) {
-            // 隐藏主题选择器
+            // 白名單驗證，防止未知 URL ?theme= 參數
+            if (!AVAILABLE_THEMES.some(t => t.id === themeId)) {
+                themeId = 'digestive-system';
+            }
+            hudState.themeId = themeId;
+
+            // 隐藏主题选择器并高亮当前主题
             document.getElementById('theme-selector-panel').classList.remove('visible');
             document.getElementById('theme-switcher-btn').classList.remove('active');
+            document.querySelectorAll('.theme-option-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.themeId === themeId);
+            });
 
-            // 销毁旧的viewer
-            if (currentViewer && currentViewer.engine) {
-                currentViewer.engine.dispose();
+            // 销毁旧的viewer（清理監聽器防止洩漏）
+            if (currentViewer) {
+                if (typeof currentViewer.destroy === 'function') currentViewer.destroy();
+                else if (currentViewer.engine) currentViewer.engine.dispose();
             }
 
             // 清空容器
@@ -105,9 +233,11 @@
                 const themeConfig = window[themeVar];
 
                 if (themeConfig) {
+                    themeConfig.themeId = themeId;
                     // 初始化新的viewer
                     currentViewer = new VRViewer(themeConfig);
                     currentViewer.init();
+                    window.updateVRHud(themeId, themeConfig.initialScene);
 
                     // 更新URL（方便分享链接）
                     window.history.replaceState({}, '', `?theme=${themeId}`);
@@ -136,6 +266,7 @@
             AVAILABLE_THEMES.forEach(theme => {
                 const btn = document.createElement('button');
                 btn.className = 'theme-option-btn';
+                btn.dataset.themeId = theme.id;
 
                 // 创建emoji和文本分开的结构
                 const emojiSpan = document.createElement('span');
@@ -172,6 +303,14 @@
          */
         window.addEventListener('DOMContentLoaded', () => {
             initThemeSelector();
+
+            const hud = document.getElementById('vr-hud');
+            const hudToggle = document.getElementById('vr-hud-toggle');
+            const hudCaret = document.getElementById('vr-hud-caret');
+            hudToggle.addEventListener('click', () => {
+                const collapsed = hud.classList.toggle('collapsed');
+                hudCaret.textContent = collapsed ? '▸' : '▾';
+            });
 
             // 从URL参数读取主题，或使用默认主题
             const urlParams = new URLSearchParams(window.location.search);

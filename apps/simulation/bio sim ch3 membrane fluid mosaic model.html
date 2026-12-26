@@ -68,7 +68,33 @@ body{
 ::-webkit-scrollbar-thumb:hover{background:#b9c5d6}
 
 /* ---------- Shell ---------- */
-.app{display:flex;flex-direction:column;width:100vw;height:100vh}
+.app{position:relative;display:flex;flex-direction:column;width:100vw;height:100vh}
+html.dark{
+  --bg-app:#0c151c; --bg-panel:#14232c; --bg-inset:#1a2c36; --bg-stage:#0e1922;
+  --border:#2b414b; --border-soft:#243842;
+}
+html.dark .tag, html.dark .tool, html.dark .scalebar, html.dark #focus-tag {
+  background: rgba(16, 29, 38, 0.94); border-color: #38515e;
+}
+html.dark .scalebar i, html.dark .scalebar i::before, html.dark .scalebar i::after { background: #c6d6db; }
+html.dark .led { background: #143225; border-color: #2c6e4f; color: #86efac; }
+html.dark .led.paused { background: #3b2410; border-color: #92400e; color: #fdba74; }
+html.dark .bio { background: #1b2236; border-color: #3b3766; }
+html.dark .btn.is-on { background: rgba(25,118,210,0.22); color: #93c5fd; }
+html.dark .btn.t-amber.is-on { background: rgba(230,81,0,0.22); color: #fdba74; }
+html.dark .btn.t-green.is-on { background: rgba(46,125,50,0.22); color: #86efac; }
+html.dark .btn.t-violet.is-on { background: rgba(94,53,177,0.24); color: #c4b5fd; }
+html.dark .legend-row.is-sel { background: rgba(25,118,210,0.20); }
+html.dark .stat { background: var(--bg-panel); }
+html.dark .chip { background: var(--bg-inset); }
+html.dark .tag span { color: #c6d6db; }
+html.dark .btn:hover { background: var(--bg-inset); border-color: #4b6a78; }
+html.dark .phase-note { background: #262038; border-color: #5b4b8a; color: #e9d5ff; }
+.phase-note {
+  margin-top: 6px; padding: 6px 8px; border-radius: var(--r-sm);
+  border: 1px solid #d1c4e9; background: #f3e5f5; color: #4a148c;
+  font-size: 11.5px; line-height: 1.45;
+}
 
 .topbar{
   height:var(--h-top);min-height:var(--h-top);
@@ -233,9 +259,11 @@ input[type=range]:hover::-moz-range-thumb{transform:scale(1.3)}
 .stage-tags{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:20}
 .tag{
   display:flex;align-items:center;gap:7px;
-  background:rgba(255,255,255,.92);
-  border:1px solid var(--border);border-left:3px solid var(--cyan);
+  background:rgba(255,255,255,.86);
+  backdrop-filter:blur(12px) saturate(1.25);-webkit-backdrop-filter:blur(12px) saturate(1.25);
+  border:1px solid rgba(212,219,230,.92);border-left:3px solid var(--cyan);
   border-radius:var(--r-sm);padding:5px 9px;
+  box-shadow:0 4px 14px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.75);
   font-family:var(--font-mono);font-size:12px;font-weight:700;
   letter-spacing:.05em;color:var(--cyan);
 }
@@ -244,17 +272,21 @@ input[type=range]:hover::-moz-range-thumb{transform:scale(1.3)}
 
 .stage-tools{position:absolute;top:12px;right:12px;display:flex;gap:6px;z-index:20}
 .tool{
-  height:26px;padding:0 9px;border:1px solid var(--border);border-radius:var(--r-sm);
-  background:rgba(255,255,255,.94);color:var(--text-secondary);cursor:pointer;
+  height:26px;padding:0 9px;border:1px solid rgba(212,219,230,.92);border-radius:var(--r-sm);
+  background:rgba(255,255,255,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:0 2px 8px rgba(15,23,42,.07),inset 0 1px 0 rgba(255,255,255,.8);
+  color:var(--text-secondary);cursor:pointer;
   font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.08em;
+  transition:border-color .15s ease,color .15s ease,transform .15s ease,box-shadow .15s ease;
 }
-.tool:hover{border-color:var(--cyan);color:var(--cyan)}
+.tool:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-1px);box-shadow:0 4px 12px rgba(25,118,210,.14)}
 
 #focus-tag{
   position:absolute;top:0;left:0;z-index:25;pointer-events:none;
   transform:translate(-50%,-100%);
   border:1px solid var(--cyan);border-radius:var(--r-sm);
-  background:rgba(255,255,255,.95);
+  background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:0 6px 18px rgba(15,23,42,.12);
   padding:3px 7px;display:none;white-space:nowrap;
 }
 #focus-tag b{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--cyan);letter-spacing:.05em}
@@ -262,7 +294,9 @@ input[type=range]:hover::-moz-range-thumb{transform:scale(1.3)}
 .scalebar{
   position:absolute;left:12px;bottom:12px;z-index:20;
   display:flex;align-items:center;gap:8px;
-  background:rgba(255,255,255,.92);border:1px solid var(--border);border-radius:var(--r-sm);
+  background:rgba(255,255,255,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(212,219,230,.92);border-radius:var(--r-sm);
+  box-shadow:0 4px 14px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.75);
   padding:5px 9px;pointer-events:none;
 }
 .scalebar i{display:block;width:52px;height:3px;background:var(--text-secondary);border-radius:2px;position:relative}
@@ -363,16 +397,53 @@ input[type=range]:hover::-moz-range-thumb{transform:scale(1.3)}
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
-
-<script type="importmap">
-{
-  "imports":{
-    "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-  }
+<link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
+<style>
+html.dark {
+  --bg-app:#0c151c; --bg-panel:#14232c; --bg-inset:#1a2c36; --bg-stage:#0e1922;
+  --border:#2b414b; --border-soft:#243842;
+  --text-primary:#edf6f7; --text-secondary:#c6d6db; --text-dim:#9eb6be;
 }
-</script>
-<link rel="stylesheet" href="readability.css">
+.topbar, .panel-left, .panel-right, .statusbar {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+.topbar { box-shadow: 0 1px 0 rgba(255,255,255,.75) inset, 0 2px 10px rgba(15,23,42,.05); }
+.panel-left { box-shadow: 2px 0 14px rgba(15,23,42,.04); }
+.panel-right { box-shadow: -2px 0 14px rgba(15,23,42,.04); }
+.statusbar { box-shadow: 0 -1px 8px rgba(15,23,42,.04); }
+html.dark .topbar, html.dark .panel-left, html.dark .panel-right, html.dark .statusbar {
+  background: rgba(20, 35, 44, 0.90) !important; color: var(--text-primary) !important; border-color: rgba(120, 165, 182, 0.24) !important;
+  backdrop-filter: blur(14px) saturate(1.25); -webkit-backdrop-filter: blur(14px) saturate(1.25);
+}
+html.dark .topbar { box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 4px 16px rgba(0,0,0,.28); }
+html.dark .panel-left { box-shadow: 2px 0 18px rgba(0,0,0,.22); }
+html.dark .panel-right { box-shadow: -2px 0 18px rgba(0,0,0,.22); }
+html.dark .statusbar { box-shadow: 0 -1px 12px rgba(0,0,0,.22); }
+html.dark .stat { background: var(--bg-panel) !important; color: var(--text-primary) !important; }
+html.dark .chip, html.dark .mini-chip { background: var(--bg-inset) !important; color: var(--text-secondary) !important; border-color: var(--border) !important; }
+html.dark .kv-row:nth-child(odd) { background: var(--bg-inset) !important; }
+html.dark .btn { background: #1a2c36 !important; color: #e2eff3 !important; border-color: #324f5e !important; }
+html.dark .btn:hover { background: #233b48 !important; border-color: #4b6a78 !important; }
+html.dark .btn.is-on { background: rgba(56,189,248,0.22) !important; color: #93c5fd !important; border-color: #38bdf8 !important; }
+html.dark .btn.t-amber.is-on { background: rgba(245,158,11,0.22) !important; color: #fdba74 !important; border-color: #f59e0b !important; }
+html.dark .btn.t-green.is-on { background: rgba(34,197,94,0.22) !important; color: #86efac !important; border-color: #22c55e !important; }
+html.dark .btn.t-violet.is-on { background: rgba(139,92,246,0.24) !important; color: #c4b5fd !important; border-color: #8b5cf6 !important; }
+html.dark .tag, html.dark .tool, html.dark .scalebar, html.dark #focus-tag {
+  background: rgba(14, 27, 36, 0.84) !important; border-color: rgba(120, 165, 182, 0.30) !important; color: #edf6f7 !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.06);
+}
+html.dark .tool:hover { border-color: #38bdf8 !important; color: #7dd3fc !important; }
+html.dark .tag span { color: #c6d6db !important; }
+html.dark .scalebar b { color: #edf6f7 !important; }
+html.dark .scalebar i, html.dark .scalebar i::before, html.dark .scalebar i::after { background: #c6d6db !important; }
+html.dark .led { background: #143225 !important; border-color: #2c6e4f !important; color: #86efac !important; }
+html.dark .led.paused { background: #3b2410 !important; border-color: #92400e !important; color: #fdba74 !important; }
+html.dark .bio { background: #1b2236 !important; border-color: #3b3766 !important; color: #d6e2ec !important; }
+html.dark .phase-note { background: #262038 !important; border-color: #5b4b8a !important; color: #e9d5ff !important; }
+html.dark .legend-row.is-sel { background: rgba(56,189,248,0.20) !important; }
+</style>
 </head>
 <body class="hide-left">
 
@@ -486,6 +557,16 @@ input[type=range]:hover::-moz-range-thumb{transform:scale(1.3)}
           <div class="ctrl-scale"><span>0</span><span>50</span><span>100</span></div>
         </div>
 
+        <div class="ctrl" data-key="unsat" data-accent="cyan" data-dec="0" data-unit="%" data-def="30">
+          <div class="ctrl-head">
+            <span class="ctrl-name">不飽和脂肪酸順式雙鍵<em>Cis-Kink Ratio</em></span>
+            <span class="ctrl-val">30%</span>
+          </div>
+          <input type="range" min="0" max="100" step="5" value="30" aria-label="不飽和脂肪酸比例">
+          <div class="ctrl-scale"><span>0 飽和</span><span>50</span><span>100 不飽和</span></div>
+        </div>
+        <div class="phase-note" id="phase-note">膽固醇為流動性緩衝劑：低溫防止凝膠結晶，高溫抑制過度流動。不飽和順式雙鍵使脂尾折彎，減少緊密堆疊。</div>
+
         <div class="ctrl" data-key="ionRate" data-accent="green" data-dec="1" data-unit="×" data-def="1">
           <div class="ctrl-head">
             <span class="ctrl-name">離子運輸速率<em>Transport Rate</em></span>
@@ -534,7 +615,7 @@ input[type=range]:hover::-moz-range-thumb{transform:scale(1.3)}
       <div id="canvas-host"></div>
 
       <div class="stage-tags">
-        <div class="tag">EXTRACELLULAR <span>細胞外環境</span></div>
+        <div class="tag">EXTRACELLULAR <span>細胞外環境（含醣蛋白／醣脂糖鏈，負責細胞識別）</span></div>
         <div class="tag in">INTRACELLULAR <span>細胞內環境</span></div>
       </div>
 
@@ -605,9 +686,9 @@ input[type=range]:hover::-moz-range-thumb{transform:scale(1.3)}
 </div>
 
 <script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import * as THREE from 'https://esm.sh/three@0.160.0';
+import { OrbitControls } from 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'https://esm.sh/three@0.160.0/examples/jsm/environments/RoomEnvironment.js';
 
 /* ============================================================
    0 · PALETTE (3D materials share the UI semantic palette)
@@ -656,7 +737,14 @@ const DB = {
     desc:'附著於膜表面（多位於細胞內側）的球狀蛋白，具活性中心，把代謝反應固定在二維膜面上以提升碰撞效率。',
     kv:{'催化效率 kcat':'10²–10⁴ /s','定位':'胞內側表面','輔因子':'NAD⁺ / FAD / Cu','代表':'電子傳遞鏈複合體','可逆解離':'YES'},
     bars:{'疏水性 Hydrophobicity':0.4,'專一性 Specificity':0.88,'通透速率 Flux':0.15},
-    bio:'將代謝反應直接定位在膜面，如粒線體內膜電子傳遞鏈的複合體 I–IV 與 ATP 合成酶，形成化學滲透偶聯。'
+    bio:'將代謝反應直接定位在膜面，如線粒體內膜電子傳遞鏈的複合體 I–IV 與 ATP 合成酶，形成化學滲透偶聯。'
+  },
+  glycolipid:{
+    name:'醣脂', en:'Glycolipid', color:C.sugar, chips:['OUTER LEAFLET','CELL ID','GLYCOCALYX'],
+    desc:'寡醣鏈共價連接到外葉磷脂分子上，只分布於細胞膜外側表面，與醣蛋白共同組成糖萼（細胞外被）。',
+    kv:{'分佈面':'胞外側 100%','鍵結對象':'磷脂分子','功能':'細胞識別／保護'},
+    bars:{'親水性 Hydrophilicity':0.88,'專一性 Specificity':0.82},
+    bio:'參與細胞識別、組織黏附及保護細胞膜免受化學與物理損傷。'
   },
   phospholipid:{
     name:'磷脂分子', en:'Phospholipid', color:C.cyan, chips:['AMPHIPATHIC','BILAYER','SELF-ASSEMBLY'],
@@ -673,12 +761,12 @@ const DB = {
     bio:'膜流動性的「緩衝器 / 恆溫器」，維持膜在生理溫度區間的最佳狀態，並降低小分子與離子的非特異性滲漏。'
   }
 };
-const LEGEND_ORDER = ['channel','carrier','receptor','antigen','enzyme','phospholipid','cholesterol'];
+const LEGEND_ORDER = ['channel','carrier','receptor','antigen','glycolipid','enzyme','phospholipid','cholesterol'];
 
 /* ============================================================
    2 · STATE
    ============================================================ */
-const DEFAULTS = { speed:1, lipidDrift:1, proteinDrift:1, temperature:37, cholesterol:25, ionRate:1 };
+const DEFAULTS = { speed:1, lipidDrift:1, proteinDrift:1, temperature:37, cholesterol:25, unsat:30, ionRate:1 };
 const state = {
   ...DEFAULTS,
   paused:false, autoRotate:false,
@@ -693,15 +781,22 @@ let fluidity = 1;
 const host = document.getElementById('canvas-host');
 
 const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true, powerPreference:'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(host.clientWidth, host.clientHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.NoToneMapping;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
 host.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(C.bg);
-scene.fog = new THREE.Fog(C.bg, 60, 130);
+function syncSceneTheme(){
+  const dark = document.documentElement.classList.contains('dark');
+  const col = dark ? 0x0e1922 : C.bg;
+  scene.background = new THREE.Color(col);
+  scene.fog = new THREE.Fog(col, 60, 130);
+}
+syncSceneTheme();
+new MutationObserver(syncSceneTheme).observe(document.documentElement, { attributes:true, attributeFilter:['class'] });
 
 const camera = new THREE.PerspectiveCamera(52, host.clientWidth / host.clientHeight, 0.1, 500);
 camera.position.set(24, 19, 34);
@@ -727,7 +822,8 @@ scene.add(new THREE.AmbientLight(0xffffff, 0.55));
 const hemi = new THREE.HemisphereLight(0xffffff, 0xdde5ef, 1.15); scene.add(hemi);
 const key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(26, 34, 20); scene.add(key);
 const fill = new THREE.DirectionalLight(0xd8e6f7, 0.85); fill.position.set(-22, -26, -18); scene.add(fill);
-const rim = new THREE.DirectionalLight(0xffffff, 0.5); rim.position.set(-14, 12, -26); scene.add(rim);
+const rim = new THREE.DirectionalLight(0xdceeff, 0.95); rim.position.set(-14, 12, -26); scene.add(rim);
+const rimLower = new THREE.DirectionalLight(0xbce3f5, 0.38); rimLower.position.set(16, -14, -22); scene.add(rimLower);
 
 const grid = new THREE.GridHelper(80, 40, C.grid, 0xe6ebf2);
 grid.position.y = -14; grid.visible = false; scene.add(grid);
@@ -784,6 +880,15 @@ const matTail      = stdMat(C.gray, { roughness:0.62, metalness:0 });
 const headOuter = new THREE.InstancedMesh(headGeo, matHeadOuter, upperCount);
 const headInner = new THREE.InstancedMesh(headGeo, matHeadInner, lowerCount);
 const tails     = new THREE.InstancedMesh(tailGeo, matTail, lipids.length*2);
+// Extracellular glycolipid sugar beads (anchored to a subset of outer-leaflet heads)
+const glycolipidIndices = lipids.filter(L => L.layer > 0 && L.headIdx % 26 === 0);
+const glycoGeo = new THREE.SphereGeometry(0.18, 8, 6);
+const glycoMat = stdMat(C.sugar, { roughness:0.3 });
+const glycoMesh = new THREE.InstancedMesh(glycoGeo, glycoMat, glycolipidIndices.length * 3);
+glycoMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+glycoMesh.frustumCulled = false;
+glycoMesh.userData.type = 'glycolipid';
+scene.add(glycoMesh);
 [headOuter, headInner, tails].forEach(m => {
   m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   m.frustumCulled = false;
@@ -794,9 +899,10 @@ headInner.userData.type = 'phospholipid';
 tails.userData.type     = 'phospholipid';
 
 const _o = new THREE.Object3D();
-const tailA = new THREE.Matrix4(), tailB = new THREE.Matrix4();
+const tailA = new THREE.Matrix4(), tailB = new THREE.Matrix4(), tailBKink = new THREE.Matrix4();
 _o.position.set(-0.145,0,0); _o.rotation.set(0,0, 0.09); _o.updateMatrix(); tailA.copy(_o.matrix);
 _o.position.set( 0.145,0,0); _o.rotation.set(0,0,-0.09); _o.updateMatrix(); tailB.copy(_o.matrix);
+_o.position.set( 0.145,0,0); _o.rotation.set(0,0,-0.46); _o.updateMatrix(); tailBKink.copy(_o.matrix);
 const dummy = new THREE.Object3D(), _m = new THREE.Matrix4();
 
 /* ---- 4b · 連續流場：鄰近分子協同移動 → 數學上不互穿 ---- */
@@ -1103,6 +1209,7 @@ LEGEND_ORDER.forEach(t => {
   row.className = 'legend-row'; row.dataset.type = t;
   const n = t === 'phospholipid' ? lipids.length
           : t === 'cholesterol'  ? '≤' + CHOL_MAX
+          : t === 'glycolipid'   ? glycolipidIndices.length
           : counts[t] || 0;
   row.innerHTML = `<span class="swatch" style="background:${HEX(d.color)}"></span>
                    <span class="legend-name">${d.name}</span>
@@ -1199,11 +1306,12 @@ function pick(e){
   ptr.x = ((e.clientX-r.left)/r.width)*2-1;
   ptr.y = -((e.clientY-r.top)/r.height)*2+1;
   ray.setFromCamera(ptr, camera);
-  const hits = ray.intersectObjects([proteinGroup, headOuter, headInner, cholMesh], true);
+  const hits = ray.intersectObjects([proteinGroup, headOuter, headInner, cholMesh, glycoMesh], true);
   if(!hits.length) return null;
   let o = hits[0].object;
   if(o === headOuter || o === headInner) return { type:'phospholipid', group:null };
   if(o === cholMesh) return { type:'cholesterol', group:null };
+  if(o === glycoMesh) return { type:'glycolipid', group:null };
   while(o && !o.userData.type) o = o.parent;
   return o?.userData?.type ? { type:o.userData.type, group:o } : null;
 }
@@ -1212,19 +1320,38 @@ function pick(e){
    8 · BIOPHYSICS: fluidity model
    ============================================================ */
 function computeFluidity(){
-  const tN = THREE.MathUtils.clamp((state.temperature - 5) / 40, 0, 1);
+  const tN = THREE.MathUtils.clamp((state.temperature - 4) / 46, 0, 1);
   const ch = state.cholesterol / 100;
-  fluidity = THREE.MathUtils.clamp(tN*(1 - 0.45*ch) + ch*0.24*(1 - tN) + 0.05, 0.02, 1.25);
+  const unsat = state.unsat / 100;
+  // Unsaturated cis-kinks prevent tight packing and raise baseline fluidity
+  const baseFluid = tN * 0.88 + unsat * 0.34 + 0.04;
+  // Cholesterol acts as a fluidity buffer toward liquid-ordered (~0.48)
+  fluidity = THREE.MathUtils.clamp(baseFluid * (1 - 0.55 * ch) + 0.48 * 0.55 * ch, 0.05, 1.25);
 
-  const phase = fluidity < 0.28 ? ['GEL','ro','膠態'] : fluidity < 0.62 ? ['TRANSITION','am','過渡'] : ['FLUID','gr','流動'];
+  const lowTempBuffered = state.temperature < 22 && ch >= 0.25;
+  const highTempBuffered = state.temperature > 38 && ch >= 0.25;
+  let phase;
+  if (lowTempBuffered) phase = ['LIQ-ORD', 'vi', '液態有序相／緩衝凝膠化'];
+  else if (fluidity < 0.28) phase = ['GEL', 'ro', '凝膠態'];
+  else if (fluidity < 0.62) phase = ['TRANSITION', 'am', '過渡態'];
+  else phase = ['FLUID', 'gr', highTempBuffered ? '流動態（膽固醇抑壓）' : '流動態'];
+
   $('#hud-temp').textContent = state.temperature.toFixed(1) + '°C';
   $('#hud-phase').textContent = phase[0];
-  $('#hud-phase').style.color = phase[1]==='ro' ? 'var(--rose)' : phase[1]==='am' ? 'var(--amber)' : 'var(--green)';
+  $('#hud-phase').style.color = phase[1]==='ro' ? 'var(--rose)' : phase[1]==='am' ? 'var(--amber)' : phase[1]==='vi' ? 'var(--violet)' : 'var(--green)';
   $('#tick-fluid').textContent = 'Φ ' + fluidity.toFixed(2);
   const pe = $('#sb-phase'), fe = $('#sb-fluid');
   pe.className = 'sb-v ' + phase[1]; fe.className = 'sb-v ' + phase[1];
   pe.textContent = phase[0] + ' / ' + phase[2];
   fe.textContent = fluidity.toFixed(2);
+  const pn = $('#phase-note');
+  if (pn) {
+    pn.textContent = lowTempBuffered
+      ? '低溫＋高膽固醇：膽固醇插在磷脂間防止緊密結晶，呈液態有序相（緩衝凝膠化），而非純凝膠態。'
+      : highTempBuffered
+      ? '高溫＋膽固醇：膽固醇限制脂尾過度擺動，抑壓膜過度流動並維持結構穩定。'
+      : '膽固醇為流動性緩衝劑：低溫防止凝膠結晶，高溫抑制過度流動。不飽和順式雙鍵使脂尾折彎，減少緊密堆疊。';
+  }
 
   const target = Math.round((state.cholesterol/100) * CHOL_MAX);
   cholMesh.count = target;
@@ -1306,14 +1433,13 @@ function animate(){
   /* --- 2) 磷脂：流場位移 → 蛋白排擠（孔洞隨蛋白移動） --- */
   const A   = Math.min(FLOW_A_MAX, 0.30 * state.lipidDrift * fluidity);
   const res = { x:0, z:0 };
+  const unsatFrac = state.unsat / 100;
+  let glycoPtr = 0;
   for(let i=0;i<lipids.length;i++){
     const L = lipids[i], s = L.seed;
     excludeXZ(L.x + A*flowX(L.x,L.z,t), L.z + A*flowZ(L.x,L.z,t), L.layer, res);
-    dummy.position.set(
-      res.x,
-      L.y + undulation(res.x,res.z,t)*0.13*fluidity + Math.sin(t*2.0 + s)*0.035*fluidity,
-      res.z
-    );
+    const ly = L.y + undulation(res.x,res.z,t)*0.13*fluidity + Math.sin(t*2.0 + s)*0.035*fluidity;
+    dummy.position.set(res.x, ly, res.z);
     dummy.rotation.set(
       L.layer > 0 ? 0 : Math.PI,
       Math.sin(t*1.1 + s)*0.12*fluidity,
@@ -1322,10 +1448,26 @@ function animate(){
     dummy.updateMatrix();
     (L.layer > 0 ? headOuter : headInner).setMatrixAt(L.headIdx, dummy.matrix);
     tails.setMatrixAt(i*2,   _m.multiplyMatrices(dummy.matrix, tailA));
-    tails.setMatrixAt(i*2+1, _m.multiplyMatrices(dummy.matrix, tailB));
+    const isKinked = ((L.seed * 0.01) % 1) < unsatFrac;
+    tails.setMatrixAt(i*2+1, _m.multiplyMatrices(dummy.matrix, isKinked ? tailBKink : tailB));
+    if (L.layer > 0 && L.headIdx % 26 === 0 && glycoPtr < glycolipidIndices.length) {
+      for (let b = 0; b < 3; b++) {
+        dummy.position.set(
+          res.x + Math.sin(t*1.1 + s + b*0.7)*0.08 + b*0.16,
+          ly + HEAD_R + 0.16 + b*0.30,
+          res.z + Math.cos(t*0.9 + s + b*0.7)*0.08
+        );
+        dummy.rotation.set(0,0,0);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        glycoMesh.setMatrixAt(glycoPtr * 3 + b, dummy.matrix);
+      }
+      glycoPtr++;
+    }
   }
   headOuter.instanceMatrix.needsUpdate = true;
   headInner.instanceMatrix.needsUpdate = true;
+  glycoMesh.instanceMatrix.needsUpdate = true;
   if(state.showTails) tails.instanceMatrix.needsUpdate = true;
 
   /* --- 3) 膽固醇：同一流場（與磷脂同步）＋同一排擠場 --- */

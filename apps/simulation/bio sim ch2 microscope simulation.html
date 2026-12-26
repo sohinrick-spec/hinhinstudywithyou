@@ -43,9 +43,14 @@ body {
   height: 52px;
   display: flex; align-items: center; gap: 10px;
   padding: 0 18px;
-  background: var(--panel-bg);
+  background: linear-gradient(180deg, #ffffff 0%, #f3f6fa 100%);
   border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 4px rgba(26,35,50,.06);
   flex-shrink: 0;
+}
+html.dark #hdr {
+  background: linear-gradient(180deg, #1b2d38 0%, #14232c 100%);
+  box-shadow: 0 1px 6px rgba(0,0,0,.35);
 }
 #hdr .h-icon { font-size: 1.35rem; line-height: 1; }
 #hdr .h-title { font-size: 0.98rem; font-weight: 600; line-height: 1.25; color: var(--primary); }
@@ -99,8 +104,14 @@ body {
 
 /* ========================= STAT BLOCK ========================= */
 .stat {
-  background: var(--inset-bg); border: 1px solid var(--border);
+  background: linear-gradient(180deg, #f8fafc 0%, var(--inset-bg) 100%);
+  border: 1px solid var(--border);
   border-radius: var(--r); padding: 8px 10px; text-align: center;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.75), 0 1px 2px rgba(26,35,50,.04);
+}
+html.dark .stat {
+  background: linear-gradient(180deg, #1e3340 0%, #162630 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 1px 3px rgba(0,0,0,.25);
 }
 .stat .sl {
   display: block; font-size: 0.75rem; font-weight: 700;
@@ -128,7 +139,27 @@ body {
 }
 .btn + .btn { margin-top: 3px; }
 .btn:hover  { background: var(--inset-bg); border-color: var(--cyan); color: var(--cyan); }
-.btn.on     { background: var(--cyan); border-color: var(--cyan); color: #fff; }
+.btn.on     { background: linear-gradient(180deg, #2185e2 0%, #1565c0 100%); border-color: #1565c0; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 1px 4px rgba(21,101,192,.28); }
+#obj-grp .btn {
+  background: linear-gradient(180deg, #fafbfd 0%, #eef2f7 100%);
+  border-left: 3px solid #9aa9bc;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 1px 2px rgba(26,35,50,.05);
+}
+#obj-grp .btn:hover { border-left-color: var(--cyan); }
+#obj-grp .btn.on {
+  background: linear-gradient(180deg, #2185e2 0%, #1565c0 100%);
+  border-left-color: #f59e0b;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.32), 0 2px 6px rgba(21,101,192,.3);
+}
+html.dark #obj-grp .btn {
+  background: linear-gradient(180deg, #233845 0%, #182832 100%);
+  border-left-color: #4f6b7d;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 1px 3px rgba(0,0,0,.3);
+}
+html.dark #obj-grp .btn.on {
+  background: linear-gradient(180deg, #2185e2 0%, #1565c0 100%);
+  border-left-color: #fbbf24;
+}
 .btn:focus-visible, .sb:focus-visible, .icon-btn:focus-visible,
 select:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
 .btn .bsub { float: right; font-weight: 400; opacity: .72; font-size: 0.75rem; }
@@ -180,51 +211,108 @@ input[type="range"]::-moz-range-thumb {
 /* ========================= D-PAD STAGE ======================== */
 .dpad {
   display: grid; grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 38px);
-  gap: 4px; margin: 0 auto; width: fit-content;
+  gap: 5px; margin: 0 auto; width: fit-content; padding: 8px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #e7edf4 0%, #cfd9e6 100%);
+  border: 1px solid #b5c3d3;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.75), 0 3px 10px rgba(26,35,50,.10);
+}
+html.dark .dpad {
+  background: linear-gradient(145deg, #223642 0%, #14222b 100%);
+  border-color: #365263;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 4px 12px rgba(0,0,0,.35);
 }
 .sb {
   width: 38px; height: 38px;
-  border: 1px solid var(--border); border-radius: var(--rb);
-  background: var(--inset-bg); color: var(--primary);
+  border: 1px solid #b9c6d6; border-radius: 6px;
+  background: linear-gradient(180deg, #ffffff 0%, #e6ecf3 100%); color: var(--primary);
   font-size: 0.95rem; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  transition: background .1s, color .1s, border-color .1s; font-family: inherit;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 3px rgba(26,35,50,.10);
+  transition: background .1s, color .1s, border-color .1s, transform .08s; font-family: inherit;
 }
-.sb:hover { background: var(--cyan); border-color: var(--cyan); color: #fff; }
+html.dark .sb {
+  border-color: #3d596a;
+  background: linear-gradient(180deg, #294150 0%, #1a2c37 100%);
+  color: #e6f1f5;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 1px 3px rgba(0,0,0,.32);
+}
+.sb:hover { background: var(--cyan); border-color: var(--cyan); color: #fff; transform: translateY(-1px); }
 .sb.ctr { font-size: 0.75rem; font-weight: 700; color: var(--secondary); letter-spacing: 0.02em; }
 .sb.ctr:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
-.sb.emp { border: none; background: transparent; pointer-events: none; }
+.sb.emp { border: none; background: transparent; box-shadow: none; pointer-events: none; }
 
 /* ========================= MACRO VIEW ========================= */
 .mv-card {
-  background: var(--panel-bg); border: 1px solid var(--border);
-  border-radius: var(--r); padding: 10px; width: 100%; max-width: 450px;
+  background: linear-gradient(180deg, #fdfeff 0%, #f1f5f9 100%);
+  border: 1px solid #c3cfde;
+  border-radius: 9px; padding: 11px; width: 100%; max-width: 450px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 4px 14px rgba(26,35,50,.08);
+}
+html.dark .mv-card {
+  background: linear-gradient(180deg, #1b2d38 0%, #13212a 100%);
+  border-color: #355060;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 6px 18px rgba(0,0,0,.32);
 }
 #macro-canvas {
   display: block; width: 100%; aspect-ratio: 5 / 2;
-  border-radius: 3px; cursor: grab; filter: invert(1);
+  border-radius: 5px; cursor: grab; filter: invert(1);
   border: 1px solid var(--border); touch-action: none;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.22);
 }
 #macro-canvas:active { cursor: grabbing; }
 
 /* ======================== EYEPIECE VIEW ======================= */
-.ep-sect { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.ep-sect { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .ep-ring {
   position: relative; width: var(--ep); height: var(--ep);
   border-radius: 50%; overflow: hidden;
-  border: 4px solid #b8c4d4; outline: 1px solid var(--border);
+  border: 6px solid #2b3544;
+  outline: 2px solid #9aa9bc;
+  box-shadow:
+    0 0 0 5px #dce4ee,
+    0 0 0 6px #9aa9bc,
+    0 14px 32px rgba(15,23,42,.26),
+    inset 0 0 18px rgba(0,0,0,.85);
   flex-shrink: 0; background: #000;
+}
+html.dark .ep-ring {
+  border-color: #1f2d38;
+  outline-color: #546e7f;
+  box-shadow:
+    0 0 0 5px #182732,
+    0 0 0 6px #3a5464,
+    0 16px 38px rgba(0,0,0,.62),
+    inset 0 0 20px rgba(0,0,0,.92);
+}
+.ep-ring::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 3;
+  background:
+    radial-gradient(ellipse 46% 24% at 32% 17%, rgba(255,255,255,.22) 0%, rgba(255,255,255,.06) 55%, rgba(255,255,255,0) 100%),
+    radial-gradient(ellipse 26% 12% at 73% 84%, rgba(190,224,255,.11) 0%, rgba(255,255,255,0) 100%);
+}
+.ep-ring::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 4;
+  box-shadow:
+    inset 0 0 0 2px rgba(15,23,42,.72),
+    inset 0 2px 5px rgba(255,255,255,.16),
+    inset 0 -3px 10px rgba(0,0,0,.55);
 }
 .ep-ring:fullscreen { width: 96vmin; height: 96vmin; }
 #microscope-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 #microscope-canvas.measuring { cursor: crosshair; }
 .ep-vig {
-  position: absolute; inset: 0; border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, transparent 63%, rgba(0,0,0,0.94) 100%);
+  position: absolute; inset: 0; border-radius: 50%; z-index: 2;
+  background: radial-gradient(circle at 50% 50%,
+    rgba(0,0,0,0) 58%,
+    rgba(10,16,28,.16) 72%,
+    rgba(8,14,26,.48) 84%,
+    rgba(0,0,0,.92) 98%,
+    #000 100%);
   pointer-events: none;
 }
 .ep-warn {
-  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 5;
   box-shadow: inset 0 0 26px 6px rgba(198,40,40,.75); opacity: 0; transition: .2s;
 }
 .ep-warn.on { opacity: 1; }
@@ -247,6 +335,27 @@ input[type="range"]::-moz-range-thumb {
   background: #e8f0fe; border: 1px solid #b3c5ef;
   border-radius: var(--r); padding: 5px 10px;
   font-size: 0.75rem; color: #1a3978; margin-top: 6px; line-height: 1.6;
+}
+html.dark .inote { background: #1a2d44; border-color: #35557a; color: #d6e6ff; }
+.hp-warn {
+  background: #fff3e0; border: 1px solid #f59e0b;
+  border-radius: var(--r); padding: 6px 9px;
+  font-size: 0.75rem; color: #9a3412; margin-top: 6px; line-height: 1.5; font-weight: 600;
+  display: none;
+}
+html.dark .hp-warn { background: #3b2410; border-color: #d97706; color: #fde68a; }
+.oil-diagram {
+  margin-top: 7px; padding: 7px; border: 1px solid var(--border);
+  border-radius: var(--r); background: var(--inset-bg); display: none;
+}
+.oil-diagram svg { display: block; width: 100%; height: auto; }
+.oil-cap { font-size: 0.72rem; color: var(--secondary); line-height: 1.45; margin-top: 4px; }
+html.has-hinhin-sim-bar #body {
+  height: calc(100vh - 52px - var(--hinhin-bar-h, 38px));
+  height: calc(100dvh - 52px - var(--hinhin-bar-h, 38px));
+}
+@media (max-width: 980px) {
+  html.has-hinhin-sim-bar #body { height: auto; }
 }
 
 /* ======================= KEYBOARD HINT ======================= */
@@ -288,9 +397,10 @@ kbd {
 #ref-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .toast {
   position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(8px);
-  background: var(--primary); color: #fff; padding: 8px 15px; border-radius: var(--r);
+  background: #1a2332; color: #fff; padding: 8px 15px; border-radius: var(--r);
   font-size: 0.75rem; z-index: 90; opacity: 0; transition: .25s; pointer-events: none; max-width: 84vw;
 }
+html.dark .toast { background: #1e3545; color: #edf6f7; border: 1px solid #3c5f72; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .modal {
   position: fixed; inset: 0; background: rgba(26,35,50,.55); z-index: 80;
@@ -324,7 +434,7 @@ kbd {
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
+<link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 </head>
 <body>
 
@@ -361,6 +471,10 @@ kbd {
       <div class="slbl">物鏡轉盤</div>
       <div id="obj-grp" role="group" aria-label="物鏡選擇"></div>
       <button class="btn" id="oil-btn" data-act="oil" style="display:none;margin-top:5px;color:var(--amber);border-color:var(--amber)">滴上浸油</button>
+      <div class="oil-diagram" id="oil-diagram" aria-label="浸油折射原理圖">
+        <svg id="oil-svg" viewBox="0 0 220 96" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="oil-cap" id="oil-cap"></div>
+      </div>
       <div class="slbl" style="margin-top:11px">目鏡</div>
       <select id="eye-sel" aria-label="目鏡倍率"></select>
       <div class="inote">總放大倍率 = 物鏡 × 目鏡。<br>視野直徑 = 視場數 18 mm ÷ 物鏡倍率。</div>
@@ -393,6 +507,7 @@ kbd {
         <button class="btn" data-act="af" style="color:var(--green);border-color:var(--green)">自動對焦</button>
         <button class="btn" data-act="zzero">歸零</button>
       </div>
+      <div class="hp-warn" id="hp-focus-warn" role="alert">⚠ 高倍鏡（40×/100×）已鎖定粗調焦，防止物鏡撞破蓋玻片；請僅使用細調焦。</div>
       <div class="inote">高倍鏡景深極淺（400X 約 1 µm），<b>只能用細調</b>；粗調過頭會壓到蓋玻片。滑鼠滾輪 = 細調。</div>
     </div>
 
@@ -587,10 +702,11 @@ const TECHNIQUES = {
 };
 
 /* ============================ 2. STATE ============================ */
-const LS_KEY = 'hinhin.microscope.v2';
+// shortcut: bumped LS_KEY to v3 so old cached tech='std' doesn't override bright-field default
+const LS_KEY = 'hinhin.microscope.v3';
 const S = {
   obj:0, eye:10, spec:'onion', stain:'iodine',
-  coarse:0, fine:0, lamp:70, dia:7, tech:'std', oil:false,
+  coarse:0, fine:0, lamp:70, dia:7, tech:'bf', oil:false,
   sX:0, sY:0,
   grid:false, cross:true, measure:false,
   ruler:[], shots:[], visited:{}, tasks:{}, traveled:0
@@ -1084,15 +1200,24 @@ function renderScope(O) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
+  const rad = Math.min(w, h) / 2;
   const k  = w / O.fov;                                  // px per µm ← 單一換算來源
   const bg = 255 * (1 - 0.5 * O.over);
-  ctx.beginPath(); ctx.arc(w/2, h/2, w/2, 0, TAU);
-  ctx.fillStyle = O.crashing ? '#ffffff'
-                : 'rgb(' + (bg|0) + ',' + ((bg*0.985)|0) + ',' + ((bg*0.93)|0) + ')';
+  ctx.beginPath(); ctx.arc(w/2, h/2, rad, 0, TAU);
+  if (O.crashing) {
+    ctx.fillStyle = '#ffffff';
+  } else {
+    const r0 = bg | 0, g0 = (bg * 0.985) | 0, b0 = (bg * 0.93) | 0;
+    const koehler = ctx.createRadialGradient(w*0.48, h*0.46, rad*0.08, w/2, h/2, rad);
+    koehler.addColorStop(0, 'rgb(' + r0 + ',' + g0 + ',' + b0 + ')');
+    koehler.addColorStop(0.74, 'rgb(' + ((r0*0.97)|0) + ',' + ((g0*0.96)|0) + ',' + ((b0*0.94)|0) + ')');
+    koehler.addColorStop(1, 'rgb(' + ((r0*0.86)|0) + ',' + ((g0*0.85)|0) + ',' + ((b0*0.82)|0) + ')');
+    ctx.fillStyle = koehler;
+  }
   ctx.fill();
 
   ctx.save();
-  ctx.beginPath(); ctx.arc(w/2, h/2, w/2 - 1, 0, TAU); ctx.clip();
+  ctx.beginPath(); ctx.arc(w/2, h/2, rad - 1, 0, TAU); ctx.clip();
 
   if (!O.crashing) {
     const baseBlur = Math.min(2.8, O.res * k * 0.9) + (O.dryOil ? 2.2 : 0);
@@ -1295,8 +1420,15 @@ function updateUI(O, meta) {
   $('#ep-warn').classList.toggle('on', O.nearCrash);
 
   document.querySelectorAll('#obj-grp .btn').forEach((b, i) => b.classList.toggle('on', i === S.obj));
+  const highPower = O.o.p >= 40;
+  const coarseEl = $('#coarse-r');
+  coarseEl.disabled = highPower;
+  coarseEl.style.opacity = highPower ? '0.4' : '1';
+  coarseEl.style.cursor = highPower ? 'not-allowed' : 'pointer';
+  $('#hp-focus-warn').style.display = highPower ? 'block' : 'none';
   $('#oil-btn').style.display = O.o.oil ? 'block' : 'none';
   $('#oil-btn').textContent = S.oil ? '✓ 已滴浸油（NA 1.25）' : '滴上浸油（否則影像糊）';
+  renderOilDiagram(O.o.oil, S.oil);
   ['measure','grid','cross'].forEach(key => {
     const b = document.querySelector('[data-act="' + key + '"]');
     if (b) b.classList.toggle('on', !!S[key]);
@@ -1354,6 +1486,75 @@ function frame(ts) {
     dirty = false;
   }
   requestAnimationFrame(frame);
+}
+
+function renderOilDiagram(isOilObj, hasOil) {
+  const box = $('#oil-diagram');
+  box.style.display = isOilObj ? 'block' : 'none';
+  if (!isOilObj) return;
+  const dark = document.documentElement.classList.contains('dark');
+  const ink = dark ? '#dce8ee' : '#1a2332';
+  const mut = dark ? '#9fb4bf' : '#4a5a70';
+  const rayCol = hasOil ? (dark ? '#4ade80' : '#15803d') : (dark ? '#f87171' : '#dc2626');
+  const svg = $('#oil-svg');
+  // Show rays entering objective (straight when n matches oil ≈ 1.51) vs refracting outward in air (n = 1.00)
+  const rays = hasOil
+    ? `<polygon points="78,76 142,76 124,33 96,33" fill="url(#odConeOk)" opacity="0.55"/>
+       <path d="M84,76 L98,35 L103,14 M136,76 L122,35 L117,14 M110,76 L110,14" stroke="${rayCol}" stroke-width="1.9" stroke-linecap="round" fill="none" marker-end="url(#odArr)"/>`
+    : `<polygon points="84,76 136,76 125,52 95,52" fill="url(#odConeBad)" opacity="0.45"/>
+       <path d="M84,76 L95,52 L60,26 M136,76 L125,52 L160,26" stroke="${rayCol}" stroke-width="1.9" stroke-linecap="round" fill="none" marker-end="url(#odArr)"/>
+       <path d="M110,76 L110,14" stroke="${rayCol}" stroke-width="1.9" stroke-linecap="round" fill="none" marker-end="url(#odArr)"/>
+       <text x="53" y="21" font-size="8" font-weight="600" fill="${rayCol}" text-anchor="middle">偏折散失</text>
+       <text x="167" y="21" font-size="8" font-weight="600" fill="${rayCol}" text-anchor="middle">偏折散失</text>`;
+  const gapMarkup = hasOil
+    ? `<path d="M85,32 L135,32 C143,40 148,47 148,54 L72,54 C72,47 77,40 85,32 Z" fill="url(#odOilGrad)" stroke="${dark ? '#f59e0b' : '#d97706'}" stroke-width="0.9"/>
+       <ellipse cx="96" cy="41" rx="8" ry="2.2" transform="rotate(-18 96 41)" fill="#fef3c7" opacity="0.55"/>`
+    : `<rect x="66" y="33" width="88" height="21" rx="2" fill="${dark ? 'rgba(17,29,38,0.85)' : 'rgba(248,250,252,0.9)'}" stroke="${mut}" stroke-width="0.8" stroke-dasharray="3 2"/>`;
+  svg.innerHTML =
+    `<defs>
+       <linearGradient id="odMetal" x1="0" y1="0" x2="1" y2="0">
+         <stop offset="0%" stop-color="${dark ? '#253542' : '#7b8a9e'}"/>
+         <stop offset="28%" stop-color="${dark ? '#546b7c' : '#e2e8f0'}"/>
+         <stop offset="55%" stop-color="${dark ? '#334756' : '#aebbc9'}"/>
+         <stop offset="100%" stop-color="${dark ? '#1c2a35' : '#667588'}"/>
+       </linearGradient>
+       <linearGradient id="odGlass" x1="0" y1="0" x2="1" y2="1">
+         <stop offset="0%" stop-color="${dark ? '#39627e' : '#e3f2fd'}"/>
+         <stop offset="55%" stop-color="${dark ? '#264459' : '#bbdefb'}"/>
+         <stop offset="100%" stop-color="${dark ? '#1d3445' : '#90caf9'}"/>
+       </linearGradient>
+       <linearGradient id="odOilGrad" x1="0" y1="0" x2="0" y2="1">
+         <stop offset="0%" stop-color="${dark ? 'rgba(251,191,36,0.58)' : 'rgba(252,211,77,0.62)'}"/>
+         <stop offset="100%" stop-color="${dark ? 'rgba(217,119,6,0.44)' : 'rgba(245,158,11,0.46)'}"/>
+       </linearGradient>
+       <linearGradient id="odConeOk" x1="0" y1="1" x2="0" y2="0">
+         <stop offset="0%" stop-color="${rayCol}" stop-opacity="0.32"/>
+         <stop offset="100%" stop-color="${rayCol}" stop-opacity="0.03"/>
+       </linearGradient>
+       <linearGradient id="odConeBad" x1="0" y1="1" x2="0" y2="0">
+         <stop offset="0%" stop-color="${rayCol}" stop-opacity="0.28"/>
+         <stop offset="100%" stop-color="${rayCol}" stop-opacity="0.02"/>
+       </linearGradient>
+       <marker id="odArr" viewBox="0 0 6 6" refX="4.5" refY="3" markerWidth="4.5" markerHeight="4.5" orient="auto">
+         <path d="M0,0.5 L5.5,3 L0,5.5 z" fill="${rayCol}"/>
+       </marker>
+     </defs>
+     <rect x="34" y="74" width="152" height="10" rx="2" fill="${dark ? '#1f3342' : '#d8e4ee'}" stroke="${mut}" stroke-width="0.7"/>
+     <rect x="44" y="54" width="132" height="20" rx="2" fill="url(#odGlass)" stroke="${ink}" stroke-width="0.85"/>
+     <line x1="48" y1="56.5" x2="172" y2="56.5" stroke="#ffffff" stroke-width="1" opacity="0.5"/>
+     ${gapMarkup}
+     <path d="M74,6 L146,6 L133,31 L87,31 Z" fill="url(#odMetal)" stroke="${ink}" stroke-width="0.95"/>
+     <rect x="73" y="10" width="74" height="3.2" rx="1" fill="${dark ? '#d97706' : '#f59e0b'}" opacity="0.72"/>
+     <path d="M90,31 Q110,37 130,31 Z" fill="url(#odGlass)" stroke="${ink}" stroke-width="0.7"/>
+     <ellipse cx="110" cy="79" rx="10" ry="2.2" fill="${dark ? '#38bdf8' : '#0284c7'}" opacity="0.32"/>
+     <text x="110" y="24" font-size="8.6" font-weight="700" fill="${ink}" text-anchor="middle">100× 物鏡</text>
+     <text x="110" y="47" font-size="8.2" font-weight="700" fill="${ink}" text-anchor="middle">${hasOil ? '浸油 n≈1.51' : '空氣 n=1.00'}</text>
+     <text x="110" y="67" font-size="8.2" font-weight="600" fill="${ink}" text-anchor="middle">蓋玻片 n≈1.51</text>
+     ${rays}
+     <text x="110" y="92" font-size="7.2" fill="${mut}" text-anchor="middle">${hasOil ? '光線無折射散失 · NA 1.25' : '臨界角外光線全反射/偏折 · NA 受限'}</text>`;
+  $('#oil-cap').textContent = hasOil
+    ? '浸油與蓋玻片折射率相近（n≈1.51），光線幾乎不偏折，完整進入物鏡，有效 NA 達 1.25。'
+    : '空氣折射率（1.00）低於玻璃（1.51），邊緣光線劇烈向外偏折而無法進入物鏡，影像模糊較暗。';
 }
 
 /* ---- 動作 ---- */
@@ -1514,7 +1715,10 @@ $('#eye-sel').onchange   = e => { S.eye = +e.target.value; buildStaticUI(); sync
 $('#spec-sel').onchange  = e => setSpecimen(e.target.value);
 $('#stain-sel').onchange = e => { S.stain = e.target.value; renderRef(); invalidate(); save(); };
 $('#tech-sel').onchange  = e => { S.tech = e.target.value; invalidate(); save(); };
-$('#coarse-r').oninput   = e => setZ(+e.target.value, S.fine);
+$('#coarse-r').oninput   = e => {
+  if (OBJECTIVES[S.obj].p >= 40) { e.target.value = S.coarse; toast('⚠ 高倍鏡已鎖定粗調焦，請改用細調！'); return; }
+  setZ(+e.target.value, S.fine);
+};
 $('#fine-r').oninput     = e => setZ(S.coarse, +e.target.value);
 $('#lamp-r').oninput     = e => { S.lamp = +e.target.value; invalidate(); save(); };
 $('#ap-r').oninput       = e => { S.dia  = +e.target.value; invalidate(); save(); };
@@ -1527,8 +1731,10 @@ document.addEventListener('keydown', e => {
   if (map[K]) { e.preventDefault(); moveStage(map[K][0], map[K][1], m); return; }
   if (K === '+' || K === '=') setZ(S.coarse, S.fine + 0.2*m), syncInputs();
   else if (K === '-' || K === '_') setZ(S.coarse, S.fine - 0.2*m), syncInputs();
-  else if (K === ']') setZ(S.coarse + 5*m, S.fine), syncInputs();
-  else if (K === '[') setZ(S.coarse - 5*m, S.fine), syncInputs();
+  else if (K === ']' || K === '[') {
+    if (OBJECTIVES[S.obj].p >= 40) { toast('⚠ 高倍鏡已鎖定粗調焦，請改用 +/− 細調！'); return; }
+    setZ(S.coarse + (K === ']' ? 5 : -5)*m, S.fine); syncInputs();
+  }
   else if (K >= '1' && K <= '4') document.querySelector('[data-act="obj"][data-val="' + (+K-1) + '"]')?.click();
   else if (K === '0') S.sX = S.sY = 0, invalidate();
   else if (K.toLowerCase() === 'f') autoFocus();
@@ -1601,8 +1807,9 @@ macroCv.addEventListener('wheel', e => {          // 滾輪 = 換物鏡
   if (i !== S.obj) document.querySelector('[data-act="obj"][data-val="' + i + '"]').click();
 }, { passive:false });
 
-/* ---- 尺寸變化 ---- */
-new ResizeObserver(() => invalidate()).observe($('#cp'));
+/* ---- 尺寸變化與深色模式同步 ---- */
+new ResizeObserver(() => { renderRef(); invalidate(); }).observe($('#cp'));
+new MutationObserver(() => invalidate()).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 document.addEventListener('fullscreenchange', invalidate);
 
 /* ============================ INIT ============================ */

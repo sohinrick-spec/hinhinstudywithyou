@@ -59,11 +59,19 @@ class VRViewer {
         }
     }
 
+    applyRetinaScaling() {
+        if (this.engine && typeof this.engine.setHardwareScalingLevel === 'function') {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            this.engine.setHardwareScalingLevel(1 / dpr);
+        }
+    }
+
     /**
      * 设置引擎和场景
      */
     setupEngine() {
         this.engine = new BABYLON.Engine(this.canvas, true);
+        this.applyRetinaScaling();
         this.scene = new BABYLON.Scene(this.engine);
     }
 
@@ -233,13 +241,15 @@ class VRViewer {
         // 处理滚轮缩放
         this.wheelZoomHandler = (e) => {
             if (!this.allowFovAdjustment) return;
+            if (e.target && e.target.closest && e.target.closest('.vr-hud')) return;
             
             const delta = Math.sign(e.deltaY) * zoomStep;
             this.currentFov = Math.max(this.fovMinLimit, Math.min(this.fovMaxLimit, this.currentFov + delta));
             this.camera.fov = this.currentFov;
         };
         
-        document.addEventListener('wheel', this.wheelZoomHandler.bind(this));
+        this._boundWheel = this.wheelZoomHandler.bind(this);
+        document.addEventListener('wheel', this._boundWheel);
         
         const zoomInBtn = document.getElementById('zoom-in');
         const zoomOutBtn = document.getElementById('zoom-out');
@@ -391,6 +401,11 @@ class VRViewer {
         
         // 更新hotspots
         this.updateHotspotPositions();
+
+        // 通知生理／生態 HUD 更新
+        if (typeof window.updateVRHud === 'function') {
+            window.updateVRHud(this.config.themeId || '', sceneKey);
+        }
         
         console.log('✓ Loaded scene:', sceneData.name);
     }
@@ -435,21 +450,23 @@ class VRViewer {
                 container.appendChild(hotspot);
             }
             
-            // 计算3D坐标在屏幕上的位置
+            // 计算3D坐标在屏幕上的位置（使用 CSS 像素，避免 Retina 缩放偏移）
             const worldPos = portal.position.scale(500);
             const viewMatrix = this.camera.getViewMatrix();
             const projectionMatrix = this.camera.getProjectionMatrix();
+            const viewW = this.canvas.clientWidth || this.engine.getRenderWidth();
+            const viewH = this.canvas.clientHeight || this.engine.getRenderHeight();
             const screenPos = BABYLON.Vector3.Project(
                 worldPos,
                 BABYLON.Matrix.Identity(),
                 viewMatrix.multiply(projectionMatrix),
-                this.camera.viewport.toGlobal(this.engine.getRenderWidth(), this.engine.getRenderHeight())
+                this.camera.viewport.toGlobal(viewW, viewH)
             );
             
             // 只在坐标在屏幕内时显示
             if (screenPos.z > 0 && screenPos.z < 1 && 
-                screenPos.x > 0 && screenPos.x < this.engine.getRenderWidth() &&
-                screenPos.y > 0 && screenPos.y < this.engine.getRenderHeight()) {
+                screenPos.x > 0 && screenPos.x < viewW &&
+                screenPos.y > 0 && screenPos.y < viewH) {
                 
                 hotspot.style.display = 'flex';
                 hotspot.style.left = (screenPos.x - 30) + 'px';
@@ -592,6 +609,17 @@ class VRViewer {
             }
         });
         
-        window.addEventListener('resize', () => this.engine.resize());
+        this._boundResize = () => {
+            if (!this.engine) return;
+            this.applyRetinaScaling();
+            this.engine.resize();
+        };
+        window.addEventListener('resize', this._boundResize);
+    }
+
+    destroy() {
+        if (this._boundWheel) document.removeEventListener('wheel', this._boundWheel);
+        if (this._boundResize) window.removeEventListener('resize', this._boundResize);
+        if (this.engine) this.engine.dispose();
     }
 }

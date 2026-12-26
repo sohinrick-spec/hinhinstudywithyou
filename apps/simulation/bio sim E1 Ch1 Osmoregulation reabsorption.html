@@ -1,133 +1,1118 @@
-<!doctype html><html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>超濾與選擇性重吸收 · HinHin 生物學</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f7f5;color:#193933;font:15px/1.6 system-ui,"PingFang HK",sans-serif;--soft:color-mix(in srgb,var(--c) 9%,white)}main{width:min(1180px,94%);margin:auto;padding-bottom:32px}header,.row,.tools,.tabs,nav,.choices{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.row,nav{justify-content:space-between}header{border-bottom:1px solid #dce6df;padding:16px 0}a{text-decoration:none;color:inherit}header a{font-weight:700}header a:first-child{font-size:18px}small,.sub{font-size:13px;color:#526d68}nav{margin:22px 0}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,34px);line-height:1.3;margin-bottom:5px}h2{font-size:18px}h3{font-size:15px}b,output{color:var(--c);font-weight:700}button,select,.link{border-radius:10px;background:white;color:#284942;border:1px solid #d9e4df;padding:8px 13px;line-height:1.55;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}button:hover,.link:hover,button.active{background:var(--soft);border-color:var(--c);color:var(--c)}button.primary,.primary{color:white;background:var(--c);border-color:var(--c)}button:disabled{opacity:.48;cursor:default}.tag{background:var(--soft);color:var(--c);border-radius:24px;padding:5px 12px;font-size:13px;font-weight:bold}.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(316px,1fr);gap:18px;align-items:start}section,aside,article,details{background:white;border-radius:19px;border:1px solid #dce6df;overflow:hidden;box-shadow:0 6px 24px #14372f04}aside,article,details,.pad{padding:20px}aside>*+*,article>*+*,details p{margin-top:14px}.tabs{padding:14px 18px}.tabs button{flex:1}.stage{background:linear-gradient(155deg,var(--soft),#fbfdfc);overflow:auto}svg{display:block;width:100%;font:600 16px system-ui,sans-serif;fill:#22423e}.tools{padding:14px 18px}.tools input{flex:1;min-width:100px}.tools select{max-width:120px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;padding:0 16px 16px}.stats div{background:#f5f8f7;border-radius:12px;padding:10px 12px}.stats b{font-size:20px;display:block;line-height:1.4;font-variant-numeric:tabular-nums}.choices>*{flex:1;padding:8px 6px}input{accent-color:var(--c);width:100%;margin:7px 0 0;cursor:pointer}input[type=checkbox]{width:17px;height:17px;margin:0 7px 0 0;vertical-align:middle}label{display:block;font-weight:600}.hint{background:var(--soft);border-radius:13px;padding:13px;font-size:14px}.bottom{margin:16px 0;grid-template-columns:1.4fr 1fr;align-items:stretch}.path{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.path span{background:var(--soft);padding:5px 10px;border-radius:8px;font-weight:600;font-size:14px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}summary{cursor:pointer;font-weight:700}details{margin-top:14px}table{width:100%;border-collapse:collapse;font-size:14px;text-align:center}td,th{padding:6px;border-bottom:1px solid #edf0ef}tr.active{background:var(--soft)}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.cards a{display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid #dae5df;border-radius:18px;background:white}.cards a:hover{border-color:var(--c);box-shadow:0 10px 34px #1236}.cards svg{border-radius:12px;background:var(--soft)}.cards b{margin-top:auto}.foot{margin-top:18px}.scroll{overflow:auto}.scroll svg{min-width:520px}#extra:empty{display:none}@media(max-width:940px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,1fr)}.stage svg{min-width:530px}.stage:after{content:"左右滑動查看全圖";display:block;font-size:12px;color:#56736c;padding:4px 15px}header small{display:none}}@media(max-width:580px){.cards{grid-template-columns:1fr}.tools,.tabs,aside,article{padding:12px}.tools button,.tabs button{padding:8px}.choices{gap:5px}.choices button{font-size:13px}.grid{gap:12px}.tabs button{white-space:nowrap}nav{margin:14px 0}.stage svg{min-width:490px}}@media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}.stage svg{min-width:0}.stage:after{display:none}.stage:has(#ref2) svg,.stage:has(#ref1) svg{min-width:630px}.stage:has(#ref2):after,.stage:has(#ref1):after{display:block}.tabs button{white-space:normal;min-width:72px}.tabs{gap:4px}.tabs button{font-size:13px;padding:7px 3px}.stats{padding:0 10px 12px}.choices{flex-wrap:wrap}.choices>*{min-width:48px}.stage:fullscreen{display:grid;place-items:center}}@media(max-width:550px){.stage svg{font-size:19px}.stage{padding:4px 0}.tools small{display:none}}
-.stage{background:linear-gradient(145deg,#fbfdfd,var(--soft));border-block:1px solid #e4ece9}
-.stage svg text{font-family:system-ui,"PingFang HK",sans-serif;font-weight:600}
-.steam{animation:rise 1.75s infinite ease-out}
-@keyframes rise{from{transform:translateY(10px);opacity:.1}40%{opacity:.9}to{transform:translateY(-15px);opacity:0}}
-.view{display:flex;gap:12px;justify-content:flex-end;padding:8px 16px 0}.view button{border:0;background:transparent;color:var(--c);padding:2px 5px;font-size:13px}
-.stage.hide svg text,.stage.hide svg .pointer{display:none}.stage.zoom svg{min-width:1050px}.stage.zoom{max-height:75vh}
-.cards svg{background:linear-gradient(145deg,#f9fbfb,var(--soft))}.cards a{padding:12px 12px 18px}.cards a>*:not(svg){margin-inline:7px}.cards a:hover{box-shadow:0 10px 30px #1232}
-@media(max-width:600px){.stage.zoom svg{min-width:730px}.tabs{padding-bottom:6px}}</style><link rel="stylesheet" href="../../src/ui-theme.css"><script defer src="../../src/ui-theme.js"></script><link rel="stylesheet" href="readability.css">
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>超濾與選擇性重吸收 · HinHin 生物學</title>
 <style>
-html.dark body{--soft:color-mix(in srgb,var(--c) 23%,#14232c);--accent:color-mix(in srgb,var(--c) 42%,white)}
-html.dark :is(section,aside,article,details,button,.link,.stats div){background:#14232c;color:#edf6f7;border-color:#39545c}
-html.dark :is(.stats div,button.active,button:hover,.hint,.tag,.path span){background:var(--soft)}
-html.dark :is(b,output,.tag,button.active,.view button,button:hover){color:var(--accent)}
-html.dark :is(small,.sub,#extra){color:#bdcfd3!important}
-html.dark :is(.stage,.stage table){background:#f4f8f7;color:#193933;--soft:#d6eee8}
-html.dark .stage .sub{color:#355a57!important}
-html.dark :is(.legend,.stage,header,td,th){border-color:#39545c}
-html.dark button.primary{background:var(--c);color:white}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f5;color:#193933;font:15px/1.6 system-ui,"PingFang HK","Noto Sans TC",sans-serif;--soft:color-mix(in srgb,var(--c) 10%,white);--accent:var(--c)}
+main{width:min(1180px,94%);margin:auto;padding-bottom:32px}
+header,.row,.tabs,nav,.choices{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.row,nav{justify-content:space-between}
+header{border-bottom:1px solid #dce6df;padding:16px 0}
+a{text-decoration:none;color:inherit}
+header a{font-weight:700}
+header a:first-child{font-size:18px}
+small,.sub{font-size:13px;color:#526d68}
+nav{margin:20px 0 18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.3;margin-bottom:4px}
+h2{font-size:18px}
+h3{font-size:14px;color:#345650;margin-top:12px}
+b,output{color:var(--c);font-weight:700}
+button,select,.link{border-radius:10px;background:white;color:#284942;border:1px solid #d4e2dc;padding:8px 13px;line-height:1.45;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s ease}
+button:hover,.link:hover,button.active{background:var(--soft);border-color:var(--c);color:var(--c)}
+button:active{transform:scale(.98)}
+button.primary,.primary{color:white;background:var(--c);border-color:var(--c)}
+button.primary:hover{filter:brightness(.94);color:white;background:var(--c)}
+button:disabled{opacity:.48;cursor:default}
+.tag{background:var(--soft);color:var(--c);border-radius:24px;padding:5px 12px;font-size:13px;font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1.98fr) minmax(308px,1fr);gap:18px;align-items:start}
+section,aside,article,details{background:white;border-radius:19px;border:1px solid #dce6df;overflow:hidden;box-shadow:0 6px 24px #14372f08}
+aside,article,details,.pad{padding:20px}
+aside>*+*,article>*+*,details p{margin-top:14px}
+.tabs{padding:12px 16px;gap:7px}
+.tabs button{flex:1 1 auto;padding:8px 10px;font-size:13.5px;white-space:nowrap}
+.stage{position:relative;background:linear-gradient(160deg,#f6faf9,#eaf4f1);border-block:1px solid #dce7e4;overflow:hidden;line-height:0}
+.stage.table-mode{line-height:1.55;overflow:auto}
+.stage canvas{display:block;width:100%;height:auto;aspect-ratio:840/480;touch-action:pan-y}
+.stage.zoom{overflow:auto;max-height:76vh}
+.stage.zoom canvas{width:1120px;max-width:none}
+.view{display:flex;gap:14px;justify-content:flex-end;align-items:center;padding:8px 16px 2px}
+.view button{border:0;background:transparent;color:var(--c);padding:3px 6px;font-size:13px}
+.view button:hover{background:var(--soft)}
+/* Playback Dock */
+.playback-dock{padding:10px 16px 14px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #e6efec}
+.dock-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dock-row button{padding:7px 11px;font-size:13.5px}
+.speed-group{display:inline-flex;border-radius:10px;overflow:hidden;border:1px solid #d4e2dc;background:#f4f8f7}
+.speed-group button{border:0;border-radius:0;padding:7px 10px;font-size:13px;background:transparent;color:#365852}
+.speed-group button+button{border-left:1px solid #d4e2dc}
+.speed-group button.active{background:var(--c);color:white}
+.phase-pill{margin-left:auto;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap}
+.scrubber-wrap{display:flex;flex-direction:column;gap:5px}
+.scrubber-wrap input[type=range]{width:100%;margin:0;height:22px;cursor:pointer;accent-color:var(--c);background:transparent}
+.milestones{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.milestones button{border:0;background:transparent;padding:3px 8px;border-radius:7px;font-size:12px;font-weight:600;color:#51706b;white-space:nowrap}
+.milestones button:hover{background:var(--soft);color:var(--c)}
+.milestones button.active{background:var(--soft);color:var(--c);font-weight:700}
+/* Stats & Controls */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 16px 14px}
+.stats div{background:#f4f8f7;border-radius:12px;padding:9px 11px;border:1px solid #e5efec}
+.stats b{font-size:18px;display:block;line-height:1.35;font-variant-numeric:tabular-nums}
+#extra{padding:0 16px 14px;font-size:13px;color:#4a6a65}
+#extra:empty{display:none}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.ctrl-body{display:flex;flex-direction:column;gap:12px}
+.ctrl-body h3{margin:2px 0 -4px}
+.choices{gap:6px}
+.choices>*{flex:1 1 0;padding:7px 6px;font-size:13.5px;text-align:center}
+label.slider-label{display:block;font-weight:600;font-size:14px}
+label.slider-label input[type=range]{width:100%;margin:6px 0 0;cursor:pointer;accent-color:var(--c);background:transparent}
+.check-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;border:1px solid #d4e2dc;background:#f7fbfa;cursor:pointer;font-weight:600;font-size:13.5px}
+.check-card input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--c);cursor:pointer;flex:0 0 auto}
+.hint{background:var(--soft);border-radius:13px;padding:13px;font-size:13.5px;line-height:1.58}
+.bottom{margin:16px 0;grid-template-columns:1.4fr 1fr;align-items:stretch}
+.path{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.path span{background:var(--soft);padding:5px 10px;border-radius:8px;font-weight:600;font-size:13.5px}
+summary{cursor:pointer;font-weight:700}
+details{margin-top:14px}
+.foot{margin-top:18px}
+/* Table View */
+.tbl-wrap{padding:18px;overflow-x:auto}
+table.seg-tbl{width:100%;border-collapse:collapse;font-size:13.5px;text-align:center;min-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #d5e4df}
+table.seg-tbl th{background:#e4f3ef;color:#11423b;font-weight:700;padding:10px 8px;border-bottom:1px solid #c5ddd6}
+table.seg-tbl td{padding:9px 8px;border-bottom:1px solid #e7f0ed;font-variant-numeric:tabular-nums;color:#1d3e38}
+table.seg-tbl tr.active td{background:#daf1ea;font-weight:700}
+table.seg-tbl tbody tr:hover td{background:#f0f9f6;cursor:pointer}
+.bar-cell{display:flex;align-items:center;gap:6px;justify-content:center}
+.mini-bar{width:54px;height:7px;border-radius:99px;background:#ddeae6;overflow:hidden;flex:0 0 auto}
+.mini-bar i{display:block;height:100%;border-radius:99px}
+.urea-note{margin-top:14px;padding:12px 14px;border-radius:12px;background:#fff8eb;border:1px solid #f0d7a8;color:#5c3d0c;font-size:13.5px;line-height:1.6}
+.urea-note b{color:#9a5804}
+@media(max-width:940px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  header small{display:none}
+}
+@media(max-width:600px){
+  aside,article,details,.pad{padding:14px}
+  .tabs,.playback-dock{padding:10px 12px}
+  .stats{padding:10px 12px}
+  .stage.zoom canvas{width:840px}
+  .phase-pill{margin-left:0}
+  nav{margin:14px 0}
+}
+</style>
+<link rel="stylesheet" href="../../src/ui-theme.css">
+<script defer src="../../src/ui-theme.js"></script>
+<link rel="stylesheet" href="readability.css">
+<script defer src="sim-shell.js"></script>
+<style>
+html.dark body{--soft:color-mix(in srgb,var(--c) 24%,#14232c);--accent:#5eead4}
+html.dark :is(section,aside,article,details,button,.link){background:#14232c;color:#edf6f7;border-color:#2e4854}
+html.dark .stats div{background:#192c37;border-color:#2e4854;color:#edf6f7}
+html.dark :is(button.active,button:hover,.hint,.tag,.path span,.phase-pill){background:var(--soft);border-color:color-mix(in srgb,var(--accent) 45%,#2e4854)}
+html.dark :is(b,output,.tag,button.active,.view button,button:hover,.phase-pill){color:var(--accent)}
+html.dark :is(small,.sub,#extra,.milestones button){color:#b5ccd4!important}
+html.dark .milestones button.active{color:var(--accent)!important;background:var(--soft)}
+html.dark h3{color:#c9dde3}
+html.dark .check-card{background:#192c37;border-color:#2e4854;color:#edf6f7}
+html.dark .stage{background:linear-gradient(160deg,#0c1921,#11242e);border-color:#2b4552}
+html.dark .playback-dock,html.dark header{border-color:#2b4552}
+html.dark .speed-group{background:#10202a;border-color:#2e4854}
+html.dark .speed-group button{background:transparent;color:#c2d7de;border-color:#2e4854}
+html.dark .speed-group button.active{background:var(--c);color:white}
+html.dark button.primary{background:var(--c);border-color:var(--c);color:white}
+html.dark button.primary:hover{background:#0b958b;color:white}
+html.dark .view button{background:transparent;border-color:transparent}
+html.dark input[type=range]{background:transparent!important;border-color:transparent!important}
+html.dark table.seg-tbl{background:#14242d;border-color:#2f4c58}
+html.dark table.seg-tbl th{background:#1b3540;color:#8ef0df;border-color:#2f4c58}
+html.dark table.seg-tbl td{color:#e6f3f5;border-color:#263f4a}
+html.dark table.seg-tbl tr.active td{background:#173e3c;color:#ffffff}
+html.dark table.seg-tbl tbody tr:hover td{background:#1a323c}
+html.dark .mini-bar{background:#243d48}
+html.dark .urea-note{background:#2b2313;border-color:#6b5222;color:#f3dfc0}
+html.dark .urea-note b{color:#fbbf24}
 html.dark details a{color:var(--accent)!important}
-</style></head><body style="--c:#097e76"><main><header><a href="index.html">🌿 HinHin 生物學　<small>/　模擬器　/　E1 調節與控制</small></a><a class="tag" href="index.html">返回模擬器</a></header><nav><div><small>第 1 章　/　E1 · 02</small><h1>超濾與選擇性重吸收</h1><p>追蹤五種物質，找出葡萄糖或蛋白質出現在尿液中的原因。</p></div><button onclick="reset()">↺　重設實驗</button></nav>
- <div class="grid"><section><div class="tabs" id="tabs"></div><div class="stage" id="scene"></div><div class="view"><button onclick="this.textContent=$('scene').classList.toggle('zoom')?'− 還原大小':'＋ 放大圖像'">＋ 放大圖像</button><button onclick="this.textContent=$('scene').classList.toggle('hide')?'顯示標籤':'隱藏標籤'">隱藏標籤</button></div><div id="tools"><div class="tools"><button class="primary" id="play" onclick="play()">▶ 開始</button><button id="next" onclick="next()"></button><select id="speed" aria-label="播放速度" onchange="if(timer){pause();play()}"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><small>逐段追蹤</small></div></div><div class="stats" id="stats"></div><div id="extra" style="padding:0 18px 16px;font-size:13px;color:#496965"></div></section>
- <aside><h2>實驗設定</h2><article style="border:0;padding:0;box-shadow:none" id="controls"></article><div id="hint" class="hint"></div></aside></div>
- <div class="grid bottom"><article><h2>觀察與解釋</h2><div class="path" id="path"></div><p id="reason"></p></article><article><h2>試一試</h2><p>腎小球過濾屏障正常，為甚麼高血糖仍可能引致糖尿？</p><div class="choices"><button onclick="answer(0)">葡萄糖變小</button><button onclick="answer(1)">載體飽和</button><button onclick="answer(2)">蛋白質流失</button></div><div id="result" aria-live="polite"></div></article></div>
- <details><summary>模型假設與延伸閱讀</summary><p>相對單位不代表實際濃度。模型分開顯示超濾、重吸收及排出，真實腎元會連續運作。忽略分泌及少量蛋白質的重吸收。 數據僅供生物學教學，不作個人健康預測。</p>
- <a style="color:#097e76;text-decoration:underline" href="https://openstax.org/books/anatomy-and-physiology/pages/25-6-tubular-reabsorption">OpenStax · 超濾與選擇性重吸收 ↗</a>　<a style="color:#097e76;text-decoration:underline" href="https://pressbooks-dev.oer.hawaii.edu/janetwanglee/chapter/the-kidneys-and-osmoregulatory-organs/">解剖圖參考 · University of Hawaiʻi ↗</a></details>
- <div class="row foot"><a class="link" href="index.html">← 全部模擬器</a><a class="link" href="bio sim E1 Ch2 Thermoregulation .html">體溫調節 →</a></div>
- 
- <script>const meta=["1","超濾與選擇性重吸收","追蹤五種物質，找出葡萄糖或蛋白質出現在尿液中的原因。","#097e76","腎小球過濾屏障正常，為甚麼高血糖仍可能引致糖尿？",["葡萄糖變小","載體飽和","蛋白質流失"],1,"葡萄糖本來就通過過濾屏障。當濾液中的葡萄糖負荷超出近曲小管的重吸收上限，多餘部分便隨尿液排出。"]
- const $=id=>document.getElementById(id), put=(id,v)=>$(id).innerHTML=v, round=Math.round,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v))
-const c=meta[3],blue='#247eb4',red='#c04853',gold='#bc711d',green='#087966',purple='#8959b4'
-const txt=(x,y,v,color='#24443f',size=16)=>`<text x="${x}" y="${y}" fill="${color}" font-size="${size}" text-anchor="middle">${v}</text>`
-const rect=(x,y,w,h,col,r=13)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" rx="${r}"/>`
-const dot=(x,y,r,col,stroke='none',sw=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="${stroke}" stroke-width="${sw}"/>`
-const line=(d,col,w=3,fill='none',attr='')=>`<path d="${d}" stroke="${col}" stroke-width="${w}" fill="${fill}" stroke-linecap="round" stroke-linejoin="round" ${attr}/>`
-const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
-const svg=(body,h=365)=>`<svg viewBox="0 0 720 ${h}" role="img" aria-label="${meta[1]} 示意圖">${body}</svg>`
-const flow=(d,color,n=4,r=5,duration=2)=>repeat(n,i=>`<circle r="${r}" fill="${color}"><animateMotion path="${d}" dur="${duration}s" begin="-${i*duration/n}s" repeatCount="indefinite"/></circle>`)
-const legend=items=>`<div class="legend">${items.map(([label,col])=>`<span><i style="background:${col}"></i>${label}</span>`).join('')}</div>`
-let tab=0, timer=null, state={}, initial={},draw,step,period=900,tabNames=[],time=0
-function set(key,value){state[key]=value;render()}
-function slider(key,title,min,max,step=1,unit='',format=null){
- return `<label><span class="row">${title}<output id="out${key}">${format?format(state[key]):state[key]+unit}</output></span><input type="range" min="${min}" max="${max}" step="${step}" value="${state[key]}" aria-label="${title}" oninput="set('${key}',+this.value)" id="s${key}"></label>`
-}
-function buttons(key,names){return `<div class="choices">${names.map((n,i)=>`<button class="${state[key]===i?'active':''}" aria-pressed="${state[key]===i}" onclick="set('${key}',${i})">${n}</button>`).join('')}</div>`}
-function toggle(key,title){return `<label><input type="checkbox" ${state[key]?'checked':''} onchange="set('${key}',this.checked)">${title}</label>`}
-function preset(o){pause();Object.assign(state,o);time=0;render()}
-function reset(){tab=0;pause();time=0;state={...initial};$('speed').value='1';render();answer(-1)}
-function changeTab(i){if(meta[0]==='3')pause();tab=i;render()}
-function pause(){clearInterval(timer);timer=null;$('play').textContent='▶ 開始'}
-function play(){if(timer){pause();return}timer=setInterval(()=>{step();render()},period/$('speed').value);$('play').textContent='Ⅱ 暫停'}
-function next(){pause();step();render()}
-function answer(i){
- put('result',i<0?'':`<div class="hint"><b>${i===meta[6]?'答對了！':'再想一想。'}</b>${meta[7]}</div>`)
-}
-function report(stats,path,reason,hint,extra=''){
- put('stats',stats.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join(''))
- put('path',path.map(v=>`<span>${v}</span>`).join(' → '))
- put('reason',reason);put('hint',hint);put('extra',extra)
-}
-function render(){
- const focus=document.activeElement
- put('tabs',tabNames.map((v,i)=>`<button class="${tab===i?'active':''}" aria-pressed="${tab===i}" onclick="changeTab(${i})">${v}</button>`).join(''))
- draw()
- if(focus?.id && $(focus.id)!==focus)$(focus.id)?.focus({preventScroll:true})
-}
-function controls(html){
- const p=$('controls')
- if(p.contains(document.activeElement)&&document.activeElement.type==='range'&&document.activeElement.matches(':active')){
- const tpl=document.createElement('template');tpl.innerHTML=html
- for(const node of tpl.content.querySelectorAll('output'))if($(node.id))put(node.id,node.textContent)
- Array.from(tpl.content.children).forEach((node,i)=>{if(!p.children[i].contains(document.activeElement))p.children[i].replaceWith(node.cloneNode(true))});delete p.dataset.last
- return
- }
- if(p.dataset.last!==html){p.innerHTML=html;p.dataset.last=html}
-}
-function setup(data,tabs,label,ms,advance,show){
- initial=data;tabNames=tabs;period=ms;step=advance;draw=show;put('next',label)
- if(!advance)$('tools').hidden=true
- reset()
-}
-const pal={artery:['#9f2a44','#f97878','#cf334c','#8b1e3e'],vein:['#244e92','#69bbef','#3584cf','#264d92'],duct:['#af652f','#ffe2a2','#f5b958','#bf732e'],aqua:['#085084','#6ee1f5','#22acd7','#1463a0'],muscle:['#f69786','#d95357','#9b2c47'],wall:['#ffcbc1','#f78881','#be4661'],ovary:['#ffe7ca','#f6b896','#ce7068'],tissue:['#ffdec1','#ffc19e','#e5997a'],fat:['#fff6bf','#ffda74','#edac44'],nucleus:['#dea2dc','#9960a6','#623872'],golden:['#fff6a6','#efb440','#cd6b1c'],oxy:['#fff0eb','#ffa69a','#ec6162'],deoxy:['#e4f7ff','#92ceed','#4b8ed0'],plasma:['#ffe7e0','#ffb3ad','#f88486'],water:['#fff','#61d5fa','#0877bc']}
-const paint=k=>`url(#${k})`
-const grad=Object.entries(pal).map(([k,v])=>{
- let radial=['water','fat','nucleus','golden','ovary','oxy','deoxy'].includes(k),g=radial?'radialGradient':'linearGradient'
- return `<${g} id="${k}" ${radial?'cx=".35" cy=".26" r=".85"':'x2="0" y2="1"'}>${v.map((color,i)=>`<stop offset="${i/(v.length-1)}" stop-color="${color}"/>`).join('')}</${g}>`
-}).join('')
-const defs=`<defs>${grad}<filter id="shadow" x="-30%" width="160%" y="-30%" height="170%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#673343" flood-opacity=".15"/></filter><pattern id="dots" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".95" fill="#557a87" opacity=".13"/></pattern></defs>`
-const plate=(art,h=412)=>svg(defs+rect(0,0,720,h,paint('dots'),0)+art,h)
-const group=(art,a='')=>`<g ${a}>${art}</g>`
-const shadow=art=>group(art,'filter="url(#shadow)"')
-const blob=(path,key,border='#943947',w=1.7)=>line(path,border,w,paint(key))
-const ellipse=(x,y,w,h,fill,angle=0,border='none',sw=1)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${fill}" stroke="${border}" stroke-width="${sw}" transform="rotate(${angle} ${x} ${y})"/>`
-const tube=(d,key,w)=>line(d,pal[key][0],w+2)+line(d,pal[key][2],w)+line(d,pal[key][1],w*.62)+group(line(d,'white',w*.16),'opacity=".36" transform="translate(0 -1)"')
-const tag=(x,y,s,col='#21443f',w=s.length*16+22)=>group(rect(x-w/2,y-14,w,28,'#ffffffed',9)+txt(x,y+5,s,col,15),'class="pointer"')
-const pin=(x,y,u,v,s,col='#294644',w=s.length*16+20)=>group(line(`M${x} ${y}L${u+(x<u?-1:1)*w*.72} ${v}H${u}`,'white',3.7)+line(`M${x} ${y}L${u+(x<u?-1:1)*w*.72} ${v}H${u}`,col,1.35)+dot(x,y,3.6,col,'white',1.5)+tag(u,v,s,col,w),'class="pointer"')
-const cell=(x,y,a=0,r=10)=>ellipse(x,y,r,r*.7,'#be3349',a,'#a12440')+ellipse(x,y,r*.85,r*.54,'#fb7670',a)+ellipse(x,y,r*.49,r*.29,'#cf374a',a)
-const move=(d,shape,n=3,duration=3)=>repeat(n,i=>`<g>${shape}<animateMotion path="${d}" dur="${duration}s" begin="-${i*duration/n}s" repeatCount="indefinite" rotate="auto"/></g>`)
-const droplet=(x,y,r)=>group(blob('M0 -13Q-15 5 -6 10Q0 15 6 10Q15 5 0 -13Z','water','#178ac1',1)+ellipse(-3,3,2,3,'white',28),`transform="translate(${x} ${y}) scale(${r/10})"`)
- ;(function(){
-const names=['水','鹽類','尿素','蛋白質','葡萄糖'],cols=[blue,purple,gold,red,green],stages=['超濾','重吸收','排出']
-setup({glucose:100,capacity:125,damage:false,labels:true,focus:4},['物質移動','物質收支表'],'下一階段',3200,()=>time=(time+1)%3,()=>{
- const {glucose,capacity,damage,labels}=state
- const incoming=[100,100,100,100,glucose],filtered=[100,100,100,damage?12:0,glucose],back=[99,98,50,0,Math.min(capacity,glucose)],out=filtered.map((v,i)=>v-back[i])
- controls(`<div class="choices"><button onclick="reset()">正常</button><button onclick="preset({...initial,glucose:190})">高血糖</button><button onclick="preset({...initial,damage:true,focus:3})">蛋白尿</button></div>`+slider('glucose','葡萄糖過濾負荷',40,220,5)+slider('capacity','葡萄糖重吸收上限',50,200,5)+toggle('damage','腎小球過濾屏障受損')+toggle('labels','顯示分子名稱')+'<h3>追蹤物質</h3>'+buttons('focus',names))
- const f=state.focus??4
- const table=`<table><thead><tr><th>物質</th><th>進入濾液</th><th>重吸收</th><th>排出</th></tr></thead><tbody>${names.map((v,i)=>`<tr class="${i===f?'active':''}"><td style="color:${cols[i]}">${v}</td><td>${filtered[i]}</td><td>${back[i]}</td><td>${out[i]}</td></tr>`).join('')}</tbody></table>`
- let art=repeat(3,i=>rect(22+232*i,13,211,34,time===i?c:'#fff')+txt(127+232*i,36,`${i+1}　${stages[i]}`,time===i?'white':c))
- const tubule='M222 247C306 280 248 138 339 194S354 330 430 317S434 173 499 194S492 321 582 295L649 274V355'
- art+=shadow(tube(tubule,'duct',47)+dot(163,211,94,paint('ovary'),'#bd7439',3)+dot(163,211,81,'#fff1cd','#ecae65',4))
- art+=tube('M41 190Q88 181 145 198','artery',21)+tube('M143 170Q45 135 108 102T247 102Q301 132 354 110T468 110T615 104','artery',14)
- art+=tube('M343 117Q375 159 424 144T530 144T659 125','vein',16)+repeat(6,i=>tube(`M${375+i*43} 113q-24 29 3 35`,'vein',5))
- art+=repeat(6,i=>group(tube('M-24 20C-95 36 -51 -42 -12 -11S45 -86 47 -18S-23 26 -24 20','artery',11),`transform="translate(158 201) rotate(${i*46}) scale(${1-i*.061})"`))
- art+=line('M105 247Q170 313 231 221',damage?'#b74a49':'#ba8660',4,'none',`stroke-dasharray="5 ${damage?13:3}"`)
- const bead=i=>dot(0,0,i===3?8:i===f?6:4,cols[i],'white',1.5)
- art+=repeat(5,i=>{
- const x=108+i*23
- return group(bead(i),`transform="translate(${x} 204)"`)+(filtered[i]?group(bead(i),`transform="translate(${254+i*8} ${234-i*7})"`):'')+
- (time===0&&filtered[i]?move(`M${x} 220Q${x+12} 313 251 248`,bead(i),2,3+i*.29):'')+
- (time===1&&back[i]?move(`M${326+i*16} ${190+i*18}L${356+i*33} 144`,bead(i),3,2.5+i*.24):'')+
- (time===2&&out[i]?move(`M508 199Q526 325 582 295L649 274V355`,bead(i),2,2.8+i*.3):'')+
- (out[i]?group(bead(i),`transform="translate(${641+15*(i%2)} ${302+i*11})"`):'')
- })
- art+=pin(153,176,184,72,'腎小球',red)+pin(125,291,106,342,'鮑曼氏囊',gold)+pin(419,314,412,373,'腎小管',gold)+pin(568,139,501,75,'圍管微血管',blue)+tag(646,385,'尿液 ↓',gold)+tag(116,382,damage?'屏障受損':'過濾屏障正常',damage?red:green)
- if(labels)art+=tag(347,77,'追蹤 '+names[f],cols[f])
- put('scene',tab?`<div class="pad">${table}<p class="sub">各列使用獨立的相對單位，僅比較同一種物質。</p></div>`:plate(art))
- const why=['水因滲透作用被大量重吸收。','腎小管按身體需要重吸收鹽類。','部分尿素會被重吸收，其餘經尿液排出。',damage?'屏障受損，較多蛋白質通過並隨尿液排出。':'正常過濾屏障阻擋大部分血漿蛋白質。',out[4]?'過濾負荷超過載體容量，多餘葡萄糖留在尿液中。':'近曲小管能重吸收這次濾出的全部葡萄糖。']
- report([['目前階段',stages[time]],['追蹤物質',names[f]],['尿糖',out[4]?'有':'無'],['尿蛋白',damage?'有':'無']],
- [`${names[f]}濾出 ${filtered[f]}`,`重吸收 ${back[f]}`,`排出 ${out[f]}`],why[f]+' '+['腎小球的血壓推動水和小分子進入鮑曼氏囊。','有用物質經管壁返回血液，各種物質的重吸收比例不同。','此模型忽略腎小管分泌，排出量等於過濾量減去重吸收量。'][time],
- '逐步播放時，移動的圓點表示該階段的運輸方向。圓點數量不代表物質的份量。',legend(names.map((v,i)=>[v,cols[i]])))
-})
-})()
- </script></main></body></html>
+</style>
+</head>
+<body style="--c:#097e76">
+<main>
+  <header>
+    <a href="index.html">🌿 HinHin 生物學　<small>/　模擬器　/　E1 調節與控制</small></a>
+    <a class="tag" href="index.html">返回模擬器</a>
+  </header>
+  <nav>
+    <div>
+      <small>第 1 章　/　E1 · 02</small>
+      <h1>超濾與選擇性重吸收</h1>
+      <p>60fps 追蹤五種物質由入球小動脈至集尿管的完整旅程，找出糖尿與蛋白尿的生理機制。</p>
+    </div>
+    <button onclick="resetSim()">↺　重設實驗</button>
+  </nav>
+
+  <div class="grid">
+    <section>
+      <div class="tabs" id="tabs">
+        <button class="active" aria-pressed="true" onclick="changeTab(0)">腎元全流程追蹤</button>
+        <button aria-pressed="false" onclick="changeTab(1)">分段收支與濃度比表</button>
+      </div>
+
+      <div class="stage" id="scene">
+        <canvas id="simCanvas" width="840" height="480" role="img" aria-label="超濾與選擇性重吸收互動示意圖"></canvas>
+        <div id="tableMount" hidden></div>
+      </div>
+
+      <div class="view" id="viewBar">
+        <button id="zoomBtn" onclick="toggleZoom()">＋ 放大圖像</button>
+        <button id="labelBtn" onclick="toggleLabels()">隱藏標籤</button>
+      </div>
+
+      <div class="playback-dock" id="dock">
+        <div class="dock-row">
+          <button class="primary" id="playBtn" onclick="togglePlay()">⏸ 暫停</button>
+          <button id="nextBtn" onclick="nextStage()">⏭ 下一階段</button>
+          <button id="loopBtn" class="active" aria-pressed="true" onclick="toggleLoop()">🔁 循環播放：開</button>
+          <div class="speed-group" role="group" aria-label="播放速度">
+            <button data-spd="0.5" onclick="setSpeed(0.5)">0.5×</button>
+            <button data-spd="1" class="active" onclick="setSpeed(1)">1×</button>
+            <button data-spd="2" onclick="setSpeed(2)">2×</button>
+          </div>
+          <span class="phase-pill" id="phasePill">① 超濾 · 0%</span>
+        </div>
+        <div class="scrubber-wrap">
+          <input type="range" id="scrubber" min="0" max="100" step="0.2" value="0" aria-label="腎元流程進度">
+          <div class="milestones" id="milestones">
+            <button data-ms="0" class="active" onclick="jumpProgress(0.08)">① 超濾 (0–33%)</button>
+            <button data-ms="1" onclick="jumpProgress(0.46)">② 選擇性重吸收 (33–72%)</button>
+            <button data-ms="2" onclick="jumpProgress(0.84)">③ 尿液濃縮與排出 (72–100%)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+      <div id="extra"></div>
+    </section>
+
+    <aside>
+      <h2>實驗設定</h2>
+      <div class="ctrl-body" id="controls">
+        <div class="choices">
+          <button id="preNormal" onclick="applyPreset('normal')">正常</button>
+          <button id="preHigh" onclick="applyPreset('high')">高血糖（糖尿）</button>
+          <button id="preProt" onclick="applyPreset('protein')">屏障受損（蛋白尿）</button>
+        </div>
+
+        <label class="slider-label">
+          <span class="row">葡萄糖過濾負荷 <output id="outGlucose">100</output></span>
+          <input type="range" id="slGlucose" min="40" max="220" step="5" value="100" oninput="onSlider('glucose',+this.value)">
+        </label>
+
+        <label class="slider-label">
+          <span class="row">近曲小管 SGLT 重吸收上限 <output id="outCapacity">125</output></span>
+          <input type="range" id="slCapacity" min="50" max="200" step="5" value="125" oninput="onSlider('capacity',+this.value)">
+        </label>
+
+        <label class="check-card">
+          <span>腎小球過濾屏障受損（裂隙擴大）</span>
+          <input type="checkbox" id="chkDamage" onchange="onCheck('damage',this.checked)">
+        </label>
+
+        <h3>重點追蹤物質（聚光標示）</h3>
+        <div class="choices" id="focusBtns"></div>
+      </div>
+      <div id="hint" class="hint"></div>
+    </aside>
+  </div>
+
+  <div class="grid bottom">
+    <article>
+      <h2>觀察與解釋</h2>
+      <div class="path" id="path"></div>
+      <p id="reason"></p>
+    </article>
+    <article>
+      <h2>試一試</h2>
+      <p>腎小球過濾屏障正常，為甚麼高血糖仍可能引致糖尿？</p>
+      <div class="choices">
+        <button onclick="answer(0)">葡萄糖變小</button>
+        <button onclick="answer(1)">載體飽和</button>
+        <button onclick="answer(2)">蛋白質流失</button>
+      </div>
+      <div id="result" aria-live="polite"></div>
+    </article>
+  </div>
+
+  <details>
+    <summary>模型假設與延伸閱讀</summary>
+    <p>相對單位不代表真實臨床血漿濃度。正常情況下約 99% 水分、98% 鹽類、50% 尿素及 100% 葡萄糖（未超上限時）會經腎小管重吸收返回圍管微血管；模型簡化了腎小管分泌及少量低分子量蛋白質重吸收，僅作 HKDSE 生物學教學示範，不作個人醫療判斷。</p>
+    <a style="color:#097e76;text-decoration:underline" href="https://openstax.org/books/anatomy-and-physiology/pages/25-6-tubular-reabsorption">OpenStax · 超濾與選擇性重吸收 ↗</a>　
+    <a style="color:#097e76;text-decoration:underline" href="https://pressbooks-dev.oer.hawaii.edu/janetwanglee/chapter/the-kidneys-and-osmoregulatory-organs/">解剖圖參考 · University of Hawaiʻi ↗</a>
+  </details>
+
+  <div class="row foot">
+    <a class="link" href="index.html">← 全部模擬器</a>
+    <a class="link" href="bio sim E1 Ch2 Thermoregulation .html">體溫調節 →</a>
+  </div>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  const W = 840, H = 480;
+  const NAMES = ['水', '鹽類', '尿素', '蛋白質', '葡萄糖'];
+  const COLS_LIGHT = ['#0284c7', '#7c3aed', '#d97706', '#dc2626', '#059669'];
+  const COLS_DARK  = ['#38bdf8', '#c084fc', '#fbbf24', '#f87171', '#34d399'];
+  const STAGES = ['① 超濾', '② 選擇性重吸收', '③ 尿液濃縮與排出'];
+
+  const state = {
+    tab: 0,
+    playing: true,
+    loop: true,
+    speed: 1,
+    progress: 0.04, // continuous 0..1 across full nephron journey
+    clock: 0,
+    glucose: 100,
+    capacity: 125,
+    damage: false,
+    focus: 4, // 0 water, 1 salts, 2 urea, 3 protein, 4 glucose
+    showLabels: true,
+    zoomed: false,
+    scrubbing: false
+  };
+
+  let isDark = document.documentElement.classList.contains('dark');
+  const canvas = $('simCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // --- Polyline path sampler for silky 60fps spline motion ---
+  function buildPath(pts) {
+    const segs = [];
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const dx = pts[i][0] - pts[i - 1][0];
+      const dy = pts[i][1] - pts[i - 1][1];
+      const len = Math.hypot(dx, dy) || 0.001;
+      segs.push({ x0: pts[i - 1][0], y0: pts[i - 1][1], x1: pts[i][0], y1: pts[i][1], len, acc: total, angle: Math.atan2(dy, dx) });
+      total += len;
+    }
+    return { pts, segs, total };
+  }
+  function samplePath(p, u) {
+    const d = clamp(u, 0, 1) * p.total;
+    for (let i = 0; i < p.segs.length; i++) {
+      const s = p.segs[i];
+      if (d <= s.acc + s.len || i === p.segs.length - 1) {
+        const f = clamp((d - s.acc) / s.len, 0, 1);
+        return { x: lerp(s.x0, s.x1, f), y: lerp(s.y0, s.y1, f), angle: s.angle };
+      }
+    }
+    const last = p.pts[p.pts.length - 1];
+    return { x: last[0], y: last[1], angle: 0 };
+  }
+  function strokeSmooth(pts) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i][0] + pts[i + 1][0]) / 2;
+      const my = (pts[i][1] + pts[i + 1][1]) / 2;
+      ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+    }
+    const last = pts[pts.length - 1];
+    ctx.lineTo(last[0], last[1]);
+  }
+
+  // --- Anatomical coordinate paths (840x480 logical space) ---
+  // Wide afferent arteriole -> glomerulus tuft -> narrow efferent arteriole -> peritubular capillaries
+  const PATH_AFFERENT = buildPath([[24, 178], [78, 176], [128, 184], [156, 198]]);
+  const PATH_EFFERENT_BLOOD = buildPath([
+    [164, 180], [186, 146], [224, 118], [286, 110], [362, 112],
+    [442, 114], [520, 118], [596, 124], [656, 152], [672, 232], [676, 330], [728, 330]
+  ]);
+  // Glomerulus filtration exit into Bowman's capsule -> PCT -> Loop of Henle -> DCT -> Collecting Duct -> Beaker
+  const PATH_FILTRATE = buildPath([
+    [156, 202], [182, 236], [218, 250],
+    // PCT (u ~ 0.14 .. 0.44)
+    [262, 236], [298, 200], [342, 214], [380, 258], [418, 224], [456, 212],
+    // Loop of Henle (u ~ 0.44 .. 0.72)
+    [484, 244], [492, 342], [516, 390], [546, 388], [562, 336], [568, 234],
+    // DCT & Collecting Duct (u ~ 0.72 .. 1.00)
+    [606, 206], [654, 218], [712, 224], [744, 248], [744, 344], [744, 396]
+  ]);
+  // Protein bounce path: enters wide afferent -> hits slits -> rebounds out narrow efferent
+  const PATH_PROTEIN_BOUNCE = buildPath([
+    [24, 178], [86, 177], [142, 194], [176, 224], [164, 198], [178, 156],
+    [220, 118], [308, 110], [420, 114], [540, 120], [648, 146], [674, 240], [678, 330], [730, 330]
+  ]);
+
+  // 5 SGLT carrier anchor sites along PCT upper wall
+  const SGLT_SITES = [
+    { x: 286, y: 196, bx: 286, by: 112 },
+    { x: 326, y: 198, bx: 326, by: 112 },
+    { x: 366, y: 214, bx: 366, by: 113 },
+    { x: 406, y: 204, bx: 406, by: 114 },
+    { x: 444, y: 198, bx: 444, by: 115 }
+  ];
+
+  // Continuous particle pool (shortcut: deterministic phase-staggered cohorts along exact spline paths)
+  const PARTICLES = [];
+  for (let sub = 0; sub < 5; sub++) {
+    const count = sub === 3 ? 6 : 11;
+    for (let k = 0; k < count; k++) {
+      PARTICLES.push({
+        sub,
+        offset: k / count,
+        lane: ((k * 37) % 11 - 5) * 1.4,
+        slot: k % SGLT_SITES.length,
+        reabsorbRank: (k + 0.5) / count
+      });
+    }
+  }
+
+  function computeBudgets() {
+    const { glucose, capacity, damage } = state;
+    const filtered = [100, 100, 100, damage ? 12 : 0, glucose];
+    const reabsorbed = [99, 98, 50, 0, Math.min(capacity, glucose)];
+    const excreted = filtered.map((v, i) => Math.max(0, v - reabsorbed[i]));
+    const reabsorbFrac = filtered.map((v, i) => (v > 0 ? reabsorbed[i] / v : 0));
+    const saturated = glucose > capacity;
+    return { filtered, reabsorbed, excreted, reabsorbFrac, saturated };
+  }
+
+  function stageIndexFromProgress(p) {
+    return p < 0.33 ? 0 : p < 0.72 ? 1 : 2;
+  }
+
+  // --- Drawing helpers ---
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawCallout(px, py, lx, ly, text, accent) {
+    if (!state.showLabels) return;
+    ctx.save();
+    ctx.font = '600 12.5px system-ui,"PingFang HK","Noto Sans TC",sans-serif';
+    const tw = ctx.measureText(text).width;
+    const bw = tw + 16, bh = 23;
+    const bx = clamp(lx - bw / 2, 8, W - bw - 8);
+    const by = clamp(ly - bh / 2, 8, H - bh - 8);
+
+    // Leader line
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(bx + bw / 2, by + bh / 2);
+    ctx.strokeStyle = isDark ? 'rgba(15,28,36,0.85)' : 'rgba(255,255,255,0.92)';
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Anchor dot
+    ctx.beginPath();
+    ctx.arc(px, py, 3.3, 0, Math.PI * 2);
+    ctx.fillStyle = accent;
+    ctx.fill();
+    ctx.strokeStyle = isDark ? '#0f1c24' : '#ffffff';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Pill box
+    roundRect(bx, by, bw, bh, 8);
+    ctx.fillStyle = isDark ? 'rgba(18,35,45,0.94)' : 'rgba(255,255,255,0.95)';
+    ctx.fill();
+    ctx.strokeStyle = isDark ? 'rgba(148,195,204,0.34)' : 'rgba(15,82,76,0.22)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = accent;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + bw / 2, by + bh / 2 + 0.5);
+    ctx.restore();
+  }
+
+  function drawTube(pts, outerCol, midCol, innerCol, width) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    strokeSmooth(pts);
+    ctx.strokeStyle = outerCol;
+    ctx.lineWidth = width + 4;
+    ctx.stroke();
+
+    strokeSmooth(pts);
+    ctx.strokeStyle = midCol;
+    ctx.lineWidth = width;
+    ctx.stroke();
+
+    strokeSmooth(pts);
+    ctx.strokeStyle = innerCol;
+    ctx.lineWidth = width * 0.56;
+    ctx.stroke();
+
+    // Specular highlight
+    ctx.translate(0, -width * 0.14);
+    strokeSmooth(pts);
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = Math.max(1.5, width * 0.14);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawMolecule(x, y, sub, isFocused, scale = 1, alpha = 1) {
+    const cols = isDark ? COLS_DARK : COLS_LIGHT;
+    const baseR = sub === 3 ? 7.8 : isFocused ? 5.9 : 4.2;
+    const r = baseR * scale;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    if (isFocused) {
+      ctx.beginPath();
+      ctx.arc(x, y, r + 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = cols[sub] + '38';
+      ctx.fill();
+    }
+    const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.35, cols[sub]);
+    g.addColorStop(1, cols[sub]);
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = isDark ? '#0b1820' : '#ffffff';
+    ctx.lineWidth = isFocused ? 1.7 : 1.1;
+    ctx.stroke();
+    // Large protein marker "P"
+    if (sub === 3 && r >= 6) {
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 8.5px system-ui,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('P', x, y + 0.5);
+    }
+    ctx.restore();
+  }
+
+  function drawRBC(x, y, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 7.5, 4.6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#d9384a';
+    ctx.fill();
+    ctx.strokeStyle = '#921a2d';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 3.6, 1.9, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#f88b87';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function renderCanvas() {
+    const dpr = Math.max(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const B = computeBudgets();
+    const stIdx = stageIndexFromProgress(state.progress);
+    const cols = isDark ? COLS_DARK : COLS_LIGHT;
+    const t = state.clock;
+
+    // 1. Background (medical-lab gradient + subtle cortex/medulla zone band)
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    if (isDark) {
+      bg.addColorStop(0, '#0d1b24');
+      bg.addColorStop(1, '#122631');
+    } else {
+      bg.addColorStop(0, '#f7fbfa');
+      bg.addColorStop(1, '#eaf4f1');
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Cortex vs Medulla background tint
+    ctx.fillStyle = isDark ? 'rgba(245, 185, 88, 0.05)' : 'rgba(245, 198, 130, 0.14)';
+    ctx.fillRect(0, 290, W, H - 290);
+    ctx.strokeStyle = isDark ? 'rgba(148,193,204,0.16)' : 'rgba(180,140,95,0.28)';
+    ctx.setLineDash([6, 5]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(16, 290);
+    ctx.lineTo(W - 16, 290);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = isDark ? 'rgba(182,208,216,0.52)' : 'rgba(116,92,62,0.58)';
+    ctx.font = '700 11.5px system-ui,"PingFang HK",sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('皮質區（超濾與近曲小管重吸收）', 18, 282);
+    ctx.fillText('髓質區（亨利氏環與集尿管濃縮）', 18, 306);
+
+    // 2. Top stage progress ribbon (3 clean teaching zone pills)
+    for (let i = 0; i < 3; i++) {
+      const rx = 24 + i * 268, ry = 14, rw = 252, rh = 30;
+      const active = i === stIdx;
+      roundRect(rx, ry, rw, rh, 10);
+      ctx.fillStyle = active
+        ? '#097e76'
+        : (isDark ? 'rgba(24,44,54,0.86)' : 'rgba(255,255,255,0.9)');
+      ctx.fill();
+      ctx.strokeStyle = active
+        ? '#14b8a6'
+        : (isDark ? 'rgba(120,170,182,0.28)' : 'rgba(9,126,118,0.22)');
+      ctx.lineWidth = active ? 1.8 : 1;
+      ctx.stroke();
+      ctx.fillStyle = active ? '#ffffff' : (isDark ? '#b9d4dc' : '#2b554f');
+      ctx.font = '700 13px system-ui,"PingFang HK",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(STAGES[i], rx + rw / 2, ry + rh / 2 + 0.5);
+    }
+
+    // Active spotlight aura over current anatomical zone
+    const spotZones = [
+      { x: 158, y: 206, rx: 112, ry: 92 }, // Ultrafiltration
+      { x: 408, y: 230, rx: 175, ry: 132 }, // Selective reabsorption
+      { x: 710, y: 310, rx: 95, ry: 126 }   // Excretion
+    ];
+    const sz = spotZones[stIdx];
+    const aura = ctx.createRadialGradient(sz.x, sz.y, 12, sz.x, sz.y, Math.max(sz.rx, sz.ry));
+    aura.addColorStop(0, isDark ? 'rgba(45,212,191,0.13)' : 'rgba(9,126,118,0.11)');
+    aura.addColorStop(1, 'rgba(9,126,118,0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.ellipse(sz.x, sz.y, sz.rx, sz.ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3. Peritubular capillary network (top vessel returning blood + descending vasa recta)
+    drawTube(PATH_EFFERENT_BLOOD.pts, '#1f497d', '#3379c2', '#7bc4f7', 16);
+    // Subtle capillary side branches wrapping near PCT
+    ctx.save();
+    ctx.strokeStyle = isDark ? 'rgba(96,178,240,0.28)' : 'rgba(51,121,194,0.24)';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      const bx = 292 + i * 52;
+      ctx.beginPath();
+      ctx.moveTo(bx, 118);
+      ctx.quadraticCurveTo(bx - 12, 160, bx + 6, 194);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 4. Nephron tubule (Bowman's capsule -> PCT -> Loop of Henle -> DCT -> Collecting Duct)
+    drawTube(PATH_FILTRATE.pts.slice(2), '#9a5a26', '#dfa144', '#ffe5a8', 34);
+    // Highlight collecting duct slightly wider vertically at end
+    drawTube([[744, 214], [744, 398]], '#9a5a26', '#d89639', '#fde1a0', 38);
+
+    // 5. Bowman's Capsule + Glomerulus (with WIDE afferent vs NARROW efferent arteriole!)
+    ctx.save();
+    // Outer Bowman's capsule wall
+    const bowG = ctx.createRadialGradient(142, 198, 12, 158, 212, 82);
+    bowG.addColorStop(0, '#fff7de');
+    bowG.addColorStop(0.75, '#f8d29d');
+    bowG.addColorStop(1, '#c97e48');
+    ctx.beginPath();
+    ctx.arc(158, 212, 76, 0, Math.PI * 2);
+    ctx.fillStyle = bowG;
+    ctx.fill();
+    ctx.strokeStyle = '#a35d2d';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Inner Bowman's space (capsular cavity)
+    ctx.beginPath();
+    ctx.arc(161, 214, 62, 0, Math.PI * 2);
+    ctx.fillStyle = isDark ? '#3a2f22' : '#fff4d4';
+    ctx.fill();
+    ctx.strokeStyle = '#e0a960';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // WIDE Afferent Arteriole (28px lumen) vs NARROW Efferent Arteriole (13px lumen)
+    drawTube(PATH_AFFERENT.pts, '#881b32', '#cf2f4b', '#ff8e8e', 26);
+    drawTube([[160, 184], [184, 148], [224, 118]], '#881b32', '#cf2f4b', '#ff8e8e', 13);
+
+    // High hydrostatic pressure pulse rings inside glomerulus
+    const pulse = (t * 0.9) % 1;
+    ctx.beginPath();
+    ctx.arc(154, 198, 18 + pulse * 26, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(220, 38, 38, ${(1 - pulse) * 0.45})`;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Sculpted Glomerulus capillary tuft
+    for (let i = 0; i < 6; i++) {
+      ctx.save();
+      ctx.translate(152, 198);
+      ctx.rotate(i * 0.78 + Math.sin(t * 2.2 + i) * 0.03);
+      ctx.beginPath();
+      ctx.moveTo(-24, 6);
+      ctx.bezierCurveTo(-44, -22, 6, -42, 24, -12);
+      ctx.bezierCurveTo(36, 12, -10, 32, -24, 6);
+      ctx.strokeStyle = '#911f37';
+      ctx.lineWidth = 10;
+      ctx.stroke();
+      ctx.strokeStyle = '#e5435b';
+      ctx.lineWidth = 7;
+      ctx.stroke();
+      ctx.strokeStyle = '#ffa2a2';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Filtration Barrier (podocyte slits arc along lower-right of glomerulus)
+    ctx.beginPath();
+    ctx.arc(155, 200, 44, 0.15, 2.35);
+    ctx.strokeStyle = state.damage ? '#ef4444' : (isDark ? '#fbbf24' : '#9c6631');
+    ctx.lineWidth = 4.2;
+    ctx.setLineDash(state.damage ? [6, 14] : [5, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // 6. SGLT Active Glucose Carrier Proteins along PCT wall
+    const satRatio = clamp(state.glucose / state.capacity, 0, 1.5);
+    const activeCarriers = Math.round(clamp(satRatio, 0, 1) * SGLT_SITES.length);
+    SGLT_SITES.forEach((site, idx) => {
+      const pumping = idx < activeCarriers;
+      const pulsePhase = Math.sin(t * 5.2 + idx * 1.1) * 0.5 + 0.5;
+      ctx.save();
+      // Transport channel bridge toward peritubular capillary
+      ctx.beginPath();
+      ctx.moveTo(site.x, site.y - 4);
+      ctx.lineTo(site.bx, site.by + 8);
+      ctx.strokeStyle = B.saturated
+        ? `rgba(245, 158, 11, ${0.28 + pulsePhase * 0.3})`
+        : (pumping ? `rgba(16, 185, 129, ${0.25 + pulsePhase * 0.25})` : 'rgba(148,163,184,0.18)');
+      ctx.lineWidth = 4;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Protein pump body embedded in PCT apical wall
+      roundRect(site.x - 9, site.y - 11, 18, 15, 5);
+      ctx.fillStyle = B.saturated ? '#f59e0b' : (pumping ? '#059669' : '#64748b');
+      ctx.fill();
+      ctx.strokeStyle = isDark ? '#0f1c24' : '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      // Pore slot
+      ctx.fillStyle = '#d1fae5';
+      ctx.fillRect(site.x - 2, site.y - 9, 4, 11);
+      ctx.restore();
+    });
+
+    // SGLT saturation alert badge right above PCT
+    if (B.saturated) {
+      const pulseA = 0.78 + 0.22 * Math.sin(t * 5);
+      ctx.save();
+      ctx.globalAlpha = pulseA;
+      roundRect(298, 146, 148, 24, 9);
+      ctx.fillStyle = isDark ? '#542d07' : '#fef3c7';
+      ctx.fill();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = isDark ? '#fde68a' : '#92400e';
+      ctx.font = '700 12px system-ui,"PingFang HK",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('⚠ SGLT 載體 100% 飽和！', 372, 158.5);
+      ctx.restore();
+    }
+
+    // 7. Flowing RBCs in afferent & peritubular capillaries
+    for (let i = 0; i < 4; i++) {
+      const u = (t * 0.42 + i / 4) % 1;
+      const pt = samplePath(PATH_AFFERENT, u);
+      drawRBC(pt.x, pt.y + Math.sin(i * 2) * 3, pt.angle);
+    }
+    for (let i = 0; i < 9; i++) {
+      const u = (t * 0.14 + i / 9) % 1;
+      const pt = samplePath(PATH_EFFERENT_BLOOD, u);
+      drawRBC(pt.x, pt.y, pt.angle);
+    }
+
+    // 8. Bottom-right Urine Collection Beaker (shows glycosuria / proteinuria badges)
+    ctx.save();
+    const bkX = 706, bkY = 394, bkW = 76, bkH = 66;
+    const fillH = 34;
+    // Urine fluid color reflects concentration + glucose/protein
+    const uGrad = ctx.createLinearGradient(bkX, bkY + bkH - fillH, bkX, bkY + bkH);
+    uGrad.addColorStop(0, B.excreted[4] > 0 ? '#fde047' : '#f7d154');
+    uGrad.addColorStop(1, '#d99b1e');
+    roundRect(bkX + 4, bkY + bkH - fillH, bkW - 8, fillH - 3, 6);
+    ctx.fillStyle = uGrad;
+    ctx.fill();
+    // Meniscus ripple
+    ctx.beginPath();
+    ctx.ellipse(bkX + bkW / 2, bkY + bkH - fillH, bkW / 2 - 5, 4, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.fill();
+    // Glass outline
+    ctx.beginPath();
+    ctx.moveTo(bkX, bkY);
+    ctx.lineTo(bkX, bkY + bkH - 8);
+    ctx.quadraticCurveTo(bkX, bkY + bkH, bkX + 8, bkY + bkH);
+    ctx.lineTo(bkX + bkW - 8, bkY + bkH);
+    ctx.quadraticCurveTo(bkX + bkW, bkY + bkH, bkX + bkW, bkY + bkH - 8);
+    ctx.lineTo(bkX + bkW, bkY);
+    ctx.strokeStyle = isDark ? '#7fb4c4' : '#467478';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+    ctx.fillStyle = isDark ? '#e6f5f7' : '#1f4540';
+    ctx.font = '700 12px system-ui,"PingFang HK",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('尿液', bkX + bkW / 2, bkY + bkH - 13);
+    ctx.restore();
+
+    // 9. Continuous 60fps 5-substance particle stream + Active Cohort driven by state.progress!
+    const drawSubstanceMotion = (sub, uRaw, lane, slot, rank, isCohort) => {
+      const isFocused = sub === state.focus;
+      const u = ((uRaw % 1) + 1) % 1;
+      const scale = isCohort ? (isFocused ? 1.32 : 1.05) : (isFocused ? 1.0 : 0.78);
+      const alpha = isCohort ? 1 : (isFocused ? 0.92 : 0.56);
+
+      // Case A: Protein (sub === 3)
+      if (sub === 3) {
+        if (!state.damage || rank > 0.35) {
+          // Bounces off filtration membrane and stays in bloodstream!
+          const pt = samplePath(PATH_PROTEIN_BOUNCE, u);
+          drawMolecule(pt.x, pt.y + lane * 0.4, 3, isFocused, scale, alpha);
+          return;
+        }
+        // Damaged barrier: leaked protein enters Bowman's capsule and goes straight into urine
+        const pt = samplePath(PATH_FILTRATE, u);
+        drawMolecule(pt.x, pt.y + lane * 0.5, 3, isFocused, scale, alpha);
+        return;
+      }
+
+      // Case B: Small filtered molecules (water 0, salts 1, urea 2, glucose 4)
+      const willReabsorb = rank <= B.reabsorbFrac[sub];
+      if (u < 0.14) {
+        // Approach through wide afferent into glomerulus
+        const pt = samplePath(PATH_AFFERENT, u / 0.14);
+        drawMolecule(pt.x, pt.y + lane * 0.5, sub, isFocused, scale, alpha);
+      } else if (!willReabsorb) {
+        // Stays in tubule all the way to urine!
+        const fu = (u - 0.14) / 0.86;
+        const pt = samplePath(PATH_FILTRATE, fu);
+        drawMolecule(pt.x, pt.y + lane * 0.55, sub, isFocused, scale, alpha);
+      } else {
+        // Reabsorbed into peritubular capillaries!
+        // Glucose is 100% reabsorbed at PCT SGLT carriers; water/salts/urea reabsorb across PCT & Loop
+        const exitFu = sub === 4
+          ? 0.18 + (slot / SGLT_SITES.length) * 0.22
+          : (sub === 2 ? 0.34 + (slot % 3) * 0.1 : 0.22 + (slot / SGLT_SITES.length) * 0.44);
+        const exitU = 0.14 + exitFu * 0.62;
+        const crossDur = 0.11;
+        if (u < exitU) {
+          const fu = ((u - 0.14) / (exitU - 0.14)) * exitFu;
+          const pt = samplePath(PATH_FILTRATE, fu);
+          drawMolecule(pt.x, pt.y + lane * 0.45, sub, isFocused, scale, alpha);
+        } else if (u < exitU + crossDur) {
+          // Crossing tubule wall -> peritubular capillary
+          const cf = (u - exitU) / crossDur;
+          const startPt = samplePath(PATH_FILTRATE, exitFu);
+          const capTargetU = clamp(0.22 + exitFu * 0.68, 0.2, 0.86);
+          const endPt = samplePath(PATH_EFFERENT_BLOOD, capTargetU);
+          const mx = lerp(startPt.x, endPt.x, cf);
+          const my = lerp(startPt.y, endPt.y, cf) - Math.sin(cf * Math.PI) * 10;
+          drawMolecule(mx, my, sub, isFocused, scale, alpha);
+        } else {
+          // Carried away in peritubular capillary blood
+          const capStart = clamp(0.22 + exitFu * 0.68, 0.2, 0.86);
+          const rem = (u - exitU - crossDur) / Math.max(0.05, 1 - exitU - crossDur);
+          const pt = samplePath(PATH_EFFERENT_BLOOD, lerp(capStart, 1, rem));
+          drawMolecule(pt.x, pt.y + lane * 0.35, sub, isFocused, scale, alpha);
+        }
+      }
+    };
+
+    // Draw background continuous flow particles
+    PARTICLES.forEach(p => {
+      drawSubstanceMotion(p.sub, state.progress + p.offset, p.lane, p.slot, p.reabsorbRank, false);
+    });
+
+    // Draw emphasized synchronized cohort marker right at state.progress for focused substance!
+    drawSubstanceMotion(state.focus, state.progress, 0, 2, 0.18, true);
+    if (B.excreted[state.focus] > 0) {
+      drawSubstanceMotion(state.focus, state.progress, 2, 3, 0.96, true);
+    }
+
+    // 10. Clean Non-Overlapping Leader Callouts
+    drawCallout(74, 176, 86, 98, '入球小動脈（較粗）', isDark ? '#fda4af' : '#b91c1c');
+    drawCallout(196, 134, 240, 74, '出球小動脈（較細）', isDark ? '#fda4af' : '#b91c1c');
+    drawCallout(145, 200, 76, 250, '腎小球（高靜水壓）', isDark ? '#fca5a5' : '#be123c');
+    drawCallout(126, 272, 102, 344, '鮑曼氏囊', isDark ? '#fcd34d' : '#9a5804');
+    drawCallout(170, 240, 214, 384, state.damage ? '過濾屏障受損！' : '過濾屏障正常', state.damage ? '#ef4444' : (isDark ? '#5eead4' : '#097e76'));
+    drawCallout(366, 208, 372, 74, '近曲小管 (PCT) ＋ SGLT 載體', isDark ? '#5eead4' : '#047857');
+    drawCallout(552, 120, 566, 74, '圍管微血管', isDark ? '#7dd3fc' : '#0369a1');
+    drawCallout(528, 392, 476, 444, '亨利氏環（重吸收水分與鹽類）', isDark ? '#fcd34d' : '#9a5804');
+    drawCallout(744, 286, 764, 176, '集尿管（尿素濃縮）', isDark ? '#fcd34d' : '#9a5804');
+  }
+
+  // --- UI & Table Synchronization (no innerHTML wipe on every rAF tick!) ---
+  let lastUiKey = '';
+  function syncUI(force = false) {
+    const B = computeBudgets();
+    const stIdx = stageIndexFromProgress(state.progress);
+    const pct = Math.round(state.progress * 100);
+
+    // Lightweight live scrubber & pill updates
+    if (!state.scrubbing) $('scrubber').value = (state.progress * 100).toFixed(1);
+    $('phasePill').textContent = `${STAGES[stIdx]} · ${pct}%`;
+
+    const uiKey = [state.tab, stIdx, state.focus, state.glucose, state.capacity, state.damage ? 1 : 0, isDark ? 1 : 0].join('|');
+    if (!force && uiKey === lastUiKey) return;
+    lastUiKey = uiKey;
+
+    // Tabs & stage visibility
+    Array.from($('tabs').children).forEach((b, i) => {
+      b.classList.toggle('active', i === state.tab);
+      b.setAttribute('aria-pressed', String(i === state.tab));
+    });
+    const isTable = state.tab === 1;
+    $('simCanvas').hidden = isTable;
+    $('tableMount').hidden = !isTable;
+    $('scene').classList.toggle('table-mode', isTable);
+    $('viewBar').style.display = isTable ? 'none' : 'flex';
+
+    // Milestone highlight
+    Array.from($('milestones').children).forEach((b, i) => b.classList.toggle('active', i === stIdx));
+
+    // Controls sync
+    $('outGlucose').textContent = state.glucose;
+    $('slGlucose').value = state.glucose;
+    $('outCapacity').textContent = state.capacity;
+    $('slCapacity').value = state.capacity;
+    $('chkDamage').checked = state.damage;
+
+    const cols = isDark ? COLS_DARK : COLS_LIGHT;
+    const focusBox = $('focusBtns');
+    if (!focusBox.children.length) {
+      focusBox.innerHTML = NAMES.map((n, i) => `<button data-f="${i}" onclick="window._setFocus(${i})">${n}</button>`).join('');
+    }
+    Array.from(focusBox.children).forEach((b, i) => {
+      b.classList.toggle('active', i === state.focus);
+      b.setAttribute('aria-pressed', String(i === state.focus));
+    });
+
+    // Stats & explanation
+    const f = state.focus;
+    $('stats').innerHTML = [
+      ['目前階段', STAGES[stIdx]],
+      ['追蹤物質', NAMES[f]],
+      ['尿糖（糖尿）', B.excreted[4] > 0 ? `有（+${B.excreted[4]}）` : '無'],
+      ['尿蛋白（蛋白尿）', state.damage ? '有（滲漏）' : '無']
+    ].map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('');
+
+    $('path').innerHTML = [
+      `${NAMES[f]}濾出 ${B.filtered[f]}`,
+      `重吸收 ${B.reabsorbed[f]}`,
+      `隨尿排出 ${B.excreted[f]}`
+    ].map(v => `<span>${v}</span>`).join(' → ');
+
+    const why = [
+      '水經滲透作用於近曲小管、亨利氏環及集尿管被大量重吸收（約 99%）。',
+      '腎小管按體內平衡需要重吸收大部分鹽類（約 98%）。',
+      '約 50% 尿素被動擴散重吸收；由於水分被重吸收達 99%，餘下尿素於尿液中濃縮約 50–60 倍。',
+      state.damage
+        ? '過濾屏障裂隙受損擴大，原本應被阻擋的大分子血漿蛋白質滲入鮑曼氏囊並隨尿液排出（蛋白尿）。'
+        : '入球小動脈較粗、出球小動脈較細產生高靜水壓，但正常過濾屏障會阻擋大分子血漿蛋白質通過。',
+      B.excreted[4] > 0
+        ? `濾液葡萄糖負荷（${state.glucose}）超出近曲小管 SGLT 載體上限（${state.capacity}），載體飽和後多餘葡萄糖隨尿排出（糖尿）。`
+        : '近曲小管 SGLT 載體足以將濾出的全部葡萄糖主動重吸收返回血液，故正常尿液不含葡萄糖。'
+    ];
+    const stageDesc = [
+      '入球小動脈管徑寬於出球小動脈，在腎小球形成高靜水壓，推動水和小分子穿過過濾屏障進入鮑曼氏囊。',
+      '有用物質（葡萄糖、胺基酸、大部分水與鹽類）在近曲小管與亨利氏環選擇性重吸收返回圍管微血管。',
+      '集尿管進一步重吸收水分後，剩餘水分、多餘鹽類及高濃度尿素構成尿液排出。'
+    ];
+    $('reason').textContent = why[f] + ' ' + stageDesc[stIdx];
+    $('hint').textContent = '拖動進度條或開啟循環播放，可連續觀察分子由腎小球超濾 → 近曲小管選擇性重吸收 → 尿液排出的完整過程；切換「高血糖」即可直觀看到 SGLT 載體飽和溢流。';
+    $('extra').innerHTML = `<div class="legend">${NAMES.map((n, i) => `<span><i style="background:${cols[i]}"></i>${n}</span>`).join('')}</div>`;
+
+    // Table view
+    if (isTable) {
+      const waterVolFrac = Math.max(0.01, B.excreted[0] / 100);
+      const segData = [
+        { n: '水', pct: [100, 35, 20, B.excreted[0]], rFrac: B.reabsorbFrac[0], u: B.excreted[0] },
+        { n: '鹽類', pct: [100, 35, 10, B.excreted[1]], rFrac: B.reabsorbFrac[1], u: B.excreted[1] },
+        { n: '尿素', pct: [100, 50, 50, B.excreted[2]], rFrac: B.reabsorbFrac[2], u: B.excreted[2] },
+        { n: '蛋白質', pct: [B.filtered[3], B.filtered[3], B.filtered[3], B.excreted[3]], rFrac: 0, u: B.excreted[3] },
+        { n: '葡萄糖', pct: [state.glucose, B.excreted[4], B.excreted[4], B.excreted[4]], rFrac: B.reabsorbFrac[4], u: B.excreted[4] }
+      ];
+      $('tableMount').innerHTML = `
+        <div class="tbl-wrap">
+          <table class="seg-tbl" aria-label="腎元各段剩餘量與尿血漿濃度比">
+            <thead>
+              <tr>
+                <th>物質（點擊追蹤）</th>
+                <th>鮑曼氏囊</th>
+                <th>近曲小管 (PCT)</th>
+                <th>亨利氏環</th>
+                <th>集尿管（排出）</th>
+                <th>重吸收比例</th>
+                <th>尿液／血漿濃度比</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${segData.map((r, i) => {
+                const plasmaConc = i === 4 ? state.glucose : 100;
+                const relConc = (r.u / waterVolFrac) / plasmaConc;
+                const ratioText = i === 3 ? (state.damage ? relConc.toFixed(1) + '×' : '≈ 0×') : relConc === 0 ? '0×' : relConc.toFixed(1) + '×';
+                const rp = Math.round(r.rFrac * 100);
+                return `<tr class="${i === f ? 'active' : ''}" onclick="window._setFocus(${i})">
+                  <td style="color:${cols[i]};font-weight:700">${r.n}</td>
+                  <td>${r.pct[0]}</td>
+                  <td>${r.pct[1]}</td>
+                  <td>${r.pct[2]}</td>
+                  <td><b>${r.pct[3]}</b></td>
+                  <td><div class="bar-cell"><span class="mini-bar"><i style="width:${rp}%;background:${cols[i]}"></i></span><span>${rp}%</span></div></td>
+                  <td style="font-weight:700;color:${i === 2 ? (isDark ? '#fbbf24' : '#9a5804') : cols[i]}">${ratioText}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+          <div class="urea-note">
+            <b>HKDSE 必考關鍵：為甚麼尿素總量被重吸收約 50%，濃度卻暴升至血漿的 ~50–60×？</b><br>
+            因為水分同時被重吸收達 <b>99%</b>（只剩 1% 體積形成尿液），剩下的 50% 尿素被高度濃縮在原濾液 1/100 的體積內（<code>50% ÷ 1% = 50×</code>；真實人體約 60×）。
+          </div>
+          <p class="sub" style="margin-top:8px">各列使用獨立相對單位，僅比較同一物質在腎元各段的變化。</p>
+        </div>`;
+    }
+  }
+
+  // --- Controls & Event Handlers ---
+  window._setFocus = i => { state.focus = i; syncUI(true); };
+  window.changeTab = i => { state.tab = i; syncUI(true); };
+  window.togglePlay = () => {
+    state.playing = !state.playing;
+    if (state.playing && !state.loop && state.progress >= 0.995) state.progress = 0;
+    $('playBtn').textContent = state.playing ? '⏸ 暫停' : '▶ 播放';
+  };
+  window.toggleLoop = () => {
+    state.loop = !state.loop;
+    const b = $('loopBtn');
+    b.classList.toggle('active', state.loop);
+    b.setAttribute('aria-pressed', String(state.loop));
+    b.textContent = state.loop ? '🔁 循環播放：開' : '🔁 循環播放：關';
+  };
+  window.setSpeed = spd => {
+    state.speed = spd;
+    document.querySelectorAll('.speed-group button').forEach(b => b.classList.toggle('active', +b.dataset.spd === spd));
+  };
+  window.jumpProgress = p => {
+    state.progress = clamp(p, 0, 0.999);
+    syncUI(true);
+  };
+  window.nextStage = () => {
+    const cur = stageIndexFromProgress(state.progress);
+    const targets = [0.46, 0.84, 0.08];
+    state.progress = targets[cur];
+    syncUI(true);
+  };
+  window.onSlider = (k, v) => { state[k] = v; syncUI(true); };
+  window.onCheck = (k, v) => { state[k] = v; syncUI(true); };
+  window.applyPreset = kind => {
+    if (kind === 'normal') { state.glucose = 100; state.capacity = 125; state.damage = false; state.focus = 4; }
+    else if (kind === 'high') { state.glucose = 195; state.capacity = 125; state.damage = false; state.focus = 4; }
+    else if (kind === 'protein') { state.glucose = 100; state.capacity = 125; state.damage = true; state.focus = 3; }
+    syncUI(true);
+  };
+  window.toggleZoom = () => {
+    state.zoomed = !state.zoomed;
+    $('scene').classList.toggle('zoom', state.zoomed);
+    $('zoomBtn').textContent = state.zoomed ? '− 還原大小' : '＋ 放大圖像';
+  };
+  window.toggleLabels = () => {
+    state.showLabels = !state.showLabels;
+    $('labelBtn').textContent = state.showLabels ? '隱藏標籤' : '顯示標籤';
+  };
+  window.answer = i => {
+    $('result').innerHTML = i < 0 ? '' : `<div class="hint" style="margin-top:10px"><b>${i === 1 ? '答對了！' : '再想一想。'}</b>葡萄糖本來就能通過正常過濾屏障。當濾液中的葡萄糖負荷超出近曲小管 SGLT 載體的重吸收上限（載體飽和），多餘部分便會隨尿液排出形成糖尿。</div>`;
+  };
+  window.resetSim = () => {
+    state.tab = 0; state.playing = true; state.loop = true; state.speed = 1;
+    state.progress = 0.04; state.glucose = 100; state.capacity = 125;
+    state.damage = false; state.focus = 4; state.showLabels = true; state.zoomed = false;
+    $('scene').classList.remove('zoom');
+    $('zoomBtn').textContent = '＋ 放大圖像';
+    $('labelBtn').textContent = '隱藏標籤';
+    $('playBtn').textContent = '⏸ 暫停';
+    $('loopBtn').classList.add('active');
+    $('loopBtn').textContent = '🔁 循環播放：開';
+    window.setSpeed(1);
+    window.answer(-1);
+    syncUI(true);
+  };
+
+  // Continuous scrubber interaction
+  const scrub = $('scrubber');
+  scrub.addEventListener('pointerdown', () => { state.scrubbing = true; });
+  window.addEventListener('pointerup', () => { state.scrubbing = false; });
+  scrub.addEventListener('input', () => {
+    state.progress = clamp(+scrub.value / 100, 0, 0.999);
+    syncUI(false);
+  });
+
+  // React instantly to light/dark theme toggle
+  new MutationObserver(() => {
+    const nextDark = document.documentElement.classList.contains('dark');
+    if (nextDark !== isDark) { isDark = nextDark; syncUI(true); }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+  // 60fps requestAnimationFrame loop
+  let lastTs = performance.now();
+  function frame(ts) {
+    const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+    lastTs = ts;
+    if (state.playing) {
+      state.clock += dt * state.speed;
+      if (!state.scrubbing) {
+        // Full nephron loop takes ~12s at 1x speed
+        state.progress += (dt * state.speed) / 12;
+        if (state.progress >= 1) {
+          if (state.loop) state.progress %= 1;
+          else {
+            state.progress = 0.999;
+            state.playing = false;
+            $('playBtn').textContent = '▶ 播放';
+          }
+        }
+      }
+    }
+    if (state.tab === 0) renderCanvas();
+    syncUI(false);
+    requestAnimationFrame(frame);
+  }
+
+  syncUI(true);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

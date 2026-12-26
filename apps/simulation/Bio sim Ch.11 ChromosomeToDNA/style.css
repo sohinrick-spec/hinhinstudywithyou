@@ -1,11 +1,219 @@
+* {
+    box-sizing: border-box;
+}
+
 body {
     margin: 0;
-    overflow: hidden; /* 防止滾動條出現 */
-    background-color: #111; /* 深色背景 */
+    overflow: hidden;
+    background-color: #0b1222;
+    font-family: "Noto Sans TC", "PingFang HK", system-ui, sans-serif;
 }
 
 #container {
     width: 100vw;
     height: 100vh;
     display: block;
+}
+
+html.has-hinhin-sim-bar #container {
+    height: calc(100vh - var(--hinhin-bar-h, 38px));
+}
+
+#info,
+#pack-card {
+    position: absolute;
+    top: 14px;
+    color: #ecf6f9;
+    background: linear-gradient(155deg, rgba(15, 27, 46, 0.78), rgba(10, 18, 33, 0.68));
+    border: 1px solid rgba(148, 210, 224, 0.24);
+    border-radius: 14px;
+    padding: 12px 14px;
+    z-index: 50;
+    backdrop-filter: blur(14px) saturate(145%);
+    -webkit-backdrop-filter: blur(14px) saturate(145%);
+    box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+#info {
+    left: 14px;
+    max-width: 278px;
+    font-size: 12.5px;
+    line-height: 1.55;
+}
+
+.info-hint {
+    color: #cbd5e1;
+    font-size: 11.5px;
+    margin-bottom: 3px;
+}
+
+.info-level {
+    font-size: 13px;
+}
+
+#level-text {
+    color: #5eead4;
+    letter-spacing: 0.01em;
+}
+
+.info-sub {
+    margin-top: 4px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(148, 210, 224, 0.16);
+    font-size: 11.5px;
+    color: #94a3b8;
+}
+
+#pack-card {
+    right: 14px;
+    max-width: 266px;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+html.has-hinhin-sim-bar #info,
+html.has-hinhin-sim-bar #pack-card {
+    top: calc(var(--hinhin-bar-h, 38px) + 12px);
+}
+
+#pack-card h4 {
+    margin: 0 0 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #5eead4;
+    letter-spacing: 0.02em;
+}
+
+.pk-scale {
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(15, 118, 110, 0.16);
+    border: 1px solid rgba(94, 234, 212, 0.18);
+    color: #d8f3f0;
+    font-size: 11.5px;
+    line-height: 1.45;
+}
+
+.pk-ratio {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(148, 210, 224, 0.18);
+    color: #d1e3ec;
+    font-size: 11.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.pk-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pk-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.pk-accent-tel {
+    color: #fda4af;
+    font-weight: 600;
+}
+
+#loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #e2f1f8;
+    font-size: 18px;
+    font-weight: 600;
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: rgba(15, 27, 46, 0.8);
+    border: 1px solid rgba(148, 210, 224, 0.25);
+    backdrop-filter: blur(12px);
+    z-index: 60;
+}
+
+#levels {
+    display: flex;
+    align-items: center;
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 999px;
+    background: linear-gradient(155deg, rgba(16, 30, 52, 0.84), rgba(10, 20, 38, 0.76));
+    border: 1px solid rgba(148, 210, 224, 0.26);
+    backdrop-filter: blur(16px) saturate(155%);
+    -webkit-backdrop-filter: blur(16px) saturate(155%);
+    box-shadow: 0 14px 36px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+#levels button {
+    white-space: nowrap;
+    padding: 9px 18px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: #cbd5e1;
+    background: transparent;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
+}
+
+#levels button:hover {
+    color: #ffffff;
+    background: rgba(148, 210, 224, 0.12);
+}
+
+#levels button:active {
+    transform: scale(0.97);
+}
+
+#levels button[aria-pressed="true"] {
+    color: #ffffff;
+    background: linear-gradient(135deg, #0d9488, #0f766e);
+    border-color: rgba(94, 234, 212, 0.45);
+    box-shadow: 0 4px 16px rgba(13, 148, 136, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+@media (max-width: 640px) {
+    #info {
+        left: 10px;
+        max-width: calc(100vw - 20px);
+        padding: 9px 12px;
+        font-size: 11.5px;
+    }
+    #pack-card {
+        top: auto;
+        bottom: 84px;
+        right: 10px;
+        max-width: 224px;
+        padding: 9px 11px;
+        font-size: 11px;
+    }
+    html.has-hinhin-sim-bar #pack-card {
+        top: auto;
+        bottom: 84px;
+    }
+    #levels {
+        bottom: 16px;
+        padding: 5px;
+    }
+    #levels button {
+        padding: 8px 14px;
+        font-size: 13px;
+    }
 }

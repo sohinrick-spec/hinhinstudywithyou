@@ -1,88 +1,103 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-HK">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>人眼屈光與視力矯正 — HinHin Biology</title>
     <style>
         :root {
-            /* 1. Precision Lab Color Palette & Sharp High Contrast */
-            --primary-bg: #f4f6f9;         /* Global Light ice-blue/gray background */
-            --panel-bg: #ffffff;           /* Pure White main panels */
-            --text-main: #1a2332;          /* Primary text: Deep Navy */
-            --text-sub: #4a5a70;           /* Secondary text: Slate Blue */
-            --text-muted: #506379;         /* Dim/Muted labels: Gray */
-            
-            /* Semantic Accent Colors mapped precisely to specification */
-            --primary: #1976d2;            /* Primary Cyan for general active states */
-            --primary-hover: #115293;      
-            --success: #2e7d32;            /* Success Green for verified tracking states */
-            --warning: #e65100;            /* Warning Amber for secondary warnings */
-            --danger: #c62828;             /* Danger/Reset Rose for errors */
-            
-            --border: #d4dbe6;             /* Crisp thin 1px border */
-            
-            /* 2. Typography Rules */
-            --font-ui: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "微軟正黑體", sans-serif;
+            --primary-bg: #f4f6f9;
+            --panel-bg: #ffffff;
+            --inset-bg: #fafbfc;
+            --text-main: #1a2332;
+            --text-sub: #4a5a70;
+            --text-muted: #506379;
+            --accent: #1976d2;
+            --accent-hover: #115293;
+            --success: #2e7d32;
+            --warning: #d97706;
+            --danger: #c62828;
+            --border: #d4dbe6;
+            --btn-bg: #f8fafc;
+            --btn-hover: #edf2f7;
+            --font-ui: 'Noto Sans TC', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
             --font-mono: 'IBM Plex Mono', Monaco, Consolas, monospace;
         }
+        html.dark {
+            --primary-bg: #0c151c;
+            --panel-bg: #14232c;
+            --inset-bg: #1a2c36;
+            --text-main: #edf6f7;
+            --text-sub: #c6d6db;
+            --text-muted: #9eb6be;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            --border: #2b414b;
+            --btn-bg: #1d303b;
+            --btn-hover: #253d4a;
+        }
 
+        * { box-sizing: border-box; }
         body {
             font-family: var(--font-ui);
             background-color: var(--primary-bg);
             color: var(--text-main);
             margin: 0;
-            padding: 24px;
+            padding: 18px;
             display: flex;
             justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            box-sizing: border-box;
+            align-items: flex-start;
+            min-height: calc(100vh - 38px);
         }
 
-        /* 3. Outer Frame & Layout Partitioning (Dense Device Console) */
         .simulator-container {
             background-color: var(--panel-bg);
             border: 1px solid var(--border);
-            border-radius: 4px; /* Micro-radius */
-            box-shadow: none; /* Eliminated heavy box-shadows */
+            border-radius: 6px;
             display: flex;
-            width: 1050px;
+            width: 1120px;
             max-width: 100%;
             overflow: hidden;
         }
 
-        /* Left Side: Instrument Configuration Console Panel */
         .controls-panel {
-            width: 320px;
-            padding: 24px;
-            background-color: #fafbfc;
+            width: 330px;
+            flex-shrink: 0;
+            padding: 18px;
+            background-color: var(--inset-bg);
             border-right: 1px solid var(--border);
             display: flex;
             flex-direction: column;
-            gap: 16px;
-            overflow-y: auto;
+            gap: 11px;
         }
 
-        /* Right Side: Instrument Signal Viewport Frame */
         .canvas-panel {
             flex: 1;
-            padding: 24px;
+            min-width: 0;
+            padding: 18px;
             display: flex;
             flex-direction: column;
-            align-items: center;
+            align-items: stretch;
+            gap: 12px;
             background-color: var(--panel-bg);
-            position: relative;
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
         }
 
         h2 {
-            margin: 0 0 4px 0;
+            margin: 0;
             font-size: 15px;
             font-weight: 700;
-            letter-spacing: 0.5px;
             color: var(--text-main);
-            text-transform: uppercase;
-            border-left: 3px solid var(--primary);
+            border-left: 3px solid var(--accent);
             padding-left: 8px;
         }
 
@@ -90,612 +105,1445 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
-            padding: 10px;
+            padding: 9px 10px;
             background-color: var(--panel-bg);
             border: 1px solid var(--border);
-            border-radius: 4px; /* Micro-radius */
+            border-radius: 5px;
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
         }
 
         .control-label {
-            font-weight: 600;
+            font-weight: 700;
             font-size: 12px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            color: var(--text-sub);
         }
 
-        /* Grid Matrix Segmented Action Matrix */
+        .val-pill {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--accent);
+            background: var(--inset-bg);
+            border: 1px solid var(--border);
+            padding: 1px 6px;
+            border-radius: 3px;
+            white-space: nowrap;
+        }
+
         .btn-group {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 4px;
+            gap: 5px;
         }
-
-        /* Compact Layout Overrides for specific button alignment cases */
-        .control-group:nth-of-type(1) .btn-group {
-            grid-template-columns: 1fr;
-        }
-        
-        .control-group:nth-of-type(3) .btn-group {
-            grid-template-columns: 1fr 1fr;
+        .btn-group.three {
+            grid-template-columns: repeat(3, 1fr);
         }
 
         button {
-            padding: 6px 10px;
-            background-color: #f8fafc;
+            padding: 6px 8px;
+            background-color: var(--btn-bg);
             border: 1px solid var(--border);
-            border-radius: 4px; /* Micro-radius */
+            border-radius: 4px;
             color: var(--text-sub);
             font-family: var(--font-ui);
-            font-weight: 500;
+            font-weight: 600;
             font-size: 12px;
             cursor: pointer;
-            transition: all 0.15s ease;
-            text-align: left;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+            text-align: center;
         }
 
         button:hover {
-            border-color: #b4c2d4;
+            border-color: var(--accent);
             color: var(--text-main);
-            background-color: #f1f5f9;
+            background-color: var(--btn-hover);
         }
 
         button.active {
-            background-color: var(--primary);
-            border-color: var(--primary);
-            color: #ffffff !important; /* Perfect visibility override */
-            font-weight: 600;
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #0b1620;
+            font-weight: 700;
+        }
+        html:not(.dark) button.active {
+            color: #ffffff;
         }
 
-        /* 4. Ultra-thin Minimalist Range Slider Module */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+        .toggle-row input {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
         input[type="range"] {
             width: 100%;
-            -webkit-appearance: none;
-            appearance: none;
-            background: transparent;
+            accent-color: var(--accent);
             cursor: pointer;
-            margin: 8px 0;
+            margin: 2px 0;
         }
-
-        input[type="range"]:focus {
-            outline: none;
-        }
-
-        /* Track Architecture */
-        input[type="range"]::-webkit-slider-runnable-track {
-            background: #e2e8f0;
-            height: 3px;
-            border-radius: 2px;
-        }
-
-        input[type="range"]::-moz-range-track {
-            background: #e2e8f0;
-            height: 3px;
-            border-radius: 2px;
-        }
-
-        /* Minimal Instrument Micro Target Thumbs */
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            margin-top: -5px; /* Centers thumb on 3px track */
-            background-color: var(--primary);
-            height: 13px;
-            width: 13px;
-            border-radius: 50%;
-            border: 2px solid #ffffff;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
-            transition: transform 0.1s ease;
-        }
-
-        input[type="range"]::-moz-range-thumb {
-            background-color: var(--primary);
-            height: 9px;
-            width: 9px;
-            border-radius: 50%;
-            border: 2px solid #ffffff;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
-            transition: transform 0.1s ease;
-        }
-
-        input[type="range"]:hover::-webkit-slider-thumb {
-            transform: scale(1.2);
-        }
-        
-        input[type="range"]:hover::-moz-range-thumb {
-            transform: scale(1.2);
-        }
-
-        input[type="range"]:disabled::-webkit-slider-thumb {
-            background-color: var(--text-muted);
-            cursor: not-allowed;
-        }
-        input[type="range"]:disabled::-moz-range-thumb {
-            background-color: var(--text-muted);
+        input[type="range"]:disabled {
+            opacity: 0.45;
             cursor: not-allowed;
         }
 
-        /* 5. Precision Telemetry Terminal Output Panel */
+        .range-scale {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-family: var(--font-mono);
+            color: var(--text-muted);
+        }
+
         .status-box {
-            margin-top: auto;
-            padding: 14px;
-            border-radius: 4px;
-            background-color: #ffffff;
+            padding: 11px 12px;
+            border-radius: 5px;
+            background-color: var(--panel-bg);
             border: 1px solid var(--border);
-            border-left: 4px solid var(--border);
-            font-size: 12.5px;
-            line-height: 1.6;
+            border-left: 4px solid var(--accent);
+            font-size: 12px;
+            line-height: 1.55;
+            color: var(--text-sub);
+        }
+        .status-box strong { color: var(--text-main); }
+
+        .canvas-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: linear-gradient(180deg, #f8fbff 0%, #eef4fb 100%);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 4px 14px rgba(15, 23, 42, 0.06);
+        }
+        canvas#simCanvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: transparent;
+        }
+        html.dark .canvas-wrap {
+            background: linear-gradient(180deg, #0b1622 0%, #0f1f2f 100%);
+            border-color: #27404e;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 6px 20px rgba(0, 0, 0, 0.35);
         }
 
-        /* Telemetry Numerical Contexts & Technical Status Requirements */
-        .status-box strong {
-            font-family: var(--font-ui);
+        .telemetry-row {
+            display: grid;
+            grid-template-columns: 190px 1fr;
+            gap: 12px;
+            align-items: stretch;
+        }
+
+        .preview-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--inset-bg);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .preview-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-sub);
+            text-align: center;
+        }
+        canvas#blurCanvas {
+            width: 136px;
+            height: 92px;
+            display: block;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: #0b1220;
+            box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.5);
+        }
+        .sharpness-tag {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 700;
             color: var(--text-main);
         }
 
-        canvas {
+        .metrics-card {
             border: 1px solid var(--border);
-            border-radius: 4px; /* Micro-radius viewport */
-            background-color: #ffffff;
-            box-shadow: none;
+            border-radius: 5px;
+            background: var(--inset-bg);
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .metric {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 7px 8px;
+        }
+        .metric .k {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        .metric .v {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-top: 2px;
         }
 
         .description {
-            margin-top: 14px;
             font-size: 12px;
             color: var(--text-sub);
-            text-align: left;
-            line-height: 1.6;
-            width: 100%;
+            line-height: 1.55;
             border-top: 1px dashed var(--border);
-            padding-top: 12px;
+            padding-top: 8px;
+        }
+        .description strong { color: var(--text-main); }
+
+        @media (max-width: 900px) {
+            body { padding: 10px; }
+            .simulator-container { flex-direction: column; }
+            .controls-panel { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+            .telemetry-row { grid-template-columns: 1fr; }
+            .metrics-grid { grid-template-columns: 1fr 1fr; }
         }
     </style>
-<link rel="stylesheet" href="../../src/ui-theme.css">
-<script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
+    <link rel="stylesheet" href="../../src/ui-theme.css">
+    <script defer src="../../src/ui-theme.js"></script>
+    <link rel="stylesheet" href="readability.css">
+    <script defer src="sim-shell.js"></script>
 </head>
 <body>
-
     <div class="simulator-container">
         <div class="controls-panel">
-            <h2>光學參數控制</h2>
-            
+            <div class="panel-head">
+                <h2>人眼屈光與視力矯正</h2>
+                <span class="val-pill">Ch.15</span>
+            </div>
+
             <div class="control-group">
-                <span class="control-label">1. 眼睛狀態 (Eye Condition)</span>
+                <span class="control-label">1. 快速預設 (Presets)</span>
                 <div class="btn-group">
-                    <button id="btn-eye-normal" class="active" onclick="setEye('normal')">正常 (Normal)</button>
-                    <button id="btn-eye-myopia" onclick="setEye('myopia')">近視 (長眼球)</button>
-                    <button id="btn-eye-hyperopia" onclick="setEye('hyperopia')">遠視 (短眼球)</button>
+                    <button id="preset-normal" class="active" onclick="applyPreset('normal')">正常視力</button>
+                    <button id="preset-myopia" onclick="applyPreset('myopia')">近視 (眼軸過長)</button>
+                    <button id="preset-hyperopia" onclick="applyPreset('hyperopia')">遠視 (眼軸過短)</button>
+                    <button id="preset-presbyopia" onclick="applyPreset('presbyopia')">老花 (調節力↓)</button>
                 </div>
             </div>
 
             <div class="control-group">
-                <span class="control-label">2. 觀察目標 (Object Distance)</span>
+                <span class="control-label">2. 觀察目標距離</span>
                 <div class="btn-group">
-                    <button id="btn-target-far" class="active" onclick="setTarget('far')">遠處 (平行光)</button>
-                    <button id="btn-target-near" onclick="setTarget('near')">近處 (發散光)</button>
+                    <button id="btn-target-far" class="active" onclick="setTarget('far')">遠物 (∞ · 平行光)</button>
+                    <button id="btn-target-near" onclick="setTarget('near')">近物 (25 cm · 發散光)</button>
                 </div>
+                <label class="toggle-row" style="margin-top:4px;">
+                    <span>啟用晶狀體調節 (Accommodation)</span>
+                    <input type="checkbox" id="chk-accom" checked onchange="updateSimulation()">
+                </label>
             </div>
 
             <div class="control-group">
-                <span class="control-label">3. 鏡片種類 (Lens Type)</span>
+                <div class="control-header">
+                    <span class="control-label">3. 眼軸長度 (Axial Length)</span>
+                    <span id="val-axial" class="val-pill">24.0 mm</span>
+                </div>
+                <input type="range" id="axial-slider" min="-3" max="3" step="0.2" value="0" oninput="clearPreset();updateSimulation()">
+                <div class="range-scale"><span>21 mm 短 (遠視)</span><span>24 mm 正常</span><span>27 mm 長 (近視)</span></div>
+            </div>
+
+            <div class="control-group">
+                <div class="control-header">
+                    <span class="control-label">4. 晶狀體最大調節力 (老花程度)</span>
+                    <span id="val-accom-max" class="val-pill">8.0 D</span>
+                </div>
+                <input type="range" id="accom-slider" min="0" max="8" step="0.5" value="8" oninput="clearPreset();updateSimulation()">
+                <div class="range-scale"><span>0 D (嚴重老花)</span><span>8 D (年輕)</span></div>
+            </div>
+
+            <div class="control-group">
+                <span class="control-label">5. 矯正鏡片種類</span>
                 <div class="btn-group">
-                    <button id="btn-lens-none" class="active" onclick="setLens('none')">無 (None)</button>
-                    <button id="btn-lens-flat" onclick="setLens('flat')">平光鏡</button>
+                    <button id="btn-lens-none" class="active" onclick="setLens('none')">無鏡片</button>
+                    <button id="btn-lens-flat" onclick="setLens('flat')">平光鏡 (0 D)</button>
                     <button id="btn-lens-concave" onclick="setLens('concave')">凹透鏡 (發散)</button>
                     <button id="btn-lens-convex" onclick="setLens('convex')">凸透鏡 (會聚)</button>
                 </div>
+                <div class="control-header" style="margin-top:4px;">
+                    <span class="control-label">鏡片度數 (屈光度)</span>
+                    <span id="val-power" class="val-pill">0.0 D</span>
+                </div>
+                <input type="range" id="lens-power" min="0.5" max="8" step="0.5" value="3" oninput="updateSimulation()">
+                <div class="range-scale"><span>弱 (0.5 D)</span><span>強 (8.0 D)</span></div>
             </div>
 
-            <div class="control-group">
-                <span class="control-label">4. 鏡片曲率 / 度數 (Lens Power)</span>
-                <input type="range" id="lens-power" min="1" max="10" value="5" oninput="updateSimulation()">
-                <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); font-weight: bold; color: var(--text-muted); padding: 0 2px;">
-                    <span>弱</span>
-                    <span>強</span>
-                </div>
-            </div>
-
-            <div id="status-box" class="status-box">
-                </div>
+            <div id="status-box" class="status-box"></div>
         </div>
 
         <div class="canvas-panel">
-            <canvas id="simCanvas"></canvas>
-            <div class="description">
-                <strong>光學原理提示：</strong>標準物理光路圖以「V字箭頭」標示光線行進方向。<br>
-                每一段折射（穿過鏡片、進入眼球內部）皆附有方向箭頭，精確表示光路的偏折。
+            <div class="canvas-wrap">
+                <canvas id="simCanvas"></canvas>
+            </div>
+
+            <div class="telemetry-row">
+                <div class="preview-card">
+                    <div class="preview-title">視網膜黃點成像預覽（實像／倒立／縮小）</div>
+                    <canvas id="blurCanvas" width="136" height="92"></canvas>
+                    <div id="sharpness-tag" class="sharpness-tag">模糊圈：0.0 px</div>
+                </div>
+                <div class="metrics-card">
+                    <div class="metrics-grid">
+                        <div class="metric">
+                            <div class="k">角膜固定屈光力 (~70%)</div>
+                            <div class="v" id="m-cornea">42.0 D</div>
+                        </div>
+                        <div class="metric">
+                            <div class="k">晶狀體屈光力 (含調節)</div>
+                            <div class="v" id="m-lens">18.0 D</div>
+                        </div>
+                        <div class="metric">
+                            <div class="k">矯正鏡片屈光力</div>
+                            <div class="v" id="m-spec">0.0 D</div>
+                        </div>
+                        <div class="metric">
+                            <div class="k">視網膜位置 (相對角膜)</div>
+                            <div class="v" id="m-retina">24.0 mm</div>
+                        </div>
+                        <div class="metric">
+                            <div class="k">焦點位置偏移</div>
+                            <div class="v" id="m-offset">0.0 mm</div>
+                        </div>
+                        <div class="metric">
+                            <div class="k">成像性質</div>
+                            <div class="v">實像 · 倒立 · 縮小</div>
+                        </div>
+                    </div>
+                    <div class="description">
+                        <strong>雙面折射原理（HKDSE）：</strong>光線進入人眼時，約 <strong>70% 折射</strong>發生於空氣—<strong>角膜</strong>介面（曲率固定）；<strong>晶狀體</strong>只負責其餘約 30% 的微調折射（由睫狀肌改變厚度以作調節）。矯正近物看遠凸透鏡或老花時，凸透鏡會先減低入射光線的發散度，而不會令光線在進入角膜前錯誤會聚。
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
+        const LOGW = 730, LOGH = 390;
+        const BLUR_W = 136, BLUR_H = 92;
         const canvas = document.getElementById('simCanvas');
         const ctx = canvas.getContext('2d');
+        const blurCanvas = document.getElementById('blurCanvas');
+        const bCtx = blurCanvas.getContext('2d');
+        const blurOff = document.createElement('canvas');
+        blurOff.width = BLUR_W;
+        blurOff.height = BLUR_H;
+        const blurOffCtx = blurOff.getContext('2d');
 
         function initCanvas() {
-            const dpr = window.devicePixelRatio || 1;
-            const logicalWidth = 650;
-            const logicalHeight = 350;
-
-            canvas.width = logicalWidth * dpr;
-            canvas.height = logicalHeight * dpr;
-            canvas.style.width = `${logicalWidth}px`;
-            canvas.style.height = `${logicalHeight}px`;
-
-            ctx.scale(dpr, dpr);
+            const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+            canvas.width = Math.round(LOGW * dpr);
+            canvas.height = Math.round(LOGH * dpr);
+            canvas.style.aspectRatio = `${LOGW} / ${LOGH}`;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.textBaseline = 'middle';
-            ctx.font = '14px "Microsoft JhengHei", sans-serif';
+
+            // Retina DPR scaling for #blurCanvas retinal sharpness preview
+            blurCanvas.width = Math.round(BLUR_W * dpr);
+            blurCanvas.height = Math.round(BLUR_H * dpr);
+            blurCanvas.style.width = BLUR_W + 'px';
+            blurCanvas.style.height = BLUR_H + 'px';
+            bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
+
+        function isDark() {
+            return document.documentElement.classList.contains('dark');
+        }
+
+        // Optical geometry (paraxial two-surface model)
+        // shortcut: axial distance is mapped linearly via K_D=11500 px*D so cornea+lens rays remain visually clear inside a 730px diagram.
+        const CENTER_Y = 185;
+        const SPEC_X = 188;
+        const CORNEA_X = 278;
+        const CRYST_X = 318;
+        const K_D = 11500;
+        const D_CORNEA = 42.0;
+        const D_LENS_BASE = 18.0;
+        // Normal retina where D_CORNEA(42) + D_LENS_BASE(18) focuses parallel rays (infty)
+        const d_cl = CRYST_X - CORNEA_X; // 40 px
+        const NORM_EYE_LEN_PX = (() => {
+            const m1 = -D_CORNEA / K_D;
+            const y1 = 1 + m1 * d_cl;
+            const m2 = m1 - y1 * D_LENS_BASE / K_D;
+            return d_cl + (-y1 / m2); // from cornea to retina
+        })();
+        const RETINA_NORM_X = CORNEA_X + NORM_EYE_LEN_PX; // ~479 px
+        const PX_PER_MM = 9.5; // 1 mm axial shift ~ 3 D refractive error
 
         let state = {
-            eye: 'normal',
-            target: 'far', // 'far' (平行), 'near' (發散)
-            lens: 'none',
-            power: 5
+            target: 'far', // 'far' | 'near'
+            lens: 'none',  // 'none' | 'flat' | 'concave' | 'convex'
+            power: 3.0,
+            axialMm: 0,    // -3 .. +3 relative to 24.0 mm
+            accomMax: 8.0, // max lens accommodation amplitude in D
+            accomOn: true
         };
 
-        const CENTER_Y = 175;
-        const EYE_X = 400; 
-        const EYE_RADIUS_Y = 110;
-        const EYE_RADIUS_X_BASE = 110; 
-        const RETINA_X_BASE = EYE_X + EYE_RADIUS_X_BASE; 
-        
-        const CRYSTALLINE_X = 330; 
-        const LENS_X = 200;        
-        const SOURCE_FAR_X = 10;   
-        const SOURCE_NEAR_X = 80;  
-
-        function setEye(type) {
-            state.eye = type;
-            document.querySelectorAll('[id^="btn-eye-"]').forEach(btn => btn.classList.remove('active'));
-            document.getElementById('btn-eye-' + type).classList.add('active');
-            
-            if (type === 'myopia') setTarget('far');
-            else if (type === 'hyperopia') setTarget('near');
-            
-            setLens('none');
+        function clearPreset() {
+            document.querySelectorAll('[id^="preset-"]').forEach(b => b.classList.remove('active'));
         }
 
-        function setTarget(type) {
+        function applyPreset(name) {
+            clearPreset();
+            document.getElementById('preset-' + name).classList.add('active');
+            const axialEl = document.getElementById('axial-slider');
+            const accomEl = document.getElementById('accom-slider');
+            const chkEl = document.getElementById('chk-accom');
+
+            if (name === 'normal') {
+                axialEl.value = 0; accomEl.value = 8; chkEl.checked = true;
+                setTarget('far', true); setLens('none', true);
+            } else if (name === 'myopia') {
+                axialEl.value = 2.0; accomEl.value = 8; chkEl.checked = true;
+                setTarget('far', true); setLens('none', true);
+            } else if (name === 'hyperopia') {
+                axialEl.value = -1.6; accomEl.value = 8; chkEl.checked = false;
+                setTarget('near', true); setLens('none', true);
+            } else if (name === 'presbyopia') {
+                axialEl.value = 0; accomEl.value = 1.0; chkEl.checked = true;
+                setTarget('near', true); setLens('none', true);
+            }
+            updateSimulation();
+        }
+
+        function setTarget(type, silent) {
             state.target = type;
-            document.querySelectorAll('[id^="btn-target-"]').forEach(btn => btn.classList.remove('active'));
-            document.getElementById('btn-target-' + type).classList.add('active');
-            updateSimulation();
+            document.getElementById('btn-target-far').classList.toggle('active', type === 'far');
+            document.getElementById('btn-target-near').classList.toggle('active', type === 'near');
+            if (!silent) updateSimulation();
         }
 
-        function setLens(type) {
+        function setLens(type, silent) {
             state.lens = type;
-            document.querySelectorAll('[id^="btn-lens-"]').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('[id^="btn-lens-"]').forEach(b => b.classList.remove('active'));
             document.getElementById('btn-lens-' + type).classList.add('active');
-            
-            const powerSlider = document.getElementById('lens-power');
-            powerSlider.disabled = (type === 'none' || type === 'flat');
-            
-            updateSimulation();
+            document.getElementById('lens-power').disabled = (type === 'none' || type === 'flat');
+            if (!silent) updateSimulation();
+        }
+
+        function getOptics() {
+            const axialMm = parseFloat(document.getElementById('axial-slider').value);
+            const accomMax = parseFloat(document.getElementById('accom-slider').value);
+            const accomOn = document.getElementById('chk-accom').checked;
+            const powerMag = parseFloat(document.getElementById('lens-power').value);
+
+            let specD = 0;
+            if (state.lens === 'concave') specD = -powerMag;
+            else if (state.lens === 'convex') specD = powerMag;
+
+            const vObj = state.target === 'near' ? -4.0 : 0.0; // -4 D for 25 cm near object
+            const retinaX = RETINA_NORM_X + axialMm * PX_PER_MM;
+
+            // Required lens power for crisp focus on retina given current vObj, specD, retinaX
+            // Trace a unit marginal ray h0=1 through spec + cornea to lens
+            const d_sc = CORNEA_X - SPEC_X;
+            const traceToLens = (accD) => {
+                const h_spec = 1;
+                const s_spec = h_spec * (vObj + specD) / K_D; // vergence convention: vObj<0 diverges (+s? Wait: sign handled below)
+                // Use explicit height/slope with positive upward Y inverted to standard screen coords:
+                // Let h be distance from axis (>0 above), slope m = dh/dx
+                const m0 = -(vObj + specD) * h_spec / K_D;
+                const h_c = h_spec + m0 * d_sc;
+                const m1 = m0 - h_c * D_CORNEA / K_D;
+                const h_l = h_c + m1 * d_cl;
+                const m2 = m1 - h_l * (D_LENS_BASE + accD) / K_D;
+                return { h_spec, m0, h_c, m1, h_l, m2 };
+            };
+
+            // Solve required accommodation D_req >= 0 (only up to accomMax)
+            let dAcc = 0;
+            if (accomOn) {
+                const base = traceToLens(0);
+                const distToRet = retinaX - CRYST_X;
+                const desiredM2 = -base.h_l / distToRet;
+                const dReq = (base.m1 - desiredM2) * K_D / base.h_l - D_LENS_BASE;
+                dAcc = Math.max(0, Math.min(accomMax, dReq));
+            }
+
+            const dLens = D_LENS_BASE + dAcc;
+            const res = traceToLens(dAcc);
+            const focusX = CRYST_X + (-res.h_l / res.m2);
+            const diffPx = focusX - retinaX; // <0 in front of retina, >0 behind retina
+            const diffMm = diffPx / PX_PER_MM;
+
+            // Blur circle radius for a pupil half-height of 18 px
+            const pupilHalfH = 18;
+            const yAtRetina = pupilHalfH * (res.h_l + res.m2 * (retinaX - CRYST_X));
+            const blurRadius = Math.abs(yAtRetina);
+
+            // Percentage of bending done by cornea vs lens (for parallel/near)
+            const bendCornea = Math.abs(res.h_c * D_CORNEA / K_D);
+            const bendLens = Math.abs(res.h_l * dLens / K_D);
+            const corneaShare = Math.round(100 * bendCornea / Math.max(1e-6, bendCornea + bendLens));
+
+            return {
+                axialMm, accomMax, accomOn, specD, vObj, retinaX, dAcc, dLens,
+                focusX, diffPx, diffMm, blurRadius, corneaShare, trace: res
+            };
         }
 
         function updateSimulation() {
-            state.power = parseInt(document.getElementById('lens-power').value);
-            draw();
-            updateStatus();
+            state.axialMm = parseFloat(document.getElementById('axial-slider').value);
+            state.accomMax = parseFloat(document.getElementById('accom-slider').value);
+            state.accomOn = document.getElementById('chk-accom').checked;
+            state.power = parseFloat(document.getElementById('lens-power').value);
+
+            const o = getOptics();
+            document.getElementById('val-axial').textContent = (24 + o.axialMm).toFixed(1) + ' mm';
+            document.getElementById('val-accom-max').textContent = o.accomMax.toFixed(1) + ' D';
+            document.getElementById('val-power').textContent = (o.specD > 0 ? '+' : '') + o.specD.toFixed(1) + ' D';
+
+            document.getElementById('m-cornea').textContent = `42.0 D (${o.corneaShare}%)`;
+            document.getElementById('m-lens').textContent = `${o.dLens.toFixed(1)} D (+${o.dAcc.toFixed(1)})`;
+            document.getElementById('m-spec').textContent = (o.specD > 0 ? '+' : '') + o.specD.toFixed(1) + ' D';
+            document.getElementById('m-retina').textContent = (24 + o.axialMm).toFixed(1) + ' mm';
+            document.getElementById('m-offset').textContent = (o.diffMm > 0 ? '+' : '') + o.diffMm.toFixed(2) + ' mm';
+
+            draw(o);
+            drawBlurPreview(o);
+            updateStatus(o);
         }
 
-        function draw() {
-            ctx.clearRect(0, 0, 650, 350);
-            
-            let eyeRadiusX = EYE_RADIUS_X_BASE;
-            let targetRetinaX = RETINA_X_BASE;
-            
-            if (state.eye === 'myopia') {
-                eyeRadiusX = EYE_RADIUS_X_BASE + 20; 
-                targetRetinaX = EYE_X + eyeRadiusX;
-            } else if (state.eye === 'hyperopia') {
-                eyeRadiusX = EYE_RADIUS_X_BASE - 15; 
-                targetRetinaX = EYE_X + eyeRadiusX;
-            }
+        function draw(o) {
+            const dark = isDark();
+            ctx.clearRect(0, 0, LOGW, LOGH);
 
-            let baseFocusX = RETINA_X_BASE; 
-            if (state.target === 'near') {
-                baseFocusX += 20; // 發散光使焦點後移
-            }
-
-            let lensEffect = 0; 
-            if (state.lens === 'concave') {
-                lensEffect = state.power * 4; 
-            } else if (state.lens === 'convex') {
-                lensEffect = -state.power * 4; 
-            }
-
-            let finalFocusX = baseFocusX + lensEffect;
-
-            drawEye(EYE_X, eyeRadiusX);
-            drawCorrectiveLens();
-            drawRays(finalFocusX, targetRetinaX);
-        }
-
-        function drawEye(centerX, radiusX) {
-            // 玻璃體
-            ctx.beginPath();
-            ctx.ellipse(centerX, CENTER_Y, radiusX, EYE_RADIUS_Y, 0, 0, Math.PI * 2);
-            let gradient = ctx.createRadialGradient(centerX - 20, CENTER_Y - 20, 10, centerX, CENTER_Y, radiusX);
-            gradient.addColorStop(0, "rgba(220, 235, 245, 0.8)");
-            gradient.addColorStop(1, "rgba(160, 195, 220, 0.9)");
-            ctx.fillStyle = gradient;
-            ctx.fill();
-            ctx.strokeStyle = "#477da6";
-            ctx.lineWidth = 2;
-            ctx.stroke();
-
-            // 角膜
-            ctx.beginPath();
-            ctx.arc(centerX - radiusX + 25, CENTER_Y, 60, Math.PI * 0.7, Math.PI * 1.3);
-            ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
-            ctx.fill();
-            ctx.strokeStyle = "#477da6";
-            ctx.stroke();
-
-            // 晶狀體
-            ctx.beginPath();
-            ctx.ellipse(CRYSTALLINE_X, CENTER_Y, 15, 45, 0, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
-            ctx.fill();
-            ctx.strokeStyle = "#6b9bbd";
-            ctx.stroke();
-        }
-
-        function drawCorrectiveLens() {
-            if (state.lens === 'none') return;
-
-            ctx.fillStyle = "rgba(200, 230, 255, 0.5)";
-            ctx.strokeStyle = "#3b82f6";
-            ctx.lineWidth = 2;
-            
-            const height = 80;
-            const yTop = CENTER_Y - height/2;
-            const yBot = CENTER_Y + height/2;
-            const curve = state.power * 1.5; 
-
-            ctx.beginPath();
-            if (state.lens === 'flat') {
-                ctx.rect(LENS_X - 5, yTop, 10, height);
-            } else if (state.lens === 'convex') {
-                ctx.moveTo(LENS_X, yTop);
-                ctx.quadraticCurveTo(LENS_X + 15 + curve, CENTER_Y, LENS_X, yBot);
-                ctx.quadraticCurveTo(LENS_X - 15 - curve, CENTER_Y, LENS_X, yTop);
-            } else if (state.lens === 'concave') {
-                ctx.moveTo(LENS_X - 10, yTop);
-                ctx.lineTo(LENS_X + 10, yTop);
-                ctx.quadraticCurveTo(LENS_X + 10 - curve, CENTER_Y, LENS_X + 10, yBot);
-                ctx.lineTo(LENS_X - 10, yBot);
-                ctx.quadraticCurveTo(LENS_X - 10 + curve, CENTER_Y, LENS_X - 10, yTop);
-            }
-            ctx.fill();
-            ctx.stroke();
-        }
-
-        function drawRays(focusX, retinaX) {
-            const rayOffsets = [-30, 0, 30]; 
-            const isNear = state.target === 'near';
-            const sourceX = isNear ? SOURCE_NEAR_X : SOURCE_FAR_X;
-            
-            // 標示與圖示防重疊
-            ctx.fillStyle = "#1e293b";
-            ctx.font = 'bold 14px "Microsoft JhengHei", sans-serif';
-            if (isNear) {
-                ctx.fillText("近處物體 (發散光)", sourceX - 35, CENTER_Y - 25);
-                ctx.beginPath();
-                ctx.arc(sourceX, CENTER_Y, 6, 0, Math.PI * 2);
-                ctx.fillStyle = "#ef4444";
-                ctx.fill();
+            // Medical-atlas studio backdrop with soft optical bench vignette
+            const bgGrad = ctx.createRadialGradient(365, CENTER_Y, 30, 365, CENTER_Y, 440);
+            if (dark) {
+                bgGrad.addColorStop(0, '#132638');
+                bgGrad.addColorStop(0.65, '#0d1b28');
+                bgGrad.addColorStop(1, '#08121b');
             } else {
-                ctx.fillText("來自遠處物體", 15, 30);
-                ctx.fillText("的平行光", 15, 50);
+                bgGrad.addColorStop(0, '#ffffff');
+                bgGrad.addColorStop(0.65, '#f4f8fd');
+                bgGrad.addColorStop(1, '#e8f0f9');
             }
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, LOGW, LOGH);
 
-            rayOffsets.forEach(offset => {
-                let startY = isNear ? CENTER_Y : CENTER_Y + offset; 
-                let lensHitY = CENTER_Y + offset; 
-
-                ctx.strokeStyle = "#1e293b";
-                ctx.lineWidth = 1.5;
-
-                if (state.lens !== 'none') {
-                    // 第1段：光源 -> 矯正鏡片
+            // Subtle calibrated lab grid dots
+            ctx.save();
+            ctx.fillStyle = dark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(51, 65, 85, 0.055)';
+            for (let gx = 32; gx < LOGW; gx += 32) {
+                for (let gy = 44; gy < LOGH - 12; gy += 32) {
                     ctx.beginPath();
-                    ctx.moveTo(sourceX, startY);
-                    ctx.lineTo(LENS_X, lensHitY);
+                    ctx.arc(gx, gy, 0.9, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+
+            // Optical axis centerline
+            ctx.save();
+            ctx.setLineDash([6, 5]);
+            ctx.strokeStyle = dark ? 'rgba(148, 163, 184, 0.32)' : 'rgba(100, 116, 139, 0.42)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(18, CENTER_Y);
+            ctx.lineTo(705, CENTER_Y);
+            ctx.stroke();
+            ctx.restore();
+
+            // Subtle axial length scale ruler under the eyeball
+            drawAxialRuler(o, dark);
+
+            drawEye(o, dark);
+            drawCorrectiveLens(o, dark);
+            drawObjectAndRays(o, dark);
+            drawLabels(o, dark);
+        }
+
+        function drawAxialRuler(o, dark) {
+            const ry = 368;
+            const normLenPx = RETINA_NORM_X - CORNEA_X;
+            const tickCol = dark ? 'rgba(148, 163, 184, 0.4)' : 'rgba(71, 85, 105, 0.45)';
+            ctx.save();
+            ctx.strokeStyle = tickCol;
+            ctx.fillStyle = dark ? 'rgba(158, 182, 190, 0.8)' : '#64748b';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(CORNEA_X, ry);
+            ctx.lineTo(o.retinaX, ry);
+            ctx.stroke();
+            [CORNEA_X, RETINA_NORM_X, o.retinaX].forEach((tx, idx) => {
+                ctx.beginPath();
+                ctx.moveTo(tx, ry - (idx === 1 ? 5 : 4));
+                ctx.lineTo(tx, ry + (idx === 1 ? 5 : 4));
+                ctx.strokeStyle = idx === 2 ? (dark ? '#fbbf24' : '#d97706') : tickCol;
+                ctx.stroke();
+            });
+            ctx.font = '600 10px "IBM Plex Mono", monospace';
+            ctx.textAlign = 'center';
+            const midX = (CORNEA_X + o.retinaX) / 2;
+            const mmTxt = `眼軸 ${(24 + o.axialMm).toFixed(1)} mm`;
+            ctx.fillStyle = dark ? '#0d1b28' : '#eef4fb';
+            ctx.fillRect(midX - 42, ry - 7, 84, 14);
+            ctx.fillStyle = Math.abs(o.axialMm) > 0.5 ? (dark ? '#fbbf24' : '#b45309') : (dark ? '#cbd5e1' : '#334155');
+            ctx.fillText(mmTxt, midX, ry + 0.5);
+            if (Math.abs(o.retinaX - RETINA_NORM_X) > 2 && normLenPx > 0) {
+                ctx.setLineDash([2, 3]);
+                ctx.strokeStyle = dark ? 'rgba(56, 189, 248, 0.35)' : 'rgba(25, 118, 210, 0.35)';
+                ctx.beginPath();
+                ctx.moveTo(RETINA_NORM_X, CENTER_Y - 108);
+                ctx.lineTo(RETINA_NORM_X, CENTER_Y + 108);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawEye(o, dark) {
+            const corneaApexX = CORNEA_X - 6;
+            const centerX = (corneaApexX + 16 + o.retinaX) / 2;
+            const rx = (o.retinaX - (corneaApexX + 16)) / 2;
+            const ry = 104;
+            const blindY = CENTER_Y + 34;
+
+            // Extraocular rectus muscle slips (medical-atlas cutaway cue)
+            ctx.save();
+            [-1, 1].forEach(dir => {
+                const mGrad = ctx.createLinearGradient(centerX - 18, CENTER_Y + dir * 98, centerX + 74, CENTER_Y + dir * 116);
+                mGrad.addColorStop(0, dark ? 'rgba(185, 72, 72, 0.55)' : 'rgba(214, 102, 102, 0.68)');
+                mGrad.addColorStop(0.65, dark ? 'rgba(140, 48, 56, 0.38)' : 'rgba(190, 74, 82, 0.45)');
+                mGrad.addColorStop(1, 'rgba(190, 74, 82, 0)');
+                ctx.fillStyle = mGrad;
+                ctx.beginPath();
+                ctx.moveTo(centerX - 12, CENTER_Y + dir * (ry - 3));
+                ctx.quadraticCurveTo(centerX + 32, CENTER_Y + dir * (ry + 11), centerX + 82, CENTER_Y + dir * (ry + 4));
+                ctx.lineTo(centerX + 80, CENTER_Y + dir * (ry - 4));
+                ctx.quadraticCurveTo(centerX + 30, CENTER_Y + dir * (ry - 1), centerX - 12, CENTER_Y + dir * (ry - 10));
+                ctx.closePath();
+                ctx.fill();
+            });
+            ctx.restore();
+
+            // Optic nerve bundle exiting nasally/below yellow spot (blind spot)
+            ctx.save();
+            const nGrad = ctx.createLinearGradient(o.retinaX - 6, blindY - 14, o.retinaX - 6, blindY + 26);
+            nGrad.addColorStop(0, dark ? '#d9bc92' : '#f4dfc0');
+            nGrad.addColorStop(0.42, dark ? '#f0d8b2' : '#fff0d8');
+            nGrad.addColorStop(0.75, dark ? '#c2a072' : '#e0c094');
+            nGrad.addColorStop(1, dark ? '#8b6d48' : '#b79263');
+            ctx.fillStyle = nGrad;
+            ctx.strokeStyle = dark ? '#7c6244' : '#8a6842';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(o.retinaX - 8, blindY - 13);
+            ctx.quadraticCurveTo(o.retinaX + 44, blindY - 8, o.retinaX + 88, blindY + 2);
+            ctx.lineTo(o.retinaX + 88, blindY + 25);
+            ctx.quadraticCurveTo(o.retinaX + 44, blindY + 17, o.retinaX - 8, blindY + 13);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Subtle optic nerve fibers + central retinal artery/vein
+            ctx.strokeStyle = 'rgba(130, 88, 45, 0.35)';
+            ctx.lineWidth = 1;
+            [-4, 4].forEach(off => {
+                ctx.beginPath();
+                ctx.moveTo(o.retinaX - 2, blindY + off * 0.7);
+                ctx.quadraticCurveTo(o.retinaX + 44, blindY + 4 + off, o.retinaX + 86, blindY + 13 + off);
+                ctx.stroke();
+            });
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.moveTo(o.retinaX - 4, blindY - 1);
+            ctx.quadraticCurveTo(o.retinaX + 42, blindY + 2, o.retinaX + 86, blindY + 10);
+            ctx.stroke();
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(o.retinaX - 4, blindY + 2);
+            ctx.quadraticCurveTo(o.retinaX + 42, blindY + 5, o.retinaX + 86, blindY + 13);
+            ctx.stroke();
+            ctx.restore();
+
+            // Outer drop shadow + Sclera (鞏膜) fibrous thick outer shell
+            ctx.save();
+            ctx.shadowColor = dark ? 'rgba(0, 0, 0, 0.55)' : 'rgba(30, 58, 95, 0.22)';
+            ctx.shadowBlur = 18;
+            ctx.shadowOffsetY = 6;
+            ctx.beginPath();
+            ctx.ellipse(centerX, CENTER_Y, rx + 5.5, ry + 5.5, 0, 0, Math.PI * 2);
+            const scleraGrad = ctx.createRadialGradient(centerX - 30, CENTER_Y - 40, 20, centerX, CENTER_Y, rx + 8);
+            if (dark) {
+                scleraGrad.addColorStop(0, '#dbe6f0');
+                scleraGrad.addColorStop(0.7, '#b5c6d6');
+                scleraGrad.addColorStop(1, '#7f93a8');
+            } else {
+                scleraGrad.addColorStop(0, '#ffffff');
+                scleraGrad.addColorStop(0.68, '#eef2f6');
+                scleraGrad.addColorStop(1, '#c8d4e3');
+            }
+            ctx.fillStyle = scleraGrad;
+            ctx.fill();
+            ctx.restore();
+
+            // Sclera rim stroke
+            ctx.save();
+            ctx.beginPath();
+            ctx.ellipse(centerX, CENTER_Y, rx + 5.5, ry + 5.5, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = dark ? '#64748b' : '#475569';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            // Middle vascular Choroid (脈絡膜) layer
+            ctx.beginPath();
+            ctx.ellipse(centerX, CENTER_Y, rx, ry, 0, 0, Math.PI * 2);
+            const choroidGrad = ctx.createRadialGradient(centerX, CENTER_Y, rx * 0.65, centerX, CENTER_Y, rx);
+            choroidGrad.addColorStop(0, '#7f1d1d');
+            choroidGrad.addColorStop(1, '#581c24');
+            ctx.fillStyle = choroidGrad;
+            ctx.fill();
+
+            // Inner Vitreous Chamber (玻璃體腔) with soft depth glow
+            ctx.beginPath();
+            ctx.ellipse(centerX, CENTER_Y, rx - 4.2, ry - 4.2, 0, 0, Math.PI * 2);
+            const vitGrad = ctx.createRadialGradient(centerX - 18, CENTER_Y - 22, 10, centerX, CENTER_Y, rx);
+            if (dark) {
+                vitGrad.addColorStop(0, '#1e3f5a');
+                vitGrad.addColorStop(0.55, '#132c42');
+                vitGrad.addColorStop(0.88, '#0e2234');
+                vitGrad.addColorStop(1, '#1a2634');
+            } else {
+                vitGrad.addColorStop(0, '#f4fbff');
+                vitGrad.addColorStop(0.58, '#d8ecfa');
+                vitGrad.addColorStop(0.86, '#bad9ef');
+                vitGrad.addColorStop(1, '#98bfd9');
+            }
+            ctx.fillStyle = vitGrad;
+            ctx.fill();
+
+            // Soft specular hyaloid dome reflection inside vitreous chamber
+            const hyalGrad = ctx.createRadialGradient(centerX - 24, CENTER_Y - 46, 2, centerX - 18, CENTER_Y - 42, 48);
+            hyalGrad.addColorStop(0, dark ? 'rgba(186, 230, 253, 0.14)' : 'rgba(255, 255, 255, 0.55)');
+            hyalGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = hyalGrad;
+            ctx.fill();
+
+            // Choroid cutaway arc (broken at anterior lens & blind spot)
+            const drawArc = (rOff, color, lw, a0, a1) => {
+                ctx.beginPath();
+                ctx.ellipse(centerX, CENTER_Y, rx + rOff, ry + rOff, 0, a0, a1);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lw;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+            };
+            // Choroid outer rim highlight (rich crimson)
+            drawArc(-1.2, '#b91c1c', 3.4, -Math.PI * 0.56, 0.24);
+            drawArc(-1.2, '#b91c1c', 3.4, 0.42, Math.PI * 0.56);
+
+            // Inner Retina (視網膜) warm amber-gold layer (broken at blind spot)
+            drawArc(-5.0, '#f59e0b', 3.6, -Math.PI * 0.44, 0.23);
+            drawArc(-5.0, '#f59e0b', 3.6, 0.42, Math.PI * 0.44);
+            drawArc(-6.6, 'rgba(254, 240, 138, 0.72)', 1.2, -Math.PI * 0.42, 0.22);
+            drawArc(-6.6, 'rgba(254, 240, 138, 0.72)', 1.2, 0.43, Math.PI * 0.42);
+
+            // Fine retinal vessel hints branching from blind spot across inner back curve
+            ctx.strokeStyle = 'rgba(220, 38, 38, 0.35)';
+            ctx.lineWidth = 0.95;
+            ctx.beginPath();
+            ctx.moveTo(o.retinaX - 11, blindY - 4);
+            ctx.quadraticCurveTo(o.retinaX - 14, CENTER_Y + 6, o.retinaX - 24, CENTER_Y - 38);
+            ctx.moveTo(o.retinaX - 11, blindY + 4);
+            ctx.quadraticCurveTo(o.retinaX - 18, CENTER_Y + 62, o.retinaX - 42, CENTER_Y + 86);
+            ctx.stroke();
+
+            // Yellow spot (fovea centralis / 黃點) glowing focal patch on optical axis
+            const fovGlow = ctx.createRadialGradient(o.retinaX - 6, CENTER_Y, 1, o.retinaX - 6, CENTER_Y, 16);
+            fovGlow.addColorStop(0, 'rgba(253, 224, 71, 0.95)');
+            fovGlow.addColorStop(0.5, 'rgba(250, 204, 21, 0.35)');
+            fovGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+            ctx.fillStyle = fovGlow;
+            ctx.beginPath();
+            ctx.arc(o.retinaX - 6, CENTER_Y, 16, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fde047';
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.ellipse(o.retinaX - 6, CENTER_Y, 4.2, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Blind spot disc (optic disc exit gap)
+            ctx.fillStyle = dark ? '#263849' : '#f1f5f9';
+            ctx.beginPath();
+            ctx.arc(o.retinaX - 10, blindY, 5.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            // Anterior cutaway clean mask covering front left wall of sclera ellipse
+            ctx.beginPath();
+            ctx.moveTo(CORNEA_X + 16, CENTER_Y - 56);
+            ctx.lineTo(CORNEA_X + 16, CENTER_Y + 56);
+            ctx.quadraticCurveTo(CORNEA_X - 24, CENTER_Y, CORNEA_X + 16, CENTER_Y - 56);
+            ctx.fillStyle = dark ? '#16354d' : '#daf1ff';
+            ctx.fill();
+
+            // Aqueous humour chamber depth behind cornea
+            ctx.beginPath();
+            ctx.moveTo(CORNEA_X + 16, CENTER_Y - 50);
+            ctx.quadraticCurveTo(CORNEA_X - 22, CENTER_Y, CORNEA_X + 16, CENTER_Y + 50);
+            ctx.lineTo(CORNEA_X + 24, CENTER_Y + 46);
+            ctx.lineTo(CORNEA_X + 24, CENTER_Y - 46);
+            ctx.closePath();
+            const aqGrad = ctx.createLinearGradient(CORNEA_X - 14, CENTER_Y, CORNEA_X + 24, CENTER_Y);
+            aqGrad.addColorStop(0, dark ? 'rgba(56, 189, 248, 0.34)' : 'rgba(186, 230, 253, 0.72)');
+            aqGrad.addColorStop(1, dark ? 'rgba(14, 116, 144, 0.16)' : 'rgba(125, 211, 252, 0.25)');
+            ctx.fillStyle = aqGrad;
+            ctx.fill();
+
+            // Glossy translucent Cornea (角膜 — front refracting meniscus ~70%)
+            ctx.beginPath();
+            ctx.moveTo(CORNEA_X + 16, CENTER_Y - 54);
+            ctx.quadraticCurveTo(CORNEA_X - 28, CENTER_Y, CORNEA_X + 16, CENTER_Y + 54);
+            ctx.quadraticCurveTo(CORNEA_X - 10, CENTER_Y, CORNEA_X + 16, CENTER_Y - 54);
+            const corneaGrad = ctx.createLinearGradient(CORNEA_X - 16, CENTER_Y - 40, CORNEA_X + 14, CENTER_Y + 30);
+            corneaGrad.addColorStop(0, dark ? 'rgba(224, 242, 254, 0.75)' : 'rgba(255, 255, 255, 0.92)');
+            corneaGrad.addColorStop(0.5, dark ? 'rgba(56, 189, 248, 0.42)' : 'rgba(125, 211, 252, 0.56)');
+            corneaGrad.addColorStop(1, dark ? 'rgba(2, 132, 199, 0.28)' : 'rgba(56, 189, 248, 0.36)');
+            ctx.fillStyle = corneaGrad;
+            ctx.fill();
+            ctx.strokeStyle = dark ? '#38bdf8' : '#0284c7';
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+
+            // Specular glossy cornea highlight arc
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.lineWidth = 2.4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(CORNEA_X + 4, CENTER_Y - 38);
+            ctx.quadraticCurveTo(CORNEA_X - 11, CENTER_Y - 14, CORNEA_X - 10, CENTER_Y + 4);
+            ctx.stroke();
+
+            // Ciliary body (睫狀體) — subtly thickens inward during accommodation
+            const lensRx = 11 + o.dAcc * 0.9;
+            const lensRy = Math.min(44, Math.sqrt(Math.max(900, 11 * 42 * 42 / lensRx)));
+            const cilBulge = o.dAcc * 0.55;
+            [-1, 1].forEach(dir => {
+                const cGrad = ctx.createLinearGradient(CRYST_X - 16, CENTER_Y + dir * 64, CRYST_X + 18, CENTER_Y + dir * 48);
+                cGrad.addColorStop(0, '#9f1239');
+                cGrad.addColorStop(0.55, '#be123c');
+                cGrad.addColorStop(1, '#881337');
+                ctx.fillStyle = cGrad;
+                ctx.beginPath();
+                ctx.moveTo(CORNEA_X + 20, CENTER_Y + dir * 56);
+                ctx.quadraticCurveTo(CRYST_X - 2, CENTER_Y + dir * (51 - cilBulge), CRYST_X + 22, CENTER_Y + dir * 66);
+                ctx.lineTo(CRYST_X + 18, CENTER_Y + dir * 77);
+                ctx.quadraticCurveTo(CORNEA_X + 34, CENTER_Y + dir * 70, CORNEA_X + 20, CENTER_Y + dir * 56);
+                ctx.closePath();
+                ctx.fill();
+
+                // Suspensory ligaments (懸韌帶)
+                ctx.strokeStyle = dark ? 'rgba(226, 232, 240, 0.55)' : 'rgba(100, 116, 139, 0.58)';
+                ctx.lineWidth = 1;
+                if (o.dAcc > 2.5) ctx.setLineDash([2, 1.5]);
+                [-7, 0, 7].forEach(dx => {
+                    ctx.beginPath();
+                    ctx.moveTo(CRYST_X + dx * 1.15, CENTER_Y + dir * (52 - cilBulge * 0.6));
+                    ctx.lineTo(CRYST_X + dx * 0.65, CENTER_Y + dir * (lensRy - 1));
                     ctx.stroke();
-                    drawPhysicsArrow(sourceX + (LENS_X - sourceX)/2, startY + (lensHitY - startY)/2, Math.atan2(lensHitY - startY, LENS_X - sourceX));
-                    
-                    // 第2段：矯正鏡片 -> 眼睛晶狀體 (折射後)
-                    let lensShift = 0;
-                    if(state.lens === 'concave') lensShift = offset * 0.15 * (state.power/5);
-                    if(state.lens === 'convex') lensShift = -offset * 0.25 * (state.power/5); 
-                    
-                    let crystalHitY = lensHitY + lensShift;
-                    ctx.beginPath();
-                    ctx.moveTo(LENS_X, lensHitY);
-                    ctx.lineTo(CRYSTALLINE_X, crystalHitY);
-                    ctx.stroke();
-                    drawPhysicsArrow(LENS_X + (CRYSTALLINE_X - LENS_X)/2, lensHitY + (crystalHitY - lensHitY)/2, Math.atan2(crystalHitY - lensHitY, CRYSTALLINE_X - LENS_X));
-                    
-                    // 第3段：進入眼球內部
-                    ctx.beginPath();
-                    ctx.moveTo(CRYSTALLINE_X, crystalHitY);
-                    drawRaySegment(CRYSTALLINE_X, crystalHitY, focusX, retinaX);
-                } else {
-                    // 第1段：光源直接到晶狀體
-                    ctx.beginPath();
-                    ctx.moveTo(sourceX, startY);
-                    ctx.lineTo(CRYSTALLINE_X, lensHitY);
-                    ctx.stroke();
-                    drawPhysicsArrow(sourceX + (CRYSTALLINE_X - sourceX)/2, startY + (lensHitY - startY)/2, Math.atan2(lensHitY - startY, CRYSTALLINE_X - sourceX));
+                });
+                ctx.setLineDash([]);
+            });
 
-                    // 第2段：進入眼球內部
+            // Sculpted Iris (虹膜) upper & lower cutaway flaps framing pupil aperture
+            const pupilHalf = 22;
+            const irisH = 56 - pupilHalf;
+            [-1, 1].forEach(dir => {
+                const y0 = dir === -1 ? CENTER_Y - 56 : CENTER_Y + pupilHalf;
+                const iGrad = ctx.createLinearGradient(CORNEA_X + 15, y0, CORNEA_X + 26, y0 + irisH);
+                iGrad.addColorStop(0, '#334155');
+                iGrad.addColorStop(0.5, '#0f766e');
+                iGrad.addColorStop(1, '#1e293b');
+                ctx.fillStyle = iGrad;
+                ctx.strokeStyle = dark ? '#94a3b8' : '#0f172a';
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.roundRect(CORNEA_X + 16, y0, 9, irisH, 3.5);
+                ctx.fill();
+                ctx.stroke();
+
+                // Subtle radial iris striation highlights
+                ctx.strokeStyle = 'rgba(153, 246, 228, 0.38)';
+                ctx.lineWidth = 0.8;
+                for (let sy = y0 + 5; sy < y0 + irisH - 4; sy += 5) {
                     ctx.beginPath();
-                    ctx.moveTo(CRYSTALLINE_X, lensHitY);
-                    drawRaySegment(CRYSTALLINE_X, lensHitY, focusX, retinaX);
+                    ctx.moveTo(CORNEA_X + 17.5, sy);
+                    ctx.lineTo(CORNEA_X + 23.5, sy);
+                    ctx.stroke();
                 }
             });
-            
-            // 繪製焦點圖示
+
+            // Sculpted radial-gradient Crystalline Lens (晶狀體 — thickness scales with accommodation)
             ctx.beginPath();
-            ctx.arc(focusX, CENTER_Y, 4, 0, Math.PI * 2);
-            ctx.fillStyle = "#ef4444";
+            ctx.ellipse(CRYST_X, CENTER_Y, lensRx, lensRy, 0, 0, Math.PI * 2);
+            const lGrad = ctx.createRadialGradient(CRYST_X - lensRx * 0.25, CENTER_Y - lensRy * 0.25, 2, CRYST_X, CENTER_Y, Math.max(lensRx, lensRy));
+            lGrad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+            lGrad.addColorStop(0.35, 'rgba(224, 242, 254, 0.90)');
+            lGrad.addColorStop(0.75, 'rgba(147, 197, 253, 0.72)');
+            lGrad.addColorStop(1, 'rgba(59, 130, 246, 0.56)');
+            ctx.fillStyle = lGrad;
             ctx.fill();
+            ctx.strokeStyle = dark ? '#60a5fa' : '#1d4ed8';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            // Subtle lamellar internal onion rings inside crystalline lens
+            ctx.strokeStyle = dark ? 'rgba(255, 255, 255, 0.35)' : 'rgba(29, 78, 216, 0.16)';
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            ctx.ellipse(CRYST_X, CENTER_Y, lensRx * 0.62, lensRy * 0.68, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Tiny lens specular glint
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.beginPath();
+            ctx.ellipse(CRYST_X - lensRx * 0.3, CENTER_Y - lensRy * 0.42, 2.2, 7.5, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
         }
 
-        // 眼睛內部的光線會聚段 (加上折射後的獨立箭頭)
-        function drawRaySegment(startX, startY, focusX, retinaX) {
-            ctx.strokeStyle = "#1e293b";
-            ctx.lineWidth = 1.5;
+        function drawCorrectiveLens(o, dark) {
+            if (state.lens === 'none') return;
+            const h = 92;
+            const yTop = CENTER_Y - h / 2;
+            const yBot = CENTER_Y + h / 2;
+            const curve = 4 + state.power * 1.4;
 
-            if (Math.abs(startY - CENTER_Y) < 1) {
-                // 中央直射光路
-                let endX = Math.min(focusX, retinaX);
-                ctx.lineTo(endX, CENTER_Y);
-                ctx.stroke();
-                
-                // 畫眼內實線段箭頭
-                drawPhysicsArrow(startX + (endX - startX) * 0.5, CENTER_Y, 0);
-
-                // 若焦點在視網膜後方，繪製虛線段 (不加箭頭，代表虛擬光路)
-                if (focusX > retinaX) {
-                    ctx.beginPath();
-                    ctx.setLineDash([4, 4]);
-                    ctx.moveTo(retinaX, CENTER_Y);
-                    ctx.lineTo(focusX, CENTER_Y);
-                    ctx.stroke();
-                    ctx.setLineDash([]);
-                }
-                return;
-            }
-
-            let slope = (CENTER_Y - startY) / (focusX - startX);
-            
-            if (focusX <= retinaX) {
-                // 【狀況A】焦點落在視網膜前方或剛好在視網膜上
-                
-                // 畫「晶狀體 -> 焦點」段
-                ctx.lineTo(focusX, CENTER_Y); 
-                
-                // 畫「焦點 -> 視網膜」段 (如果有的話)
-                let retinaY = CENTER_Y + slope * (retinaX - focusX);
-                ctx.lineTo(retinaX, retinaY);
-                ctx.stroke();
-
-                // 箭頭1：晶狀體到焦點
-                let angle1 = Math.atan2(CENTER_Y - startY, focusX - startX);
-                drawPhysicsArrow(startX + (focusX - startX)*0.5, startY + (CENTER_Y - startY)*0.5, angle1);
-
-                // 箭頭2：焦點到視網膜 (發散段，只要空間夠長就畫)
-                if (retinaX - focusX > 8) {
-                    let angle2 = Math.atan2(retinaY - CENTER_Y, retinaX - focusX);
-                    drawPhysicsArrow(focusX + (retinaX - focusX)*0.5, CENTER_Y + (retinaY - CENTER_Y)*0.5, angle2);
-                }
-
-            } else {
-                // 【狀況B】焦點落在視網膜後方 (眼內只有一段實線)
-                let intersectY = startY + slope * (retinaX - startX);
-                ctx.lineTo(retinaX, intersectY); 
-                ctx.stroke(); 
-                
-                // 眼內實線段箭頭
-                let angle = Math.atan2(intersectY - startY, retinaX - startX);
-                drawPhysicsArrow(startX + (retinaX - startX)*0.5, startY + (intersectY - startY)*0.5, angle);
-
-                // 視網膜後的虛擬光路 (不加箭頭)
+            const buildPath = () => {
                 ctx.beginPath();
-                ctx.setLineDash([4, 4]);
-                ctx.moveTo(retinaX, intersectY);
-                ctx.lineTo(focusX, CENTER_Y);
-                ctx.stroke();
-                ctx.setLineDash([]); 
+                if (state.lens === 'flat') {
+                    ctx.roundRect(SPEC_X - 4.5, yTop, 9, h, 2);
+                } else if (state.lens === 'convex') {
+                    ctx.moveTo(SPEC_X, yTop);
+                    ctx.quadraticCurveTo(SPEC_X + 7 + curve, CENTER_Y, SPEC_X, yBot);
+                    ctx.quadraticCurveTo(SPEC_X - 7 - curve, CENTER_Y, SPEC_X, yTop);
+                } else if (state.lens === 'concave') {
+                    ctx.moveTo(SPEC_X - 10, yTop);
+                    ctx.lineTo(SPEC_X + 10, yTop);
+                    ctx.quadraticCurveTo(SPEC_X + 8 - curve * 0.68, CENTER_Y, SPEC_X + 10, yBot);
+                    ctx.lineTo(SPEC_X - 10, yBot);
+                    ctx.quadraticCurveTo(SPEC_X - 8 + curve * 0.68, CENTER_Y, SPEC_X - 10, yTop);
+                }
+                ctx.closePath();
+            };
+
+            ctx.save();
+            // Soft glass drop shadow
+            ctx.shadowColor = dark ? 'rgba(56, 189, 248, 0.38)' : 'rgba(2, 132, 199, 0.28)';
+            ctx.shadowBlur = 10;
+            buildPath();
+            const gGrad = ctx.createLinearGradient(SPEC_X - 12, yTop, SPEC_X + 12, yBot);
+            if (dark) {
+                gGrad.addColorStop(0, 'rgba(186, 230, 253, 0.55)');
+                gGrad.addColorStop(0.32, 'rgba(56, 189, 248, 0.26)');
+                gGrad.addColorStop(0.7, 'rgba(14, 165, 233, 0.16)');
+                gGrad.addColorStop(1, 'rgba(186, 230, 253, 0.44)');
+            } else {
+                gGrad.addColorStop(0, 'rgba(224, 242, 254, 0.90)');
+                gGrad.addColorStop(0.35, 'rgba(56, 189, 248, 0.32)');
+                gGrad.addColorStop(0.7, 'rgba(125, 211, 252, 0.22)');
+                gGrad.addColorStop(1, 'rgba(186, 230, 253, 0.72)');
             }
+            ctx.fillStyle = gGrad;
+            ctx.fill();
+            ctx.restore();
+
+            // Specular inner sheen streak clipped to glass silhouette
+            ctx.save();
+            buildPath();
+            ctx.clip();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+            ctx.beginPath();
+            ctx.moveTo(SPEC_X - 24, yTop + 18);
+            ctx.lineTo(SPEC_X + 24, yTop + 2);
+            ctx.lineTo(SPEC_X + 24, yTop + 16);
+            ctx.lineTo(SPEC_X - 24, yTop + 32);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // Crisp beveled optical rim
+            ctx.save();
+            buildPath();
+            ctx.strokeStyle = dark ? '#7dd3fc' : '#0284c7';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Subtle spectacle rim top/bottom cap hints
+            ctx.fillStyle = dark ? '#94a3b8' : '#334155';
+            ctx.fillRect(SPEC_X - 6, yTop - 3, 12, 3);
+            ctx.fillRect(SPEC_X - 6, yBot, 12, 3);
+            ctx.restore();
         }
 
-        // 物理學標準射線箭頭
-        function drawPhysicsArrow(x, y, angle) {
+        function drawArrowhead(x, y, angle, color) {
             ctx.save();
             ctx.translate(x, y);
             ctx.rotate(angle);
             ctx.beginPath();
-            // 標準 V 字型光路箭頭
-            ctx.moveTo(-6, -5);
+            ctx.moveTo(-6, -4);
             ctx.lineTo(0, 0);
-            ctx.lineTo(-6, 5);
-            ctx.strokeStyle = "#1e293b"; 
-            ctx.lineWidth = 2;
-            ctx.lineJoin = "round"; 
+            ctx.lineTo(-6, 4);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.6;
             ctx.stroke();
             ctx.restore();
-            // 在每次畫完箭頭後重啟 path，避免影響後續的 lineTo
-            ctx.beginPath(); 
         }
 
-        function updateStatus() {
-            const statusBox = document.getElementById('status-box');
-            let baseFocus = RETINA_X_BASE;
-            if (state.target === 'near') baseFocus += 20;
-
-            let retina = RETINA_X_BASE;
-            if(state.eye === 'myopia') retina = EYE_X + EYE_RADIUS_X_BASE + 20;
-            if(state.eye === 'hyperopia') retina = EYE_X + EYE_RADIUS_X_BASE - 15;
-
-            let lensEffect = 0;
-            if (state.lens === 'concave') lensEffect = state.power * 4;
-            if (state.lens === 'convex') lensEffect = -state.power * 4;
-
-            let finalFocusX = baseFocus + lensEffect;
-            let diff = finalFocusX - retina;
-
-            let statusHTML = `<div style="margin-bottom: 8px;"><strong>光學成像分析：</strong></div>`;
-            statusBox.style.borderLeftColor = "";
-
-            if (Math.abs(diff) <= 2) {
-                statusHTML += `<span style="color: var(--success); font-weight: bold;">✔ 焦點精準落在視網膜上！影像清晰。</span>`;
-                statusBox.style.borderLeftColor = "var(--success)";
-            } else if (diff < -2) {
-                statusHTML += `<span style="color: var(--danger); font-weight: bold;">✘ 焦點落在視網膜<strong>前方</strong>。影像模糊。</span>`;
-                statusBox.style.borderLeftColor = "var(--danger)";
-            } else if (diff > 2) {
-                statusHTML += `<span style="color: var(--warning); font-weight: bold;">✘ 焦點落在視網膜<strong>後方</strong>。影像模糊。</span>`;
-                statusBox.style.borderLeftColor = "var(--warning)";
+        function drawSeg(x1, y1, x2, y2, color, dashed) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.6;
+            if (dashed) ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.restore();
+            if (!dashed && Math.hypot(x2 - x1, y2 - y1) > 36) {
+                drawArrowhead((x1 + x2) / 2, (y1 + y2) / 2, Math.atan2(y2 - y1, x2 - x1), color);
             }
+        }
 
-            statusHTML += `<div style="margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); border-top: 1px dashed var(--border); padding-top: 8px;">`;
-            
-            if (state.eye === 'myopia') {
-                if (state.target === 'far' && state.lens === 'none') {
-                    statusHTML += `<strong>近視眼看遠處：</strong>眼球過長，平行光過早會聚。需用<strong>凹透鏡</strong>發散光線。`;
-                } else if (state.target === 'near' && state.lens === 'none') {
-                    statusHTML += `<strong>近視眼看近處：</strong>發散光使焦點自然向後移，剛好落在較長的視網膜上。這就是為什麼近視患者不戴眼鏡也能看清近物！`;
-                } else {
-                    statusHTML += `近視患者眼軸較長，使用凹透鏡可將焦點後移至視網膜。`;
-                }
-            } else if (state.eye === 'hyperopia') {
-                if (state.target === 'near' && state.lens === 'none') {
-                    statusHTML += `<strong>遠視眼看近處：</strong>眼球過短，且近物發散光使焦點更往後移，導致嚴重模糊。需用<strong>凸透鏡</strong>提早會聚光線。`;
-                } else {
-                    statusHTML += `遠視患者眼軸較短，使用凸透鏡可將焦點前移至視網膜。`;
+        function drawObjectAndRays(o, dark) {
+            const isNear = state.target === 'near';
+            // Upright extended object arrow
+            const objX = isNear ? 88 : 44;
+            const objH = isNear ? 48 : 40;
+            const tipY = CENTER_Y - objH;
+            const objCol = dark ? '#2dd4bf' : '#0f766e';
+
+            // Ray tracing helper for marginal bundle from object BASE showing exact focal plane
+            const d_sc = CORNEA_X - SPEC_X;
+            const traceRay = (hSpec) => {
+                // h in upward-positive coords relative to axis
+                const m0 = -(o.vObj + o.specD) * hSpec / K_D;
+                const hC = hSpec + m0 * d_sc;
+                const m1 = m0 - hC * D_CORNEA / K_D;
+                const hL = hC + m1 * d_cl;
+                const m2 = m1 - hL * o.dLens / K_D;
+                return { hSpec, hC, hL, m2 };
+            };
+
+            const rTop = traceRay(18);
+            const rBot = traceRay(-18);
+            const xStart = isNear ? objX : 20;
+            const yStartTop = isNear ? CENTER_Y : (CENTER_Y - rTop.hSpec - (-(o.vObj) * 18 / K_D) * (SPEC_X - xStart));
+            const yStartBot = isNear ? CENTER_Y : (CENTER_Y - rBot.hSpec - (-(o.vObj) * -18 / K_D) * (SPEC_X - xStart));
+            const yPreCTop = isNear ? CENTER_Y : (CENTER_Y - rTop.hC);
+            const yPreCBot = isNear ? CENTER_Y : (CENTER_Y - rBot.hC);
+            const yRetTop = CENTER_Y - (rTop.hL + rTop.m2 * (o.retinaX - CRYST_X));
+            const yRetBot = CENTER_Y - (rBot.hL + rBot.m2 * (o.retinaX - CRYST_X));
+
+            // Luminous translucent light beam cone polygons
+            const fillCone = (pts, color) => {
+                ctx.save();
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                pts.forEach(([px, py], i) => i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py));
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            };
+
+            if (state.lens !== 'none') {
+                fillCone([[xStart, yStartTop], [SPEC_X, CENTER_Y - rTop.hSpec], [SPEC_X, CENTER_Y - rBot.hSpec], [xStart, yStartBot]], dark ? 'rgba(248,113,113,0.12)' : 'rgba(220,38,38,0.08)');
+                fillCone([[SPEC_X, CENTER_Y - rTop.hSpec], [CORNEA_X, CENTER_Y - rTop.hC], [CORNEA_X, CENTER_Y - rBot.hC], [SPEC_X, CENTER_Y - rBot.hSpec]], dark ? 'rgba(251,113,133,0.14)' : 'rgba(239,68,68,0.09)');
+            } else {
+                fillCone([[xStart, yPreCTop], [CORNEA_X, CENTER_Y - rTop.hC], [CORNEA_X, CENTER_Y - rBot.hC], [xStart, yPreCBot]], dark ? 'rgba(248,113,113,0.12)' : 'rgba(220,38,38,0.08)');
+            }
+            fillCone([[CORNEA_X, CENTER_Y - rTop.hC], [CRYST_X, CENTER_Y - rTop.hL], [CRYST_X, CENTER_Y - rBot.hL], [CORNEA_X, CENTER_Y - rBot.hC]], dark ? 'rgba(251,146,60,0.16)' : 'rgba(234,88,12,0.11)');
+            if (o.focusX <= o.retinaX) {
+                fillCone([[CRYST_X, CENTER_Y - rTop.hL], [o.focusX, CENTER_Y], [CRYST_X, CENTER_Y - rBot.hL]], dark ? 'rgba(251,113,133,0.15)' : 'rgba(185,28,28,0.10)');
+                if (o.retinaX - o.focusX > 2) {
+                    fillCone([[o.focusX, CENTER_Y], [o.retinaX, yRetTop], [o.retinaX, yRetBot]], dark ? 'rgba(251,113,133,0.12)' : 'rgba(185,28,28,0.08)');
                 }
             } else {
-                if (state.target === 'near') {
-                    statusHTML += `正常眼球（未調節狀態）看近處發散光時焦點會略微靠後。<br><em>註：真實人眼會透過睫狀肌收縮自動對焦，此模擬展示純幾何光學基礎路徑。</em>`;
-                } else {
-                    statusHTML += `正常眼球的角膜與晶狀體能將遠處平行光完美聚焦於視網膜上。`;
-                }
+                fillCone([[CRYST_X, CENTER_Y - rTop.hL], [o.retinaX, yRetTop], [o.retinaX, yRetBot], [CRYST_X, CENTER_Y - rBot.hL]], dark ? 'rgba(251,113,133,0.14)' : 'rgba(185,28,28,0.09)');
             }
-            statusHTML += `</div>`;
 
-            statusBox.innerHTML = statusHTML;
+            // Draw upright object arrow
+            ctx.save();
+            ctx.shadowColor = dark ? 'rgba(45, 212, 191, 0.35)' : 'rgba(15, 118, 110, 0.18)';
+            ctx.shadowBlur = 6;
+            ctx.strokeStyle = objCol;
+            ctx.fillStyle = objCol;
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(objX, CENTER_Y);
+            ctx.lineTo(objX, tipY + 6);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(objX, tipY - 2);
+            ctx.lineTo(objX - 8, tipY + 12);
+            ctx.lineTo(objX + 8, tipY + 12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(isNear ? '近物 (25 cm)' : '遠物 (∞)', objX, tipY - 16);
+            ctx.restore();
+
+            const cPre = dark ? '#fb7185' : '#dc2626';
+            const cAq = dark ? '#fb923c' : '#ea580c';
+            const cVit = dark ? '#f43f5e' : '#b91c1c';
+
+            // Marginal rays from object BASE (axis point) to clearly show focal point & cornea/lens refraction
+            [-18, 0, 18].forEach(h0 => {
+                const r = traceRay(h0);
+                // Convert upward-positive h to canvas Y (CENTER_Y - h)
+                const ySpec = CENTER_Y - r.hSpec;
+                const yCornea = CENTER_Y - r.hC;
+                const yLens = CENTER_Y - r.hL;
+                const yRet = CENTER_Y - (r.hL + r.m2 * (o.retinaX - CRYST_X));
+
+                // Incoming segment
+                const yStart = isNear ? CENTER_Y : (ySpec - (-(o.vObj) * h0 / K_D) * (SPEC_X - xStart));
+                if (state.lens !== 'none') {
+                    drawSeg(xStart, yStart, SPEC_X, ySpec, cPre, false);
+                    drawSeg(SPEC_X, ySpec, CORNEA_X, yCornea, cPre, false);
+                } else {
+                    const yPreC = isNear ? CENTER_Y : yCornea;
+                    drawSeg(xStart, yPreC, CORNEA_X, yCornea, cPre, false);
+                }
+                // Aqueous segment (after ~70% corneal refraction!)
+                drawSeg(CORNEA_X, yCornea, CRYST_X, yLens, cAq, false);
+                // Vitreous segment (after lens fine refraction)
+                if (o.focusX <= o.retinaX) {
+                    drawSeg(CRYST_X, yLens, o.focusX, CENTER_Y, cVit, false);
+                    if (o.retinaX - o.focusX > 2) {
+                        drawSeg(o.focusX, CENTER_Y, o.retinaX, yRet, cVit, false);
+                    }
+                } else {
+                    drawSeg(CRYST_X, yLens, o.retinaX, yRet, cVit, false);
+                    drawSeg(o.retinaX, yRet, o.focusX, CENTER_Y, cVit, true);
+                }
+            });
+
+            // Chief ray from object TIP (teal dashed) forming real, inverted, diminished image
+            const tipSlope = isNear ? (objH / (CRYST_X - objX)) * 0.42 : 0.088;
+            const chiefAtLensY = CENTER_Y; // passes through optical center (nodal point)
+            const chiefStartX = objX;
+            const chiefStartY = tipY;
+            const chiefAtFocusY = chiefAtLensY + tipSlope * (o.focusX - CRYST_X);
+            ctx.save();
+            ctx.strokeStyle = objCol;
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.moveTo(chiefStartX, chiefStartY);
+            ctx.lineTo(CRYST_X, chiefAtLensY);
+            ctx.lineTo(o.focusX, chiefAtFocusY);
+            ctx.stroke();
+            ctx.restore();
+
+            // Draw real inverted image arrow at focus plane (clamped nicely inside canvas)
+            const inFocus = Math.abs(o.diffPx) <= 4;
+            const imgX = Math.min(620, Math.max(360, o.focusX));
+            const imgTipY = chiefAtLensY + tipSlope * (imgX - CRYST_X);
+            const imgCol = inFocus ? (dark ? '#4ade80' : '#15803d') : (dark ? '#fbbf24' : '#b45309');
+            ctx.save();
+            ctx.strokeStyle = imgCol;
+            ctx.fillStyle = imgCol;
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(imgX, CENTER_Y);
+            ctx.lineTo(imgX, imgTipY - 4);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(imgX, imgTipY + 2);
+            ctx.lineTo(imgX - 5, imgTipY - 8);
+            ctx.lineTo(imgX + 5, imgTipY - 8);
+            ctx.closePath();
+            ctx.fill();
+            // Subtle pill behind label for legibility over retina/rays
+            ctx.font = 'bold 10.5px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            const pillW = 50, pillH = 15, pillY = imgTipY + 14;
+            ctx.fillStyle = dark ? 'rgba(13, 27, 40, 0.85)' : 'rgba(255, 255, 255, 0.88)';
+            ctx.beginPath();
+            ctx.roundRect(imgX - pillW / 2, pillY - pillH / 2, pillW, pillH, 4);
+            ctx.fill();
+            ctx.fillStyle = imgCol;
+            ctx.fillText('倒立實像', imgX, pillY + 0.5);
+            ctx.restore();
+
+            // Glowing focus point halo on optical axis
+            const focusCol = inFocus ? '#10b981' : '#ef4444';
+            ctx.save();
+            const fHalo = ctx.createRadialGradient(o.focusX, CENTER_Y, 1, o.focusX, CENTER_Y, 16);
+            fHalo.addColorStop(0, inFocus ? 'rgba(16, 185, 129, 0.72)' : 'rgba(239, 68, 68, 0.68)');
+            fHalo.addColorStop(0.5, inFocus ? 'rgba(16, 185, 129, 0.22)' : 'rgba(239, 68, 68, 0.20)');
+            fHalo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = fHalo;
+            ctx.beginPath();
+            ctx.arc(o.focusX, CENTER_Y, 16, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(o.focusX, CENTER_Y, 4.4, 0, Math.PI * 2);
+            ctx.fillStyle = focusCol;
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.restore();
+
+            // Sleek pill legend strip at top
+            ctx.save();
+            const lx = 18, ly = 10, lw = LOGW - 36, lh = 24;
+            ctx.fillStyle = dark ? 'rgba(15, 29, 43, 0.82)' : 'rgba(255, 255, 255, 0.86)';
+            ctx.strokeStyle = dark ? 'rgba(148, 163, 184, 0.2)' : 'rgba(148, 163, 184, 0.35)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(lx, ly, lw, lh, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            const items = [
+                { col: cPre, dash: false, txt: '角膜前入射光' },
+                { col: cAq,  dash: false, txt: '角膜折射後 (~70%)' },
+                { col: cVit, dash: false, txt: '晶狀體折射後' },
+                { col: objCol, dash: true, txt: '物體頂端主光線' },
+                { col: focusCol, dot: true, txt: inFocus ? '焦點（已對準黃點）' : '實際焦點' }
+            ];
+            let cx = lx + 14;
+            ctx.font = '600 11px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'left';
+            items.forEach(it => {
+                if (it.dot) {
+                    ctx.beginPath();
+                    ctx.arc(cx + 5, ly + lh / 2, 4, 0, Math.PI * 2);
+                    ctx.fillStyle = it.col;
+                    ctx.fill();
+                    cx += 15;
+                } else {
+                    ctx.strokeStyle = it.col;
+                    ctx.lineWidth = 2.2;
+                    ctx.setLineDash(it.dash ? [4, 2.5] : []);
+                    ctx.beginPath();
+                    ctx.moveTo(cx, ly + lh / 2);
+                    ctx.lineTo(cx + 16, ly + lh / 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    cx += 21;
+                }
+                ctx.fillStyle = dark ? '#d5e4ea' : '#334155';
+                ctx.fillText(it.txt, cx, ly + lh / 2 + 0.5);
+                cx += ctx.measureText(it.txt).width + 20;
+            });
+            ctx.restore();
+        }
+
+        function drawLabels(o, dark) {
+            const corneaApexX = CORNEA_X - 6;
+            const centerX = (corneaApexX + 16 + o.retinaX) / 2;
+            const rx = (o.retinaX - (corneaApexX + 16)) / 2;
+            const ry = 104;
+            const ptOnEye = (rOff, ang) => [centerX + (rx + rOff) * Math.cos(ang), CENTER_Y + (ry + rOff) * Math.sin(ang)];
+            const lineCol = dark ? 'rgba(148, 163, 184, 0.55)' : '#64748b';
+            const txtCol = dark ? '#edf6f7' : '#0f172a';
+            const haloCol = dark ? 'rgba(13, 27, 40, 0.85)' : 'rgba(255, 255, 255, 0.85)';
+
+            const label = (txt, tx, ty, lx, ly, align = 'center') => {
+                ctx.save();
+                ctx.strokeStyle = lineCol;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(tx, ty + (ty < ly ? 8 : -8));
+                ctx.lineTo(lx, ly);
+                ctx.stroke();
+                ctx.fillStyle = dark ? '#38bdf8' : '#0284c7';
+                ctx.beginPath();
+                ctx.arc(lx, ly, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = 'bold 11.2px "Noto Sans TC", sans-serif';
+                ctx.textAlign = align;
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = haloCol;
+                ctx.strokeText(txt, tx, ty);
+                ctx.fillStyle = txtCol;
+                ctx.fillText(txt, tx, ty);
+                ctx.restore();
+            };
+
+            const [retX, retY] = ptOnEye(-5.0, -Math.PI * 0.34);
+            const [choX, choY] = ptOnEye(-1.2, -Math.PI * 0.24);
+            const [sclX, sclY] = ptOnEye(5.5, Math.PI * 0.34);
+
+            if (state.lens !== 'none') {
+                label(state.lens === 'concave' ? '凹透鏡' : state.lens === 'convex' ? '凸透鏡' : '平光鏡', SPEC_X, 108, SPEC_X, 138);
+            }
+            label(`角膜 (~${o.corneaShare}%折射)`, 238, 56, CORNEA_X - 5, 145);
+            label('晶狀體', 328, 56, CRYST_X, 145);
+            label('視網膜', 418, 56, retX, retY);
+            label('脈絡膜', 490, 56, choX, choY);
+
+            label('虹膜', 238, 316, CORNEA_X + 20, 224);
+            label('瞳孔', 298, 342, CORNEA_X + 20, 200);
+            label('睫狀體', 350, 316, CRYST_X + 2, 240);
+            label('鞏膜', 428, 336, sclX, sclY);
+
+            label('黃點 (中央凹)', o.retinaX + 58, 130, o.retinaX - 2, CENTER_Y - 2, 'left');
+            label('盲點', o.retinaX + 58, 260, o.retinaX - 9, CENTER_Y + 34, 'left');
+            label('視神經', o.retinaX + 76, 294, o.retinaX + 58, CENTER_Y + 46, 'left');
+        }
+
+        function drawBlurPreview(o) {
+            const w = BLUR_W, h = BLUR_H;
+            bCtx.clearRect(0, 0, w, h);
+
+            // Rich dark fundus vignette with faint warm macular glow
+            const bg = bCtx.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w * 0.62);
+            bg.addColorStop(0, '#1e293b');
+            bg.addColorStop(0.55, '#0f172a');
+            bg.addColorStop(1, '#070b14');
+            bCtx.fillStyle = bg;
+            bCtx.fillRect(0, 0, w, h);
+
+            const macGlow = bCtx.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, 34);
+            macGlow.addColorStop(0, 'rgba(250, 204, 21, 0.14)');
+            macGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+            bCtx.fillStyle = macGlow;
+            bCtx.fillRect(0, 0, w, h);
+
+            // Crisp Retina-sharp foveal crosshair & target ring
+            bCtx.strokeStyle = 'rgba(250, 204, 21, 0.28)';
+            bCtx.lineWidth = 0.9;
+            bCtx.beginPath();
+            bCtx.moveTo(w / 2, 6); bCtx.lineTo(w / 2, h - 6);
+            bCtx.moveTo(10, h / 2); bCtx.lineTo(w - 10, h / 2);
+            bCtx.stroke();
+            bCtx.beginPath();
+            bCtx.arc(w / 2, h / 2, 28, 0, Math.PI * 2);
+            bCtx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+            bCtx.setLineDash([2, 3]);
+            bCtx.stroke();
+            bCtx.setLineDash([]);
+
+            const drawTargetArrow = (c) => {
+                c.strokeStyle = '#38bdf8';
+                c.fillStyle = '#38bdf8';
+                c.lineWidth = 5;
+                c.lineCap = 'round';
+                c.beginPath();
+                c.moveTo(w / 2, 18);
+                c.lineTo(w / 2, 60);
+                c.stroke();
+                c.beginPath();
+                c.moveTo(w / 2, 74);
+                c.lineTo(w / 2 - 14, 51);
+                c.lineTo(w / 2 + 14, 51);
+                c.closePath();
+                c.fill();
+            };
+
+            // Consistent blur across all DPRs via logical offscreen buffer; sharp mode draws directly at full Retina DPR
+            const blurPx = Math.min(11, o.blurRadius * 0.65);
+            if (blurPx > 0.35) {
+                blurOffCtx.clearRect(0, 0, w, h);
+                blurOffCtx.save();
+                blurOffCtx.filter = `blur(${blurPx.toFixed(2)}px)`;
+                drawTargetArrow(blurOffCtx);
+                blurOffCtx.restore();
+                bCtx.drawImage(blurOff, 0, 0, w, h);
+            } else {
+                bCtx.save();
+                drawTargetArrow(bCtx);
+                bCtx.restore();
+            }
+
+            const tag = document.getElementById('sharpness-tag');
+            if (blurPx <= 0.8) {
+                tag.textContent = `清晰對焦 (模糊圈 ${o.blurRadius.toFixed(1)} px)`;
+                tag.style.color = 'var(--success)';
+            } else {
+                tag.textContent = `模糊圈：${o.blurRadius.toFixed(1)} px`;
+                tag.style.color = o.diffPx < 0 ? 'var(--danger)' : 'var(--warning)';
+            }
+        }
+
+        function updateStatus(o) {
+            const box = document.getElementById('status-box');
+            let html = '';
+            if (Math.abs(o.diffPx) <= 4) {
+                box.style.borderLeftColor = 'var(--success)';
+                html = `<strong style="color:var(--success)">✔ 影像清晰聚焦於視網膜（黃點）！</strong>`;
+            } else if (o.diffPx < -4) {
+                box.style.borderLeftColor = 'var(--danger)';
+                html = `<strong style="color:var(--danger)">✘ 焦點落在視網膜<u>前方</u>（${Math.abs(o.diffMm).toFixed(2)} mm），影像模糊。</strong>`;
+            } else {
+                box.style.borderLeftColor = 'var(--warning)';
+                html = `<strong style="color:var(--warning)">✘ 焦點落在視網膜<u>後方</u>（+${o.diffMm.toFixed(2)} mm），影像模糊。</strong>`;
+            }
+
+            html += '<div style="margin-top:6px;">';
+            if (o.axialMm > 0.5 && o.diffPx < -4) {
+                html += '眼軸過長導致遠處平行光過早會聚（<strong>近視</strong>），宜配戴<strong>凹透鏡</strong>發散光線。';
+            } else if (o.axialMm < -0.5 && o.diffPx > 4) {
+                html += '眼軸過短導致光線未及會聚便抵達視網膜（<strong>遠視</strong>），宜配戴<strong>凸透鏡</strong>預先會聚光線。';
+            } else if (state.target === 'near' && o.accomMax < 4 && o.diffPx > 4) {
+                html += '晶狀體彈性下降、睫狀肌調節幅度不足（<strong>老花</strong>），看近物需配戴<strong>凸透鏡</strong>（老花鏡）。';
+            } else if (state.target === 'near' && !o.accomOn) {
+                html += '目前關閉了<strong>晶狀體調節</strong>：近物發散光會聚焦在視網膜後方，提示人眼看近時需要睫狀肌收縮、晶狀體變厚。';
+            } else if (state.target === 'near' && state.lens === 'convex' && Math.abs(o.diffPx) <= 4) {
+                html += '凸透鏡把近物發散光線的發散度減低，再由角膜 (~70%) 與晶狀體共同會聚於視網膜上。';
+            } else {
+                html += '試調整「眼軸長度」、「老花調節力」或切換「遠物／近物」觀察焦點與模糊圈變化。';
+            }
+            html += '</div>';
+            box.innerHTML = html;
         }
 
         initCanvas();
         updateSimulation();
-
+        window.addEventListener('resize', () => { initCanvas(); updateSimulation(); });
+        new MutationObserver(updateSimulation).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     </script>
 </body>
 </html>

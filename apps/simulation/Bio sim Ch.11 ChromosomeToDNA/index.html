@@ -5,40 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>模擬觀察染色體</title>
     <link rel="stylesheet" href="style.css">
-    <style>
-        #info {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            color: white;
-            background-color: rgba(0, 0, 0, 0.5);
-            padding: 10px;
-            border-radius: 5px;
-            font-family: sans-serif;
-        }
-        #loading {
-             position: absolute;
-             top: 50%;
-             left: 50%;
-             transform: translate(-50%, -50%);
-             color: white;
-             font-size: 24px;
-             font-family: sans-serif;
-         }
-    </style>
-<link rel="stylesheet" href="../../../src/ui-theme.css">
-<script defer src="../../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="../readability.css">
+    <link rel="stylesheet" href="../../../src/ui-theme.css">
+    <script defer src="../../../src/ui-theme.js"></script>
+    <link rel="stylesheet" href="../readability.css"><script defer src="../sim-shell.js"></script>
 </head>
 <body>
     <div id="info">
-        使用滑鼠滾輪縮放<br>
-        按住左鍵拖曳旋轉<br>
-        按住右鍵拖曳平移<br>
-        目前觀察層級: <span id="level-text">染色體</span>
+        <div class="info-hint">滑鼠滾輪縮放 · 左鍵拖曳旋轉 · 右鍵平移</div>
+        <div class="info-level">目前層級：<strong id="level-text">染色體</strong></div>
+        <div class="info-sub">右手 B-DNA 雙螺旋 · 5'→3' 反平行配對</div>
+    </div>
+    <div id="pack-card">
+        <h4>📏 DNA 包裝層級與圖例</h4>
+        <div class="pk-scale">DNA 2 nm → 核小體 11 nm → 染色質纖維 30 nm → 中期染色體 ~1400 nm</div>
+        <div class="pk-ratio">
+            <div class="pk-row"><span class="pk-dot" style="background:#ef4444"></span>A (腺嘌呤) ＝ <span class="pk-dot" style="background:#f59e0b"></span>T (胸腺嘧啶)：2 條氫鍵</div>
+            <div class="pk-row"><span class="pk-dot" style="background:#22c55e"></span>G (鳥嘌呤) ≡ <span class="pk-dot" style="background:#38bdf8"></span>C (胞嘧啶)：3 條氫鍵</div>
+            <div class="pk-row"><span class="pk-dot" style="background:#fde047"></span>組蛋白八聚體 + 連接組蛋白 H1</div>
+            <div class="pk-row"><span class="pk-dot" style="background:#a78bfa"></span>著絲點／<span class="pk-accent-tel">端粒</span>（中期染色體）</div>
+        </div>
     </div>
     <div id="loading">載入中...</div>
-    <style>#levels{display:flex;position:fixed;bottom:8%;left:50%;transform:translateX(-50%);z-index:100;gap:4px;padding:6px;border-radius:20px;background:#15253e}#levels button{white-space:nowrap;padding:10px 14px;border:none;border-radius:15px;color:white;background:transparent;font-size:15px;cursor:pointer}#levels button[aria-pressed=true]{background:#157771}</style><nav id="levels"><button data-zoom="chromosome">染色體</button><button data-zoom="nucleosome">核小體</button><button data-zoom="dna">DNA</button></nav><div id="container"></div>
+    <nav id="levels" aria-label="縮放層級切換"><button data-zoom="chromosome">染色體</button><button data-zoom="nucleosome">核小體</button><button data-zoom="dna">DNA</button></nav><div id="container"></div>
 
     <!-- 引入 Three.js 庫 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

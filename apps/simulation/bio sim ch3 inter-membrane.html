@@ -227,8 +227,10 @@ input[type=range]::-moz-range-thumb {
 .side-label { flex: 1; display: flex; align-items: flex-start; padding: 10px 14px; }
 .side-label span {
   font-size: 12px; font-weight: 600; letter-spacing: 0.12em;
-  text-transform: uppercase; font-family: 'IBM Plex Mono', monospace; opacity: 0.4;
+  text-transform: uppercase; font-family: 'IBM Plex Mono', monospace; opacity: 0.62;
+  text-shadow: 0 1px 2px rgba(255,255,255,0.65);
 }
+html.dark .side-label span { text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
 .side-label.left span  { color: var(--accent-cyan); }
 .side-label.right span { color: var(--accent-teal); }
 
@@ -264,15 +266,41 @@ input[type=range]::-moz-range-thumb {
 .lysis-sub { font-size:12px; color:rgba(198,40,40,0.7); font-family:'IBM Plex Mono',monospace; }
 
 .chart-wrapper {
-  flex: 0 0 180px;
+  flex: 0 0 184px;
   position: relative; background: var(--bg-panel);
   border-top: 1px solid var(--border);
+  display: flex;
 }
+.chart-main { position: relative; flex: 1; min-width: 0; height: 100%; }
 #chartCanvas { display: block; width: 100%; height: 100%; }
+#rateCompareWrap {
+  width: 290px; flex-shrink: 0; border-left: 1px solid var(--border);
+  padding: 6px 8px; display: none; flex-direction: column; justify-content: center;
+  background: var(--bg-panel);
+}
+#rateCompareWrap svg { width: 100%; height: 100%; }
+html.dark .eq-text { background: rgba(16,29,38,0.94); border-color: rgba(94,234,212,0.45); color: #7ee3db; }
+html.dark .tab-btn.active { background: #1976d2; color: #fff; }
+html.dark .status-badge { background: rgba(45,212,191,0.14); border-color: rgba(94,234,212,0.35); color: #5eead4; }
+html.dark .module-tag { filter: brightness(1.35) saturate(1.1); }
+.wp-box {
+  margin-top: 8px; padding: 8px; border-radius: 6px;
+  border: 1px solid var(--border-bright); background: var(--bg-card);
+  font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55;
+  color: var(--text-primary);
+}
+.wp-box strong { color: var(--accent-water); }
+html.dark .wp-box strong { color: #7dd3fc; }
+@media (max-width: 820px) {
+  .chart-wrapper { flex: 0 0 auto; flex-direction: column; }
+  .chart-main { height: 150px; }
+  #chartCanvas { height: 150px; }
+  #rateCompareWrap { width: 100%; height: 150px; border-left: none; border-top: 1px solid var(--border); }
+}
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
+<link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 </head>
 <body>
 
@@ -551,20 +579,26 @@ input[type=range]::-moz-range-thumb {
           <span class="net-dir-label">膨壓 Ψ<sub>p</sub></span>
           <span class="net-dir-val" id="os-turgor-val" style="color:var(--accent-violet)">0.00</span>
         </div>
+        <div class="wp-box" id="os-wp-box">
+          <div><strong>水勢方程：Ψ = Ψ<sub>s</sub> + Ψ<sub>p</sub></strong></div>
+          <div id="os-wp-a">A 側：Ψ = —</div>
+          <div id="os-wp-b">B 側：Ψ = —</div>
+          <div id="os-wp-note" style="color:var(--text-secondary);font-size:11px;margin-top:2px">水由高 Ψ 流向低 Ψ</div>
+        </div>
       </div>
     </div>
 
     <!-- ═══ MODULE 4: ACTIVE TRANSPORT ═══ -->
     <div class="module-panel" id="panel-active">
       <div class="sidebar-section">
-        <div class="section-label">離子設置</div>
+        <div class="section-label">離子設置（Na⁺/K⁺-ATP 酶）</div>
         <div class="particle-type-header">
           <div class="type-dot" style="background:#7b1fa2; box-shadow:0 1px 3px rgba(123,31,162,0.4)"></div>
-          <span class="type-label" style="color:var(--accent-ion)">Na⁺ 離子</span>
+          <span class="type-label" style="color:var(--accent-ion)">Na⁺ 離子（泵出 B→A）</span>
         </div>
         <div class="control-row">
           <div class="control-header">
-            <span class="control-name">初始濃度（A側）</span>
+            <span class="control-name">初始 Na⁺ 數量（B側細胞質）</span>
             <span class="control-value" id="at-val-ions">40</span>
           </div>
           <input type="range" id="at-ions" min="10" max="100" value="40" step="5">
@@ -575,6 +609,13 @@ input[type=range]::-moz-range-thumb {
             <span class="control-value" id="at-val-ion-size">5 px</span>
           </div>
           <input type="range" id="at-ion-size" min="3" max="9" value="5" step="1">
+        </div>
+        <div class="control-row">
+          <div class="control-header"><span class="control-name">轉運模式</span></div>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="at-nak-on">3Na⁺出 : 2K⁺入</button>
+            <button class="toggle-btn" id="at-nak-off">僅 Na⁺ 泵出</button>
+          </div>
         </div>
       </div>
       <div class="sidebar-section">
@@ -609,17 +650,29 @@ input[type=range]::-moz-range-thumb {
         </div>
       </div>
       <div class="sidebar-section">
-        <div class="section-label">運輸資訊</div>
-        <div style="font-size:12px;color:var(--text-secondary);line-height:1.65">
-          載體蛋白捕獲離子 → ATP水解 → 構型改變 → 離子逆梯度釋放。ADP漂離。被動洩漏維持動態穩態。
+        <div class="section-label">運輸資訊（化學計量）</div>
+        <svg viewBox="0 0 212 58" style="width:100%;height:auto;margin-bottom:6px;background:var(--bg-card);border:1px solid var(--border);border-radius:6px" xmlns="http://www.w3.org/2000/svg" aria-label="鈉鉀泵化學計量圖">
+          <rect x="96" y="4" width="20" height="50" rx="5" fill="#5e35b1" opacity="0.22" stroke="#7c3aed" stroke-width="1.2"/>
+          <text x="106" y="33" font-size="9" font-weight="700" fill="#7c3aed" text-anchor="middle">泵</text>
+          <text x="48" y="21" font-size="10" font-weight="700" fill="#9333ea" text-anchor="middle">← 3 Na⁺ 胞外</text>
+          <text x="48" y="37" font-size="9" fill="#0d9488" text-anchor="middle">2 K⁺ 胞內 →</text>
+          <text x="164" y="24" font-size="9.5" font-weight="700" fill="#16a34a" text-anchor="middle">ATP → ADP+Pᵢ</text>
+          <text x="164" y="40" font-size="8.5" fill="#64748b" text-anchor="middle">（細胞質側水解）</text>
+        </svg>
+        <div style="font-size:12px;color:var(--text-secondary);line-height:1.6">
+          載體蛋白在<strong>細胞質（B側，低 [Na⁺]）</strong>結合 Na⁺，並於細胞質側水解 ATP 釋能，逆濃度梯度將 Na⁺ 泵往<strong>細胞外（A側，高 [Na⁺]）</strong>；同時把 K⁺ 由 A 側泵入 B 側（3Na⁺ : 2K⁺ : 1 ATP）。
         </div>
-        <div class="net-dir-row" style="margin-top:10px">
+        <div class="net-dir-row" style="margin-top:8px">
           <span class="net-dir-label">ATP已水解</span>
           <span class="net-dir-val" id="at-atp-used" style="color:var(--accent-green)">0</span>
         </div>
         <div class="net-dir-row" style="margin-top:4px">
           <span class="net-dir-label">漂浮ADP</span>
           <span class="net-dir-val" id="at-adp-count" style="color:var(--accent-amber)">0</span>
+        </div>
+        <div class="net-dir-row" style="margin-top:4px">
+          <span class="net-dir-label">泵出Na⁺ / 泵入K⁺</span>
+          <span class="net-dir-val" id="at-nak-count" style="color:var(--accent-violet)">0 / 0</span>
         </div>
       </div>
     </div>
@@ -648,7 +701,7 @@ input[type=range]::-moz-range-thumb {
         </div>
         <div class="control-row">
           <div class="control-header">
-            <span class="control-name">數量（A側）</span>
+            <span class="control-name">Na⁺ 數量（B側細胞質）</span>
             <span class="control-value" id="cb-val-at-count">30</span>
           </div>
           <input type="range" id="cb-at-count" min="5" max="80" value="30" step="5">
@@ -760,28 +813,33 @@ input[type=range]::-moz-range-thumb {
     </div>
     <div class="chart-wrapper">
 
-  <div id="chartControls"
-       style="
-       position:absolute;
-       top:6px;
-       right:10px;
-       z-index:10;
-       display:flex;
-       gap:6px;">
+  <div class="chart-main">
+    <div id="chartControls"
+         style="
+         position:absolute;
+         top:6px;
+         right:10px;
+         z-index:10;
+         display:flex;
+         gap:6px;">
 
-    <button class="toggle-btn active"
-            id="showAlphaBtn">
-      α粒子
-    </button>
+      <button class="toggle-btn active"
+              id="showAlphaBtn">
+        α粒子
+      </button>
 
-    <button class="toggle-btn active"
-            id="showBetaBtn">
-      β粒子
-    </button>
+      <button class="toggle-btn active"
+              id="showBetaBtn">
+        β粒子
+      </button>
 
+    </div>
+
+    <canvas id="chartCanvas"></canvas>
   </div>
-
-  <canvas id="chartCanvas"></canvas>
+  <div id="rateCompareWrap" aria-label="擴散速率與濃度差比較圖">
+    <svg id="rateCompareSvg" viewBox="0 0 274 162" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
 
 </div>
   </div>
@@ -794,7 +852,7 @@ const ctx       = canvas.getContext('2d');
 const chartCvs  = document.getElementById('chartCanvas');
 const chartCtx  = chartCvs.getContext('2d');
 
-function dpr() { return window.devicePixelRatio || 1; }
+function dpr() { return Math.min(window.devicePixelRatio || 1, 2); }
 function W()   { return canvas.width  / dpr(); }
 function H()   { return canvas.height / dpr(); }
 function MX()  { return W() * 0.5; }
@@ -803,18 +861,20 @@ function CH()  { return chartCvs.height / dpr(); }
 
 function resizeCanvases() {
   const wrap  = document.getElementById('canvasWrapper');
-  const cwrap = document.querySelector('.chart-wrapper');
+  const cmain = document.querySelector('.chart-main') || document.querySelector('.chart-wrapper');
   const d = dpr();
-  canvas.width   = wrap.clientWidth  * d;
-  canvas.height  = wrap.clientHeight * d;
-  canvas.style.width  = wrap.clientWidth  + 'px';
-  canvas.style.height = wrap.clientHeight + 'px';
-  ctx.scale(d, d);
-  chartCvs.width  = cwrap.clientWidth  * d;
-  chartCvs.height = cwrap.clientHeight * d;
-  chartCvs.style.width  = cwrap.clientWidth  + 'px';
-  chartCvs.style.height = cwrap.clientHeight + 'px';
-  chartCtx.scale(d, d);
+  const sw = Math.max(1, wrap.clientWidth), sh = Math.max(1, wrap.clientHeight);
+  canvas.width   = Math.round(sw * d);
+  canvas.height  = Math.round(sh * d);
+  canvas.style.width  = sw + 'px';
+  canvas.style.height = sh + 'px';
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  const cw = Math.max(1, cmain.clientWidth), ch = Math.max(1, cmain.clientHeight);
+  chartCvs.width  = Math.round(cw * d);
+  chartCvs.height = Math.round(ch * d);
+  chartCvs.style.width  = cw + 'px';
+  chartCvs.style.height = ch + 'px';
+  chartCtx.setTransform(d, 0, 0, d, 0, 0);
   _bgCanvas = null; // 尺寸改變時清除背景快取
 }
 
@@ -829,9 +889,10 @@ let lastTempSD    = 310, lastTempFD = 310;
 const sdState = { membrane: 'semi', alphaCount:40, alphaSize:5, betaCount:20, betaSize:10, pore:14, temp:310 };
 const fdState = { proteinType:'channel', count:50, size:5, proteins:5, temp:310 };
 const osState = { cellType:'animal', waterCount:80, waterSize:4, soluteCount:20, soluteCountA:0, soluteSize:9, soluteSizeA:9, poreSize:8, aqpCount:6, temp:310 };
-const atState = { ionCount:40, ionSize:5, atpCount:20, cyanideOn:false, temp:310 };
+const atState = { ionCount:40, ionSize:5, atpCount:20, cyanideOn:false, naKMode:true, temp:310 };
 const cbState = { fdCount:40, atCount:30, atpCount:20, waterCount:60, soluteCount:15, temp:310 };
 let cbAtpUsedTotal = 0;
+let naPumpedOut = 0, kPumpedIn = 0;
 let particles         = [];
 let transportProteins = [];
 let adpParticles      = [];
@@ -863,9 +924,10 @@ let volumeB = 1.0;
 const LYSIS_THRESHOLD = 1.4;
 window._osNetDir = 0; window._osNetRate = 0; window._osmoA = 0; window._osmoB = 0;
 
-const MEM_THICK  = 8;
+// MEM_THICK matches the drawn phospholipid head-to-head bilayer span so particles collide cleanly at the heads
+const MEM_THICK  = 18;
 const HALF_MEM   = MEM_THICK / 2;
-const PORE_GAP   = 10;
+const PORE_GAP   = 12;
 
 function buildSimplePores(poreW, height, count=4) {
   if (poreW<=0) return [];
@@ -919,6 +981,7 @@ const C_SUBSTR = ['#00695c','#00897b','#00796b','#26a69a'];
 const C_WATER  = ['#0277bd','#0288d1','#01579b','#039be5'];
 const C_SOLUTE = ['#e65100','#ef6c00','#bf360c','#f57c00'];
 const C_ION    = ['#6a1b9a','#7b1fa2','#4a148c','#8e24aa'];
+const C_KION   = ['#00796b','#00897b','#00695c','#26a69a'];
 const C_ATP    = ['#1b5e20','#2e7d32','#388e3c','#43a047'];
 const C_ADP    = ['#e65100','#f57c00','#ef6c00','#ff8f00'];
 
@@ -930,7 +993,7 @@ function parseHex(hex) {
   _hexCache.set(hex, v); return v;
 }
 // 預熱所有調色盤
-[...C_ALPHA,...C_BETA,...C_SUBSTR,...C_WATER,...C_SOLUTE,...C_ION,...C_ATP,...C_ADP].forEach(parseHex);
+[...C_ALPHA,...C_BETA,...C_SUBSTR,...C_WATER,...C_SOLUTE,...C_ION,...C_KION,...C_ATP,...C_ADP].forEach(parseHex);
 
 let _pid = 0;
 class Particle {
@@ -940,7 +1003,7 @@ class Particle {
     this.mass  = r*r*r;
     this.ptype = ptype;
     const pal  = { alpha:C_ALPHA, beta:C_BETA, substrate:C_SUBSTR,
-                   water:C_WATER, solute:C_SOLUTE, ion:C_ION, atp:C_ATP, adp:C_ADP }[ptype] || C_ALPHA;
+                   water:C_WATER, solute:C_SOLUTE, ion:C_ION, kion:C_KION, atp:C_ATP, adp:C_ADP }[ptype] || C_ALPHA;
     this.color = pal[this.id % pal.length];
     // 預存解析後的 rgb，drawParticle 中免去重複 parseInt
     const _c = parseHex(this.color);
@@ -995,7 +1058,7 @@ function spawnModule() {
   xs: [],
   ys: []
 };
-  eqFrames=0; eqShown=false; lysisTriggered=false; volumeB=1.0; atpUsedTotal=0;
+  eqFrames=0; eqShown=false; lysisTriggered=false; volumeB=1.0; atpUsedTotal=0; naPumpedOut=0; kPumpedIn=0;
   window._osNetDir=0; window._osNetRate=0; window._osmoA=0; window._osmoB=0;
   document.getElementById('eqOverlay').classList.remove('show');
   document.getElementById('lysisOverlay').classList.remove('show');
@@ -1061,9 +1124,22 @@ function spawnModule() {
 
   if (currentModule==='active') {
     const n=atState.ionCount, r=safeRadius(atState.ionSize, atState.ionCount);
-    for (let i=0;i<n;i++) {
+    // Na⁺ starts low inside cytoplasm (B) and higher outside (A) to show active transport AGAINST gradient (B → A)
+    const nOut = Math.round(n * 0.35), nIn = n - nOut;
+    for (let i=0;i<nIn;i++) {
+      const p=tryPlace(bL+r,bR-r,yN+r,yX-r,r,particles);
+      particles.push(new Particle(p.x,p.y,r,atState.temp,'ion','B'));
+    }
+    for (let i=0;i<nOut;i++) {
       const p=tryPlace(aL+r,aR-r,yN+r,yX-r,r,particles);
-      particles.push(new Particle(p.x,p.y,r,310,'ion','A'));
+      particles.push(new Particle(p.x,p.y,r,atState.temp,'ion','A'));
+    }
+    if (atState.naKMode) {
+      const nk = Math.max(8, Math.round(n * 0.45));
+      for (let i=0;i<nk;i++) {
+        const p=tryPlace(aL+r,aR-r,yN+r,yX-r,r,particles);
+        particles.push(new Particle(p.x,p.y,Math.max(3,r-0.5),atState.temp,'kion','A'));
+      }
     }
     if (!atState.cyanideOn) {
       const atpR=4;
@@ -1084,11 +1160,11 @@ function spawnModule() {
       const p=tryPlace(aL+fdR,aR-fdR,yN+fdR,yX-fdR,fdR,particles);
       particles.push(new Particle(p.x,p.y,fdR,T,'substrate','A'));
     }
-    // AT: ion particles on A side (smaller, different visual)
+    // AT: Na⁺ ions start mainly on B side (cytoplasm) and are pumped OUT to A side (extracellular)
     const ionR = 4;
     for (let i=0;i<cbState.atCount;i++) {
-      const p=tryPlace(aL+ionR,aR-ionR,yN+ionR,yX-ionR,ionR,particles);
-      particles.push(new Particle(p.x,p.y,ionR,T,'ion','A'));
+      const p=tryPlace(bL+ionR,bR-ionR,yN+ionR,yX-ionR,ionR,particles);
+      particles.push(new Particle(p.x,p.y,ionR,T,'ion','B'));
     }
     // OS: water molecules both sides, solute on B side
     const wR = 3;
@@ -1276,10 +1352,11 @@ function physicsStep(dt) {
           }
         } else if (isAT) {
           if (p.ptype==='ion') {
+            // Na⁺ pumped OUT from cytoplasm (B, low) → extracellular (A, high)
             let handled=false;
             for (const pump of transportProteins) {
               if (p.y+p.r>pump.y0 && p.y-p.r<pump.y1) {
-                if (pump.state==='open' && !p.bound && prevSide==='A') {
+                if (pump.state==='open' && !p.bound && prevSide==='B') {
                   pump.state='bound'; pump.boundIon=p;
                   p.bound=true; p.vx=0; p.vy=0; p.x=mx; p.y=pump.cy; handled=true;
                 } else if (pump.state!=='open') {
@@ -1291,14 +1368,18 @@ function physicsStep(dt) {
               }
             }
             if (!handled) {
-              const leakSide = prevSide==='B' && Math.random()<0.001;
-              if (leakSide) { /* allow crossing */ }
+              const leakSide = prevSide==='A' && Math.random()<0.001;
+              if (leakSide) { /* passive leak inward A→B */ }
               else if (prevSide==='A') { p.x=memL-p.r-0.5; p.vx=-Math.abs(p.vx); }
               else                    { p.x=memR+p.r+0.5; p.vx= Math.abs(p.vx); }
             }
+          } else if (p.ptype==='kion') {
+            // K⁺ stays outside until shuttled inward by Na⁺/K⁺-ATPase
+            if (prevSide==='A') { p.x=memL-p.r-0.5; p.vx=-Math.abs(p.vx); }
+            else               { p.x=memR+p.r+0.5; p.vx= Math.abs(p.vx); }
           }
         } else if (isCB) {
-          // Combined: substrate uses FD channels, ions use pumps, water uses aquaporins
+          // Combined: substrate uses FD channels (A→B), Na⁺ uses pumps (B→A), water uses aquaporins
           if (p.ptype==='substrate') {
             let handled=false;
             for (const site of transportProteins) {
@@ -1315,7 +1396,7 @@ function physicsStep(dt) {
             let handled=false;
             for (const pump of transportProteins) {
               if (pump.role==='pump' && p.y+p.r>pump.y0 && p.y-p.r<pump.y1) {
-                if (pump.state==='open' && !p.bound && prevSide==='A') {
+                if (pump.state==='open' && !p.bound && prevSide==='B') {
                   pump.state='bound'; pump.boundIon=p;
                   p.bound=true; p.vx=0; p.vy=0; p.x=mx; p.y=pump.cy; handled=true;
                 } else if (pump.state!=='open') {
@@ -1327,7 +1408,7 @@ function physicsStep(dt) {
               }
             }
             if (!handled) {
-              const leakSide = prevSide==='B' && Math.random()<0.001;
+              const leakSide = prevSide==='A' && Math.random()<0.001;
               if (!leakSide) {
                 if (prevSide==='A') { p.x=memL-p.r-0.5; p.vx=-Math.abs(p.vx); }
                 else               { p.x=memR+p.r+0.5; p.vx= Math.abs(p.vx); }
@@ -1423,10 +1504,21 @@ function physicsStep(dt) {
           if (pump.bindTimer<=0) {
             const ion=pump.boundIon;
             if (ion) {
+              // Release Na⁺ to EXTRACELLULAR (A) side
               ion.bound=false;
-              ion.x=mx2+HALF_MEM+ion.r+2; ion.y=pump.cy;
-              const v=mbVelocity(isCB?cbState.temp:310,ion.r); ion.vx=Math.abs(v.vx); ion.vy=v.vy; ion.side='B';
-              crossingCount++; crossWindow.push({frame:frameCount,dir:1});
+              ion.x=mx2-HALF_MEM-ion.r-2; ion.y=pump.cy;
+              const v=mbVelocity(isCB?cbState.temp:atState.temp,ion.r); ion.vx=-Math.abs(v.vx); ion.vy=v.vy; ion.side='A';
+              naPumpedOut++;
+              crossingCount++; crossWindow.push({frame:frameCount,dir:-1});
+              // shortcut: probabilistic 2/3 K⁺ counter-transport per Na⁺ approximates 3Na⁺ out : 2K⁺ in stoichiometry
+              if (!isCB && atState.naKMode && Math.random() < 2/3) {
+                const kExt = particles.find(q => q.ptype==='kion' && q.x < mx2 && !q.bound);
+                if (kExt) {
+                  kExt.x = mx2+HALF_MEM+kExt.r+2; kExt.y = pump.cy;
+                  const vk = mbVelocity(atState.temp, kExt.r); kExt.vx = Math.abs(vk.vx); kExt.vy = vk.vy; kExt.side = 'B';
+                  kPumpedIn++;
+                }
+              }
             }
             pump.state='open'; pump.boundIon=null;
           }
@@ -1510,190 +1602,330 @@ function triggerLysis() {
   drawFrame(); drawChart();
 }
 
-// ── 靜態背景快取（格子線只在 resize 時重繪一次）──────────────────────────
-let _bgCanvas = null, _bgW = 0, _bgH = 0;
+// ── 靜態背景快取（格子線只在 resize 或主題切換時重繪）──────────────────
+let _bgCanvas = null, _bgW = 0, _bgH = 0, _bgDark = null;
 function drawBackground() {
   const w=W(), h=H(), mx=MX();
-  // 若尺寸有變才重建快取
-  if (!_bgCanvas || _bgW!==w || _bgH!==h) {
+  const dark = document.documentElement.classList.contains('dark');
+  const d = dpr();
+  if (!_bgCanvas || _bgW!==w || _bgH!==h || _bgDark!==dark) {
     _bgCanvas = document.createElement('canvas');
-    _bgCanvas.width  = Math.ceil(w * dpr());
-    _bgCanvas.height = Math.ceil(h * dpr());
+    _bgCanvas.width  = Math.round(w * d);
+    _bgCanvas.height = Math.round(h * d);
     const bc = _bgCanvas.getContext('2d');
-    bc.scale(dpr(), dpr());
-    bc.fillStyle='rgba(25,118,210,0.025)'; bc.fillRect(0,0,mx-HALF_MEM,h);
-    bc.fillStyle='rgba(0,137,123,0.025)';  bc.fillRect(mx+HALF_MEM,0,w-mx-HALF_MEM,h);
-    bc.strokeStyle='rgba(0,0,0,0.03)'; bc.lineWidth=1;
+    bc.setTransform(d, 0, 0, d, 0, 0);
+    const gA = bc.createLinearGradient(0, 0, mx - HALF_MEM, 0);
+    gA.addColorStop(0, dark ? 'rgba(14,42,64,0.34)' : 'rgba(25,118,210,0.055)');
+    gA.addColorStop(1, dark ? 'rgba(14,42,64,0.10)' : 'rgba(25,118,210,0.015)');
+    bc.fillStyle = gA; bc.fillRect(0, 0, mx - HALF_MEM, h);
+    const gB = bc.createLinearGradient(mx + HALF_MEM, 0, w, 0);
+    gB.addColorStop(0, dark ? 'rgba(12,52,52,0.12)' : 'rgba(0,137,123,0.018)');
+    gB.addColorStop(1, dark ? 'rgba(12,52,52,0.36)' : 'rgba(0,137,123,0.062)');
+    bc.fillStyle = gB; bc.fillRect(mx + HALF_MEM, 0, w - mx - HALF_MEM, h);
+    bc.strokeStyle = dark ? 'rgba(180,210,224,0.055)' : 'rgba(26,54,93,0.032)'; bc.lineWidth=1;
     bc.beginPath();
     for (let x=0;x<w;x+=40){ bc.moveTo(x,0); bc.lineTo(x,h); }
     for (let y=0;y<h;y+=40){ bc.moveTo(0,y); bc.lineTo(w,y); }
     bc.stroke();
-    _bgW=w; _bgH=h;
+    _bgW=w; _bgH=h; _bgDark=dark;
   }
   ctx.drawImage(_bgCanvas, 0, 0, w, h);
 }
 
+// ── Biophysics-illustration phospholipid bilayer & 3D membrane protein helpers ──
+function drawBilayerSegment(mx, y0, y1, tintHex) {
+  const segH = y1 - y0;
+  if (segH < 3) return;
+  const dark = document.documentElement.classList.contains('dark');
+  const tc = parseHex(tintHex || '#1976d2');
+  const leftHeadX = mx - HALF_MEM + 3.1;
+  const rightHeadX = mx + HALF_MEM - 3.1;
+  const headR = 3.15;
+
+  // Translucent hydrophobic core slab
+  const core = ctx.createLinearGradient(mx - HALF_MEM, 0, mx + HALF_MEM, 0);
+  core.addColorStop(0, dark ? 'rgba(245,180,90,0.09)' : 'rgba(245,196,105,0.20)');
+  core.addColorStop(0.5, dark ? 'rgba(148,120,66,0.22)' : 'rgba(232,190,115,0.34)');
+  core.addColorStop(1, dark ? 'rgba(245,180,90,0.09)' : 'rgba(245,196,105,0.20)');
+  ctx.fillStyle = core;
+  ctx.fillRect(mx - HALF_MEM + 2, y0, MEM_THICK - 4, segH);
+
+  // Subtle ambient halo flanking the membrane
+  const aura = ctx.createLinearGradient(mx - HALF_MEM - 10, 0, mx + HALF_MEM + 10, 0);
+  aura.addColorStop(0, `rgba(${tc.r},${tc.g},${tc.b},0)`);
+  aura.addColorStop(0.5, `rgba(${tc.r},${tc.g},${tc.b},${dark ? 0.16 : 0.10})`);
+  aura.addColorStop(1, `rgba(${tc.r},${tc.g},${tc.b},0)`);
+  ctx.fillStyle = aura;
+  ctx.fillRect(mx - HALF_MEM - 10, y0, MEM_THICK + 20, segH);
+
+  const step = 7.8;
+  const tailCol = dark ? 'rgba(245,208,125,0.52)' : 'rgba(168,118,46,0.50)';
+  ctx.strokeStyle = tailCol;
+  ctx.lineWidth = 1.05;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  const phase = frameCount * 0.025;
+  for (let y = y0 + 4.2; y <= y1 - 3.8; y += step) {
+    const wave = Math.sin(y * 0.17 + phase) * 1.1;
+    // Left leaflet: two sinuous fatty-acid tails pointing inward
+    ctx.moveTo(leftHeadX + 1.8, y - 1.25);
+    ctx.quadraticCurveTo(mx - 2.6, y - 1.25 + wave, mx - 0.8, y - 0.7);
+    ctx.moveTo(leftHeadX + 1.8, y + 1.25);
+    ctx.quadraticCurveTo(mx - 2.9, y + 1.75 - wave * 0.7, mx - 0.9, y + 1.1);
+    // Right leaflet: mirrored tails
+    ctx.moveTo(rightHeadX - 1.8, y - 1.25);
+    ctx.quadraticCurveTo(mx + 2.6, y - 1.25 - wave, mx + 0.8, y - 0.7);
+    ctx.moveTo(rightHeadX - 1.8, y + 1.25);
+    ctx.quadraticCurveTo(mx + 2.9, y + 1.75 + wave * 0.7, mx + 0.9, y + 1.1);
+  }
+  ctx.stroke();
+
+  // Radial-shaded hydrophilic phosphate heads with specular gleam
+  const rimCol = dark ? 'rgba(255,235,200,0.42)' : `rgba(${Math.max(0,tc.r-30)},${Math.max(0,tc.g-30)},${Math.max(0,tc.b-30)},0.48)`;
+  for (let y = y0 + 4.2; y <= y1 - 3.8; y += step) {
+    for (let side = 0; side < 2; side++) {
+      const hx = side === 0 ? leftHeadX : rightHeadX;
+      const g = ctx.createRadialGradient(hx - 1.0, y - 1.1, 0.35, hx, y, headR);
+      if (dark) {
+        g.addColorStop(0, '#fff7e6');
+        g.addColorStop(0.45, '#f0b865');
+        g.addColorStop(1, '#8c5618');
+      } else {
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.42, `rgba(${Math.min(255,tc.r+95)},${Math.min(255,tc.g+95)},${Math.min(255,tc.b+95)},0.96)`);
+        g.addColorStop(1, `rgba(${Math.max(0,tc.r-10)},${Math.max(0,tc.g-10)},${Math.max(0,tc.b-10)},0.92)`);
+      }
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(hx, y, headR, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = rimCol; ctx.lineWidth = 0.55; ctx.stroke();
+    }
+  }
+}
+
+function drawBilayerWithGaps(gaps, h, tintHex) {
+  const sorted = [...gaps].sort((a, b) => a.y0 - b.y0);
+  let y = 0;
+  for (const gap of sorted) {
+    if (gap.y0 > y) drawBilayerSegment(MX(), y, gap.y0, tintHex);
+    y = Math.max(y, gap.y1);
+  }
+  if (y < h) drawBilayerSegment(MX(), y, h, tintHex);
+}
+
+function drawProteinLobe(x, y, w, h, colorHex, r) {
+  const c = parseHex(colorHex);
+  const dark = document.documentElement.classList.contains('dark');
+  const g = ctx.createLinearGradient(x, y, x + w, y + h);
+  g.addColorStop(0, `rgba(${Math.min(255,c.r+72)},${Math.min(255,c.g+72)},${Math.min(255,c.b+72)},0.96)`);
+  g.addColorStop(0.32, `rgba(${Math.min(255,c.r+28)},${Math.min(255,c.g+28)},${Math.min(255,c.b+28)},0.95)`);
+  g.addColorStop(0.76, `rgba(${c.r},${c.g},${c.b},0.94)`);
+  g.addColorStop(1, `rgba(${Math.max(0,c.r-48)},${Math.max(0,c.g-48)},${Math.max(0,c.b-48)},0.96)`);
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.28)' : 'rgba(15,23,42,0.26)';
+  ctx.lineWidth = 0.85; ctx.stroke();
+  // Specular alpha-helix ridge gleam
+  ctx.fillStyle = 'rgba(255,255,255,0.34)';
+  ctx.beginPath();
+  ctx.ellipse(x + w * 0.34, y + h * 0.32, Math.max(1, w * 0.14), Math.max(1.2, h * 0.24), -0.15, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawSculptedChannel(cx, y0, y1, colorHex, label) {
+  const ph = y1 - y0, rw = HALF_MEM + 5, lobeH = Math.max(5, ph * 0.30);
+  const dark = document.documentElement.classList.contains('dark');
+  const c = parseHex(colorHex);
+  ctx.save();
+  // Aqueous lumen glow
+  const lumen = ctx.createLinearGradient(cx - rw, 0, cx + rw, 0);
+  lumen.addColorStop(0, `rgba(${c.r},${c.g},${c.b},0.02)`);
+  lumen.addColorStop(0.5, `rgba(${c.r},${c.g},${c.b},${dark ? 0.34 : 0.20})`);
+  lumen.addColorStop(1, `rgba(${c.r},${c.g},${c.b},0.02)`);
+  ctx.fillStyle = lumen;
+  ctx.fillRect(cx - rw, y0 + lobeH * 0.4, rw * 2, ph - lobeH * 0.8);
+  ctx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.18)';
+  ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
+  drawProteinLobe(cx - rw, y0 - 1.5, rw * 2, lobeH, colorHex, 4.5);
+  drawProteinLobe(cx - rw, y1 - lobeH + 1.5, rw * 2, lobeH, colorHex, 4.5);
+  ctx.restore();
+  if (label) {
+    ctx.fillStyle = dark ? `rgba(${Math.min(255,c.r+95)},${Math.min(255,c.g+95)},${Math.min(255,c.b+95)},0.95)` : colorHex;
+    ctx.font = "600 7.5px 'IBM Plex Mono',monospace"; ctx.textAlign = 'center';
+    ctx.fillText(label, cx, y0 - 4);
+  }
+}
+
+function drawSculptedCarrier(cx, y0, y1, colorHex, label, busy) {
+  const ph = y1 - y0, cy = (y0 + y1) * 0.5, rw = HALF_MEM + 6;
+  const dark = document.documentElement.classList.contains('dark');
+  const c = parseHex(colorHex);
+  ctx.save();
+  ctx.shadowColor = busy ? 'rgba(230,81,0,0.35)' : (dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.18)');
+  ctx.shadowBlur = busy ? 9 : 4;
+  // Twin hinged jaws showing alternating-access conformation
+  const tilt = busy ? -0.22 : 0.22;
+  for (const s of [-1, 1]) {
+    ctx.save();
+    ctx.translate(cx, cy + s * (ph * 0.28));
+    ctx.rotate(s * tilt);
+    drawProteinLobe(-rw, -ph * 0.16, rw * 2, ph * 0.32, colorHex, 5.5);
+    ctx.restore();
+  }
+  ctx.restore();
+  ctx.fillStyle = dark ? `rgba(${Math.min(255,c.r+105)},${Math.min(255,c.g+105)},${Math.min(255,c.b+105)},0.95)` : colorHex;
+  ctx.font = "600 7.5px 'IBM Plex Mono',monospace"; ctx.textAlign = 'center';
+  ctx.fillText(label, cx, y0 - 4);
+}
+
+function drawSculptedAquaporin(cx, y0, y1) {
+  const ph = y1 - y0, rw = HALF_MEM + 3.5, lobeH = Math.max(3.6, ph * 0.32);
+  const dark = document.documentElement.classList.contains('dark');
+  const waterGlow = ctx.createLinearGradient(cx - rw - 4, 0, cx + rw + 4, 0);
+  waterGlow.addColorStop(0, 'rgba(2,136,209,0)');
+  waterGlow.addColorStop(0.5, dark ? 'rgba(56,189,248,0.34)' : 'rgba(2,136,209,0.22)');
+  waterGlow.addColorStop(1, 'rgba(2,136,209,0)');
+  ctx.fillStyle = waterGlow;
+  ctx.fillRect(cx - rw - 4, y0, (rw + 4) * 2, ph);
+  drawProteinLobe(cx - rw, y0 - 1.2, rw * 2, lobeH, '#0288d1', 3);
+  drawProteinLobe(cx - rw, y1 - lobeH + 1.2, rw * 2, lobeH, '#0288d1', 3);
+  // Subtle hourglass constriction sparkle
+  ctx.strokeStyle = dark ? 'rgba(186,230,253,0.45)' : 'rgba(255,255,255,0.65)';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(cx - 2, (y0 + y1) * 0.5 - 1);
+  ctx.lineTo(cx + 2, (y0 + y1) * 0.5 - 1);
+  ctx.stroke();
+}
+
+function drawSculptedPump(pump, labelOverride) {
+  const cx = MX(), cy = pump.cy, ph = pump.y1 - pump.y0, rw = HALF_MEM + 6;
+  const isbound = pump.state === 'bound' || pump.state === 'ready';
+  const flashing = pump.flashing > 0;
+  const dark = document.documentElement.classList.contains('dark');
+  const color = flashing ? '#2e7d32' : isbound ? '#8e24aa' : '#5e35b1';
+
+  // Glowing ATP → ADP + Pᵢ hydrolysis burst aura on the cytoplasmic (B) side
+  if (flashing || pump.state === 'ready') {
+    const burst = flashing ? (pump.flashing / 10) : 0.35;
+    const bx = cx + rw + 6, by = cy + 3;
+    const auraR = 16 + (1 - burst) * 18;
+    const ag = ctx.createRadialGradient(bx, by, 1, bx, by, auraR);
+    ag.addColorStop(0, `rgba(134,239,172,${(0.75 * burst).toFixed(2)})`);
+    ag.addColorStop(0.45, `rgba(250,204,21,${(0.40 * burst).toFixed(2)})`);
+    ag.addColorStop(1, 'rgba(34,197,94,0)');
+    ctx.fillStyle = ag;
+    ctx.beginPath(); ctx.arc(bx, by, auraR, 0, Math.PI * 2); ctx.fill();
+    if (flashing) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(250,204,21,${(0.72 * burst).toFixed(2)})`;
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 6; i++) {
+        const ang = (i * Math.PI) / 3 + frameCount * 0.08;
+        ctx.beginPath();
+        ctx.moveTo(bx + Math.cos(ang) * 5, by + Math.sin(ang) * 5);
+        ctx.lineTo(bx + Math.cos(ang) * (10 + (1 - burst) * 8), by + Math.sin(ang) * (10 + (1 - burst) * 8));
+        ctx.stroke();
+      }
+      ctx.fillStyle = dark ? '#86efac' : '#15803d';
+      ctx.font = "bold 7px 'IBM Plex Mono',monospace"; ctx.textAlign = 'left';
+      ctx.fillText('ATP→ADP+Pᵢ', bx + 5, by - 4);
+      ctx.restore();
+    }
+  }
+
+  ctx.save();
+  ctx.shadowColor = flashing ? 'rgba(46,125,50,0.45)' : isbound ? 'rgba(142,36,170,0.36)' : 'rgba(15,23,42,0.22)';
+  ctx.shadowBlur = flashing ? 12 : isbound ? 8 : 4;
+  // E1 (open to B cytoplasm) vs E2 (open to A extracellular) subtle jaw angle
+  const tilt = pump.state === 'ready' ? 0.18 : -0.16;
+  for (const s of [-1, 1]) {
+    ctx.save();
+    ctx.translate(cx, cy + s * (ph * 0.25));
+    ctx.rotate(s * tilt);
+    drawProteinLobe(-rw, -ph * 0.18, rw * 2, ph * 0.36, color, 5.5);
+    ctx.restore();
+  }
+  // Cytoplasmic (B-side) ATP-binding pocket notch
+  ctx.fillStyle = flashing ? '#fde047' : (dark ? 'rgba(134,239,172,0.45)' : 'rgba(46,125,50,0.30)');
+  ctx.beginPath();
+  ctx.arc(cx + rw - 1.5, cy + 3, 2.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  const lbl = labelOverride || (pump.state === 'open' ? 'Na⁺/K⁺泵' : pump.state === 'bound' ? '3Na⁺←' : 'ATP→ADP');
+  ctx.fillStyle = dark ? (flashing ? '#86efac' : '#d8b4fe') : color;
+  ctx.font = "600 7.5px 'IBM Plex Mono',monospace"; ctx.textAlign = 'center';
+  ctx.fillText(lbl, cx, pump.y0 - 4);
+}
+
 function drawOsmosisMembrane(pores) {
   const w=W(), h=H(), mx=MX();
-  ctx.fillStyle='#c8d8e8';
-  let y=0;
-  for (const pore of pores) { ctx.fillRect(mx-HALF_MEM,y,MEM_THICK,pore.y0-y); y=pore.y1; }
-  ctx.fillRect(mx-HALF_MEM,y,MEM_THICK,h-y);
-  const g=ctx.createLinearGradient(mx-14,0,mx+14,0);
-  g.addColorStop(0,'rgba(100,160,210,0)'); g.addColorStop(0.45,'rgba(120,170,220,0.3)');
-  g.addColorStop(0.55,'rgba(120,170,220,0.3)'); g.addColorStop(1,'rgba(100,160,210,0)');
-  ctx.fillStyle=g; ctx.fillRect(mx-14,0,28,h);
+  drawBilayerWithGaps(pores, h, '#0277bd');
   for (const pore of pores) {
-    const ph=pore.y1-pore.y0;
-    const pg=ctx.createLinearGradient(mx-14,0,mx+14,0);
-    pg.addColorStop(0,'rgba(2,119,189,0)'); pg.addColorStop(0.5,'rgba(2,119,189,0.15)');
-    pg.addColorStop(1,'rgba(2,119,189,0)');
-    ctx.fillStyle=pg; ctx.fillRect(mx-14,pore.y0,28,ph);
-    ctx.strokeStyle='rgba(2,119,189,0.5)'; ctx.lineWidth=1;
-    ctx.beginPath();
-    ctx.moveTo(mx-HALF_MEM,pore.y0);ctx.lineTo(mx+HALF_MEM,pore.y0);
-    ctx.moveTo(mx-HALF_MEM,pore.y1);ctx.lineTo(mx+HALF_MEM,pore.y1);
-    ctx.stroke();
-    ctx.fillStyle='rgba(2,119,189,0.7)';
+    drawSculptedAquaporin(mx, pore.y0, pore.y1);
+    ctx.fillStyle = document.documentElement.classList.contains('dark') ? 'rgba(125,211,252,0.9)' : 'rgba(1,87,155,0.85)';
     ctx.font="600 7px 'IBM Plex Mono',monospace"; ctx.textAlign='center';
-    ctx.fillText('水通道',mx,pore.y0-2);
+    ctx.fillText('水通道',mx,pore.y0-2.5);
   }
   if (osState.cellType==='plant') {
     const turgor=Math.max(0,(volumeB-1.0)*3.0);
     const barH=Math.min(h*0.8, turgor*60);
     const barY=(h-barH)/2;
     const tg=ctx.createLinearGradient(mx+HALF_MEM+2,0,mx+HALF_MEM+10,0);
-    tg.addColorStop(0,`rgba(94,53,177,${Math.min(0.5,turgor*0.35)})`);
+    tg.addColorStop(0,`rgba(94,53,177,${Math.min(0.55,turgor*0.38)})`);
     tg.addColorStop(1,'rgba(94,53,177,0)');
-    ctx.fillStyle=tg; ctx.fillRect(mx+HALF_MEM+2,barY,8,barH);
+    ctx.fillStyle=tg; ctx.fillRect(mx+HALF_MEM+2,barY,9,barH);
   }
   if (volumeB>1.01) {
     const excess=(volumeB-1.0);
-    ctx.strokeStyle=`rgba(2,119,189,${Math.min(0.5,excess*2)})`;
+    ctx.strokeStyle=`rgba(2,119,189,${Math.min(0.55,excess*2)})`;
     ctx.lineWidth=1.5; ctx.setLineDash([3,5]);
     const lineY=h*(0.15+excess*0.2);
     ctx.beginPath(); ctx.moveTo(mx+HALF_MEM+2,lineY); ctx.lineTo(w-2,lineY); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle=`rgba(2,119,189,${Math.min(0.7,excess*2)})`;
+    ctx.fillStyle=`rgba(2,119,189,${Math.min(0.8,excess*2)})`;
     ctx.font="700 9px 'IBM Plex Mono',monospace"; ctx.textAlign='right';
     ctx.fillText(`▲ 體積 +${(excess*100).toFixed(0)}%`,w-8,lineY-3);
   }
 }
 
 function drawActiveMembrane(pumps) {
-  const w=W(), h=H(), mx=MX();
-  const sorted=[...pumps].sort((a,b)=>a.y0-b.y0);
-  ctx.fillStyle='#d0c8e0';
-  let y=0;
-  for (const s of sorted) { ctx.fillRect(mx-HALF_MEM,y,MEM_THICK,s.y0-y); y=s.y1; }
-  ctx.fillRect(mx-HALF_MEM,y,MEM_THICK,h-y);
-  const g=ctx.createLinearGradient(mx-14,0,mx+14,0);
-  g.addColorStop(0,'rgba(94,53,177,0)'); g.addColorStop(0.45,'rgba(94,53,177,0.2)');
-  g.addColorStop(0.55,'rgba(94,53,177,0.2)'); g.addColorStop(1,'rgba(94,53,177,0)');
-  ctx.fillStyle=g; ctx.fillRect(mx-14,0,28,h);
-  for (const pump of pumps) {
-    const isbound=pump.state==='bound'||pump.state==='ready';
-    const flashing=pump.flashing>0;
-    const color=flashing?'#2e7d32':isbound?'#7b1fa2':'#5e35b1';
-    const cx=mx, cy=pump.cy, rw=HALF_MEM+5, ph=pump.y1-pump.y0;
-    ctx.save();
-    ctx.beginPath(); ctx.ellipse(cx,cy-ph*0.2,rw,ph*0.32,0,0,Math.PI*2);
-    ctx.fillStyle=hexRgba(color,isbound?0.2:0.1); ctx.fill();
-    ctx.strokeStyle=hexRgba(color,flashing?1.0:isbound?0.8:0.5); ctx.lineWidth=1.5; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(cx,cy+ph*0.2,rw,ph*0.32,0,0,Math.PI*2);
-    ctx.fillStyle=hexRgba(color,isbound?0.2:0.1); ctx.fill();
-    ctx.strokeStyle=hexRgba(color,flashing?1.0:isbound?0.8:0.5); ctx.stroke();
-    ctx.beginPath(); ctx.rect(cx-rw,cy-ph*0.12,rw*2,ph*0.24);
-    ctx.fillStyle=isbound?hexRgba(color,0.25):'rgba(94,53,177,0.04)'; ctx.fill();
-    ctx.restore();
-    ctx.fillStyle=hexRgba(color,0.85);
-    ctx.font="600 8px 'IBM Plex Mono',monospace"; ctx.textAlign='center';
-    const lbl=pump.state==='open'?'載體蛋白':pump.state==='bound'?'離子↑':'ATP→';
-    ctx.fillText(lbl,cx,pump.y0-3);
-  }
+  drawBilayerWithGaps(pumps, H(), '#5e35b1');
+  for (const pump of pumps) drawSculptedPump(pump);
 }
 
 function drawCombinedMembrane(proteins, aquaporins) {
-  const w=W(), h=H(), mx=MX();
-  // Draw base membrane with gaps for all proteins
+  const mx = MX(), h = H();
   const allGaps = [...proteins.map(p=>({y0:p.y0,y1:p.y1})), ...aquaporins];
-  const sorted = [...allGaps].sort((a,b)=>a.y0-b.y0);
-  ctx.fillStyle='#c0c8d8';
-  let y=0;
-  for (const gap of sorted) { ctx.fillRect(mx-HALF_MEM,y,MEM_THICK,Math.max(0,gap.y0-y)); y=gap.y1; }
-  ctx.fillRect(mx-HALF_MEM,y,MEM_THICK,h-y);
-  // gradient glow
-  const g=ctx.createLinearGradient(mx-14,0,mx+14,0);
-  g.addColorStop(0,'rgba(50,80,140,0)'); g.addColorStop(0.5,'rgba(60,90,155,0.18)'); g.addColorStop(1,'rgba(50,80,140,0)');
-  ctx.fillStyle=g; ctx.fillRect(mx-14,0,28,h);
-
-  // FD channel proteins (teal)
+  drawBilayerWithGaps(allGaps, h, '#1976d2');
   for (const site of proteins.filter(s=>s.role==='fd')) {
-    const ph=site.y1-site.y0, cx=mx, cy=site.cy, rw=HALF_MEM+4, rh=ph*0.4;
-    const color='#00897b';
-    ctx.save();
-    ctx.beginPath(); ctx.ellipse(cx,cy-rh*0.5,rw,rh*0.6,0,0,Math.PI*2);
-    ctx.fillStyle=hexRgba(color,0.12); ctx.fill();
-    ctx.strokeStyle=hexRgba(color,0.55); ctx.lineWidth=1.5; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(cx,cy+rh*0.5,rw,rh*0.6,0,0,Math.PI*2);
-    ctx.fillStyle=hexRgba(color,0.12); ctx.fill();
-    ctx.strokeStyle=hexRgba(color,0.55); ctx.stroke();
-    ctx.restore();
-    ctx.fillStyle=hexRgba(color,0.75); ctx.font="600 7px 'IBM Plex Mono',monospace"; ctx.textAlign='center';
-    ctx.fillText('通道',cx,site.y0-2);
+    drawSculptedChannel(mx, site.y0, site.y1, '#00897b', '通道');
   }
-
-  // AT pump proteins (violet/green)
   for (const pump of proteins.filter(s=>s.role==='pump')) {
-    const isbound=pump.state==='bound'||pump.state==='ready';
-    const flashing=pump.flashing>0;
-    const color=flashing?'#2e7d32':isbound?'#7b1fa2':'#5e35b1';
-    const cx=mx, cy=pump.cy, rw=HALF_MEM+5, ph=pump.y1-pump.y0;
-    ctx.save();
-    ctx.beginPath(); ctx.ellipse(cx,cy-ph*0.2,rw,ph*0.32,0,0,Math.PI*2);
-    ctx.fillStyle=hexRgba(color,isbound?0.2:0.1); ctx.fill();
-    ctx.strokeStyle=hexRgba(color,flashing?1.0:isbound?0.8:0.5); ctx.lineWidth=1.5; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(cx,cy+ph*0.2,rw,ph*0.32,0,0,Math.PI*2);
-    ctx.fillStyle=hexRgba(color,isbound?0.2:0.1); ctx.fill();
-    ctx.strokeStyle=hexRgba(color,flashing?1.0:isbound?0.8:0.5); ctx.stroke();
-    ctx.restore();
-    ctx.fillStyle=hexRgba(color,0.85); ctx.font="600 7px 'IBM Plex Mono',monospace"; ctx.textAlign='center';
-    ctx.fillText(pump.state==='open'?'泵':'ATP→', cx, pump.y0-2);
+    drawSculptedPump(pump, pump.state==='open' ? '泵' : 'ATP→');
   }
-
-  // Aquaporins (blue)
   for (const pore of aquaporins) {
-    const ph=pore.y1-pore.y0;
-    const pg=ctx.createLinearGradient(mx-14,0,mx+14,0);
-    pg.addColorStop(0,'rgba(2,119,189,0)'); pg.addColorStop(0.5,'rgba(2,119,189,0.15)'); pg.addColorStop(1,'rgba(2,119,189,0)');
-    ctx.fillStyle=pg; ctx.fillRect(mx-14,pore.y0,28,ph);
-    ctx.strokeStyle='rgba(2,119,189,0.4)'; ctx.lineWidth=0.8;
-    ctx.beginPath();
-    ctx.moveTo(mx-HALF_MEM,pore.y0);ctx.lineTo(mx+HALF_MEM,pore.y0);
-    ctx.moveTo(mx-HALF_MEM,pore.y1);ctx.lineTo(mx+HALF_MEM,pore.y1);
-    ctx.stroke();
-    ctx.fillStyle='rgba(2,119,189,0.6)'; ctx.font="600 7px 'IBM Plex Mono',monospace"; ctx.textAlign='center';
-    ctx.fillText('AQP',mx,pore.y0-2);
+    drawSculptedAquaporin(mx, pore.y0, pore.y1);
+    ctx.fillStyle = document.documentElement.classList.contains('dark') ? 'rgba(125,211,252,0.9)' : 'rgba(2,119,189,0.85)';
+    ctx.font="600 7px 'IBM Plex Mono',monospace"; ctx.textAlign='center';
+    ctx.fillText('AQP',mx,pore.y0-2.5);
   }
 }
 
 function drawSimpleMembrane(pores) {
-  const w=W(), h=H(), mx=MX();
-  ctx.fillStyle='#b8ccd8';
-  let y=0;
-  for (const pore of pores) { ctx.fillRect(mx-HALF_MEM,y,MEM_THICK,pore.y0-y); y=pore.y1; }
-  ctx.fillRect(mx-HALF_MEM,y,MEM_THICK,h-y);
-  const g=ctx.createLinearGradient(mx-14,0,mx+14,0);
-  g.addColorStop(0,'rgba(80,120,160,0)'); g.addColorStop(0.45,'rgba(90,130,170,0.3)');
-  g.addColorStop(0.55,'rgba(90,130,170,0.3)'); g.addColorStop(1,'rgba(80,120,160,0)');
-  ctx.fillStyle=g; ctx.fillRect(mx-14,0,28,h);
+  const mx = MX(), h = H();
+  drawBilayerWithGaps(pores, h, '#1976d2');
+  const dark = document.documentElement.classList.contains('dark');
   for (const pore of pores) {
     const ph=pore.y1-pore.y0;
-    const pg=ctx.createLinearGradient(mx-14,0,mx+14,0);
-    pg.addColorStop(0,'rgba(25,118,210,0)'); pg.addColorStop(0.5,'rgba(25,118,210,0.12)');
+    const pg=ctx.createLinearGradient(mx-HALF_MEM-6,0,mx+HALF_MEM+6,0);
+    pg.addColorStop(0,'rgba(25,118,210,0)');
+    pg.addColorStop(0.5, dark ? 'rgba(56,189,248,0.22)' : 'rgba(25,118,210,0.14)');
     pg.addColorStop(1,'rgba(25,118,210,0)');
-    ctx.fillStyle=pg; ctx.fillRect(mx-14,pore.y0,28,ph);
-    ctx.strokeStyle='rgba(25,118,210,0.45)'; ctx.lineWidth=1;
+    ctx.fillStyle=pg; ctx.fillRect(mx-HALF_MEM-6,pore.y0,MEM_THICK+12,ph);
+    ctx.strokeStyle = dark ? 'rgba(125,211,252,0.58)' : 'rgba(25,118,210,0.55)';
+    ctx.lineWidth=1.1;
     ctx.beginPath();
     ctx.moveTo(mx-HALF_MEM,pore.y0);ctx.lineTo(mx+HALF_MEM,pore.y0);
     ctx.moveTo(mx-HALF_MEM,pore.y1);ctx.lineTo(mx+HALF_MEM,pore.y1);
@@ -1702,31 +1934,14 @@ function drawSimpleMembrane(pores) {
 }
 
 function drawFacilitatedMembrane(sites) {
-  const w=W(), h=H(), mx=MX();
-  const sorted=[...sites].sort((a,b)=>a.y0-b.y0);
-  ctx.fillStyle='#b8ccd8'; let y=0;
-  for (const s of sorted) { ctx.fillRect(mx-HALF_MEM,y,MEM_THICK,s.y0-y); y=s.y1; }
-  ctx.fillRect(mx-HALF_MEM,y,MEM_THICK,h-y);
-  const g=ctx.createLinearGradient(mx-14,0,mx+14,0);
-  g.addColorStop(0,'rgba(80,120,160,0)'); g.addColorStop(0.45,'rgba(90,130,170,0.3)');
-  g.addColorStop(0.55,'rgba(90,130,170,0.3)'); g.addColorStop(1,'rgba(80,120,160,0)');
-  ctx.fillStyle=g; ctx.fillRect(mx-14,0,28,h);
+  const mx = MX(), h = H();
+  drawBilayerWithGaps(sites, h, '#00897b');
   for (const site of sites) {
-    const ph=site.y1-site.y0, busy=site.state==='busy', isCarrier=site.type==='carrier';
-    const color=isCarrier?(busy?'#e65100':'#5e35b1'):'#00897b';
-    const cx=mx, cy=site.cy, rw=HALF_MEM+4, rh=ph*0.4;
-    ctx.save();
-    ctx.beginPath(); ctx.ellipse(cx,cy-rh*0.5,rw,rh*0.6,0,0,Math.PI*2);
-    ctx.fillStyle=hexRgba(color,busy?0.25:0.12); ctx.fill();
-    ctx.strokeStyle=hexRgba(color,busy?0.9:0.55); ctx.lineWidth=1.5; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(cx,cy+rh*0.5,rw,rh*0.6,0,0,Math.PI*2);
-    ctx.fillStyle=hexRgba(color,busy?0.25:0.12); ctx.fill();
-    ctx.strokeStyle=hexRgba(color,busy?0.9:0.55); ctx.stroke();
-    ctx.beginPath(); ctx.rect(cx-rw,cy-rh*0.15,rw*2,rh*0.3);
-    ctx.fillStyle=busy?hexRgba(color,0.3):'rgba(25,118,210,0.04)'; ctx.fill();
-    ctx.restore();
-    ctx.fillStyle=hexRgba(color,0.85); ctx.font="600 8px 'IBM Plex Mono',monospace"; ctx.textAlign='center';
-    ctx.fillText(isCarrier?(busy?'忙碌':'空閒'):'通道',cx,site.y0-3);
+    const busy = site.state==='busy', isCarrier = site.type==='carrier';
+    const color = isCarrier ? (busy ? '#e65100' : '#5e35b1') : '#00897b';
+    const label = isCarrier ? (busy ? '忙碌' : '空閒') : '通道';
+    if (isCarrier) drawSculptedCarrier(mx, site.y0, site.y1, color, label, busy);
+    else drawSculptedChannel(mx, site.y0, site.y1, color, label);
   }
 }
 
@@ -1740,35 +1955,68 @@ function drawParticle(p) {
   const {cr,cg,cb} = p;
 
   if (p.bound) {
-    const pulse=0.5+0.3*Math.sin(frameCount*0.18);
-    const gl=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*1.8);
-    gl.addColorStop(0,`rgba(${cr},${cg},${cb},${(0.22*pulse).toFixed(2)})`);
+    const pulse=0.55+0.35*Math.sin(frameCount*0.2);
+    const gl=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*2.2);
+    gl.addColorStop(0,`rgba(${cr},${cg},${cb},${(0.32*pulse).toFixed(2)})`);
     gl.addColorStop(1,`rgba(${cr},${cg},${cb},0)`);
     ctx.fillStyle=gl;
-    ctx.beginPath(); ctx.arc(p.x,p.y,p.r*1.8,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r*2.2,0,Math.PI*2); ctx.fill();
+  }
+
+  if (p.ptype==='atp') {
+    const glow = 0.65 + 0.35 * Math.sin(frameCount * 0.14 + p.id);
+    const ag = ctx.createRadialGradient(p.x, p.y, p.r * 0.4, p.x, p.y, p.r * 2.1);
+    ag.addColorStop(0, `rgba(134,239,172,${(0.45 * glow).toFixed(2)})`);
+    ag.addColorStop(1, 'rgba(34,197,94,0)');
+    ctx.fillStyle = ag;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.1, 0, Math.PI * 2); ctx.fill();
   }
 
   if (p.ptype==='solute' && p.hydrationR) {
     const zg = ctx.createRadialGradient(p.x,p.y, p.r, p.x,p.y, p.hydrationR);
-    zg.addColorStop(0, 'rgba(255,171,64,0.10)');
+    zg.addColorStop(0, 'rgba(255,171,64,0.14)');
     zg.addColorStop(1, 'rgba(255,171,64,0.00)');
     ctx.fillStyle = zg;
     ctx.beginPath(); ctx.arc(p.x,p.y,p.hydrationR,0,Math.PI*2); ctx.fill();
     ctx.beginPath(); ctx.arc(p.x,p.y,p.hydrationR,0,Math.PI*2);
-    ctx.strokeStyle='rgba(255,171,64,0.18)'; ctx.lineWidth=1; ctx.setLineDash([2,4]); ctx.stroke();
+    ctx.strokeStyle='rgba(255,171,64,0.28)'; ctx.lineWidth=1; ctx.setLineDash([2.5,3.5]); ctx.stroke();
     ctx.setLineDash([]);
   }
 
-  // ── 合併光暈+球體為單一 radialGradient（精簡光暈範圍）──
-  const grad=ctx.createRadialGradient(p.x-p.r*0.3,p.y-p.r*0.3,p.r*0.05,p.x,p.y,p.r*1.6);
-  grad.addColorStop(0,   `rgba(${cr},${cg},${cb},${(0.95*alpha).toFixed(2)})`);
-  grad.addColorStop(p.r/(p.r*1.6), `rgba(${cr},${cg},${cb},${(0.70*alpha).toFixed(2)})`);
-  grad.addColorStop(1,   `rgba(${cr},${cg},${cb},0)`);
-  ctx.fillStyle=grad;
-  ctx.beginPath(); ctx.arc(p.x,p.y,p.r*1.6,0,Math.PI*2); ctx.fill();
-  // 邊框
-  ctx.strokeStyle=`rgba(${cr},${cg},${cb},${(0.70*alpha).toFixed(2)})`; ctx.lineWidth=0.8;
-  ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.stroke();
+  // Soft ambient halo
+  const halo = ctx.createRadialGradient(p.x, p.y, p.r * 0.7, p.x, p.y, p.r * 1.55);
+  halo.addColorStop(0, `rgba(${cr},${cg},${cb},${(0.24*alpha).toFixed(2)})`);
+  halo.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.55, 0, Math.PI * 2); ctx.fill();
+
+  // Glossy 3D radial-shaded particle sphere
+  const sphere = ctx.createRadialGradient(p.x - p.r * 0.34, p.y - p.r * 0.34, p.r * 0.08, p.x, p.y, p.r);
+  const hiR = Math.min(255, cr + 108), hiG = Math.min(255, cg + 108), hiB = Math.min(255, cb + 108);
+  const loR = Math.max(0, cr - 38), loG = Math.max(0, cg - 38), loB = Math.max(0, cb - 38);
+  sphere.addColorStop(0, `rgba(${hiR},${hiG},${hiB},${(0.98*alpha).toFixed(2)})`);
+  sphere.addColorStop(0.45, `rgba(${cr},${cg},${cb},${(0.94*alpha).toFixed(2)})`);
+  sphere.addColorStop(1, `rgba(${loR},${loG},${loB},${(0.96*alpha).toFixed(2)})`);
+  ctx.fillStyle = sphere;
+  ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+
+  // Subtle rim stroke + specular highlight glint
+  ctx.strokeStyle = `rgba(${loR},${loG},${loB},${(0.55*alpha).toFixed(2)})`;
+  ctx.lineWidth = 0.7; ctx.stroke();
+  if (p.r >= 2.8) {
+    ctx.fillStyle = `rgba(255,255,255,${(0.72*alpha).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(p.x - p.r * 0.30, p.y - p.r * 0.32, Math.max(0.7, p.r * 0.22), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if ((p.ptype === 'ion' || p.ptype === 'kion') && p.r >= 4.2) {
+    ctx.strokeStyle = `rgba(255,255,255,${(0.75*alpha).toFixed(2)})`;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(p.x - 1.6, p.y + 0.4); ctx.lineTo(p.x + 1.6, p.y + 0.4);
+    ctx.moveTo(p.x, p.y - 1.2); ctx.lineTo(p.x, p.y + 2.0);
+    ctx.stroke();
+  }
 
   if (showVectors && !p.bound && p.ptype!=='adp') {
     const spd=Math.hypot(p.vx,p.vy);
@@ -1776,8 +2024,8 @@ function drawParticle(p) {
       const len=Math.min(spd*8, 24);
       const ex=p.x+p.vx/spd*len, ey=p.y+p.vy/spd*len;
       ctx.save();
-      ctx.strokeStyle=`rgba(${cr},${cg},${cb},0.4)`;
-      ctx.lineWidth=1;
+      ctx.strokeStyle=`rgba(${cr},${cg},${cb},0.48)`;
+      ctx.lineWidth=1.1;
       ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(ex,ey);
       const angle=Math.atan2(ey-p.y, ex-p.x);
       const ahLen=5;
@@ -1793,8 +2041,9 @@ function drawParticle(p) {
 
 function drawFrame() {
   const w=W(), h=H();
+  const dark = document.documentElement.classList.contains('dark');
   ctx.clearRect(0,0,w,h);
-  ctx.fillStyle='#f4f6f9'; ctx.fillRect(0,0,w,h);
+  ctx.fillStyle = dark ? '#0e1922' : '#f4f6f9'; ctx.fillRect(0,0,w,h);
   drawBackground();
   const isSD=currentModule==='simple', isFD=currentModule==='facilitated';
   const isOS=currentModule==='osmosis', isAT=currentModule==='active';
@@ -1917,19 +2166,20 @@ for(const p of particles){
     const wB=particles.filter(p=>p.ptype==='water'&&p.x>mx).length;
     graphData.xs.push(graphData.xs.length); graphData.ys.push(wB);
   } else if (currentModule==='active') {
-    const ionB=particles.filter(p=>p.ptype==='ion'&&p.x>mx).length;
-    graphData.xs.push(ionB); graphData.ys.push(atpUsedTotal);
+    const ionA=particles.filter(p=>p.ptype==='ion'&&p.x<mx).length;
+    graphData.xs.push(ionA); graphData.ys.push(atpUsedTotal);
   } else if (currentModule==='combined') {
-    const ionB=particles.filter(p=>p.ptype==='ion'&&p.x>mx).length;
-    graphData.xs.push(graphData.xs.length); graphData.ys.push(ionB);
+    const ionA=particles.filter(p=>p.ptype==='ion'&&p.x<mx).length;
+    graphData.xs.push(graphData.xs.length); graphData.ys.push(ionA);
   }
   if (graphData.xs.length>RING) { graphData.xs.shift(); graphData.ys.shift(); }
 }
 
 function drawChart() {
   const cw=CW(), ch=CH();
+  const dark = document.documentElement.classList.contains('dark');
   chartCtx.clearRect(0,0,cw,ch);
-  chartCtx.fillStyle='#f8fafc'; chartCtx.fillRect(0,0,cw,ch);
+  chartCtx.fillStyle = dark ? '#112029' : '#f8fafc'; chartCtx.fillRect(0,0,cw,ch);
   const PAD={top:22,right:20,bottom:38,left:50};
   const pw=cw-PAD.left-PAD.right, ph=ch-PAD.top-PAD.bottom;
   if (pw<20||ph<10) return;
@@ -1971,13 +2221,13 @@ function drawChart() {
     yMin=0; yMax=Math.max(10,osState.waterCount);
     showTheory=false;
   } else if (currentModule==='active') {
-    xLabel='B側離子數'; yLabel='ATP水解量';
+    xLabel='A側（細胞外）Na⁺ 數'; yLabel='ATP水解量';
     lineColor='#7b1fa2'; theoryColor='rgba(123,31,162,0.15)';
     xMin=0; xMax=Math.max(10,atState.ionCount);
     yMin=0; yMax=Math.max(10,atpUsedTotal||10);
     showTheory=false;
   } else if (currentModule==='combined') {
-    xLabel='時間'; yLabel='B側Na⁺數量';
+    xLabel='時間'; yLabel='A側（細胞外）Na⁺數';
     lineColor='#7b1fa2';
     xMin=0; xMax=Math.max(50,graphData.xs.length);
     yMin=0; yMax=Math.max(10,cbState.atCount);
@@ -1990,22 +2240,22 @@ function drawChart() {
   function tX(v){return PAD.left+(v-xMin)/(xMax-xMin)*pw;}
   function tY(v){return PAD.top+ph-(v-yMin)/(yMax-yMin)*ph;}
 
-  chartCtx.strokeStyle='rgba(0,0,0,0.07)'; chartCtx.lineWidth=1;
+  chartCtx.strokeStyle = dark ? 'rgba(180,210,224,0.14)' : 'rgba(0,0,0,0.07)'; chartCtx.lineWidth=1;
   const xTicks=5,yTicks=4;
   for (let i=0;i<=xTicks;i++){const x=PAD.left+i*pw/xTicks;chartCtx.beginPath();chartCtx.moveTo(x,PAD.top);chartCtx.lineTo(x,PAD.top+ph);chartCtx.stroke();}
   for (let i=0;i<=yTicks;i++){const y=PAD.top+i*ph/yTicks;chartCtx.beginPath();chartCtx.moveTo(PAD.left,y);chartCtx.lineTo(PAD.left+pw,y);chartCtx.stroke();}
 
-  chartCtx.strokeStyle='rgba(0,0,0,0.25)'; chartCtx.lineWidth=1.5;
+  chartCtx.strokeStyle = dark ? 'rgba(180,210,224,0.4)' : 'rgba(0,0,0,0.25)'; chartCtx.lineWidth=1.5;
   chartCtx.beginPath();
   chartCtx.moveTo(PAD.left,PAD.top); chartCtx.lineTo(PAD.left,PAD.top+ph);
   chartCtx.lineTo(PAD.left+pw,PAD.top+ph); chartCtx.stroke();
 
-  chartCtx.fillStyle='rgba(60,80,110,0.85)'; chartCtx.font="9px 'IBM Plex Mono',monospace";
+  chartCtx.fillStyle = dark ? '#c6d6db' : 'rgba(60,80,110,0.85)'; chartCtx.font="9px 'IBM Plex Mono',monospace";
   chartCtx.textAlign='center';
   for (let i=0;i<=xTicks;i++){chartCtx.fillText((xMin+i*(xMax-xMin)/xTicks).toFixed(0),PAD.left+i*pw/xTicks,PAD.top+ph+12);}
   chartCtx.textAlign='right';
   for (let i=0;i<=yTicks;i++){chartCtx.fillText((yMin+i*(yMax-yMin)/yTicks).toFixed(0),PAD.left-5,PAD.top+ph-i*ph/yTicks+3);}
-  chartCtx.fillStyle='rgba(60,80,110,0.65)'; chartCtx.font="8px 'IBM Plex Mono',monospace";
+  chartCtx.fillStyle = dark ? '#b6c8ce' : 'rgba(60,80,110,0.65)'; chartCtx.font="8px 'IBM Plex Mono',monospace";
   chartCtx.textAlign='center'; chartCtx.fillText(xLabel,PAD.left+pw/2,ch-4);
   chartCtx.save(); chartCtx.translate(10,PAD.top+ph/2); chartCtx.rotate(-Math.PI/2);
   chartCtx.fillText(yLabel,0,0); chartCtx.restore();
@@ -2014,8 +2264,8 @@ function drawChart() {
     simple:'粒子數量變化',
     facilitated:fdState.proteinType==='carrier'?'米氏動力學':'通道蛋白：線性運輸',
     osmosis:'滲透水通量（B側）',
-    active:'主動運輸：ATP → 功',
-    combined:'主動運輸積累（B側Na⁺）'
+    active:'主動運輸：ATP 水解泵出 Na⁺',
+    combined:'主動運輸泵出積累（A側Na⁺）'
   };
   chartCtx.fillStyle=lineColor; chartCtx.globalAlpha=0.7;
   chartCtx.font="8px 'IBM Plex Mono',monospace"; chartCtx.textAlign='right';
@@ -2096,19 +2346,31 @@ if(currentModule === 'simple'){
     chartCtx.setLineDash([]);
   }
 
-  // 主折線
+  // 主折線 + 柔光面積填充
+  const lc = parseHex(lineColor);
   chartCtx.beginPath();
   for (let i=0;i<xs.length;i++) {
     const px2=tX(xs[i]), py2=tY(ys[i]);
     if (i===0) chartCtx.moveTo(px2,py2); else chartCtx.lineTo(px2,py2);
   }
-  chartCtx.strokeStyle=lineColor; chartCtx.lineWidth=2; chartCtx.stroke();
+  chartCtx.strokeStyle=lineColor; chartCtx.lineWidth=2.2;
+  chartCtx.lineJoin='round'; chartCtx.lineCap='round'; chartCtx.stroke();
+  chartCtx.lineTo(tX(xs[xs.length-1]), PAD.top+ph);
+  chartCtx.lineTo(tX(xs[0]), PAD.top+ph);
+  chartCtx.closePath();
+  const areaG = chartCtx.createLinearGradient(0, PAD.top, 0, PAD.top+ph);
+  areaG.addColorStop(0, `rgba(${lc.r},${lc.g},${lc.b},${dark ? 0.28 : 0.18})`);
+  areaG.addColorStop(1, `rgba(${lc.r},${lc.g},${lc.b},0.01)`);
+  chartCtx.fillStyle = areaG; chartCtx.fill();
 
-  // 最新資料點高亮
+  // 最新資料點高亮 + 外環
   if (xs.length>0) {
     const lx=tX(xs[xs.length-1]), ly=tY(ys[ys.length-1]);
-    chartCtx.beginPath(); chartCtx.arc(lx,ly,3.5,0,Math.PI*2);
+    chartCtx.beginPath(); chartCtx.arc(lx,ly,6.5,0,Math.PI*2);
+    chartCtx.fillStyle=`rgba(${lc.r},${lc.g},${lc.b},0.22)`; chartCtx.fill();
+    chartCtx.beginPath(); chartCtx.arc(lx,ly,3.6,0,Math.PI*2);
     chartCtx.fillStyle=lineColor; chartCtx.fill();
+    chartCtx.strokeStyle=dark ? '#0f1c24' : '#ffffff'; chartCtx.lineWidth=1.2; chartCtx.stroke();
   }
 }
 
@@ -2145,8 +2407,8 @@ function updateStats() {
       }
     }
     extra = atpParticles.length;
-    document.getElementById('statAlabel').textContent='Na⁺(A側)';
-    document.getElementById('statBlabel').textContent='Na⁺(B側)';
+    document.getElementById('statAlabel').textContent='Na⁺(A外)';
+    document.getElementById('statBlabel').textContent='Na⁺(B內)';
     document.getElementById('statKElabel').textContent='動能(Na⁺)';
     document.getElementById('stat4label').textContent='ATP剩餘';
     document.getElementById('statRateLabel').textContent='運輸速率 /s';
@@ -2245,14 +2507,31 @@ function updateStats() {
     document.getElementById('os-osmo-b').textContent=(osmoB*100).toFixed(1)+'%';
     const turgor=Math.max(0,(volumeB-1.0)*3.0);
     document.getElementById('os-turgor-val').textContent=turgor.toFixed(2);
+    // Water potential Ψ = Ψs + Ψp (kPa-equivalent relative scale)
+    const psiSA = -(osmoA * 1000).toFixed(0);
+    const psiSB = -(osmoB * 1000).toFixed(0);
+    const psiPA = 0;
+    const psiPB = osState.cellType==='plant' ? +(turgor * 120).toFixed(0) : 0;
+    const psiA = (+psiSA) + psiPA;
+    const psiB = (+psiSB) + psiPB;
+    const wpa = document.getElementById('os-wp-a'), wpb = document.getElementById('os-wp-b'), wpn = document.getElementById('os-wp-note');
+    if (wpa && wpb && wpn) {
+      wpa.textContent = `A側：${psiSA} + ${psiPA} = ${psiA} kPa`;
+      wpb.textContent = `B側：${psiSB} + ${psiPB} = ${psiB} kPa`;
+      wpn.textContent = psiA > psiB + 10 ? 'Ψₐ > Ψᵦ → 水由 A 側淨流向 B 側'
+        : psiB > psiA + 10 ? 'Ψᵦ > Ψₐ → 水由 B 側淨流向 A 側'
+        : 'Ψₐ ≈ Ψᵦ → 動態滲透平衡';
+    }
     // Store for canvas overlay
-    window._osNetDir = osmoB>osmoA+0.02?1:(osmoA>osmoB+0.02?-1:0);
+    window._osNetDir = psiA > psiB + 10 ? 1 : (psiB > psiA + 10 ? -1 : 0);
     window._osNetRate = netToB;
     window._osmoA = osmoA; window._osmoB = osmoB;
   }
   if (isAT) {
     document.getElementById('at-atp-used').textContent=atpUsedTotal;
     document.getElementById('at-adp-count').textContent=adpParticles.length;
+    const nkEl = document.getElementById('at-nak-count');
+    if (nkEl) nkEl.textContent = `${naPumpedOut} / ${kPumpedIn}`;
   }
 
   const rate=crossWindow.length;
@@ -2297,8 +2576,8 @@ const MODULE_META = {
   facilitated: { label:'協助擴散', bg:'rgba(0,137,123,0.08)',    tc:'#00695c',  bc:'rgba(0,137,123,0.3)',    left:'細胞外',right:'細胞質',
                  desc:'通道蛋白允許即時通過；載體蛋白展示米氏飽和動力學。' },
 osmosis:     { label:'滲透作用',               bg:'rgba(2,119,189,0.08)',   tc:'#01579b',             bc:'rgba(2,119,189,0.3)',   left:'A 側',right:'B 側',                 desc:'水分子透過水通道蛋白依滲透壓移動。溶質形成水化殼；結合水無法穿越。植物膨壓與動物溶解對比。' },
-  active:      { label:'主動運輸',      bg:'rgba(123,31,162,0.08)',   tc:'#4a148c',   bc:'rgba(123,31,162,0.3)',   left:'細胞外（低[Na⁺]）',right:'細胞質（高[Na⁺]）',
-                 desc:'Na⁺/K⁺-ATP酶載體蛋白結合離子，等待ATP水解後翻轉構型，將離子逆梯度釋放。被動洩漏維持動態穩態。' },
+  active:      { label:'主動運輸',      bg:'rgba(123,31,162,0.08)',   tc:'#4a148c',   bc:'rgba(123,31,162,0.3)',   left:'細胞外（高[Na⁺] / 低[K⁺]）',right:'細胞質（低[Na⁺] / 高[K⁺]）',
+                 desc:'Na⁺/K⁺-ATP酶於細胞質（B側）水解 ATP，逆濃度梯度將 3Na⁺ 泵出至細胞外（A側），並將 2K⁺ 泵入細胞質（B側）。' },
   combined:    { label:'綜合模式',      bg:'rgba(25,118,210,0.08)',   tc:'#0d47a1',   bc:'rgba(25,118,210,0.3)',   left:'細胞外',right:'細胞質',
                  desc:'協助擴散（通道蛋白）、主動運輸（Na⁺/K⁺-ATP酶）及滲透作用同時進行，模擬真實細胞膜的多元運輸機制。' },
 };
@@ -2317,7 +2596,76 @@ function switchModule(mod) {
   });
   spawnModule();
   document.getElementById('chartControls').style.display = mod === 'simple' ? 'flex' : 'none';
+  const rcWrap = document.getElementById('rateCompareWrap');
+  if (rcWrap) {
+    rcWrap.style.display = (mod === 'simple' || mod === 'facilitated') ? 'flex' : 'none';
+    if (mod === 'simple' || mod === 'facilitated') drawRateCompare();
+  }
+  resizeCanvases();
   if (!running) startLoop();
+}
+
+function drawRateCompare() {
+  const svg = document.getElementById('rateCompareSvg');
+  if (!svg) return;
+  const dark = document.documentElement.classList.contains('dark');
+  const ink = dark ? '#d2e2e8' : '#1e293b';
+  const mut = dark ? '#9bb2bd' : '#64748b';
+  const grid = dark ? '#263c48' : '#e2e8f0';
+  const linCol = dark ? '#60a5fa' : '#1976d2';
+  const satCol = dark ? '#fb923c' : '#e65100';
+  const x0 = 34, y0 = 132, w = 224, h = 98;
+  // Simple diffusion: linear; Facilitated diffusion: hyperbolic saturation (scales with carrier count)
+  const vmaxFrac = Math.min(0.95, 0.35 + (fdState.proteins / 12) * 0.6);
+  const km = 32;
+  const steps = 60;
+  let linD = [], satD = [];
+  for (let i = 0; i <= steps; i++) {
+    const dc = (i / steps) * 150;
+    const x = x0 + (dc / 150) * w;
+    const yLin = y0 - (dc / 150) * h * 0.92;
+    const ySat = y0 - (vmaxFrac * dc / (km + dc)) * h;
+    linD.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${yLin.toFixed(1)}`);
+    satD.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${ySat.toFixed(1)}`);
+  }
+  const linPath = linD.join(' ');
+  const satPath = satD.join(' ');
+  const linArea = `${linPath} L${(x0 + w).toFixed(1)},${y0} L${x0},${y0} Z`;
+  const satArea = `${satPath} L${(x0 + w).toFixed(1)},${y0} L${x0},${y0} Z`;
+  const curDC = Math.min(150, currentModule === 'facilitated' ? fdState.count : sdState.alphaCount);
+  const curX = x0 + (curDC / 150) * w;
+  const curYSat = y0 - (vmaxFrac * curDC / (km + curDC)) * h;
+  const yVmax = y0 - vmaxFrac * h;
+  svg.innerHTML =
+    `<defs>
+       <linearGradient id="rcLinFill" x1="0" y1="0" x2="0" y2="1">
+         <stop offset="0%" stop-color="${linCol}" stop-opacity="${dark ? 0.24 : 0.16}"/>
+         <stop offset="100%" stop-color="${linCol}" stop-opacity="0.01"/>
+       </linearGradient>
+       <linearGradient id="rcSatFill" x1="0" y1="0" x2="0" y2="1">
+         <stop offset="0%" stop-color="${satCol}" stop-opacity="${dark ? 0.26 : 0.18}"/>
+         <stop offset="100%" stop-color="${satCol}" stop-opacity="0.01"/>
+       </linearGradient>
+     </defs>
+     <text x="144" y="13" font-size="10.2" font-weight="700" fill="${ink}" text-anchor="middle">運輸速率 vs 濃度差 ΔC</text>
+     <line x1="${x0}" y1="${y0-h/2}" x2="${x0+w}" y2="${y0-h/2}" stroke="${grid}" stroke-width="0.8"/>
+     <line x1="${x0}" y1="${y0-h*0.25}" x2="${x0+w}" y2="${y0-h*0.25}" stroke="${grid}" stroke-width="0.55" stroke-dasharray="2 3"/>
+     <line x1="${x0}" y1="${y0-h*0.75}" x2="${x0+w}" y2="${y0-h*0.75}" stroke="${grid}" stroke-width="0.55" stroke-dasharray="2 3"/>
+     <path d="${linArea}" fill="url(#rcLinFill)"/>
+     <path d="${satArea}" fill="url(#rcSatFill)"/>
+     <line x1="${x0}" y1="${yVmax.toFixed(1)}" x2="${x0+w}" y2="${yVmax.toFixed(1)}" stroke="${satCol}" stroke-width="0.95" stroke-dasharray="3 3" opacity="0.8"/>
+     <text x="${x0+w-2}" y="${(yVmax-3).toFixed(1)}" font-size="8.2" font-weight="600" fill="${satCol}" text-anchor="end">Vmax（載體飽和）</text>
+     <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-h-4}" stroke="${mut}" stroke-width="1.2"/>
+     <line x1="${x0}" y1="${y0}" x2="${x0+w+4}" y2="${y0}" stroke="${mut}" stroke-width="1.2"/>
+     <path d="${linPath}" fill="none" stroke="${linCol}" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round" stroke-linejoin="round"/>
+     <path d="${satPath}" fill="none" stroke="${satCol}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+     <line x1="${curX.toFixed(1)}" y1="${y0}" x2="${curX.toFixed(1)}" y2="${curYSat.toFixed(1)}" stroke="${satCol}" stroke-width="0.8" stroke-dasharray="2 2" opacity="0.55"/>
+     <circle cx="${curX.toFixed(1)}" cy="${curYSat.toFixed(1)}" r="6.8" fill="${satCol}" opacity="0.22"/>
+     <circle cx="${curX.toFixed(1)}" cy="${curYSat.toFixed(1)}" r="3.8" fill="${satCol}" stroke="${dark ? '#0f1c24' : '#ffffff'}" stroke-width="1.3"/>
+     <text x="${x0+w/2}" y="148" font-size="8.8" fill="${mut}" text-anchor="middle">濃度差 ΔC</text>
+     <text x="11" y="${y0-h/2}" font-size="8.8" fill="${mut}" text-anchor="middle" transform="rotate(-90 11 ${y0-h/2})">速率</text>
+     <text x="${x0+4}" y="25" font-size="8.1" font-weight="600" fill="${linCol}">-- 簡單擴散（線性）</text>
+     <text x="${x0+106}" y="25" font-size="8.1" font-weight="600" fill="${satCol}">— 促進擴散（飽和）</text>`;
 }
 
 function wireSD(id,stateKey,display,suffix,respawn,rescaleTemp) {
@@ -2369,6 +2717,15 @@ wireFD('fd-count','count','fd-val-count','',true,false);
 wireFD('fd-size','size','fd-val-size',' px',true,false);
 wireFD('fd-proteins','proteins','fd-val-proteins','',false,false);
 wireFD('fd-temp','temp','fd-val-temp',' K',false,true);
+['fd-count','fd-proteins','sd-alpha-count'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', drawRateCompare);
+});
+new MutationObserver(() => {
+  _bgCanvas = null;
+  if (currentModule === 'simple' || currentModule === 'facilitated') drawRateCompare();
+  if (!running) { drawFrame(); drawChart(); }
+}).observe(document.documentElement, { attributes:true, attributeFilter:['class'] });
 
 const FD_PROTEIN_DESC={
   channel:'固定開放孔道。尺寸符合的受質即時通過，運輸速率與濃度成線性關係。',
@@ -2488,6 +2845,18 @@ document.getElementById('at-cn-on').addEventListener('click',()=>{
   document.getElementById('at-cn-off').classList.remove('active');
   // 氰化物：不立即清空 ATP，改由載體蛋白自然消耗（停止補充即可）
 });
+document.getElementById('at-nak-on').addEventListener('click',()=>{
+  atState.naKMode=true;
+  document.getElementById('at-nak-on').classList.add('active');
+  document.getElementById('at-nak-off').classList.remove('active');
+  spawnModule();
+});
+document.getElementById('at-nak-off').addEventListener('click',()=>{
+  atState.naKMode=false;
+  document.getElementById('at-nak-off').classList.add('active');
+  document.getElementById('at-nak-on').classList.remove('active');
+  spawnModule();
+});
 
 document.getElementById('tabNav').addEventListener('click',e=>{
   const btn=e.target.closest('.tab-btn');
@@ -2510,9 +2879,22 @@ document.getElementById('btnReset').addEventListener('click',()=>{
   spawnModule(); if (!running) startLoop();
 });
 
+let _lastCw = 0, _lastCh = 0, _resizeRaf = 0;
 const resizeObs=new ResizeObserver(()=>{
-  resizeCanvases(); spawnModule();
-  if (!running) { drawFrame(); drawChart(); }
+  if (_resizeRaf) return;
+  _resizeRaf = requestAnimationFrame(() => {
+    _resizeRaf = 0;
+    const cw = document.getElementById('canvasWrapper');
+    const ch = document.querySelector('.chart-main') || document.querySelector('.chart-wrapper');
+    const keyW = (cw ? cw.clientWidth : 0) * 10000 + (ch ? ch.clientWidth : 0);
+    const keyH = (cw ? cw.clientHeight : 0) * 10000 + (ch ? ch.clientHeight : 0);
+    if (keyW === _lastCw && keyH === _lastCh) return;
+    const firstOrMajor = Math.abs((cw ? cw.clientWidth : 0) - Math.floor(_lastCw / 10000)) > 4;
+    _lastCw = keyW; _lastCh = keyH;
+    resizeCanvases();
+    if (firstOrMajor) spawnModule();
+    if (!running) { drawFrame(); drawChart(); }
+  });
 });
 resizeObs.observe(document.getElementById('canvasWrapper'));
 resizeObs.observe(document.querySelector('.chart-wrapper'));

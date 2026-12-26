@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>HinHin生物學模擬器</title>
+  <title>軒軒陪你溫Bio · 生物學模擬器</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,12 +57,12 @@
     <div class="text-center mb-4">
       <div class="inline-flex flex-col items-center gap-2 mb-3">
         <img src="https://i.imgur.com/wZLVI47.jpeg" referrerpolicy="no-referrer" alt="HinHin Biology Logo" class="w-16 h-16 rounded-full object-cover border-2 border-teal-100 shadow-md">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-700 text-xs font-semibold tracking-wide uppercase">
-          <i class="fa-solid fa-flask-vial animate-pulse"></i> Interactive Simulation
+        <div class="sim-badge-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-700 text-xs font-semibold tracking-wide uppercase">
+          <i class="fa-solid fa-flask-vial animate-pulse"></i> Interactive Bio-PhET Lab
         </div>
       </div>
       <h1 class="text-3xl md:text-4xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-[#157175] via-[#1f8a8d] to-[#26548f]">
-        HinHin 生物學模擬器
+        軒軒陪你溫Bio · 生物學模擬器
       </h1>
       <p class="text-gray-500 text-sm mt-2 font-medium">點擊下方選單進入互動式模擬</p>
     </div>
@@ -249,6 +249,39 @@
               <i class="fa-solid fa-arrow-right text-xs"></i>
             </div>
           </a>
+          <a href="Bio sim Ch.6 digestive system VR/index.html?theme=respiratory-system" class="glass-panel menu-item-card rounded-2xl p-5 flex items-center justify-between group gap-4 border hover:border-sky-300 hover:shadow-[0_8px_20px_-8px_rgba(14,165,233,0.15)]">
+            <div class="flex-1">
+              <div class="text-base font-bold text-sky-600 group-hover:text-sky-500 transition-colors">呼吸系統虛擬實境模擬</div>
+              <p class="text-xs text-gray-400 mt-1">Respiratory System VR（鼻腔至肺泡氣體交換）</p>
+            </div>
+            <div class="flex items-center justify-center w-9 h-9 rounded-xl bg-sky-50 border border-sky-100 text-sky-600 group-hover:bg-sky-600 group-hover:text-white transition-all shadow-sm">
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- CH10 植物的運輸 VR -->
+      <div class="chapter-container flex flex-col gap-2.5">
+        <button onclick="toggleChapter(this)" class="glass-panel w-full rounded-2xl p-5 flex items-center justify-between font-bold text-lg text-slate-700 hover:text-emerald-600 transition-colors duration-200 group">
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-6 bg-emerald-500 rounded-full"></span>
+            <span>CH10 植物的運輸</span>
+          </div>
+          <div class="arrow-icon text-gray-400 group-hover:text-emerald-500 transition-transform duration-300 transform rotate-[-90deg]">
+            <i class="fa-solid fa-chevron-down text-sm"></i>
+          </div>
+        </button>
+        <div class="chapter-content overflow-hidden max-h-0 opacity-0 flex flex-col gap-2.5 pl-1">
+          <a href="Bio sim Ch.6 digestive system VR/index.html?theme=plant-transport" class="glass-panel menu-item-card rounded-2xl p-5 flex items-center justify-between group gap-4 border hover:border-emerald-300 hover:shadow-[0_8px_20px_-8px_rgba(16,185,129,0.15)]">
+            <div class="flex-1">
+              <div class="text-base font-bold text-emerald-600 group-hover:text-emerald-500 transition-colors">植物運輸虛擬實境模擬</div>
+              <p class="text-xs text-gray-400 mt-1">Plant Transport VR（土壤根毛、木質部至葉肉與氣孔蒸騰）</p>
+            </div>
+            <div class="flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-all shadow-sm">
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </div>
+          </a>
         </div>
       </div>
 
@@ -363,6 +396,15 @@
               <i class="fa-solid fa-arrow-right text-xs"></i>
             </div>
           </a>
+          <a href="Bio sim red-boundary.html" class="glass-panel menu-item-card rounded-2xl p-5 flex items-center justify-between group gap-4 border hover:border-purple-300 hover:shadow-[0_8px_20px_-8px_rgba(168,85,247,0.15)]">
+            <div class="flex-1">
+              <div class="text-base font-bold text-purple-600 group-hover:text-purple-500 transition-colors">紅色邊界（色覺與視錐細胞辨識）</div>
+              <p class="text-xs text-gray-400 mt-1">L/M/S 視錐細胞光譜與紅綠辨色閾值測試</p>
+            </div>
+            <div class="flex items-center justify-center w-9 h-9 rounded-xl bg-purple-50 border border-purple-100 text-purple-600 group-hover:bg-purple-600 group-hover:text-white transition-all shadow-sm">
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </div>
+          </a>
         </div>
       </div>
 
@@ -438,6 +480,30 @@
         </div>
       </div>
 
+      <!-- CH19 生態系統 VR -->
+      <div class="chapter-container flex flex-col gap-2.5">
+        <button onclick="toggleChapter(this)" class="glass-panel w-full rounded-2xl p-5 flex items-center justify-between font-bold text-lg text-slate-700 hover:text-emerald-600 transition-colors duration-200 group">
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-6 bg-emerald-500 rounded-full"></span>
+            <span>CH19 生態系統與生物群系</span>
+          </div>
+          <div class="arrow-icon text-gray-400 group-hover:text-emerald-500 transition-transform duration-300 transform rotate-[-90deg]">
+            <i class="fa-solid fa-chevron-down text-sm"></i>
+          </div>
+        </button>
+        <div class="chapter-content overflow-hidden max-h-0 opacity-0 flex flex-col gap-2.5 pl-1">
+          <a href="Bio sim Ch.6 digestive system VR/index.html?theme=ecosystem" class="glass-panel menu-item-card rounded-2xl p-5 flex items-center justify-between group gap-4 border hover:border-emerald-300 hover:shadow-[0_8px_20px_-8px_rgba(16,185,129,0.15)]">
+            <div class="flex-1">
+              <div class="text-base font-bold text-emerald-600 group-hover:text-emerald-500 transition-colors">生態系統虛擬實境模擬</div>
+              <p class="text-xs text-gray-400 mt-1">Ecosystem VR（15 個陸域與水域生物群系、非生物因子與適應）</p>
+            </div>
+            <div class="flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-all shadow-sm">
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </div>
+          </a>
+        </div>
+      </div>
+
       <!-- CH20-21 光合與呼吸 -->
       <div class="chapter-container flex flex-col gap-2.5">
         <button onclick="toggleChapter(this)" class="glass-panel w-full rounded-2xl p-5 flex items-center justify-between font-bold text-lg text-slate-700 hover:text-teal-600 transition-colors duration-200 group">
@@ -507,6 +573,15 @@
               <i class="fa-solid fa-arrow-right text-xs"></i>
             </div>
           </a>
+          <a href="Bio sim Ch.26 inflammation-response/index.html" class="glass-panel menu-item-card rounded-2xl p-5 flex items-center justify-between group gap-4 border hover:border-pink-300 hover:shadow-[0_8px_20px_-8px_rgba(236,72,153,0.15)]">
+            <div class="flex-1">
+              <div class="text-base font-bold text-pink-600 group-hover:text-pink-500 transition-colors">炎症反應模擬</div>
+              <p class="text-xs text-gray-400 mt-1">Inflammation Response（紅、熱、腫、痛因果級聯）</p>
+            </div>
+            <div class="flex items-center justify-center w-9 h-9 rounded-xl bg-pink-50 border border-pink-100 text-pink-600 group-hover:bg-pink-600 group-hover:text-white transition-all shadow-sm">
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </div>
+          </a>
         </div>
       </div>
 
@@ -559,15 +634,6 @@
             <div class="flex-1">
               <div class="text-base font-bold text-blue-600 group-hover:text-blue-500 transition-colors">DNA 至多肽鏈 3D 模擬</div>
               <p class="text-xs text-gray-400 mt-1">DNA to Peptide with 3D Visualization</p>
-            </div>
-            <div class="flex items-center justify-center w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-all shadow-sm">
-              <i class="fa-solid fa-arrow-right text-xs"></i>
-            </div>
-          </a>
-          <a href="Bio sim Ch.26 inflammation-response/index.html" class="glass-panel menu-item-card rounded-2xl p-5 flex items-center justify-between group gap-4 border hover:border-blue-300 hover:shadow-[0_8px_20px_-8px_rgba(59,130,246,0.15)]">
-            <div class="flex-1">
-              <div class="text-base font-bold text-blue-600 group-hover:text-blue-500 transition-colors">炎症反應模擬</div>
-              <p class="text-xs text-gray-400 mt-1">Inflammation Response</p>
             </div>
             <div class="flex items-center justify-center w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-all shadow-sm">
               <i class="fa-solid fa-arrow-right text-xs"></i>
@@ -722,8 +788,8 @@
         <div class="chapter-content overflow-hidden max-h-0 opacity-0 flex flex-col gap-2.5 pl-1">
           <a href="Bio sim red-boundary.html" class="glass-panel menu-item-card rounded-2xl p-5 flex items-center justify-between group gap-4 border hover:border-red-300 hover:shadow-[0_8px_20px_-8px_rgba(239,68,68,0.15)]">
             <div class="flex-1">
-              <div class="text-base font-bold text-red-500 group-hover:text-red-400 transition-colors">紅色邊界遊戲</div>
-              <p class="text-xs text-gray-400 mt-1">Red Boundary Interactive Game</p>
+              <div class="text-base font-bold text-red-500 group-hover:text-red-400 transition-colors">紅色邊界遊戲（色覺辨識）</div>
+              <p class="text-xs text-gray-400 mt-1">Red Boundary · L/M/S 視錐細胞光譜與紅綠辨色閾值測試（對應 CH15 / CH25）</p>
             </div>
             <div class="flex items-center justify-center w-9 h-9 rounded-xl bg-red-50 border border-red-100 text-red-500 group-hover:bg-red-500 group-hover:text-white transition-all shadow-sm">
               <i class="fa-solid fa-arrow-right text-xs"></i>
@@ -735,7 +801,7 @@
     </div>
 
     <div class="text-center text-xs text-gray-400 mt-6 tracking-wider font-medium">
-      © HinHin Biology Simulation System
+      © 軒軒陪你溫Bio · 互動生物學模擬系統
     </div>
 
   </div>
@@ -744,17 +810,27 @@
     function toggleChapter(button) {
       const content = button.nextElementSibling;
       const arrow = button.querySelector('.arrow-icon');
-      
-      if (content.classList.contains('max-h-0')) {
-        content.classList.remove('max-h-0', 'opacity-0');
-        content.classList.add('max-h-[1000px]', 'opacity-100');
-        arrow.classList.remove('rotate-[-90deg]');
-      } else {
-        content.classList.remove('max-h-[1000px]', 'opacity-100');
-        content.classList.add('max-h-0', 'opacity-0');
-        arrow.classList.add('rotate-[-90deg]');
-      }
+      const isClosed = content.classList.contains('max-h-0');
+
+      content.classList.toggle('max-h-0', !isClosed);
+      content.classList.toggle('opacity-0', !isClosed);
+      content.classList.toggle('max-h-[1000px]', isClosed);
+      content.classList.toggle('opacity-100', isClosed);
+      arrow.classList.toggle('rotate-[-90deg]', !isClosed);
+      button.setAttribute('aria-expanded', String(isClosed));
     }
+
+    document.querySelectorAll('.chapter-container').forEach(container => {
+      const btn = container.querySelector(':scope > button');
+      const content = btn && btn.nextElementSibling;
+      const count = container.querySelectorAll('.menu-item-card').length;
+      if (!btn || !content || !count) return;
+      btn.setAttribute('aria-expanded', String(!content.classList.contains('max-h-0')));
+      const pill = document.createElement('span');
+      pill.className = 'chapter-count-pill';
+      pill.textContent = count + ' 個模擬';
+      btn.querySelector('.arrow-icon')?.before(pill);
+    });
   </script>
 
 </body>

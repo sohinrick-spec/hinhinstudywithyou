@@ -8,23 +8,24 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
 :root {
-  --bg: #f4f6f9;
+  --bg: #f1f5f9;
   --surface: #ffffff;
   --surface2: #f8fafc;
   --border: #d4dbe6;
   --text: #1a2332;
   --text-muted: #4a5a70;
   --text-dim: #506379;
-  
+
   /* Precision Instrument Semantic Mapping */
   --hypo-color: #1976d2;  /* Primary Cyan / Blue */
   --iso-color: #2e7d32;   /* Success / Energy Green */
   --hyper-color: #e65100; /* Warning Amber */
-  
+
   --font-body: 'IBM Plex Sans', 'Noto Sans TC', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', Monaco, monospace;
-  --radius: 4px;
-  --radius-sm: 4px;
+  --radius: 10px;
+  --radius-sm: 8px;
+  --panel-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 20px -6px rgba(15, 23, 42, 0.07);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -53,7 +54,7 @@ h1::before {
   display: inline-block;
   width: 4px;
   height: 18px;
-  background: var(--hypo-color);
+  background: linear-gradient(180deg, #38bdf8, var(--hypo-color));
   border-radius: 2px;
 }
 
@@ -71,6 +72,7 @@ h1::before {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--panel-shadow);
   padding: 1rem 1.25rem;
   margin-bottom: 1.5rem;
   display: flex;
@@ -97,35 +99,35 @@ h1::before {
 input[type=range] {
   -webkit-appearance: none;
   flex: 1;
-  height: 3px;
-  border-radius: 1.5px;
-  background: #d4dbe6;
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #d4dbe6, #c3d0e0);
   outline: none;
   cursor: pointer;
 }
 input[type=range]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: #1976d2;
   border: 2px solid #ffffff;
-  box-shadow: 0 0 0 1px #1976d2;
+  box-shadow: 0 1px 4px rgba(25, 118, 210, 0.45);
   cursor: pointer;
-  transition: transform 0.1s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
-input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.25); }
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); box-shadow: 0 0 0 4px rgba(25, 118, 210, 0.18); }
 input[type=range]::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: #1976d2;
   border: 2px solid #ffffff;
-  box-shadow: 0 0 0 1px #1976d2;
+  box-shadow: 0 1px 4px rgba(25, 118, 210, 0.45);
   cursor: pointer;
-  transition: transform 0.1s ease;
+  transition: transform 0.12s ease;
 }
-input[type=range]::-moz-range-thumb:hover { transform: scale(1.25); }
+input[type=range]::-moz-range-thumb:hover { transform: scale(1.2); }
 
 .time-val {
   font-family: var(--font-mono);
@@ -139,17 +141,19 @@ input[type=range]::-moz-range-thumb:hover { transform: scale(1.25); }
 button {
   font-family: var(--font-body);
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
   padding: 6px 14px;
-  border-radius: var(--radius);
+  border-radius: 7px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-muted);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   cursor: pointer;
-  transition: all 0.1s ease;
+  transition: all 0.14s ease;
   white-space: nowrap;
 }
-button:hover { background: var(--surface2); color: var(--text); border-color: #b4c2d6; }
+button:hover { background: var(--surface2); color: var(--text); border-color: #9bb4d0; transform: translateY(-1px); }
+button:active { transform: translateY(0); }
 button.active { background: var(--text) !important; color: var(--surface) !important; border-color: var(--text) !important; }
 
 /* Interactive Specific Buttons */
@@ -171,6 +175,7 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--panel-shadow);
   padding: 1.25rem;
 }
 .panel-title {
@@ -179,7 +184,7 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
   color: var(--text-dim);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.15rem;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -197,7 +202,7 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
   align-items: flex-end;
   gap: 12px;
 }
-.tube-col { display: flex; flex-direction: column; align-items: center; gap: 12px; flex: 1; }
+.tube-col { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: 1; }
 
 .tube-name {
   font-size: 0.78rem;
@@ -213,11 +218,29 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
   font-weight: 500;
 }
 
-/* Precision Canvas & Hardcoded SVG Light-adaptation Filter Layer */
 .tube-svg-wrap { width: 100%; display: flex; justify-content: center; }
-.tube-svg-wrap svg, #massChart {
-  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(1.05);
+.tube-svg-wrap svg { display: block; overflow: visible; }
+.cells-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
 }
+@media (max-width: 700px) { .cells-row { grid-template-columns: 1fr; } }
+.cell-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f9fc 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.cell-card svg { width: 100%; max-width: 224px; height: auto; }
+.cell-state { font-size: 0.78rem; font-weight: 700; color: var(--text); }
+.cell-desc { font-size: 0.73rem; color: var(--text-muted); line-height: 1.5; }
 
 /* Stat Blocks Formatted to Micro-Grid Metric Boxes */
 .stats-mini {
@@ -259,8 +282,8 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
 .texture-chip {
   display: inline-block;
   font-size: 0.75rem;
-  padding: 2px 6px;
-  border-radius: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
   font-weight: 600;
   font-family: var(--font-body);
 }
@@ -277,11 +300,11 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
   font-family: var(--font-mono) !important;
   color: var(--text-muted) !important;
   font-size: 0.75rem !important;
-  font-weight: 500;
+  font-weight: 600;
 }
-.chart-wrap + div > div:nth-child(1) span { background-color: #1976d2 !important; border-radius: 0px !important; }
-.chart-wrap + div > div:nth-child(2) span { background-color: #2e7d32 !important; border-radius: 0px !important; }
-.chart-wrap + div > div:nth-child(3) span { background-color: #e65100 !important; border-radius: 0px !important; }
+.chart-wrap + div > div:nth-child(1) span { background-color: #1976d2 !important; border-radius: 99px !important; height: 3px !important; }
+.chart-wrap + div > div:nth-child(2) span { background-color: #2e7d32 !important; border-radius: 99px !important; height: 3px !important; }
+.chart-wrap + div > div:nth-child(3) span { background-color: #e65100 !important; border-radius: 99px !important; height: 3px !important; }
 
 /* Info row */
 .info-row {
@@ -295,6 +318,7 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
+  box-shadow: var(--panel-shadow);
   padding: 12px 14px;
 }
 .info-card-top {
@@ -303,15 +327,16 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
   gap: 8px;
   margin-bottom: 8px;
 }
-.dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 .info-card-label { font-size: 0.78rem; font-weight: 700; }
 .info-card-body { font-size: 0.75rem; color: var(--text-muted); line-height: 1.6; }
 
 .osmosis-note {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--hypo-color);
+  border-left: 3.5px solid var(--hypo-color);
   border-radius: var(--radius-sm);
+  box-shadow: var(--panel-shadow);
   padding: 12px 16px;
   font-size: 0.75rem;
   color: var(--text-muted);
@@ -319,55 +344,70 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
 }
 .osmosis-note strong { color: var(--text); }
 
-/* Absolute CSS Overrides for Inline Styles Generated dynamically via JS Object mapping */
+/* Light/Dark semantic styling for the 3 conditions */
 .tube-col:nth-child(1) .tube-name,
-.info-card:nth-child(1) .info-card-label {
-  color: #1976d2 !important;
-}
+.info-card:nth-child(1) .info-card-label { color: #1976d2 !important; }
 .tube-col:nth-child(1) .dot,
-.info-card:nth-child(1) .dot {
-  background-color: #1976d2 !important;
-}
+.info-card:nth-child(1) .dot { background-color: #1976d2 !important; }
 .tube-col:nth-child(1) .texture-chip,
 .info-card:nth-child(1) .texture-chip {
-  background: #e3f2fd !important;
-  color: #1976d2 !important;
-  border: 1px solid #b3e5fc !important;
+  background: #e3f2fd !important; color: #1565c0 !important; border: 1px solid #b3e5fc !important;
 }
 
 .tube-col:nth-child(2) .tube-name,
-.info-card:nth-child(2) .info-card-label {
-  color: #2e7d32 !important;
-}
+.info-card:nth-child(2) .info-card-label { color: #2e7d32 !important; }
 .tube-col:nth-child(2) .dot,
-.info-card:nth-child(2) .dot {
-  background-color: #2e7d32 !important;
-}
+.info-card:nth-child(2) .dot { background-color: #2e7d32 !important; }
 .tube-col:nth-child(2) .texture-chip,
 .info-card:nth-child(2) .texture-chip {
-  background: #e8f5e9 !important;
-  color: #2e7d32 !important;
-  border: 1px solid #c8e6c9 !important;
+  background: #e8f5e9 !important; color: #2e7d32 !important; border: 1px solid #c8e6c9 !important;
 }
 
 .tube-col:nth-child(3) .tube-name,
-.info-card:nth-child(3) .info-card-label {
-  color: #e65100 !important;
-}
+.info-card:nth-child(3) .info-card-label { color: #e65100 !important; }
 .tube-col:nth-child(3) .dot,
-.info-card:nth-child(3) .dot {
-  background-color: #e65100 !important;
-}
+.info-card:nth-child(3) .dot { background-color: #e65100 !important; }
 .tube-col:nth-child(3) .texture-chip,
 .info-card:nth-child(3) .texture-chip {
-  background: #fff3e0 !important;
-  color: #e65100 !important;
-  border: 1px solid #ffe0b2 !important;
+  background: #fff3e0 !important; color: #d84315 !important; border: 1px solid #ffe0b2 !important;
 }
+
+/* Dark mode refinement */
+html.dark {
+  --panel-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+html.dark .cell-card {
+  background: linear-gradient(180deg, #182a34 0%, #13222b 100%);
+  border-color: #2c4552;
+}
+html.dark button { background: #1a2c36; color: #d6e6eb; border-color: #2e4855; }
+html.dark button:hover { background: #233b48; color: #ffffff; border-color: #4f7b90; }
+html.dark input[type=range] { background: linear-gradient(90deg, #27414f, #35586a); }
+html.dark .tube-col:nth-child(1) .tube-name,
+html.dark .info-card:nth-child(1) .info-card-label { color: #60a5fa !important; }
+html.dark .tube-col:nth-child(1) .texture-chip,
+html.dark .info-card:nth-child(1) .texture-chip {
+  background: #14324a !important; color: #7dd3fc !important; border: 1px solid #265c85 !important;
+}
+html.dark .tube-col:nth-child(2) .tube-name,
+html.dark .info-card:nth-child(2) .info-card-label { color: #4ade80 !important; }
+html.dark .tube-col:nth-child(2) .texture-chip,
+html.dark .info-card:nth-child(2) .texture-chip {
+  background: #123626 !important; color: #6ee7b7 !important; border: 1px solid #216347 !important;
+}
+html.dark .tube-col:nth-child(3) .tube-name,
+html.dark .info-card:nth-child(3) .info-card-label { color: #fb923c !important; }
+html.dark .tube-col:nth-child(3) .texture-chip,
+html.dark .info-card:nth-child(3) .texture-chip {
+  background: #422212 !important; color: #fdba74 !important; border: 1px solid #7a3e20 !important;
+}
+html.dark .chart-wrap + div > div:nth-child(1) span { background-color: #60a5fa !important; }
+html.dark .chart-wrap + div > div:nth-child(2) span { background-color: #4ade80 !important; }
+html.dark .chart-wrap + div > div:nth-child(3) span { background-color: #fb923c !important; }
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
+<link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 <style>
 .stat-line { font-size:13px; min-width:0 }
 .stat-line span:first-child { font-size:13px }
@@ -407,6 +447,14 @@ button.active { background: var(--text) !important; color: var(--surface) !impor
     </div>
   </div>
 
+</div>
+
+<div class="panel" style="margin-bottom:1.25rem">
+  <div class="panel-title">同步顯微植物細胞示意（對應上方浸泡時間）</div>
+  <div class="cells-row" id="cellsRow"></div>
+  <div style="margin-top:8px;font-size:0.74rem;color:var(--text-muted);line-height:1.5">
+    提示：細胞壁具<strong>全透性</strong>，而細胞膜具<strong>選擇透性</strong>。在 20% 蔗糖溶液中出現質壁分離時，細胞壁與細胞膜之間的空隙<strong>充滿外界蔗糖溶液</strong>（並非空氣或真空）。
+  </div>
 </div>
 
 <style>
@@ -539,17 +587,47 @@ function massAtTime(cfg, t) {
 }
 
 function buildDatasets() {
-  return CONFIGS.map(cfg => ({
-    label: cfg.name,
-    data: TIME_POINTS.map(t => ({ x: t, y: massAtTime(cfg, t) })),
-    borderColor: cfg.color,
-    backgroundColor: cfg.color + '22',
-    borderWidth: 2,
-    pointRadius: 0,
-    pointHoverRadius: 4,
-    tension: 0.4,
-    fill: false,
-  }));
+  const dark = document.documentElement.classList.contains('dark');
+  const lineColors = {
+    hypo: dark ? '#60a5fa' : '#1976d2',
+    iso: dark ? '#4ade80' : '#2e7d32',
+    hyper: dark ? '#fb923c' : '#e65100'
+  };
+  return CONFIGS.map(cfg => {
+    const col = lineColors[cfg.type] || cfg.color;
+    return {
+      label: cfg.name,
+      data: TIME_POINTS.map(t => ({ x: t, y: massAtTime(cfg, t) })),
+      borderColor: col,
+      backgroundColor(context) {
+        const ch = context.chart;
+        const { ctx: c, chartArea, scales } = ch;
+        if (!chartArea || !scales.y) return 'transparent';
+        const isDark = document.documentElement.classList.contains('dark');
+        const yZero = scales.y.getPixelForValue(0);
+        if (cfg.type === 'hypo') {
+          const g = c.createLinearGradient(0, chartArea.top, 0, yZero);
+          g.addColorStop(0, isDark ? 'rgba(96,165,250,0.28)' : 'rgba(25,118,210,0.22)');
+          g.addColorStop(1, 'rgba(25,118,210,0.01)');
+          return g;
+        }
+        if (cfg.type === 'hyper') {
+          const g = c.createLinearGradient(0, yZero, 0, chartArea.bottom);
+          g.addColorStop(0, 'rgba(230,81,0,0.01)');
+          g.addColorStop(1, isDark ? 'rgba(251,146,60,0.28)' : 'rgba(230,81,0,0.22)');
+          return g;
+        }
+        return 'transparent';
+      },
+      borderWidth: 2.5,
+      pointRadius: 0,
+      pointHoverRadius: 5,
+      pointHoverBorderWidth: 2,
+      pointHoverBorderColor: dark ? '#0c151c' : '#ffffff',
+      tension: 0.4,
+      fill: cfg.type === 'iso' ? false : 'origin',
+    };
+  });
 }
 
 const chart = new Chart(ctx, {
@@ -560,6 +638,7 @@ const chart = new Chart(ctx, {
   options: {
     responsive: true,
     maintainAspectRatio: false,
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
     interaction: { mode: 'index', intersect: false },
     plugins: {
       legend: { display: false },
@@ -567,10 +646,12 @@ const chart = new Chart(ctx, {
         backgroundColor: '#1e2333',
         borderColor: 'rgba(255,255,255,0.1)',
         borderWidth: 1,
+        padding: 9,
+        cornerRadius: 7,
         titleColor: '#7a8099',
         bodyColor: '#e8eaf0',
-        titleFont: { family: 'DM Mono', size: 11 },
-        bodyFont: { family: 'DM Mono', size: 12 },
+        titleFont: { family: 'IBM Plex Mono', size: 11, weight: '600' },
+        bodyFont: { family: 'IBM Plex Mono', size: 12 },
         callbacks: {
           title: items => `時間：${items[0].parsed.x} min`,
           label: item => ` ${item.dataset.label}：${item.parsed.y > 0 ? '+' : ''}${item.parsed.y.toFixed(1)}%`,
@@ -581,31 +662,54 @@ const chart = new Chart(ctx, {
       x: {
         type: 'linear',
         min: 0, max: 60,
-        title: { display: true, text: '時間 (分鐘)', color: '#7a8099', font: { family: 'DM Mono', size: 12 } },
-        ticks: { color: '#7a8099', font: { family: 'DM Mono', size: 12 }, stepSize: 10 },
-        grid: { color: 'rgba(255,255,255,0.05)' },
-        border: { color: 'rgba(255,255,255,0.12)' },
+        title: { display: true, text: '時間 (分鐘)', color: '#4a5a70', font: { family: 'IBM Plex Mono', size: 12, weight: '600' } },
+        ticks: { color: '#4a5a70', font: { family: 'IBM Plex Mono', size: 11.5 }, stepSize: 10 },
+        grid: { color: 'rgba(26,35,50,0.08)' },
+        border: { color: 'rgba(26,35,50,0.25)' },
       },
       y: {
-        title: { display: true, text: '質量改變 (%)', color: '#7a8099', font: { family: 'DM Mono', size: 12 } },
+        title: { display: true, text: '質量改變 (%)', color: '#4a5a70', font: { family: 'IBM Plex Mono', size: 12, weight: '600' } },
         min: -20, max: 18,
-        ticks: { color: '#7a8099', font: { family: 'DM Mono', size: 12 }, callback: v => v+'%' },
-        grid: { color: 'rgba(255,255,255,0.05)' },
-        border: { color: 'rgba(255,255,255,0.12)' },
+        ticks: { color: '#4a5a70', font: { family: 'IBM Plex Mono', size: 11.5 }, callback: v => (v > 0 ? '+' : '') + v + '%' },
+        grid: {
+          color: ctx => ctx.tick && ctx.tick.value === 0
+            ? (document.documentElement.classList.contains('dark') ? 'rgba(180,214,228,0.42)' : 'rgba(26,35,50,0.34)')
+            : (document.documentElement.classList.contains('dark') ? 'rgba(180,210,224,0.14)' : 'rgba(26,35,50,0.08)'),
+          lineWidth: ctx => ctx.tick && ctx.tick.value === 0 ? 1.4 : 1,
+        },
+        border: { color: 'rgba(26,35,50,0.25)' },
       }
     }
   }
 });
 function syncChartTheme() {
   const dark = document.documentElement.classList.contains('dark');
-  const ink = dark ? '#c6d6db' : '#435e68';
-  for (const axis of Object.values(chart.options.scales)) {
-    axis.ticks.color = ink;
-    axis.title.color = ink;
-    axis.grid.color = dark ? '#38515e' : '#d5e1e6';
+  const ink = dark ? '#d2e2e8' : '#334e58';
+  const grid = dark ? 'rgba(180,210,224,0.14)' : 'rgba(26,35,50,0.08)';
+  const axisLine = dark ? 'rgba(180,210,224,0.38)' : 'rgba(26,35,50,0.28)';
+  chart.options.scales.x.ticks.color = ink;
+  chart.options.scales.x.title.color = ink;
+  chart.options.scales.x.grid.color = grid;
+  chart.options.scales.x.border.color = axisLine;
+  chart.options.scales.y.ticks.color = ink;
+  chart.options.scales.y.title.color = ink;
+  chart.options.scales.y.border.color = axisLine;
+  const lineCols = [dark ? '#60a5fa' : '#1976d2', dark ? '#4ade80' : '#2e7d32', dark ? '#fb923c' : '#e65100'];
+  chart.data.datasets.forEach((ds, idx) => {
+    ds.borderColor = lineCols[idx];
+    ds.pointHoverBorderColor = dark ? '#0c151c' : '#ffffff';
+  });
+  const tt = chart.options.plugins.tooltip;
+  if (tt) {
+    tt.backgroundColor = dark ? '#101d26' : '#ffffff';
+    tt.borderColor = dark ? '#38515e' : '#cbd5e1';
+    tt.titleColor = dark ? '#a9c2cc' : '#4a5a70';
+    tt.bodyColor = dark ? '#edf6f7' : '#1a2332';
   }
   if (chart.options.plugins.legend?.labels) chart.options.plugins.legend.labels.color = ink;
   chart.update('none');
+  if (typeof renderTubes === 'function') renderTubes(currentTime);
+  if (typeof renderCells === 'function') renderCells(currentTime);
 }
 new MutationObserver(syncChartTheme).observe(document.documentElement, {
   attributes:true, attributeFilter:['class']
@@ -613,114 +717,251 @@ new MutationObserver(syncChartTheme).observe(document.documentElement, {
 syncChartTheme();
 
 
-// Add vertical time marker annotation manually via afterDraw plugin
+// Add vertical time marker & glowing active point indicators via afterDraw plugin
 const markerPlugin = {
   id: 'timeMarker',
   afterDraw(chart) {
-    const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+    const { ctx, chartArea: { top, bottom }, scales: { x, y } } = chart;
     const xPos = x.getPixelForValue(currentTime);
+    const dark = document.documentElement.classList.contains('dark');
     ctx.save();
     ctx.setLineDash([4, 3]);
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = dark ? 'rgba(226,240,245,0.52)' : 'rgba(26,35,50,0.42)';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(xPos, top);
     ctx.lineTo(xPos, bottom);
     ctx.stroke();
+    ctx.setLineDash([]);
+
+    const markerCols = [dark ? '#60a5fa' : '#1976d2', dark ? '#4ade80' : '#2e7d32', dark ? '#fb923c' : '#e65100'];
+    CONFIGS.forEach((cfg, idx) => {
+      const yVal = massAtTime(cfg, currentTime);
+      const yPos = y.getPixelForValue(yVal);
+      const col = markerCols[idx];
+      ctx.save();
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 7;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(xPos, yPos, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = dark ? '#0c151c' : '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+    });
     ctx.restore();
   }
 };
 Chart.register(markerPlugin);
 
-/* ── SVG tube renderer ──────────────────────────── */
-function liquidColors(cfg) {
-  if (cfg.type === 'hypo')  return ['#1a3d60','#0d2540'];
-  if (cfg.type === 'iso')   return ['#1a3d2e','#0d2519'];
-  return ['#4a2010','#2a1008'];
+/* ── High-craft botanical/lab beaker & potato strip SVG renderer ── */
+function liquidPalette(cfg, dark) {
+  // Subtle tint deepening progressively with sucrose concentration (0% -> 10% -> 20%)
+  if (cfg.type === 'hypo') {
+    return dark
+      ? { top: 'rgba(125,211,252,0.26)', mid: 'rgba(56,189,248,0.22)', bot: 'rgba(14,116,144,0.34)', men: 'rgba(224,242,254,0.52)', edge: '#7dd3fc' }
+      : { top: 'rgba(224,242,254,0.68)', mid: 'rgba(186,230,253,0.52)', bot: 'rgba(125,211,252,0.55)', men: 'rgba(240,249,255,0.92)', edge: '#38bdf8' };
+  }
+  if (cfg.type === 'iso') {
+    return dark
+      ? { top: 'rgba(110,231,183,0.32)', mid: 'rgba(52,211,153,0.26)', bot: 'rgba(16,120,86,0.44)', men: 'rgba(209,250,229,0.5)', edge: '#6ee7b7' }
+      : { top: 'rgba(209,250,229,0.72)', mid: 'rgba(167,243,208,0.62)', bot: 'rgba(110,231,183,0.65)', men: 'rgba(236,253,245,0.9)', edge: '#34d399' };
+  }
+  return dark
+    ? { top: 'rgba(251,191,36,0.40)', mid: 'rgba(234,138,46,0.38)', bot: 'rgba(154,68,18,0.58)', men: 'rgba(254,243,199,0.52)', edge: '#fb923c' }
+    : { top: 'rgba(254,235,198,0.82)', mid: 'rgba(248,200,126,0.76)', bot: 'rgba(232,158,76,0.80)', men: 'rgba(255,248,232,0.92)', edge: '#f59e0b' };
 }
 
 function buildTubeSVG(cfg, t) {
   const prog = ease(t);
+  const dark = document.documentElement.classList.contains('dark');
+  const id = cfg.id;
+
   // 低滲：水流入薯條 → 液位下降；高滲：水流出薯條 → 液位上升
-  const liquidH = 115 + (cfg.type === 'hypo' ? -10*prog : cfg.type === 'hyper' ? 9*prog : 0);
-  // Potato dims
-  const potatoH = Math.max(30, 64 + cfg.finalLen * 0.6 * prog);
-  const potatoW = 14 + (cfg.type === 'hypo' ? 3*prog : cfg.type === 'hyper' ? -3*prog : 0);
-  const potatoColor = cfg.type === 'hypo'
-    ? `hsl(38,${62+15*prog}%,${62-12*prog}%)`
-    : cfg.type === 'hyper'
-    ? `hsl(36,${55-12*prog}%,${65+10*prog}%)`
-    : 'hsl(38,58%,65%)';
-  const potatoBorder = cfg.type === 'hypo'
-    ? `hsl(35,${55+10*prog}%,${45-8*prog}%)`
-    : 'hsl(35,50%,48%)';
+  const liquidH = 122 + (cfg.type === 'hypo' ? -11 * prog : cfg.type === 'hyper' ? 10 * prog : 0);
 
-  const W = 64, H = 200;
-  // Tube inner dimensions
-  const tubeX = 8, tubeW = W - 16;
-  const tubeTop = 14, tubeH = H - 22;
-  const tubeBottom = tubeTop + tubeH;
-  const liquidTop = tubeBottom - liquidH;
+  // Potato dimensions (initial L0 = 68px)
+  const L0 = 68;
+  const potatoH = Math.max(36, L0 + cfg.finalLen * 1.45 * prog);
+  const potatoW = 18 + (cfg.type === 'hypo' ? 3.2 * prog : cfg.type === 'hyper' ? -3.4 * prog : 0);
 
-  // Potato sits submerged: bottom of potato = tubeBottom - 8 (resting on curved bottom)
-  const potatoBottom = tubeBottom - 8;
-  const potatoTop = potatoBottom - potatoH;
-  const potatoCx = W / 2;
+  const W = 100, H = 216;
+  const bX = 14, bW = 56, bCx = bX + bW / 2;
+  const bTop = 20, bBot = 198, bH = bBot - bTop;
+  const liquidTop = bBot - liquidH;
 
-  // Bubble particles for hypo (water entering)
-  let bubbles = '';
-  if (cfg.type === 'hypo' && t > 2) {
-    const seed = [0.2, 0.55, 0.8];
-    seed.forEach((s, i) => {
-      const bx = tubeX + 4 + s * (tubeW - 8);
-      const phase = (t * 0.8 + i * 1.2) % 1;
-      const by = liquidTop + (tubeH - 20) * (1 - phase);
-      const r = 1.5 + s * 1.5;
-      const op = 0.15 + 0.25 * Math.sin(phase * Math.PI);
-      bubbles += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${r}" fill="rgba(180,220,255,${op.toFixed(2)})"/>`;
-    });
+  const pBot = bBot - 8;
+  const pTop = pBot - potatoH;
+  const pL0Y = pBot - L0;
+  const pLeft = bCx - potatoW / 2;
+  const pRight = bCx + potatoW / 2;
+
+  const lp = liquidPalette(cfg, dark);
+  const glassStroke = dark ? '#7eaac4' : '#85a0b8';
+  const tickInk = dark ? '#99b8c7' : '#50667d';
+
+  // Fibrous potato strip path: plump smooth cylinder in hypo/iso, subtly scalloped/flaccid in hyper
+  let stripPath;
+  if (cfg.type === 'hyper' && prog > 0.15) {
+    const wv = 1.45 * prog;
+    const m1 = pTop + potatoH * 0.25, m2 = pTop + potatoH * 0.5, m3 = pTop + potatoH * 0.75;
+    stripPath = `M ${(pLeft + 2).toFixed(1)} ${pTop.toFixed(1)} ` +
+      `L ${(pRight - 2).toFixed(1)} ${pTop.toFixed(1)} ` +
+      `Q ${(pRight + 1).toFixed(1)} ${pTop.toFixed(1)} ${pRight.toFixed(1)} ${(pTop + 3).toFixed(1)} ` +
+      `Q ${(pRight - wv).toFixed(1)} ${m1.toFixed(1)} ${(pRight - 0.3).toFixed(1)} ${m2.toFixed(1)} ` +
+      `Q ${(pRight - wv * 1.1).toFixed(1)} ${m3.toFixed(1)} ${(pRight - 0.5).toFixed(1)} ${(pBot - 3).toFixed(1)} ` +
+      `Q ${pRight.toFixed(1)} ${pBot.toFixed(1)} ${(pRight - 3).toFixed(1)} ${pBot.toFixed(1)} ` +
+      `L ${(pLeft + 3).toFixed(1)} ${pBot.toFixed(1)} ` +
+      `Q ${pLeft.toFixed(1)} ${pBot.toFixed(1)} ${(pLeft + 0.5).toFixed(1)} ${(pBot - 3).toFixed(1)} ` +
+      `Q ${(pLeft + wv * 1.1).toFixed(1)} ${m3.toFixed(1)} ${(pLeft + 0.3).toFixed(1)} ${m2.toFixed(1)} ` +
+      `Q ${(pLeft + wv).toFixed(1)} ${m1.toFixed(1)} ${pLeft.toFixed(1)} ${(pTop + 3).toFixed(1)} ` +
+      `Q ${(pLeft - 1).toFixed(1)} ${pTop.toFixed(1)} ${(pLeft + 2).toFixed(1)} ${pTop.toFixed(1)} Z`;
+  } else {
+    const rx = 3.2;
+    stripPath = `M ${(pLeft + rx).toFixed(1)} ${pTop.toFixed(1)} L ${(pRight - rx).toFixed(1)} ${pTop.toFixed(1)} ` +
+      `Q ${pRight.toFixed(1)} ${pTop.toFixed(1)} ${pRight.toFixed(1)} ${(pTop + rx).toFixed(1)} ` +
+      `L ${pRight.toFixed(1)} ${(pBot - rx).toFixed(1)} Q ${pRight.toFixed(1)} ${pBot.toFixed(1)} ${(pRight - rx).toFixed(1)} ${pBot.toFixed(1)} ` +
+      `L ${(pLeft + rx).toFixed(1)} ${pBot.toFixed(1)} Q ${pLeft.toFixed(1)} ${pBot.toFixed(1)} ${pLeft.toFixed(1)} ${(pBot - rx).toFixed(1)} ` +
+      `L ${pLeft.toFixed(1)} ${(pTop + rx).toFixed(1)} Q ${pLeft.toFixed(1)} ${pTop.toFixed(1)} ${(pLeft + rx).toFixed(1)} ${pTop.toFixed(1)} Z`;
   }
 
-  // Water-flow arrow inside liquid
-  let flowArrow = '';
-  if (t > 3) {
-    const ax = W/2;
+  // Potato tissue color shifts subtly with turgor
+  const pLight = cfg.type === 'hypo' ? '#fbf0c9' : cfg.type === 'hyper' ? '#efe2ba' : '#f6e7bb';
+  const pMid = cfg.type === 'hypo' ? '#e7c979' : cfg.type === 'hyper' ? '#d4b878' : '#e0c277';
+  const pDeep = cfg.type === 'hypo' ? '#bc9340' : cfg.type === 'hyper' ? '#a68b52' : '#b89248';
+  const pStroke = cfg.type === 'hypo' ? '#9e782f' : '#947844';
+
+  // Fibrous parenchyma lines & starch micro-specks inside the potato strip
+  let fibers = '';
+  for (let i = 1; i <= 3; i++) {
+    const fx = pLeft + (potatoW * i) / 4;
+    fibers += `<line x1="${fx.toFixed(1)}" y1="${(pTop + 4).toFixed(1)}" x2="${fx.toFixed(1)}" y2="${(pBot - 4).toFixed(1)}" stroke="rgba(130,92,28,0.18)" stroke-width="0.7" stroke-dasharray="3 2.5"/>`;
+  }
+  const speckSeeds = [[0.28, 0.2], [0.7, 0.34], [0.36, 0.52], [0.64, 0.68], [0.3, 0.82], [0.68, 0.88]];
+  speckSeeds.forEach(([sx, sy]) => {
+    const px = pLeft + sx * potatoW;
+    const py = pTop + sy * potatoH;
+    fibers += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="0.85" fill="rgba(120,82,22,0.28)"/>`;
+  });
+
+  // Solute shimmer dots in 10% and denser in 20% sucrose solution
+  let soluteDots = '';
+  const soluteCount = cfg.type === 'hyper' ? 14 : cfg.type === 'iso' ? 6 : 0;
+  for (let i = 0; i < soluteCount; i++) {
+    const sx = bX + 5 + ((i * 19.3) % (bW - 10));
+    const sy = liquidTop + 10 + ((i * 23.7) % Math.max(12, liquidH - 18));
+    soluteDots += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${(0.8 + (i % 2) * 0.45).toFixed(2)}" fill="${dark ? 'rgba(254,243,199,0.28)' : 'rgba(180,83,9,0.22)'}"/>`;
+  }
+
+  // Osmotic water-flow indicators (inward for hypo, outward for hyper)
+  let flowVisual = '';
+  if (t > 2.5 && (cfg.type === 'hypo' || cfg.type === 'hyper')) {
+    const midY = pTop + potatoH * 0.45;
+    const drift = ((t * 0.45) % 1) * 5;
     if (cfg.type === 'hypo') {
-      const ay = liquidTop + 18;
-      flowArrow = `<text x="${ax}" y="${ay}" text-anchor="middle" font-size="9" fill="rgba(79,163,224,0.7)" font-family="sans-serif">↑</text>`;
-    } else if (cfg.type === 'hyper') {
-      const ay = liquidTop + 20;
-      flowArrow = `<text x="${ax}" y="${ay}" text-anchor="middle" font-size="9" fill="rgba(232,124,79,0.7)" font-family="sans-serif">↓</text>`;
+      const lx = pLeft - 9 + drift;
+      const rx = pRight + 9 - drift;
+      const col = dark ? '#7dd3fc' : '#0284c7';
+      flowVisual = `
+        <g stroke="${col}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.85">
+          <path d="M ${lx.toFixed(1)} ${(midY - 8).toFixed(1)} l 3.5 3 -3.5 3"/>
+          <path d="M ${rx.toFixed(1)} ${(midY - 8).toFixed(1)} l -3.5 3 3.5 3"/>
+          <path d="M ${lx.toFixed(1)} ${(midY + 12).toFixed(1)} l 3.5 3 -3.5 3"/>
+          <path d="M ${rx.toFixed(1)} ${(midY + 12).toFixed(1)} l -3.5 3 3.5 3"/>
+        </g>`;
+    } else {
+      const lx = pLeft - 3 - drift;
+      const rx = pRight + 3 + drift;
+      const col = dark ? '#fdba74' : '#ea580c';
+      flowVisual = `
+        <g stroke="${col}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.85">
+          <path d="M ${lx.toFixed(1)} ${(midY - 8).toFixed(1)} l -3.5 3 3.5 3"/>
+          <path d="M ${rx.toFixed(1)} ${(midY - 8).toFixed(1)} l 3.5 3 -3.5 3"/>
+          <path d="M ${lx.toFixed(1)} ${(midY + 12).toFixed(1)} l -3.5 3 3.5 3"/>
+          <path d="M ${rx.toFixed(1)} ${(midY + 12).toFixed(1)} l 3.5 3 -3.5 3"/>
+        </g>`;
     }
   }
 
-  const [lc1, lc2] = liquidColors(cfg);
+  // Crisp graduated millimeter ruler beside the beaker (0..80 mm) + L0 baseline mark
+  let rulerTicks = `<line x1="77" y1="${pBot}" x2="77" y2="${pBot - 92}" stroke="${tickInk}" stroke-width="0.9" opacity="0.7"/>`;
+  for (let mm = 0; mm <= 80; mm += 10) {
+    const ty = pBot - (mm / 68) * L0;
+    const major = mm % 20 === 0;
+    rulerTicks += `<line x1="77" y1="${ty.toFixed(1)}" x2="${major ? 83.5 : 80.5}" y2="${ty.toFixed(1)}" stroke="${tickInk}" stroke-width="${major ? 1 : 0.75}" opacity="0.78"/>`;
+    if (major && mm > 0) {
+      rulerTicks += `<text x="85.5" y="${(ty + 2.5).toFixed(1)}" font-size="6.4" font-family="IBM Plex Mono, monospace" fill="${tickInk}" opacity="0.82">${mm}</text>`;
+    }
+  }
+  // L0 initial length reference hairline
+  const l0Ref = `<line x1="${bX + 3}" y1="${pL0Y.toFixed(1)}" x2="79" y2="${pL0Y.toFixed(1)}" stroke="${dark ? 'rgba(226,240,245,0.45)' : 'rgba(51,65,85,0.42)'}" stroke-width="0.85" stroke-dasharray="2.5 2"/>` +
+    `<text x="81" y="${(pL0Y - 2).toFixed(1)}" font-size="6.6" font-weight="700" font-family="IBM Plex Mono, monospace" fill="${dark ? '#cbd5e1' : '#334155'}">L₀</text>`;
+
+  const beakerInnerPath = `M ${bX + 1.5} ${bTop + 2} L ${bX + 1.5} ${bBot - 9} Q ${bX + 1.5} ${bBot - 1.5} ${bX + 9} ${bBot - 1.5} L ${bX + bW - 9} ${bBot - 1.5} Q ${bX + bW - 1.5} ${bBot - 1.5} ${bX + bW - 1.5} ${bBot - 9} L ${bX + bW - 1.5} ${bTop + 2} Z`;
+  const beakerOuterPath = `M ${bX - 3} ${bTop} Q ${bX} ${bTop} ${bX} ${bTop + 5} L ${bX} ${bBot - 9} Q ${bX} ${bBot} ${bX + 9} ${bBot} L ${bX + bW - 9} ${bBot} Q ${bX + bW} ${bBot} ${bX + bW} ${bBot - 9} L ${bX + bW} ${bTop + 5} Q ${bX + bW} ${bTop} ${bX + bW + 3} ${bTop}`;
 
   return `<svg width="100%" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="liq_${cfg.id}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="${lc1}"/>
-      <stop offset="100%" stop-color="${lc2}"/>
+    <clipPath id="bclip_${id}"><path d="${beakerInnerPath}"/></clipPath>
+    <linearGradient id="liq_${id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${lp.top}"/>
+      <stop offset="48%" stop-color="${lp.mid}"/>
+      <stop offset="100%" stop-color="${lp.bot}"/>
     </linearGradient>
-    <clipPath id="clip_${cfg.id}">
-      <rect x="${tubeX}" y="${tubeTop}" width="${tubeW}" height="${tubeH}" rx="8"/>
-    </clipPath>
+    <linearGradient id="glass_${id}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="${dark ? 'rgba(186,230,253,0.22)' : 'rgba(148,184,212,0.28)'}"/>
+      <stop offset="16%" stop-color="${dark ? 'rgba(224,242,254,0.34)' : 'rgba(255,255,255,0.72)'}"/>
+      <stop offset="32%" stop-color="rgba(255,255,255,0.03)"/>
+      <stop offset="76%" stop-color="rgba(186,230,253,0.02)"/>
+      <stop offset="90%" stop-color="${dark ? 'rgba(186,230,253,0.20)' : 'rgba(255,255,255,0.48)'}"/>
+      <stop offset="100%" stop-color="${dark ? 'rgba(186,230,253,0.24)' : 'rgba(148,184,212,0.30)'}"/>
+    </linearGradient>
+    <linearGradient id="shine_${id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.75)"/>
+      <stop offset="70%" stop-color="rgba(255,255,255,0.24)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.02)"/>
+    </linearGradient>
+    <linearGradient id="pot_${id}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="${pLight}"/>
+      <stop offset="42%" stop-color="${pMid}"/>
+      <stop offset="100%" stop-color="${pDeep}"/>
+    </linearGradient>
   </defs>
-  <rect x="${tubeX}" y="${tubeTop}" width="${tubeW}" height="${tubeH}" rx="8"
-        fill="#10131c" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
-  <g clip-path="url(#clip_${cfg.id})">
-    <rect x="${tubeX}" y="${liquidTop.toFixed(1)}" width="${tubeW}" height="${liquidH.toFixed(1)}"
-          fill="url(#liq_${cfg.id})"/>
-    ${bubbles}
-    ${flowArrow}
+  <!-- Soft bench shadow -->
+  <ellipse cx="${bCx}" cy="${bBot + 6}" rx="28" ry="4.5" fill="${dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.12)'}"/>
+  <!-- Beaker back glass body -->
+  <path d="${beakerInnerPath}" fill="${dark ? 'rgba(186,230,253,0.05)' : 'rgba(255,255,255,0.68)'}"/>
+  <!-- Solution + potato strip clipped inside beaker -->
+  <g clip-path="url(#bclip_${id})">
+    <rect x="${bX}" y="${liquidTop.toFixed(1)}" width="${bW}" height="${(liquidH + 4).toFixed(1)}" fill="url(#liq_${id})"/>
+    ${soluteDots}
+    <!-- Submerged fibrous potato strip -->
+    <path d="${stripPath}" fill="url(#pot_${id})" stroke="${pStroke}" stroke-width="0.9"/>
+    <ellipse cx="${bCx}" cy="${(pTop + 1.5).toFixed(1)}" rx="${(potatoW / 2 - 1.2).toFixed(1)}" ry="2.2" fill="${pLight}" opacity="0.88"/>
+    ${fibers}
+    <rect x="${(pLeft + 2.2).toFixed(1)}" y="${(pTop + 4).toFixed(1)}" width="2.2" height="${Math.max(10, potatoH - 9).toFixed(1)}" rx="1.1" fill="rgba(255,255,255,0.34)"/>
+    ${flowVisual}
+    <!-- Curved translucent solution meniscus -->
+    <ellipse cx="${bCx}" cy="${liquidTop.toFixed(1)}" rx="${(bW / 2 - 1.5).toFixed(1)}" ry="4.4" fill="${lp.men}"/>
+    <path d="M ${(bX + 2.5).toFixed(1)} ${liquidTop.toFixed(1)} Q ${bCx} ${(liquidTop + 5.6).toFixed(1)} ${(bX + bW - 2.5).toFixed(1)} ${liquidTop.toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="1.2"/>
   </g>
-  <rect x="${(potatoCx - potatoW/2).toFixed(1)}" y="${potatoTop.toFixed(1)}"
-        width="${potatoW.toFixed(1)}" height="${potatoH.toFixed(1)}"
-        rx="3" fill="${potatoColor}" stroke="${potatoBorder}" stroke-width="0.8"/>
-  <rect x="${tubeX}" y="${tubeTop}" width="${tubeW}" height="${tubeH}" rx="8"
-        fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
-  <rect x="${tubeX - 2}" y="${tubeTop - 6}" width="${tubeW + 4}" height="8" rx="2"
-        fill="#1e2333" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+  <!-- Front specular glass sheen, volume graduations & flared rim -->
+  <path d="${beakerInnerPath}" fill="url(#glass_${id})"/>
+  <rect x="${bX + 5}" y="${bTop + 6}" width="5.5" height="${bH - 20}" rx="2.75" fill="url(#shine_${id})"/>
+  <line x1="${bX + bW - 4.5}" y1="${bTop + 10}" x2="${bX + bW - 4.5}" y2="${bBot - 14}" stroke="rgba(255,255,255,0.42)" stroke-width="1.1" stroke-linecap="round"/>
+  <g stroke="${dark ? 'rgba(186,230,253,0.42)' : 'rgba(71,85,105,0.34)'}" stroke-width="0.9">
+    <line x1="${bX + 4}" y1="${bBot - 40}" x2="${bX + 11}" y2="${bBot - 40}"/>
+    <line x1="${bX + 4}" y1="${bBot - 80}" x2="${bX + 13}" y2="${bBot - 80}"/>
+    <line x1="${bX + 4}" y1="${bBot - 120}" x2="${bX + 11}" y2="${bBot - 120}"/>
+  </g>
+  <path d="${beakerOuterPath}" fill="none" stroke="${glassStroke}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="${bX - 2}" y1="${bTop}" x2="${bX + bW + 2}" y2="${bTop}" stroke="${dark ? 'rgba(224,242,254,0.5)' : 'rgba(255,255,255,0.85)'}" stroke-width="1.2" stroke-linecap="round"/>
+  <!-- External mm ruler ticks & L0 marker -->
+  ${l0Ref}
+  ${rulerTicks}
 </svg>`;
 }
 
@@ -742,7 +983,7 @@ function renderTubes(t) {
     col.className = 'tube-col';
     col.innerHTML = `
       <div class="tube-name">${cfg.name}<br><span class="tube-conc">${cfg.conc}</span></div>
-      <div class="tube-svg-wrap" style="max-width:72px">${buildTubeSVG(cfg, t)}</div>
+      <div class="tube-svg-wrap" style="max-width:108px">${buildTubeSVG(cfg, t)}</div>
       <div class="stats-mini">
         <div class="stat-line"><span>質量</span><span class="${massClass}">${massSign}${massChange.toFixed(1)}%</span></div>
         <div class="stat-line"><span>長度</span><span class="${lenClass}">${lenSign}${lenChange.toFixed(1)}%</span></div>
@@ -767,12 +1008,196 @@ function renderInfo() {
   `).join('');
 }
 
+/* ── High-craft synchronized microscopic plant cell illustration ── */
+function renderCells(t) {
+  const box = document.getElementById('cellsRow');
+  if (!box) return;
+  const prog = ease(t);
+  const dark = document.documentElement.classList.contains('dark');
+  const ink = dark ? '#eaf5f8' : '#102536';
+  const mut = dark ? '#9db9c4' : '#4a5a70';
+  const titleCols = {
+    hypo: dark ? '#60a5fa' : '#1976d2',
+    iso: dark ? '#4ade80' : '#2e7d32',
+    hyper: dark ? '#fb923c' : '#e65100'
+  };
+
+  box.innerHTML = CONFIGS.map(cfg => {
+    const id = 'cell_' + cfg.id;
+    // Inner cell-wall cavity: x=19..197 (w=178), y=19..101 (h=82), center=(108, 60)
+    let mx = 20.5, my = 20.5, mw = 175, mh = 79;
+    let vx = 34, vy = 30, vw = 148, vh = 60;
+    let bow = 0; // concave plasmolysis inward bowing
+    let stateLabel = '平衡（臨界質壁分離前）', desc = '水分子進出速率相近，細胞膜貼近細胞壁。', gapNote = '';
+    let turgorArrows = '';
+    let extSoluteDots = '';
+
+    if (cfg.type === 'hypo') {
+      const b = 1.6 * prog;
+      mx = 19.5 - b * 0.25; my = 19.5 - b * 0.25; mw = 177 + b * 0.5; mh = 81 + b * 0.5;
+      vx = 30 - b * 1.5; vy = 26.5 - b * 1.1; vw = 156 + b * 3.0; vh = 67 + b * 2.2;
+      stateLabel = prog > 0.12 ? '膨脹（Turgid）' : '初始狀態';
+      desc = prog > 0.12 ? '水勢：外界 > 細胞液，水淨流入；細胞脹大產生膨壓 Ψₚ，受細胞壁支撐不破裂。' : '剛浸入蒸餾水，滲透開始進行。';
+      if (prog > 0.15) {
+        const aCol = dark ? '#bae6fd' : '#0369a1';
+        turgorArrows = `
+          <g stroke="${aCol}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="${(0.45 + 0.45 * prog).toFixed(2)}">
+            <path d="M 108 33 L 108 23 M 105 26 L 108 22.5 L 111 26"/>
+            <path d="M 108 87 L 108 97 M 105 94 L 108 97.5 L 111 94"/>
+            <path d="M 38 60 L 24 60 M 27.5 57 L 23.5 60 L 27.5 63"/>
+            <path d="M 178 60 L 192 60 M 188.5 57 L 192.5 60 L 188.5 63"/>
+          </g>`;
+      }
+    } else if (cfg.type === 'iso') {
+      mx = 21.5; my = 21.5; mw = 173; mh = 77;
+      vx = 37; vy = 31; vw = 142; vh = 58;
+      stateLabel = '等滲平衡（臨界質壁分離）';
+      desc = '水勢：外界 ≈ 細胞液，淨水流 ≈ 0；無顯著膨壓亦未質壁分離。';
+    } else {
+      const s = prog;
+      mx = 21 + s * 28; my = 21 + s * 13; mw = 174 - s * 56; mh = 78 - s * 26;
+      vx = mx + 12; vy = my + 9.5; vw = Math.max(42, mw - 24); vh = Math.max(22, mh - 19);
+      bow = s * 7.5;
+      stateLabel = s > 0.45 ? '質壁分離（Plasmolysed）' : s > 0.12 ? '質壁分離進行中' : '初始狀態';
+      desc = s > 0.12 ? '水勢：外界 < 細胞液，水淨流出；液泡縮小，細胞膜與細胞壁分離。' : '剛浸入 20% 蔗糖溶液。';
+      // Floating sucrose solute particles in the plasmolysis gap
+      if (s > 0.1) {
+        const pts = [[27,32],[34,54],[26,78],[38,91],[184,34],[189,62],[182,86],[106,24],[116,95],[70,25],[148,94]];
+        extSoluteDots = pts.map(([sx, sy], i) =>
+          `<circle cx="${sx}" cy="${sy}" r="${(1.1 + (i % 2) * 0.45).toFixed(2)}" fill="${dark ? 'rgba(254,215,170,0.45)' : 'rgba(194,65,12,0.34)'}"/>`
+        ).join('');
+      }
+      if (s > 0.22) {
+        const gx = (19 + mx) / 2;
+        gapNote = `<line x1="${gx.toFixed(1)}" y1="44" x2="48" y2="115" stroke="${dark ? '#fdba74' : '#c2410c'}" stroke-width="1.2" stroke-dasharray="2.5 2"/>
+          <circle cx="${gx.toFixed(1)}" cy="44" r="2.2" fill="${dark ? '#fdba74' : '#c2410c'}"/>
+          <text x="114" y="128" font-size="9.5" font-weight="700" fill="${dark ? '#fdba74' : '#c2410c'}" text-anchor="middle">空隙：充滿外界蔗糖溶液</text>`;
+      }
+    }
+
+    // Protoplast path (smooth rounded rectangle, softly bowing concave inward during plasmolysis)
+    const x1 = mx, y1 = my, x2 = mx + mw, y2 = my + mh;
+    const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+    const r = Math.min(16, mw * 0.16, mh * 0.24);
+    const protoPath = `M ${(x1 + r).toFixed(1)} ${y1.toFixed(1)} ` +
+      `Q ${cx.toFixed(1)} ${(y1 + bow * 0.55).toFixed(1)} ${(x2 - r).toFixed(1)} ${y1.toFixed(1)} ` +
+      `Q ${x2.toFixed(1)} ${y1.toFixed(1)} ${x2.toFixed(1)} ${(y1 + r).toFixed(1)} ` +
+      `Q ${(x2 - bow).toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${(y2 - r).toFixed(1)} ` +
+      `Q ${x2.toFixed(1)} ${y2.toFixed(1)} ${(x2 - r).toFixed(1)} ${y2.toFixed(1)} ` +
+      `Q ${cx.toFixed(1)} ${(y2 - bow * 0.55).toFixed(1)} ${(x1 + r).toFixed(1)} ${y2.toFixed(1)} ` +
+      `Q ${x1.toFixed(1)} ${y2.toFixed(1)} ${x1.toFixed(1)} ${(y2 - r).toFixed(1)} ` +
+      `Q ${(x1 + bow).toFixed(1)} ${cy.toFixed(1)} ${x1.toFixed(1)} ${(y1 + r).toFixed(1)} ` +
+      `Q ${x1.toFixed(1)} ${y1.toFixed(1)} ${(x1 + r).toFixed(1)} ${y1.toFixed(1)} Z`;
+
+    // Chloroplasts nestled inside the cytoplasm ring (move with retracting protoplast)
+    const cpDefs = [
+      { x: x1 + mw * 0.22, y: y1 + 5.2 + bow * 0.22, rot: -10 },
+      { x: x1 + mw * 0.74, y: y1 + 5.4 + bow * 0.22, rot: 12 },
+      { x: x1 + mw * 0.26, y: y2 - 5.2 - bow * 0.22, rot: 10 },
+      { x: x1 + mw * 0.72, y: y2 - 5.4 - bow * 0.22, rot: -12 },
+      { x: x1 + 6.4 + bow * 0.42, y: cy - 8, rot: 82 },
+      { x: x1 + 6.8 + bow * 0.42, y: cy + 12, rot: -76 }
+    ];
+    const chloroplasts = cpDefs.map(cp => `
+      <g transform="translate(${cp.x.toFixed(1)},${cp.y.toFixed(1)}) rotate(${cp.rot})">
+        <ellipse cx="0" cy="0" rx="5.8" ry="2.9" fill="url(#${id}_chl)" stroke="${dark ? '#14532d' : '#166534'}" stroke-width="0.7"/>
+        <line x1="-2.8" y1="0.3" x2="2.6" y2="0.3" stroke="rgba(20,83,45,0.45)" stroke-width="0.6"/>
+        <circle cx="-2.1" cy="-1.0" r="0.95" fill="rgba(255,255,255,0.75)"/>
+      </g>`).join('');
+
+    // Shaded purple nucleus tucked inside right-side cytoplasm band
+    const nucR = cfg.type === 'hyper' ? (5.8 - prog * 1.0) : 5.8;
+    const nucX = x2 - 7.5 - bow * 0.45;
+    const nucY = cy + 2;
+
+    // Vacuole gradient stops (luminous turgid aqua vs balanced vs deeper shrunken cobalt)
+    const vStops = cfg.type === 'hypo'
+      ? (dark ? ['#bae6fd', '#38bdf8', '#0369a1'] : ['#e0f7ff', '#7dd3fc', '#0284c7'])
+      : cfg.type === 'iso'
+        ? (dark ? ['#93c5fd', '#3b82f6', '#1d4ed8'] : ['#dbeafe', '#93c5fd', '#2563eb'])
+        : (dark ? ['#93c5fd', '#2563eb', '#1e3a8a'] : ['#bfdbfe', '#60a5fa', '#1d4ed8']);
+
+    const wallOuter1 = dark ? '#3b8652' : '#66bb6a';
+    const wallOuter2 = dark ? '#1f4f2f' : '#2e7d32';
+    const wallInner = dark ? '#2a633d' : '#a5d6a7';
+    const cavityBg = cfg.type === 'hyper'
+      ? `url(#${id}_ext)`
+      : (dark ? '#11212a' : '#eef5f0');
+
+    return `<div class="cell-card">
+      <div class="cell-state" style="color:${titleCols[cfg.type]}">${cfg.name} · ${stateLabel}</div>
+      <svg viewBox="0 0 216 136" xmlns="http://www.w3.org/2000/svg" aria-label="${cfg.name} ${stateLabel}">
+        <defs>
+          <filter id="${id}_sh" x="-10%" y="-10%" width="120%" height="125%">
+            <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="${dark ? '#000000' : '#0f172a'}" flood-opacity="${dark ? '0.45' : '0.12'}"/>
+          </filter>
+          <linearGradient id="${id}_wall" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${wallOuter1}"/>
+            <stop offset="100%" stop-color="${wallOuter2}"/>
+          </linearGradient>
+          <linearGradient id="${id}_ext" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${dark ? 'rgba(245,158,11,0.34)' : '#fef0d5'}"/>
+            <stop offset="100%" stop-color="${dark ? 'rgba(180,83,9,0.44)' : '#f8d29c'}"/>
+          </linearGradient>
+          <radialGradient id="${id}_cyto" cx="42%" cy="35%" r="72%">
+            <stop offset="0%" stop-color="${dark ? '#3d6b52' : '#d6f5d6'}"/>
+            <stop offset="100%" stop-color="${dark ? '#234233' : '#a8ddb5'}"/>
+          </radialGradient>
+          <radialGradient id="${id}_vac" cx="34%" cy="28%" r="75%">
+            <stop offset="0%" stop-color="${vStops[0]}"/>
+            <stop offset="52%" stop-color="${vStops[1]}"/>
+            <stop offset="100%" stop-color="${vStops[2]}"/>
+          </radialGradient>
+          <radialGradient id="${id}_chl" cx="32%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#a7f3d0"/>
+            <stop offset="48%" stop-color="#22c55e"/>
+            <stop offset="100%" stop-color="#14532d"/>
+          </radialGradient>
+          <radialGradient id="${id}_nuc" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#f3e8ff"/>
+            <stop offset="48%" stop-color="#9333ea"/>
+            <stop offset="100%" stop-color="#4c1d95"/>
+          </radialGradient>
+        </defs>
+        <!-- Layered bevelled cellulose cell wall -->
+        <g filter="url(#${id}_sh)">
+          <rect x="8" y="8" width="200" height="104" rx="16" fill="url(#${id}_wall)" stroke="${dark ? '#6ee7b7' : '#1b5e20'}" stroke-width="1.6"/>
+          <rect x="10.5" y="10.5" width="195" height="99" rx="14" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.1"/>
+          <rect x="14.5" y="14.5" width="187" height="91" rx="11.5" fill="${wallInner}" stroke="${dark ? '#4ade80' : '#2e7d32'}" stroke-width="1"/>
+          <!-- Inner cell cavity (translucent sucrose solution fills plasmolysis gap) -->
+          <rect x="19" y="19" width="178" height="82" rx="8.5" fill="${cavityBg}" stroke="${dark ? '#2e6a42' : '#4caf50'}" stroke-width="0.9"/>
+        </g>
+        ${extSoluteDots}
+        <!-- Glossy plasma membrane & shaded cytoplasm -->
+        <path d="${protoPath}" fill="url(#${id}_cyto)" stroke="${dark ? '#7dd3fc' : '#1565c0'}" stroke-width="2.1"/>
+        <!-- Luminous radial-gradient central vacuole -->
+        <rect x="${vx.toFixed(1)}" y="${vy.toFixed(1)}" width="${vw.toFixed(1)}" height="${vh.toFixed(1)}" rx="${Math.min(18, vh * 0.42).toFixed(1)}" fill="url(#${id}_vac)" stroke="${dark ? 'rgba(186,230,253,0.72)' : 'rgba(2,132,199,0.68)'}" stroke-width="1.25"/>
+        <!-- Turgid / vacuole specular highlight crescent -->
+        <ellipse cx="${(vx + vw * 0.28).toFixed(1)}" cy="${(vy + vh * 0.24).toFixed(1)}" rx="${Math.max(8, vw * 0.16).toFixed(1)}" ry="${Math.max(2.5, vh * 0.10).toFixed(1)}" transform="rotate(-8 ${(vx + vw * 0.28).toFixed(1)} ${(vy + vh * 0.24).toFixed(1)})" fill="rgba(255,255,255,${cfg.type === 'hypo' ? (0.34 + 0.24 * prog).toFixed(2) : cfg.type === 'hyper' ? '0.24' : '0.36'})"/>
+        ${turgorArrows}
+        <!-- Distinct botanical chloroplasts with specular dots -->
+        ${chloroplasts}
+        <!-- Shaded nucleus with nucleolus & highlight -->
+        <g>
+          <circle cx="${nucX.toFixed(1)}" cy="${nucY.toFixed(1)}" r="${nucR.toFixed(1)}" fill="url(#${id}_nuc)" stroke="${dark ? '#e9d5ff' : '#4c1d95'}" stroke-width="0.85"/>
+          <circle cx="${(nucX + 0.8).toFixed(1)}" cy="${(nucY + 0.8).toFixed(1)}" r="${(nucR * 0.36).toFixed(1)}" fill="#3b0764" opacity="0.72"/>
+          <circle cx="${(nucX - nucR * 0.35).toFixed(1)}" cy="${(nucY - nucR * 0.35).toFixed(1)}" r="1.2" fill="rgba(255,255,255,0.78)"/>
+        </g>
+        <text x="${(vx + vw / 2).toFixed(1)}" y="${(vy + vh / 2 + 3.5).toFixed(1)}" font-size="9.5" font-weight="700" fill="${ink}" text-anchor="middle">液泡</text>
+        ${gapNote || `<text x="108" y="128" font-size="8.5" fill="${mut}" text-anchor="middle">細胞壁 · 細胞膜 · 葉綠體 · 細胞核</text>`}
+      </svg>
+      <div class="cell-desc">${desc}</div>
+    </div>`;
+  }).join('');
+}
+
 /* ── Time sync ──────────────────────────────────── */
 function setTime(t) {
   currentTime = Math.min(Math.max(+t, 0), 60);
   document.getElementById('timeSlider').value = currentTime;
   document.getElementById('timeVal').textContent = currentTime.toFixed(currentTime % 1 ? 1 : 0) + ' min';
   renderTubes(currentTime);
+  renderCells(currentTime);
   chart.update('none');
 }
 

@@ -6,17 +6,33 @@
     <title>世界頂尖課堂專用：細胞分裂動態定量模擬器 (Mitosis & Meiosis Pro)</title>
     <style>
         :root {
-            --primary: #0f172a;
-            --secondary: #475569;
+            --primary-ink: #0f172a;
+            --secondary-btn: #475569;
             --accent: #2563eb;
             --success: #059669;
             --warning: #d97706;
             --bg: #f8fafc;
             --text: #1e293b;
             --panel: #ffffff;
+            --card-bg: #ffffff;
+            --card-border: #e2e8f0;
+            --muted-ink: #64748b;
+            --header-bg: #0f172a;
+        }
+        /* Dark mode fixes: ui-theme.css overrides --primary/--secondary to light ink */
+        html.dark {
+            --primary-ink: #edf6f7;
+            --secondary-btn: #334155;
+            --bg: #0c151c;
+            --text: #edf6f7;
+            --panel: #14232c;
+            --card-bg: #1a2c36;
+            --card-border: #2b414b;
+            --muted-ink: #a9c0c8;
+            --header-bg: #0b1a26;
         }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, 'Noto Sans TC', sans-serif;
             background-color: var(--bg);
             color: var(--text);
             margin: 0;
@@ -27,40 +43,49 @@
         .container {
             display: flex;
             flex-direction: column;
-            max-width: 1050px;
+            max-width: 1080px;
             width: 100%;
             background: var(--panel);
-            border-radius: 16px;
-            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+            border-radius: 18px;
+            box-shadow: 0 24px 48px rgba(15, 23, 42, 0.1), 0 2px 8px rgba(15, 23, 42, 0.04);
             overflow: hidden;
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--card-border);
+        }
+        html.dark .container {
+            box-shadow: 0 24px 48px rgba(2, 8, 16, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.08);
         }
         .header {
-            background-color: var(--primary);
-            color: white;
-            padding: 24px;
+            background: linear-gradient(135deg, #0b192c 0%, #102a46 55%, #0f2035 100%);
+            color: #f8fafc;
+            padding: 20px 24px;
             text-align: center;
-            border-bottom: 4px solid var(--accent);
+            border-bottom: 3px solid var(--accent);
+        }
+        html.dark .header {
+            background: linear-gradient(135deg, #07131e 0%, #0d2538 55%, #091a28 100%);
+            border-bottom-color: #38bdf8;
         }
         .header h1 {
             margin: 0 0 8px 0;
-            font-size: 26px;
+            font-size: 24px;
             letter-spacing: 0.5px;
             font-weight: 800;
+            color: #f8fafc;
         }
         .controls {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 12px;
-            padding: 16px;
+            gap: 8px;
+            padding: 14px 16px;
             background: #f1f5f9;
             flex-wrap: wrap;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid var(--card-border);
         }
+        html.dark .controls { background: #102029; border-color: #2b414b; }
         select, button {
-            padding: 10px 16px;
-            font-size: 15px;
+            padding: 8px 13px;
+            font-size: 14px;
             border: none;
             border-radius: 8px;
             cursor: pointer;
@@ -69,50 +94,56 @@
             transition: all 0.2s ease;
         }
         select {
-            background: white;
-            border: 2px solid #cbd5e1;
-            color: var(--primary);
+            background: var(--card-bg);
+            border: 2px solid var(--card-border);
+            color: var(--primary-ink);
         }
         select:focus { border-color: var(--accent); }
         button {
-            background: var(--secondary);
-            color: white;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            background: var(--secondary-btn);
+            color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
         }
         button:hover {
-            background: var(--primary);
+            filter: brightness(1.1);
             transform: translateY(-1px);
         }
         button#playBtn { background: var(--accent); }
         button#playBtn:hover { background: #1d4ed8; }
-        
+        button.toggle-btn { background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; }
+        button.toggle-btn.active { background: #059669; color: #fff; border-color: #047857; }
+        button.toggle-btn.warn-active { background: #dc2626; color: #fff; border-color: #b91c1c; }
+        html.dark button.toggle-btn { background: #1f3340; color: #edf6f7; border-color: #36505c; }
+        html.dark button.toggle-btn.active { background: #059669; color: #fff; border-color: #10b981; }
+        html.dark button.toggle-btn.warn-active { background: #dc2626; color: #fff; border-color: #f87171; }
+
         .main-content {
             display: flex;
             flex-direction: column;
-            padding: 24px;
-            gap: 20px;
+            padding: 20px 24px;
+            gap: 18px;
         }
         .info-panel {
-            background: #f8fafc;
+            background: var(--bg);
             border-left: 6px solid var(--accent);
-            padding: 18px 20px;
+            padding: 16px 20px;
             border-radius: 8px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--card-border);
             border-left-width: 6px;
         }
         .info-panel h2 {
             margin: 0 0 8px 0;
-            color: var(--primary);
-            font-size: 22px;
+            color: var(--primary-ink);
+            font-size: 21px;
             font-weight: 700;
         }
         .info-panel p {
-            margin: 0 0 16px 0;
+            margin: 0 0 14px 0;
             line-height: 1.6;
-            font-size: 15px;
-            color: #475569;
+            font-size: 14.5px;
+            color: var(--muted-ink);
         }
-        
+
         .dashboard {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -121,42 +152,54 @@
         }
         @media(max-width: 600px) { .dashboard { grid-template-columns: repeat(2, 1fr); } }
         .data-card {
-            background: white;
-            border: 1px solid #e2e8f0;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
             border-radius: 8px;
             padding: 12px 10px;
             text-align: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
             transition: all 0.3s;
         }
         .data-card .label {
             font-size: 12px;
-            color: #64748b;
+            color: var(--muted-ink);
             font-weight: 700;
             margin-bottom: 6px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.3px;
         }
         .data-card .value {
-            font-size: 22px;
+            font-size: 21px;
             font-weight: 800;
-            color: var(--primary);
+            color: var(--primary-ink);
+        }
+        .data-card .sub-note {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--muted-ink);
+            margin-top: 2px;
         }
         .data-card.highlight {
-            border-color: rgba(37, 99, 235, 0.3);
+            border-color: rgba(37, 99, 235, 0.4);
             background: #f0f7ff;
         }
-        .data-card.highlight .value { color: var(--accent); }
+        html.dark .data-card.highlight {
+            background: #132c44;
+            border-color: #3b82f6;
+        }
+        .data-card.highlight .value { color: #1d4ed8; }
+        html.dark .data-card.highlight .value { color: #7dd3fc; }
         .scope-badge {
-            font-size: 12px;
+            font-size: 11.5px;
             background: #e2e8f0;
-            color: #475569;
+            color: #334155;
             padding: 2px 6px;
             border-radius: 4px;
             display: inline-block;
             margin-bottom: 4px;
             font-weight: bold;
         }
+        html.dark .scope-badge { background: #263d4a; color: #cbd5e1; }
 
         .visualization-block {
             display: flex;
@@ -166,25 +209,50 @@
         }
         .canvas-container {
             flex: 3;
-            min-width: 500px;
+            min-width: 300px;
             display: flex;
+            align-items: center;
             justify-content: center;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            box-shadow: inset 0 4px 12px rgba(0,0,0,0.02);
+            background: radial-gradient(circle at 50% 50%, #f8fbff 0%, #eaf2fa 100%);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            box-shadow: inset 0 2px 14px rgba(15, 23, 42, 0.05), 0 6px 18px rgba(15, 23, 42, 0.05);
             overflow: hidden;
         }
         .chart-container {
             flex: 2;
-            min-width: 320px;
+            min-width: 280px;
             display: flex;
+            flex-direction: column;
+            align-items: center;
             justify-content: center;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            box-shadow: inset 0 4px 12px rgba(0,0,0,0.02);
+            background: linear-gradient(180deg, #ffffff 0%, #f6f9fd 100%);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.03), 0 6px 18px rgba(15, 23, 42, 0.05);
             overflow: hidden;
+            padding-top: 10px;
+        }
+        html.dark .canvas-container {
+            background: radial-gradient(circle at 50% 50%, #0e2030 0%, #07111a 100%);
+            border-color: #264154;
+            box-shadow: inset 0 0 36px rgba(2, 10, 20, 0.7), 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+        html.dark .chart-container {
+            background: linear-gradient(180deg, #10212d 0%, #0c1822 100%);
+            border-color: #264154;
+            box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+        }
+        .chart-mode-bar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 4px;
+            font-size: 12px;
+        }
+        .chart-mode-bar button {
+            padding: 4px 10px;
+            font-size: 12px;
+            border-radius: 999px;
         }
         canvas {
             display: block;
@@ -198,6 +266,7 @@
             border-radius: 3px;
             overflow: hidden;
         }
+        html.dark .progress-bar { background: #263d4a; }
         .progress-fill {
             height: 100%;
             background: var(--accent);
@@ -207,13 +276,13 @@
         .legend {
             display: flex;
             justify-content: center;
-            gap: 24px;
+            gap: 20px;
             padding: 14px;
-            background: #f8fafc;
-            border-top: 1px solid #e2e8f0;
+            background: var(--bg);
+            border-top: 1px solid var(--card-border);
             font-size: 13px;
             font-weight: 600;
-            color: #64748b;
+            color: var(--muted-ink);
             flex-wrap: wrap;
         }
         .legend-item { display: flex; align-items: center; gap: 8px; }
@@ -221,7 +290,7 @@
     </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
+<link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 </head>
 <body>
 
@@ -230,7 +299,7 @@
         <h1>細胞分裂科學模擬與定量分析儀表板</h1>
         <p style="margin:0; opacity:0.9; font-size:14px; font-weight:500;">高級生物學演示：二倍體動物細胞 (2n=8) 的精確定量動態與細胞力學</p>
     </div>
-    
+
     <div class="controls">
         <select id="modeSelect">
             <option value="mitosis">有絲細胞分裂 (Mitosis)</option>
@@ -243,6 +312,8 @@
         <button id="autoPlayBtn">⏯ 自動播放</button>
         <button id="resetBtn">🔄 重置</button>
         <button id="indepAssortBtn" style="display:none; background:#059669;">🔀 獨立分配</button>
+        <button id="cellTypeBtn" class="toggle-btn">🐾 動物細胞（膜內陷）</button>
+        <button id="nonDisjBtn" class="toggle-btn">⚠️ 染色體不分離：關</button>
     </div>
 
     <div class="main-content">
@@ -250,7 +321,7 @@
             <h2 id="stageName">載入中...</h2>
             <p id="stageDesc">載入中...</p>
             <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-            
+
             <div class="dashboard">
                 <div class="data-card highlight">
                     <div class="scope-badge" id="lblPloidyScope">每個細胞單元</div>
@@ -274,21 +345,26 @@
                 </div>
             </div>
         </div>
-        
+
         <div class="visualization-block">
             <div class="canvas-container">
                 <canvas id="simCanvas" width="900" height="600"></canvas>
             </div>
             <div class="chart-container">
-                <canvas id="chartCanvas" width="450" height="600"></canvas>
+                <div class="chart-mode-bar">
+                    <button id="chartPerNucleusBtn" class="toggle-btn active">每個細胞核</button>
+                    <button id="chartWholeCellBtn" class="toggle-btn">整個細胞總量</button>
+                </div>
+                <canvas id="chartCanvas" width="450" height="580"></canvas>
             </div>
         </div>
     </div>
-    
+
     <div class="legend">
-        <div class="legend-item"><div class="legend-color" style="background: #e63946;"></div> 父源染色體</div>
-        <div class="legend-item"><div class="legend-color" style="background: #457b9d;"></div> 母源染色體</div>
-        <div class="legend-item"><div class="legend-color" style="background: #f59e0b;"></div> 中心體</div>
+        <div class="legend-item"><div class="legend-color" style="background: linear-gradient(135deg, #f87171 0%, #dc2626 55%, #991b1b 100%); box-shadow: inset 0 1px 1px rgba(255,255,255,0.45);"></div> 父源染色體</div>
+        <div class="legend-item"><div class="legend-color" style="background: linear-gradient(135deg, #7dd3fc 0%, #3b82f6 55%, #1d4ed8 100%); box-shadow: inset 0 1px 1px rgba(255,255,255,0.45);"></div> 母源染色體</div>
+        <div class="legend-item"><div class="legend-color" style="background: radial-gradient(circle, #fef08a 0%, #f59e0b 55%, rgba(245,158,11,0.2) 100%); border-radius: 50%;"></div> 中心體（星狀體）</div>
+        <div class="legend-item"><div class="legend-color" style="background: rgba(56,189,248,0.65); height: 3px; width: 18px; border-radius: 2px;"></div> 紡錘絲微管</div>
         <div class="legend-item"><div class="legend-color" style="border: 2px dashed #2563eb; height:0; width:16px;"></div> DNA 實時曲線</div>
     </div>
 </div>
@@ -304,6 +380,7 @@
     ];
 
     const meiosisStages = [
+        { name: "間期 (Interphase)", desc: "細胞於 G1、S 及 G2 期準備減數分裂。S 期完成 DNA 複製（2.0C → 4.0C），遺傳物質仍呈鬆散染色質狀態（光鏡下未能辨認單條染色體，但實際仍有 2n=8 條）。", scope: "單個細胞", ploidy: "2n", chrom: 8, chromatid: 16, dna: "4.0C" },
         { name: "第一次減數分裂 - 前期 I", desc: "染色質凝縮成為可見染色體。同源染色體配對 (聯會)。非姊妹染色單體之間發生互換，形成交叉 (Chiasmata)。核膜消失。", scope: "單個細胞", ploidy: "2n", chrom: 8, chromatid: 16, dna: "4.0C" },
         { name: "第一次減數分裂 - 中期 I", desc: "同源染色體成對排列在細胞中央 (赤道)。紡錘絲單極附著於同源染色體的著絲點外側。同源染色體朝向兩極的排列是完全隨機的。", scope: "單個細胞", ploidy: "2n", chrom: 8, chromatid: 16, dna: "4.0C" },
         { name: "第一次減數分裂 - 後期 I", desc: "同源染色體分離，移向細胞兩極。注意：着絲點未分裂，姊妹染色單體仍相連，染色單體數維持不變 (16)。", scope: "單個細胞內", ploidy: "2n", chrom: 8, chromatid: 16, dna: "4.0C" },
@@ -320,17 +397,44 @@
     const ctx = canvas.getContext('2d');
     const chartCanvas = document.getElementById('chartCanvas');
     const chartCtx = chartCanvas.getContext('2d');
-    
+
+    const SIM_W = 900, SIM_H = 600;
+    const CHART_W = 450, CHART_H = 580;
+
+    function syncCanvasDPR() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        [
+            [canvas, ctx, SIM_W, SIM_H],
+            [chartCanvas, chartCtx, CHART_W, CHART_H]
+        ].forEach(([cv, context, w, h]) => {
+            const targetW = Math.round(w * dpr);
+            const targetH = Math.round(h * dpr);
+            if (cv.width !== targetW || cv.height !== targetH) {
+                cv.width = targetW;
+                cv.height = targetH;
+            }
+            cv.style.width = w + 'px';
+            cv.style.maxWidth = '100%';
+            cv.style.height = 'auto';
+            context.setTransform(dpr, 0, 0, dpr, 0, 0);
+        });
+    }
+    syncCanvasDPR();
+    window.addEventListener('resize', syncCanvasDPR);
+
     let currentMode = 'mitosis';
     let currentStages = mitosisStages;
     let stageIndex = 0;
     let progress = 0;
     let isPlaying = false;
-    let isAutoPlaying = false; 
+    let isAutoPlaying = false;
     let lastTime = 0;
+    let cellType = 'animal';          // 'animal' (細胞膜內陷) | 'plant' (細胞板)
+    let nonDisjunction = false;       // 染色體不分離示範
+    let dnaChartMode = 'perNucleus';  // 'perNucleus' | 'wholeCell'
 
     const cRed = '#e63946', cBlue = '#457b9d';
-    const cx = 450, cy = 300; 
+    const cx = 450, cy = 300;
 
     const mitoChroms = [
         { size: 34, col: cRed,  initX: cx-30, initY: cy-40,  targetX: cx-60 },
@@ -371,14 +475,41 @@
             currentStages = currentMode === 'mitosis' ? mitosisStages : meiosisStages;
             reset();
         });
-        
+
         document.getElementById('playBtn').onclick = () => { isPlaying = true; isAutoPlaying = false; resetAutoBtn(); };
         document.getElementById('pauseBtn').onclick = () => { isPlaying = false; isAutoPlaying = false; resetAutoBtn(); };
         document.getElementById('prevBtn').onclick = () => { if (stageIndex > 0) { stageIndex--; progress = 0; isPlaying = false; isAutoPlaying = false; resetAutoBtn(); updateUI(); } };
         document.getElementById('nextBtn').onclick = () => { if (stageIndex < currentStages.length - 1) { stageIndex++; progress = 0; isPlaying = false; isAutoPlaying = false; resetAutoBtn(); updateUI(); } };
         document.getElementById('resetBtn').onclick = reset;
         document.getElementById('indepAssortBtn').onclick = shuffleIndependentAssortment;
-        
+
+        const cellTypeBtn = document.getElementById('cellTypeBtn');
+        cellTypeBtn.onclick = () => {
+            cellType = cellType === 'animal' ? 'plant' : 'animal';
+            cellTypeBtn.textContent = cellType === 'animal' ? '🐾 動物細胞（膜內陷）' : '🌱 植物細胞（細胞板）';
+            cellTypeBtn.classList.toggle('active', cellType === 'plant');
+            updateUI();
+        };
+        const nonDisjBtn = document.getElementById('nonDisjBtn');
+        nonDisjBtn.onclick = () => {
+            nonDisjunction = !nonDisjunction;
+            nonDisjBtn.textContent = nonDisjunction ? '⚠️ 染色體不分離：開' : '⚠️ 染色體不分離：關';
+            nonDisjBtn.classList.toggle('warn-active', nonDisjunction);
+            updateUI();
+        };
+        const perNucBtn = document.getElementById('chartPerNucleusBtn');
+        const wholeBtn = document.getElementById('chartWholeCellBtn');
+        perNucBtn.onclick = () => {
+            dnaChartMode = 'perNucleus';
+            perNucBtn.classList.add('active'); wholeBtn.classList.remove('active');
+            updateUI();
+        };
+        wholeBtn.onclick = () => {
+            dnaChartMode = 'wholeCell';
+            wholeBtn.classList.add('active'); perNucBtn.classList.remove('active');
+            updateUI();
+        };
+
         document.getElementById('autoPlayBtn').onclick = () => {
             isAutoPlaying = !isAutoPlaying;
             if (isAutoPlaying) {
@@ -387,7 +518,7 @@
                 }
                 isPlaying = true;
                 document.getElementById('autoPlayBtn').innerText = '⏹ 停止自動';
-                document.getElementById('autoPlayBtn').style.background = '#e63946'; 
+                document.getElementById('autoPlayBtn').style.background = '#e63946';
             } else {
                 isPlaying = false;
                 resetAutoBtn();
@@ -404,9 +535,9 @@
         if(btn) { btn.innerText = '⏯ 自動播放'; btn.style.background = ''; }
     }
 
-    function reset() { 
-        stageIndex = 0; progress = 0; isPlaying = false; isAutoPlaying = false; 
-        
+    function reset() {
+        stageIndex = 0; progress = 0; isPlaying = false; isAutoPlaying = false;
+
         if (currentMode === 'meiosis') {
             for(let i=0; i<meioChroms.length; i+=2) {
                 let swap = Math.random() > 0.5;
@@ -418,61 +549,81 @@
         }
 
         resetAutoBtn();
-        updateUI(); 
+        updateUI();
     }
-    
+
+    // 統一計算目前階段的 DNA 相對含量，確保儀表板讀數與曲線圖完全一致
+    function getCurrentDnaVal() {
+        const stage = currentStages[stageIndex];
+        if (stageIndex === 0) {
+            if (progress < 0.25) return 2.0;
+            if (progress < 0.75) return 2.0 + ((progress - 0.25) / 0.5) * 2.0;
+            return 4.0;
+        }
+        if (stage.name.includes("胞質分裂")) {
+            if (currentMode === 'mitosis') {
+                return dnaChartMode === 'perNucleus' ? 2.0 : (progress < 0.99 ? 4.0 : 2.0);
+            }
+            if (stageIndex === 5) {
+                return dnaChartMode === 'perNucleus' ? 2.0 : (progress < 0.99 ? 4.0 : 2.0);
+            }
+            if (stageIndex === 10) {
+                return dnaChartMode === 'perNucleus' ? 1.0 : (progress < 0.99 ? 2.0 : 1.0);
+            }
+        }
+        if (dnaChartMode === 'perNucleus') {
+            if (currentMode === 'mitosis' && stageIndex === 4) return 2.0;
+            if (currentMode === 'meiosis' && stageIndex === 4) return 2.0;
+            if (currentMode === 'meiosis' && stageIndex === 9) return 1.0;
+        }
+        return parseFloat(stage.dna);
+    }
+
     function updateUI() {
         const stage = currentStages[stageIndex];
-        document.getElementById('stageName').innerText = stage.name;
-        document.getElementById('stageDesc').innerText = stage.desc;
+        document.getElementById('stageName').innerText = stage.name + (nonDisjunction && currentMode === 'meiosis' && stageIndex >= 4 ? '（不分離異常）' : '');
+        let desc = stage.desc;
+        if (nonDisjunction && currentMode === 'meiosis' && stageIndex >= 4) {
+            desc += ' ⚠️ 非分離示範：最大一對同源染色體在後期 I 未能分離，同時移向左側，導致產生非整倍體配子 (n+1 = 5 條 及 n−1 = 3 條)！';
+        }
+        document.getElementById('stageDesc').innerText = desc;
         document.getElementById('progressFill').style.width = (progress * 100) + '%';
-        
-        let currentDnaText = stage.dna;
+
+        const dnaVal = getCurrentDnaVal();
+        let currentDnaText = dnaVal.toFixed(1) + 'C';
+        let chromNote = '';
+        let chromatidNote = '';
         let currentChrom = stage.chrom;
         let currentChromatid = stage.chromatid;
-        
-        let isChromatin = false;
-        if (currentMode === 'mitosis') {
-            isChromatin = stage.name.includes("間期") || stage.name.includes("末期") || stage.name.includes("胞質分裂");
-        } else {
-            isChromatin = stage.name.includes("間期") || stage.name.includes("末期 II") || stage.name.includes("胞質分裂 II");
-        }
+        let ploidyText = stage.ploidy;
 
         if (stageIndex === 0) {
-            if (progress < 0.25) { 
-                currentDnaText = "2.0C";
-            } else if (progress < 0.75) { 
-                let sProgress = (progress - 0.25) / 0.5;
-                currentDnaText = (2 + sProgress * 2).toFixed(1) + 'C';
-            } else { 
-                currentDnaText = "4.0C";
-            }
-        } 
-        else if (stage.name.includes("胞質分裂") && progress < 1.0) {
-            if (currentMode === 'mitosis') {
-                currentDnaText = '4.0C';
-            } else {
-                if (stageIndex === 5) { 
-                    currentDnaText = '4.0C';
-                } else if (stageIndex === 10) { 
-                    currentDnaText = '2.0C';
-                }
+            currentChromatid = progress < 0.25 ? 0 : (progress < 0.75 ? '複製中' : 16);
+            chromNote = '染色質狀態（光鏡下未能分辨）';
+            chromatidNote = progress < 0.25 ? 'G1 未複製' : 'DNA 複製中/已完成';
+        } else if (stage.name.includes("末期 II") || stage.name.includes("胞質分裂 II") || (currentMode === 'mitosis' && (stage.name.includes("末期") || stage.name.includes("胞質分裂")))) {
+            chromNote = '解螺旋回染色質（仍含此數目）';
+        }
+
+        if (nonDisjunction && currentMode === 'meiosis') {
+            if (stageIndex === 5 || stageIndex === 6 || stageIndex === 7) {
+                currentChrom = '5 / 3';
+                currentChromatid = '10 / 6';
+                ploidyText = 'n+1 / n−1';
+            } else if (stageIndex >= 8) {
+                currentChrom = stageIndex === 10 ? '5 / 3' : '10 / 6';
+                currentChromatid = '0';
+                ploidyText = 'n+1 / n−1';
             }
         }
 
-        if (isChromatin) {
-            let invisibleText = "0 <span style='font-size:14px; font-weight:normal; color:#64748b;'> (不可見)</span>";
-            currentChrom = invisibleText;
-            currentChromatid = invisibleText;
-        }
-
-        document.getElementById('valPloidy').innerText = stage.ploidy;
-        document.getElementById('valChrom').innerHTML = currentChrom;
-        document.getElementById('valChromatid').innerHTML = currentChromatid;
-        document.getElementById('valDNA').innerText = currentDnaText;
+        document.getElementById('valPloidy').innerText = ploidyText;
+        document.getElementById('valChrom').innerHTML = currentChrom + (chromNote ? `<span class="sub-note">${chromNote}</span>` : '');
+        document.getElementById('valChromatid').innerHTML = currentChromatid + (chromatidNote ? `<span class="sub-note">${chromatidNote}</span>` : '');
+        document.getElementById('valDNA').innerHTML = currentDnaText + `<span class="sub-note">${dnaChartMode === 'perNucleus' ? '每個細胞核' : '胞質未完全切開前計整細胞'}</span>`;
 
         const labels = ['lblPloidyScope', 'lblChromScope', 'lblChromatidScope', 'lblDNAScope'];
-        labels.forEach(id => { document.getElementById(id).innerText = stage.scope; });
+        labels.forEach(id => { document.getElementById(id).innerText = (id === 'lblDNAScope' && dnaChartMode === 'perNucleus') ? '每個細胞核' : stage.scope; });
 
         let indepBtn = document.getElementById('indepAssortBtn');
         if (indepBtn) {
@@ -486,100 +637,534 @@
         lastTime = timestamp;
 
         if (isPlaying) {
-            progress += dt * 0.25; 
-            if (progress >= 1.0) { 
-                progress = 1.0; 
+            progress += dt * 0.25;
+            if (progress >= 1.0) {
+                progress = 1.0;
                 if (isAutoPlaying && stageIndex < currentStages.length - 1) {
                     stageIndex++;
-                    progress = 0; 
+                    progress = 0;
                 } else {
-                    isPlaying = false; 
+                    isPlaying = false;
                     if (isAutoPlaying) {
-                        isAutoPlaying = false; 
+                        isAutoPlaying = false;
                         resetAutoBtn();
                     }
                 }
             }
             updateUI();
         }
-        renderSimulation(); 
-        renderDNAChart(); 
+        renderSimulation();
+        renderDNAChart();
         requestAnimationFrame(loop);
     }
 
     function lerp(a, b, t) { return a + (b - a) * t; }
 
+    const isDarkMode = () => document.documentElement.classList.contains('dark');
+
+    const chromPalette = {
+        [cRed]:  { hi: '#fca5a5', light: '#f87171', mid: '#e11d48', dark: '#9f1239', band: 'rgba(69, 10, 10, 0.38)', glow: 'rgba(244, 63, 94, 0.42)' },
+        [cBlue]: { hi: '#bae6fd', light: '#60a5fa', mid: '#2563eb', dark: '#1e3a8a', band: 'rgba(15, 23, 42, 0.42)', glow: 'rgba(56, 189, 248, 0.42)' }
+    };
+
+    // 確定性細胞質微粒（營造螢光/暗視野顯微質感，避免每幀閃爍）
+    const cytoSpecs = Array.from({ length: 28 }, (_, i) => {
+        const a = (i * 2.39996) % (Math.PI * 2);
+        const dist = 0.18 + ((i * 37) % 74) / 100;
+        return { a, dist, r: 1.4 + (i % 4) * 0.75, alpha: 0.14 + (i % 3) * 0.08 };
+    });
+
+    function drawMicroscopyBackdrop() {
+        const dark = isDarkMode();
+        const bg = ctx.createRadialGradient(cx, cy, 40, cx, cy, 520);
+        if (dark) {
+            bg.addColorStop(0, '#102435');
+            bg.addColorStop(0.58, '#0b1824');
+            bg.addColorStop(1, '#060d15');
+        } else {
+            bg.addColorStop(0, '#ffffff');
+            bg.addColorStop(0.65, '#f2f7fc');
+            bg.addColorStop(1, '#e3edf7');
+        }
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, SIM_W, SIM_H);
+
+        // 極淡顯微鏡目鏡同心圓與十字準星
+        ctx.save();
+        ctx.strokeStyle = dark ? 'rgba(125, 211, 252, 0.06)' : 'rgba(37, 99, 235, 0.05)';
+        ctx.lineWidth = 1;
+        [185, 255].forEach(rad => {
+            ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+        });
+        ctx.setLineDash([4, 8]);
+        ctx.beginPath();
+        ctx.moveTo(cx - 270, cy); ctx.lineTo(cx + 270, cy);
+        ctx.moveTo(cx, cy - 220); ctx.lineTo(cx, cy + 220);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function drawCytoplasmSpecs(x, y, r, rxScale = 1, ryScale = 1) {
+        const dark = isDarkMode();
+        ctx.save();
+        cytoSpecs.forEach(s => {
+            const sx = x + Math.cos(s.a) * r * s.dist * rxScale;
+            const sy = y + Math.sin(s.a) * r * s.dist * ryScale;
+            ctx.fillStyle = dark
+                ? `rgba(125, 211, 252, ${s.alpha * 0.65})`
+                : `rgba(59, 130, 246, ${s.alpha * 0.35})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+            ctx.fill();
+        });
+        ctx.restore();
+    }
+
     function drawCentrosome(x, y) {
-        ctx.fillStyle = '#f59e0b';
-        ctx.beginPath(); ctx.arc(x-5, y, 4, 0, Math.PI*2); ctx.fill();
-        ctx.beginPath(); ctx.arc(x+5, y, 4, 0, Math.PI*2); ctx.fill();
+        const dark = isDarkMode();
+        if (cellType === 'plant') {
+            // 高等植物細胞無中心粒，僅以極區微管組織中心 (MTOC) 淡光暈標示
+            ctx.save();
+            const g = ctx.createRadialGradient(x, y, 0, x, y, 22);
+            g.addColorStop(0, dark ? 'rgba(74, 222, 128, 0.35)' : 'rgba(22, 163, 74, 0.22)');
+            g.addColorStop(1, 'rgba(34, 197, 94, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.ellipse(x, y, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+            return;
+        }
+        ctx.save();
+        // 星狀體 (Aster) 放射微管與柔和光暈
+        const aura = ctx.createRadialGradient(x, y, 1, x, y, 26);
+        aura.addColorStop(0, 'rgba(254, 240, 138, 0.92)');
+        aura.addColorStop(0.28, 'rgba(245, 158, 11, 0.52)');
+        aura.addColorStop(0.68, 'rgba(245, 158, 11, 0.14)');
+        aura.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath(); ctx.arc(x, y, 26, 0, Math.PI * 2); ctx.fill();
+
+        const rays = 12;
+        for (let i = 0; i < rays; i++) {
+            const ang = (i / rays) * Math.PI * 2;
+            const len = (i % 2 === 0) ? 21 : 14;
+            const rg = ctx.createLinearGradient(x, y, x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+            rg.addColorStop(0, dark ? 'rgba(254, 240, 138, 0.85)' : 'rgba(217, 119, 6, 0.72)');
+            rg.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            ctx.strokeStyle = rg;
+            ctx.lineWidth = i % 2 === 0 ? 1.25 : 0.9;
+            ctx.beginPath();
+            ctx.moveTo(x + Math.cos(ang) * 4, y + Math.sin(ang) * 4);
+            ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+            ctx.stroke();
+        }
+
+        // 成對互相垂直的圓柱狀中心粒
+        [[-4.5, 0, 0.2], [4.5, 0, -1.35]].forEach(([ox, oy, rot]) => {
+            ctx.save();
+            ctx.translate(x + ox, y + oy);
+            ctx.rotate(rot);
+            const cg = ctx.createLinearGradient(-3.5, -2.2, 3.5, 2.2);
+            cg.addColorStop(0, '#fef08a');
+            cg.addColorStop(0.5, '#f59e0b');
+            cg.addColorStop(1, '#b45309');
+            ctx.fillStyle = cg;
+            ctx.strokeStyle = dark ? '#fffbeb' : '#78350f';
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            ctx.roundRect(-4.2, -2.2, 8.4, 4.4, 1.5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        });
+        ctx.restore();
+    }
+
+    function drawSpindleFiber(x1, y1, x2, y2, curveSign = 0, highlight = false) {
+        const dark = isDarkMode();
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        const bow = curveSign * Math.min(26, len * 0.16);
+        const cpx = mx + nx * bow;
+        const cpy = my + ny * bow;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        // 外層螢光暈染
+        ctx.strokeStyle = highlight
+            ? (dark ? 'rgba(251, 191, 36, 0.22)' : 'rgba(217, 119, 6, 0.16)')
+            : (cellType === 'plant'
+                ? (dark ? 'rgba(74, 222, 128, 0.22)' : 'rgba(22, 163, 74, 0.14)')
+                : (dark ? 'rgba(56, 189, 248, 0.2)' : 'rgba(37, 99, 235, 0.12)'));
+        ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cpx, cpy, x2, y2); ctx.stroke();
+
+        // 內層精細微管絲
+        ctx.strokeStyle = highlight
+            ? (dark ? 'rgba(253, 224, 71, 0.65)' : 'rgba(217, 119, 6, 0.55)')
+            : (cellType === 'plant'
+                ? (dark ? 'rgba(134, 239, 172, 0.55)' : 'rgba(21, 128, 61, 0.36)')
+                : (dark ? 'rgba(186, 230, 253, 0.56)' : 'rgba(37, 99, 235, 0.34)'));
+        ctx.lineWidth = 1.05;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cpx, cpy, x2, y2); ctx.stroke();
+        ctx.restore();
+    }
+
+    function drawPolarMicrotubules(x1, y1, x2, y2, spread = 46) {
+        const dark = isDarkMode();
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        ctx.save();
+        ctx.strokeStyle = cellType === 'plant'
+            ? (dark ? 'rgba(134, 239, 172, 0.12)' : 'rgba(22, 163, 74, 0.1)')
+            : (dark ? 'rgba(125, 211, 252, 0.12)' : 'rgba(59, 130, 246, 0.08)');
+        ctx.lineWidth = 1;
+        [-1, -0.55, 0.55, 1].forEach(f => {
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.quadraticCurveTo(mx + nx * spread * f, my + ny * spread * f, x2, y2);
+            ctx.stroke();
+        });
+        ctx.restore();
     }
 
     function drawNucleus(x, y, r, alpha) {
         if (alpha <= 0) return;
+        const dark = isDarkMode();
         ctx.save(); ctx.globalAlpha = alpha;
-        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2);
-        ctx.fillStyle = 'rgba(241, 245, 249, 0.7)'; ctx.fill();
-        ctx.setLineDash([5, 5]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
+
+        // 核質半透明徑向漸層
+        const ng = ctx.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.1, x, y, r);
+        if (dark) {
+            ng.addColorStop(0, 'rgba(56, 189, 248, 0.18)');
+            ng.addColorStop(0.7, 'rgba(30, 58, 138, 0.24)');
+            ng.addColorStop(1, 'rgba(15, 23, 42, 0.36)');
+        } else {
+            ng.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+            ng.addColorStop(0.65, 'rgba(219, 234, 254, 0.55)');
+            ng.addColorStop(1, 'rgba(191, 219, 254, 0.65)');
+        }
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = ng; ctx.fill();
+
+        // 核仁淡暈
+        const nl = ctx.createRadialGradient(x + r * 0.22, y - r * 0.18, 1, x + r * 0.22, y - r * 0.18, r * 0.26);
+        nl.addColorStop(0, dark ? 'rgba(165, 180, 252, 0.4)' : 'rgba(99, 102, 241, 0.22)');
+        nl.addColorStop(1, 'rgba(99, 102, 241, 0)');
+        ctx.fillStyle = nl;
+        ctx.beginPath(); ctx.arc(x + r * 0.22, y - r * 0.18, r * 0.26, 0, Math.PI * 2); ctx.fill();
+
+        // 雙層核膜（具核孔虛線質感）
+        ctx.setLineDash([7, 4]);
+        ctx.strokeStyle = dark ? 'rgba(147, 197, 253, 0.65)' : 'rgba(71, 85, 105, 0.55)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.setLineDash([4, 6]);
+        ctx.strokeStyle = dark ? 'rgba(56, 189, 248, 0.3)' : 'rgba(148, 163, 184, 0.5)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(x, y, r - 3.5, 0.2, Math.PI * 2 + 0.2); ctx.stroke();
         ctx.restore();
     }
 
     function drawChromatinDiffuse(x, y, alpha, scale = 1) {
         if (alpha <= 0) return;
-        ctx.save(); ctx.globalAlpha = alpha; ctx.lineWidth = 1.2;
-        ctx.strokeStyle = cRed; ctx.beginPath();
-        ctx.moveTo(x + chromatinPoints[0].x * scale, y + chromatinPoints[0].y * scale);
-        for(let i=1; i<20; i++) ctx.lineTo(x + chromatinPoints[i].x * scale, y + chromatinPoints[i].y * scale);
-        ctx.stroke();
-        ctx.strokeStyle = cBlue; ctx.beginPath();
-        ctx.moveTo(x + chromatinPoints[20].x * scale, y + chromatinPoints[20].y * scale);
-        for(let i=21; i<40; i++) ctx.lineTo(x + chromatinPoints[i].x * scale, y + chromatinPoints[i].y * scale);
-        ctx.stroke();
+        const dark = isDarkMode();
+        ctx.save(); ctx.globalAlpha = alpha;
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+        const drawStrand = (startIdx, count, stroke, glow) => {
+            ctx.beginPath();
+            ctx.moveTo(x + chromatinPoints[startIdx].x * scale, y + chromatinPoints[startIdx].y * scale);
+            for (let i = 1; i < count - 1; i++) {
+                const p0 = chromatinPoints[startIdx + i];
+                const p1 = chromatinPoints[startIdx + i + 1];
+                const mx = x + ((p0.x + p1.x) / 2) * scale;
+                const my = y + ((p0.y + p1.y) / 2) * scale;
+                ctx.quadraticCurveTo(x + p0.x * scale, y + p0.y * scale, mx, my);
+            }
+            const last = chromatinPoints[startIdx + count - 1];
+            ctx.lineTo(x + last.x * scale, y + last.y * scale);
+            ctx.strokeStyle = glow; ctx.lineWidth = 3.6; ctx.stroke();
+            ctx.strokeStyle = stroke; ctx.lineWidth = 1.35; ctx.stroke();
+        };
+
+        drawStrand(0, 20, dark ? '#fb7185' : '#e11d48', dark ? 'rgba(244,63,94,0.2)' : 'rgba(225,29,72,0.12)');
+        drawStrand(20, 20, dark ? '#7dd3fc' : '#2563eb', dark ? 'rgba(56,189,248,0.2)' : 'rgba(37,99,235,0.12)');
         ctx.restore();
     }
 
-    function drawPeanut(x, y, r, p, vertical) {
-        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3;
-        if (p === 0) {
-            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    function drawCellShellPath(x, y, r, p, vertical) {
+        ctx.beginPath();
+        if (p <= 0) {
+            ctx.arc(x, y, r, 0, Math.PI * 2);
         } else {
-            ctx.beginPath();
-            let pinch = p * r * 0.85; 
-            let stretch = p * r * 0.15; 
-            if (vertical) { 
+            let pinch = p * r * 0.85;
+            let stretch = p * r * 0.15;
+            if (vertical) {
                 ctx.moveTo(x - r + pinch, y);
                 ctx.bezierCurveTo(x - r + pinch, y - r - stretch, x - r, y - r - stretch, x, y - r - stretch);
                 ctx.bezierCurveTo(x + r, y - r - stretch, x + r - pinch, y - r - stretch, x + r - pinch, y);
                 ctx.bezierCurveTo(x + r - pinch, y + r + stretch, x + r, y + r + stretch, x, y + r + stretch);
                 ctx.bezierCurveTo(x - r, y + r + stretch, x - r + pinch, y + r + stretch, x - r + pinch, y);
-            } else { 
+            } else {
                 ctx.moveTo(x, y - r + pinch);
                 ctx.bezierCurveTo(x + r + stretch, y - r + pinch, x + r + stretch, y - r, x + r + stretch, y);
                 ctx.bezierCurveTo(x + r + stretch, y + r, x + r + stretch, y + r - pinch, x, y + r - pinch);
                 ctx.bezierCurveTo(x - r - stretch, y + r - pinch, x - r - stretch, y + r, x - r - stretch, y);
                 ctx.bezierCurveTo(x - r - stretch, y - r, x - r - stretch, y - r + pinch, x, y - r + pinch);
             }
-            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.closePath();
         }
     }
 
+    function drawDaughterCell(x, y, r) {
+        if (cellType === 'plant') {
+            drawPeanut(x, y, r * 1.06, 0, true);
+        } else {
+            drawPeanut(x, y, r, 0, true);
+        }
+    }
+
+    function drawPeanut(x, y, r, p, vertical) {
+        const dark = isDarkMode();
+        if (cellType === 'plant') {
+            // 植物細胞：立體纖維素細胞壁 + 內層細胞膜 + 囊泡融合發光細胞板
+            const pad = r * 0.94;
+            const rad = Math.max(10, r * 0.12);
+            ctx.save();
+            // 外層微陰影 / 發光
+            ctx.shadowColor = dark ? 'rgba(34, 197, 94, 0.25)' : 'rgba(21, 128, 61, 0.18)';
+            ctx.shadowBlur = 16;
+            const wallGrad = ctx.createLinearGradient(x - pad, y - pad, x + pad, y + pad);
+            if (dark) {
+                wallGrad.addColorStop(0, '#1f5c35');
+                wallGrad.addColorStop(0.5, '#144427');
+                wallGrad.addColorStop(1, '#0e331d');
+            } else {
+                wallGrad.addColorStop(0, '#228b46');
+                wallGrad.addColorStop(0.5, '#166534');
+                wallGrad.addColorStop(1, '#14532d');
+            }
+            ctx.fillStyle = wallGrad;
+            ctx.beginPath(); ctx.roundRect(x - pad - 4, y - pad - 4, (pad + 4) * 2, (pad + 4) * 2, rad + 4); ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // 中膠層光澤邊緣
+            ctx.strokeStyle = dark ? 'rgba(134, 239, 172, 0.35)' : 'rgba(255, 255, 255, 0.45)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            // 內層細胞膜與植物細胞質徑向漸層
+            const cyto = ctx.createRadialGradient(x - pad * 0.2, y - pad * 0.2, 6, x, y, pad * 1.35);
+            if (dark) {
+                cyto.addColorStop(0, '#15302a');
+                cyto.addColorStop(0.7, '#0d221f');
+                cyto.addColorStop(1, '#081816');
+            } else {
+                cyto.addColorStop(0, '#f7fef9');
+                cyto.addColorStop(0.65, '#e7f8ee');
+                cyto.addColorStop(1, '#d1f0dd');
+            }
+            ctx.fillStyle = cyto;
+            ctx.beginPath(); ctx.roundRect(x - pad + 4, y - pad + 4, (pad - 4) * 2, (pad - 4) * 2, Math.max(6, rad - 3)); ctx.fill();
+            ctx.strokeStyle = dark ? 'rgba(134, 239, 172, 0.55)' : '#4ade80';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            ctx.save();
+            ctx.clip();
+            drawCytoplasmSpecs(x, y, pad * 0.9, 1, 1);
+            ctx.restore();
+
+            if (p > 0.02) {
+                const fullSpan = (pad - 4) * 2;
+                const fusedLen = Math.min(1, p * 1.12) * fullSpan;
+                // 發光高爾基體囊泡融合細胞板
+                ctx.save();
+                ctx.shadowColor = '#4ade80';
+                ctx.shadowBlur = 10;
+                ctx.strokeStyle = dark ? '#86efac' : '#15803d';
+                ctx.lineWidth = 4.5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                if (vertical) {
+                    ctx.moveTo(x - fusedLen * 0.45, y);
+                    ctx.lineTo(x + fusedLen * 0.45, y);
+                } else {
+                    ctx.moveTo(x, y - fusedLen * 0.45);
+                    ctx.lineTo(x, y + fusedLen * 0.45);
+                }
+                ctx.stroke();
+
+                // 囊泡顆粒沿細胞板融合中
+                const nVes = 7;
+                for (let k = 0; k < nVes; k++) {
+                    const f = (k / (nVes - 1)) - 0.5;
+                    const vx = vertical ? x + f * fusedLen : x;
+                    const vy = vertical ? y : y + f * fusedLen;
+                    const vr = (k === 0 || k === nVes - 1) ? 4.2 : 3.1;
+                    const vg = ctx.createRadialGradient(vx - 1, vy - 1, 0.5, vx, vy, vr);
+                    vg.addColorStop(0, '#ecfdf5');
+                    vg.addColorStop(0.55, '#4ade80');
+                    vg.addColorStop(1, '#15803d');
+                    ctx.fillStyle = vg;
+                    ctx.beginPath(); ctx.arc(vx, vy, vr, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.restore();
+
+                ctx.fillStyle = dark ? '#bbf7d0' : '#14532d';
+                ctx.font = 'bold 10.5px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('細胞板', x, vertical ? y - 10 : y - fusedLen * 0.5 - 8);
+            }
+            ctx.restore();
+            return;
+        }
+
+        // 動物細胞：發光雙層細胞膜 + 半透明徑向漸層細胞質
+        ctx.save();
+        drawCellShellPath(x, y, r, p, vertical);
+        const cg = ctx.createRadialGradient(x - r * 0.22, y - r * 0.24, r * 0.08, x, y, r * 1.18);
+        if (dark) {
+            cg.addColorStop(0, 'rgba(38, 76, 108, 0.72)');
+            cg.addColorStop(0.55, 'rgba(18, 42, 64, 0.8)');
+            cg.addColorStop(1, 'rgba(12, 28, 44, 0.9)');
+        } else {
+            cg.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+            cg.addColorStop(0.62, 'rgba(235, 244, 255, 0.92)');
+            cg.addColorStop(1, 'rgba(209, 228, 248, 0.94)');
+        }
+        ctx.fillStyle = cg;
+        ctx.save();
+        ctx.shadowColor = dark ? 'rgba(56, 189, 248, 0.28)' : 'rgba(59, 130, 246, 0.14)';
+        ctx.shadowBlur = dark ? 22 : 16;
+        ctx.fill();
+        ctx.restore();
+
+        // 內層細胞質微粒（裁切於膜內）
+        ctx.save();
+        ctx.clip();
+        drawCytoplasmSpecs(x, y, r * 0.92, vertical ? 1 : 1 + p * 0.12, vertical ? 1 + p * 0.12 : 1);
+        ctx.restore();
+
+        // 雙層磷脂細胞膜：外層光暈 + 實線外膜 + 淡色內高光
+        ctx.strokeStyle = dark ? 'rgba(56, 189, 248, 0.28)' : 'rgba(59, 130, 246, 0.2)';
+        ctx.lineWidth = 7.5;
+        ctx.stroke();
+        ctx.strokeStyle = dark ? '#7dd3fc' : '#475569';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+        ctx.strokeStyle = dark ? 'rgba(224, 242, 254, 0.5)' : 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function drawChromatidArm(x0, y0, x1, y1, armWidth, colorHex, withBands = true) {
+        const pal = chromPalette[colorHex] || chromPalette[cRed];
+        const dx = x1 - x0, dy = y1 - y0;
+        const len = Math.hypot(dx, dy);
+        if (len < 0.8) return;
+        const nx = -dy / len, ny = dx / len;
+        const dark = isDarkMode();
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        // 1. 柔和螢光/投影外暈
+        ctx.strokeStyle = dark ? pal.glow : 'rgba(15, 23, 42, 0.12)';
+        ctx.lineWidth = armWidth + (dark ? 3.8 : 2.2);
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+
+        // 2. 3D 圓柱漸層本體（沿法線由亮至暗）
+        const grad = ctx.createLinearGradient(
+            (x0 + x1) / 2 - nx * armWidth * 0.55,
+            (y0 + y1) / 2 - ny * armWidth * 0.55,
+            (x0 + x1) / 2 + nx * armWidth * 0.55,
+            (y0 + y1) / 2 + ny * armWidth * 0.55
+        );
+        grad.addColorStop(0, pal.light);
+        grad.addColorStop(0.45, pal.mid);
+        grad.addColorStop(1, pal.dark);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = armWidth;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+
+        // 3. 細胞遺傳學 G 帶條紋（Cytogenetic banding）
+        if (withBands && len >= 9) {
+            ctx.strokeStyle = pal.band;
+            ctx.lineCap = 'butt';
+            ctx.lineWidth = Math.max(1.4, Math.min(3.2, len * 0.11));
+            [0.32, 0.58, 0.8].forEach(frac => {
+                if (len * frac < 4 || len * (1 - frac) < 2) return;
+                const bx = x0 + dx * frac, by = y0 + dy * frac;
+                const hw = armWidth * 0.44;
+                ctx.beginPath();
+                ctx.moveTo(bx - nx * hw, by - ny * hw);
+                ctx.lineTo(bx + nx * hw, by + ny * hw);
+                ctx.stroke();
+            });
+        }
+
+        // 4. 光澤鏡面高光脊線
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = Math.max(0.85, armWidth * 0.18);
+        const hOff = -armWidth * 0.2;
+        ctx.beginPath();
+        ctx.moveTo(x0 + dx * 0.1 + nx * hOff, y0 + dy * 0.1 + ny * hOff);
+        ctx.lineTo(x0 + dx * 0.86 + nx * hOff, y0 + dy * 0.86 + ny * hOff);
+        ctx.stroke();
+        ctx.restore();
+    }
+
     function drawScientificChromatid(x, y, size, alpha, direction, color, crossColor) {
-        ctx.save(); ctx.lineWidth = Math.max(2, size / 4.5 * (0.6 + size / 50)); ctx.lineCap = "round";
+        const armWidth = Math.max(3.6, size / 4.2 * (0.65 + size / 50));
         let x1, y1, x2, y2;
-        if (direction === 'up') { 
+        if (direction === 'up') {
             x1 = x - size * Math.sin(alpha); y1 = y + size * Math.cos(alpha); x2 = x + size * Math.sin(alpha); y2 = y + size * Math.cos(alpha);
-        } else if (direction === 'down') { 
+        } else if (direction === 'down') {
             x1 = x - size * Math.sin(alpha); y1 = y - size * Math.cos(alpha); x2 = x + size * Math.sin(alpha); y2 = y - size * Math.cos(alpha);
-        } else if (direction === 'left') { 
+        } else if (direction === 'left') {
             x1 = x + size * Math.cos(alpha); y1 = y - size * Math.sin(alpha); x2 = x + size * Math.cos(alpha); y2 = y + size * Math.sin(alpha);
-        } else if (direction === 'right') { 
+        } else if (direction === 'right') {
             x1 = x - size * Math.cos(alpha); y1 = y - size * Math.sin(alpha); x2 = x - size * Math.cos(alpha); y2 = y + size * Math.sin(alpha);
         }
-        ctx.strokeStyle = color; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x1, y1); ctx.stroke();
-        let x2Mid = x + (x2 - x) * 0.55, y2Mid = y + (y2 - y) * 0.55;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2Mid, y2Mid); ctx.stroke();
-        ctx.strokeStyle = crossColor; ctx.beginPath(); ctx.moveTo(x2Mid, y2Mid); ctx.lineTo(x2, y2); ctx.stroke();
-        ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(x, y, size/5, 0, Math.PI*2); ctx.fill();
+
+        // 先繪兩條染色單體臂（保留 Meiosis 互換片段邏輯）
+        drawChromatidArm(x, y, x1, y1, armWidth, color, true);
+        if (crossColor && crossColor !== color) {
+            const x2Mid = x + (x2 - x) * 0.55, y2Mid = y + (y2 - y) * 0.55;
+            drawChromatidArm(x, y, x2Mid, y2Mid, armWidth, color, true);
+            drawChromatidArm(x2Mid, y2Mid, x2, y2, armWidth, crossColor, true);
+            // 互換接縫微亮環
+            ctx.save();
+            ctx.fillStyle = 'rgba(254, 240, 138, 0.85)';
+            ctx.beginPath(); ctx.arc(x2Mid, y2Mid, Math.max(1.2, armWidth * 0.28), 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        } else {
+            drawChromatidArm(x, y, x2, y2, armWidth, color, true);
+        }
+
+        // 發光著絲點 / 動粒 (Kinetochore) 節點
+        const cr = Math.max(2.6, size / 4.8);
+        const dark = isDarkMode();
+        ctx.save();
+        ctx.shadowColor = dark ? 'rgba(253, 224, 71, 0.65)' : 'rgba(15, 23, 42, 0.28)';
+        ctx.shadowBlur = dark ? 7 : 3;
+        const kg = ctx.createRadialGradient(x - cr * 0.3, y - cr * 0.3, cr * 0.15, x, y, cr);
+        kg.addColorStop(0, '#f8fafc');
+        kg.addColorStop(0.5, dark ? '#38bdf8' : '#334155');
+        kg.addColorStop(1, '#0f172a');
+        ctx.fillStyle = kg;
+        ctx.beginPath(); ctx.arc(x, y, cr, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = dark ? 'rgba(254, 240, 138, 0.9)' : 'rgba(255, 255, 255, 0.9)';
+        ctx.lineWidth = 1.05;
+        ctx.stroke();
         ctx.restore();
     }
 
@@ -600,67 +1185,76 @@
     }
 
     function renderSimulation() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        
+        ctx.clearRect(0, 0, SIM_W, SIM_H);
+        drawMicroscopyBackdrop();
+
         ctx.save();
-        ctx.translate(canvas.width / 2, canvas.height / 2);
-        ctx.scale(1.35, 1.35); 
-        ctx.translate(-canvas.width / 2, -canvas.height / 2);
-        
+        ctx.translate(SIM_W / 2, SIM_H / 2);
+        ctx.scale(1.35, 1.35);
+        ctx.translate(-SIM_W / 2, -SIM_H / 2);
+
         if (currentMode === 'mitosis') drawMitosis(stageIndex, progress);
         else drawMeiosis(stageIndex, progress);
-        
+
         ctx.restore();
     }
 
     function drawMitosis(stage, p) {
-        const r = 140; 
+        const r = 140;
         let poleTopY = cy - 90, poleBotY = cy + 90;
 
-        if (stage < 4) drawPeanut(cx, cy, r, 0, true); 
-        else if (stage === 4) drawPeanut(cx, cy, r, p * 0.4, true); 
-        else if (stage === 5) { 
-            if (p < 1) drawPeanut(cx, cy, r, 0.4 + p * 0.55, true); 
-            else { 
-                ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.arc(cx, cy - 90, 80, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-                ctx.beginPath(); ctx.arc(cx, cy + 90, 80, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        if (stage < 4) drawPeanut(cx, cy, r, 0, true);
+        else if (stage === 4) drawPeanut(cx, cy, r, p * 0.4, true);
+        else if (stage === 5) {
+            if (p < 1) drawPeanut(cx, cy, r, 0.4 + p * 0.55, true);
+            else {
+                drawDaughterCell(cx, cy - 90, 80);
+                drawDaughterCell(cx, cy + 90, 80);
             }
         }
 
         if (stage === 0) { drawNucleus(cx, cy, 90, 1); drawChromatinDiffuse(cx, cy, 1); }
         else if (stage === 1) { drawNucleus(cx, cy, 90, 1 - p); drawChromatinDiffuse(cx, cy, 1 - p); }
         else if (stage === 4) { drawNucleus(cx, cy - 90, 60, p); drawNucleus(cx, cy + 90, 60, p); drawChromatinDiffuse(cx, cy - 90, p, 0.65); drawChromatinDiffuse(cx, cy + 90, p, 0.65); }
-        else if (stage === 5) { 
+        else if (stage === 5) {
             drawNucleus(cx, cy - 90, 60, 1); drawNucleus(cx, cy + 90, 60, 1);
-            drawChromatinDiffuse(cx, cy - 90, 1, 0.65); drawChromatinDiffuse(cx, cy + 90, 1, 0.65); 
+            drawChromatinDiffuse(cx, cy - 90, 1, 0.65); drawChromatinDiffuse(cx, cy + 90, 1, 0.65);
         }
 
         if (stage >= 1 && stage <= 3) {
             let tPoleY = stage === 1 ? lerp(cy - 60, poleTopY, p) : poleTopY;
             let bPoleY = stage === 1 ? lerp(cy + 60, poleBotY, p) : poleBotY;
-            drawCentrosome(cx, tPoleY); drawCentrosome(cx, bPoleY);
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'; ctx.lineWidth = 1.5;
-            if (stage === 2) { 
-                mitoChroms.forEach(ch => { ctx.beginPath(); ctx.moveTo(cx, tPoleY); ctx.lineTo(ch.targetX, cy - 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx, bPoleY); ctx.lineTo(ch.targetX, cy + 2); ctx.stroke(); });
-            } else if (stage === 3) { 
-                mitoChroms.forEach(ch => { let ty = cy - p * 90, by = cy + p * 90; ctx.beginPath(); ctx.moveTo(cx, tPoleY); ctx.lineTo(ch.targetX, ty); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx, bPoleY); ctx.lineTo(ch.targetX, by); ctx.stroke(); });
+            if (stage >= 2) drawPolarMicrotubules(cx, tPoleY, cx, bPoleY, 72);
+            if (stage === 2) {
+                mitoChroms.forEach(ch => {
+                    const sign = (ch.targetX - cx) / 100;
+                    drawSpindleFiber(cx, tPoleY, ch.targetX, cy - 2, -sign * 0.7);
+                    drawSpindleFiber(cx, bPoleY, ch.targetX, cy + 2, sign * 0.7);
+                });
+            } else if (stage === 3) {
+                mitoChroms.forEach(ch => {
+                    let ty = cy - p * 90, by = cy + p * 90;
+                    const sign = (ch.targetX - cx) / 100;
+                    drawSpindleFiber(cx, tPoleY, ch.targetX, ty, -sign * 0.45);
+                    drawSpindleFiber(cx, bPoleY, ch.targetX, by, sign * 0.45);
+                });
             }
+            drawCentrosome(cx, tPoleY); drawCentrosome(cx, bPoleY);
         }
 
         if (stage > 0 && stage <= 4) {
             mitoChroms.forEach(ch => {
                 let x, y;
-                if (stage === 1) { 
+                if (stage === 1) {
                     x = ch.initX; y = ch.initY; ctx.globalAlpha = p;
                     drawScientificChromatid(x, y - 2, ch.size, Math.PI/3, 'down', ch.col, ch.col); drawScientificChromatid(x, y + 2, ch.size, Math.PI/3, 'up', ch.col, ch.col); ctx.globalAlpha = 1;
-                } else if (stage === 2) { 
+                } else if (stage === 2) {
                     x = lerp(ch.initX, ch.targetX, p); y = lerp(ch.initY, cy, p);
                     drawScientificChromatid(x, y - 2, ch.size, Math.PI/3, 'down', ch.col, ch.col); drawScientificChromatid(x, y + 2, ch.size, Math.PI/3, 'up', ch.col, ch.col);
-                } else if (stage === 3) { 
-                    let bendAngle = lerp(Math.PI/3, Math.PI/5, p); 
+                } else if (stage === 3) {
+                    let bendAngle = lerp(Math.PI/3, Math.PI/5, p);
                     drawScientificChromatid(ch.targetX, cy - p * 90, ch.size, bendAngle, 'up', ch.col, ch.col); drawScientificChromatid(ch.targetX, cy + p * 90, ch.size, bendAngle, 'down', ch.col, ch.col);
-                } else if (stage === 4) { 
+                } else if (stage === 4) {
                     ctx.globalAlpha = 1 - p;
                     drawScientificChromatid(ch.targetX, cy - 90, ch.size, Math.PI/3, 'up', ch.col, ch.col); drawScientificChromatid(ch.targetX, cy + 90, ch.size, Math.PI/3, 'down', ch.col, ch.col); ctx.globalAlpha = 1;
                 }
@@ -668,25 +1262,30 @@
         }
     }
 
+    // 判斷在非分離模式下某條染色體的實際分配側
+    function getEffectiveSide(ch, i) {
+        if (nonDisjunction && (i === 0 || i === 1)) return 'left'; // 最大一對同源染色體不分離，全部移向左極
+        return ch.side;
+    }
+
     function drawMeiosis(stage, p) {
         const r = 150;
         let poleLeftX = cx - 110, poleRightX = cx + 110;
 
         if (stage <= 3) drawPeanut(cx, cy, r, 0, false);
-        else if (stage === 4) drawPeanut(cx, cy, r, p * 0.4, false); 
-        else if (stage === 5) { 
+        else if (stage === 4) drawPeanut(cx, cy, r, p * 0.4, false);
+        else if (stage === 5) {
             if (p < 1) drawPeanut(cx, cy, r, 0.4 + p * 0.55, false);
-            else { ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx - 110, cy, 90, 0, Math.PI*2); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(cx + 110, cy, 90, 0, Math.PI*2); ctx.fill(); ctx.stroke(); }
+            else { drawDaughterCell(cx - 110, cy, 90); drawDaughterCell(cx + 110, cy, 90); }
         } else if (stage >= 6 && stage <= 8) {
-            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx - 110, cy, 90, 0, Math.PI*2); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(cx + 110, cy, 90, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-        } else if (stage === 9) { 
+            drawDaughterCell(cx - 110, cy, 90); drawDaughterCell(cx + 110, cy, 90);
+        } else if (stage === 9) {
             drawPeanut(cx - 110, cy, 90, p * 0.4, true); drawPeanut(cx + 110, cy, 90, p * 0.4, true);
-        } else if (stage === 10) { 
+        } else if (stage === 10) {
             if (p < 1) { drawPeanut(cx - 110, cy, 90, 0.4 + p * 0.55, true); drawPeanut(cx + 110, cy, 90, 0.4 + p * 0.55, true); }
             else {
-                ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.5;
-                ctx.beginPath(); ctx.arc(cx - 110, cy - 60, 55, 0, Math.PI*2); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(cx - 110, cy + 60, 55, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-                ctx.beginPath(); ctx.arc(cx + 110, cy - 60, 55, 0, Math.PI*2); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(cx + 110, cy + 60, 55, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+                drawDaughterCell(cx - 110, cy - 60, 55); drawDaughterCell(cx - 110, cy + 60, 55);
+                drawDaughterCell(cx + 110, cy - 60, 55); drawDaughterCell(cx + 110, cy + 60, 55);
             }
         }
 
@@ -696,124 +1295,225 @@
         else if (stage === 5) { drawNucleus(cx - 110, cy, 60, 1); drawNucleus(cx + 110, cy, 60, 1); }
         else if (stage === 6) { drawNucleus(cx - 110, cy, 60, 1 - p); drawNucleus(cx + 110, cy, 60, 1 - p); }
         else if (stage === 9) { drawNucleus(cx - 110, cy - 60, 35, p); drawNucleus(cx - 110, cy + 60, 35, p); drawNucleus(cx + 110, cy - 60, 35, p); drawNucleus(cx + 110, cy + 60, 35, p); drawChromatinDiffuse(cx-110, cy-60, p, 0.45); drawChromatinDiffuse(cx-110, cy+60, p, 0.45); drawChromatinDiffuse(cx+110, cy-60, p, 0.45); drawChromatinDiffuse(cx+110, cy+60, p, 0.45); }
-        else if (stage === 10) { 
-            drawNucleus(cx - 110, cy - 60, 35, 1); drawNucleus(cx - 110, cy + 60, 35, 1); drawNucleus(cx + 110, cy - 60, 35, 1); drawNucleus(cx + 110, cy + 60, 35, 1); 
-            drawChromatinDiffuse(cx-110, cy-60, 1, 0.45); drawChromatinDiffuse(cx-110, cy+60, 1, 0.45); drawChromatinDiffuse(cx+110, cy-60, 1, 0.45); drawChromatinDiffuse(cx+110, cy+60, 1, 0.45); 
+        else if (stage === 10) {
+            drawNucleus(cx - 110, cy - 60, 35, 1); drawNucleus(cx - 110, cy + 60, 35, 1); drawNucleus(cx + 110, cy - 60, 35, 1); drawNucleus(cx + 110, cy + 60, 35, 1);
+            drawChromatinDiffuse(cx-110, cy-60, 1, 0.45); drawChromatinDiffuse(cx-110, cy+60, 1, 0.45); drawChromatinDiffuse(cx+110, cy-60, 1, 0.45); drawChromatinDiffuse(cx+110, cy+60, 1, 0.45);
         }
 
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'; ctx.lineWidth = 1.5;
-        if (stage >= 1 && stage <= 3) { 
-            let lPoleX = stage === 1 ? lerp(cx - 60, poleLeftX, p) : poleLeftX; let rPoleX = stage === 1 ? lerp(cx + 60, poleRightX, p) : poleRightX; drawCentrosome(lPoleX, cy); drawCentrosome(rPoleX, cy);
-            if (stage === 2) meioChroms.forEach(ch => { if (ch.side === 'left') { ctx.beginPath(); ctx.moveTo(lPoleX, cy); ctx.lineTo(ch.p1X, ch.p1Y); ctx.stroke(); } else { ctx.beginPath(); ctx.moveTo(rPoleX, cy); ctx.lineTo(ch.p1X, ch.p1Y); ctx.stroke(); } });
-            else if (stage === 3) meioChroms.forEach(ch => { let curX = lerp(ch.p1X, ch.side === 'left' ? cx - 110 : cx + 110, p); if (ch.side === 'left') { ctx.beginPath(); ctx.moveTo(lPoleX, cy); ctx.lineTo(curX, ch.p1Y); ctx.stroke(); } else { ctx.beginPath(); ctx.moveTo(rPoleX, cy); ctx.lineTo(curX, ch.p1Y); ctx.stroke(); } });
-        } else if (stage >= 6 && stage <= 8) { 
-            let m2TopY = cy - 60, m2BotY = cy + 60; drawCentrosome(cx - 110, m2TopY); drawCentrosome(cx - 110, m2BotY); drawCentrosome(cx + 110, m2TopY); drawCentrosome(cx + 110, m2BotY);
-            meioChroms.forEach((ch, i) => { let cellX = ch.side === 'left' ? cx - 110 : cx + 110; let m2X = cellX - 30 + Math.floor(i / 2) * 20; 
-                if (stage === 7) { ctx.beginPath(); ctx.moveTo(cellX, m2TopY); ctx.lineTo(m2X, cy - 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cellX, m2BotY); ctx.lineTo(m2X, cy + 2); ctx.stroke(); } 
-                else if (stage === 8) { let ty = cy - p * 60, by = cy + p * 60; ctx.beginPath(); ctx.moveTo(cellX, m2TopY); ctx.lineTo(m2X, ty); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cellX, m2BotY); ctx.lineTo(m2X, by); ctx.stroke(); }
+        if (stage >= 1 && stage <= 3) {
+            let lPoleX = stage === 1 ? lerp(cx - 60, poleLeftX, p) : poleLeftX;
+            let rPoleX = stage === 1 ? lerp(cx + 60, poleRightX, p) : poleRightX;
+            if (stage >= 2) drawPolarMicrotubules(lPoleX, cy, rPoleX, cy, 62);
+            if (stage === 2) meioChroms.forEach((ch, i) => {
+                const curve = (ch.p1Y - cy) / 90;
+                const hi = nonDisjunction && (i === 0 || i === 1);
+                if (ch.side === 'left') drawSpindleFiber(lPoleX, cy, ch.p1X, ch.p1Y, curve * 0.65, hi);
+                else drawSpindleFiber(rPoleX, cy, ch.p1X, ch.p1Y, -curve * 0.65, hi);
             });
+            else if (stage === 3) meioChroms.forEach((ch, i) => {
+                let effSide = getEffectiveSide(ch, i);
+                let curX = lerp(ch.p1X, effSide === 'left' ? cx - 110 : cx + 110, p);
+                const curve = (ch.p1Y - cy) / 90;
+                const hi = nonDisjunction && (i === 0 || i === 1);
+                if (effSide === 'left') drawSpindleFiber(lPoleX, cy, curX, ch.p1Y, curve * 0.4, hi);
+                else drawSpindleFiber(rPoleX, cy, curX, ch.p1Y, -curve * 0.4, hi);
+            });
+            drawCentrosome(lPoleX, cy); drawCentrosome(rPoleX, cy);
+        } else if (stage >= 6 && stage <= 8) {
+            let m2TopY = cy - 60, m2BotY = cy + 60;
+            if (stage >= 7) {
+                drawPolarMicrotubules(cx - 110, m2TopY, cx - 110, m2BotY, 44);
+                drawPolarMicrotubules(cx + 110, m2TopY, cx + 110, m2BotY, 44);
+            }
+            meioChroms.forEach((ch, i) => {
+                let cellX = getEffectiveSide(ch, i) === 'left' ? cx - 110 : cx + 110;
+                let m2X = cellX - 30 + Math.floor(i / 2) * 20;
+                const sign = (m2X - cellX) / 50;
+                const hi = nonDisjunction && (i === 0 || i === 1);
+                if (stage === 7) {
+                    drawSpindleFiber(cellX, m2TopY, m2X, cy - 2, -sign * 0.6, hi);
+                    drawSpindleFiber(cellX, m2BotY, m2X, cy + 2, sign * 0.6, hi);
+                } else if (stage === 8) {
+                    let ty = cy - p * 60, by = cy + p * 60;
+                    drawSpindleFiber(cellX, m2TopY, m2X, ty, -sign * 0.35, hi);
+                    drawSpindleFiber(cellX, m2BotY, m2X, by, sign * 0.35, hi);
+                }
+            });
+            drawCentrosome(cx - 110, m2TopY); drawCentrosome(cx - 110, m2BotY);
+            drawCentrosome(cx + 110, m2TopY); drawCentrosome(cx + 110, m2BotY);
         }
 
         if (stage > 0 && stage <= 9) {
             meioChroms.forEach((ch, i) => {
-                let cellX = ch.side === 'left' ? cx - 110 : cx + 110; let m2X = cellX - 30 + Math.floor(i / 2) * 20; 
-                
+                let effSide = getEffectiveSide(ch, i);
+                let cellX = effSide === 'left' ? cx - 110 : cx + 110; let m2X = cellX - 30 + Math.floor(i / 2) * 20;
+                const isNonDisjPair = nonDisjunction && (i === 0 || i === 1) && stage >= 3;
+
                 // 生物時序優化：先在 0.5 ~ 0.75 進度形成交叉光暈，互換顏色片段則延後在進度 0.65 後才發生
-                let cross = (stage > 1 || (stage === 1 && p >= 0.65)) ? ch.crossCol : ch.col; 
-                
-                if (stage === 1) { 
-                    let x = lerp(ch.initX, ch.p1X, p), y = lerp(ch.initY, ch.p1Y, p); ctx.globalAlpha = p; 
-                    drawScientificChromatid(x, y - 2, ch.size, Math.PI/3, 'down', ch.col, cross); 
-                    drawScientificChromatid(x, y + 2, ch.size, Math.PI/3, 'up', ch.col, ch.col); 
+                let cross = (stage > 1 || (stage === 1 && p >= 0.65)) ? ch.crossCol : ch.col;
+
+                if (stage === 1) {
+                    let x = lerp(ch.initX, ch.p1X, p), y = lerp(ch.initY, ch.p1Y, p); ctx.globalAlpha = p;
+                    drawScientificChromatid(x, y - 2, ch.size, Math.PI/3, 'down', ch.col, cross);
+                    drawScientificChromatid(x, y + 2, ch.size, Math.PI/3, 'up', ch.col, ch.col);
                     ctx.globalAlpha = 1;
-                    
+
                     // 學術修正：僅針對能夠發生互換 (col !== crossCol) 的染色體對，在交會中心精確渲染動態交叉 (Chiasma)
-                    if (ch.side === 'left' && ch.col !== ch.crossCol && p >= 0.5 && p <= 0.75) { 
-                        ctx.save(); 
+                    if (ch.side === 'left' && ch.col !== ch.crossCol && p >= 0.5 && p <= 0.78) {
+                        ctx.save();
                         let peer = (i % 2 === 0) ? meioChroms[i+1] : meioChroms[i-1];
                         let peerX = lerp(peer.initX, peer.p1X, p);
-                        let midX = (x + peerX) / 2; // 精確計算兩者在移動時的幾何交點位置
-                        let midY = (y - 2) + Math.abs(midX - x) / Math.sqrt(3); 
-                        let pulse = Math.sin((p - 0.5) / 0.25 * Math.PI); 
-                        let grad = ctx.createRadialGradient(midX, midY, 0, midX, midY, ch.size * 0.8 * pulse); 
-                        grad.addColorStop(0, '#ffffff'); 
-                        grad.addColorStop(0.3, '#f59e0b'); 
-                        grad.addColorStop(1, 'rgba(245, 158, 11, 0)'); 
-                        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(midX, midY, ch.size * 0.8 * pulse, 0, Math.PI * 2); ctx.fill(); ctx.restore(); 
+                        let midX = (x + peerX) / 2;
+                        let midY = (y - 2) + Math.abs(midX - x) / Math.sqrt(3);
+                        let pulse = Math.sin((p - 0.5) / 0.28 * Math.PI);
+                        let rad = ch.size * 0.95 * pulse;
+                        if (rad > 1) {
+                            let grad = ctx.createRadialGradient(midX, midY, 0, midX, midY, rad);
+                            grad.addColorStop(0, '#ffffff');
+                            grad.addColorStop(0.28, '#fef08a');
+                            grad.addColorStop(0.55, 'rgba(245, 158, 11, 0.72)');
+                            grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                            ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(midX, midY, rad, 0, Math.PI * 2); ctx.fill();
+                            ctx.strokeStyle = `rgba(254, 240, 138, ${0.75 * pulse})`;
+                            ctx.lineWidth = 1.2;
+                            ctx.beginPath(); ctx.arc(midX, midY, rad * 0.42, 0, Math.PI * 2); ctx.stroke();
+                        }
+                        ctx.restore();
                     }
-                } else if (stage === 2) { 
-                    drawScientificChromatid(ch.p1X, ch.p1Y - 2, ch.size, Math.PI/3, 'down', ch.col, cross); drawScientificChromatid(ch.p1X, ch.p1Y + 2, ch.size, Math.PI/3, 'up', ch.col, ch.col);
-                } else if (stage === 3) { 
-                    let curX = lerp(ch.p1X, ch.side === 'left' ? cx - 110 : cx + 110, p), bend = lerp(Math.PI/3, Math.PI/5, p); drawScientificChromatid(curX, ch.p1Y - 2, ch.size, bend, ch.side, ch.col, cross); drawScientificChromatid(curX, ch.p1Y + 2, ch.size, bend, ch.side, ch.col, ch.col);
-                } else if (stage === 4) { 
-                    let curX = lerp(cellX, m2X, p);
-                    drawScientificChromatid(curX, ch.p1Y - 2, ch.size, Math.PI/3, 'down', ch.col, cross);
-                    drawScientificChromatid(curX, ch.p1Y + 2, ch.size, Math.PI/3, 'up', ch.col, ch.col);
-                } else if (stage === 5 || stage === 6) { 
-                    drawScientificChromatid(m2X, ch.p1Y - 2, ch.size, Math.PI/3, 'down', ch.col, cross);
-                    drawScientificChromatid(m2X, ch.p1Y + 2, ch.size, Math.PI/3, 'up', ch.col, ch.col);
-                } else if (stage === 7) { 
-                    let curY = lerp(ch.p1Y, cy, p); drawScientificChromatid(m2X, curY - 2, ch.size, Math.PI/3, 'down', ch.col, cross); drawScientificChromatid(m2X, curY + 2, ch.size, Math.PI/3, 'up', ch.col, ch.col);
-                } else if (stage === 8) { 
-                    let bend = lerp(Math.PI/3, Math.PI/4, p); drawScientificChromatid(m2X, cy - p * 60, ch.size, bend, 'up', ch.col, cross); drawScientificChromatid(m2X, cy + p * 60, ch.size, bend, 'down', ch.col, ch.col);
-                } else if (stage === 9) { 
-                    ctx.globalAlpha = 1 - p; drawScientificChromatid(m2X, cy - 60, ch.size, Math.PI/3, 'up', ch.col, cross); drawScientificChromatid(m2X, cy + 60, ch.size, Math.PI/3, 'down', ch.col, ch.col); ctx.globalAlpha = 1;
+                } else {
+                    const drawNDHalo = (hx, hy) => {
+                        if (!isNonDisjPair) return;
+                        ctx.save();
+                        ctx.strokeStyle = 'rgba(239, 68, 68, 0.75)';
+                        ctx.fillStyle = 'rgba(239, 68, 68, 0.14)';
+                        ctx.lineWidth = 1.6;
+                        ctx.setLineDash([4, 3]);
+                        ctx.beginPath(); ctx.arc(hx, hy, ch.size * 0.62, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                        ctx.restore();
+                    };
+
+                    if (stage === 2) {
+                        drawScientificChromatid(ch.p1X, ch.p1Y - 2, ch.size, Math.PI/3, 'down', ch.col, cross); drawScientificChromatid(ch.p1X, ch.p1Y + 2, ch.size, Math.PI/3, 'up', ch.col, ch.col);
+                    } else if (stage === 3) {
+                        let curX = lerp(ch.p1X, effSide === 'left' ? cx - 110 : cx + 110, p), bend = lerp(Math.PI/3, Math.PI/5, p);
+                        drawNDHalo(curX, ch.p1Y);
+                        drawScientificChromatid(curX, ch.p1Y - 2, ch.size, bend, effSide, ch.col, cross); drawScientificChromatid(curX, ch.p1Y + 2, ch.size, bend, effSide, ch.col, ch.col);
+                    } else if (stage === 4) {
+                        let curX = lerp(cellX, m2X, p);
+                        drawNDHalo(curX, ch.p1Y);
+                        drawScientificChromatid(curX, ch.p1Y - 2, ch.size, Math.PI/3, 'down', ch.col, cross);
+                        drawScientificChromatid(curX, ch.p1Y + 2, ch.size, Math.PI/3, 'up', ch.col, ch.col);
+                    } else if (stage === 5 || stage === 6) {
+                        drawNDHalo(m2X, ch.p1Y);
+                        drawScientificChromatid(m2X, ch.p1Y - 2, ch.size, Math.PI/3, 'down', ch.col, cross);
+                        drawScientificChromatid(m2X, ch.p1Y + 2, ch.size, Math.PI/3, 'up', ch.col, ch.col);
+                    } else if (stage === 7) {
+                        let curY = lerp(ch.p1Y, cy, p);
+                        drawNDHalo(m2X, curY);
+                        drawScientificChromatid(m2X, curY - 2, ch.size, Math.PI/3, 'down', ch.col, cross); drawScientificChromatid(m2X, curY + 2, ch.size, Math.PI/3, 'up', ch.col, ch.col);
+                    } else if (stage === 8) {
+                        let bend = lerp(Math.PI/3, Math.PI/4, p);
+                        drawNDHalo(m2X, cy - p * 60); drawNDHalo(m2X, cy + p * 60);
+                        drawScientificChromatid(m2X, cy - p * 60, ch.size, bend, 'up', ch.col, cross); drawScientificChromatid(m2X, cy + p * 60, ch.size, bend, 'down', ch.col, ch.col);
+                    } else if (stage === 9) {
+                        ctx.globalAlpha = 1 - p; drawScientificChromatid(m2X, cy - 60, ch.size, Math.PI/3, 'up', ch.col, cross); drawScientificChromatid(m2X, cy + 60, ch.size, Math.PI/3, 'down', ch.col, ch.col); ctx.globalAlpha = 1;
+                    }
                 }
             });
+        }
+
+        // 非分離異常時於分裂子細胞旁顯示簡潔倍性徽章
+        if (nonDisjunction && stage >= 5) {
+            const drawBadge = (bx, by, label) => {
+                ctx.save();
+                ctx.fillStyle = isDarkMode() ? 'rgba(185, 28, 28, 0.9)' : 'rgba(220, 38, 38, 0.92)';
+                ctx.beginPath(); ctx.roundRect(bx - 26, by - 9, 52, 18, 9); ctx.fill();
+                ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(label, bx, by);
+                ctx.restore();
+            };
+            if (stage <= 9) {
+                drawBadge(cx - 110, cy + 104, 'n+1 (5)');
+                drawBadge(cx + 110, cy + 104, 'n−1 (3)');
+            } else {
+                drawBadge(cx - 110, cy - 122, 'n+1 (5)');
+                drawBadge(cx + 110, cy - 122, 'n−1 (3)');
+                drawBadge(cx - 110, cy + 122, 'n+1 (5)');
+                drawBadge(cx + 110, cy + 122, 'n−1 (3)');
+            }
         }
     }
 
     function renderDNAChart() {
-        chartCtx.clearRect(0, 0, chartCanvas.width, chartCanvas.height);
-        const padL = 50, padR = 30, padT = 60, padB = 60, w = chartCanvas.width - padL - padR, h = chartCanvas.height - padT - padB;
-        
-        chartCtx.strokeStyle = '#e2e8f0'; chartCtx.lineWidth = 1;
-        for(let i = 0; i <= 4; i++) {
+        chartCtx.clearRect(0, 0, CHART_W, CHART_H);
+        const padL = 50, padR = 28, padT = 60, padB = 60, w = CHART_W - padL - padR, h = CHART_H - padT - padB;
+        const isDark = isDarkMode();
+        const accent = isDark ? '#38bdf8' : '#2563eb';
+
+        chartCtx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.14)' : '#e2e8f0'; chartCtx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
             let yPos = padT + h - (i * h / 4);
             chartCtx.beginPath(); chartCtx.moveTo(padL, yPos); chartCtx.lineTo(padL + w, yPos); chartCtx.stroke();
-            chartCtx.fillStyle = '#64748b'; chartCtx.font = 'bold 12px sans-serif'; chartCtx.textAlign = 'right'; chartCtx.textBaseline = 'middle';
-            if(i > 0) chartCtx.fillText(i + 'C', padL - 10, yPos);
+            chartCtx.fillStyle = isDark ? '#94a3b8' : '#64748b'; chartCtx.font = 'bold 12px sans-serif'; chartCtx.textAlign = 'right'; chartCtx.textBaseline = 'middle';
+            if (i > 0) chartCtx.fillText(i + 'C', padL - 10, yPos);
         }
-        
-        chartCtx.strokeStyle = '#475569'; chartCtx.lineWidth = 2;
+
+        chartCtx.strokeStyle = isDark ? '#64748b' : '#475569'; chartCtx.lineWidth = 1.8;
         chartCtx.beginPath(); chartCtx.moveTo(padL, padT); chartCtx.lineTo(padL, padT + h); chartCtx.lineTo(padL + w, padT + h); chartCtx.stroke();
-        chartCtx.fillStyle = '#0f172a'; chartCtx.font = 'bold 14px sans-serif'; chartCtx.textAlign = 'center'; chartCtx.fillText('實時 DNA 相對含量變化圖 (DNA vs Time)', padL + w/2, padT - 25);
-        
+        chartCtx.fillStyle = isDark ? '#edf6f7' : '#0f172a'; chartCtx.font = 'bold 13.5px sans-serif'; chartCtx.textAlign = 'center';
+        chartCtx.fillText(dnaChartMode === 'perNucleus' ? 'DNA 相對含量（每個細胞核）' : 'DNA 相對含量（整個母細胞）', padL + w/2, padT - 26);
+
         let timePoints = [];
-        
+
         if (currentMode === 'mitosis') {
-            timePoints = [
-                { stage: 0, p: 0, dna: 2 }, { stage: 0, p: 0.25, dna: 2 }, { stage: 0, p: 0.75, dna: 4 }, { stage: 0, p: 1, dna: 4 }, 
-                { stage: 1, p: 1, dna: 4 }, { stage: 2, p: 1, dna: 4 }, 
-                { stage: 3, p: 1, dna: 4 }, { stage: 4, p: 1, dna: 4 }, 
-                { stage: 5, p: 0.98, dna: 4 }, { stage: 5, p: 1, dna: 2 } 
+            timePoints = dnaChartMode === 'perNucleus' ? [
+                { stage: 0, p: 0, dna: 2 }, { stage: 0, p: 0.25, dna: 2 }, { stage: 0, p: 0.75, dna: 4 }, { stage: 0, p: 1, dna: 4 },
+                { stage: 1, p: 1, dna: 4 }, { stage: 2, p: 1, dna: 4 },
+                { stage: 3, p: 1, dna: 4 }, { stage: 4, p: 0, dna: 2 }, { stage: 4, p: 1, dna: 2 },
+                { stage: 5, p: 1, dna: 2 }
+            ] : [
+                { stage: 0, p: 0, dna: 2 }, { stage: 0, p: 0.25, dna: 2 }, { stage: 0, p: 0.75, dna: 4 }, { stage: 0, p: 1, dna: 4 },
+                { stage: 1, p: 1, dna: 4 }, { stage: 2, p: 1, dna: 4 },
+                { stage: 3, p: 1, dna: 4 }, { stage: 4, p: 1, dna: 4 },
+                { stage: 5, p: 0.98, dna: 4 }, { stage: 5, p: 1, dna: 2 }
             ];
         } else {
-            timePoints = [
-                { stage: 0, p: 0, dna: 2 }, { stage: 0, p: 0.25, dna: 2 }, { stage: 0, p: 0.75, dna: 4 }, { stage: 0, p: 1, dna: 4 }, 
-                { stage: 1, p: 1, dna: 4 }, { stage: 2, p: 1, dna: 4 }, 
-                { stage: 3, p: 1, dna: 4 }, { stage: 4, p: 1, dna: 4 }, 
-                { stage: 5, p: 0.98, dna: 4 }, { stage: 5, p: 1, dna: 2 }, 
-                { stage: 6, p: 1, dna: 2 }, { stage: 7, p: 1, dna: 2 }, 
-                { stage: 8, p: 1, dna: 2 }, { stage: 9, p: 1, dna: 2 }, 
-                { stage: 10, p: 0.98, dna: 2 }, { stage: 10, p: 1, dna: 1 } 
+            timePoints = dnaChartMode === 'perNucleus' ? [
+                { stage: 0, p: 0, dna: 2 }, { stage: 0, p: 0.25, dna: 2 }, { stage: 0, p: 0.75, dna: 4 }, { stage: 0, p: 1, dna: 4 },
+                { stage: 1, p: 1, dna: 4 }, { stage: 2, p: 1, dna: 4 },
+                { stage: 3, p: 1, dna: 4 }, { stage: 4, p: 0, dna: 2 }, { stage: 4, p: 1, dna: 2 },
+                { stage: 5, p: 1, dna: 2 },
+                { stage: 6, p: 1, dna: 2 }, { stage: 7, p: 1, dna: 2 },
+                { stage: 8, p: 1, dna: 2 }, { stage: 9, p: 0, dna: 1 }, { stage: 9, p: 1, dna: 1 },
+                { stage: 10, p: 1, dna: 1 }
+            ] : [
+                { stage: 0, p: 0, dna: 2 }, { stage: 0, p: 0.25, dna: 2 }, { stage: 0, p: 0.75, dna: 4 }, { stage: 0, p: 1, dna: 4 },
+                { stage: 1, p: 1, dna: 4 }, { stage: 2, p: 1, dna: 4 },
+                { stage: 3, p: 1, dna: 4 }, { stage: 4, p: 1, dna: 4 },
+                { stage: 5, p: 0.98, dna: 4 }, { stage: 5, p: 1, dna: 2 },
+                { stage: 6, p: 1, dna: 2 }, { stage: 7, p: 1, dna: 2 },
+                { stage: 8, p: 1, dna: 2 }, { stage: 9, p: 1, dna: 2 },
+                { stage: 10, p: 0.98, dna: 2 }, { stage: 10, p: 1, dna: 1 }
             ];
         }
-        
+
         function getXY(idx, count, dnaVal) { return { x: padL + (idx / (count - 1)) * w, y: padT + h - ((dnaVal / 4) * h) }; }
-        
-        chartCtx.strokeStyle = '#cbd5e1'; chartCtx.lineWidth = 3; chartCtx.setLineDash([2, 2]); chartCtx.beginPath();
-        let pt0 = getXY(0, timePoints.length, timePoints[0].dna); chartCtx.moveTo(pt0.x, pt0.y);
-        for(let i = 1; i < timePoints.length; i++) { let pt = getXY(i, timePoints.length, timePoints[i].dna); chartCtx.lineTo(pt.x, pt.y); }
-        chartCtx.stroke(); chartCtx.setLineDash([]); 
-        
+
+        let pt0 = getXY(0, timePoints.length, timePoints[0].dna);
+        chartCtx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.35)' : '#cbd5e1';
+        chartCtx.lineWidth = 2.5; chartCtx.setLineDash([3, 3]); chartCtx.beginPath();
+        chartCtx.moveTo(pt0.x, pt0.y);
+        for (let i = 1; i < timePoints.length; i++) { let pt = getXY(i, timePoints.length, timePoints[i].dna); chartCtx.lineTo(pt.x, pt.y); }
+        chartCtx.stroke(); chartCtx.setLineDash([]);
+
         let currentProgressIndex = 0;
         for (let i = 0; i < timePoints.length - 1; i++) {
             let currentPt = timePoints[i], nextPt = timePoints[i+1];
             if (currentPt.stage === nextPt.stage) {
-                if (stageIndex === currentPt.stage && progress >= currentPt.p && progress <= nextPt.p) { 
-                    currentProgressIndex = i + (progress - currentPt.p) / (nextPt.p - currentPt.p); 
-                    break; 
+                if (stageIndex === currentPt.stage && progress >= currentPt.p && progress <= nextPt.p) {
+                    currentProgressIndex = i + (progress - currentPt.p) / (nextPt.p - currentPt.p);
+                    break;
                 }
             } else {
                 if ((stageIndex === currentPt.stage && progress >= currentPt.p) || (stageIndex > currentPt.stage && stageIndex < nextPt.stage) || (stageIndex === nextPt.stage && progress <= nextPt.p)) {
@@ -821,42 +1521,78 @@
                     currentProgressIndex = i + tFactor; break;
                 }
             }
-            currentProgressIndex = i + 1; 
+            currentProgressIndex = i + 1;
         }
-        
-        chartCtx.strokeStyle = '#2563eb'; chartCtx.lineWidth = 4; chartCtx.beginPath(); chartCtx.moveTo(pt0.x, pt0.y);
+
+        const tracedPts = [pt0];
         let currentX = pt0.x, currentY = pt0.y;
-        for(let i = 1; i < timePoints.length; i++) {
+        for (let i = 1; i < timePoints.length; i++) {
             let pt = getXY(i, timePoints.length, timePoints[i].dna);
-            if (currentProgressIndex >= i) { chartCtx.lineTo(pt.x, pt.y); currentX = pt.x; currentY = pt.y; } 
+            if (currentProgressIndex >= i) { tracedPts.push(pt); currentX = pt.x; currentY = pt.y; }
             else {
                 let segmentProgress = currentProgressIndex - (i - 1);
                 if (segmentProgress > 0 && segmentProgress < 1) {
                     let prevPt = getXY(i - 1, timePoints.length, timePoints[i - 1].dna);
-                    currentX = lerp(prevPt.x, pt.x, segmentProgress); currentY = lerp(prevPt.y, pt.y, segmentProgress); chartCtx.lineTo(currentX, currentY);
+                    currentX = lerp(prevPt.x, pt.x, segmentProgress); currentY = lerp(prevPt.y, pt.y, segmentProgress);
+                    tracedPts.push({ x: currentX, y: currentY });
                 } break;
             }
         }
-        chartCtx.stroke();
-        
-        chartCtx.fillStyle = '#2563eb'; chartCtx.beginPath(); chartCtx.arc(currentX, currentY, 6, 0, Math.PI * 2); chartCtx.fill(); chartCtx.strokeStyle = '#ffffff'; chartCtx.lineWidth = 2; chartCtx.stroke();
-        
-        let currentDnaText = currentStages[stageIndex].dna;
-        if (stageIndex === 0) {
-            if (progress < 0.25) currentDnaText = "2.0C";
-            else if (progress < 0.75) currentDnaText = (2 + ((progress - 0.25) / 0.5) * 2).toFixed(1) + 'C';
-            else currentDnaText = "4.0C";
-        } else if (currentStages[stageIndex].name.includes("胞質分裂") && progress < 1.0) {
-            currentDnaText = (currentMode === 'mitosis' || stageIndex === 5) ? '4.0C' : '2.0C';
+
+        // 柔和面積漸層填充
+        if (tracedPts.length > 1) {
+            const areaGrad = chartCtx.createLinearGradient(0, padT, 0, padT + h);
+            areaGrad.addColorStop(0, isDark ? 'rgba(56, 189, 248, 0.28)' : 'rgba(37, 99, 235, 0.18)');
+            areaGrad.addColorStop(1, isDark ? 'rgba(56, 189, 248, 0.01)' : 'rgba(37, 99, 235, 0.01)');
+            chartCtx.fillStyle = areaGrad;
+            chartCtx.beginPath();
+            chartCtx.moveTo(tracedPts[0].x, padT + h);
+            tracedPts.forEach(p => chartCtx.lineTo(p.x, p.y));
+            chartCtx.lineTo(currentX, padT + h);
+            chartCtx.closePath();
+            chartCtx.fill();
         }
-        
-        chartCtx.fillStyle = '#2563eb'; chartCtx.font = 'bold 12px sans-serif'; chartCtx.textAlign = 'left'; chartCtx.fillText(' 當前: ' + currentDnaText, currentX + 8, currentY - 5);
-        chartCtx.fillStyle = '#94a3b8'; chartCtx.font = '10px sans-serif'; chartCtx.textAlign = 'center';
+
+        // 實時發光曲線
+        chartCtx.save();
+        chartCtx.strokeStyle = accent; chartCtx.lineWidth = 3.8;
+        chartCtx.lineCap = 'round'; chartCtx.lineJoin = 'round';
+        chartCtx.shadowColor = isDark ? 'rgba(56, 189, 248, 0.45)' : 'rgba(37, 99, 235, 0.24)';
+        chartCtx.shadowBlur = 8;
+        chartCtx.beginPath();
+        tracedPts.forEach((p, idx) => idx === 0 ? chartCtx.moveTo(p.x, p.y) : chartCtx.lineTo(p.x, p.y));
+        chartCtx.stroke();
+        chartCtx.restore();
+
+        // 當前指標光環
+        chartCtx.save();
+        chartCtx.fillStyle = isDark ? 'rgba(56, 189, 248, 0.22)' : 'rgba(37, 99, 235, 0.16)';
+        chartCtx.beginPath(); chartCtx.arc(currentX, currentY, 12, 0, Math.PI * 2); chartCtx.fill();
+        chartCtx.fillStyle = accent; chartCtx.beginPath(); chartCtx.arc(currentX, currentY, 6, 0, Math.PI * 2); chartCtx.fill();
+        chartCtx.strokeStyle = '#ffffff'; chartCtx.lineWidth = 2; chartCtx.stroke();
+        chartCtx.restore();
+
+        const currentDnaText = '當前: ' + getCurrentDnaVal().toFixed(1) + 'C';
+        chartCtx.font = 'bold 11.5px sans-serif';
+        const pillW = chartCtx.measureText(currentDnaText).width + 16;
+        const pillX = currentX > padL + w * 0.65 ? Math.max(padL + 2, currentX - pillW - 10) : Math.min(CHART_W - padR - pillW, currentX + 10);
+        const pillY = Math.max(padT + 4, currentY - 26);
+        chartCtx.save();
+        chartCtx.fillStyle = isDark ? 'rgba(15, 38, 56, 0.94)' : 'rgba(239, 246, 255, 0.96)';
+        chartCtx.strokeStyle = isDark ? 'rgba(56, 189, 248, 0.55)' : 'rgba(37, 99, 235, 0.38)';
+        chartCtx.lineWidth = 1.2;
+        chartCtx.beginPath(); chartCtx.roundRect(pillX, pillY, pillW, 22, 6); chartCtx.fill(); chartCtx.stroke();
+        chartCtx.fillStyle = isDark ? '#7dd3fc' : '#1d4ed8';
+        chartCtx.textAlign = 'left'; chartCtx.textBaseline = 'middle';
+        chartCtx.fillText(currentDnaText, pillX + 8, pillY + 11);
+        chartCtx.restore();
+
+        chartCtx.fillStyle = isDark ? '#94a3b8' : '#64748b'; chartCtx.font = '10px sans-serif'; chartCtx.textAlign = 'center'; chartCtx.textBaseline = 'top';
         timePoints.forEach((pt, i) => {
             let label = "";
-            if (currentMode === 'mitosis') { if(i===0) label="G1"; if(i===2) label="G2"; if(i===4) label="前"; if(i===5) label="中"; if(i===6) label="後"; if(i===7) label="末"; if(i===9) label="分開"; } 
+            if (currentMode === 'mitosis') { if(i===0) label="G1"; if(i===2) label="G2"; if(i===4) label="前"; if(i===5) label="中"; if(i===6) label="後"; if(i===7) label="末"; if(i===9) label="分開"; }
             else { if(i===0) label="G1"; if(i===2) label="G2"; if(i===4) label="前I"; if(i===5) label="中I"; if(i===6) label="後I"; if(i===7) label="末I"; if(i===9) label="分I"; if(i===10) label="前II"; if(i===11) label="中II"; if(i===12) label="後II"; if(i===13) label="末II"; if(i===15) label="分II"; }
-            if(label) chartCtx.fillText(label, getXY(i, timePoints.length, pt.dna).x, padT + h + 18);
+            if (label) chartCtx.fillText(label, getXY(i, timePoints.length, pt.dna).x, padT + h + 12);
         });
     }
 

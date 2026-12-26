@@ -11,41 +11,48 @@
 html,body{height:100%;overflow:hidden;}
 body{font-family:'Noto Sans TC',system-ui,-apple-system,sans-serif;background:#eef2f7;}
 /* ★ 關鍵：canvas 不用絕對定位，並由 JS 明確寫入 style.width/height，避免被內在尺寸放大 → 模糊 */
-#canvasWrap{display:flex;align-items:center;justify-content:center;overflow:hidden;}
-canvas#simCanvas{display:block;background:#fff;border-radius:14px;
-  box-shadow:0 8px 26px -10px rgba(15,23,42,.34);touch-action:none;}
-.tab-btn{transition:.2s;border:1px solid transparent;border-radius:9px;display:flex;align-items:center;gap:5px;padding:6px 11px;font-size:13px;}
-.tab-btn.active{background:#ebf8ff;border-color:#63b3ed;color:#2b6cb0;font-weight:700;}
+#canvasWrap{display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,#f4f8fb 0%,#e2e8f0 100%);}
+canvas#simCanvas{display:block;background:#fff;border-radius:16px;
+  box-shadow:0 14px 36px -14px rgba(15,23,42,.34),0 0 0 1px rgba(15,23,42,.06);touch-action:none;}
+.tab-btn{transition:all .18s ease;border:1px solid transparent;border-radius:9px;display:flex;align-items:center;gap:5px;padding:6px 11px;font-size:13px;}
+.tab-btn:hover{background:#f1f5f9;}
+.tab-btn.active{background:linear-gradient(180deg,#eff6ff,#dbeafe);border-color:#60a5fa;color:#1d4ed8;font-weight:700;box-shadow:0 2px 6px rgba(37,99,235,.12);}
 .ico{width:16px;height:16px;flex:none;}
-.mode-select{appearance:none;background:#f7fafc;border:1px solid #cbd5e0;border-radius:7px;padding:5px 8px;font-size:12px;}
+.mode-select{appearance:none;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:12px;transition:border-color .15s;}
+.mode-select:hover{border-color:#60a5fa;}
 input[type=range]{width:100%;height:22px;cursor:pointer;}
-.slab{display:flex;justify-content:space-between;font-size:12px;color:#4a5568;margin-bottom:1px;}
+.slab{display:flex;justify-content:space-between;font-size:12px;color:#334155;margin-bottom:1px;font-weight:500;}
 .sl{margin-bottom:8px;}
 .hint{font-size:12px;color:#94a3b8;line-height:1.35;}
-details{border-top:1px solid #e5e7eb;}
-details>summary{list-style:none;cursor:pointer;padding:9px 12px;font-size:13px;font-weight:700;color:#374151;display:flex;align-items:center;gap:7px;background:#fcfdff;}
+details{border-top:1px solid #e2e8f0;}
+details>summary{list-style:none;cursor:pointer;padding:9px 13px;font-size:13px;font-weight:700;color:#1e293b;display:flex;align-items:center;gap:7px;background:linear-gradient(180deg,#ffffff,#f8fafc);transition:background .15s;}
+details>summary:hover{background:#f1f5f9;}
 details>summary::-webkit-details-marker{display:none;}
-details[open]>summary{background:#f1f5f9;}
-.dbody{padding:10px 12px 13px;}
-.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid;background:#fff;cursor:pointer;transition:.15s;}
+details[open]>summary{background:#f1f5f9;border-bottom:1px solid #e2e8f0;}
+.dbody{padding:11px 13px 14px;}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid;background:#fff;cursor:pointer;transition:all .16s ease;box-shadow:0 1px 2px rgba(15,23,42,.05);}
+.chip:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(15,23,42,.1);}
 .chip.dim{opacity:.35;}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;}
 .badge{display:inline-block;font-size:12px;padding:1px 5px;border-radius:4px;font-weight:700;}
 .badge-c1{background:#fef3c7;color:#92400e;}.badge-c6{background:#fce7f3;color:#9d174d;}
 .ok{color:#16a34a;font-weight:700;}.warn{color:#dc2626;font-weight:700;}
-.cpl{display:flex;align-items:center;gap:5px;font-size:12px;padding:3px 2px;border-radius:5px;}
-.cpl:active{background:#f1f5f9;}
-.cbar{flex:1;height:8px;background:#edf2f7;border-radius:5px;overflow:hidden;}
-.cfill{height:100%;}
+.cpl{display:flex;align-items:center;gap:5px;font-size:12px;padding:4px 5px;border-radius:7px;transition:background .12s;}
+.cpl:hover{background:#f1f5f9;}
+.cpl:active{background:#e2e8f0;}
+.cbar{flex:1;height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;}
+.cfill{height:100%;border-radius:999px;}
 .cname{width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.cloc{font-size:12px;padding:1px 4px;border-radius:4px;white-space:nowrap;}
-.up{color:#16a34a;font-weight:700;}.dn{color:#dc2626;font-weight:700;}.eq{color:#a0aec0;}
-.pbtn{width:100%;text-align:left;font-size:12px;padding:7px 9px;border-radius:9px;border:1px solid #e2e8f0;background:#fff;margin-bottom:5px;display:flex;gap:7px;align-items:flex-start;}
-.pbtn:active{background:#eef2ff;}
-.ibtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:12px;min-height:34px;padding:5px 8px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;}
+.cloc{font-size:12px;padding:1px 5px;border-radius:5px;white-space:nowrap;}
+.up{color:#16a34a;font-weight:700;}.dn{color:#dc2626;font-weight:700;}.eq{color:#94a3b8;}
+.pbtn{width:100%;text-align:left;font-size:12px;padding:8px 10px;border-radius:10px;border:1px solid #e2e8f0;background:linear-gradient(180deg,#fff,#f8fafc);margin-bottom:6px;display:flex;gap:7px;align-items:flex-start;transition:all .16s ease;box-shadow:0 1px 2px rgba(15,23,42,.04);}
+.pbtn:hover{border-color:#a78bfa;background:#f5f3ff;transform:translateY(-1px);box-shadow:0 4px 10px rgba(124,58,237,.1);}
+.pbtn:active{background:#ede9fe;transform:translateY(0);}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:12px;min-height:34px;padding:5px 9px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;transition:all .15s ease;box-shadow:0 1px 2px rgba(15,23,42,.04);}
+.ibtn:hover{background:#f1f5f9;border-color:#94a3b8;}
 .ibtn:active{background:#e2e8f0;}
-.ibtn.on{background:#bee3f8;border-color:#63b3ed;color:#2c5282;}
-.logitem{font-size:12px;border-left:3px solid #63b3ed;padding:4px 7px;margin-bottom:5px;background:#f8fafc;border-radius:0 6px 6px 0;line-height:1.45;}
+.ibtn.on{background:#dbeafe;border-color:#60a5fa;color:#1e40af;font-weight:600;}
+.logitem{font-size:12px;border-left:3px solid #60a5fa;padding:6px 8px;margin-bottom:6px;background:#f8fafc;border-radius:0 8px 8px 0;line-height:1.45;border-top:1px solid #e2e8f0;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;}
 .inh-item{display:flex;gap:7px;align-items:center;font-size:12px;padding:6px 0;border-bottom:1px dashed #e2e8f0;}
 .inh-item:last-child{border-bottom:none;}
 .inh-tag{font-size:12px;color:#9b2c2c;background:#fff5f5;border:1px solid #feb2b2;border-radius:4px;padding:1px 4px;}
@@ -61,10 +68,37 @@ details[open]>summary{background:#f1f5f9;}
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
+<link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 <style>
+html.dark .hint {color:#9eb6be}
+html.dark body {background:#0c151c;color:#edf6f7}
+html.dark header,html.dark #sidebar,html.dark .bg-white {background:#14232c !important;color:#edf6f7;border-color:#2b414b !important}
+html.dark details {border-color:#2b414b}
+html.dark details>summary {background:linear-gradient(180deg,#1a2f3a,#152630);color:#edf6f7}
+html.dark details>summary:hover {background:#203846}
+html.dark details[open]>summary {background:#1d333f;border-bottom:1px solid #2b414b}
+html.dark .slab,html.dark .text-gray-700,html.dark .text-gray-800 {color:#dbeaf0 !important}
+html.dark .pbtn,html.dark .ibtn,html.dark .chip {background:#182b35;color:#edf6f7;border-color:#33505c;box-shadow:none}
+html.dark .pbtn:hover {background:#24394a;border-color:#a78bfa}
+html.dark .ibtn:hover {background:#233d4b;border-color:#5eead4}
+html.dark .cpl:hover {background:#1b303c}
+html.dark .ibtn.on,html.dark .tab-btn.active {background:#0ea5e9;color:#082032 !important;border-color:#38bdf8;box-shadow:0 0 12px rgba(56,189,248,.22)}
+html.dark .tab-btn:hover {background:#1b303c}
+html.dark .mode-select {background:#1a2c36;color:#edf6f7;border-color:#33505c}
+html.dark .logitem {background:#182b35;color:#dbeaf0;border-color:#2b414b;border-left-color:#38bdf8}
+html.dark .bg-green-50 {background:rgba(20,83,45,.34) !important;color:#bbf7d0 !important;border:1px solid rgba(74,222,128,.28)}
+html.dark .bg-blue-50 {background:rgba(12,74,110,.36) !important;color:#bae6fd !important;border:1px solid rgba(56,189,248,.28)}
+html.dark .bg-orange-50 {background:rgba(124,45,18,.34) !important;color:#fed7aa !important;border:1px solid rgba(251,146,60,.28)}
+html.dark #obsToast {background:rgba(42,33,12,.94) !important;border-color:#ca8a04 !important;color:#fef08a !important}
+html.dark #stepBox {background:#17323f !important}
+html.dark #stepTitle {color:#7dd3fc !important}
+html.dark #stepDesc {color:#dbeaf0 !important}
+html.dark #canvasWrap {background:radial-gradient(circle at 50% 42%,#152935 0%,#0b151d 100%) !important}
+html.dark canvas#simCanvas {box-shadow:0 18px 44px -12px rgba(0,0,0,.62),0 0 0 1px rgba(125,211,252,.18)}
+html.dark #carbonCalc {color:#86efac !important}
+html.dark #limitBox {background:#2a2515 !important;border-color:#854d0e !important;color:#fef08a !important}
+html.has-hinhin-sim-bar body {height:100vh}
 html:not(.dark) .hint {color:#506379}
-html.dark :is(.mode-select,.tab-btn.active) { color:#173c58 }
 </style>
 </head>
 <body class="flex flex-col">
@@ -186,7 +220,19 @@ html.dark :is(.mode-select,.tab-btn.active) { color:#173c58 }
         <div class="sl">
           <div class="slab"><span>O₂ 供應</span><span id="val-o2">60%</span></div>
           <input type="range" id="slider-o2" min="0" max="100" value="60" class="accent-blue-400">
-          <p class="hint">📍粒線體內膜：最終電子受體 → 生成水</p>
+          <p class="hint">📍線粒體內膜：最終電子受體 → 生成水</p>
+        </div>
+        <div class="sl">
+          <div class="slab"><span>無氧發酵途徑 (O₂ = 0 時啟動)</span></div>
+          <select id="fermModeSelect" class="mode-select w-full">
+            <option value="lactic">乳酸發酵（動物肌細胞：丙酮酸 → 乳酸 + 再生 NAD⁺）</option>
+            <option value="ethanol">酒精發酵（酵母／植物：丙酮酸 → 乙醇 + CO₂ + 再生 NAD⁺）</option>
+          </select>
+        </div>
+        <div class="bg-blue-50 rounded-lg p-2 text-[11.5px] text-blue-900 leading-snug mb-2">
+          <b>輔酶辨析 (HKDSE)：</b><br>
+          • <b>NADPH</b>：光合作用（卡爾文循環還原）<br>
+          • <b>NADH / FADH₂</b>：細胞呼吸（電子傳遞鏈）
         </div>
         <div class="bg-orange-50 rounded-lg p-2 text-[12px] text-orange-900 leading-relaxed mb-2">
           <b>CO₂</b> <span id="co2-out">--</span> ・ <b>H⁺梯度</b> <span id="h-gradient">--</span> ・
@@ -202,10 +248,10 @@ html.dark :is(.mode-select,.tab-btn.active) { color:#173c58 }
             <p class="hint">📍細胞質</p></div>
           <div class="sl"><div class="slab"><span>克雷伯氏循環酶抑制劑</span><span id="val-inh-krebs">0%</span></div>
             <input type="range" id="slider-inh-krebs" min="0" max="100" value="0" class="accent-red-500">
-            <p class="hint">📍粒線體基質：縮合＋氧化脫羧</p></div>
+            <p class="hint">📍線粒體基質：縮合＋氧化脫羧</p></div>
           <div class="sl"><div class="slab"><span>電子傳遞鏈／ATP 合成酶抑制劑</span><span id="val-inh-etc">0%</span></div>
             <input type="range" id="slider-inh-etc" min="0" max="100" value="0" class="accent-red-500">
-            <p class="hint">📍粒線體內膜：化學滲透</p></div>
+            <p class="hint">📍線粒體內膜：化學滲透</p></div>
         </div>
         <div id="inh-resp-advanced" class="hidden"><div id="adv-resp-list"></div></div>
       </div>
@@ -273,9 +319,9 @@ const T_NAME={h2o:'水 H₂O',o2_out:'氧 O₂',atp:'ATP',nadph:'NADPH',c5:'核�
  c3:'三磷酸甘油酸 3-PGA',tp:'甘油醛三磷酸 G3P',glucose_out:'葡萄糖 C6',glucose:'葡萄糖 C6',
  pyruvate:'丙酮酸 Pyruvate',acetylCoA:'乙醯輔酶A',citrate:'檸檬酸 Citrate',succinate:'草醯乙酸 OAA',
  nadh:'NADH',fadh2:'FADH₂',h_gradient:'H⁺ 電化學梯度',co2_out:'二氧化碳 CO₂',h2o_out:'代謝水 H₂O'};
-const S_NAME={h2o:'水',o2_out:'氧',atp:'三磷酸腺苷',nadph:'NADPH',c5:'五碳化合物',c3:'三碳化合物',
- tp:'丙糖磷酸',glucose_out:'葡萄糖',glucose:'葡萄糖',pyruvate:'丙酮酸鹽',acetylCoA:'乙酰輔酶A',
- citrate:'六碳化合物',succinate:'四碳化合物',nadh:'NADH',fadh2:'FADH',h_gradient:'H⁺ 梯度',
+const S_NAME={h2o:'水',o2_out:'氧',atp:'三磷酸腺苷',nadph:'NADPH (光合)',c5:'五碳化合物',c3:'三碳化合物',
+ tp:'丙糖磷酸',glucose_out:'葡萄糖',glucose:'葡萄糖',pyruvate:'丙酮酸鹽',acetylCoA:'乙醯輔酶A',
+ citrate:'六碳檸檬酸',succinate:'四碳草醯乙酸',nadh:'NADH (呼吸)',fadh2:'FADH₂',h_gradient:'H⁺ 梯度',
  co2_out:'二氧化碳',h2o_out:'水'};
 const getName=k=>teacherMode?(T_NAME[k]||k):(S_NAME[k]||k);
 
@@ -283,8 +329,8 @@ const COMPART={
  photo:[{id:'thylakoid',name:'類囊體膜',sub:'光反應',color:'#2f855a'},
         {id:'stroma',name:'葉綠體基質',sub:'卡爾文循環',color:'#38a169'}],
  resp:[{id:'cytosol',name:'細胞質',sub:'糖酵解',color:'#0d9488'},
-       {id:'matrix',name:'粒線體基質',sub:'連繫反應＋克雷伯氏循環',color:'#c53030'},
-       {id:'inner',name:'粒線體內膜',sub:'電子傳遞鏈＋ATP 合成酶',color:'#6d28d9'},
+       {id:'matrix',name:'線粒體基質',sub:'連繫反應＋克雷伯氏循環',color:'#c53030'},
+       {id:'inner',name:'線粒體內膜',sub:'電子傳遞鏈＋ATP 合成酶',color:'#6d28d9'},
        {id:'ims',name:'膜間空間',sub:'H⁺ 累積',color:'#9061f9'}]
 };
 const RXN={
@@ -302,16 +348,16 @@ const RXN={
  resp:{
   glycolysis:{name:'糖酵解',loc:'細胞質',locId:'cytosol',color:'#dd6b20',cost:'C6→2C3 +2ATP +2NADH',
     eq:'葡萄糖 → 2 丙酮酸鹽（不需氧）',inputs:['glucose'],outputs:['pyruvate','nadh','atp']},
-  link:{name:'連繫反應',loc:'粒線體基質',locId:'matrix',color:'#d69e2e',cost:'C3→C2 + CO₂ + NADH',
-    eq:'丙酮酸鹽 → 乙酰輔酶A + CO₂ + NADH',inputs:['pyruvate'],outputs:['acetylCoA','co2_out','nadh']},
-  krebsForm:{name:'縮合',loc:'粒線體基質',locId:'matrix',color:'#38a169',cost:'C2+C4→C6',
-    eq:'乙酰輔酶A + 四碳化合物 → 六碳化合物',inputs:['acetylCoA','succinate'],outputs:['citrate']},
-  krebsOx:{name:'氧化脫羧',loc:'粒線體基質',locId:'matrix',color:'#2f855a',cost:'C6→C4 +2CO₂ +3NADH +FADH',
-    eq:'六碳化合物 → 四碳化合物 + 2CO₂ + 3NADH + FADH',inputs:['citrate'],outputs:['succinate','co2_out','nadh','fadh2']},
-  etc:{name:'電子傳遞',loc:'粒線體內膜',locId:'inner',color:'#3182ce',cost:'泵 H⁺；O₂→H₂O',
-    eq:'NADH/FADH → 複合體 I→III→IV，H⁺ 泵入膜間空間；O₂ + 4H⁺ + 4e⁻ → 2H₂O',
+  link:{name:'連繫反應',loc:'線粒體基質',locId:'matrix',color:'#d69e2e',cost:'C3→C2 + CO₂ + NADH',
+    eq:'丙酮酸鹽 → 乙醯輔酶A + CO₂ + NADH',inputs:['pyruvate'],outputs:['acetylCoA','co2_out','nadh']},
+  krebsForm:{name:'縮合',loc:'線粒體基質',locId:'matrix',color:'#38a169',cost:'C2+C4→C6',
+    eq:'乙醯輔酶A + 四碳化合物 → 六碳化合物',inputs:['acetylCoA','succinate'],outputs:['citrate']},
+  krebsOx:{name:'氧化脫羧＋基質磷酸化',loc:'線粒體基質',locId:'matrix',color:'#2f855a',cost:'C6→C5→C4 +2CO₂ +3NADH +FADH₂ +ATP',
+    eq:'6C 檸檬酸 → 5C α-酮戊二酸 → 4C 草醯乙酸 + 2CO₂ + 3NADH + FADH₂ + 1 ATP (基質水平磷酸化)',inputs:['citrate'],outputs:['succinate','co2_out','nadh','fadh2','atp']},
+  etc:{name:'電子傳遞鏈',loc:'線粒體內膜',locId:'inner',color:'#3182ce',cost:'NADH→Ⅰ；FADH₂→Ⅱ；O₂→H₂O',
+    eq:'NADH → 複合體 Ⅰ→Ⅲ→Ⅳ (泵3組H⁺)；FADH₂ → 複合體 Ⅱ→Ⅲ→Ⅳ (跳過Ⅰ，故產ATP較少)；O₂ + 4H⁺ + 4e⁻ → 2H₂O',
     inputs:['nadh','fadh2'],outputs:['h_gradient','h2o_out']},
-  chemi:{name:'化學滲透',loc:'粒線體內膜',locId:'inner',color:'#d69e2e',cost:'H⁺ 回流 → ATP',
+  chemi:{name:'化學滲透',loc:'線粒體內膜',locId:'inner',color:'#d69e2e',cost:'H⁺ 回流 → ATP',
     eq:'H⁺ 順梯度經 ATP 合成酶回流 → ATP',inputs:['h_gradient'],outputs:['atp']}}
 };
 const META={
@@ -326,15 +372,15 @@ const META={
   glucose_out:{loc:'stroma',icon:'c6',color:'#ed8936',tag:'C6',note:'丙糖磷酸的出口，反映淨光合產量（會運出葉綠體）。'}},
  resp:{
   glucose:{loc:'cytosol',icon:'c6',color:'#ed8936',tag:'C6',note:'供應↑ → 丙酮酸鹽↑ → NADH↑ → H⁺梯度↑ → ATP↑（需有氧）。'},
-  pyruvate:{loc:'cytosol',icon:'c3',color:'#dd6b20',tag:'C3',note:'在細胞質生成，需運入粒線體基質；缺氧時轉為乳酸／乙醇。'},
+  pyruvate:{loc:'cytosol',icon:'c3',color:'#dd6b20',tag:'C3',note:'在細胞質生成，需運入線粒體基質；缺氧時轉為乳酸／乙醇。'},
   acetylCoA:{loc:'matrix',icon:'c2',color:'#d69e2e',tag:'C2',note:'進入循環的二碳單位；四碳化合物不足時會堆積。'},
   citrate:{loc:'matrix',icon:'c6',color:'#48bb78',tag:'C6',note:'縮合產物；氧化脫羧被抑時↑，同時四碳化合物↓。'},
-  succinate:{loc:'matrix',icon:'c4',color:'#2f855a',tag:'C4',note:'循環的再生受體；它↓ 會令縮合變慢 → 乙酰輔酶A 堆積。'},
+  succinate:{loc:'matrix',icon:'c4',color:'#2f855a',tag:'C4',note:'循環的再生受體；它↓ 會令縮合變慢 → 乙醯輔酶A 堆積。'},
   nadh:{loc:'matrix',icon:'nadh',color:'#3182ce',note:'O₂↓ 或電子傳遞被抑 → NADH 堆積 → NAD 無法再生 → 循環停止。'},
-  fadh2:{loc:'matrix',icon:'nadh',color:'#4299e1',note:'較後進入電子傳遞鏈，每分子產生的 ATP 比 NADH 少。'},
+  fadh2:{loc:'matrix',icon:'nadh',color:'#4299e1',note:'由複合體 Ⅱ 進入電子傳遞鏈（跳過複合體 Ⅰ），泵出的 H⁺ 較少，故每分子 FADH₂ 產生的 ATP (~1.5–2) 少於 NADH (~2.5–3)。'},
   h_gradient:{loc:'ims',icon:'hplus',color:'#7c3aed',note:'電子傳遞泵出 H⁺ 形成。抑制 ATP 合成酶 → 梯度↑ 但 ATP↓。'},
   atp:{loc:'inner',icon:'atp',color:'#d69e2e',note:'絕大部分 ATP 由內膜化學滲透產生，不能由 NADH 直接轉換。'},
-  co2_out:{loc:'matrix',icon:'co2',color:'#3182ce',note:'CO₂ 只在粒線體基質產生（連繫 1 個 + 氧化脫羧 2 個）。'},
+  co2_out:{loc:'matrix',icon:'co2',color:'#3182ce',note:'CO₂ 只在線粒體基質產生（連繫 1 個 + 氧化脫羧 2 個）。'},
   h2o_out:{loc:'inner',icon:'h2o',color:'#3182ce',note:'代謝水在內膜生成：O₂ 是最終電子受體。'}}
 };
 const ADV_PHOTO=[
@@ -408,30 +454,39 @@ function respV(){
   const gs=Math.min(1,i.glucoseSupply+S.pulse.glucose);
   const eB=Math.min(1,Math.max(i.rotenone,i.antimycinA,i.cyanide,i.inh_etc));
   const sB=Math.min(1,Math.max(i.oligomycin,i.inh_etc));
-  return {gs,v:{
-    glycolysis:1.20*mm(x('glucose'),.30)*(1-i.inh_glyco),
-    link:1.05*mm(x('pyruvate'),.28),
-    krebsForm:1.15*mm(x('acetylCoA'),.25)*mm(x('succinate'),.28)*(1-i.inh_krebs),
-    krebsOx:1.15*mm(x('citrate'),.28)*(1-i.inh_krebs)*(1-.55*x('nadh')),
-    etc:1.60*(1-eB)*mm(.9*x('nadh')+.6*x('fadh2'),.35)*mm(i.o2,.30),
-    chemi:1.45*(1-sB)*mm(x('h_gradient'),.28)}};
+  const o2Gate=mm(i.o2,.12);
+  const nadAvail=Math.max(.08,1-.88*x('nadh')); // NAD+ conservation gate
+  // When O2 ~ 0, Link reaction & Krebs halt while anaerobic fermentation regenerates NAD+ for glycolysis!
+  const isAnaerobic=i.o2<.08;
+  const fermRate=isAnaerobic?0.95*mm(x('pyruvate'),.2)*(1-i.inh_glyco):0;
+  return {gs,isAnaerobic,v:{
+    glycolysis:1.20*mm(x('glucose'),.30)*(1-i.inh_glyco)*(isAnaerobic?0.75:nadAvail+.15),
+    link:isAnaerobic?0:1.05*mm(x('pyruvate'),.28)*o2Gate*nadAvail,
+    krebsForm:isAnaerobic?0:1.15*mm(x('acetylCoA'),.25)*mm(x('succinate'),.28)*(1-i.inh_krebs)*o2Gate,
+    krebsOx:isAnaerobic?0:1.15*mm(x('citrate'),.28)*(1-i.inh_krebs)*o2Gate*nadAvail,
+    etc:1.60*(1-eB)*mm(.9*x('nadh')+.6*x('fadh2'),.35)*o2Gate,
+    chemi:1.45*(1-sB)*mm(x('h_gradient'),.28),
+    ferm:fermRate}};
 }
 function updateResp(dt){
   const S=state.resp,p=S.pools,c=cal.resp;
   S.pulse.glucose*=.992;
-  const {gs,v}=respV(),on=k=>isSimultaneous||S.steps[S.currentStep]===k;
+  const {gs,isAnaerobic,v}=respV(),on=k=>isSimultaneous||S.steps[S.currentStep]===k;
   for(const k in v) S.rates[k]=on(k)?v[k]:0;
   const r=S.rates,x=k=>p[k]/100,sup=on('glycolysis')?1:0;
+  const ferm=v.ferm||0;
+  const fermMode=document.getElementById('fermModeSelect')?.value||'lactic';
   p.glucose+=(c.glucose*2.10*gs*sup*(1-x('glucose'))-.90*r.glycolysis)*dt;
-  p.pyruvate+=(c.pyruvate*1.70*r.glycolysis*(1-x('pyruvate'))-.95*r.link)*dt;
+  p.pyruvate+=(c.pyruvate*1.70*r.glycolysis*(1-x('pyruvate'))-(.95*r.link+.65*ferm))*dt;
   p.acetylCoA+=(c.acetylCoA*1.60*r.link*(1-x('acetylCoA'))-.95*r.krebsForm)*dt;
   p.citrate+=(c.citrate*1.70*r.krebsForm*(1-x('citrate'))-.95*r.krebsOx)*dt;
   p.succinate+=(c.succinate*1.70*r.krebsOx*(1-x('succinate'))-.95*r.krebsForm)*dt;
-  p.nadh+=(c.nadh*(.45*r.glycolysis+.50*r.link+.95*r.krebsOx)*(1-x('nadh'))-(.90*r.etc+.03*x('nadh')))*dt;
+  // Fermentation re-oxidizes NADH -> NAD+ so glycolysis keeps yielding 2 ATP!
+  p.nadh+=(c.nadh*(.45*r.glycolysis+.50*r.link+.95*r.krebsOx)*(1-x('nadh'))-(.90*r.etc+.55*ferm+.03*x('nadh')))*dt;
   p.fadh2+=(c.fadh2*.50*r.krebsOx*(1-x('fadh2'))-(.50*r.etc+.02*x('fadh2')))*dt;
   p.h_gradient+=(c.h_gradient*1.70*r.etc*(1-x('h_gradient'))-(1.00*r.chemi+.06*x('h_gradient')))*dt;
-  p.atp+=(c.atp*(1.80*r.chemi+.30*r.glycolysis)*(1-x('atp'))-.62*x('atp'))*dt;
-  p.co2_out+=(c.co2_out*(.40*r.link+.70*r.krebsOx)*(1-x('co2_out'))-.45*x('co2_out'))*dt;
+  p.atp+=(c.atp*(1.80*r.chemi+.30*r.glycolysis+.18*r.krebsOx)*(1-x('atp'))-.62*x('atp'))*dt;
+  p.co2_out+=(c.co2_out*(.40*r.link+.70*r.krebsOx+(fermMode==='ethanol'?.35*ferm:0))*(1-x('co2_out'))-.45*x('co2_out'))*dt;
   p.h2o_out+=(c.h2o_out*.55*r.etc*(1-x('h2o_out'))-.42*x('h2o_out'))*dt;
   for(const k in p)p[k]=clamp(p[k]);
 }
@@ -646,9 +701,20 @@ class Pt{
       if(Math.hypot(this.tx-this.x,this.ty-this.y)<6){this.done=true;return;}
       this.x+=Math.cos(this.a)*this.sp*speed*1.4;this.y+=Math.sin(this.a)*this.sp*speed*1.4;}}
   draw(){
-    if(this.kind==='dot'){ctx.save();ctx.shadowColor=this.color;ctx.shadowBlur=8;
-      sArc(this.x,this.y,4*SC);ctx.fillStyle=this.color;ctx.fill();ctx.restore();}
-    else molIcon(this.kind,this.x,this.y,8*SC);}
+    const halo = this.kind==='atp' || this.kind==='nadh' || this.kind==='o2' || this.kind==='hplus' || this.kind==='dot';
+    if(halo){
+      const hr = (this.kind==='dot' ? 11 : 17)*SC;
+      const g = sRadial(this.x, this.y, hr);
+      g.addColorStop(0, this.color+'66');
+      g.addColorStop(0.55, this.color+'22');
+      g.addColorStop(1, this.color+'00');
+      ctx.fillStyle = g;
+      sArc(this.x, this.y, hr);
+      ctx.fill();
+    }
+    if(this.kind==='dot'){
+      sArc(this.x,this.y,4*SC);ctx.fillStyle=this.color;ctx.fill();
+    }else molIcon(this.kind,this.x,this.y,8*SC);}
 }
 function spawn(rate,x1,y1,x2,y2,color,kind,ctrl){
   if(rate<=.02)return;
@@ -676,33 +742,43 @@ function trendTxt(x,y,key){
 }
 function card(r,key,val,mini){
   const m=META[activeTab][key]||{},color=m.color||'#48bb78',hot=(hoverKey===key||focusKey===key);
-  ctx.save();if(hot){ctx.shadowColor=color;ctx.shadowBlur=18;}
-  ctx.fillStyle='#fff';rr(r.x,r.y,r.w,r.h,9*SC);ctx.fill();
-  ctx.strokeStyle=color;ctx.lineWidth=hot?3:1.8;ctx.stroke();ctx.restore();
-  ctx.save();rr(r.x,r.y,r.w,r.h,9*SC);ctx.clip();
-  ctx.fillStyle=color+'26';const fh=r.h*clamp(val)/100;ctx.fillRect(r.x,r.y+r.h-fh,r.w,fh);ctx.restore();
+  ctx.save();
+  ctx.shadowColor=hot?color:'rgba(15,23,42,0.12)';
+  ctx.shadowBlur=hot?18:10;
+  ctx.shadowOffsetY=hot?0:3;
+  const cg=ctx.createLinearGradient(r.x,r.y,r.x,r.y+r.h);
+  cg.addColorStop(0,'#ffffff');cg.addColorStop(1,'#f8fafc');
+  ctx.fillStyle=cg;rr(r.x,r.y,r.w,r.h,10*SC);ctx.fill();
+  ctx.strokeStyle=hot?color:color+'cc';ctx.lineWidth=hot?2.8:1.6;ctx.stroke();ctx.restore();
+  ctx.save();rr(r.x,r.y,r.w,r.h,10*SC);ctx.clip();
+  ctx.fillStyle=color+'24';const fh=r.h*clamp(val)/100;ctx.fillRect(r.x,r.y+r.h-fh,r.w,fh);
+  ctx.fillStyle='rgba(255,255,255,0.65)';ctx.fillRect(r.x,r.y,r.w,2.2);ctx.restore();
   molIcon(m.icon||'c3',r.x+15*SC,r.y+r.h*.32,9.5*SC);
   ctx.textAlign='left';ctx.textBaseline='middle';
-  ctx.font=F(mini?11:12,'bold');ctx.fillStyle='#1a202c';
+  ctx.font=F(mini?11:12,'bold');ctx.fillStyle='#0f172a';
   ctx.fillText(fitTxt(getName(key),r.w-30*SC),r.x+28*SC,r.y+r.h*.32);
-  ctx.font=F(13,'bold');ctx.fillStyle='#2d3748';
+  ctx.font=F(13,'bold');ctx.fillStyle='#1e293b';
   ctx.fillText(Math.round(val)+'%',r.x+9*SC,r.y+r.h*.72);
   trendTxt(r.x+44*SC,r.y+r.h*.72,key);
-  if(m.tag){ctx.textAlign='right';ctx.font=F(9.5,'bold');ctx.fillStyle='#6366f1';
+  if(m.tag){ctx.textAlign='right';ctx.font=F(9.5,'bold');ctx.fillStyle='#4f46e5';
     ctx.fillText(m.tag,r.x+r.w-8*SC,r.y+r.h*.72);}
-  ctx.fillStyle='#e2e8f0';ctx.fillRect(r.x+8*SC,r.y+r.h-7*SC,Math.max(2,r.w-16*SC),3);
-  ctx.fillStyle=color;ctx.fillRect(r.x+8*SC,r.y+r.h-7*SC,Math.max(0,(r.w-16*SC)*clamp(val)/100),3);
+  ctx.fillStyle='#e2e8f0';rr(r.x+8*SC,r.y+r.h-7*SC,Math.max(2,r.w-16*SC),3.5,2);ctx.fill();
+  ctx.fillStyle=color;rr(r.x+8*SC,r.y+r.h-7*SC,Math.max(0,(r.w-16*SC)*clamp(val)/100),3.5,2);ctx.fill();
   hotspots.push({kind:'pool',key,...r});
 }
 function gasPill(r,key,val,label,noHit){
   const m=META[activeTab][key]||{},color=m.color||'#3182ce',hot=hoverKey===key;
-  ctx.save();if(hot){ctx.shadowColor=color;ctx.shadowBlur=14;}
-  ctx.fillStyle='#ffffffee';rr(r.x,r.y,r.w,r.h,r.h/2);ctx.fill();
-  ctx.strokeStyle=color;ctx.lineWidth=hot?2.4:1.5;ctx.stroke();ctx.restore();
+  ctx.save();
+  ctx.shadowColor=hot?color:'rgba(15,23,42,0.10)';
+  ctx.shadowBlur=hot?14:8;ctx.shadowOffsetY=hot?0:2;
+  const gg=ctx.createLinearGradient(r.x,r.y,r.x,r.y+r.h);
+  gg.addColorStop(0,'rgba(255,255,255,0.98)');gg.addColorStop(1,'rgba(241,245,249,0.94)');
+  ctx.fillStyle=gg;rr(r.x,r.y,r.w,r.h,r.h/2);ctx.fill();
+  ctx.strokeStyle=color;ctx.lineWidth=hot?2.4:1.4;ctx.stroke();ctx.restore();
   molIcon(m.icon||'co2',r.x+14*SC,r.y+r.h/2,8*SC);
-  ctx.textAlign='left';ctx.textBaseline='middle';ctx.font=F(10.5,'bold');ctx.fillStyle='#2d3748';
+  ctx.textAlign='left';ctx.textBaseline='middle';ctx.font=F(10.5,'bold');ctx.fillStyle='#1e293b';
   ctx.fillText(fitTxt(label||getName(key),r.w-32*SC),r.x+25*SC,r.y+r.h*.34);
-  ctx.font=F(10.5,'bold');ctx.fillStyle='#4a5568';
+  ctx.font=F(10.5,'bold');ctx.fillStyle='#475569';
   ctx.fillText(Math.round(val)+'%',r.x+25*SC,r.y+r.h*.72);
   if(!noHit){trendTxt(r.x+r.w-32*SC,r.y+r.h*.72,key);hotspots.push({kind:'pool',key,...r});}
 }
@@ -828,32 +904,48 @@ function drawPhoto(){
   };
   for(const k in N)reserve(N[k]);
 
-  ctx.fillStyle='#eafaf0';rr(env.x,env.y,env.w,env.h,Math.min(70*SC,env.h*.22));ctx.fill();
-  ctx.strokeStyle='#2f855a';ctx.lineWidth=3;ctx.stroke();
+  // Soft radial-gradient emerald stroma chloroplast backdrop
+  const envGrad=ctx.createRadialGradient(env.x+env.w*0.58,env.y+env.h*0.44,40,env.x+env.w*0.5,env.y+env.h*0.5,Math.max(env.w,env.h)*0.68);
+  envGrad.addColorStop(0,'#f2fdf5');envGrad.addColorStop(0.55,'#dcf7e5');envGrad.addColorStop(1,'#b8e8ca');
+  ctx.fillStyle=envGrad;rr(env.x,env.y,env.w,env.h,Math.min(70*SC,env.h*.22));ctx.fill();
+  ctx.strokeStyle='#226c47';ctx.lineWidth=3.4;ctx.stroke();
   ctx.strokeStyle='#68d391';ctx.lineWidth=2;
   rr(env.x+7,env.y+7,env.w-14,env.h-14,Math.min(62*SC,env.h*.2));ctx.stroke();
-  ctx.save();ctx.globalAlpha=.55;ctx.strokeStyle='#9ae6b4';ctx.lineWidth=1;
+  ctx.save();ctx.globalAlpha=.5;ctx.strokeStyle='#86efac';ctx.lineWidth=1.2;
   rr(stro.x,stro.y,stro.w,stro.h,Math.min(48*SC,stro.h*.16));ctx.stroke();ctx.restore();
-  zoneTag(stro.x+stro.w-6,stro.y+17*SC,'葉綠體基質（卡爾文循環）','#276749','right');
-  ctx.textAlign='right';ctx.textBaseline='middle';ctx.font=F(9.2);ctx.fillStyle='#38a169aa';
+  zoneTag(stro.x+stro.w-6,stro.y+17*SC,'葉綠體基質（卡爾文循環）','#166534','right');
+  ctx.textAlign='right';ctx.textBaseline='middle';ctx.font=F(9.2);ctx.fillStyle='#166534aa';
   ctx.fillText('外層＝葉綠體雙層膜（整個畫面就是一個葉綠體）',stro.x+stro.w-8,stro.y+stro.h-9*SC);
 
-  ctx.fillStyle='#d6f5e3';rr(gz.x,gz.y,gz.w,gz.h,14*SC);ctx.fill();
+  const gzGrad=ctx.createLinearGradient(gz.x,gz.y,gz.x,gz.y+gz.h);
+  gzGrad.addColorStop(0,'#d4f6e2');gzGrad.addColorStop(0.5,'#c1eed4');gzGrad.addColorStop(1,'#b4e7ca');
+  ctx.fillStyle=gzGrad;rr(gz.x,gz.y,gz.w,gz.h,16*SC);ctx.fill();
   const glowT=r.lightRxn>.04?(.5+.5*Math.sin(anim*.07)):0;
-  ctx.save();if(glowT){ctx.shadowColor='#38a169';ctx.shadowBlur=6+glowT*14;}
-  ctx.strokeStyle='#38a169';ctx.lineWidth=2+glowT;ctx.stroke();ctx.restore();
+  ctx.save();if(glowT){ctx.shadowColor='#16a34a';ctx.shadowBlur=8+glowT*14;}
+  ctx.strokeStyle='#2f855a';ctx.lineWidth=2+glowT*.8;ctx.stroke();ctx.restore();
   hotspots.push({kind:'comp',key:'thylakoid',x:gz.x,y:gz.y,w:gz.w,h:27*SC});
-  zoneTag(gcx,gz.y+17*SC,'類囊體膜（光反應）','#22543d','center');
+  zoneTag(gcx,gz.y+17*SC,'類囊體膜（光反應）','#14532d','center');
 
   const dRx=Math.max(30*SC,Math.min(gz.w/2-14*SC,100*SC));
   const dRy=Math.max(8,11*SC);
   const ds=Math.max(17,Math.min(36*SC,gz.h*.055));
   const nD=5,d0=gz.y+Math.max(48*SC,gz.h*.17),dBot=d0+(nD-1)*ds;
+  // Subtle interconnecting stroma lamellae strips behind stack
+  ctx.save();ctx.fillStyle='#4ade8055';ctx.strokeStyle='#22543d66';ctx.lineWidth=1;
+  rr(gcx-dRx-8*SC,d0+ds-4,dRx*2+16*SC,8,3);ctx.fill();ctx.stroke();
+  rr(gcx-dRx-6*SC,d0+3*ds-4,dRx*2+12*SC,8,3);ctx.fill();ctx.stroke();ctx.restore();
   for(let i=0;i<nD;i++){
     const yy=d0+i*ds;
-    ctx.save();if(glowT){ctx.shadowColor='#48bb78';ctx.shadowBlur=6+glowT*8;}
-    ctx.fillStyle=i%2?'#68d391':'#4fc57f';ctx.strokeStyle='#22543d';ctx.lineWidth=1.3;
-    sEllipse(gcx,yy,dRx,dRy);ctx.fill();ctx.stroke();ctx.restore();
+    const discG=ctx.createLinearGradient(gcx-dRx,yy-dRy,gcx+dRx,yy+dRy);
+    if(i%2){discG.addColorStop(0,'#86efac');discG.addColorStop(0.5,'#4ade80');discG.addColorStop(1,'#16a34a');}
+    else{discG.addColorStop(0,'#6ee7b7');discG.addColorStop(0.5,'#22c55e');discG.addColorStop(1,'#15803d');}
+    ctx.save();if(glowT){ctx.shadowColor='#22c55e';ctx.shadowBlur=7+glowT*9;}
+    ctx.fillStyle=discG;ctx.strokeStyle='#14532d';ctx.lineWidth=1.3;
+    sEllipse(gcx,yy,dRx,dRy);ctx.fill();ctx.stroke();
+    // Specular highlight crescent on thylakoid disc top
+    ctx.strokeStyle='rgba(255,255,255,0.45)';ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.ellipse(gcx,yy-dRy*.22,R_(dRx*.72,2),R_(dRy*.32,1),0,Math.PI*1.12,Math.PI*1.88);ctx.stroke();
+    ctx.restore();
   }
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=F(9,'bold');ctx.fillStyle='#f0fff4';
   ctx.fillText('腔',gcx,d0+2*ds);
@@ -865,10 +957,16 @@ function drawPhoto(){
   const contacts=[-.62,0,.62].map(f=>({x:gcx+dRx*f,
     y:d0-dRy*Math.sqrt(Math.max(0,1-f*f))-1}));
   contacts.forEach(c=>{
+    if(on){
+      const rayG=ctx.createLinearGradient(c.x-56*SC,1,c.x,c.y);
+      rayG.addColorStop(0,'rgba(253,224,71,0.08)');rayG.addColorStop(1,'rgba(251,191,36,0.45)');
+      ctx.save();ctx.strokeStyle=rayG;ctx.lineWidth=10*SC;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(c.x-56*SC,1);ctx.lineTo(c.x,c.y);ctx.stroke();ctx.restore();
+    }
     ctx.save();
-    ctx.strokeStyle=on?'#f6ad55':'rgba(246,173,85,.30)';ctx.lineWidth=2.6*SC;ctx.lineCap='round';
+    ctx.strokeStyle=on?'#f59e0b':'rgba(246,173,85,.30)';ctx.lineWidth=2.6*SC;ctx.lineCap='round';
     ctx.setLineDash([10,7]);ctx.lineDashOffset=on?-anim*2.4:0;
-    if(on){ctx.shadowColor='#f6ad55';ctx.shadowBlur=9;}
+    if(on){ctx.shadowColor='#fbbf24';ctx.shadowBlur=11;}
     ctx.beginPath();ctx.moveTo(c.x-56*SC,1);ctx.lineTo(c.x,c.y);ctx.stroke();ctx.restore();
     if(on){const g=sRadial(c.x,c.y,16*SC);
       g.addColorStop(0,'rgba(255,241,168,.95)');g.addColorStop(1,'rgba(255,241,168,0)');
@@ -904,8 +1002,11 @@ function drawPhoto(){
 
   const c5c={x:N.c5.x+CW/2,y:N.c5.y+CH/2},c3c={x:N.c3.x+CW/2,y:N.c3.y+CH/2},
         tpc={x:N.tp.x+CW/2,y:N.tp.y+CH/2};
-  ctx.save();ctx.setLineDash([5,6]);ctx.strokeStyle='#9ae6b4';ctx.lineWidth=1.4;
-  sEllipse(cCx,(c5c.y+tpc.y)/2,Rx*.94,Math.max(20,(tpc.y-c5c.y)*.58));ctx.stroke();ctx.restore();
+  const cycMidY=(c5c.y+tpc.y)/2, cycHalo=sRadial(cCx,cycMidY,Rx*1.12);
+  cycHalo.addColorStop(0,'rgba(255,255,255,0.68)');cycHalo.addColorStop(0.65,'rgba(167,243,208,0.22)');cycHalo.addColorStop(1,'rgba(167,243,208,0)');
+  ctx.fillStyle=cycHalo;sArc(cCx,cycMidY,Rx*1.12);ctx.fill();
+  ctx.save();ctx.setLineDash([5,6]);ctx.strokeStyle='#6ee7b7';ctx.lineWidth=1.6;
+  sEllipse(cCx,cycMidY,Rx*.94,Math.max(20,(tpc.y-c5c.y)*.58));ctx.stroke();ctx.restore();
   ctx.textAlign='center';ctx.textBaseline='middle';
   const ctr=reserve({x:cCx-58*SC,y:(c5c.y+tpc.y)/2-21*SC,w:116*SC,h:42*SC});
   ctx.font=F(12,'bold');ctx.fillStyle='#276749aa';ctx.fillText('卡爾文循環',cCx,ctr.y+14*SC);
@@ -974,7 +1075,10 @@ const txt=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
 /* ══════════════ F. 呼吸作用 ══════════════ */
 function drawResp(){
   const w=LOGW,h=LOGH,S=state.resp,p=S.pools,r=S.rates;
-  ctx.fillStyle='#eafcf9';ctx.fillRect(0,0,w,h);
+  // Soft radial-gradient organelle backdrops: teal-aqua cytosol & warm amber-indigo mitochondrion
+  const bgG=ctx.createLinearGradient(0,0,w,h);
+  bgG.addColorStop(0,'#e8fbf8');bgG.addColorStop(1,'#f1eefb');
+  ctx.fillStyle=bgG;ctx.fillRect(0,0,w,h);
   const cyt={x:8,y:8,w:Math.max(160*SC,Math.min(272*SC,w*.25)),h:h-16};
   const mitoX=cyt.x+cyt.w+12;
   const mito={x:mitoX,y:12,w:Math.max(380*SC,w-mitoX-8),h:h-24};
@@ -1008,41 +1112,52 @@ function drawResp(){
   };
   for(const k in N)reserve(N[k]);
 
-  ctx.fillStyle='#d8fbf5';rr(cyt.x,cyt.y,cyt.w,cyt.h,14*SC);ctx.fill();
+  const cytG=ctx.createRadialGradient(ccx,cyt.y+cyt.h*0.35,20,ccx,cyt.y+cyt.h*0.5,cyt.h*0.72);
+  cytG.addColorStop(0,'#effefc');cytG.addColorStop(1,'#c7f3ec');
+  ctx.fillStyle=cytG;rr(cyt.x,cyt.y,cyt.w,cyt.h,16*SC);ctx.fill();
   const gG=r.glycolysis>.04?(.5+.5*Math.sin(anim*.07)):0;
-  ctx.save();if(gG){ctx.shadowColor='#0d9488';ctx.shadowBlur=6+gG*12;}
-  ctx.strokeStyle='#0d9488';ctx.lineWidth=2+gG;ctx.stroke();ctx.restore();
+  ctx.save();if(gG){ctx.shadowColor='#0d9488';ctx.shadowBlur=7+gG*12;}
+  ctx.strokeStyle='#0f766e';ctx.lineWidth=2.2+gG*.8;ctx.stroke();ctx.restore();
   hotspots.push({kind:'comp',key:'cytosol',x:cyt.x,y:cyt.y,w:cyt.w,h:27*SC});
   zoneTag(ccx,cyt.y+17*SC,'細胞質（糖酵解）','#115e59','center');
 
-  ctx.fillStyle='#fdeeee';rr(mito.x,mito.y,mito.w,mito.h,Math.min(76*SC,mito.h*.24));ctx.fill();
-  ctx.strokeStyle='#e53e3e';ctx.lineWidth=2.6;ctx.stroke();
-  ctx.textAlign='left';ctx.textBaseline='middle';ctx.font=F(9.2);ctx.fillStyle='#c53030';
+  const mitoG=ctx.createLinearGradient(mito.x,mito.y,mito.x+mito.w,mito.y+mito.h);
+  mitoG.addColorStop(0,'#fce7e3');mitoG.addColorStop(0.6,'#f6d9d9');mitoG.addColorStop(1,'#e5dcf9');
+  ctx.fillStyle=mitoG;rr(mito.x,mito.y,mito.w,mito.h,Math.min(76*SC,mito.h*.24));ctx.fill();
+  ctx.strokeStyle='#c53030';ctx.lineWidth=3;ctx.stroke();
+  ctx.textAlign='left';ctx.textBaseline='middle';ctx.font=F(9.2);ctx.fillStyle='#9b2c2c';
   ctx.fillText('外膜',mito.x+13*SC,mito.y+12*SC);
   const mG=Math.max(r.link,r.krebsForm,r.krebsOx)>.04?(.5+.5*Math.sin(anim*.07)):0;
-  ctx.fillStyle='#fff5f5';rr(mat.x,mat.y,mat.w,mat.h,Math.min(54*SC,mat.h*.18));ctx.fill();
-  ctx.save();if(mG){ctx.shadowColor='#fc8181';ctx.shadowBlur=6+mG*12;}
-  ctx.strokeStyle='#fc8181';ctx.lineWidth=2+mG;ctx.stroke();ctx.restore();
+  const matG=ctx.createRadialGradient(kx,ky,24,mat.x+mat.w*0.52,mat.y+mat.h*0.48,Math.max(mat.w,mat.h)*0.68);
+  matG.addColorStop(0,'#fff9ee');matG.addColorStop(0.55,'#fdefe8');matG.addColorStop(1,'#f5d8d6');
+  ctx.fillStyle=matG;rr(mat.x,mat.y,mat.w,mat.h,Math.min(54*SC,mat.h*.18));ctx.fill();
+  ctx.save();if(mG){ctx.shadowColor='#ea580c';ctx.shadowBlur=7+mG*11;}
+  ctx.strokeStyle='#e06c64';ctx.lineWidth=2.1+mG*.8;ctx.stroke();ctx.restore();
   hotspots.push({kind:'comp',key:'matrix',x:mat.x,y:mat.y,w:mat.w,h:27*SC});
-  zoneTag(mat.x+mat.w/2,mat.y+17*SC,'粒線體基質（連繫反應＋克雷伯氏循環）','#9b2c2c','center');
-  ctx.save();ctx.strokeStyle='#fc818188';ctx.lineWidth=2;
+  zoneTag(mat.x+mat.w/2,mat.y+17*SC,'線粒體基質（連繫反應＋克雷伯氏循環）','#9b2c2c','center');
+  ctx.save();ctx.strokeStyle='#e58b8477';ctx.lineWidth=2.2;
   for(let i=0;i<2;i++){const yy=mat.y+(i?mat.h-2:2);
     ctx.beginPath();ctx.moveTo(mat.x+mat.w*.30+i*40,yy);
-    ctx.quadraticCurveTo(mat.x+mat.w*.38+i*40,yy+(i?-36:36),mat.x+mat.w*.48+i*40,yy);ctx.stroke();}
+    ctx.quadraticCurveTo(mat.x+mat.w*.38+i*40,yy+(i?-40:40),mat.x+mat.w*.48+i*40,yy);
+    ctx.fillStyle='rgba(252,211,202,0.45)';ctx.fill();ctx.stroke();}
   ctx.restore();
 
   const eG=r.etc>.04?(.5+.5*Math.sin(anim*.08)):0;
-  ctx.fillStyle='#ede9fe';rr(bandX,mito.y+22,bandW,Math.max(40,mito.h-44),bandW/2);ctx.fill();
-  ctx.save();if(eG){ctx.shadowColor='#7c3aed';ctx.shadowBlur=6+eG*12;}
-  ctx.strokeStyle='#7c3aed';ctx.lineWidth=1.7+eG;ctx.stroke();ctx.restore();
+  const bandG=ctx.createLinearGradient(bandX,mito.y+22,bandX+bandW,mito.y+22);
+  bandG.addColorStop(0,'#ddd6fe');bandG.addColorStop(0.5,'#c4b5fd');bandG.addColorStop(1,'#a78bfa');
+  ctx.fillStyle=bandG;rr(bandX,mito.y+22,bandW,Math.max(40,mito.h-44),bandW/2);ctx.fill();
+  ctx.save();if(eG){ctx.shadowColor='#6d28d9';ctx.shadowBlur=8+eG*13;}
+  ctx.strokeStyle='#6d28d9';ctx.lineWidth=1.9+eG*.9;ctx.stroke();ctx.restore();
   hotspots.push({kind:'comp',key:'inner',x:bandX-6,y:mito.y+22,w:bandW+12,h:mito.h-44});
   ctx.save();ctx.translate(bandX+bandW/2,mito.y+mito.h*.62);ctx.rotate(-Math.PI/2);
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=F(10,'bold');ctx.fillStyle='#5b21b6';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=F(10,'bold');ctx.fillStyle='#4c1d95';
   ctx.fillText('內膜：電子傳遞鏈＋ATP 合成酶',0,0);ctx.restore();
 
   const ims=LOZONE.ims;
-  ctx.fillStyle='#f5f0ff';rr(ims.x,ims.y,ims.w,ims.h,12*SC);ctx.fill();
-  ctx.strokeStyle='#9061f9';ctx.lineWidth=1.2;ctx.stroke();
+  const imsG=ctx.createLinearGradient(ims.x,ims.y,ims.x+ims.w,ims.y);
+  imsG.addColorStop(0,'#f3eeff');imsG.addColorStop(1,'#e2d8fe');
+  ctx.fillStyle=imsG;rr(ims.x,ims.y,ims.w,ims.h,12*SC);ctx.fill();
+  ctx.strokeStyle='#8b5cf6';ctx.lineWidth=1.3;ctx.stroke();
   hotspots.push({kind:'comp',key:'ims',...ims});
   ctx.save();ctx.translate(ims.x+ims.w*.30,ims.y+ims.h*.5);ctx.rotate(-Math.PI/2);
   ctx.textAlign='center';ctx.font=F(9.5,'bold');ctx.fillStyle='#6b46c1';
@@ -1063,8 +1178,9 @@ function drawResp(){
   rxnChip(ccx+8*SC,(N.glucose.y+CH+N.pyruvate.y)/2,'glycolysis',r.glycolysis,
     [[0,0],[0,-1],[0,1],[-1,0],[1,0]]);
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=F(9.5);ctx.fillStyle='#0f766e';
-  ctx.fillText('缺氧時：丙酮酸鹽→乳酸／乙醇',ccx,cyt.y+cyt.h-48*SC);
-  ctx.fillText('（📍仍在細胞質，只得 2 ATP）',ccx,cyt.y+cyt.h-35*SC);
+  const fmLabel=document.getElementById('fermModeSelect')?.value==='ethanol'?'缺氧：丙酮酸→乙醇+CO₂ (再生NAD⁺)':'缺氧：丙酮酸→乳酸 (再生NAD⁺)';
+  ctx.fillText(fmLabel,ccx,cyt.y+cyt.h-48*SC);
+  ctx.fillText(S.inputs.o2<.08?'（⚡無氧發酵進行中，得 2 ATP）':'（📍細胞質，不需氧，得 2 ATP）',ccx,cyt.y+cyt.h-35*SC);
   atpBar(N.atpbar.x,N.atpbar.y,N.atpbar.w,p.atp,'ATP / ADP');
 
   drawArrow(N.pyruvate.x+CW+4,N.pyruvate.y+CH*.5,N.acoa.x-6,N.acoa.y+MH*.6,
@@ -1090,11 +1206,24 @@ function drawResp(){
     ctx.fillStyle=color;ctx.fill();ctx.restore();
   };
   arc(45,225,'#2f855a',2.6+r.krebsOx*2,relGlow('krebsOx'));
-  arc(225,315,'#a0aec0',2+r.krebsForm*1.7,relGlow('krebsForm'));
+  arc(225,315,'#64748b',2+r.krebsForm*1.7,relGlow('krebsForm'));
+  arc(315,45,'#38a169',2.2+r.krebsForm*1.7,relGlow('krebsForm')); // closed 315° -> 45° condensation arc!
+  // Missing 5C α-ketoglutarate node on the Krebs arc at 135°
+  const KG=kP(135);
+  ctx.save();ctx.fillStyle='#ffffff';ctx.strokeStyle='#2f855a';ctx.lineWidth=1.8;
+  sArc(KG.x,KG.y,21*SC);ctx.fill();ctx.stroke();
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#166534';ctx.font=F(8.6,'bold');
+  ctx.fillText('5C',KG.x,KG.y-5*SC);
+  ctx.font=F(7.2,'bold');ctx.fillText('α-KG',KG.x,KG.y+6*SC);ctx.restore();
+  // Explicit +1 ATP substrate-level phosphorylation badge inside Krebs cycle
+  ctx.save();ctx.fillStyle='#fef3c7';ctx.strokeStyle='#d97706';ctx.lineWidth=1.2;
+  rr(kx-46*SC,ky+26*SC,92*SC,18*SC,9*SC);ctx.fill();ctx.stroke();
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#92400e';ctx.font=F(8.4,'bold');
+  ctx.fillText('+1 ATP (基質磷酸化)',kx,ky+35*SC);ctx.restore();
   const kc=reserve({x:kx-54*SC,y:ky-22*SC,w:108*SC,h:44*SC});
   ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.font=F(12,'bold');ctx.fillStyle='#276749';ctx.fillText('克雷伯氏循環',kx,kc.y+15*SC);
-  ctx.font=F(9.2);ctx.fillStyle='#2f855a';ctx.fillText('📍粒線體基質',kx,kc.y+31*SC);
+  ctx.font=F(9.2);ctx.fillStyle='#2f855a';ctx.fillText('📍線粒體基質',kx,kc.y+31*SC);
   spawn(r.krebsOx,CIT.x,CIT.y,SUC.x,SUC.y,'#2f855a','c4',{x:kx+kr*1.35,y:ky+kr*1.0});
   spawn(r.krebsForm,SUC.x,SUC.y,ENT.x,ENT.y,'#a0aec0','c4',{x:kx-kr*1.4,y:ky});
   rxnChip(kx+kr*.55,ky+kr+36*SC,'krebsOx',r.krebsOx,[[0,0],[0,1],[-1,0],[0,-1],[1,0]]);
@@ -1104,22 +1233,39 @@ function drawResp(){
   spawn(r.krebsForm,N.acoa.x+MW*.42,N.acoa.y+MH,ENT.x,ENT.y,'#38a169','c2');
   if(r.krebsOx>.15&&Math.random()<r.krebsOx*.05)spawnBub(kx+kr*.95,ky+kr*.55);
 
-  const yI=mat.y+mat.h*.14,yIII=mat.y+mat.h*.29,yIV=mat.y+mat.h*.47,yS=mat.y+mat.h*.80;
-  [[yI,'Ⅰ'],[yIII,'Ⅲ'],[yIV,'Ⅳ']].forEach(([yy,t])=>{
-    ctx.save();if(eG){ctx.shadowColor='#3182ce';ctx.shadowBlur=6+eG*10;}
-    ctx.fillStyle='#bee3f8';rr(bandX-3,yy-16*SC,bandW+6,32*SC,6);ctx.fill();
-    ctx.strokeStyle='#2b6cb0';ctx.lineWidth=1.6;ctx.stroke();ctx.restore();
-    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=F(11.5,'bold');ctx.fillStyle='#1a365d';
-    ctx.fillText(t,bandX+bandW/2,yy);
-    if(r.etc>.04){
+  const yI=mat.y+mat.h*.13,yII=mat.y+mat.h*.27,yIII=mat.y+mat.h*.41,yIV=mat.y+mat.h*.56,yS=mat.y+mat.h*.80;
+  [[yI,'Ⅰ',true],[yII,'Ⅱ',false],[yIII,'Ⅲ',true],[yIV,'Ⅳ',true]].forEach(([yy,t,pumpsH])=>{
+    const cxP=bandX+bandW/2,pwC=bandW+10,phC=31*SC;
+    ctx.save();if(eG){ctx.shadowColor=pumpsH?'#2563eb':'#d97706';ctx.shadowBlur=8+eG*12;}
+    const pg=ctx.createLinearGradient(cxP-pwC/2,yy-phC/2,cxP+pwC/2,yy+phC/2);
+    if(pumpsH){pg.addColorStop(0,'#dbeafe');pg.addColorStop(0.45,'#60a5fa');pg.addColorStop(1,'#1d4ed8');}
+    else{pg.addColorStop(0,'#fef3c7');pg.addColorStop(0.5,'#fbbf24');pg.addColorStop(1,'#b45309');}
+    ctx.fillStyle=pg;rr(cxP-pwC/2,yy-phC/2,pwC,phC,pumpsH?10:8);ctx.fill();
+    ctx.strokeStyle=pumpsH?'#1e3a8a':'#78350f';ctx.lineWidth=1.6;ctx.stroke();
+    // 3D specular sheen bar across protein dome
+    ctx.fillStyle='rgba(255,255,255,0.42)';rr(cxP-pwC*.36,yy-phC*.38,pwC*.72,phC*.22,4);ctx.fill();
+    ctx.restore();
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=F(11,'bold');ctx.fillStyle=pumpsH?'#0f172a':'#451a03';
+    ctx.fillText(t,cxP,yy+1);
+    if(r.etc>.04 && pumpsH){
       drawArrow(bandX+bandW+3,yy-4,ims.x+ims.w*.34,yy-9,1.6,'#805ad5',{flow:2});
       spawn(r.etc,bandX+bandW+3,yy-4,ims.x+ims.w*.34,yy-10,'#9f7aea','hplus');}
   });
-  ctx.save();if(r.chemi>.04){ctx.shadowColor='#d69e2e';ctx.shadowBlur=8+eG*10;}
-  ctx.fillStyle='#faf089';ctx.strokeStyle='#b7791f';ctx.lineWidth=1.7;
-  rr(bandX+bandW/2-10*SC,yS-6*SC,20*SC,27*SC,4);ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.arc(bandX+bandW/2,yS-13*SC,R_(17*SC,4),Math.PI,0);ctx.closePath();
-  ctx.fill();ctx.stroke();ctx.restore();
+  // 3D-shaded F0F1 ATP synthase mushroom silhouette
+  const syX=bandX+bandW/2;
+  ctx.save();if(r.chemi>.04){ctx.shadowColor='#eab308';ctx.shadowBlur=10+eG*12;}
+  const f0G=ctx.createLinearGradient(syX-12*SC,yS,syX+12*SC,yS);
+  f0G.addColorStop(0,'#fef9c3');f0G.addColorStop(0.5,'#facc15');f0G.addColorStop(1,'#a16207');
+  ctx.fillStyle=f0G;ctx.strokeStyle='#854d0e';ctx.lineWidth=1.6;
+  rr(syX-11*SC,yS-6*SC,22*SC,26*SC,6);ctx.fill();ctx.stroke();
+  // Central F1 catalytic stalk & rounded rotor dome
+  rr(syX-4.5*SC,yS-15*SC,9*SC,11*SC,3);ctx.fill();ctx.stroke();
+  const f1G=sRadial(syX-4*SC,yS-26*SC,19*SC);
+  f1G.addColorStop(0,'#fefce8');f1G.addColorStop(0.55,'#fde047');f1G.addColorStop(1,'#ca8a04');
+  ctx.fillStyle=f1G;ctx.beginPath();ctx.ellipse(syX,yS-22*SC,R_(16.5*SC,4),R_(10*SC,4),0,0,Math.PI*2);ctx.closePath();
+  ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.52)';sEllipse(syX-5*SC,yS-25.5*SC,5.5*SC,2.6*SC);ctx.fill();
+  ctx.restore();
   if(p.h_gradient>4){
     drawArrow(ims.x+ims.w*.34,yS-18*SC,bandX+bandW+4,yS-11*SC,2,'#805ad5',{flow:2.4});
     spawn(r.chemi,ims.x+ims.w*.34,yS-18*SC,bandX+bandW+2,yS-10*SC,'#9f7aea','hplus');}
@@ -1128,12 +1274,13 @@ function drawResp(){
   spawn(r.chemi,bandX-6,yS+2,N.atp.x+MW,N.atp.y+MH*.4,'#ecc94b','atp');
   rxnChip(N.atp.x+MW*.4,N.atp.y-48*SC,'chemi',r.chemi,[[0,0],[0,-1],[-1,0],[0,1]]);
 
-  drawArrow(N.nadh.x+MW+4,N.nadh.y+MH/2,bandX-6,yI-3,2+r.etc*1.9,'#3182ce',
+  drawArrow(N.nadh.x+MW+4,N.nadh.y+MH/2,bandX-6,yI-2,2+r.etc*1.9,'#3182ce',
     {flow:r.etc>.04?1.7:0,glow:relGlow('etc')});
-  drawArrow(N.fadh.x+MW+4,N.fadh.y+MH/2,bandX-6,yIII-4,1.8+r.etc*1.5,'#4299e1',
+  // FADH2 enters at Complex II (NOT Complex III!) -> pumps fewer H+ -> fewer ATP than NADH
+  drawArrow(N.fadh.x+MW+4,N.fadh.y+MH/2,bandX-6,yII,1.8+r.etc*1.5,'#b45309',
     {flow:r.etc>.04?1.7:0,glow:relGlow('etc')});
   spawn(r.etc,N.nadh.x+MW,N.nadh.y+MH/2,bandX-6,yI,'#3182ce','nadh');
-  spawn(r.etc*.6,N.fadh.x+MW,N.fadh.y+MH/2,bandX-6,yIII,'#4299e1','nadh');
+  spawn(r.etc*.6,N.fadh.x+MW,N.fadh.y+MH/2,bandX-6,yII,'#d97706','nadh');
   const ns=kP(70);
   drawArrow(ns.x+5,ns.y,N.nadh.x-6,N.nadh.y+MH*.7,1.8+r.krebsOx*1.5,'#3182ce',
     {flow:r.krebsOx>.04?1.5:0,glow:relGlow('krebsOx')});
@@ -1189,7 +1336,7 @@ const PERTURB={
   {label:'停止供水（H₂O → 0）',icon:'droplet',expect:'光解停止 → O₂▼、ATP▼ NADPH▼ → 全循環減慢',
    run:()=>setSlider('water',0,state.photo.inputs,'water')}],
  resp:[
-  {label:'葡萄糖脈衝 ＋40%',icon:'atom',expect:'丙酮酸鹽▲ → 乙酰輔酶A▲ → NADH▲ → H⁺梯度▲ → ATP▲',
+  {label:'葡萄糖脈衝 ＋40%',icon:'atom',expect:'丙酮酸鹽▲ → 乙醯輔酶A▲ → NADH▲ → H⁺梯度▲ → ATP▲',
    run:()=>state.resp.pulse.glucose=.4},
   {label:'突然缺氧（O₂ → 0）',icon:'droplet',expect:'電子傳遞停 → NADH▲堆積、H⁺梯度▼、ATP▼、CO₂ 停止增加',
    run:()=>setSlider('o2',0,state.resp.inputs,'o2')},
@@ -1197,7 +1344,7 @@ const PERTURB={
    run:()=>state.resp.pools.nadh=clamp(state.resp.pools.nadh+40)},
   {label:'抽走 H⁺ 梯度 −40（解耦）',icon:'gauge',expect:'ATP▼（無驅動力），電子傳遞仍進行 → NADH▼',
    run:()=>state.resp.pools.h_gradient=clamp(state.resp.pools.h_gradient-40)},
-  {label:'注入 乙酰輔酶A ＋30',icon:'target',expect:'縮合▲ → 六碳化合物▲ → 四碳化合物▼ → CO₂▲',
+  {label:'注入 乙醯輔酶A ＋30',icon:'target',expect:'縮合▲ → 六碳化合物▲ → 四碳化合物▼ → CO₂▲',
    run:()=>state.resp.pools.acetylCoA=clamp(state.resp.pools.acetylCoA+30)},
   {label:'寡黴素 100%（抑 ATP 合成酶）',icon:'warn',expect:'H⁺梯度▲累積但 ATP▼ — 證明必須經化學滲透',
    run:()=>{state.resp.inputs.oligomycin=1;setSlider('oligomycin',100);}}]
@@ -1285,11 +1432,11 @@ const STEPTXT={
   ['5. 葡萄糖合成（📍基質 → 運出）','剩餘丙糖磷酸合成葡萄糖／澱粉，並與「再生」競爭同一個丙糖磷酸池。']],
  resp:[
   ['1. 糖酵解（📍細胞質）','葡萄糖 → 2 丙酮酸鹽，淨得 2 ATP + 2 NADH。氧不參與，酶全在細胞質。'],
-  ['2. 連繫反應（📍粒線體基質）','丙酮酸鹽運入基質後脫去 1 個碳 → 乙酰輔酶A + CO₂ + NADH。CO₂ 首次出現。'],
-  ['3. 縮合（📍粒線體基質）','乙酰輔酶A + 四碳化合物 → 六碳化合物。四碳化合物↓ 會直接限制此步。'],
-  ['4. 氧化脫羧（📍粒線體基質）','六碳 → 四碳 + 2CO₂ + 3NADH + FADH。NADH 堆積會回饋抑制此步。'],
-  ['5. 電子傳遞（📍粒線體內膜）','NADH/FADH 氧化，電子經複合體 Ⅰ→Ⅲ→Ⅳ，H⁺ 泵入膜間空間；O₂ 為最終電子受體 → 生成水。'],
-  ['6. 化學滲透（📍粒線體內膜）','H⁺ 順梯度經 ATP 合成酶回流 → ATP。抑制合成酶時：H⁺梯度↑ 但 ATP↓。']]
+  ['2. 連繫反應（📍線粒體基質）','丙酮酸鹽運入基質後脫去 1 個碳 → 乙醯輔酶A + CO₂ + NADH。CO₂ 首次出現。'],
+  ['3. 縮合（📍線粒體基質）','乙醯輔酶A + 四碳化合物 → 六碳化合物。四碳化合物↓ 會直接限制此步。'],
+  ['4. 氧化脫羧（📍線粒體基質）','六碳 → 四碳 + 2CO₂ + 3NADH + FADH₂。NADH 堆積會回饋抑制此步。'],
+  ['5. 電子傳遞（📍線粒體內膜）','NADH/FADH₂ 氧化，電子經複合體 Ⅰ→Ⅲ→Ⅳ，H⁺ 泵入膜間空間；O₂ 為最終電子受體 → 生成水。'],
+  ['6. 化學滲透（📍線粒體內膜）','H⁺ 順梯度經 ATP 合成酶回流 → ATP。抑制合成酶時：H⁺梯度↑ 但 ATP↓。']]
 };
 function renderStep(){
   const S=state[activeTab],box=document.getElementById('stepBox');
@@ -1323,25 +1470,26 @@ function renderStatus(){
   }
   document.getElementById('statusBadge').innerHTML=
    `<span class="${eq?'ok':'warn'}">${eq?'⚖️ 動態平衡':'↕️ 濃度調整中'}</span>
-    <span class="text-gray-500">｜${extra}｜<span class="ok">碳守恆 ✓</span></span>`;
+    <span class="text-gray-500">｜${extra}</span>`;
 }
 function renderCarbon(){
   const el=document.getElementById('carbonCalc');
   if(activeTab==='photo'){
-    const p=state.photo.pools,a=p.c5*5/100,b=p.c3*3/100,c=p.tp*3/100,d=p.glucose_out*6/100;
-    el.innerHTML=`五碳化合物 ×${p.c5.toFixed(0)}% = <b>${a.toFixed(2)}</b><br>
-     三碳化合物 ×${p.c3.toFixed(0)}% = <b>${b.toFixed(2)}</b><br>
-     丙糖磷酸 ×${p.tp.toFixed(0)}% = <b>${c.toFixed(2)}</b><br>
-     葡萄糖 ×${p.glucose_out.toFixed(0)}% = <b>${d.toFixed(2)}</b><hr>
-     <b>總碳 ${(a+b+c+d).toFixed(2)} 單位 <span class="ok">✓</span></b>`;
+    el.innerHTML=`<b>卡爾文循環計量表（每淨產 1 分子 G3P）：</b><br>
+     • 固定：3 CO₂ (1C) + 3 RuBP (5C) → 6 × 3-PGA (3C)　[18C = 18C]<br>
+     • 還原：6 3-PGA + 6 ATP + 6 <b>NADPH</b> → 6 G3P (3C)<br>
+     • 輸出：淨得 <b>1 × G3P (3C)</b>（每 2 G3P → 1 葡萄糖 6C）<br>
+     • 再生：5 × G3P (3C) + 3 ATP → 3 RuBP (5C)　[15C = 15C]<br>
+     <small style="opacity:.8">註：畫布濃度百分比為相對活性池模型，非封閉質量守恆ODE。</small>`;
   }else{
-    const p=state.resp.pools,a=p.pyruvate*3/100,b=p.acetylCoA*2/100,c=p.citrate*6/100,d=p.succinate*4/100;
-    el.innerHTML=`丙酮酸鹽 ×${p.pyruvate.toFixed(0)}% = <b>${a.toFixed(2)}</b><br>
-     乙酰輔酶A ×${p.acetylCoA.toFixed(0)}% = <b>${b.toFixed(2)}</b><br>
-     六碳化合物 ×${p.citrate.toFixed(0)}% = <b>${c.toFixed(2)}</b><br>
-     四碳化合物 ×${p.succinate.toFixed(0)}% = <b>${d.toFixed(2)}</b><br>
-     CO₂ 已釋出 = <b>${p.co2_out.toFixed(0)}%</b><hr>
-     <b>循環碳 ${(a+b+c+d).toFixed(2)} 單位 <span class="ok">✓ 脫羧釋碳正常</span></b>`;
+    const fermMode=document.getElementById('fermModeSelect')?.value||'lactic';
+    const isAnaerobic=state.resp.inputs.o2<.08;
+    el.innerHTML=`<b>細胞呼吸碳計量表（每 1 分子葡萄糖 6C）：</b><br>
+     • 糖酵解：6C → 2 × 3C 丙酮酸 + 2 ATP + 2 <b>NADH</b><br>
+     • 連繫反應：2 × 3C → 2 × 2C 乙醯輔酶A + <b>2 CO₂</b> + 2 NADH<br>
+     • 克雷伯氏 (×2圈)：2×2C → <b>4 CO₂</b> + 6 NADH + 2 <b>FADH₂</b> + <b>2 ATP</b> (基質磷酸化)<br>
+     • 總碳：6C 葡萄糖 → <b>6 CO₂</b>（O₂ 為最終電子受體）<br>
+     • 無氧模式：${isAnaerobic?'<b style="color:#dc2626">進行中</b>':'待機'}（${fermMode==='ethanol'?'乙醇 + CO₂ + 再生 NAD⁺':'乳酸 + 再生 NAD⁺'}）`;
   }
 }
 
@@ -1528,7 +1676,7 @@ document.getElementById('h-coupling').innerHTML=ico('gauge','ico','#3182ce')+'�
 document.getElementById('h-loc').innerHTML=ico('pin','ico','#c53030')+'反應地點總覽';
 document.getElementById('h-log').innerHTML=ico('list','ico','#4a5568')+'連鎖反應紀錄';
 document.getElementById('h-chart').innerHTML=ico('chart','ico','#2b6cb0')+'即時圖表';
-document.getElementById('h-carbon').innerHTML=ico('atom','ico','#2f855a')+'碳守恆計算';
+document.getElementById('h-carbon').innerHTML=ico('atom','ico','#2f855a')+'反應計量表';
 document.getElementById('prevStep').innerHTML=ico('prev','ico','#2b6cb0')+'上一步';
 document.getElementById('nextStep').innerHTML='下一步'+ico('next','ico','#2b6cb0');
 document.getElementById('autoStep').innerHTML=ico('pause','ico','#2b6cb0')+'自動';

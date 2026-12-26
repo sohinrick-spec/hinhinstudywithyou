@@ -137,15 +137,16 @@ header p {
 .app-card {
   background: var(--bg-panel);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius);
+  border-radius: 10px;
   padding: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
 }
 .app-title {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--tx-primary);
   text-align: center;
@@ -156,8 +157,8 @@ header p {
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
-  padding: 3px 8px;
-  border-radius: var(--radius);
+  padding: 3px 10px;
+  border-radius: 999px;
   display: inline-block;
   margin-top: 6px;
 }
@@ -172,13 +173,44 @@ header p {
   color: var(--accent-primary);
 }
 
-/* SVG Dwellers styling */
-svg {
-  background: #fafbfc;
-  border: 1px dashed var(--border-color);
-  border-radius: var(--radius);
-  padding: 6px;
+/* SVG Lab Glassware Stage */
+svg.lab-svg {
+  background: radial-gradient(circle at 50% 35%, #ffffff 0%, #f2f7fc 75%, #e8f0f8 100%);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 4px;
+  width: 100%;
+  max-width: 268px;
+  height: auto;
+  display: block;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 8px rgba(15, 23, 42, 0.05);
 }
+svg.perm-svg {
+  background: radial-gradient(circle at 42% 38%, #ffffff 0%, #f3f8fc 70%, #e7f0f8 100%);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 4px;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  display: block;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+html.dark .app-card { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28); }
+html.dark svg.lab-svg, html.dark svg.perm-svg {
+  background: radial-gradient(circle at 50% 35%, #162a39 0%, #0e1d29 72%, #09141d 100%);
+  border-color: #2c4657;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+html.dark input[type=range] { background: transparent !important; border-color: transparent !important; }
+html.dark .tag-exp { background: #3b2410; border-color: #d97706; color: #fdba74; }
+html.dark .tag-ctrl { background: #132c45; border-color: #3b82f6; color: #93c5fd; }
+html.dark .insight { background: #142632; color: #d5e4ea; }
+.mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.mode-tab { padding: 7px 14px; border-radius: var(--radius); border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--tx-secondary); cursor: pointer; font-weight: 600; font-size: 13px; }
+.mode-tab.active { background: var(--accent-primary); color: #fff; border-color: var(--accent-primary); }
+.test-res { margin-top: 8px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-global); font-size: 13px; line-height: 1.55; transition: border-color .2s ease, box-shadow .2s ease; }
+.swatch-pill { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; border: 1px solid rgba(255,255,255,0.45); margin-right: 7px; }
 svg text {
   font-family: var(--font-mono) !important;
 }
@@ -383,7 +415,7 @@ button.bd:hover {
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
+<link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -393,7 +425,13 @@ button.bd:hover {
   <p>透析管實驗裝置 · HinHin Biology</p>
 </header>
 
-<div style="padding:10px 0;font-size:13px"><label>實驗組毛細管內徑 <input id="bore" type="range" min="0.5" max="2" step="0.1" value="1" oninput="document.getElementById('mm').textContent=this.value;resetSim();updateLabels()"> <b id="mm">1</b> mm</label>　對照組固定 1 mm。改變內徑會重新計時。<br>實驗組水柱靜壓差 <b id="headP">0</b> kPa　·　圖形非按比例。<details><summary>模型假設</summary>假設蔗糖不能透膜、兩側濃度固定。以理想溶液估算滲透壓差，水柱靜壓為 ρgh。另以每米 18 MPa 的線性反壓模擬裝置阻力，限制液面位移，並非實測校準。只改變管徑時，初始液面速率與內徑平方成反比。</details></div><div class="met-row">
+<div class="mode-tabs" role="tablist" aria-label="實驗模式">
+  <button class="mode-tab active" id="tab-osmosis" role="tab" aria-selected="true" onclick="switchExpMode('osmosis')">滲透作用（蔗糖）</button>
+  <button class="mode-tab" id="tab-perm" role="tab" aria-selected="false" onclick="switchExpMode('perm')">選擇透性實驗（澱粉＋葡萄糖）</button>
+</div>
+
+<div id="mode-osmosis">
+<div style="padding:10px 0;font-size:13px"><label>實驗組毛細管內徑 <input id="bore" type="range" min="0.5" max="2" step="0.1" value="1" oninput="document.getElementById('mm').textContent=this.value;resetSim();updateLabels()"> <b id="mm">1</b> mm</label>　對照組固定 1 mm。改變內徑會重新計時。<br>實驗組水柱靜壓差 <b id="headP">0</b> kPa　·　管內即時濃度 <b id="liveConcE">20.0%</b>（隨入水稀釋）　·　圖形非按比例。<details><summary>模型假設</summary>假設蔗糖不能透膜、燒杯外液體積遠大於管內（外液濃度近似固定）。隨著水進入透析管，<strong>管內液體積增加導致稀釋</strong>，因此 Δπ 隨時間逐步下降並趨向平台平衡。以理想溶液估算 π = iCRT，水柱靜壓為 ρgh，另含每米 18 MPa 線性裝置反壓（shortcut: 教學簡化模型，非實測校準）。</details></div><div class="met-row">
   <div class="met"><div class="ml">實驗組位移</div><div class="mv" id="m-rise-e">0.0</div><div class="mu">cm</div></div>
   <div class="met"><div class="ml">對照組位移</div><div class="mv" id="m-rise-c">0.0</div><div class="mu">cm</div></div>
   <div class="met"><div class="ml">Δπ（實驗）</div><div class="mv" id="m-psi-e">—</div><div class="mu">kPa</div></div>
@@ -406,23 +444,166 @@ button.bd:hover {
   <div style="display:flex;flex-direction:column;gap:10px;">
     <div class="app-card">
       <div class="app-title">實驗裝置<br><span class="app-tag tag-exp" id="tag-e">管內 20% · 管外 0%</span></div>
-      <svg width="200" height="300" viewBox="0 0 200 300">
+      <svg class="lab-svg" width="248" height="312" viewBox="0 0 248 312" role="img" aria-label="實驗組透析管滲透裝置">
         <defs>
-          <clipPath id="cce"><rect x="91" y="16" width="18" height="196"/></clipPath>
+          <clipPath id="cce"><rect x="96" y="15" width="16" height="202"/></clipPath>
+          <clipPath id="bag-clip-e"><path id="bag-clip-path-e" d="M84 228 Q84 218 96 218 L112 218 Q124 218 124 228 L124 278 Q124 290 104 290 Q84 290 84 278 Z"/></clipPath>
+          <linearGradient id="metal-rod-e" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#64748b"/>
+            <stop offset="32%" stop-color="#e2e8f0"/>
+            <stop offset="55%" stop-color="#94a3b8"/>
+            <stop offset="100%" stop-color="#475569"/>
+          </linearGradient>
+          <linearGradient id="metal-arm-e" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#cbd5e1"/>
+            <stop offset="40%" stop-color="#f1f5f9"/>
+            <stop offset="75%" stop-color="#94a3b8"/>
+            <stop offset="100%" stop-color="#475569"/>
+          </linearGradient>
+          <linearGradient id="stand-base-e" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#94a3b8"/>
+            <stop offset="45%" stop-color="#64748b"/>
+            <stop offset="100%" stop-color="#334155"/>
+          </linearGradient>
+          <linearGradient id="glass-tube-e" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.32"/>
+            <stop offset="18%" stop-color="#ffffff" stop-opacity="0.55"/>
+            <stop offset="42%" stop-color="#e0f2fe" stop-opacity="0.10"/>
+            <stop offset="82%" stop-color="#bae6fd" stop-opacity="0.12"/>
+            <stop offset="93%" stop-color="#ffffff" stop-opacity="0.40"/>
+            <stop offset="100%" stop-color="#64748b" stop-opacity="0.34"/>
+          </linearGradient>
+          <linearGradient id="glass-beaker-e" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.28"/>
+            <stop offset="8%" stop-color="#ffffff" stop-opacity="0.58"/>
+            <stop offset="18%" stop-color="#e0f2fe" stop-opacity="0.14"/>
+            <stop offset="50%" stop-color="#ffffff" stop-opacity="0.02"/>
+            <stop offset="88%" stop-color="#bae6fd" stop-opacity="0.12"/>
+            <stop offset="95%" stop-color="#ffffff" stop-opacity="0.42"/>
+            <stop offset="100%" stop-color="#64748b" stop-opacity="0.30"/>
+          </linearGradient>
+          <linearGradient id="col-liq-e" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#1d6fb8"/>
+            <stop offset="32%" stop-color="#58b0f5"/>
+            <stop offset="68%" stop-color="#2b82d6"/>
+            <stop offset="100%" stop-color="#155896"/>
+          </linearGradient>
+          <linearGradient id="outer-liq-e" x1="0" y1="0" x2="0" y2="1">
+            <stop id="outer-stop1-e" offset="0%" stop-color="#bae6fd" stop-opacity="0.48"/>
+            <stop id="outer-stop2-e" offset="100%" stop-color="#7dd3fc" stop-opacity="0.62"/>
+          </linearGradient>
+          <linearGradient id="inner-liq-e" x1="0" y1="0" x2="1" y2="1">
+            <stop id="inner-stop1-e" offset="0%" stop-color="#fde68a" stop-opacity="0.82"/>
+            <stop id="inner-stop2-e" offset="100%" stop-color="#d97706" stop-opacity="0.88"/>
+          </linearGradient>
+          <linearGradient id="bag-sheen-e" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+            <stop offset="30%" stop-color="#ffffff" stop-opacity="0.12"/>
+            <stop offset="80%" stop-color="#94a3b8" stop-opacity="0.06"/>
+            <stop offset="100%" stop-color="#475569" stop-opacity="0.22"/>
+          </linearGradient>
+          <pattern id="pores-e" width="7" height="7" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="0.65" fill="#78350f" fill-opacity="0.26"/>
+            <circle cx="5.5" cy="5.5" r="0.55" fill="#ffffff" fill-opacity="0.32"/>
+          </pattern>
         </defs>
-        <rect x="96" y="6" width="8" height="290" rx="4" fill="#c8c6be" opacity=".65"/>
-        <rect x="78" y="108" width="40" height="10" rx="5" fill="#c8c6be"/>
-        <rect x="66" y="105" width="14" height="17" rx="3" fill="#b0afa8"/>
-        <rect x="90" y="16" width="20" height="196" rx="5" fill="none" stroke="#888780" stroke-width="1.5"/>
-        <rect id="wce" x="91" y="182" width="18" height="30" fill="#378ADD" opacity=".7" clip-path="url(#cce)"/>
-        <line x1="70" y1="111" x2="124" y2="111" stroke="#888780" stroke-width="0.5" stroke-dasharray="4 3"/>
-        <path d="M22 198 L22 290 Q22 299 32 299 L168 299 Q178 299 178 290 L178 198Z" fill="none" stroke="#888780" stroke-width="1.5"/>
-        <path id="bwe" d="M23 245 L23 289 Q23 298 33 298 L167 298 Q177 298 177 289 L177 245Z" fill="#B5D4F4" opacity=".4"/>
-        <rect id="dte" x="80" y="228" width="40" height="68" rx="6" fill="none" stroke="#555" stroke-width="1.5"/>
-        <rect id="sie" x="81" y="254" width="38" height="40" rx="3" fill="#FAC775" opacity=".7"/>
-        <text id="lbl-outer-e" x="14" y="258" font-size="9" fill="#888780" text-anchor="middle" transform="rotate(-90,14,258)" font-family="-apple-system,sans-serif">外液</text>
-        <text id="lbl-inner-e" x="100" y="278" font-size="9" fill="#BA7517" text-anchor="middle" font-family="-apple-system,sans-serif">管內</text>
-        <text id="rise-lbl-e" x="68" y="186" font-size="10" fill="#185FA5" text-anchor="end" font-family="-apple-system,sans-serif">▲ 0.0 cm</text>
+        <!-- Bench shadow & Retort Stand -->
+        <ellipse cx="104" cy="303" rx="88" ry="5" fill="#0f172a" opacity="0.14"/>
+        <rect x="8" y="297" width="174" height="7" rx="3" fill="url(#stand-base-e)"/>
+        <rect x="15" y="10" width="7" height="288" rx="3.5" fill="url(#metal-rod-e)"/>
+        <circle cx="18.5" cy="11" r="3.5" fill="#cbd5e1" stroke="#475569" stroke-width="0.8"/>
+
+        <!-- Clamp assembly at y=176 (left side, completely clear of 0.0 cm at y=111) -->
+        <rect x="10" y="168" width="17" height="15" rx="2.5" fill="url(#metal-arm-e)" stroke="#475569" stroke-width="0.9"/>
+        <rect x="5" y="172" width="6" height="7" rx="1.5" fill="#475569"/>
+        <rect x="27" y="173" width="66" height="5.5" rx="2.5" fill="url(#metal-arm-e)" stroke="#64748b" stroke-width="0.6"/>
+        <!-- Rear jaw shadow behind capillary -->
+        <rect x="92" y="170.5" width="24" height="10.5" rx="3.5" fill="#334155" opacity="0.55"/>
+
+        <!-- Capillary glass tube background -->
+        <rect x="94" y="14" width="20" height="204" rx="4" fill="url(#glass-tube-e)"/>
+
+        <!-- Capillary liquid column + concave meniscus -->
+        <g clip-path="url(#cce)">
+          <rect id="wce" x="100" y="111" width="8" height="107" fill="url(#col-liq-e)" opacity="0.88"/>
+          <path id="wcm-e" d="M100 111 Q104 114.2 108 111 L108 115 L100 115 Z" fill="#93c5fd" opacity="0.85"/>
+          <path id="wcm-rim-e" d="M100 111 Q104 114.2 108 111" fill="none" stroke="#e0f2fe" stroke-width="1.2"/>
+        </g>
+
+        <!-- Capillary glass walls & specular sheen -->
+        <rect x="94" y="14" width="20" height="204" rx="4" fill="none" stroke="#7c93a8" stroke-width="1.35"/>
+        <rect x="96.3" y="17" width="2.4" height="198" rx="1.2" fill="#ffffff" opacity="0.52"/>
+        <rect x="110.2" y="17" width="1.1" height="198" rx="0.5" fill="#ffffff" opacity="0.30"/>
+        <ellipse cx="104" cy="14.5" rx="10" ry="2.2" fill="#e2e8f0" fill-opacity="0.45" stroke="#7c93a8" stroke-width="1"/>
+
+        <!-- Front rubber-lined clamp collar (slim, never overlaps 0.0 cm) -->
+        <rect x="92.5" y="172.5" width="23" height="6.5" rx="2.5" fill="url(#metal-arm-e)" stroke="#475569" stroke-width="0.9"/>
+        <rect x="94" y="173.5" width="2.6" height="4.5" rx="1" fill="#1e293b"/>
+        <rect x="111.4" y="173.5" width="2.6" height="4.5" rx="1" fill="#1e293b"/>
+
+        <!-- Graduated Capillary Ruler Ticks (right edge of capillary) -->
+        <g id="ruler-e" stroke="#64748b" stroke-width="0.8" opacity="0.72">
+          <line x1="82" y1="111" x2="128" y2="111" stroke-dasharray="3 2.5" stroke-width="0.85"/>
+          <line x1="115" y1="21" x2="123" y2="21"/><line x1="115" y1="30" x2="119" y2="30"/><line x1="115" y1="39" x2="119" y2="39"/><line x1="115" y1="48" x2="119" y2="48"/><line x1="115" y1="57" x2="119" y2="57"/>
+          <line x1="115" y1="66" x2="123" y2="66"/><line x1="115" y1="75" x2="119" y2="75"/><line x1="115" y1="84" x2="119" y2="84"/><line x1="115" y1="93" x2="119" y2="93"/><line x1="115" y1="102" x2="119" y2="102"/>
+          <line x1="115" y1="111" x2="125" y2="111" stroke-width="1.2"/>
+          <line x1="115" y1="120" x2="119" y2="120"/><line x1="115" y1="129" x2="119" y2="129"/><line x1="115" y1="138" x2="119" y2="138"/><line x1="115" y1="147" x2="119" y2="147"/>
+          <line x1="115" y1="156" x2="123" y2="156"/><line x1="115" y1="165" x2="119" y2="165"/><line x1="115" y1="183" x2="119" y2="183"/><line x1="115" y1="192" x2="119" y2="192"/>
+          <line x1="115" y1="201" x2="123" y2="201"/>
+        </g>
+        <text id="zero-lbl-e" x="79" y="114" font-size="8.5" fill="#64748b" text-anchor="end">0</text>
+
+        <!-- Borosilicate Beaker Outer Liquid -->
+        <path id="bwe" d="M35 232 L35 286 Q35 296 46 296 L162 296 Q173 296 173 286 L173 232 Z" fill="url(#outer-liq-e)"/>
+        <ellipse id="bwm-e" cx="104" cy="232" rx="69" ry="4.2" fill="#e0f2fe" fill-opacity="0.58" stroke="#7dd3fc" stroke-width="1"/>
+
+        <!-- Knotted Semi-Permeable Dialysis Bag -->
+        <g id="bag-grp-e">
+          <g clip-path="url(#bag-clip-e)">
+            <rect id="bag-base-e" x="70" y="216" width="68" height="78" fill="#fef3c7" fill-opacity="0.24"/>
+            <rect id="sie" x="84" y="246" width="40" height="44" fill="url(#inner-liq-e)"/>
+            <ellipse id="sim-e" cx="104" cy="246" rx="20" ry="2.6" fill="#fef08a" fill-opacity="0.65"/>
+            <rect x="66" y="214" width="76" height="80" fill="url(#pores-e)"/>
+            <rect id="bag-sheen-rect-e" x="84" y="218" width="40" height="72" fill="url(#bag-sheen-e)"/>
+          </g>
+          <path id="dte" d="M84 228 Q84 218 96 218 L112 218 Q124 218 124 228 L124 278 Q124 290 104 290 Q84 290 84 278 Z" fill="none" stroke="#b45309" stroke-width="1.65" stroke-dasharray="4 2"/>
+          <path id="dte-inner-rim" d="M85.5 228 Q85.5 219.5 96 219.5 L112 219.5 Q122.5 219.5 122.5 228 L122.5 278 Q122.5 288.5 104 288.5 Q85.5 288.5 85.5 278 Z" fill="none" stroke="#ffffff" stroke-opacity="0.38" stroke-width="0.9"/>
+          <!-- Top cotton thread tie around capillary neck -->
+          <g id="bag-tie-e">
+            <rect x="92.5" y="214" width="23" height="3.2" rx="1.5" fill="#d97706" stroke="#78350f" stroke-width="0.6"/>
+            <rect x="93" y="217.5" width="22" height="2.6" rx="1.2" fill="#f59e0b" stroke="#78350f" stroke-width="0.5"/>
+          </g>
+          <!-- Bottom gathered knot -->
+          <path id="bag-knot-e" d="M98 290 L104 294 L110 290 L107 295.5 L101 295.5 Z" fill="#d97706" fill-opacity="0.72" stroke="#78350f" stroke-width="0.7"/>
+        </g>
+
+        <!-- Animated Water Micro-Particles across Membrane -->
+        <g id="particles-e"></g>
+
+        <!-- Borosilicate Beaker Front Glass, Spout, Ticks & Specular Sheen -->
+        <path d="M29 194 Q34 195 34 202 L34 286 Q34 297 45 297 L163 297 Q174 297 174 286 L174 202 Q174 195 178 194 Z" fill="url(#glass-beaker-e)"/>
+        <path d="M28 194 Q34 195 34 202 L34 286 Q34 297 45 297 L163 297 Q174 297 174 286 L174 202 Q174 195 178 194" fill="none" stroke="#7c93a8" stroke-width="1.6" stroke-linecap="round"/>
+        <ellipse cx="104" cy="194.5" rx="71" ry="3.2" fill="none" stroke="#94a3b8" stroke-width="1.1" opacity="0.7"/>
+        <!-- Specular vertical highlights on beaker -->
+        <path d="M40 202 L40 284 Q40 291 48 292" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.38"/>
+        <path d="M47 204 L47 282" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.48"/>
+        <path d="M168 202 L168 283" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
+        <!-- Etched mL markings -->
+        <g stroke="#64748b" stroke-width="0.9" opacity="0.55">
+          <line x1="156" y1="220" x2="168" y2="220"/><line x1="160" y1="234" x2="168" y2="234"/>
+          <line x1="156" y1="248" x2="168" y2="248"/><line x1="160" y1="262" x2="168" y2="262"/>
+          <line x1="156" y1="276" x2="168" y2="276"/>
+        </g>
+
+        <!-- Labels -->
+        <text id="lbl-outer-e" x="48" y="266" font-size="9" font-weight="600" fill="#475569" text-anchor="middle">外液</text>
+        <text id="lbl-inner-e" x="104" y="274" font-size="9" font-weight="700" fill="#78350f" text-anchor="middle">管內</text>
+
+        <!-- Right-side dynamic meniscus callout (100% clear of left clamp) -->
+        <line id="rise-tick-e" x1="115" y1="111" x2="132" y2="111" stroke="#1565c0" stroke-width="1.4"/>
+        <polygon id="rise-arrow-e" points="115,111 120,108.5 120,113.5" fill="#1565c0"/>
+        <rect id="rise-pill-e" x="133" y="101" width="108" height="20" rx="5" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="1"/>
+        <text id="rise-lbl-e" x="140" y="114.5" font-size="10.5" font-weight="700" fill="#1565c0" text-anchor="start">— 0.0 cm</text>
       </svg>
     </div>
 
@@ -440,23 +621,161 @@ button.bd:hover {
   <div style="display:flex;flex-direction:column;gap:10px;">
     <div class="app-card">
       <div class="app-title">對照裝置<br><span class="app-tag tag-ctrl" id="tag-c">管內 0% · 管外 0%</span></div>
-      <svg width="200" height="300" viewBox="0 0 200 300">
+      <svg class="lab-svg" width="248" height="312" viewBox="0 0 248 312" role="img" aria-label="對照組透析管滲透裝置">
         <defs>
-          <clipPath id="ccc"><rect x="91" y="16" width="18" height="196"/></clipPath>
+          <clipPath id="ccc"><rect x="96" y="15" width="16" height="202"/></clipPath>
+          <clipPath id="bag-clip-c"><path id="bag-clip-path-c" d="M84 228 Q84 218 96 218 L112 218 Q124 218 124 228 L124 278 Q124 290 104 290 Q84 290 84 278 Z"/></clipPath>
+          <linearGradient id="metal-rod-c" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#64748b"/>
+            <stop offset="32%" stop-color="#e2e8f0"/>
+            <stop offset="55%" stop-color="#94a3b8"/>
+            <stop offset="100%" stop-color="#475569"/>
+          </linearGradient>
+          <linearGradient id="metal-arm-c" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#cbd5e1"/>
+            <stop offset="40%" stop-color="#f1f5f9"/>
+            <stop offset="75%" stop-color="#94a3b8"/>
+            <stop offset="100%" stop-color="#475569"/>
+          </linearGradient>
+          <linearGradient id="stand-base-c" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#94a3b8"/>
+            <stop offset="45%" stop-color="#64748b"/>
+            <stop offset="100%" stop-color="#334155"/>
+          </linearGradient>
+          <linearGradient id="glass-tube-c" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.32"/>
+            <stop offset="18%" stop-color="#ffffff" stop-opacity="0.55"/>
+            <stop offset="42%" stop-color="#e0f2fe" stop-opacity="0.10"/>
+            <stop offset="82%" stop-color="#bae6fd" stop-opacity="0.12"/>
+            <stop offset="93%" stop-color="#ffffff" stop-opacity="0.40"/>
+            <stop offset="100%" stop-color="#64748b" stop-opacity="0.34"/>
+          </linearGradient>
+          <linearGradient id="glass-beaker-c" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.28"/>
+            <stop offset="8%" stop-color="#ffffff" stop-opacity="0.58"/>
+            <stop offset="18%" stop-color="#e0f2fe" stop-opacity="0.14"/>
+            <stop offset="50%" stop-color="#ffffff" stop-opacity="0.02"/>
+            <stop offset="88%" stop-color="#bae6fd" stop-opacity="0.12"/>
+            <stop offset="95%" stop-color="#ffffff" stop-opacity="0.42"/>
+            <stop offset="100%" stop-color="#64748b" stop-opacity="0.30"/>
+          </linearGradient>
+          <linearGradient id="col-liq-c" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#0f766e"/>
+            <stop offset="32%" stop-color="#2dd4bf"/>
+            <stop offset="68%" stop-color="#14b8a6"/>
+            <stop offset="100%" stop-color="#0d635d"/>
+          </linearGradient>
+          <linearGradient id="outer-liq-c" x1="0" y1="0" x2="0" y2="1">
+            <stop id="outer-stop1-c" offset="0%" stop-color="#bae6fd" stop-opacity="0.44"/>
+            <stop id="outer-stop2-c" offset="100%" stop-color="#7dd3fc" stop-opacity="0.56"/>
+          </linearGradient>
+          <linearGradient id="inner-liq-c" x1="0" y1="0" x2="1" y2="1">
+            <stop id="inner-stop1-c" offset="0%" stop-color="#bae6fd" stop-opacity="0.55"/>
+            <stop id="inner-stop2-c" offset="100%" stop-color="#38bdf8" stop-opacity="0.68"/>
+          </linearGradient>
+          <linearGradient id="bag-sheen-c" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+            <stop offset="30%" stop-color="#ffffff" stop-opacity="0.12"/>
+            <stop offset="80%" stop-color="#94a3b8" stop-opacity="0.06"/>
+            <stop offset="100%" stop-color="#475569" stop-opacity="0.22"/>
+          </linearGradient>
+          <pattern id="pores-c" width="7" height="7" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="0.65" fill="#0f766e" fill-opacity="0.24"/>
+            <circle cx="5.5" cy="5.5" r="0.55" fill="#ffffff" fill-opacity="0.32"/>
+          </pattern>
         </defs>
-        <rect x="96" y="6" width="8" height="290" rx="4" fill="#c8c6be" opacity=".65"/>
-        <rect x="78" y="108" width="40" height="10" rx="5" fill="#c8c6be"/>
-        <rect x="66" y="105" width="14" height="17" rx="3" fill="#b0afa8"/>
-        <rect x="90" y="16" width="20" height="196" rx="5" fill="none" stroke="#888780" stroke-width="1.5"/>
-        <rect id="wcc" x="91" y="182" width="18" height="30" fill="#378ADD" opacity=".55" clip-path="url(#ccc)"/>
-        <line x1="70" y1="111" x2="124" y2="111" stroke="#888780" stroke-width="0.5" stroke-dasharray="4 3"/>
-        <path d="M22 198 L22 290 Q22 299 32 299 L168 299 Q178 299 178 290 L178 198Z" fill="none" stroke="#888780" stroke-width="1.5"/>
-        <path id="bwc" d="M23 245 L23 289 Q23 298 33 298 L167 298 Q177 298 177 289 L177 245Z" fill="#B5D4F4" opacity=".35"/>
-        <rect id="dtc" x="80" y="228" width="40" height="68" rx="6" fill="none" stroke="#555" stroke-width="1.5"/>
-        <rect id="sic" x="81" y="254" width="38" height="40" rx="3" fill="#B5D4F4" opacity=".5"/>
-        <text id="lbl-outer-c" x="14" y="258" font-size="9" fill="#888780" text-anchor="middle" transform="rotate(-90,14,258)" font-family="-apple-system,sans-serif">外液</text>
-        <text id="lbl-inner-c" x="100" y="278" font-size="9" fill="#185FA5" text-anchor="middle" font-family="-apple-system,sans-serif">管內</text>
-        <text id="rise-lbl-c" x="68" y="186" font-size="10" fill="#185FA5" text-anchor="end" font-family="-apple-system,sans-serif">— 0.0 cm</text>
+        <!-- Bench shadow & Retort Stand -->
+        <ellipse cx="104" cy="303" rx="88" ry="5" fill="#0f172a" opacity="0.14"/>
+        <rect x="8" y="297" width="174" height="7" rx="3" fill="url(#stand-base-c)"/>
+        <rect x="15" y="10" width="7" height="288" rx="3.5" fill="url(#metal-rod-c)"/>
+        <circle cx="18.5" cy="11" r="3.5" fill="#cbd5e1" stroke="#475569" stroke-width="0.8"/>
+
+        <!-- Clamp assembly at y=176 (left side, completely clear of 0.0 cm at y=111) -->
+        <rect x="10" y="168" width="17" height="15" rx="2.5" fill="url(#metal-arm-c)" stroke="#475569" stroke-width="0.9"/>
+        <rect x="5" y="172" width="6" height="7" rx="1.5" fill="#475569"/>
+        <rect x="27" y="173" width="66" height="5.5" rx="2.5" fill="url(#metal-arm-c)" stroke="#64748b" stroke-width="0.6"/>
+        <rect x="92" y="170.5" width="24" height="10.5" rx="3.5" fill="#334155" opacity="0.55"/>
+
+        <!-- Capillary glass tube background -->
+        <rect x="94" y="14" width="20" height="204" rx="4" fill="url(#glass-tube-c)"/>
+
+        <!-- Capillary liquid column + concave meniscus -->
+        <g clip-path="url(#ccc)">
+          <rect id="wcc" x="100" y="111" width="8" height="107" fill="url(#col-liq-c)" opacity="0.82"/>
+          <path id="wcm-c" d="M100 111 Q104 114.2 108 111 L108 115 L100 115 Z" fill="#99f6e4" opacity="0.82"/>
+          <path id="wcm-rim-c" d="M100 111 Q104 114.2 108 111" fill="none" stroke="#ecfeff" stroke-width="1.2"/>
+        </g>
+
+        <!-- Capillary glass walls & specular sheen -->
+        <rect x="94" y="14" width="20" height="204" rx="4" fill="none" stroke="#7c93a8" stroke-width="1.35"/>
+        <rect x="96.3" y="17" width="2.4" height="198" rx="1.2" fill="#ffffff" opacity="0.52"/>
+        <rect x="110.2" y="17" width="1.1" height="198" rx="0.5" fill="#ffffff" opacity="0.30"/>
+        <ellipse cx="104" cy="14.5" rx="10" ry="2.2" fill="#e2e8f0" fill-opacity="0.45" stroke="#7c93a8" stroke-width="1"/>
+
+        <!-- Front rubber-lined clamp collar -->
+        <rect x="92.5" y="172.5" width="23" height="6.5" rx="2.5" fill="url(#metal-arm-c)" stroke="#475569" stroke-width="0.9"/>
+        <rect x="94" y="173.5" width="2.6" height="4.5" rx="1" fill="#1e293b"/>
+        <rect x="111.4" y="173.5" width="2.6" height="4.5" rx="1" fill="#1e293b"/>
+
+        <!-- Graduated Capillary Ruler Ticks -->
+        <g id="ruler-c" stroke="#64748b" stroke-width="0.8" opacity="0.72">
+          <line x1="82" y1="111" x2="128" y2="111" stroke-dasharray="3 2.5" stroke-width="0.85"/>
+          <line x1="115" y1="21" x2="123" y2="21"/><line x1="115" y1="30" x2="119" y2="30"/><line x1="115" y1="39" x2="119" y2="39"/><line x1="115" y1="48" x2="119" y2="48"/><line x1="115" y1="57" x2="119" y2="57"/>
+          <line x1="115" y1="66" x2="123" y2="66"/><line x1="115" y1="75" x2="119" y2="75"/><line x1="115" y1="84" x2="119" y2="84"/><line x1="115" y1="93" x2="119" y2="93"/><line x1="115" y1="102" x2="119" y2="102"/>
+          <line x1="115" y1="111" x2="125" y2="111" stroke-width="1.2"/>
+          <line x1="115" y1="120" x2="119" y2="120"/><line x1="115" y1="129" x2="119" y2="129"/><line x1="115" y1="138" x2="119" y2="138"/><line x1="115" y1="147" x2="119" y2="147"/>
+          <line x1="115" y1="156" x2="123" y2="156"/><line x1="115" y1="165" x2="119" y2="165"/><line x1="115" y1="183" x2="119" y2="183"/><line x1="115" y1="192" x2="119" y2="192"/>
+          <line x1="115" y1="201" x2="123" y2="201"/>
+        </g>
+        <text id="zero-lbl-c" x="79" y="114" font-size="8.5" fill="#64748b" text-anchor="end">0</text>
+
+        <!-- Borosilicate Beaker Outer Liquid -->
+        <path id="bwc" d="M35 232 L35 286 Q35 296 46 296 L162 296 Q173 296 173 286 L173 232 Z" fill="url(#outer-liq-c)"/>
+        <ellipse id="bwm-c" cx="104" cy="232" rx="69" ry="4.2" fill="#e0f2fe" fill-opacity="0.54" stroke="#7dd3fc" stroke-width="1"/>
+
+        <!-- Knotted Semi-Permeable Dialysis Bag -->
+        <g id="bag-grp-c">
+          <g clip-path="url(#bag-clip-c)">
+            <rect id="bag-base-c" x="70" y="216" width="68" height="78" fill="#e0f2fe" fill-opacity="0.22"/>
+            <rect id="sic" x="84" y="246" width="40" height="44" fill="url(#inner-liq-c)"/>
+            <ellipse id="sim-c" cx="104" cy="246" rx="20" ry="2.6" fill="#e0f2fe" fill-opacity="0.65"/>
+            <rect x="66" y="214" width="76" height="80" fill="url(#pores-c)"/>
+            <rect id="bag-sheen-rect-c" x="84" y="218" width="40" height="72" fill="url(#bag-sheen-c)"/>
+          </g>
+          <path id="dtc" d="M84 228 Q84 218 96 218 L112 218 Q124 218 124 228 L124 278 Q124 290 104 290 Q84 290 84 278 Z" fill="none" stroke="#0f766e" stroke-width="1.65" stroke-dasharray="4 2"/>
+          <path id="dtc-inner-rim" d="M85.5 228 Q85.5 219.5 96 219.5 L112 219.5 Q122.5 219.5 122.5 228 L122.5 278 Q122.5 288.5 104 288.5 Q85.5 288.5 85.5 278 Z" fill="none" stroke="#ffffff" stroke-opacity="0.38" stroke-width="0.9"/>
+          <g id="bag-tie-c">
+            <rect x="92.5" y="214" width="23" height="3.2" rx="1.5" fill="#0f766e" stroke="#134e4a" stroke-width="0.6"/>
+            <rect x="93" y="217.5" width="22" height="2.6" rx="1.2" fill="#14b8a6" stroke="#134e4a" stroke-width="0.5"/>
+          </g>
+          <path id="bag-knot-c" d="M98 290 L104 294 L110 290 L107 295.5 L101 295.5 Z" fill="#0f766e" fill-opacity="0.72" stroke="#134e4a" stroke-width="0.7"/>
+        </g>
+
+        <!-- Animated Water Micro-Particles across Membrane -->
+        <g id="particles-c"></g>
+
+        <!-- Borosilicate Beaker Front Glass, Spout, Ticks & Specular Sheen -->
+        <path d="M29 194 Q34 195 34 202 L34 286 Q34 297 45 297 L163 297 Q174 297 174 286 L174 202 Q174 195 178 194 Z" fill="url(#glass-beaker-c)"/>
+        <path d="M28 194 Q34 195 34 202 L34 286 Q34 297 45 297 L163 297 Q174 297 174 286 L174 202 Q174 195 178 194" fill="none" stroke="#7c93a8" stroke-width="1.6" stroke-linecap="round"/>
+        <ellipse cx="104" cy="194.5" rx="71" ry="3.2" fill="none" stroke="#94a3b8" stroke-width="1.1" opacity="0.7"/>
+        <path d="M40 202 L40 284 Q40 291 48 292" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.38"/>
+        <path d="M47 204 L47 282" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.48"/>
+        <path d="M168 202 L168 283" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
+        <g stroke="#64748b" stroke-width="0.9" opacity="0.55">
+          <line x1="156" y1="220" x2="168" y2="220"/><line x1="160" y1="234" x2="168" y2="234"/>
+          <line x1="156" y1="248" x2="168" y2="248"/><line x1="160" y1="262" x2="168" y2="262"/>
+          <line x1="156" y1="276" x2="168" y2="276"/>
+        </g>
+
+        <!-- Labels -->
+        <text id="lbl-outer-c" x="48" y="266" font-size="9" font-weight="600" fill="#475569" text-anchor="middle">外液</text>
+        <text id="lbl-inner-c" x="104" y="274" font-size="9" font-weight="700" fill="#0f766e" text-anchor="middle">管內</text>
+
+        <!-- Right-side dynamic meniscus callout (100% clear of left clamp) -->
+        <line id="rise-tick-c" x1="115" y1="111" x2="132" y2="111" stroke="#0f766e" stroke-width="1.4"/>
+        <polygon id="rise-arrow-c" points="115,111 120,108.5 120,113.5" fill="#0f766e"/>
+        <rect id="rise-pill-c" x="133" y="101" width="108" height="20" rx="5" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="1"/>
+        <text id="rise-lbl-c" x="140" y="114.5" font-size="10.5" font-weight="700" fill="#0f766e" text-anchor="start">— 0.0 cm</text>
       </svg>
     </div>
 
@@ -492,6 +811,40 @@ button.bd:hover {
     <div class="prin"><div class="pt">🔄 對照設計</div><div class="pb">當管內外濃度相同時，ΔΨ = 0，液面不移動，排除毛細管現象等干擾。</div></div>
   </div>
 </div>
+</div>
+
+<div id="mode-perm" hidden>
+  <div class="ctrl-card" style="margin-top:8px">
+    <h3>選擇透性實驗（透析管內：澱粉＋葡萄糖 ｜ 燒杯外：蒸餾水）</h3>
+    <div class="cols" style="align-items:center">
+      <div style="display:flex;justify-content:center">
+        <svg id="permSvg" class="perm-svg" width="400" height="280" viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg" aria-label="澱粉與葡萄糖透析示意圖"></svg>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="sr" style="margin-bottom:0">
+          <span class="sl">浸泡時間</span>
+          <input type="range" id="perm-time" min="0" max="30" value="0" step="1" oninput="updatePermView()">
+          <span class="sv" id="perm-time-val">0 min</span>
+        </div>
+        <div class="btn-row" style="flex-wrap:wrap">
+          <button class="bp" id="perm-run-btn" onclick="togglePermPlay()">▶ 播放擴散</button>
+          <button onclick="setPermTime(0)">↺ 重設 (0 min)</button>
+        </div>
+        <div style="font-size:12.5px;color:var(--tx-secondary);line-height:1.5">
+          <strong>燒杯外液食物試驗：</strong>（點選以測試當前時間點的外液樣本）
+        </div>
+        <div class="btn-row" style="flex-wrap:wrap">
+          <button onclick="runFoodTest('iodine')">🧪 碘液測試（澱粉）</button>
+          <button onclick="runFoodTest('benedict')">🔥 本立德試驗＋加熱（葡萄糖）</button>
+        </div>
+        <div class="test-res" id="perm-test-out">調整時間或播放擴散，再點擊上方按鈕檢測燒杯外液是否含澱粉或葡萄糖。</div>
+      </div>
+    </div>
+    <div class="insight" style="margin-top:12px">
+      <strong>HKDSE 結論：</strong>透析管為<strong>選擇透性膜</strong>（具微細孔洞）。<strong>葡萄糖分子</strong>體積細小，能順著濃度梯度擴散出管外，使外液的本立德試驗呈<strong>磚紅色／橙黃色沉澱（陽性）</strong>；<strong>澱粉分子</strong>體積過大，無法穿過膜孔，外液的碘液測試維持<strong>黃棕色（陰性）</strong>（管內仍為藍黑色）。
+    </div>
+  </div>
+</div>
 
 </div><script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
@@ -508,18 +861,32 @@ function osmPressure(pct, tempC) {
   return 1000 * molarity(pct) * R_GAS * (tempC + 273.15); // Pa
 }
 
-// Equilibrium rise (cm). Area/perm affect RATE only, NOT equilibrium.
-function eqRise(conc, ext, tempC) {
-  const dPi = osmPressure(conc, tempC) - osmPressure(ext, tempC); // Pa
-  // Illustrative effective compliance of a flexible bag and a water column.
-  return dPi/(1000*9.81+18000000)*100;
+// Diluted inner concentration as water enters tubing (shortcut: effective bag volume V0=10 mL + 0.65 mL/cm rise for clear teaching plateau)
+function dilutedConc(conc0, rise) {
+  const v = Math.max(2, 10 + rise * 0.65);
+  return conc0 * 10 / v;
 }
-// Rate of rise (cm/sec of sim-time). Exponential approach to equilibrium.
-function riseRate(rise, eq, area, perm, tempC,diameter=1) {
-  const deficit = eq - rise;
-  // k: base 0.018/s, modulated by area, perm, temperature (Q10≈2 → ~2.5% per °C)
+
+// Equilibrium rise (cm) accounting for internal dilution. Area/perm affect RATE only.
+function eqRise(conc0, ext, tempC) {
+  let r = 0;
+  for (let i = 0; i < 12; i++) {
+    const c = dilutedConc(conc0, r);
+    const dPi = osmPressure(c, tempC) - osmPressure(ext, tempC);
+    r = dPi / (1000 * 9.81 + 18000000) * 100;
+  }
+  return r;
+}
+// Instantaneous effective target rise given current diluted concentration
+function instTarget(conc0, ext, tempC, rise) {
+  const dPi = osmPressure(dilutedConc(conc0, rise), tempC) - osmPressure(ext, tempC);
+  return dPi / (1000 * 9.81 + 18000000) * 100;
+}
+// Rate of rise (cm/sec of sim-time). Driven by diluted ΔΨ.
+function riseRate(rise, conc0, ext, area, perm, tempC, diameter=1) {
+  const deficit = instTarget(conc0, ext, tempC, rise) - rise;
   const k = 0.018 * area * perm * (1 + (tempC - 25) * 0.024);
-  return deficit*k/(diameter*diameter);
+  return deficit * k / (diameter * diameter);
 }
 
 // ── State ─────────────────────────────────────────────────────────────────────
@@ -559,83 +926,215 @@ function getPC() {
 }
 
 // ── SVG updater ───────────────────────────────────────────────────────────────
+const bagGeom = {
+  e: { left: 84, right: 124, top: 218, bottom: 289, midY: 254 },
+  c: { left: 84, right: 124, top: 218, bottom: 289, midY: 254 }
+};
+
+function makeBagPath(cx, topY, botY, halfW, inset = 0) {
+  const w = Math.max(8, halfW - inset);
+  const neckW = Math.min(w * 0.56, 10 - inset * 0.4);
+  const t = topY + inset;
+  const b = botY - inset;
+  const shoulderY = t + Math.min(12, (b - t) * 0.22);
+  const hipY = b - Math.min(12, (b - t) * 0.22);
+  return `M ${(cx - neckW).toFixed(1)} ${t.toFixed(1)} ` +
+    `Q ${(cx - w).toFixed(1)} ${t.toFixed(1)} ${(cx - w).toFixed(1)} ${shoulderY.toFixed(1)} ` +
+    `L ${(cx - w).toFixed(1)} ${hipY.toFixed(1)} ` +
+    `Q ${(cx - w).toFixed(1)} ${b.toFixed(1)} ${cx.toFixed(1)} ${b.toFixed(1)} ` +
+    `Q ${(cx + w).toFixed(1)} ${b.toFixed(1)} ${(cx + w).toFixed(1)} ${hipY.toFixed(1)} ` +
+    `L ${(cx + w).toFixed(1)} ${shoulderY.toFixed(1)} ` +
+    `Q ${(cx + w).toFixed(1)} ${t.toFixed(1)} ${(cx + neckW).toFixed(1)} ${t.toFixed(1)} Z`;
+}
+
 function updateApparatus(suffix, rise, conc, ext, area) {
-  // ── dialysis tube size (area 0.5–3 → width 24–64px, centred at x=100) ──
+  const dark = document.documentElement.classList.contains('dark');
+  const cx = 104;
+
+  // ── dialysis bag size (area 0.5–3 → width 26–66px, neck anchored to capillary at y=218) ──
   area = area || 1;
-  const tubeW = Math.round(24 + (area - 0.5) / 2.5 * 40); // 24–64 px
-  const tubeH = Math.round(52 + (area - 0.5) / 2.5 * 28); // 52–80 px
-  const tubeX = 100 - tubeW / 2;
-  const tubeY = 296 - tubeH; // bottom anchored at y=296
-  const dt = document.getElementById('dt' + suffix);
-  dt.setAttribute('x', tubeX);
-  dt.setAttribute('y', tubeY);
-  dt.setAttribute('width', tubeW);
-  dt.setAttribute('height', tubeH);
-  // capillary water column
+  const tubeW = Math.round(26 + (area - 0.5) / 2.5 * 40); // 26–66 px
+  const tubeH = Math.round(50 + (area - 0.5) / 2.5 * 22); // 50–72 px
+  const halfW = tubeW / 2;
+  const tubeY = 218;
+  const botY = tubeY + tubeH; // 268–290, always suspended cleanly inside beaker
+  bagGeom[suffix] = { left: cx - halfW, right: cx + halfW, top: tubeY, bottom: botY, midY: (tubeY + botY) / 2 };
+
+  const bagD = makeBagPath(cx, tubeY, botY, halfW, 0);
+  const innerD = makeBagPath(cx, tubeY, botY, halfW, 1.5);
+  document.getElementById('dt' + suffix).setAttribute('d', bagD);
+  document.getElementById('dt' + suffix + '-inner-rim').setAttribute('d', innerD);
+  document.getElementById('bag-clip-path-' + suffix).setAttribute('d', bagD);
+
+  const sheenRect = document.getElementById('bag-sheen-rect-' + suffix);
+  sheenRect.setAttribute('x', (cx - halfW).toFixed(1));
+  sheenRect.setAttribute('y', tubeY.toFixed(1));
+  sheenRect.setAttribute('width', tubeW.toFixed(1));
+  sheenRect.setAttribute('height', tubeH.toFixed(1));
+
+  // Keep bottom knot seated right at the bag base and inner label centered
+  document.getElementById('bag-knot-' + suffix).setAttribute('transform', `translate(0, ${(botY - 290).toFixed(1)})`);
+  document.getElementById('lbl-inner-' + suffix).setAttribute('y', (tubeY + tubeH * 0.68).toFixed(1));
+
+  // ── capillary water column + curved concave meniscus ──
   const baseY = 111;
   const pxPerCm = 4.5;
-  const riseClamp = Math.max(-21,Math.min(rise,21)); // visual clamp
+  const riseClamp = Math.max(-21, Math.min(rise, 21));
   const risePx = riseClamp * pxPerCm;
-  const wc = document.getElementById('wc' + suffix);
-  const bore=suffix==='e'?Number(document.getElementById('bore').value):1;
-  wc.setAttribute('width',9*bore);wc.setAttribute('x',100-4.5*bore);
+  const bore = suffix === 'e' ? Number(document.getElementById('bore').value) : 1;
+  const colW = Math.max(4, Math.min(15.2, 7.6 * bore));
+  const colX = cx - colW / 2;
   const newTop = baseY - risePx;
-  const newH = 101 + risePx;
-  wc.setAttribute('y', newTop.toFixed(1));
+  const newH = 217 - newTop;
+
+  const wc = document.getElementById('wc' + suffix);
+  wc.setAttribute('x', colX.toFixed(2));
+  wc.setAttribute('width', colW.toFixed(2));
+  wc.setAttribute('y', (newTop + 1.2).toFixed(1));
   wc.setAttribute('height', Math.max(2, newH).toFixed(1));
 
-  // rise label
+  const dip = Math.min(3.4, 1.5 + colW * 0.14);
+  const xL = colX.toFixed(2), xR = (colX + colW).toFixed(2);
+  const yT = newTop.toFixed(1), yM = (newTop + dip).toFixed(1), yB = (newTop + dip + 2.4).toFixed(1);
+  document.getElementById('wcm-' + suffix).setAttribute('d', `M ${xL} ${yT} Q ${cx} ${yM} ${xR} ${yT} L ${xR} ${yB} L ${xL} ${yB} Z`);
+  document.getElementById('wcm-rim-' + suffix).setAttribute('d', `M ${xL} ${yT} Q ${cx} ${yM} ${xR} ${yT}`);
+
+  // ── rise label callout (RIGHT of capillary, always clear of left-side clamp) ──
   const lbl = document.getElementById('rise-lbl-' + suffix);
-  lbl.setAttribute('y', (newTop + 4).toFixed(1));
+  const tick = document.getElementById('rise-tick-' + suffix);
+  const arrowPoly = document.getElementById('rise-arrow-' + suffix);
+  const pill = document.getElementById('rise-pill-' + suffix);
+  const pillY = Math.max(12, Math.min(198, newTop - 10));
+  const lblY = pillY + 13.5;
+
+  tick.setAttribute('y1', newTop.toFixed(1));
+  tick.setAttribute('y2', (pillY + 10).toFixed(1));
+  arrowPoly.setAttribute('points', `115,${newTop.toFixed(1)} 120,${(newTop - 2.6).toFixed(1)} 120,${(newTop + 2.6).toFixed(1)}`);
+  pill.setAttribute('y', pillY.toFixed(1));
+  lbl.setAttribute('y', lblY.toFixed(1));
+
   const arrow = rise > 0.05 ? '▲' : rise < -0.05 ? '▼' : '—';
   lbl.textContent = arrow + ' ' + Math.abs(rise).toFixed(1) + ' cm';
-  lbl.style.fill = rise > 0.05 ? '#185FA5' : rise < -0.05 ? '#A32D2D' : '#888780';
+  const accent = rise > 0.05
+    ? (dark ? '#60a5fa' : '#1565c0')
+    : rise < -0.05
+      ? (dark ? '#f87171' : '#b91c1c')
+      : (dark ? '#94a3b8' : '#506379');
+  lbl.style.fill = accent;
+  tick.setAttribute('stroke', accent);
+  arrowPoly.setAttribute('fill', accent);
+  pill.setAttribute('fill', dark ? '#10202c' : '#ffffff');
+  pill.setAttribute('stroke', rise > 0.05 || rise < -0.05 ? accent : (dark ? '#334e60' : '#cbd5e1'));
 
-  // inner solution colour & height (shrinks as water enters, follows tube size)
+  // ── inner sucrose solution (colour reflects live diluted conc) ──
+  const liveC = dilutedConc(conc, rise);
+  const ratio = Math.min(liveC / 40, 1);
+  const innerH = Math.max(10, tubeH * 0.72 - rise * 0.45);
+  const innerTop = Math.max(tubeY + 4, botY - innerH);
   const si = document.getElementById('si' + suffix);
-  const innerH = Math.max(4, (tubeH * 0.58) - rise * 1.0);
-  const innerW = tubeW - 2;
-  si.setAttribute('x', (tubeX + 1).toFixed(0));
-  si.setAttribute('width', innerW.toFixed(0));
-  si.setAttribute('height', innerH.toFixed(1));
-  si.setAttribute('y', (tubeY + tubeH - innerH).toFixed(1));
-  const ratio = Math.min(conc / 40, 1);
-  const r = Math.round(180 + ratio * 65);
-  const g = Math.round(200 - ratio * 90);
-  si.style.fill = `rgb(${r},${g},50)`;
-  si.style.opacity = 0.3 + ratio * 0.55;
+  si.setAttribute('x', (cx - halfW).toFixed(1));
+  si.setAttribute('width', tubeW.toFixed(1));
+  si.setAttribute('y', innerTop.toFixed(1));
+  si.setAttribute('height', Math.max(6, botY - innerTop + 2).toFixed(1));
 
-  // outer solution: top must sit above dialysis tube top to fully submerge it
-  const bw = document.getElementById('bw' + suffix);
-  const outerTop = Math.min(tubeY - 6, 245);
-  bw.setAttribute('d', `M23 ${outerTop} L23 289 Q23 298 33 298 L167 298 Q177 298 177 289 L177 ${outerTop}Z`);
+  const sim = document.getElementById('sim-' + suffix);
+  sim.setAttribute('cy', innerTop.toFixed(1));
+  sim.setAttribute('rx', Math.max(8, halfW - 1).toFixed(1));
+
+  // Shift inner liquid stops from pure aqua-water (0%) to rich amber-gold (40%)
+  const r1 = Math.round(168 + ratio * 84), g1 = Math.round(226 - ratio * 24), b1 = Math.round(252 - ratio * 145);
+  const r2 = Math.round(72 + ratio * 155), g2 = Math.round(176 - ratio * 74), b2 = Math.round(234 - ratio * 214);
+  const s1 = document.getElementById('inner-stop1-' + suffix);
+  const s2 = document.getElementById('inner-stop2-' + suffix);
+  s1.setAttribute('stop-color', `rgb(${r1},${g1},${b1})`);
+  s1.setAttribute('stop-opacity', (0.58 + ratio * 0.30).toFixed(2));
+  s2.setAttribute('stop-color', `rgb(${r2},${g2},${b2})`);
+  s2.setAttribute('stop-opacity', (0.64 + ratio * 0.30).toFixed(2));
+  sim.setAttribute('fill', `rgb(${Math.min(255, r1 + 18)},${Math.min(255, g1 + 14)},${Math.min(255, b1 + 20)})`);
+
+  // ── outer beaker solution + curved 3D meniscus (always submerges bag) ──
+  const outerTop = Math.min(tubeY - 8, 224);
+  document.getElementById('bw' + suffix).setAttribute('d', `M35 ${outerTop} L35 286 Q35 296 46 296 L162 296 Q173 296 173 286 L173 ${outerTop} Z`);
+  const bwm = document.getElementById('bwm-' + suffix);
+  bwm.setAttribute('cy', outerTop.toFixed(1));
+
   const eratio = Math.min(ext / 40, 1);
-  const er = Math.round(170 + eratio * 40);
-  const eg = Math.round(210 - eratio * 60);
-  bw.style.fill = `rgb(${er},${eg},${Math.round(240 - eratio * 40)})`;
+  const or1 = Math.round(184 + eratio * 62), og1 = Math.round(228 - eratio * 32), ob1 = Math.round(253 - eratio * 140);
+  const or2 = Math.round(115 + eratio * 108), og2 = Math.round(202 - eratio * 78), ob2 = Math.round(248 - eratio * 196);
+  document.getElementById('outer-stop1-' + suffix).setAttribute('stop-color', `rgb(${or1},${og1},${ob1})`);
+  document.getElementById('outer-stop2-' + suffix).setAttribute('stop-color', `rgb(${or2},${og2},${ob2})`);
+  bwm.setAttribute('fill', `rgb(${Math.min(255, or1 + 22)},${Math.min(255, og1 + 14)},${Math.min(255, ob1 + 10)})`);
+  bwm.setAttribute('stroke', `rgb(${or2},${og2},${ob2})`);
+
+  // Theme-aware annotations
+  document.getElementById('lbl-outer-' + suffix).setAttribute('fill', dark ? '#cbd5e1' : '#334155');
+  document.getElementById('lbl-inner-' + suffix).setAttribute('fill', ratio > 0.25 ? (dark ? '#fef08a' : '#78350f') : (dark ? '#e0f2fe' : '#0f4c81'));
+  document.getElementById('zero-lbl-' + suffix).setAttribute('fill', dark ? '#94a3b8' : '#64748b');
+  document.getElementById('ruler-' + suffix).setAttribute('stroke', dark ? '#94a3b8' : '#64748b');
 
   // tag
   const tag = document.getElementById('tag-' + suffix);
   tag.textContent = '管內 ' + conc + '% · 管外 ' + ext + '%';
 }
 
+// ── Smooth Animated Water Micro-Particles across Membrane ─────────────────────
+const h2oSeeds = Array.from({ length: 12 }, (_, i) => ({
+  side: i % 2 === 0 ? -1 : 1,
+  phase: (i * 0.37) % 1,
+  yFrac: 0.18 + ((i * 0.29) % 0.68),
+  size: 1.85 + (i % 3) * 0.45,
+  inwardBias: i < 9
+}));
+
+function renderWaterParticles(suffix, p, rise, wallSec) {
+  const grp = document.getElementById('particles-' + suffix);
+  if (!grp) return;
+  const g = bagGeom[suffix];
+  const deficit = instTarget(p.conc, p.ext, p.temp, rise) - rise;
+  const rate = riseRate(rise, p.conc, p.ext, p.area, p.perm, p.temp, suffix === 'e' ? +document.getElementById('bore').value : 1);
+  const dark = document.documentElement.classList.contains('dark');
+  const speed = simRunning ? (0.28 + Math.min(0.85, Math.abs(rate) * 2.2)) : 0.14;
+  const dir = Math.abs(deficit) < 0.04 ? 0 : (deficit > 0 ? 1 : -1); // 1 = net inward, -1 = net outward, 0 = dynamic eq
+
+  let out = '';
+  for (let i = 0; i < h2oSeeds.length; i++) {
+    const s = h2oSeeds[i];
+    // Decide individual particle direction: equilibrium = 50/50, net flow = 75/25 in flow direction
+    const movesInward = dir === 0 ? (i % 2 === 0) : (dir > 0 ? s.inwardBias : !s.inwardBias);
+    const prog = (s.phase + wallSec * speed * (0.85 + (i % 3) * 0.12)) % 1;
+    const edgeX = s.side < 0 ? g.left : g.right;
+    const span = 20;
+    const dist = movesInward ? (span * (1 - prog) - 8 * prog) : (-8 * (1 - prog) + span * prog);
+    const px = edgeX + s.side * dist;
+    const py = g.top + (g.bottom - g.top) * s.yFrac + Math.sin(wallSec * 2.6 + i * 1.4) * 2.2;
+    const alpha = Math.sin(prog * Math.PI) * (simRunning ? 0.92 : 0.62);
+    const fill = movesInward ? (dark ? '#38bdf8' : '#0284c7') : (dark ? '#67e8f9' : '#0ea5e9');
+    out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${s.size.toFixed(1)}" fill="${fill}" opacity="${alpha.toFixed(2)}"/>` +
+           `<circle cx="${(px - 0.6).toFixed(1)}" cy="${(py - 0.6).toFixed(1)}" r="${(s.size * 0.36).toFixed(1)}" fill="#ffffff" opacity="${(alpha * 0.85).toFixed(2)}"/>`;
+  }
+  grp.innerHTML = out;
+}
+
 // ── Metrics & insights ────────────────────────────────────────────────────────
-function deltaPsi(p) {
-  return (osmPressure(p.conc, p.temp) - osmPressure(p.ext, p.temp)) / 1000; // kPa
+function deltaPsi(p, rise=0) {
+  return (osmPressure(dilutedConc(p.conc, rise), p.temp) - osmPressure(p.ext, p.temp)) / 1000; // kPa
 }
 
 function buildInsight(p,rise,eq){
  const gap=eq-rise;
- return Math.abs(gap)<.01?'接近平衡，水仍雙向移動。':(gap>0?'水淨移入，液面上升。':'水淨移出，液面下降。')+' 預計平衡位移 '+eq.toFixed(2)+' cm';
+ const cur=dilutedConc(p.conc,rise).toFixed(1);
+ return Math.abs(gap)<.01?`接近動態平衡（管內已稀釋至約 ${cur}%），水仍雙向移動。`:(gap>0?`水淨移入，管內稀釋至 ${cur}%（ΔΨ 逐步減小）。`:`水淨移出，管內濃縮至 ${cur}%。`)+' 預計平台位移 '+eq.toFixed(2)+' cm';
 }
 function updateMetrics() {
   const pe = getPE(), pc = getPC();
   document.getElementById('m-rise-e').textContent = riseE.toFixed(1);
   document.getElementById('m-rise-c').textContent = riseC.toFixed(1);
-  document.getElementById('m-psi-e').textContent = deltaPsi(pe).toFixed(1);
-  document.getElementById('m-psi-c').textContent = deltaPsi(pc).toFixed(1);
+  document.getElementById('m-psi-e').textContent = deltaPsi(pe, riseE).toFixed(1);
+  document.getElementById('m-psi-c').textContent = deltaPsi(pc, riseC).toFixed(1);
   document.getElementById('m-time').textContent = (simT/60).toFixed(2);
   document.getElementById('headP').textContent=(riseE*.0981).toFixed(3);
+  const lc = document.getElementById('liveConcE');
+  if (lc) lc.textContent = dilutedConc(pe.conc, riseE).toFixed(1) + '%';
   updateInsights();
 }
 
@@ -672,6 +1171,7 @@ function initChart() {
     data: { labels: chartLabels, datasets: [dsE, dsC] },
     options: {
       animation: false,
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       responsive: true,
       maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
@@ -715,12 +1215,8 @@ function simStep(wallTs) {
 
   const pe = getPE(), pc = getPC();
 
-  const eqE = eqRise(pe.conc, pe.ext, pe.temp);
-  const eqC = eqRise(pc.conc, pc.ext, pc.temp);
-
-  
-  riseE += riseRate(riseE, eqE, pe.area, pe.perm, pe.temp, +document.getElementById('bore').value) * simDt;
-  riseC += riseRate(riseC, eqC, pc.area, pc.perm, pc.temp) * simDt;
+  riseE += riseRate(riseE, pe.conc, pe.ext, pe.area, pe.perm, pe.temp, +document.getElementById('bore').value) * simDt;
+  riseC += riseRate(riseC, pc.conc, pc.ext, pc.area, pc.perm, pc.temp) * simDt;
 
   simT += simDt;
 
@@ -795,6 +1291,8 @@ function syncChartTheme() {
   }
   if (chart.options.plugins.legend?.labels) chart.options.plugins.legend.labels.color = ink;
   chart.update('none');
+  updateApparatus('e', riseE, getPE().conc, getPE().ext, getPE().area);
+  updateApparatus('c', riseC, getPC().conc, getPC().ext, getPC().area);
 }
 new MutationObserver(syncChartTheme).observe(document.documentElement, {
   attributes:true, attributeFilter:['class']
@@ -804,6 +1302,285 @@ syncChartTheme();
 updateLabels();
 updateApparatus('e', 0, 20, 0, 1);
 updateApparatus('c', 0, 0, 0, 1);
+
+// ── Selective Permeability Experiment (Starch + Glucose) ─────────────────────
+let permTimer = null;
+let activeFoodTest = null;
+function switchExpMode(mode) {
+  const isOsm = mode === 'osmosis';
+  document.getElementById('mode-osmosis').hidden = !isOsm;
+  document.getElementById('mode-perm').hidden = isOsm;
+  document.getElementById('tab-osmosis').classList.toggle('active', isOsm);
+  document.getElementById('tab-perm').classList.toggle('active', !isOsm);
+  document.getElementById('tab-osmosis').setAttribute('aria-selected', String(isOsm));
+  document.getElementById('tab-perm').setAttribute('aria-selected', String(!isOsm));
+  if (!isOsm) updatePermView();
+}
+function setPermTime(v) {
+  document.getElementById('perm-time').value = v;
+  updatePermView();
+}
+function togglePermPlay() {
+  const btn = document.getElementById('perm-run-btn');
+  if (permTimer) {
+    clearInterval(permTimer); permTimer = null; btn.textContent = '▶ 播放擴散'; return;
+  }
+  const el = document.getElementById('perm-time');
+  if (+el.value >= 30) el.value = 0;
+  btn.textContent = '⏸ 暫停';
+  permTimer = setInterval(() => {
+    const next = Math.min(30, +el.value + 1);
+    el.value = next; updatePermView();
+    if (next >= 30) { clearInterval(permTimer); permTimer = null; btn.textContent = '▶ 播放擴散'; }
+  }, 180);
+}
+function getBenedictVisual(t) {
+  if (t === 0) return { top: '#3b82f6', bot: '#1d4ed8', glow: '#3b82f6', ppt: null, label: '藍 (陰性)' };
+  if (t < 8)   return { top: '#84cc16', bot: '#4d7c0f', glow: '#84cc16', ppt: '#3f6212', label: '淡綠 (+)' };
+  if (t < 18)  return { top: '#fb923c', bot: '#c2410c', glow: '#f97316', ppt: '#9a3412', label: '橙黃 (++)' };
+  return { top: '#ef4444', bot: '#991b1b', glow: '#dc2626', ppt: '#7f1d1d', label: '磚紅 (+++)' };
+}
+function updatePermView() {
+  const t = +document.getElementById('perm-time').value;
+  document.getElementById('perm-time-val').textContent = t + ' min';
+  const dark = document.documentElement.classList.contains('dark');
+  const ink = dark ? '#e2eef4' : '#1a2332';
+  const sub = dark ? '#94b2c4' : '#4a5a70';
+  const svg = document.getElementById('permSvg');
+  const ben = getBenedictVisual(t);
+  const iodActive = activeFoodTest === 'iodine';
+  const benActive = activeFoodTest === 'benedict';
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="p-glass" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.26"/>
+        <stop offset="8%" stop-color="#ffffff" stop-opacity="0.58"/>
+        <stop offset="20%" stop-color="#e0f2fe" stop-opacity="0.10"/>
+        <stop offset="86%" stop-color="#bae6fd" stop-opacity="0.12"/>
+        <stop offset="94%" stop-color="#ffffff" stop-opacity="0.44"/>
+        <stop offset="100%" stop-color="#64748b" stop-opacity="0.28"/>
+      </linearGradient>
+      <linearGradient id="p-water" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${dark ? '#0ea5e9' : '#bae6fd'}" stop-opacity="${dark ? '0.32' : '0.46'}"/>
+        <stop offset="100%" stop-color="${dark ? '#0369a1' : '#7dd3fc'}" stop-opacity="${dark ? '0.46' : '0.58'}"/>
+      </linearGradient>
+      <linearGradient id="p-bag" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${dark ? '#4c1d95' : '#fef3c7'}" stop-opacity="${dark ? '0.42' : '0.78'}"/>
+        <stop offset="100%" stop-color="${dark ? '#3b0764' : '#fde68a'}" stop-opacity="${dark ? '0.54' : '0.84'}"/>
+      </linearGradient>
+      <linearGradient id="p-rod" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/>
+      </linearGradient>
+      <pattern id="p-pores" width="7" height="7" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="0.7" fill="${dark ? '#e2e8f0' : '#78350f'}" fill-opacity="0.28"/>
+        <circle cx="5.5" cy="5.5" r="0.55" fill="#ffffff" fill-opacity="0.30"/>
+      </pattern>
+      <radialGradient id="glow-iod" cx="50%" cy="62%" r="55%">
+        <stop offset="0%" stop-color="#d97706" stop-opacity="${iodActive ? '0.58' : '0.12'}"/>
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="glow-ben" cx="50%" cy="62%" r="55%">
+        <stop offset="0%" stop-color="${ben.glow}" stop-opacity="${benActive ? '0.62' : '0.14'}"/>
+        <stop offset="100%" stop-color="${ben.glow}" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="liq-iod" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#d97706" stop-opacity="${iodActive ? '0.92' : '0.52'}"/>
+        <stop offset="100%" stop-color="#92400e" stop-opacity="${iodActive ? '0.96' : '0.58'}"/>
+      </linearGradient>
+      <linearGradient id="liq-ben" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${ben.top}" stop-opacity="${benActive ? '0.92' : '0.52'}"/>
+        <stop offset="100%" stop-color="${ben.bot}" stop-opacity="${benActive ? '0.96' : '0.58'}"/>
+      </linearGradient>
+      <clipPath id="p-bag-clip"><path d="M96 92 Q96 76 122 76 L142 76 Q168 76 168 92 L168 196 Q168 214 132 214 Q96 214 96 196 Z"/></clipPath>
+      <clipPath id="loupe-clip"><circle cx="228" cy="108" r="24"/></clipPath>
+    </defs>
+
+    <!-- Title -->
+    <text x="132" y="20" font-size="11" font-weight="700" fill="${ink}" text-anchor="middle">燒杯蒸餾水（外）｜ 透析管（澱粉＋葡萄糖）</text>
+
+    <!-- Bench shadow -->
+    <ellipse cx="132" cy="242" rx="94" ry="5.5" fill="#0f172a" opacity="${dark ? '0.35' : '0.12'}"/>
+
+    <!-- Outer Beaker Water + Curved Meniscus -->
+    <path d="M40 74 L40 226 Q40 238 53 238 L211 238 Q224 238 224 226 L224 74 Z" fill="url(#p-water)"/>
+    <ellipse cx="132" cy="74" rx="92" ry="5" fill="${dark ? '#38bdf8' : '#e0f2fe'}" fill-opacity="${dark ? '0.30' : '0.66'}" stroke="${dark ? '#38bdf8' : '#7dd3fc'}" stroke-width="1"/>
+
+    <!-- Glass support rod resting across beaker rim + cotton string -->
+    <rect x="28" y="45" width="208" height="5.5" rx="2.7" fill="url(#p-rod)" stroke="#64748b" stroke-width="0.6"/>
+    <line x1="132" y1="50" x2="132" y2="75" stroke="#d97706" stroke-width="1.8"/>
+
+    <!-- Knotted Translucent Dialysis Bag -->
+    <g clip-path="url(#p-bag-clip)">
+      <rect x="94" y="74" width="76" height="142" fill="url(#p-bag)"/>
+      <rect x="94" y="74" width="76" height="142" fill="url(#p-pores)"/>
+      <rect x="99" y="80" width="9" height="126" rx="4.5" fill="#ffffff" opacity="0.28"/>
+    </g>
+    <path d="M96 92 Q96 76 122 76 L142 76 Q168 76 168 92 L168 196 Q168 214 132 214 Q96 214 96 196 Z" fill="none" stroke="${dark ? '#cbd5e1' : '#b45309'}" stroke-width="1.9" stroke-dasharray="5 3"/>
+    <!-- Top & bottom bag knots -->
+    <rect x="122" y="73" width="20" height="4.5" rx="2" fill="#d97706" stroke="#78350f" stroke-width="0.6"/>
+    <path d="M124 214 L132 220 L140 214 L136 222 L128 222 Z" fill="#d97706" fill-opacity="0.78" stroke="#78350f" stroke-width="0.7"/>
+
+    <!-- Live animated particles layer -->
+    <g id="perm-anim-layer"></g>
+
+    <!-- Front Borosilicate Beaker Glass, Spout, Ticks & Specular Reflections -->
+    <path d="M33 49 Q40 50 40 58 L40 226 Q40 238 53 238 L211 238 Q224 238 224 226 L224 58 Q224 50 229 49 Z" fill="url(#p-glass)"/>
+    <path d="M32 49 Q40 50 40 58 L40 226 Q40 238 53 238 L211 238 Q224 238 224 226 L224 58 Q224 50 229 49" fill="none" stroke="${dark ? '#7dd3fc' : '#64748b'}" stroke-width="1.7" stroke-linecap="round"/>
+    <ellipse cx="132" cy="49.5" rx="92" ry="3.5" fill="none" stroke="${dark ? '#93c5fd' : '#94a3b8'}" stroke-width="1" opacity="0.65"/>
+    <path d="M47 59 L47 224 Q47 232 56 233" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.34"/>
+    <path d="M55 62 L55 220" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.46"/>
+    <path d="M217 60 L217 222" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.26"/>
+    <g stroke="${dark ? '#94a3b8' : '#64748b'}" stroke-width="0.9" opacity="0.55">
+      <line x1="205" y1="100" x2="218" y2="100"/><line x1="209" y1="130" x2="218" y2="130"/>
+      <line x1="205" y1="160" x2="218" y2="160"/><line x1="209" y1="190" x2="218" y2="190"/>
+    </g>
+
+    <!-- Magnified Membrane Pore Loupe -->
+    <line x1="168" y1="126" x2="205" y2="112" stroke="${dark ? '#94a3b8' : '#64748b'}" stroke-width="1.1" stroke-dasharray="3 2"/>
+    <g clip-path="url(#loupe-clip)">
+      <rect x="202" y="82" width="52" height="52" fill="${dark ? '#132635' : '#f8fafc'}"/>
+      <rect x="202" y="82" width="24" height="52" fill="${dark ? '#3b1c5a' : '#fef3c7'}" opacity="0.55"/>
+      <!-- Porous membrane barrier -->
+      <line x1="227" y1="84" x2="227" y2="99" stroke="${dark ? '#cbd5e1' : '#92400e'}" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="227" y1="117" x2="227" y2="132" stroke="${dark ? '#cbd5e1' : '#92400e'}" stroke-width="3.2" stroke-linecap="round"/>
+      <!-- Blocked starch macromolecule -->
+      <circle cx="215" cy="96" r="5.5" fill="#9333ea"/><circle cx="218" cy="105" r="5" fill="#a855f7"/>
+      <!-- Glucose passing pore -->
+      <circle cx="232" cy="108" r="3.4" fill="#f59e0b"/>
+      <path d="M221 108 L244 108" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="2 2"/>
+    </g>
+    <circle cx="228" cy="108" r="24" fill="none" stroke="${dark ? '#7dd3fc' : '#0284c7'}" stroke-width="1.6"/>
+    <text x="228" y="141" font-size="8.5" font-weight="700" fill="${sub}" text-anchor="middle">膜孔放大</text>
+
+    <!-- Side Reagent Test Tubes & Realistic Glow -->
+    <text x="328" y="20" font-size="10.5" font-weight="700" fill="${ink}" text-anchor="middle">外液食物試驗管</text>
+    <!-- Wooden/Metal Mini Rack -->
+    <rect x="270" y="232" width="116" height="8" rx="3" fill="${dark ? '#334155' : '#94a3b8'}"/>
+    <rect x="276" y="124" width="104" height="5" rx="2" fill="${dark ? '#475569' : '#cbd5e1'}"/>
+
+    <!-- Tube 1: Iodine -->
+    <circle cx="300" cy="194" r="34" fill="url(#glow-iod)"/>
+    <path d="M289 156 L289 216 Q289 229 300 229 Q311 229 311 216 L311 156 Z" fill="url(#liq-iod)"/>
+    <ellipse cx="300" cy="156" rx="11" ry="2.6" fill="#fbbf24" fill-opacity="0.72"/>
+    <path d="M288 86 L288 216 Q288 230 300 230 Q312 230 312 216 L312 86" fill="url(#p-glass)" stroke="${iodActive ? '#f59e0b' : (dark ? '#7dd3fc' : '#64748b')}" stroke-width="${iodActive ? '2.1' : '1.4'}"/>
+    <ellipse cx="300" cy="86" rx="12" ry="2.5" fill="none" stroke="${dark ? '#93c5fd' : '#94a3b8'}" stroke-width="1.2"/>
+    <line x1="291.5" y1="92" x2="291.5" y2="215" stroke="#ffffff" stroke-width="2" opacity="0.45"/>
+    <text x="300" y="75" font-size="9.5" font-weight="700" fill="${iodActive ? '#f59e0b' : ink}" text-anchor="middle">碘液</text>
+    <text x="300" y="252" font-size="8.5" font-weight="700" fill="${iodActive ? (dark ? '#fbbf24' : '#b45309') : sub}" text-anchor="middle">${iodActive ? '黃棕 (−)' : '待測'}</text>
+
+    <!-- Tube 2: Benedict's + Heat -->
+    <circle cx="356" cy="194" r="36" fill="url(#glow-ben)"/>
+    <path d="M345 156 L345 216 Q345 229 356 229 Q367 229 367 216 L367 156 Z" fill="url(#liq-ben)"/>
+    ${ben.ppt ? `<path d="M346 213 Q356 217 366 213 L366 217 Q366 228 356 228 Q346 228 346 217 Z" fill="${ben.ppt}" opacity="0.92"/>` : ''}
+    <ellipse cx="356" cy="156" rx="11" ry="2.6" fill="${ben.top}" fill-opacity="0.88" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+    <path d="M344 86 L344 216 Q344 230 356 230 Q368 230 368 216 L368 86" fill="url(#p-glass)" stroke="${benActive ? ben.glow : (dark ? '#7dd3fc' : '#64748b')}" stroke-width="${benActive ? '2.1' : '1.4'}"/>
+    <ellipse cx="356" cy="86" rx="12" ry="2.5" fill="none" stroke="${dark ? '#93c5fd' : '#94a3b8'}" stroke-width="1.2"/>
+    <line x1="347.5" y1="92" x2="347.5" y2="215" stroke="#ffffff" stroke-width="2" opacity="0.45"/>
+    ${benActive ? `<path d="M350 79 Q352 73 349 68 M357 78 Q360 72 356 66 M363 79 Q365 74 362 69" fill="none" stroke="${dark ? '#fbbf24' : '#ea580c'}" stroke-width="1.2" opacity="0.72" stroke-linecap="round"/>` : ''}
+    <text x="356" y="75" font-size="9.5" font-weight="700" fill="${benActive ? ben.glow : ink}" text-anchor="middle">本立德</text>
+    <text x="356" y="252" font-size="8.5" font-weight="700" fill="${benActive ? ben.glow : sub}" text-anchor="middle">${benActive ? ben.label : '待測'}</text>
+
+    <!-- Bottom Legend -->
+    <text x="200" y="272" font-size="9.5" fill="${sub}" text-anchor="middle">● 紫大分子＝澱粉（留管內）　● 橙小分子＝葡萄糖（穿過膜孔擴散）</text>`;
+
+  renderPermParticles(performance.now() * 0.001);
+  if (activeFoodTest) renderFoodTestResult(activeFoodTest);
+}
+
+function renderPermParticles(wallSec) {
+  const layer = document.getElementById('perm-anim-layer');
+  if (!layer) return;
+  const t = +document.getElementById('perm-time').value;
+  const fracOut = 0.68 * (1 - Math.exp(-t / 10));
+  let html = '';
+
+  // 6 large purple starch polysaccharides staying strictly inside the dialysis bag
+  for (let i = 0; i < 6; i++) {
+    const bx = 114 + (i % 2) * 34 + Math.sin(wallSec * 1.1 + i * 2.1) * 3.5;
+    const by = 104 + Math.floor(i / 2) * 36 + Math.cos(wallSec * 0.9 + i * 1.7) * 3.2;
+    html += `<g opacity="0.92">
+      <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="6.8" fill="#7e22ce"/>
+      <circle cx="${(bx + 8.5).toFixed(1)}" cy="${(by + 3.5).toFixed(1)}" r="6.0" fill="#9333ea"/>
+      <circle cx="${(bx - 5.5).toFixed(1)}" cy="${(by + 5.0).toFixed(1)}" r="5.0" fill="#a855f7"/>
+      <circle cx="${(bx - 2).toFixed(1)}" cy="${(by - 2).toFixed(1)}" r="1.8" fill="#f3e8ff" opacity="0.72"/>
+    </g>`;
+  }
+
+  // 18 small amber glucose molecules smoothly diffusing out through the pores
+  const nTotal = 18;
+  const nOut = Math.round(nTotal * fracOut);
+  for (let i = 0; i < nTotal; i++) {
+    let gx, gy;
+    const wobX = Math.sin(wallSec * 2.1 + i * 1.9) * 3.2;
+    const wobY = Math.cos(wallSec * 1.8 + i * 2.3) * 3.2;
+    if (i < nOut) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const spread = 46 + ((i * 17) % 34) * (0.45 + 0.55 * Math.min(1, t / 18));
+      gx = 132 + side * spread + wobX;
+      gy = 92 + ((i * 29) % 122) + wobY;
+    } else if (t > 0 && i === nOut) {
+      // One glucose molecule actively gliding across the semi-permeable wall!
+      const crossP = (wallSec * 0.55) % 1;
+      gx = 160 + crossP * 26;
+      gy = 148 + Math.sin(wallSec * 3) * 4;
+    } else {
+      gx = 107 + ((i * 19) % 50) + wobX * 0.7;
+      gy = 92 + ((i * 23) % 108) + wobY * 0.7;
+    }
+    html += `<circle cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="3.6" fill="#f59e0b" stroke="#b45309" stroke-width="0.6"/>` +
+            `<circle cx="${(gx - 1.1).toFixed(1)}" cy="${(gy - 1.1).toFixed(1)}" r="1.1" fill="#fef3c7" opacity="0.88"/>`;
+  }
+  layer.innerHTML = html;
+}
+
+function renderFoodTestResult(kind) {
+  const t = +document.getElementById('perm-time').value;
+  const out = document.getElementById('perm-test-out');
+  if (kind === 'iodine') {
+    out.style.borderColor = '#d97706';
+    out.style.boxShadow = '0 0 0 2px rgba(217,119,6,0.16)';
+    out.innerHTML = `<span class="swatch-pill" style="background:#b45309;box-shadow:0 0 10px rgba(217,119,6,0.7)"></span><strong>碘液測試（燒杯外液，${t} min）：黃棕色（陰性 −）</strong><br>外液不含澱粉，因為澱粉分子過大，不能穿過選擇透性膜孔洞。（管內液測得藍黑色，為陽性。）`;
+  } else {
+    const ben = getBenedictVisual(t);
+    out.style.borderColor = ben.glow;
+    out.style.boxShadow = `0 0 0 2px ${ben.glow}33`;
+    if (t === 0) {
+      out.innerHTML = `<span class="swatch-pill" style="background:#2563eb;box-shadow:0 0 10px rgba(37,99,235,0.7)"></span><strong>本立德試驗（燒杯外液，0 min）：藍色（陰性 −）</strong><br>尚未有葡萄糖擴散至燒杯，請推進時間或播放擴散再測試！`;
+    } else if (t < 8) {
+      out.innerHTML = `<span class="swatch-pill" style="background:#65a30d;box-shadow:0 0 10px rgba(101,163,13,0.7)"></span><strong>本立德試驗（燒杯外液，${t} min）：淡綠色（微量葡萄糖 ＋）</strong><br>小量葡萄糖已穿過透析管擴散出外液，繼續等待濃度會上升。`;
+    } else if (t < 18) {
+      out.innerHTML = `<span class="swatch-pill" style="background:#ea580c;box-shadow:0 0 10px rgba(234,88,12,0.75)"></span><strong>本立德試驗（燒杯外液，${t} min）：橙黃色沉澱（中量葡萄糖 ＋＋）</strong><br>更多葡萄糖順著濃度梯度擴散至燒杯外液。`;
+    } else {
+      out.innerHTML = `<span class="swatch-pill" style="background:#b91c1c;box-shadow:0 0 12px rgba(220,38,38,0.8)"></span><strong>本立德試驗（燒杯外液，${t} min）：磚紅色沉澱（大量葡萄糖 ＋＋＋）</strong><br>葡萄糖已大量擴散出透析管，證明選擇透性膜允許小分子通過。`;
+    }
+  }
+}
+
+function runFoodTest(kind) {
+  activeFoodTest = kind;
+  updatePermView();
+  renderFoodTestResult(kind);
+}
+
+// Lightweight animation loop for membrane water/glucose micro-particles (~24fps)
+let lastParticleTs = 0;
+function particleLoop(ts) {
+  if (ts - lastParticleTs >= 42) {
+    lastParticleTs = ts;
+    const wallSec = ts * 0.001;
+    if (!document.getElementById('mode-osmosis').hidden) {
+      renderWaterParticles('e', getPE(), riseE, wallSec);
+      renderWaterParticles('c', getPC(), riseC, wallSec);
+    } else {
+      renderPermParticles(wallSec);
+    }
+  }
+  requestAnimationFrame(particleLoop);
+}
+requestAnimationFrame(particleLoop);
+
+new MutationObserver(() => { if (!document.getElementById('mode-perm').hidden) updatePermView(); }).observe(document.documentElement, { attributes:true, attributeFilter:['class'] });
 </script>
 </body>
 </html>

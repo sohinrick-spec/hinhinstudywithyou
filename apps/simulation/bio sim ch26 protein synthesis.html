@@ -3,22 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>蛋白質合成模擬器 -HinHin Biology</title>
+    <title>蛋白質合成模擬器 - HinHin Biology</title>
     <style>
         :root {
-            --bg-color: #0f172a;
-            --panel-bg: #1e293b;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
+            --bg-color: #0b1322;
+            --panel-bg: #12202d;
+            --card-bg: #0d1824;
+            --border-col: #263b4b;
+            --text-main: #f1f7f9;
+            --text-muted: #93aeb8;
             --accent-blue: #38bdf8;
             --accent-green: #4ade80;
+            --accent-amber: #fb923c;
+        }
+        html:not(.dark) {
+            --bg-color: #eef5f7;
+            --panel-bg: #ffffff;
+            --card-bg: #f4f8fa;
+            --border-col: #cfe0e6;
+            --text-main: #112a32;
+            --text-muted: #4b6570;
+            --accent-blue: #0284c7;
+            --accent-green: #059669;
+            --accent-amber: #ea580c;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-family: "Noto Sans TC", "Segoe UI", system-ui, -apple-system, sans-serif;
         }
 
         body {
@@ -29,38 +43,91 @@
             display: flex;
             flex-direction: column;
         }
+        html:not(.dark) body { background-color: #eef5f7 !important; color: #112a32 !important; }
+        html.dark body { background-color: #0b1322 !important; color: #f1f7f9 !important; }
 
         header {
             background-color: var(--panel-bg);
-            padding: 12px 25px;
-            border-bottom: 1px solid #334155;
+            padding: 10px 22px;
+            border-bottom: 1px solid var(--border-col);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            gap: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
             z-index: 10;
+            flex-shrink: 0;
+        }
+        html.dark header {
+            background: linear-gradient(90deg, #101d29, #152534) !important;
+            border-bottom-color: #253b4a !important;
+        }
+        html:not(.dark) header {
+            background: linear-gradient(90deg, #ffffff, #f3f9fb) !important;
+            border-bottom-color: #cfe0e6 !important;
         }
 
         header h1 {
-            font-size: 1.3rem;
-            font-weight: 600;
-            background: linear-gradient(to right, #38bdf8, #818cf8);
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
         }
+        html:not(.dark) header h1 {
+            background: linear-gradient(90deg, #0369a1, #4f46e5);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-legend {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+        .base-key {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(15, 23, 42, 0.35);
+            color: #e2e8f0;
+        }
+        html:not(.dark) .base-key {
+            background: #f1f5f9;
+            color: #1e293b;
+            border-color: #cbd5e1;
+        }
+        .base-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        @media (max-width: 780px) { .header-legend { display: none; } }
 
         .main-container {
             flex: 1;
             display: flex;
             overflow: hidden;
             position: relative;
+            min-height: 0;
         }
 
         .canvas-container {
             flex: 1;
             position: relative;
-            background-color: #0b0f19;
+            background-color: #070d18;
             overflow: hidden;
+            min-width: 0;
         }
 
         #simulation-canvas {
@@ -73,20 +140,44 @@
             display: block;
         }
 
-        .control-panel {
-            width: 380px;
-            background-color: var(--panel-bg);
-            border-left: 1px solid #334155;
+        /* High-specificity #control-panel beats ui-theme.css flat override */
+        #control-panel.control-panel {
+            width: 396px;
+            background: #101d28 !important;
+            color: #edf6f7 !important;
+            border: none !important;
+            border-left: 1px solid #263e4d !important;
+            border-radius: 0 !important;
             display: flex;
             flex-direction: column;
-            padding: 15px;
+            padding: 14px 16px;
             overflow-y: auto;
-            box-shadow: -4px 0 10px rgb(0 0 0 / 0.2);
+            box-shadow: -6px 0 20px rgba(0, 0, 0, 0.28) !important;
             z-index: 10;
+            flex-shrink: 0;
+        }
+        html:not(.dark) #control-panel.control-panel {
+            background: #ffffff !important;
+            color: #112a32 !important;
+            border-left: 1px solid #cfe0e6 !important;
+            box-shadow: -4px 0 18px rgba(15, 45, 55, 0.08) !important;
+        }
+
+        @media (max-width: 900px) {
+            .main-container { flex-direction: column; }
+            .canvas-container { min-height: 46vh; }
+            #control-panel.control-panel {
+                width: 100%;
+                border-left: none !important;
+                border-top: 1px solid var(--border-col) !important;
+                max-height: 50vh;
+            }
         }
 
         .section-title {
-            font-size: 0.9rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
             text-transform: uppercase;
             color: var(--text-muted);
             margin-bottom: 8px;
@@ -95,169 +186,365 @@
         }
 
         .info-card {
-            background-color: #0f172a;
-            border: 1px solid #334155;
-            border-radius: 8px;
-            padding: 12px;
-            margin-bottom: 15px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-col);
+            border-radius: 12px;
+            padding: 12px 13px;
+            margin-bottom: 13px;
         }
+        html.dark .info-card { background: #142431; border-color: #284152; }
+        html:not(.dark) .info-card { background: #f4f9fb; border-color: #d2e3e9; }
 
         .status-text {
-            font-size: 1.05rem;
-            font-weight: 600;
+            font-size: 1rem;
+            font-weight: 700;
             color: var(--accent-blue);
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
         .explanation-box {
-            font-size: 0.85rem;
-            line-height: 1.5;
+            font-size: 0.83rem;
+            line-height: 1.55;
             color: #cbd5e1;
-            min-height: 70px;
+            min-height: 60px;
         }
+        html:not(.dark) .explanation-box { color: #334e58; }
 
         .btn-group {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 15px;
+            grid-template-columns: 1.25fr 0.75fr;
+            gap: 9px;
+            margin-bottom: 12px;
         }
 
-        button {
-            background-color: #334155;
-            color: var(--text-main);
-            border: none;
-            padding: 10px;
-            border-radius: 6px;
-            font-weight: 500;
+        #control-panel button {
+            background: #1d3140;
+            color: #edf6f7;
+            border: 1px solid #304b5e;
+            padding: 9px 12px;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 0.86rem;
             cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
+            transition: all 0.18s ease;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
         }
-
-        button:hover {
-            background-color: #475569;
+        #control-panel button:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
         }
-
-        button.primary {
-            background-color: var(--accent-blue);
-            color: #0f172a;
-            font-weight: 600;
+        #control-panel button.primary {
+            background: linear-gradient(135deg, #0ea5e9, #2563eb);
+            border-color: rgba(125, 211, 252, 0.4);
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.28);
         }
-
-        button.primary:hover {
-            background-color: #7dd3fc;
+        #control-panel button.primary.paused-active {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
         }
-
-        button:disabled {
-            opacity: 0.4;
+        html:not(.dark) #control-panel button:not(.primary):not(.active) {
+            background: #e8f0f3;
+            color: #16323b;
+            border-color: #cbd9df;
+        }
+        #control-panel button:disabled {
+            opacity: 0.42;
             cursor: not-allowed;
-        }
-
-        /* === 最終優化：自動換行且保持對齊 === */
-        .sequence-viewer {
-            background-color: #020617;
-            padding: 12px;
-            border-radius: 6px;
-            margin-bottom: 15px;
-            border: 1px solid #1e293b;
-        }
-
-        .sequence-line {
-            margin: 10px 0;
-            display: flex;
-            flex-direction: row;
-            align-items: flex-start; /* 讓多行內容從頂部對齊 */
-        }
-
-        .seq-label {
-            color: var(--text-muted);
-            font-size: 0.75rem;
-            width: 125px;            /* 固定標籤寬度，是所有序列對齊的基準 */
-            flex-shrink: 0;
-            white-space: nowrap;
-            padding-top: 1px;
-        }
-
-        .seq-content {
-            font-family: 'Courier New', Courier, monospace; /* 嚴格等寬字型 */
-            font-size: 0.75rem;
-            font-weight: bold;
-            white-space: pre-wrap;   /* 允許換行，但保留空白格 */
-            word-break: break-word;  /* 當一行放不下時自動換行 */
-            line-height: 1.5;        /* 增加行距，讓換行後的代碼更容易閱讀 */
+            transform: none;
         }
 
         .slider-container {
-            margin-bottom: 15px;
+            margin-bottom: 13px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-col);
+            border-radius: 10px;
+            padding: 9px 12px;
         }
+        html.dark .slider-container { background: #142431; border-color: #284152; }
+        html:not(.dark) .slider-container { background: #f4f9fb; border-color: #d2e3e9; }
         .slider-container label {
             display: flex;
             justify-content: space-between;
+            align-items: center;
             font-size: 0.8rem;
+            font-weight: 600;
             color: var(--text-muted);
             margin-bottom: 6px;
+            font-variant-numeric: tabular-nums;
+        }
+        #speed-val {
+            padding: 1px 8px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.16);
+            color: var(--accent-blue);
+            font-weight: 700;
         }
         input[type=range] {
             width: 100%;
-            accent-color: var(--accent-blue);
+            accent-color: #0ea5e9;
+            background: transparent !important;
+            border: none !important;
         }
 
+        /* Mutation Sandbox */
+        .mutation-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-col);
+            border-radius: 12px;
+            padding: 11px 12px;
+            margin-bottom: 13px;
+            font-size: 0.78rem;
+        }
+        html.dark .mutation-box { background: #13222e; border-color: #294354; }
+        html:not(.dark) .mutation-box { background: #f5f9fb; border-color: #cfe0e6; }
+
+        .mut-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 9px;
+        }
+        #control-panel .mut-btns button {
+            padding: 6px 8px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            border-radius: 8px;
+            background: #1a2c3b;
+            color: #d7e7ee;
+            border: 1px solid #304b5e;
+        }
+        html:not(.dark) #control-panel .mut-btns button {
+            background: #e9f1f4;
+            color: #1c3a44;
+            border-color: #cbdbe2;
+        }
+        #control-panel .mut-btns button.active {
+            background: linear-gradient(135deg, #0284c7, #0ea5e9) !important;
+            border-color: #7dd3fc !important;
+            color: #ffffff !important;
+            box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28);
+        }
+
+        .mut-hint {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .mut-bases {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 6px 0 9px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+        .codon-pod {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 3px 4px;
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.45);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+        }
+        html:not(.dark) .codon-pod {
+            background: #ffffff;
+            border-color: #cbd5e1;
+        }
+        .mut-bases span.base-pill {
+            width: 21px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            font-weight: 800;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+            user-select: none;
+        }
+        .mut-bases span.base-pill:hover {
+            transform: translateY(-1px) scale(1.06);
+        }
+        .base-A { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.5); }
+        .base-U { background: rgba(251, 146, 60, 0.22); color: #fdba74; border: 1px solid rgba(251, 146, 60, 0.5); }
+        .base-G { background: rgba(74, 222, 128, 0.2); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.5); }
+        .base-C { background: rgba(250, 204, 21, 0.2); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.5); }
+        html:not(.dark) .base-A { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+        html:not(.dark) .base-U { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+        html:not(.dark) .base-G { background: #dcfce7; color: #15803d; border-color: #86efac; }
+        html:not(.dark) .base-C { background: #fef9c3; color: #a16207; border-color: #fde047; }
+
+        .mut-bases span.base-pill.mutated {
+            background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+            border-color: #fecaca !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35);
+        }
+
+        .mut-result-card {
+            background: rgba(8, 15, 26, 0.55);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 9px;
+            padding: 8px 10px;
+            line-height: 1.5;
+            font-size: 0.76rem;
+        }
+        html:not(.dark) .mut-result-card {
+            background: #ffffff;
+            border-color: #cbdbe2;
+        }
+        .mut-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 3px;
+            flex-wrap: wrap;
+        }
+        .mut-tag {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: rgba(148, 163, 184, 0.2);
+            color: var(--text-muted);
+        }
+        .mut-verdict {
+            margin-top: 5px;
+            padding: 4px 8px;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 0.74rem;
+            background: rgba(14, 165, 233, 0.14);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.28);
+        }
+        html:not(.dark) .mut-verdict {
+            background: #e0f2fe;
+            color: #0369a1;
+            border-color: #bae6fd;
+        }
+
+        /* Sequence Viewer */
+        .sequence-viewer {
+            background: #08101c;
+            padding: 11px 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            border: 1px solid #223747;
+        }
+        html:not(.dark) .sequence-viewer {
+            background: #0f1b28;
+            border-color: #253b4c;
+            color: #f8fafc;
+        }
+
+        .sequence-line {
+            margin: 8px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .sequence-line:first-child { margin-top: 0; }
+        .sequence-line:last-child { margin-bottom: 0; }
+
+        .seq-label {
+            color: #9cb6c2;
+            font-size: 0.71rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .seq-content {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.74rem;
+            font-weight: 700;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.55;
+            background: rgba(15, 29, 44, 0.75);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 7px;
+            padding: 5px 8px;
+        }
+
+        /* Stage Stepper */
         .stage-progressbar {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 20px;
+            margin: 2px 6px 16px;
             position: relative;
         }
         .stage-progressbar::before {
             content: '';
             position: absolute;
-            top: 15px;
-            left: 0;
-            width: 100%;
+            top: 17px;
+            left: 16px;
+            right: 16px;
             height: 2px;
-            background-color: #334155;
+            background-color: #2b4252;
             z-index: 1;
         }
+        html:not(.dark) .stage-progressbar::before { background-color: #cbd5e1; }
         .stage-dot {
-            width: 32px;
-            height: 32px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
-            background-color: #1e293b;
-            border: 2px solid #334155;
+            background-color: #162735;
+            border: 2px solid #304b5e;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.75rem;
-            font-weight: bold;
+            font-size: 0.72rem;
+            font-weight: 700;
             z-index: 2;
-            color: var(--text-muted);
-            transition: all 0.3s ease;
+            color: #93aeb8;
+            transition: all 0.25s ease;
+        }
+        html:not(.dark) .stage-dot {
+            background-color: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #475569;
         }
         .stage-dot.active {
-            border-color: var(--accent-blue);
-            background-color: #0f172a;
-            color: var(--accent-blue);
-            box-shadow: 0 0 8px var(--accent-blue);
+            border-color: #38bdf8;
+            background-color: #0c2438;
+            color: #7dd3fc;
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2), 0 0 12px rgba(56, 189, 248, 0.5);
+        }
+        html:not(.dark) .stage-dot.active {
+            border-color: #0284c7;
+            background-color: #e0f2fe;
+            color: #0369a1;
+            box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.18);
         }
         .stage-dot.completed {
-            border-color: var(--accent-green);
-            background-color: var(--accent-green);
-            color: #0f172a;
+            border-color: #10b981;
+            background-color: #10b981;
+            color: #ffffff;
         }
     </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
+<link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 </head>
 <body>
 
     <header>
         <div>
             <h1>蛋白質合成模擬器 - HinHin Biology</h1>
+        </div>
+        <div class="header-legend" aria-label="鹼基色碼圖例">
+            <span class="base-key"><span class="base-dot" style="background:#38bdf8"></span>A</span>
+            <span class="base-key"><span class="base-dot" style="background:#fb7185"></span>T</span>
+            <span class="base-key"><span class="base-dot" style="background:#fb923c"></span>U</span>
+            <span class="base-key"><span class="base-dot" style="background:#facc15"></span>C</span>
+            <span class="base-key"><span class="base-dot" style="background:#4ade80"></span>G</span>
         </div>
     </header>
 
@@ -266,7 +553,7 @@
             <canvas id="simulation-canvas"></canvas>
         </div>
 
-        <div class="control-panel">
+        <div class="control-panel" id="control-panel">
             <div class="stage-progressbar">
                 <div class="stage-dot id-trans">轉錄</div>
                 <div class="stage-dot id-export">運送</div>
@@ -291,33 +578,59 @@
                 <input type="range" id="speed-slider" min="0.5" max="3.0" step="0.1" value="1.0">
             </div>
 
+            <div class="section-title">突變沙盒 (Mutation Sandbox)</div>
+            <div class="mutation-box">
+                <div class="mut-btns">
+                    <button type="button" onclick="applyMutPreset('normal',this)" class="active">正常野生型</button>
+                    <button type="button" onclick="applyMutPreset('silent',this)">沉默突變 (Silent)</button>
+                    <button type="button" onclick="applyMutPreset('missense',this)">錯義突變 (Missense)</button>
+                    <button type="button" onclick="applyMutPreset('nonsense',this)">無義突變 (Nonsense)</button>
+                    <button type="button" onclick="applyMutPreset('frameshift',this)" style="grid-column:1/-1">移碼突變 (Frameshift · 刪除第 5 鹼基)</button>
+                </div>
+                <div class="mut-hint">點擊 mRNA 鹼基可循環替換 (A→U→G→C)，每 3 鹼基為一組密碼子：</div>
+                <div id="mut-bases" class="mut-bases"></div>
+                <div id="mut-result" class="mut-result-card"></div>
+            </div>
+
             <div class="section-title">分子序列</div>
             <div class="sequence-viewer">
                 <div class="sequence-line">
-                    <span class="seq-label">DNA 編碼鏈 (5'→3'):</span>
-                    <span id="seq-dna-coding" class="seq-content" style="color: #94a3b8;"></span>
+                    <span class="seq-label">DNA 編碼鏈 (5'→3')</span>
+                    <span id="seq-dna-coding" class="seq-content" style="color: #93c5fd;"></span>
                 </div>
                 <div class="sequence-line">
-                    <span class="seq-label">DNA 模板鏈 (3'→5'):</span>
+                    <span class="seq-label">DNA 模板鏈 (3'→5')</span>
                     <span id="seq-dna" class="seq-content" style="color: #cbd5e1;"></span>
                 </div>
                 <div class="sequence-line">
-                    <span class="seq-label">mRNA (5'→3'):</span>
-                    <span id="seq-mrna" class="seq-content" style="color: var(--accent-blue);">尚未生成</span>
+                    <span class="seq-label">mRNA (5'→3')</span>
+                    <span id="seq-mrna" class="seq-content" style="color: #38bdf8;">尚未生成</span>
                 </div>
                 <div class="sequence-line">
-                    <span class="seq-label">tRNA 反密碼 (3'→5'):</span>
+                    <span class="seq-label">tRNA 反密碼 (3'→5')</span>
                     <span id="seq-trna" class="seq-content" style="color: #fb923c;">尚未生成</span>
                 </div>
                 <div class="sequence-line">
-                    <span class="seq-label">多肽鏈 (N端→C端):</span>
-                    <span id="seq-peptide" class="seq-content" style="color: var(--accent-green)">[尚未合成]</span>
+                    <span class="seq-label">多肽鏈 (N端→C端)</span>
+                    <span id="seq-peptide" class="seq-content" style="color: #4ade80;">[尚未合成]</span>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+                if (typeof r === 'undefined') r = 0;
+                this.moveTo(x + r, y);
+                this.arcTo(x + w, y, x + w, y + h, r);
+                this.arcTo(x + w, y + h, x, y + h, r);
+                this.arcTo(x, y + h, x, y, r);
+                this.arcTo(x, y, x + w, y, r);
+                return this;
+            };
+        }
+
         const canvas = document.getElementById('simulation-canvas');
         const ctx = canvas.getContext('2d');
 
@@ -327,29 +640,29 @@
         const speedVal = document.getElementById('speed-val');
         const statusTitle = document.getElementById('status-title');
         const explanation = document.getElementById('explanation');
-        
+
         const seqDnaDisplay = document.getElementById('seq-dna');
         const seqMrnaDisplay = document.getElementById('seq-mrna');
         const seqPeptideDisplay = document.getElementById('seq-peptide');
         const seqDnaCodingDisplay = document.getElementById('seq-dna-coding');
         const seqTrnaDisplay = document.getElementById('seq-trna');
-        
-        let trnaHistory = []; 
+
+        let trnaHistory = [];
 
         const DNA_TEMPLATE = [
-            "T","A","C", "T","T","C", "A","A","A", "C","C","G", "C","G","A", "G","G","A", 
+            "T","A","C", "T","T","C", "A","A","A", "C","C","G", "C","G","A", "G","G","A",
             "A","A","G", "A","T","G", "C","T","G", "G","T","A", "A","C","C", "A","T","T"
         ];
-        const DNA_CODING   = [
-            "A","T","G", "A","A","G", "T","T","T", "G","G","C", "G","C","T", "C","C","T", 
+        const DNA_CODING = [
+            "A","T","G", "A","A","G", "T","T","T", "G","G","C", "G","C","T", "C","C","T",
             "T","T","C", "T","A","C", "G","A","C", "C","A","T", "T","G","G", "T","A","A"
         ];
-        const MRNA_MAP     = [
-            "A","U","G", "A","A","G", "U","U","U", "G","G","C", "G","C","U", "C","C","U", 
+        const MRNA_MAP = [
+            "A","U","G", "A","A","G", "U","U","U", "G","G","C", "G","C","U", "C","C","U",
             "U","U","C", "U","A","C", "G","A","C", "C","A","U", "U","G","G", "U","A","A"
         ];
-        
-        const AMINO_ACIDS  = [
+
+        const AMINO_ACIDS = [
             { codon: "AUG", name: "Met", color: "#f43f5e" },
             { codon: "AAG", name: "Lys", color: "#3b82f6" },
             { codon: "UUU", name: "Phe", color: "#10b981" },
@@ -363,7 +676,7 @@
             { codon: "UGG", name: "Trp", color: "#a855f7" }
         ];
 
-        const TOTAL_CODONS = AMINO_ACIDS.length + 1; 
+        const TOTAL_CODONS = AMINO_ACIDS.length + 1;
 
         const STAGES = {
             IDLE: 'IDLE', TRANSCRIPTION: 'TRANSCRIPTION', EXPORT: 'EXPORT',
@@ -372,40 +685,73 @@
         };
 
         let currentStage = STAGES.IDLE;
-        let isPlaying = false, simSpeed = 1.0, timer = 0, foldingProgress = 0;
-        let width, height, nuclearMembraneY;
-        let rnaPolymerase = { x: 0, y: 0, targetX: 0, index: 0 };
+        let isPlaying = false, simSpeed = 1.0, timer = 0, animTick = 0, foldingProgress = 0;
+        let width = 800, height = 600, nuclearMembraneY = 210, currentDpr = 1;
+        let rnaPolymerase = { x: 0, y: 0, targetX: 0, index: 0, timer: 0 };
         let dnaStrands = [], mrnaStrand = [], tRNAPool = [], peptideChain = [];
-        let ribosome = { x: 0, y: 0, scale: 0, alpha: 0, currentCodonIndex: 0 };
-        let mrnaSpacing = 18; 
+        let activeTRNA = null;
+        let ribosome = { x: 0, y: 0, scale: 1, alpha: 0, currentCodonIndex: 0 };
+        let mrnaSpacing = 18;
+
+        // Deterministic ambient cellular particles
+        const bioParticles = Array.from({ length: 34 }, (_, i) => ({
+            rx: ((i * 73 + 17) % 100) / 100,
+            ry: ((i * 41 + 29) % 100) / 100,
+            r: 1.2 + (i % 4) * 0.75,
+            phase: i * 0.9
+        }));
+
+        function shadeHex(hex, amount) {
+            const num = parseInt(hex.replace('#', ''), 16);
+            const r = Math.min(255, Math.max(0, ((num >> 16) & 255) + Math.round(255 * amount)));
+            const g = Math.min(255, Math.max(0, ((num >> 8) & 255) + Math.round(255 * amount)));
+            const b = Math.min(255, Math.max(0, (num & 255) + Math.round(255 * amount)));
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        function layoutDnaPositions() {
+            if (!dnaStrands.length) return;
+            const dnaSpacing = (width * 0.84) / (DNA_TEMPLATE.length - 1);
+            const startX = width * 0.08;
+            for (let i = 0; i < dnaStrands.length; i++) {
+                dnaStrands[i].x = startX + i * dnaSpacing;
+                dnaStrands[i].topY = nuclearMembraneY * 0.36;
+                dnaStrands[i].bottomY = nuclearMembraneY * 0.64;
+            }
+            ribosome.x = width * 0.5;
+            ribosome.y = height * 0.74;
+        }
 
         function resize() {
             const container = canvas.parentElement;
-            const dpr = window.devicePixelRatio || 1;
-            width = container.clientWidth;
-            height = container.clientHeight;
-            canvas.width = width * dpr;
-            canvas.height = height * dpr;
-            ctx.scale(dpr, dpr);
-            nuclearMembraneY = height * 0.35;
+            currentDpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = Math.max(320, container.clientWidth);
+            height = Math.max(320, container.clientHeight);
+            canvas.width = Math.round(width * currentDpr);
+            canvas.height = Math.round(height * currentDpr);
+            ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
+            nuclearMembraneY = height * 0.36;
+            layoutDnaPositions();
         }
         window.addEventListener('resize', resize);
         resize();
 
         function getBaseColor(base) {
-            switch(base) {
-                case 'A': return '#38bdf8'; case 'T': return '#f87171';
-                case 'U': return '#fb923c'; case 'C': return '#facc15';
-                case 'G': return '#4ade80'; default: return '#94a3b8';
+            switch (base) {
+                case 'A': return '#38bdf8';
+                case 'T': return '#fb7185';
+                case 'U': return '#fb923c';
+                case 'C': return '#facc15';
+                case 'G': return '#4ade80';
+                default: return '#94a3b8';
             }
         }
 
-        // 把鹼基陣列每 3 個分一組並加上中線，方便閱讀與換行
         function formatSequenceDisplay(arr) {
             let res = "";
-            for(let i=0; i<arr.length; i++) {
+            for (let i = 0; i < arr.length; i++) {
                 res += arr[i];
-                if ((i+1) % 3 === 0 && i !== arr.length - 1) {
+                if ((i + 1) % 3 === 0 && i !== arr.length - 1) {
                     res += " - ";
                 }
             }
@@ -415,234 +761,272 @@
         function initSimulation() {
             currentStage = STAGES.IDLE;
             isPlaying = false;
-            timer = 0; foldingProgress = 0;
-            
+            timer = 0;
+            foldingProgress = 0;
+
             btnPlay.innerText = "開始模擬";
-            btnPlay.style.backgroundColor = "var(--accent-blue)";
+            btnPlay.classList.remove('paused-active');
             statusTitle.innerText = "準備就緒";
             explanation.innerText = "點擊「開始模擬」，觀測細胞核內延長的基因序列轉錄。";
-            
-            // 初始化還原完整的單條長鏈
+
             seqDnaCodingDisplay.innerText = formatSequenceDisplay(DNA_CODING);
             seqDnaDisplay.innerText = formatSequenceDisplay(DNA_TEMPLATE);
-            
+
             seqMrnaDisplay.innerText = "尚未生成";
-            seqTrnaDisplay.innerText = "尚未生成"; 
+            seqTrnaDisplay.innerText = "尚未生成";
             seqPeptideDisplay.innerText = "[尚未合成]";
-            trnaHistory = []; 
-            
+            trnaHistory = [];
+
             document.querySelectorAll('.stage-dot').forEach(d => {
                 d.classList.remove('active', 'completed');
             });
 
             dnaStrands = [];
-            let dnaSpacing = (width * 0.85) / (DNA_TEMPLATE.length - 1);
-            let startX = width * 0.075;
-            
+            const dnaSpacing = (width * 0.84) / (DNA_TEMPLATE.length - 1);
+            const startX = width * 0.08;
+
             for (let i = 0; i < DNA_TEMPLATE.length; i++) {
                 dnaStrands.push({
                     x: startX + i * dnaSpacing,
-                    topY: nuclearMembraneY * 0.35,
-                    bottomY: nuclearMembraneY * 0.65,
+                    topY: nuclearMembraneY * 0.36,
+                    bottomY: nuclearMembraneY * 0.64,
                     baseT: DNA_TEMPLATE[i],
                     baseC: DNA_CODING[i],
                     unzipRatio: 0
                 });
             }
 
-            rnaPolymerase = { x: dnaStrands[0].x - 40, y: nuclearMembraneY * 0.5, index: 0, timer: 0 };
-            mrnaStrand = []; tRNAPool = []; peptideChain = []; activeTRNA = null;
-            ribosome = { x: width * 0.5, y: height * 0.75, scale: 1, alpha: 0, currentCodonIndex: 0 };
+            rnaPolymerase = { x: dnaStrands[0].x - 36, y: nuclearMembraneY * 0.5, index: 0, timer: 0 };
+            mrnaStrand = [];
+            tRNAPool = [];
+            peptideChain = [];
+            activeTRNA = null;
+            ribosome = { x: width * 0.5, y: height * 0.74, scale: 1, alpha: 0, currentCodonIndex: 0 };
         }
 
         function update() {
+            animTick += 0.025;
             if (!isPlaying) return;
             timer += 0.02 * simSpeed;
 
-            switch(currentStage) {
+            const pSiteX = ribosome.x - 27;
+            const aSiteX = ribosome.x + 27;
+
+            switch (currentStage) {
                 case STAGES.TRANSCRIPTION:
                     document.querySelector('.id-trans').classList.add('active');
                     statusTitle.innerText = "第一階段：轉錄中";
-                    explanation.innerText = "RNA聚合酶沿DNA移動，游離的核糖核苷酸按照模板鏈的鹼基序列，以互補的形式一個一個接上去，形成mRNA。";
-                    
-                    let targetPolyX = dnaStrands[Math.min(rnaPolymerase.index, dnaStrands.length - 1)].x;
-                    rnaPolymerase.x += (targetPolyX - rnaPolymerase.x) * 0.1 * simSpeed;
+                    explanation.innerText = "RNA 聚合酶沿 DNA 模板鏈 (3'→5') 移動，游離核糖核苷酸以互補配對原則逐一連接，合成 5'→3' 的 mRNA。";
 
-                    dnaStrands.forEach((strand, idx) => {
-                        let dist = Math.abs(strand.x - rnaPolymerase.x);
-                        if (dist < 80 && rnaPolymerase.index >= idx && rnaPolymerase.index < idx + 4) {
-                            strand.unzipRatio += (1 - strand.unzipRatio) * 0.15;
-                        } else if (idx < rnaPolymerase.index) {
-                            strand.unzipRatio += (0 - strand.unzipRatio) * 0.08;
-                        }
-                    });
+                    {
+                        const targetPolyX = dnaStrands[Math.min(rnaPolymerase.index, dnaStrands.length - 1)].x;
+                        rnaPolymerase.x += (targetPolyX - rnaPolymerase.x) * 0.1 * simSpeed;
+                        rnaPolymerase.y = nuclearMembraneY * 0.5;
 
-                    rnaPolymerase.timer += 0.05 * simSpeed;
-                    if (rnaPolymerase.timer >= 1.0 && rnaPolymerase.index < DNA_TEMPLATE.length) {
-                        let idx = rnaPolymerase.index;
-                        mrnaStrand.push({
-                            x: dnaStrands[idx].x, y: dnaStrands[idx].bottomY - 15,
-                            targetX: dnaStrands[idx].x, targetY: dnaStrands[idx].bottomY + 35,
-                            base: MRNA_MAP[idx], alpha: 0
+                        dnaStrands.forEach((strand, idx) => {
+                            const dist = Math.abs(strand.x - rnaPolymerase.x);
+                            if (dist < 84 && rnaPolymerase.index >= idx && rnaPolymerase.index < idx + 4) {
+                                strand.unzipRatio += (1 - strand.unzipRatio) * 0.16;
+                            } else if (idx < rnaPolymerase.index) {
+                                strand.unzipRatio += (0 - strand.unzipRatio) * 0.08;
+                            }
                         });
-                        rnaPolymerase.index++;
-                        rnaPolymerase.timer = 0;
-                        
-                        // 動態轉錄時，即時加長字串
-                        seqMrnaDisplay.innerText = formatSequenceDisplay(mrnaStrand.map(m => m.base));
-                    }
 
-                    mrnaStrand.forEach(m => {
-                        m.y += (m.targetY - m.y) * 0.15;
-                        if (m.alpha < 1) m.alpha += 0.1;
-                    });
+                        rnaPolymerase.timer += 0.05 * simSpeed;
+                        if (rnaPolymerase.timer >= 1.0 && rnaPolymerase.index < DNA_TEMPLATE.length) {
+                            const idx = rnaPolymerase.index;
+                            mrnaStrand.push({
+                                x: dnaStrands[idx].x,
+                                y: dnaStrands[idx].bottomY - 12,
+                                targetX: dnaStrands[idx].x,
+                                targetY: dnaStrands[idx].bottomY + 34,
+                                base: MRNA_MAP[idx],
+                                alpha: 0
+                            });
+                            rnaPolymerase.index++;
+                            rnaPolymerase.timer = 0;
+                            seqMrnaDisplay.innerText = formatSequenceDisplay(mrnaStrand.map(m => m.base));
+                        }
 
-                    if (rnaPolymerase.index >= DNA_TEMPLATE.length && Math.abs(rnaPolymerase.x - dnaStrands[dnaStrands.length-1].x) < 5) {
-                        currentStage = STAGES.EXPORT;
-                        document.querySelector('.id-trans').classList.remove('active');
-                        document.querySelector('.id-trans').classList.add('completed');
+                        mrnaStrand.forEach(m => {
+                            m.y += (m.targetY - m.y) * 0.15;
+                            if (m.alpha < 1) m.alpha = Math.min(1, m.alpha + 0.1);
+                        });
+
+                        if (rnaPolymerase.index >= DNA_TEMPLATE.length && Math.abs(rnaPolymerase.x - dnaStrands[dnaStrands.length - 1].x) < 5) {
+                            currentStage = STAGES.EXPORT;
+                            document.querySelector('.id-trans').classList.remove('active');
+                            document.querySelector('.id-trans').classList.add('completed');
+                        }
                     }
                     break;
 
                 case STAGES.EXPORT:
                     document.querySelector('.id-export').classList.add('active');
                     statusTitle.innerText = "核孔轉運中";
-                    explanation.innerText = "長鏈 mRNA 通過核膜進入細胞質，準備進行轉譯。";
+                    explanation.innerText = "長鏈 mRNA 通過核膜上的核孔複合體 (Nuclear Pore) 進入細胞質，準備與核糖體結合。";
 
-                    let allExported = true;
-                    mrnaStrand.forEach((m, idx) => {
-                        let targetX = width * 0.5 + (idx - DNA_TEMPLATE.length/2) * mrnaSpacing;
-                        let targetY = height * 0.55;
-                        m.x += (targetX - m.x) * 0.04 * simSpeed;
-                        m.y += (targetY - m.y) * 0.04 * simSpeed;
-                        if (Math.abs(m.y - targetY) > 5) allExported = false;
-                    });
+                    {
+                        dnaStrands.forEach(s => { s.unzipRatio += (0 - s.unzipRatio) * 0.08; });
+                        let allExported = true;
+                        mrnaStrand.forEach((m, idx) => {
+                            const targetX = width * 0.5 + (idx - DNA_TEMPLATE.length / 2) * mrnaSpacing;
+                            const targetY = height * 0.54;
+                            m.x += (targetX - m.x) * 0.045 * simSpeed;
+                            m.y += (targetY - m.y) * 0.045 * simSpeed;
+                            if (Math.abs(m.y - targetY) > 5) allExported = false;
+                        });
 
-                    if (allExported) {
-                        currentStage = STAGES.TRANSLATION_INIT;
-                        document.querySelector('.id-export').classList.remove('active');
-                        document.querySelector('.id-export').classList.add('completed');
-                        timer = 0;
+                        if (allExported) {
+                            currentStage = STAGES.TRANSLATION_INIT;
+                            document.querySelector('.id-export').classList.remove('active');
+                            document.querySelector('.id-export').classList.add('completed');
+                            timer = 0;
+                        }
                     }
                     break;
 
                 case STAGES.TRANSLATION_INIT:
                     document.querySelector('.id-transl').classList.add('active');
                     statusTitle.innerText = "第二階段：轉譯啟動";
-                    explanation.innerText = "核糖體和mRNA結合， 並定位起始密碼子 (AUG)。";
+                    explanation.innerText = "核糖體大小次單元與 mRNA 結合，並將起始密碼子 (AUG) 精準定位於 P 位點。";
 
-                    ribosome.alpha += (1 - ribosome.alpha) * 0.05;
+                    ribosome.alpha += (1 - ribosome.alpha) * 0.06;
                     mrnaStrand.forEach((m, idx) => {
-                        let targetX = ribosome.x + (idx - ribosome.currentCodonIndex - 1) * mrnaSpacing;
-                        let targetY = ribosome.y + 12;
-                        m.x += (targetX - m.x) * 0.08 * simSpeed;
-                        m.y += (targetY - m.y) * 0.08 * simSpeed;
+                        const targetX = pSiteX + (idx - 1) * mrnaSpacing;
+                        const targetY = ribosome.y + 8;
+                        m.x += (targetX - m.x) * 0.085 * simSpeed;
+                        m.y += (targetY - m.y) * 0.085 * simSpeed;
                     });
 
-                    if (timer > 2) { currentStage = STAGES.TRANSLATION_ELONGATION; timer = 0; }
+                    if (timer > 2) {
+                        currentStage = STAGES.TRANSLATION_ELONGATION;
+                        timer = 0;
+                    }
                     break;
 
                 case STAGES.TRANSLATION_ELONGATION:
                     statusTitle.innerText = "轉譯延伸與終止";
-                    mrnaStrand.forEach((m, idx) => {
-                        let targetX = ribosome.x + (idx - ribosome.currentCodonIndex - 1) * mrnaSpacing;
-                        let targetY = ribosome.y + 12;
-                        m.x += (targetX - m.x) * 0.15;
-                        m.y += (targetY - m.y) * 0.15;
-                    });
+                    {
+                        const anchorX = ribosome.currentCodonIndex === 0 ? pSiteX : aSiteX;
+                        mrnaStrand.forEach((m, idx) => {
+                            const targetX = anchorX + (idx - ribosome.currentCodonIndex - 1) * mrnaSpacing;
+                            const targetY = ribosome.y + 8;
+                            m.x += (targetX - m.x) * 0.16;
+                            m.y += (targetY - m.y) * 0.16;
+                        });
 
-                    let currentCodonGroup = Math.floor(ribosome.currentCodonIndex / 3);
+                        const currentCodonGroup = Math.floor(ribosome.currentCodonIndex / 3);
 
-                    if (!activeTRNA && currentCodonGroup < TOTAL_CODONS) {
-                        if (currentCodonGroup === TOTAL_CODONS - 1) { 
-                            explanation.innerText = "遇見終止密碼子 UAA，不對應任何 tRNA 或胺基酸。\n此時「釋放因子(Release Factor)」進入核糖體，催化多肽鏈斷開並釋放。";
-                            timer = 0;
-                            activeTRNA = { isReleaseFactor: true, x: ribosome.x, y: height + 50, targetY: ribosome.y - 45, alpha: 1 };
-                        } else {
-                            let aaInfo = AMINO_ACIDS[currentCodonGroup];
-                            let antiCodon = aaInfo.codon.split('').map(b => b==='A'?'U': b==='U'?'A': b==='C'?'G':'C').join('');
-                            explanation.innerText = `tRNA把特定的氨基酸帶到核糖體，並與mRNA上的密碼子互補配對。兩個相鄰的氨基酸之間形成肽鍵。`;
-
-                            if (trnaHistory.length === currentCodonGroup) {
-                                trnaHistory.push(antiCodon);
-                                seqTrnaDisplay.innerText = trnaHistory.join(" - "); 
-                            }
-
-                            activeTRNA = {
-                                x: ribosome.x + 120, y: height - 20,
-                                targetX: ribosome.x, targetY: ribosome.y - 55, 
-                                bases: antiCodon.split(''), aa: aaInfo,
-                                stage: 'ENTERING', timer: 0
-                            };
-                        }
-                    }
-
-                    if (activeTRNA) {
-                        if (activeTRNA.isReleaseFactor) {
-                            activeTRNA.y += (activeTRNA.targetY - activeTRNA.y) * 0.06 * simSpeed;
-                            if (Math.abs(activeTRNA.y - activeTRNA.targetY) < 5) {
-                                currentStage = STAGES.FOLDING;
-                                activeTRNA = null;
-                                document.querySelector('.id-transl').classList.remove('active');
-                                document.querySelector('.id-transl').classList.add('completed');
+                        if (!activeTRNA && currentCodonGroup < TOTAL_CODONS) {
+                            if (currentCodonGroup === TOTAL_CODONS - 1) {
+                                explanation.innerText = "遇見終止密碼子 UAA，不對應任何 tRNA 或胺基酸。\n此時「釋放因子 (Release Factor)」進入 A 位點，催化多肽鏈斷開並釋放。";
                                 timer = 0;
+                                activeTRNA = { isReleaseFactor: true, x: aSiteX, y: height + 50, targetY: ribosome.y - 54, alpha: 1 };
+                            } else {
+                                const aaInfo = AMINO_ACIDS[currentCodonGroup];
+                                const antiCodon = aaInfo.codon.split('').map(b => b === 'A' ? 'U' : b === 'U' ? 'A' : b === 'C' ? 'G' : 'C').join('');
+                                explanation.innerText = currentCodonGroup === 0
+                                    ? `起始 tRNA 攜帶甲硫胺酸 (Met) 進入 P 位點，反密碼子 (${antiCodon}) 與起始密碼子 AUG 互補配對。`
+                                    : `tRNA 攜帶特定胺基酸 (${aaInfo.name}) 進入 A 位點與密碼子 (${aaInfo.codon}) 互補配對，並與 P 位點多肽鏈形成肽鍵。`;
+
+                                if (trnaHistory.length === currentCodonGroup) {
+                                    trnaHistory.push(antiCodon);
+                                    seqTrnaDisplay.innerText = trnaHistory.join(" - ");
+                                }
+
+                                const dockX = currentCodonGroup === 0 ? pSiteX : aSiteX;
+                                activeTRNA = {
+                                    x: dockX + 125,
+                                    y: height - 20,
+                                    targetX: dockX,
+                                    targetY: ribosome.y - 62,
+                                    bases: antiCodon.split(''),
+                                    aa: aaInfo,
+                                    stage: 'ENTERING',
+                                    timer: 0
+                                };
                             }
-                        } else {
-                            if (activeTRNA.stage === 'ENTERING') {
-                                activeTRNA.x += (activeTRNA.targetX - activeTRNA.x) * 0.08 * simSpeed;
-                                activeTRNA.y += (activeTRNA.targetY - activeTRNA.y) * 0.08 * simSpeed;
-                                if (Math.abs(activeTRNA.x - activeTRNA.targetX) < 1 && Math.abs(activeTRNA.y - activeTRNA.targetY) < 1) {
-                                    activeTRNA.stage = 'BONDING'; activeTRNA.timer = 0;
-                                }
-                            } else if (activeTRNA.stage === 'BONDING') {
-                                activeTRNA.timer += 0.02 * simSpeed;
-                                if (activeTRNA.timer >= 1.0) {
-                                    peptideChain.push({ x: activeTRNA.x, y: activeTRNA.y - 30, color: activeTRNA.aa.color, name: activeTRNA.aa.name });
-                                    seqPeptideDisplay.innerText = peptideChain.map(p => p.name).join(" - ");
-                                    activeTRNA.stage = 'LEAVING';
-                                    activeTRNA.targetX = ribosome.x - 150; activeTRNA.targetY = ribosome.y - 100;
-                                }
-                            } else if (activeTRNA.stage === 'LEAVING') {
-                                activeTRNA.x += (activeTRNA.targetX - activeTRNA.x) * 0.06 * simSpeed;
-                                activeTRNA.y += (activeTRNA.targetY - activeTRNA.y) * 0.06 * simSpeed;
-                                if (Math.abs(activeTRNA.x - activeTRNA.targetX) < 30) {
+                        }
+
+                        if (activeTRNA) {
+                            if (activeTRNA.isReleaseFactor) {
+                                activeTRNA.y += (activeTRNA.targetY - activeTRNA.y) * 0.065 * simSpeed;
+                                if (Math.abs(activeTRNA.y - activeTRNA.targetY) < 4) {
+                                    currentStage = STAGES.FOLDING;
                                     activeTRNA = null;
-                                    ribosome.currentCodonIndex += 3; 
+                                    document.querySelector('.id-transl').classList.remove('active');
+                                    document.querySelector('.id-transl').classList.add('completed');
+                                    timer = 0;
+                                }
+                            } else {
+                                if (activeTRNA.stage === 'ENTERING') {
+                                    activeTRNA.x += (activeTRNA.targetX - activeTRNA.x) * 0.09 * simSpeed;
+                                    activeTRNA.y += (activeTRNA.targetY - activeTRNA.y) * 0.09 * simSpeed;
+                                    if (Math.abs(activeTRNA.x - activeTRNA.targetX) < 1.2 && Math.abs(activeTRNA.y - activeTRNA.targetY) < 1.2) {
+                                        activeTRNA.stage = 'BONDING';
+                                        activeTRNA.timer = 0;
+                                    }
+                                } else if (activeTRNA.stage === 'BONDING') {
+                                    activeTRNA.timer += 0.024 * simSpeed;
+                                    if (activeTRNA.timer >= 1.0) {
+                                        peptideChain.push({
+                                            x: activeTRNA.x,
+                                            y: activeTRNA.y - 24,
+                                            color: activeTRNA.aa.color,
+                                            name: activeTRNA.aa.name
+                                        });
+                                        seqPeptideDisplay.innerText = peptideChain.map(p => p.name).join(" - ");
+                                        activeTRNA.stage = 'LEAVING';
+                                        activeTRNA.targetX = ribosome.x - 160;
+                                        activeTRNA.targetY = ribosome.y - 98;
+                                    }
+                                } else if (activeTRNA.stage === 'LEAVING') {
+                                    activeTRNA.x += (activeTRNA.targetX - activeTRNA.x) * 0.065 * simSpeed;
+                                    activeTRNA.y += (activeTRNA.targetY - activeTRNA.y) * 0.065 * simSpeed;
+                                    if (Math.abs(activeTRNA.x - activeTRNA.targetX) < 28) {
+                                        activeTRNA = null;
+                                        ribosome.currentCodonIndex += 3;
+                                    }
                                 }
                             }
                         }
-                    }
 
-                    peptideChain.forEach((p, idx) => {
-                        let targetX = ribosome.x - (peptideChain.length - 1 - idx) * 20;
-                        let targetY = ribosome.y - 85 - Math.sin(idx + timer)*5;
-                        p.x += (targetX - p.x) * 0.15;
-                        p.y += (targetY - p.y) * 0.15;
-                    });
+                        peptideChain.forEach((p, idx) => {
+                            const revIdx = peptideChain.length - 1 - idx;
+                            const targetX = pSiteX - revIdx * 23;
+                            const targetY = ribosome.y - 102 - Math.sin(idx * 0.9 + timer * 1.4) * 7 - Math.min(26, revIdx * 3.5);
+                            p.x += (targetX - p.x) * 0.14;
+                            p.y += (targetY - p.y) * 0.14;
+                        });
+                    }
                     break;
 
                 case STAGES.FOLDING:
                     document.querySelector('.id-fold').classList.add('active');
                     statusTitle.innerText = "最終階段：立體折疊";
-                    explanation.innerText = "多肽鏈自核糖體脫落，正透過引力自發捲曲成具有特定三維結構的蛋白質。";
+                    explanation.innerText = "多肽鏈自核糖體釋放，透過分子內相互作用自發捲曲成具有特定三維構象的功能蛋白質。";
 
-                    foldingProgress += 0.005 * simSpeed;
-                    let centerX = width * 0.5, centerY = height * 0.65;
-                    
-                    peptideChain.forEach((p, idx) => {
-                        let angle = idx * 1.5 + foldingProgress * 6;
-                        let radius = 30 + Math.sin(idx * 2 + foldingProgress) * 15 * (1 - Math.min(foldingProgress, 1));
-                        p.x += ((centerX + Math.cos(angle) * radius) - p.x) * 0.05 * simSpeed;
-                        p.y += ((centerY + Math.sin(angle) * radius) - p.y) * 0.05 * simSpeed;
-                    });
+                    foldingProgress += 0.0055 * simSpeed;
+                    {
+                        const centerX = width * 0.5;
+                        const centerY = height * 0.66;
 
-                    ribosome.alpha += (0 - ribosome.alpha) * 0.05;
-                    mrnaStrand.forEach(m => m.alpha += (0 - m.alpha) * 0.05);
+                        peptideChain.forEach((p, idx) => {
+                            const angle = idx * 1.38 + foldingProgress * 5.2;
+                            const radius = 34 + Math.sin(idx * 1.9 + foldingProgress * 2) * 16 * (1 - Math.min(foldingProgress, 1));
+                            p.x += ((centerX + Math.cos(angle) * radius) - p.x) * 0.055 * simSpeed;
+                            p.y += ((centerY + Math.sin(angle) * radius) - p.y) * 0.055 * simSpeed;
+                        });
 
-                    if (foldingProgress >= 1.2) {
-                        currentStage = STAGES.COMPLETE;
-                        document.querySelector('.id-fold').classList.remove('active');
-                        document.querySelector('.id-fold').classList.add('completed');
+                        ribosome.alpha += (0 - ribosome.alpha) * 0.055;
+                        mrnaStrand.forEach(m => m.alpha += (0 - m.alpha) * 0.055);
+
+                        if (foldingProgress >= 1.2) {
+                            currentStage = STAGES.COMPLETE;
+                            document.querySelector('.id-fold').classList.remove('active');
+                            document.querySelector('.id-fold').classList.add('completed');
+                        }
                     }
                     break;
 
@@ -651,161 +1035,845 @@
                     explanation.innerText = "完整的蛋白質已折疊成形，準備在細胞內發揮其獨特的生理功能。";
                     isPlaying = false;
                     btnPlay.innerText = "重新開始";
+                    btnPlay.classList.remove('paused-active');
                     break;
             }
         }
 
-        function draw() {
-            ctx.clearRect(0, 0, width, height);
-
-            ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.setLineDash([12, 10]);
-            ctx.beginPath(); ctx.moveTo(0, nuclearMembraneY); ctx.lineTo(width * 0.4, nuclearMembraneY); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(width * 0.6, nuclearMembraneY); ctx.lineTo(width, nuclearMembraneY); ctx.stroke();
-            ctx.setLineDash([]);
-            
-            ctx.fillStyle = '#475569'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
-            ctx.fillText("細胞核 (Nucleus)", 15, nuclearMembraneY - 15);
-            ctx.fillText("細胞質 (Cytoplasm)", 15, nuclearMembraneY + 25);
+        function drawDirectionPill(text, x, y, bg, border, fg) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(x - 13, y - 9, 26, 18, 9);
+            ctx.fillStyle = bg;
+            ctx.fill();
+            ctx.strokeStyle = border;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.fillStyle = fg;
+            ctx.font = '800 10.5px ui-monospace, monospace';
             ctx.textAlign = 'center';
-            ctx.fillText("核孔", width * 0.5, nuclearMembraneY + 5);
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y + 0.5);
+            ctx.restore();
+        }
 
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            dnaStrands.forEach((strand, idx) => {
-                let curTopY = strand.topY - (25 * strand.unzipRatio);
-                let curBotY = strand.bottomY + (25 * strand.unzipRatio);
+        function drawCompartmentsAndMembrane() {
+            // Distinct radial-gradient Nucleus backdrop (deep indigo-violet)
+            const nucGrad = ctx.createRadialGradient(width * 0.5, nuclearMembraneY * 0.48, 25, width * 0.5, nuclearMembraneY * 0.5, Math.max(width * 0.65, 360));
+            nucGrad.addColorStop(0, '#1e2148');
+            nucGrad.addColorStop(0.55, '#121630');
+            nucGrad.addColorStop(1, '#080c1c');
+            ctx.fillStyle = nucGrad;
+            ctx.fillRect(0, 0, width, nuclearMembraneY);
 
-                if (idx < dnaStrands.length - 1) {
-                    let ns = dnaStrands[idx+1];
-                    let nTop = ns.topY - (25 * ns.unzipRatio);
-                    let nBot = ns.bottomY + (25 * ns.unzipRatio);
-                    ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
-                    ctx.beginPath(); ctx.moveTo(strand.x, curTopY); ctx.lineTo(ns.x, nTop); ctx.stroke();
-                    ctx.beginPath(); ctx.moveTo(strand.x, curBotY); ctx.lineTo(ns.x, nBot); ctx.stroke();
-                }
+            // Distinct radial-gradient Cytoplasm backdrop (deep teal-navy)
+            const cytoGrad = ctx.createRadialGradient(width * 0.5, height * 0.72, 30, width * 0.5, height * 0.68, Math.max(width * 0.68, 420));
+            cytoGrad.addColorStop(0, '#0e2b3e');
+            cytoGrad.addColorStop(0.55, '#091a28');
+            cytoGrad.addColorStop(1, '#050c16');
+            ctx.fillStyle = cytoGrad;
+            ctx.fillRect(0, nuclearMembraneY, width, height - nuclearMembraneY);
 
+            // Subtle ambient bio-particles in nucleus & cytoplasm
+            ctx.save();
+            for (const pt of bioParticles) {
+                const px = pt.rx * width + Math.sin(animTick * 0.6 + pt.phase) * 5;
+                const py = pt.ry * height + Math.cos(animTick * 0.5 + pt.phase) * 4;
+                const inNuc = py < nuclearMembraneY;
+                ctx.fillStyle = inNuc ? 'rgba(165, 180, 252, 0.14)' : 'rgba(94, 234, 212, 0.11)';
+                ctx.beginPath();
+                ctx.arc(px, py, pt.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // Nuclear pore channel glow (intensifies during mRNA export)
+            const poreLeft = width * 0.42;
+            const poreRight = width * 0.58;
+            const porePulse = currentStage === STAGES.EXPORT ? 0.52 + 0.18 * Math.sin(animTick * 4) : 0.24;
+            const poreGlow = ctx.createRadialGradient(width * 0.5, nuclearMembraneY, 8, width * 0.5, nuclearMembraneY, 90);
+            poreGlow.addColorStop(0, `rgba(56, 189, 248, ${porePulse})`);
+            poreGlow.addColorStop(0.5, `rgba(129, 140, 248, ${porePulse * 0.42})`);
+            poreGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = poreGlow;
+            ctx.beginPath();
+            ctx.ellipse(width * 0.5, nuclearMembraneY, 96, 48, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Sculpted double lipid-bilayer nuclear envelope
+            const drawMembraneSegment = (x1, x2) => {
+                ctx.save();
+                ctx.lineCap = 'round';
+                // Soft luminous membrane aura
+                ctx.strokeStyle = 'rgba(129, 140, 248, 0.22)';
+                ctx.lineWidth = 14;
+                ctx.beginPath(); ctx.moveTo(x1, nuclearMembraneY); ctx.lineTo(x2, nuclearMembraneY); ctx.stroke();
+
+                // Outer & inner membrane bilayers
+                ctx.strokeStyle = '#6366f1';
                 ctx.lineWidth = 3;
-                ctx.strokeStyle = getBaseColor(strand.baseC);
-                ctx.beginPath(); ctx.moveTo(strand.x, curTopY); ctx.lineTo(strand.x, curTopY + 12); ctx.stroke();
-                ctx.strokeStyle = getBaseColor(strand.baseT);
-                ctx.beginPath(); ctx.moveTo(strand.x, curBotY); ctx.lineTo(strand.x, curBotY - 12); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x1, nuclearMembraneY - 4); ctx.lineTo(x2, nuclearMembraneY - 4); ctx.stroke();
 
-                if (strand.unzipRatio < 0.2) {
-                    ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1; ctx.setLineDash([2, 2]);
-                    ctx.beginPath(); ctx.moveTo(strand.x, curTopY+12); ctx.lineTo(strand.x, curBotY-12); ctx.stroke();
-                    ctx.setLineDash([]);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath(); ctx.moveTo(x1, nuclearMembraneY + 4); ctx.lineTo(x2, nuclearMembraneY + 4); ctx.stroke();
+
+                // Subtle phospholipid head dots
+                ctx.fillStyle = 'rgba(199, 210, 254, 0.45)';
+                for (let x = x1 + 8; x < x2 - 8; x += 14) {
+                    ctx.beginPath(); ctx.arc(x, nuclearMembraneY - 4, 1.3, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(x, nuclearMembraneY + 4, 1.3, 0, Math.PI * 2); ctx.fill();
                 }
+                ctx.restore();
+            };
+            drawMembraneSegment(0, poreLeft);
+            drawMembraneSegment(poreRight, width);
 
-                ctx.font = 'bold 11px monospace'; ctx.fillStyle = '#f8fafc';
-                ctx.fillText(strand.baseC, strand.x, curTopY - 14);
-                ctx.fillText(strand.baseT, strand.x, curBotY + 14);
-            });
+            // 3D Nuclear Pore Complex (NPC) protein rings flanking the opening
+            const drawPoreCollar = (cx) => {
+                ctx.save();
+                const g = ctx.createLinearGradient(cx - 8, nuclearMembraneY - 12, cx + 8, nuclearMembraneY + 12);
+                g.addColorStop(0, '#bae6fd');
+                g.addColorStop(0.5, '#38bdf8');
+                g.addColorStop(1, '#4f46e5');
+                ctx.fillStyle = g;
+                ctx.strokeStyle = 'rgba(224, 242, 254, 0.7)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(cx - 7, nuclearMembraneY - 11, 14, 22, 6);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            };
+            drawPoreCollar(poreLeft);
+            drawPoreCollar(poreRight);
 
-            if (currentStage === STAGES.TRANSCRIPTION) {
-                ctx.fillStyle = 'rgba(56, 189, 248, 0.2)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.arc(rnaPolymerase.x + 10, rnaPolymerase.y, 40, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 11px sans-serif';
-                ctx.fillText("聚合酶", rnaPolymerase.x + 10, rnaPolymerase.y);
-            }
+            // Compartment Pill Labels
+            const drawRegionTag = (text, x, y, bg, border, fg) => {
+                ctx.save();
+                ctx.font = '700 11.5px "Noto Sans TC", sans-serif';
+                const w = ctx.measureText(text).width + 18;
+                ctx.beginPath();
+                ctx.roundRect(x, y - 11, w, 22, 11);
+                ctx.fillStyle = bg;
+                ctx.fill();
+                ctx.strokeStyle = border;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                ctx.fillStyle = fg;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(text, x + 9, y + 0.5);
+                ctx.restore();
+            };
+            drawRegionTag('細胞核 (Nucleus · 轉錄)', 14, nuclearMembraneY - 24, 'rgba(30, 27, 75, 0.72)', 'rgba(129, 140, 248, 0.45)', '#c7d2fe');
+            drawRegionTag('細胞質 (Cytoplasm · 轉譯)', 14, nuclearMembraneY + 26, 'rgba(8, 47, 73, 0.72)', 'rgba(56, 189, 248, 0.42)', '#bae6fd');
 
+            // Nuclear pore badge
+            ctx.save();
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(width * 0.5 - 32, nuclearMembraneY - 10, 64, 20, 10);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#e0f2fe';
+            ctx.font = '700 11px "Noto Sans TC", sans-serif';
             ctx.textAlign = 'center';
-            mrnaStrand.forEach((m, idx) => {
-                ctx.save(); ctx.globalAlpha = m.alpha;
-                if (idx < mrnaStrand.length - 1 && mrnaStrand[idx+1].alpha > 0.1) {
-                    ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 2;
-                    ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(mrnaStrand[idx+1].x, mrnaStrand[idx+1].y); ctx.stroke();
-                }
-                ctx.strokeStyle = getBaseColor(m.base); ctx.lineWidth = 4;
-                ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x, m.y - 12); ctx.stroke();
-                ctx.fillStyle = '#fff'; ctx.font = 'bold 12px monospace';
-                ctx.fillText(m.base, m.x, m.y + 12);
-                ctx.restore();
+            ctx.textBaseline = 'middle';
+            ctx.fillText('核孔', width * 0.5, nuclearMembraneY + 0.5);
+            ctx.restore();
+        }
+
+        function drawSculptedDNA() {
+            if (!dnaStrands.length) return;
+            const topPts = [];
+            const botPts = [];
+
+            dnaStrands.forEach((strand, idx) => {
+                const wave = Math.sin(idx * 0.46) * 5.5 * (1 - strand.unzipRatio);
+                const curTopY = strand.topY - (26 * strand.unzipRatio) + wave;
+                const curBotY = strand.bottomY + (26 * strand.unzipRatio) - wave;
+                topPts.push({ x: strand.x, y: curTopY, strand });
+                botPts.push({ x: strand.x, y: curBotY, strand });
             });
 
-            if (ribosome.alpha > 0) {
-                ctx.save(); ctx.globalAlpha = ribosome.alpha;
-                ctx.fillStyle = 'rgba(219, 39, 119, 0.3)'; ctx.strokeStyle = '#db2777'; ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.moveTo(ribosome.x - 70, ribosome.y - 10);
-                ctx.bezierCurveTo(ribosome.x - 70, ribosome.y - 80, ribosome.x + 70, ribosome.y - 80, ribosome.x + 70, ribosome.y - 10);
-                ctx.closePath(); ctx.fill(); ctx.stroke();
-                
-                ctx.fillStyle = 'rgba(244, 114, 182, 0.4)'; ctx.strokeStyle = '#f472b6';
-                ctx.beginPath(); ctx.roundRect(ribosome.x - 75, ribosome.y + 5, 150, 30, 10); ctx.fill(); ctx.stroke();
-                ctx.restore();
-            }
+            // 1. Base rungs & hydrogen-bond dots
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let i = 0; i < dnaStrands.length; i++) {
+                const tp = topPts[i];
+                const bp = botPts[i];
+                const s = tp.strand;
+                const midY = (tp.y + bp.y) / 2;
 
-            if (activeTRNA) {
-                ctx.save(); ctx.globalAlpha = activeTRNA.alpha || 1;
-                if (activeTRNA.isReleaseFactor) {
-                    ctx.fillStyle = '#e4e4e7'; ctx.strokeStyle = '#a1a1aa'; ctx.lineWidth = 2;
-                    ctx.beginPath(); ctx.roundRect(activeTRNA.x - 26, activeTRNA.y, 52, 40, 4); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px sans-serif'; 
-                    ctx.fillText("釋放因子", activeTRNA.x, activeTRNA.y + 12);
-                } else {
-                    ctx.fillStyle = '#312e81'; ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 2;
-                    ctx.beginPath(); ctx.roundRect(activeTRNA.x - 20, activeTRNA.y, 40, 40, 6); ctx.fill(); ctx.stroke();
-
-                    activeTRNA.bases.forEach((b, bIdx) => {
-                        let bx = activeTRNA.x + (bIdx - 1) * mrnaSpacing; 
-                        ctx.strokeStyle = getBaseColor(b); ctx.lineWidth = 4;
-                        ctx.beginPath(); ctx.moveTo(bx, activeTRNA.y + 40); ctx.lineTo(bx, activeTRNA.y + 52); ctx.stroke();
-                        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px monospace';
-                        ctx.fillText(b, bx, activeTRNA.y + 64);
-                    });
-
-                    if (activeTRNA.stage !== 'LEAVING') {
-                        ctx.fillStyle = activeTRNA.aa.color; ctx.beginPath(); ctx.arc(activeTRNA.x, activeTRNA.y - 12, 12, 0, Math.PI*2); ctx.fill();
-                        ctx.fillStyle = '#fff'; ctx.font = '10px sans-serif';
-                        ctx.fillText(activeTRNA.aa.name, activeTRNA.x, activeTRNA.y - 12);
-                        ctx.strokeStyle = '#fff'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(activeTRNA.x, activeTRNA.y); ctx.lineTo(activeTRNA.x, activeTRNA.y-2); ctx.stroke();
+                // Hydrogen bonds when zipped (2 for A-T, 3 for C-G)
+                if (s.unzipRatio < 0.25) {
+                    const bondCount = (s.baseC === 'G' || s.baseC === 'C') ? 3 : 2;
+                    ctx.fillStyle = `rgba(226, 232, 240, ${0.42 * (1 - s.unzipRatio * 3)})`;
+                    for (let b = 0; b < bondCount; b++) {
+                        const offset = (b - (bondCount - 1) / 2) * 3.6;
+                        ctx.beginPath();
+                        ctx.arc(tp.x + offset, midY, 1.15, 0, Math.PI * 2);
+                        ctx.fill();
                     }
                 }
+
+                // Upper coding-strand base bar
+                const rungLen = Math.min(16, (bp.y - tp.y) * 0.34);
+                ctx.lineCap = 'round';
+                ctx.lineWidth = 4.2;
+                ctx.strokeStyle = getBaseColor(s.baseC);
+                ctx.beginPath();
+                ctx.moveTo(tp.x, tp.y + 2);
+                ctx.lineTo(tp.x, tp.y + rungLen);
+                ctx.stroke();
+
+                // Lower template-strand base bar
+                ctx.strokeStyle = getBaseColor(s.baseT);
+                ctx.beginPath();
+                ctx.moveTo(bp.x, bp.y - 2);
+                ctx.lineTo(bp.x, bp.y - rungLen);
+                ctx.stroke();
+
+                // Crisp base labels
+                ctx.font = '800 10.5px ui-monospace, monospace';
+                ctx.fillStyle = getBaseColor(s.baseC);
+                ctx.fillText(s.baseC, tp.x, tp.y - 13);
+                ctx.fillStyle = getBaseColor(s.baseT);
+                ctx.fillText(s.baseT, bp.x, bp.y + 13);
+            }
+            ctx.restore();
+
+            // 2. Glossy sugar-phosphate backbone ribbons (3-pass 3D tube)
+            const drawBackbone = (pts, outerCol, coreCol, hiCol) => {
+                ctx.save();
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+                const trace = () => {
+                    ctx.beginPath();
+                    pts.forEach((p, idx) => {
+                        if (idx === 0) ctx.moveTo(p.x, p.y);
+                        else {
+                            const prev = pts[idx - 1];
+                            const mx = (prev.x + p.x) / 2;
+                            const my = (prev.y + p.y) / 2;
+                            ctx.quadraticCurveTo(prev.x, prev.y, mx, my);
+                            if (idx === pts.length - 1) ctx.lineTo(p.x, p.y);
+                        }
+                    });
+                };
+                trace();
+                ctx.strokeStyle = outerCol;
+                ctx.lineWidth = 8.5;
+                ctx.stroke();
+
+                trace();
+                ctx.strokeStyle = coreCol;
+                ctx.lineWidth = 4.8;
+                ctx.stroke();
+
+                trace();
+                ctx.strokeStyle = hiCol;
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+                ctx.restore();
+            };
+
+            drawBackbone(topPts, 'rgba(56, 189, 248, 0.24)', '#38bdf8', 'rgba(224, 242, 254, 0.78)');
+            drawBackbone(botPts, 'rgba(129, 140, 248, 0.24)', '#818cf8', 'rgba(224, 231, 255, 0.78)');
+
+            // 3. Crisp 5'/3' direction tags
+            const firstTop = topPts[0], lastTop = topPts[topPts.length - 1];
+            const firstBot = botPts[0], lastBot = botPts[botPts.length - 1];
+            drawDirectionPill("5'", firstTop.x - 22, firstTop.y, 'rgba(14, 165, 233, 0.25)', '#38bdf8', '#e0f2fe');
+            drawDirectionPill("3'", lastTop.x + 22, lastTop.y, 'rgba(14, 165, 233, 0.25)', '#38bdf8', '#e0f2fe');
+            drawDirectionPill("3'", firstBot.x - 22, firstBot.y, 'rgba(99, 102, 241, 0.28)', '#818cf8', '#e0e7ff');
+            drawDirectionPill("5'", lastBot.x + 22, lastBot.y, 'rgba(99, 102, 241, 0.28)', '#818cf8', '#e0e7ff');
+        }
+
+        function drawRNAPolymerase() {
+            if (currentStage !== STAGES.TRANSCRIPTION) return;
+            ctx.save();
+            const px = rnaPolymerase.x + 8;
+            const py = rnaPolymerase.y;
+
+            const halo = ctx.createRadialGradient(px, py, 10, px, py, 58);
+            halo.addColorStop(0, 'rgba(56, 189, 248, 0.36)');
+            halo.addColorStop(0.65, 'rgba(14, 165, 233, 0.14)');
+            halo.addColorStop(1, 'rgba(14, 165, 233, 0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(px, py, 58, 0, Math.PI * 2);
+            ctx.fill();
+
+            const bodyGrad = ctx.createRadialGradient(px - 14, py - 16, 4, px, py, 46);
+            bodyGrad.addColorStop(0, 'rgba(186, 230, 253, 0.58)');
+            bodyGrad.addColorStop(0.55, 'rgba(14, 165, 233, 0.32)');
+            bodyGrad.addColorStop(1, 'rgba(30, 64, 175, 0.42)');
+            ctx.fillStyle = bodyGrad;
+            ctx.strokeStyle = '#7dd3fc';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(px, py, 46, 36, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Specular highlight arc
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(px, py, 32, Math.PI * 1.15, Math.PI * 1.65);
+            ctx.stroke();
+
+            ctx.fillStyle = '#e0f2fe';
+            ctx.font = '700 11.5px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('RNA 聚合酶', px, py);
+            ctx.restore();
+        }
+
+        function drawMRNA() {
+            if (!mrnaStrand.length) return;
+            ctx.save();
+            // Backbone ribbon
+            for (let i = 0; i < mrnaStrand.length - 1; i++) {
+                const a = mrnaStrand[i];
+                const b = mrnaStrand[i + 1];
+                if (b.alpha <= 0.05) continue;
+                ctx.globalAlpha = Math.min(a.alpha, b.alpha);
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = 'rgba(251, 146, 60, 0.3)';
+                ctx.lineWidth = 7;
+                ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+
+                ctx.strokeStyle = '#f97316';
+                ctx.lineWidth = 3.2;
+                ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(255, 237, 213, 0.7)';
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(a.x, a.y - 0.8); ctx.lineTo(b.x, b.y - 0.8); ctx.stroke();
+            }
+
+            // Base bars & codon grouping markers
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            mrnaStrand.forEach((m, idx) => {
+                ctx.globalAlpha = m.alpha;
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = getBaseColor(m.base);
+                ctx.lineWidth = 4.4;
+                ctx.beginPath();
+                ctx.moveTo(m.x, m.y - 1);
+                ctx.lineTo(m.x, m.y - 14);
+                ctx.stroke();
+
+                // Tiny highlight dot on base tip
+                ctx.fillStyle = 'rgba(255,255,255,0.65)';
+                ctx.beginPath();
+                ctx.arc(m.x, m.y - 13, 1.3, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '800 11px ui-monospace, monospace';
+                ctx.fillText(m.base, m.x, m.y + 13);
+
+                // Subtle triplet underline bracket every 3 bases
+                if (idx % 3 === 2 && idx >= 2 && mrnaStrand[idx - 2].alpha > 0.3) {
+                    const m0 = mrnaStrand[idx - 2];
+                    ctx.strokeStyle = 'rgba(251, 146, 60, 0.35)';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(m0.x - 5, m0.y + 21);
+                    ctx.lineTo(m.x + 5, m.y + 21);
+                    ctx.stroke();
+                }
+            });
+
+            // 5' and 3' tags on mRNA
+            const first = mrnaStrand[0];
+            const last = mrnaStrand[mrnaStrand.length - 1];
+            ctx.globalAlpha = first.alpha;
+            drawDirectionPill("5'", first.x - 22, first.y + 2, 'rgba(234, 88, 12, 0.3)', '#fb923c', '#ffedd5');
+            ctx.globalAlpha = last.alpha;
+            drawDirectionPill("3'", last.x + 22, last.y + 2, 'rgba(234, 88, 12, 0.3)', '#fb923c', '#ffedd5');
+            ctx.restore();
+        }
+
+        function drawFoldedTRNA(cx, topY, bases, aa, showAA, showHBonds, scale = 1) {
+            ctx.save();
+            ctx.translate(cx, topY);
+            ctx.scale(scale, scale);
+
+            // Cloverleaf folded tRNA body
+            const tGrad = ctx.createLinearGradient(-22, 0, 22, 44);
+            tGrad.addColorStop(0, '#6366f1');
+            tGrad.addColorStop(0.5, '#4338ca');
+            tGrad.addColorStop(1, '#312e81');
+
+            ctx.beginPath();
+            ctx.moveTo(-6, 0);
+            ctx.lineTo(6, 0);
+            ctx.lineTo(6, 12);
+            // Right T-loop
+            ctx.bezierCurveTo(22, 10, 24, 27, 8, 26);
+            // Anticodon stem right
+            ctx.lineTo(13, 42);
+            ctx.quadraticCurveTo(0, 48, -13, 42);
+            // Anticodon stem left
+            ctx.lineTo(-8, 26);
+            // Left D-loop
+            ctx.bezierCurveTo(-24, 27, -22, 10, -6, 12);
+            ctx.closePath();
+
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = 'rgba(99, 102, 241, 0.45)';
+            ctx.fillStyle = tGrad;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            ctx.strokeStyle = '#a5b4fc';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            // Inner specular rib
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(-2, 4);
+            ctx.lineTo(-2, 34);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(224, 231, 255, 0.85)';
+            ctx.font = '700 8.5px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('tRNA', 0, 20);
+
+            // 3 Anticodon bases
+            if (bases && bases.length === 3) {
+                bases.forEach((b, bIdx) => {
+                    const bx = (bIdx - 1) * mrnaSpacing;
+                    ctx.lineCap = 'round';
+                    ctx.strokeStyle = getBaseColor(b);
+                    ctx.lineWidth = 4.2;
+                    ctx.beginPath();
+                    ctx.moveTo(bx, 41);
+                    ctx.lineTo(bx, 50);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '800 10.5px ui-monospace, monospace';
+                    ctx.fillText(b, bx, 34);
+
+                    if (showHBonds) {
+                        ctx.fillStyle = '#fef08a';
+                        ctx.beginPath();
+                        ctx.arc(bx, 53.5, 1.5, 0, Math.PI * 2);
+                        ctx.arc(bx, 57, 1.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+            }
+
+            // Attached glowing amino acid bead
+            if (showAA && aa) {
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(0, -10);
+                ctx.stroke();
+                drawAminoAcidBead(0, -19, 13.5, aa.color, aa.name);
+            }
+
+            ctx.restore();
+        }
+
+        function drawAminoAcidBead(x, y, radius, color, name) {
+            ctx.save();
+            // Subtle glow halo
+            const halo = ctx.createRadialGradient(x, y, radius * 0.4, x, y, radius * 1.6);
+            halo.addColorStop(0, shadeHex(color, 0.2).replace('rgb', 'rgba').replace(')', ', 0.35)'));
+            halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(x, y, radius * 1.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 3D radial sphere shading
+            const grad = ctx.createRadialGradient(x - radius * 0.34, y - radius * 0.36, radius * 0.1, x, y, radius);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.24, shadeHex(color, 0.28));
+            grad.addColorStop(0.72, color);
+            grad.addColorStop(1, shadeHex(color, -0.35));
+
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 9.5px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.shadowBlur = 3;
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+            ctx.fillText(name, x, y + 0.5);
+            ctx.restore();
+        }
+
+        function drawRibosomeBack() {
+            if (ribosome.alpha <= 0.01) return;
+            ctx.save();
+            ctx.globalAlpha = ribosome.alpha;
+            const rx = ribosome.x;
+            const ry = ribosome.y;
+
+            // Ambient pink-magenta glow behind ribosome
+            const aura = ctx.createRadialGradient(rx, ry - 25, 18, rx, ry - 20, 128);
+            aura.addColorStop(0, 'rgba(236, 72, 153, 0.24)');
+            aura.addColorStop(0.65, 'rgba(190, 24, 93, 0.08)');
+            aura.addColorStop(1, 'rgba(190, 24, 93, 0)');
+            ctx.fillStyle = aura;
+            ctx.beginPath();
+            ctx.arc(rx, ry - 20, 128, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 3D-shaded translucent Large Subunit (60S dome)
+            const lgGrad = ctx.createRadialGradient(rx - 28, ry - 72, 10, rx, ry - 34, 105);
+            lgGrad.addColorStop(0, 'rgba(249, 168, 212, 0.52)');
+            lgGrad.addColorStop(0.45, 'rgba(219, 39, 119, 0.36)');
+            lgGrad.addColorStop(1, 'rgba(131, 24, 67, 0.52)');
+
+            ctx.beginPath();
+            ctx.moveTo(rx - 94, ry - 6);
+            ctx.bezierCurveTo(rx - 102, ry - 94, rx + 102, ry - 94, rx + 94, ry - 6);
+            ctx.quadraticCurveTo(rx, ry + 4, rx - 94, ry - 6);
+            ctx.closePath();
+            ctx.fillStyle = lgGrad;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(244, 114, 182, 0.85)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Glossy upper dome specular highlight
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(rx, ry - 18, 66, Math.PI * 1.18, Math.PI * 1.56);
+            ctx.stroke();
+
+            // Polypeptide exit channel above P-site
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+            ctx.beginPath();
+            ctx.roundRect(rx - 36, ry - 92, 18, 34, 9);
+            ctx.fill();
+
+            // Glowing P-site pocket (left)
+            const pGlow = ctx.createLinearGradient(rx - 52, ry - 76, rx - 2, ry - 10);
+            pGlow.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
+            pGlow.addColorStop(1, 'rgba(14, 165, 233, 0.12)');
+            ctx.fillStyle = pGlow;
+            ctx.strokeStyle = 'rgba(125, 211, 252, 0.78)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.roundRect(rx - 52, ry - 76, 50, 66, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            // Glowing A-site pocket (right)
+            const aGlow = ctx.createLinearGradient(rx + 2, ry - 76, rx + 52, ry - 10);
+            aGlow.addColorStop(0, 'rgba(251, 146, 60, 0.28)');
+            aGlow.addColorStop(1, 'rgba(234, 88, 12, 0.12)');
+            ctx.fillStyle = aGlow;
+            ctx.strokeStyle = 'rgba(253, 186, 116, 0.78)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.roundRect(rx + 2, ry - 76, 50, 66, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '700 10.5px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillText('P 位點', rx - 27, ry - 67);
+            ctx.fillStyle = '#fed7aa';
+            ctx.fillText('A 位點', rx + 27, ry - 67);
+
+            // Label Large Subunit
+            ctx.fillStyle = 'rgba(251, 207, 232, 0.75)';
+            ctx.font = '600 10px "Noto Sans TC", sans-serif';
+            ctx.fillText('核糖體大次單元', rx + 46, ry - 84);
+
+            // Previous peptidyl-tRNA docked in P-site during elongation
+            if (peptideChain.length > 0 && currentStage === STAGES.TRANSLATION_ELONGATION) {
+                drawFoldedTRNA(rx - 27, ry - 54, null, null, false, false, 0.88);
+            }
+
+            // 3D-shaded translucent Small Subunit (40S base below mRNA)
+            const smGrad = ctx.createRadialGradient(rx - 22, ry + 16, 6, rx, ry + 24, 96);
+            smGrad.addColorStop(0, 'rgba(251, 207, 232, 0.52)');
+            smGrad.addColorStop(0.55, 'rgba(244, 114, 182, 0.36)');
+            smGrad.addColorStop(1, 'rgba(157, 23, 77, 0.5)');
+            ctx.fillStyle = smGrad;
+            ctx.strokeStyle = 'rgba(249, 168, 212, 0.82)';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.roundRect(rx - 90, ry + 16, 180, 32, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(253, 242, 248, 0.85)';
+            ctx.font = '600 10px "Noto Sans TC", sans-serif';
+            ctx.fillText('核糖體小次單元', rx, ry + 32.5);
+            ctx.restore();
+        }
+
+        function drawPeptideChain() {
+            if (!peptideChain.length) return;
+            ctx.save();
+            // Smooth peptide bond backbone with metallic sheen
+            if (peptideChain.length > 1) {
+                const traceChain = () => {
+                    ctx.beginPath();
+                    peptideChain.forEach((p, idx) => {
+                        if (idx === 0) ctx.moveTo(p.x, p.y);
+                        else {
+                            const prev = peptideChain[idx - 1];
+                            const mx = (prev.x + p.x) / 2;
+                            const my = (prev.y + p.y) / 2;
+                            ctx.quadraticCurveTo(prev.x, prev.y, mx, my);
+                            if (idx === peptideChain.length - 1) ctx.lineTo(p.x, p.y);
+                        }
+                    });
+                };
+
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                traceChain();
+                ctx.strokeStyle = 'rgba(226, 232, 240, 0.28)';
+                ctx.lineWidth = 9;
+                ctx.stroke();
+
+                traceChain();
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 3.5;
+                ctx.stroke();
+
+                // Peptide bond highlight nodes
+                for (let i = 0; i < peptideChain.length - 1; i++) {
+                    const mx = (peptideChain[i].x + peptideChain[i + 1].x) / 2;
+                    const my = (peptideChain[i].y + peptideChain[i + 1].y) / 2;
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath();
+                    ctx.arc(mx, my, 2.3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            peptideChain.forEach(p => {
+                drawAminoAcidBead(p.x, p.y, 12.5, p.color, p.name);
+            });
+            ctx.restore();
+        }
+
+        function draw() {
+            ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
+            ctx.clearRect(0, 0, width, height);
+
+            drawCompartmentsAndMembrane();
+            drawSculptedDNA();
+            drawRNAPolymerase();
+            drawRibosomeBack();
+            drawMRNA();
+
+            if (activeTRNA) {
+                ctx.save();
+                ctx.globalAlpha = activeTRNA.alpha || 1;
+                if (activeTRNA.isReleaseFactor) {
+                    const rfGrad = ctx.createRadialGradient(activeTRNA.x - 8, activeTRNA.y + 10, 4, activeTRNA.x, activeTRNA.y + 22, 34);
+                    rfGrad.addColorStop(0, '#ffffff');
+                    rfGrad.addColorStop(0.55, '#fde68a');
+                    rfGrad.addColorStop(1, '#d97706');
+                    ctx.fillStyle = rfGrad;
+                    ctx.strokeStyle = '#fef9c3';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.roundRect(activeTRNA.x - 24, activeTRNA.y, 48, 44, 14);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#451a03';
+                    ctx.font = '800 11px "Noto Sans TC", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('釋放因子', activeTRNA.x, activeTRNA.y + 22);
+                } else {
+                    drawFoldedTRNA(
+                        activeTRNA.x,
+                        activeTRNA.y,
+                        activeTRNA.bases,
+                        activeTRNA.aa,
+                        activeTRNA.stage !== 'LEAVING',
+                        activeTRNA.stage === 'BONDING',
+                        1
+                    );
+                }
                 ctx.restore();
             }
 
-            if (peptideChain.length > 0) {
-                ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3;
-                ctx.beginPath();
-                peptideChain.forEach((p, idx) => {
-                    if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
-                });
-                ctx.stroke();
-
-                peptideChain.forEach(p => {
-                    ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, Math.PI*2); ctx.fill();
-                    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke();
-                    ctx.fillStyle = '#fff'; ctx.font = '9px sans-serif';
-                    ctx.fillText(p.name, p.x, p.y);
-                });
-            }
+            drawPeptideChain();
 
             if (currentStage === STAGES.COMPLETE) {
-                ctx.fillStyle = 'rgba(74, 222, 128, 0.15)'; ctx.strokeStyle = 'var(--accent-green)';
-                ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
-                ctx.beginPath(); ctx.arc(width * 0.5, height * 0.65, 55, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = 'var(--accent-green)'; ctx.font = 'bold 14px sans-serif'; ctx.setLineDash([]);
-                ctx.fillText("完成折疊的活性蛋白質", width * 0.5, height * 0.65 + 75);
+                ctx.save();
+                const cx = width * 0.5;
+                const cy = height * 0.66;
+                const doneGlow = ctx.createRadialGradient(cx, cy, 18, cx, cy, 78);
+                doneGlow.addColorStop(0, 'rgba(74, 222, 128, 0.24)');
+                doneGlow.addColorStop(1, 'rgba(74, 222, 128, 0)');
+                ctx.fillStyle = doneGlow;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 78, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#4ade80';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.arc(cx, cy, 62, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = 'rgba(6, 78, 59, 0.82)';
+                ctx.strokeStyle = '#4ade80';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.roundRect(cx - 92, cy + 72, 184, 28, 14);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#bbf7d0';
+                ctx.font = '700 13px "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('✨ 完成折疊的活性蛋白質', cx, cy + 86.5);
+                ctx.restore();
             }
         }
 
-        function loop() { update(); draw(); requestAnimationFrame(loop); }
+        function loop() {
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
 
         btnPlay.addEventListener('click', () => {
             if (currentStage === STAGES.IDLE || currentStage === STAGES.COMPLETE) {
-                if(currentStage === STAGES.COMPLETE) initSimulation();
+                if (currentStage === STAGES.COMPLETE) initSimulation();
                 currentStage = STAGES.TRANSCRIPTION;
             }
             isPlaying = !isPlaying;
             btnPlay.innerText = isPlaying ? "暫停模擬" : "繼續模擬";
-            btnPlay.style.backgroundColor = isPlaying ? "#ea580c" : "var(--accent-blue)";
+            btnPlay.classList.toggle('paused-active', isPlaying);
         });
 
-        btnReset.addEventListener('click', () => { initSimulation(); draw(); });
+        btnReset.addEventListener('click', () => {
+            initSimulation();
+            draw();
+        });
+
         speedSlider.addEventListener('input', (e) => {
             simSpeed = parseFloat(e.target.value);
             speedVal.innerText = simSpeed.toFixed(1) + "x";
         });
 
-        initSimulation(); loop();
+        // === Interactive Mutation Sandbox (15-nt excerpt of MRNA_MAP) ===
+        const CODON_MAP = {
+            AUG:'Met',AAA:'Lys',AAG:'Lys',UUU:'Phe',UUC:'Phe',GGC:'Gly',GGU:'Gly',GGA:'Gly',GGG:'Gly',
+            GCU:'Ala',GCC:'Ala',GCA:'Ala',GCG:'Ala',CCU:'Pro',CCC:'Pro',CCA:'Pro',CCG:'Pro',
+            UAA:'STOP',UAG:'STOP',UGA:'STOP',AAU:'Asn',AAC:'Asn',GAU:'Asp',GAC:'Asp',GAA:'Glu',GAG:'Glu',
+            UGU:'Cys',UGC:'Cys',UAU:'Tyr',UAC:'Tyr',CAU:'His',CAC:'His',CAA:'Gln',CAG:'Gln',
+            UUA:'Leu',UUG:'Leu',CUU:'Leu',CUC:'Leu',CUA:'Leu',CUG:'Leu',AUU:'Ile',AUC:'Ile',AUA:'Ile',
+            GUU:'Val',GUC:'Val',GUA:'Val',GUG:'Val',UCU:'Ser',UCC:'Ser',UCA:'Ser',UCG:'Ser',AGU:'Ser',AGC:'Ser',
+            ACU:'Thr',ACC:'Thr',ACA:'Thr',ACG:'Thr',CGU:'Arg',CGC:'Arg',CGA:'Arg',CGG:'Arg',AGA:'Arg',AGG:'Arg',UGG:'Trp'
+        };
+        const WT_MUT = ['A','U','G','A','A','G','U','U','U','G','G','C','G','C','U'];
+        let mutSeq = [...WT_MUT];
+        let mutTypeNote = '野生型：Met - Lys - Phe - Gly - Ala';
+
+        function translateShort(seq) {
+            const out = [];
+            for (let i = 0; i + 2 < seq.length; i += 3) {
+                const aa = CODON_MAP[seq.slice(i, i + 3).join('')] || '?';
+                out.push(aa);
+                if (aa === 'STOP') break;
+            }
+            return out;
+        }
+
+        function renderMutSandbox() {
+            const wrap = document.getElementById('mut-bases');
+            wrap.innerHTML = '';
+            const cycle = { A:'U', U:'G', G:'C', C:'A' };
+
+            for (let g = 0; g < mutSeq.length; g += 3) {
+                const pod = document.createElement('div');
+                pod.className = 'codon-pod';
+                for (let j = g; j < Math.min(g + 3, mutSeq.length); j++) {
+                    const b = mutSeq[j];
+                    const sp = document.createElement('span');
+                    sp.textContent = b;
+                    const isChanged = b !== WT_MUT[j] || (mutSeq.length !== WT_MUT.length && j >= 4);
+                    sp.className = `base-pill base-${b}${isChanged ? ' mutated' : ''}`;
+                    sp.title = `第 ${j + 1} 鹼基（點擊循環替換）`;
+                    sp.onclick = () => {
+                        mutSeq[j] = cycle[mutSeq[j]] || 'A';
+                        const wt = translateShort(WT_MUT).join(' - ');
+                        const cur = translateShort(mutSeq).join(' - ');
+                        mutTypeNote = cur === wt
+                            ? '沉默突變（密碼子簡併，胺基酸不變）'
+                            : cur.includes('STOP')
+                                ? '無義突變（提前出現終止密碼子！）'
+                                : '錯義突變（單一胺基酸改變）';
+                        renderMutSandbox();
+                    };
+                    pod.appendChild(sp);
+                }
+                wrap.appendChild(pod);
+            }
+
+            const wt = translateShort(WT_MUT);
+            const cur = translateShort(mutSeq);
+            const same = cur.join() === wt.join();
+            document.getElementById('mut-result').innerHTML =
+                `<div class="mut-row"><span class="mut-tag">野生型</span><span>${wt.join(' - ')}</span></div>` +
+                `<div class="mut-row"><span class="mut-tag">突變後</span><span style="font-weight:700;color:${same ? '#10b981' : '#ef4444'}">${cur.join(' - ')}</span></div>` +
+                `<div class="mut-verdict">${mutTypeNote}</div>`;
+        }
+
+        window.applyMutPreset = (kind, btn) => {
+            document.querySelectorAll('.mut-btns button').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            mutSeq = [...WT_MUT];
+            if (kind === 'normal') mutTypeNote = '野生型（無突變）';
+            else if (kind === 'silent') { mutSeq[8] = 'C'; mutTypeNote = '沉默突變 Silent：UUU → UUC 仍編碼 Phe（密碼子簡併性）'; }
+            else if (kind === 'missense') { mutSeq[7] = 'C'; mutTypeNote = '錯義突變 Missense：UUU → UCU（Phe → Ser）'; }
+            else if (kind === 'nonsense') { mutSeq[3] = 'U'; mutTypeNote = '無義突變 Nonsense：AAG → UAG（提前終止轉譯）'; }
+            else if (kind === 'frameshift') { mutSeq.splice(4, 1); mutTypeNote = '移碼突變 Frameshift：刪除第 5 鹼基，後續全部讀碼框偏移！'; }
+            renderMutSandbox();
+        };
+
+        renderMutSandbox();
+        initSimulation();
+        loop();
     </script>
 </body>
 </html>

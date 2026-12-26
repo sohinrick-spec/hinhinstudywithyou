@@ -8,16 +8,26 @@ export class LabelManager {
         this.labels = [];
     }
 
-    addLabel(object, name, offset, anchorOffset) {
+    addLabel(object, name, offset, anchorOffset, onClick) {
+        const el = this.createLabelElement(name);
+        if (onClick) el.addEventListener('click', onClick);
         const labelData = {
             object,
             name,
             offset: offset || new THREE.Vector3(),
             anchorOffset: anchorOffset || new THREE.Vector3(),
-            element: this.createLabelElement(name),
+            element: el,
             lineElement: this.createLineElement()
         };
         this.labels.push(labelData);
+    }
+
+    clearLabels() {
+        this.labels.forEach(d => {
+            d.element.remove();
+            d.lineElement.remove();
+        });
+        this.labels = [];
     }
 
     createLabelElement(text) {
@@ -61,20 +71,27 @@ export class LabelManager {
             labelPos.setFromMatrixPosition(data.object.matrixWorld).add(data.offset);
             labelPos.project(this.camera);
 
-            const labelX = (labelPos.x * .5 + .5) * this.renderer.domElement.clientWidth;
-            const labelY = (labelPos.y * -.5 + .5) * this.renderer.domElement.clientHeight;
+            // Update line position
+            const objectPos = new THREE.Vector3();
+            objectPos.setFromMatrixPosition(data.object.matrixWorld).add(data.anchorOffset);
+            objectPos.project(this.camera);
+
+            if (labelPos.z > 1 || objectPos.z > 1) {
+                data.element.style.display = 'none';
+                data.lineElement.style.display = 'none';
+                return;
+            }
+
+            const width = this.renderer.domElement.clientWidth;
+            const height = this.renderer.domElement.clientHeight;
+            const labelX = (labelPos.x * 0.5 + 0.5) * width;
+            const labelY = (labelPos.y * -0.5 + 0.5) * height;
 
             data.element.style.transform = `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`;
             data.element.style.display = 'block';
 
-            // Update line position
-            const objectPos = new THREE.Vector3();
-            data.object.updateWorldMatrix(true, false);
-            objectPos.setFromMatrixPosition(data.object.matrixWorld).add(data.anchorOffset);
-            objectPos.project(this.camera);
-
-            const objX = (objectPos.x * .5 + .5) * this.renderer.domElement.clientWidth;
-            const objY = (objectPos.y * -.5 + .5) * this.renderer.domElement.clientHeight;
+            const objX = (objectPos.x * 0.5 + 0.5) * width;
+            const objY = (objectPos.y * -0.5 + 0.5) * height;
 
             const dx = objX - labelX;
             const dy = objY - labelY;

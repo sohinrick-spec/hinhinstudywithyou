@@ -1,816 +1,522 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-HK">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>紅色邊界測試</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary-color: #d1d1d1;
-            --secondary-color: #414141;
-            --background-color: #f8f9fa;
-            --text-color: #2d3436;
-            --border-radius: 12px;
-            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Poppins', sans-serif;
-            background-color: var(--background-color);
-            color: var(--text-color);
-            line-height: 1.6;
-        }
-
-        .game-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 1rem;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 1.5rem;
-        }
-
-        h1 {
-            color: var(--primary-color);
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .subtitle {
-            font-size: 1.2rem;
-            color: #666;
-        }
-
-        .game-menu {
-            text-align: center;
-            margin: 1rem 0;
-            background: white;
-            padding: 1.5rem;
-            border-radius: var(--border-radius);
-            box-shadow: var(--box-shadow);
-        }
-
-        .start-btn {
-            padding: 1rem 2rem;
-            font-size: 1.2rem;
-            border: none;
-            border-radius: var(--border-radius);
-            background: var(--primary-color);
-            color: white;
-            cursor: pointer;
-            transition: transform 0.2s, background-color 0.2s;
-            margin-top: 2rem;
-        }
-
-        .start-btn:hover {
-            transform: translateY(-2px);
-            background: var(--secondary-color);
-        }
-
-        .game-area {
-            background: white;
-            padding: 2rem;
-            border-radius: var(--border-radius);
-            box-shadow: var(--box-shadow);
-            min-height: 400px;
-            position: relative;
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        .boundary-test {
-            text-align: center;
-            padding: 1rem;
-        }
-
-        .color-swatch {
-            width: 180px;
-            height: 180px;
-            margin: 1.5rem auto;
-            border-radius: var(--border-radius);
-            box-shadow: var(--box-shadow);
-        }
-
-        .boundary-controls {
-            display: flex;
-            justify-content: center;
-            gap: 1rem;
-            margin-top: 2rem;
-        }
-
-        .boundary-btn {
-            padding: 0.8rem 1.8rem;
-            font-size: 1.1rem;
-            min-width: 120px;
-            min-height: 44px;
-            border: none;
-            border-radius: var(--border-radius);
-            background: var(--primary-color);
-            color: white;
-            cursor: pointer;
-            transition: transform 0.2s, background-color 0.2s;
-            touch-action: manipulation;
-        }
-
-        .boundary-btn:hover {
-            transform: translateY(-2px);
-            background: var(--secondary-color);
-        }
-
-        .boundary-btn.active {
-            transform: scale(0.95);
-            background-color: #666;
-        }
-
-        .keyboard-hint {
-            text-align: center;
-            margin-top: 10px;
-            color: #666;
-            font-size: 14px;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 10px;
-            background: #eee;
-            border-radius: 5px;
-            margin: 1rem 0;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: var(--primary-color);
-            transition: width 0.3s ease;
-        }
-
-        .results {
-            text-align: center;
-            padding: 2rem;
-        }
-
-        .results-container {
-            display: flex;
-            gap: 2rem;
-            margin: 2rem 0;
-            align-items: flex-start;
-        }
-
-        .boundary-map {
-            flex: 2;
-            height: 500px;
-            background: white;
-            border-radius: var(--border-radius);
-            box-shadow: var(--box-shadow);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .results-info {
-            flex: 1;
-            background: white;
-            padding: 2rem;
-            border-radius: var(--border-radius);
-            box-shadow: var(--box-shadow);
-            text-align: left;
-        }
-
-        .stats {
-            margin-top: 1rem;
-        }
-
-        .stats p {
-            margin: 0.5rem 0;
-            font-size: 1.1rem;
-        }
-
-        .try-again-btn {
-            padding: 1rem 2rem;
-            font-size: 1.2rem;
-            border: none;
-            border-radius: var(--border-radius);
-            background: var(--primary-color);
-            color: white;
-            cursor: pointer;
-            transition: transform 0.2s, background-color 0.2s;
-            margin-top: 2rem;
-        }
-
-        .try-again-btn:hover {
-            transform: translateY(-2px);
-            background: var(--secondary-color);
-        }
-
-        .test-count {
-            font-size: 1.2rem;
-            color: var(--primary-color);
-            margin: 1rem 0;
-            font-weight: 500;
-        }
-
-        /* Demographics styles */
-        .demographics-container {
-            margin-top: 20px;
-            padding: 20px;
-            background: #f5f5f5;
-            border-radius: 8px;
-        }
-
-        .demographics-form {
-            max-width: 500px;
-            margin: 0 auto;
-        }
-
-        .form-group {
-            margin: 15px 0;
-        }
-
-        .button-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 8px;
-        }
-
-        .demo-btn {
-            padding: 8px 16px;
-            border: 2px solid #ddd;
-            border-radius: 20px;
-            background: white;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .demo-btn.selected {
-            background: #007bff;
-            color: white;
-            border-color: #0056b3;
-        }
-
-        .submit-btn {
-            width: 100%;
-            padding: 12px;
-            margin-top: 20px;
-            background: #28a745;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 16px;
-        }
-
-        .submit-btn:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-        }
-
-        @media (max-width: 768px) {
-            .game-container {
-                padding: 0.5rem;
-            }
-
-            .boundary-test {
-                padding: 0.5rem;
-            }
-
-            .color-swatch {
-                width: 150px;
-                height: 150px;
-                margin: 1rem auto;
-            }
-
-            .boundary-controls {
-                gap: 0.8rem;
-            }
-
-            .boundary-btn {
-                padding: 0.7rem 1.5rem;
-                font-size: 1rem;
-            }
-
-            .results-container {
-                flex-direction: column;
-            }
-
-            .boundary-map {
-                height: 300px;
-            }
-        }
-    </style>
-<link rel="stylesheet" href="../../src/ui-theme.css">
-<script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
-<style>
-html.dark {--background-color:#0c151c; --text-color:#edf6f7}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>紅色邊界測試 · 視錐細胞色覺感知</title>
+  <style>
+    :root {
+      --rb-accent: #dc2626;
+      --rb-accent-hover: #b91c1c;
+      --rb-bg: #f4f7f8;
+      --rb-card: #ffffff;
+      --rb-ink: #1e293b;
+      --rb-muted: #475569;
+      --rb-border: #cbd5e1;
+      --rb-soft: #fef2f2;
+    }
+    html.dark {
+      --rb-accent: #ef4444;
+      --rb-accent-hover: #f87171;
+      --rb-bg: #0c151c;
+      --rb-card: #14232c;
+      --rb-ink: #edf6f7;
+      --rb-muted: #b6cbd2;
+      --rb-border: #2b414b;
+      --rb-soft: rgba(239, 68, 68, 0.16);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Noto Sans TC", "PingFang HK", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(220, 38, 38, 0.08), transparent 44%),
+        radial-gradient(circle at 86% 84%, rgba(37, 99, 235, 0.07), transparent 48%),
+        var(--rb-bg);
+      color: var(--rb-ink);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    html.dark body {
+      background:
+        radial-gradient(circle at 18% 12%, rgba(239, 68, 68, 0.14), transparent 45%),
+        radial-gradient(circle at 86% 84%, rgba(56, 189, 248, 0.10), transparent 48%),
+        var(--rb-bg);
+    }
+    .game-container { max-width: 960px; margin: 0 auto; padding: 1.15rem 1rem 1.5rem; }
+    .card {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(203, 213, 225, 0.88);
+      border-radius: 18px;
+      padding: 1.6rem;
+      box-shadow:
+        0 18px 40px -20px rgba(15, 23, 42, 0.22),
+        0 2px 8px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      margin-bottom: 1rem;
+    }
+    html.dark .card {
+      background: rgba(20, 35, 44, 0.78);
+      border-color: rgba(71, 102, 118, 0.62);
+      box-shadow:
+        0 20px 48px -20px rgba(0, 0, 0, 0.68),
+        0 2px 10px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    h1 { color: var(--rb-accent); font-size: clamp(1.6rem, 3.5vw, 2.2rem); margin-bottom: 0.4rem; }
+    h2 { font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--rb-ink); }
+    .muted { color: var(--rb-muted); font-size: 0.94rem; }
+    .hidden { display: none !important; }
+    .mode-row { display: flex; justify-content: center; gap: 0.6rem; flex-wrap: wrap; margin: 1.2rem 0; }
+    .mode-btn, .filter-btn {
+      padding: 0.6rem 1.1rem;
+      border-radius: 999px;
+      border: 1px solid var(--rb-border);
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--rb-ink);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.16s, border-color 0.16s, transform 0.12s, box-shadow 0.16s;
+    }
+    html.dark .mode-btn, html.dark .filter-btn { background: rgba(29, 48, 59, 0.75); }
+    .mode-btn:hover, .filter-btn:hover { transform: translateY(-1px); border-color: var(--rb-accent); }
+    .mode-btn.active, .filter-btn.active {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      border-color: var(--rb-accent);
+      color: #ffffff;
+      box-shadow: 0 6px 16px -4px rgba(220, 38, 38, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .primary-btn {
+      padding: 0.85rem 1.8rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 8px 20px -6px rgba(220, 38, 38, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: background 0.15s, transform 0.12s, box-shadow 0.15s;
+      min-height: 46px;
+    }
+    .primary-btn:hover { background: var(--rb-accent-hover); transform: translateY(-1px); box-shadow: 0 10px 24px -6px rgba(220, 38, 38, 0.62); }
+    .secondary-btn {
+      padding: 0.85rem 1.6rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: 1px solid var(--rb-border);
+      border-radius: 10px;
+      background: var(--rb-card);
+      color: var(--rb-ink);
+      cursor: pointer;
+      min-height: 46px;
+    }
+    .center { text-align: center; }
+    .progress-bar { width: 100%; height: 10px; background: var(--rb-border); border-radius: 99px; margin: 0.9rem 0; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--rb-accent); transition: width 0.25s ease; }
+    .color-swatch {
+      width: 204px; height: 204px; margin: 1.35rem auto;
+      border-radius: 22px; border: 3px solid rgba(255, 255, 255, 0.9);
+      outline: 1px solid var(--rb-border);
+      box-shadow:
+        0 18px 36px -12px rgba(15, 23, 42, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: background-color 0.18s ease;
+    }
+    html.dark .color-swatch { border-color: rgba(255, 255, 255, 0.2); box-shadow: 0 20px 42px -12px rgba(0, 0, 0, 0.65); }
+    .boundary-controls { display: flex; justify-content: center; gap: 1rem; margin-top: 1.2rem; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+    .stat-tile {
+      background: rgba(254, 242, 242, 0.72);
+      border: 1px solid rgba(220, 38, 38, 0.16);
+      border-radius: 12px; padding: 0.85rem; text-align: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 4px 14px -8px rgba(15, 23, 42, 0.18);
+    }
+    html.dark .stat-tile {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(248, 113, 113, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 18px -10px rgba(0, 0, 0, 0.55);
+    }
+    .stat-tile small { color: var(--rb-muted); display: block; font-size: 0.8rem; }
+    .stat-tile b { color: var(--rb-accent); font-size: 1.4rem; }
+    .map-wrap {
+      width: 100%; border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--rb-border); background: #fff;
+      box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.3);
+    }
+    .map-wrap canvas { display: block; width: 100%; height: 320px; }
+    .cone-panel {
+      margin-top: 1.05rem; padding: 1.05rem; border-radius: 14px;
+      background: rgba(254, 242, 242, 0.6);
+      border: 1px solid rgba(220, 38, 38, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+    html.dark .cone-panel {
+      background: rgba(15, 28, 36, 0.66);
+      border-color: rgba(100, 130, 146, 0.32);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .cone-panel svg { width: 100%; height: auto; display: block; background: #ffffff; border-radius: 10px; margin-top: 0.55rem; border: 1px solid var(--rb-border); box-shadow: 0 4px 14px -8px rgba(15, 23, 42, 0.16); }
+    html.dark .cone-panel svg { background: #0f1c24; border-color: #2c4654; box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.55); }
+    html.dark .cone-panel svg .cone-bg { fill: #0f1c24; }
+    html.dark .cone-panel svg .cone-grid line { stroke: #223845; }
+    html.dark .cone-panel svg .cone-axis { stroke: #648292; }
+    html.dark .cone-panel svg .cone-tick { fill: #cbd5e1; }
+    html.dark .cone-panel svg #curveS { stroke: #60a5fa; }
+    html.dark .cone-panel svg #curveM { stroke: #4ade80; }
+    html.dark .cone-panel svg #curveL { stroke: #f87171; }
+    html.dark .cone-panel svg #areaS { fill: url(#gradSdark); }
+    html.dark .cone-panel svg #areaM { fill: url(#gradMdark); }
+    html.dark .cone-panel svg #areaL { fill: url(#gradLdark); }
+    html.dark .cone-panel svg .peak-dot { stroke: #0f1c24; }
+    html.dark .cone-panel svg .lbl-s { fill: #93c5fd; }
+    html.dark .cone-panel svg .lbl-m { fill: #86efac; }
+    html.dark .cone-panel svg .lbl-l { fill: #fca5a5; }
+    .note { font-size: 0.88rem; color: var(--rb-muted); margin-top: 0.5rem; }
+  </style>
+  <link rel="stylesheet" href="../../src/ui-theme.css">
+  <script defer src="../../src/ui-theme.js"></script>
+  <link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 </head>
 <body>
-    <div class="game-container">
-        <header></header>
-
-        <main>
-            <div id="gameMenu" class="game-menu">
-                <h1>紅色邊界測試</h1>
-                <p>這個測試將幫助了解你對紅色的認知邊界。</p>
-                <button class="start-btn" id="startButton">開始測試</button>
-            </div>
-
-            <div id="gameArea" class="game-area hidden">
-                <!-- Game content will be dynamically inserted here -->
-            </div>
-
-            <div id="results" class="results hidden">
-                <h2>測試結果</h2>
-                <div class="stats">
-                    <p>總測試次數: <span id="totalTests">0</span></p>
-                    <p>紅色判定次數: <span id="redCount">0</span></p>
-                    <p>紅色色相範圍: <span id="redRange">0</span>度</p>
-                </div>
-                <div id="boundaryMap" class="boundary-map"></div>
-            </div>
-        </main>
+  <div class="game-container">
+    <div id="gameMenu" class="card center">
+      <h1>紅色邊界測試（視錐細胞與色覺）</h1>
+      <p class="muted">測量你對「紅色」的個人主觀邊界，並透過 L／M／S 三類視錐細胞的光吸收光譜理解紅綠色盲成因。</p>
+      <div class="mode-row" role="group" aria-label="測試題數模式">
+        <button class="mode-btn active" data-trials="15">快速模式（15 題 · 預設）</button>
+        <button class="mode-btn" data-trials="40">精確模式（40 題）</button>
+      </div>
+      <button class="primary-btn" id="startButton">開始測試</button>
     </div>
 
-    <script>
-        // Game state
-        let gameState = {
-            tests: [],
-            currentTest: 0,
-            minTests: 30,
-            maxTests: 50,
-            colorPool: [],
-            testedColors: new Set(),
-            boundaryConfidence: 0,
-            lastIsRed: null,
-            redThreshold: 0,
-            currentGridSize: 6
-        };
+    <div id="gameArea" class="card center hidden">
+      <h2>你會稱這個顏色為「紅色」嗎？</h2>
+      <div id="testCount" class="muted">第 1 / 15 題</div>
+      <div class="progress-bar"><div id="progressFill" class="progress-fill" style="width:0%"></div></div>
+      <div id="boundaryColor" class="color-swatch"></div>
+      <div class="boundary-controls">
+        <button class="secondary-btn" id="noBtn">← 不是紅色</button>
+        <button class="primary-btn" id="yesBtn">是紅色 →</button>
+      </div>
+      <p class="note">可使用鍵盤 ← / → 方向鍵快速作答</p>
+    </div>
 
-        // Color generation utilities
-        function generateColorPool() {
-            const pool = [];
-            const gridSize = gameState.currentGridSize;
+    <div id="results" class="card hidden">
+      <h2 class="center">測試結果與色覺生物學分析</h2>
+      <div class="stats-grid">
+        <div class="stat-tile"><small>總測試次數</small><b id="totalTests">0</b></div>
+        <div class="stat-tile"><small>判定為紅色</small><b id="redCount">0</b></div>
+        <div class="stat-tile"><small>紅色色相跨度</small><b id="redRange">0°</b></div>
+        <div class="stat-tile"><small>覆蓋比例</small><b id="redAreaPct">—</b></div>
+      </div>
 
-            for (let h = 0; h < gridSize; h++) {
-                for (let s = 0; s < gridSize; s++) {
-                    const hue = -30 + (60 * h / (gridSize - 1));
-                    const saturation = 70 + (30 * s / (gridSize - 1));
-                    pool.push({ hue, saturation, weight: 1.0 });
-                }
-            }
+      <div class="mode-row" role="group" aria-label="色覺模擬濾鏡">
+        <button class="filter-btn active" data-filter="normal">正常三色覺</button>
+        <button class="filter-btn" data-filter="protanopia">紅盲 (Protanopia · 缺 L 錐)</button>
+        <button class="filter-btn" data-filter="deuteranopia">綠盲 (Deuteranopia · 缺 M 錐)</button>
+      </div>
 
-            return pool;
+      <div class="map-wrap">
+        <canvas id="mapCanvas" width="840" height="320"></canvas>
+      </div>
+      <p id="filterNote" class="note center">正常三色覺：視網膜同時具備 S（藍）、M（綠）、L（紅）三類視錐細胞，可清晰分辨紅與橙黃色差。</p>
+
+      <div class="cone-panel">
+        <h3 style="font-size:1rem">視網膜 L / M / S 視錐細胞光吸收光譜（400–700 nm）</h3>
+        <svg viewBox="0 0 680 210" role="img" aria-label="L M S 視錐細胞吸收光譜圖">
+          <defs>
+            <linearGradient id="gradS" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2563eb" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#2563eb" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gradM" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#16a34a" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#16a34a" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gradL" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#dc2626" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#dc2626" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gradSdark" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gradMdark" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4ade80" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#4ade80" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="gradLdark" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f87171" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#f87171" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <rect class="cone-bg" x="0" y="0" width="680" height="210" fill="#ffffff"/>
+          <line class="cone-axis" x1="56" y1="172" x2="650" y2="172" stroke="#64748b" stroke-width="1.5"/>
+          <line class="cone-axis" x1="56" y1="22" x2="56" y2="172" stroke="#64748b" stroke-width="1.5"/>
+          <!-- Grid -->
+          <g class="cone-grid" stroke="#e2e8f0" stroke-width="1">
+            <line x1="56" y1="97" x2="650" y2="97"/>
+            <line x1="56" y1="22" x2="650" y2="22"/>
+            <line x1="155" y1="22" x2="155" y2="172"/>
+            <line x1="254" y1="22" x2="254" y2="172"/>
+            <line x1="353" y1="22" x2="353" y2="172"/>
+            <line x1="452" y1="22" x2="452" y2="172"/>
+            <line x1="551" y1="22" x2="551" y2="172"/>
+          </g>
+          <!-- Translucent area fills (exact monotonic paths closed along baseline y=172) -->
+          <path id="areaS" d="M56,172 L56,158 C68,108 81,28 95,28 C110,28 128,118 148,163 C158,170 168,172 184,172 Z" fill="url(#gradS)" fill-opacity="1"/>
+          <path id="areaM" d="M165,172 C218,170 268,28 321,28 C374,28 424,170 477,172 Z" fill="url(#gradM)" fill-opacity="1"/>
+          <path id="areaL" d="M222,172 C278,170 328,28 381,28 C438,28 498,170 560,172 Z" fill="url(#gradL)" fill-opacity="1"/>
+          <!-- Curves (monotonic bell curves strictly 28 <= y <= 172: S=420nm, M=534nm, L=564nm) -->
+          <path id="curveS" d="M56,158 C68,108 81,28 95,28 C110,28 128,118 148,163 C158,170 168,172 184,172" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+          <path id="curveM" d="M165,172 C218,170 268,28 321,28 C374,28 424,170 477,172" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/>
+          <path id="curveL" d="M222,172 C278,170 328,28 381,28 C438,28 498,170 560,172" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+          <circle id="dotS" class="peak-dot" cx="95" cy="28" r="3.6" fill="#2563eb" stroke="#ffffff" stroke-width="1.4"/>
+          <circle id="dotM" class="peak-dot" cx="321" cy="28" r="3.6" fill="#16a34a" stroke="#ffffff" stroke-width="1.4"/>
+          <circle id="dotL" class="peak-dot" cx="381" cy="28" r="3.6" fill="#dc2626" stroke="#ffffff" stroke-width="1.4"/>
+          <!-- Labels -->
+          <text class="lbl-s" x="95" y="19" fill="#2563eb" font-size="12" font-weight="700" text-anchor="middle">S 視錐 (420 nm 藍)</text>
+          <text class="lbl-m" x="315" y="19" fill="#16a34a" font-size="12" font-weight="700" text-anchor="middle">M 視錐 (534 nm 綠)</text>
+          <text class="lbl-l" x="435" y="34" fill="#dc2626" font-size="12" font-weight="700" text-anchor="middle">L 視錐 (564 nm 紅)</text>
+          <g class="cone-tick" fill="#475569" font-size="11" text-anchor="middle">
+            <text x="56" y="190">400</text><text x="155" y="190">450</text><text x="254" y="190">500</text>
+            <text x="353" y="190">550</text><text x="452" y="190">600</text><text x="551" y="190">650</text>
+            <text x="650" y="190">700 nm</text>
+          </g>
+          <text class="cone-tick" x="26" y="100" fill="#475569" font-size="11" text-anchor="middle" transform="rotate(-90 26 100)">相對吸收率</text>
+        </svg>
+        <p class="note"><b>HKDSE 關鍵：</b>L 與 M 視錐細胞的吸收光譜高度重疊，其基因均位於 <b>X 染色體</b>上（X 連鎖隱性遺傳）。紅盲缺乏 L 錐、綠盲缺乏 M 錐，因此兩者在紅—橙—綠區間難以區分色差。</p>
+      </div>
+
+      <div class="center" style="margin-top:1.2rem">
+        <button class="primary-btn" id="tryAgainBtn">再測一次</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let maxTrials = 15;
+    let tests = [];
+    let currentFilter = 'normal';
+    let colorPool = [];
+    let usedIdx = new Set();
+    let currentColor = null;
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        maxTrials = Number(btn.dataset.trials);
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    function buildPool() {
+      const pool = [];
+      const size = maxTrials <= 15 ? 5 : 8;
+      for (let h = 0; h < size; h++) {
+        for (let s = 0; s < size; s++) {
+          const hue = -30 + (60 * h) / (size - 1);
+          const sat = 70 + (30 * s) / (size - 1);
+          pool.push({ hue, sat });
         }
+      }
+      return pool;
+    }
 
-        function parseHSL(colorStr) {
-            const matches = colorStr.match(/hsl\(([-\d.]+),\s*([\d.]+)%,\s*([\d.]+)%\)/);
-            if (!matches) return null;
-            return {
-                hue: parseFloat(matches[1]),
-                saturation: parseFloat(matches[2]),
-                lightness: parseFloat(matches[3])
-            };
+    function nextColor() {
+      if (usedIdx.size >= colorPool.length) usedIdx.clear();
+      const avail = colorPool.map((c, i) => ({ c, i })).filter(x => !usedIdx.has(x.i));
+      const pick = avail[Math.floor(Math.random() * avail.length)];
+      usedIdx.add(pick.i);
+      return pick.c;
+    }
+
+    function startTest() {
+      tests = [];
+      colorPool = buildPool();
+      usedIdx = new Set();
+      document.getElementById('gameMenu').classList.add('hidden');
+      document.getElementById('results').classList.add('hidden');
+      document.getElementById('gameArea').classList.remove('hidden');
+      showTrial();
+    }
+
+    function showTrial() {
+      currentColor = nextColor();
+      document.getElementById('boundaryColor').style.backgroundColor = `hsl(${currentColor.hue}, ${currentColor.sat}%, 50%)`;
+      document.getElementById('testCount').textContent = `第 ${tests.length + 1} / ${maxTrials} 題`;
+      document.getElementById('progressFill').style.width = `${(tests.length / maxTrials) * 100}%`;
+    }
+
+    function answer(isRed) {
+      if (document.getElementById('gameArea').classList.contains('hidden')) return;
+      tests.push({ ...currentColor, isRed });
+      if (tests.length >= maxTrials) showResults();
+      else showTrial();
+    }
+
+    function hslToRgb(h, s, l) {
+      h = ((h % 360) + 360) % 360;
+      s /= 100; l /= 100;
+      const c = (1 - Math.abs(2 * l - 1)) * s;
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      const m = l - c / 2;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) [r, g, b] = [c, x, 0];
+      else if (h < 120) [r, g, b] = [x, c, 0];
+      else if (h < 180) [r, g, b] = [0, c, x];
+      else if (h < 240) [r, g, b] = [0, x, c];
+      else if (h < 300) [r, g, b] = [x, 0, c];
+      else [r, g, b] = [c, 0, x];
+      return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
+    }
+
+    // Approximate Brettel/Viénot linear dichromacy RGB projection for teaching illustration
+    function applyColorFilter(r, g, b, mode) {
+      if (mode === 'protanopia') {
+        return [0.567 * r + 0.433 * g, 0.558 * r + 0.442 * g, 0.242 * g + 0.758 * b];
+      }
+      if (mode === 'deuteranopia') {
+        return [0.625 * r + 0.375 * g, 0.700 * r + 0.300 * g, 0.300 * g + 0.700 * b];
+      }
+      return [r, g, b];
+    }
+
+    function drawMap() {
+      const canvas = document.getElementById('mapCanvas');
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.getBoundingClientRect();
+      const W = Math.max(300, Math.round(rect.width)) || 840;
+      const H = Math.max(220, Math.round(rect.height)) || 320;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const bw = Math.round(W * dpr), bh = Math.round(H * dpr);
+      if (canvas.width !== bw || canvas.height !== bh) {
+        canvas.width = bw;
+        canvas.height = bh;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cols = 96, rows = 40;
+      const cw = W / cols, ch = H / rows;
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < rows; j++) {
+          const hue = -30 + (60 * i) / (cols - 1);
+          const sat = 100 - (30 * j) / (rows - 1);
+          const [r, g, b] = applyColorFilter(...hslToRgb(hue, sat, 50), currentFilter);
+          ctx.fillStyle = `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
+          ctx.fillRect(i * cw, j * ch, cw + 0.8, ch + 0.8);
         }
-
-        function shouldContinueTesting() {
-            if (gameState.currentTest < gameState.minTests) return true;
-            if (gameState.currentTest >= gameState.maxTests) return false;
-
-            if (gameState.currentTest >= gameState.minTests) {
-                const recentTests = gameState.tests.slice(-5);
-                let consistencyScore = 0;
-
-                recentTests.forEach((test, i) => {
-                    if (i === 0) return;
-                    const prevTest = recentTests[i - 1];
-                    const prevColor = parseHSL(prevTest.color);
-                    const currentColor = parseHSL(test.color);
-                    if (!prevColor || !currentColor) return;
-                    if (Math.abs(prevColor.hue - currentColor.hue) < 10 && test.isRed === prevTest.isRed) {
-                        consistencyScore += 1;
-                    }
-                });
-
-                gameState.boundaryConfidence = consistencyScore / 4;
-                return gameState.boundaryConfidence < 0.7;
-            }
-
-            return true;
-        }
-
-        function generateBoundaryColor() {
-            if (gameState.colorPool.length === 0) {
-                gameState.colorPool = generateColorPool();
-                gameState.testedColors.clear();
-            }
-
-            if (gameState.lastIsRed !== null && gameState.tests.length > 0) {
-                const lastTest = gameState.tests[gameState.tests.length - 1];
-                const lastColor = parseHSL(lastTest.color);
-
-                gameState.colorPool.forEach(color => {
-                    const hueDiff = Math.abs(color.hue - lastColor.hue);
-                    const satDiff = Math.abs(color.saturation - lastColor.saturation);
-                    const distance = Math.sqrt(hueDiff * hueDiff + satDiff * satDiff);
-
-                    if (gameState.lastIsRed) {
-                        if (distance < 15) color.weight *= 1.2;
-                    } else {
-                        if (distance < 15) color.weight *= 0.8;
-                    }
-
-                    color.weight = Math.max(0.1, Math.min(2.0, color.weight));
-                });
-            }
-
-            let totalWeight = 0;
-            const availableColors = gameState.colorPool.filter((_, index) => !gameState.testedColors.has(index));
-            availableColors.forEach(color => { totalWeight += color.weight; });
-
-            let randomWeight = Math.random() * totalWeight;
-            let selectedIndex = 0;
-
-            for (let i = 0; i < availableColors.length; i++) {
-                randomWeight -= availableColors[i].weight;
-                if (randomWeight <= 0) {
-                    selectedIndex = i;
-                    break;
-                }
-            }
-
-            const originalIndex = gameState.colorPool.indexOf(availableColors[selectedIndex]);
-            gameState.testedColors.add(originalIndex);
-
-            const selectedColor = availableColors[selectedIndex];
-            return `hsl(${selectedColor.hue}, ${selectedColor.saturation}%, 50%)`;
-        }
-
-        function startGame() {
-            gameState.colorPool = generateColorPool();
-            gameState.testedColors = new Set();
-
-            document.getElementById('gameMenu').classList.add('hidden');
-            document.getElementById('gameArea').classList.remove('hidden');
-            document.getElementById('results').classList.add('hidden');
-            initTest();
-        }
-
-        function initTest() {
-            const gameArea = document.getElementById('gameArea');
-            gameArea.innerHTML = `
-                <div class="boundary-test">
-                    <h2>你會叫這個是「紅色」嗎？</h2>
-                    <div class="test-count">Test ${gameState.currentTest + 1} of ${gameState.maxTests}</div>
-                    <div class="progress-bar">
-                        <div class="progress-fill" style="width: ${(gameState.currentTest / gameState.maxTests) * 100}%"></div>
-                    </div>
-                    <div class="color-swatch" id="boundaryColor"></div>
-                    <div class="boundary-controls">
-                        <button class="boundary-btn" id="noBtn">No ←</button>
-                        <button class="boundary-btn" id="yesBtn">Yes →</button>
-                    </div>
-                    <div class="keyboard-hint">可以使用 ← → 方向鍵回答</div>
-                </div>
-            `;
-            startNewTest();
-        }
-
-        function startNewTest() {
-            const color = generateBoundaryColor();
-            document.getElementById('boundaryColor').style.backgroundColor = color;
-            document.querySelector('.test-count').textContent = `Test ${gameState.currentTest + 1} of ${gameState.maxTests}`;
-
-            document.getElementById('yesBtn').onclick = () => endTest(color, true);
-            document.getElementById('noBtn').onclick = () => endTest(color, false);
-
-            const handleKeyPress = (event) => {
-                if (event.key === 'ArrowLeft') {
-                    endTest(color, false);
-                    const btn = document.getElementById('noBtn');
-                    if (btn) { btn.classList.add('active'); setTimeout(() => btn.classList.remove('active'), 200); }
-                } else if (event.key === 'ArrowRight') {
-                    endTest(color, true);
-                    const btn = document.getElementById('yesBtn');
-                    if (btn) { btn.classList.add('active'); setTimeout(() => btn.classList.remove('active'), 200); }
-                }
-            };
-
-            if (window.currentKeyListener) {
-                document.removeEventListener('keydown', window.currentKeyListener);
-            }
-            window.currentKeyListener = handleKeyPress;
-            document.addEventListener('keydown', handleKeyPress);
-        }
-
-        function endTest(color, isRed) {
-            if (window.currentKeyListener) {
-                document.removeEventListener('keydown', window.currentKeyListener);
-                window.currentKeyListener = null;
-            }
-
-            gameState.lastIsRed = isRed;
-            gameState.tests.push({ color, isRed });
-            gameState.currentTest++;
-
-            if (gameState.currentTest === Math.floor(gameState.maxTests / 2)) {
-                gameState.currentGridSize = 8;
-                gameState.colorPool = generateColorPool();
-                gameState.testedColors.clear();
-            }
-
-            if (shouldContinueTesting()) {
-                startNewTest();
-            } else {
-                showResults();
-            }
-        }
-
-        function showResults() {
-            document.getElementById('gameArea').classList.add('hidden');
-            document.getElementById('results').classList.remove('hidden');
-
-            const redCount = gameState.tests.filter(test => test.isRed).length;
-            document.getElementById('totalTests').textContent = gameState.currentTest;
-            document.getElementById('redCount').textContent = redCount;
-
-            const redHues = gameState.tests
-                .filter(test => test.isRed)
-                .map(test => {
-                    const color = parseHSL(test.color);
-                    return color ? color.hue : 0;
-                })
-                .filter(hue => hue !== 0);
-
-            const redRange = redHues.length > 0 ? Math.max(...redHues) - Math.min(...redHues) : 0;
-            document.getElementById('redRange').textContent = Math.round(redRange);
-
-            generateBoundaryMap();
-
-            // Demographics form (local only — no Firebase submission)
-            const demographicsDiv = document.createElement('div');
-            demographicsDiv.className = 'demographics-container';
-            demographicsDiv.innerHTML = `
-                <div class="demographics-form">
-                    <h3>請提供一些基本資料</h3>
-                    <div class="form-group">
-                        <label>性別：</label>
-                        <div class="button-group">
-                            <button class="demo-btn" data-gender="male">男性</button>
-                            <button class="demo-btn" data-gender="female">女性</button>
-                            <button class="demo-btn" data-gender="other">其他</button>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label>年齡範圍：</label>
-                        <div class="button-group">
-                            <button class="demo-btn" data-age="under20">20歲以下</button>
-                            <button class="demo-btn" data-age="20-29">20-29歲</button>
-                            <button class="demo-btn" data-age="30-39">30-39歲</button>
-                            <button class="demo-btn" data-age="40-49">40-49歲</button>
-                            <button class="demo-btn" data-age="50plus">50歲以上</button>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label>色覺狀況：</label>
-                        <div class="button-group">
-                            <button class="demo-btn" data-color-vision="normal">正常色覺</button>
-                            <button class="demo-btn" data-color-vision="colorblind">色盲</button>
-                            <button class="demo-btn" data-color-vision="color_deficient">色弱</button>
-                        </div>
-                    </div>
-                    <button id="submitDemographics" class="submit-btn" disabled>確認完成</button>
-                </div>
-            `;
-            document.getElementById('results').appendChild(demographicsDiv);
-
-            // Try-again button
-            const tryAgainBtn = document.createElement('button');
-            tryAgainBtn.className = 'try-again-btn';
-            tryAgainBtn.textContent = '再試一次';
-            tryAgainBtn.onclick = resetGame;
-            document.getElementById('results').appendChild(tryAgainBtn);
-
-            let selectedGender = null;
-            let selectedAge = null;
-            let selectedColorVision = null;
-
-            function checkFormComplete() {
-                document.getElementById('submitDemographics').disabled =
-                    !(selectedGender && selectedAge && selectedColorVision);
-            }
-
-            document.querySelectorAll('[data-gender]').forEach(button => {
-                button.addEventListener('click', () => {
-                    document.querySelectorAll('[data-gender]').forEach(btn => btn.classList.remove('selected'));
-                    button.classList.add('selected');
-                    selectedGender = button.dataset.gender;
-                    checkFormComplete();
-                });
-            });
-
-            document.querySelectorAll('[data-age]').forEach(button => {
-                button.addEventListener('click', () => {
-                    document.querySelectorAll('[data-age]').forEach(btn => btn.classList.remove('selected'));
-                    button.classList.add('selected');
-                    selectedAge = button.dataset.age;
-                    checkFormComplete();
-                });
-            });
-
-            document.querySelectorAll('[data-color-vision]').forEach(button => {
-                button.addEventListener('click', () => {
-                    document.querySelectorAll('[data-color-vision]').forEach(btn => btn.classList.remove('selected'));
-                    button.classList.add('selected');
-                    selectedColorVision = button.dataset.colorVision;
-                    checkFormComplete();
-                });
-            });
-
-            document.getElementById('submitDemographics').addEventListener('click', () => {
-                alert('感謝您的參與！');
-                document.getElementById('submitDemographics').textContent = '已完成';
-                document.getElementById('submitDemographics').disabled = true;
-            });
-        }
-
-        function calculatePolygonArea(points) {
-            let area = 0;
-            const n = points.length;
-            for (let i = 0; i < n; i++) {
-                const j = (i + 1) % n;
-                area += points[i].x * points[j].y;
-                area -= points[j].x * points[i].y;
-            }
-            return Math.abs(area / 2);
-        }
-
-        function generateBoundaryMap() {
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            const map = document.getElementById('boundaryMap');
-
-            map.innerHTML = '';
-            canvas.width = map.clientWidth;
-            canvas.height = map.clientHeight;
-            map.appendChild(canvas);
-
-            const gridSize = 60;
-
-            for (let i = 0; i < gridSize; i++) {
-                for (let j = 0; j < gridSize; j++) {
-                    const hue = i - 30;
-                    const sat = 100 - (j / gridSize * 30);
-                    ctx.fillStyle = `hsl(${hue}, ${sat}%, 50%)`;
-                    ctx.fillRect(
-                        (i * canvas.width) / gridSize,
-                        (j * canvas.height) / gridSize,
-                        canvas.width / gridSize + 1,
-                        canvas.height / gridSize + 1
-                    );
-                }
-            }
-
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-            ctx.lineWidth = 1;
-            for (let i = 0; i <= gridSize; i += 5) {
-                ctx.beginPath();
-                ctx.moveTo((i * canvas.width) / gridSize, 0);
-                ctx.lineTo((i * canvas.width) / gridSize, canvas.height);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(0, (i * canvas.height) / gridSize);
-                ctx.lineTo(canvas.width, (i * canvas.height) / gridSize);
-                ctx.stroke();
-            }
-
-            const testPoints = gameState.tests.map(test => {
-                const hslMatch = test.color.match(/hsl\(([-\d.]+),\s*([\d.]+)%,\s*([\d.]+)%\)/);
-                const hue = parseFloat(hslMatch[1]);
-                const sat = parseFloat(hslMatch[2]);
-                const x = ((hue + 30) * canvas.width) / 60;
-                const y = ((100 - sat) * canvas.height) / 30;
-                return { x, y, isRed: test.isRed, hue, sat };
-            });
-
-            testPoints.forEach(point => {
-                ctx.beginPath();
-                ctx.arc(point.x, point.y, 8, 0, Math.PI * 2);
-                ctx.fillStyle = point.isRed ? 'rgba(255, 0, 0, 0.8)' : 'rgba(0, 0, 0, 0.5)';
-                ctx.fill();
-                ctx.strokeStyle = 'white';
-                ctx.lineWidth = 2;
-                ctx.stroke();
-            });
-
-            const redPoints = testPoints.filter(point => point.isRed);
-
-            if (redPoints.length >= 3) {
-                const boundaryPoints = simplifyBoundary(redPoints);
-                ctx.beginPath();
-                ctx.moveTo(boundaryPoints[0].x, boundaryPoints[0].y);
-                for (let i = 1; i < boundaryPoints.length; i++) {
-                    ctx.lineTo(boundaryPoints[i].x, boundaryPoints[i].y);
-                }
-                ctx.lineTo(boundaryPoints[0].x, boundaryPoints[0].y);
-                ctx.fillStyle = 'rgba(255, 0, 0, 0.2)';
-                ctx.fill();
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
-                ctx.lineWidth = 5;
-                ctx.stroke();
-
-                const polygonArea = calculatePolygonArea(boundaryPoints);
-                const totalArea = canvas.width * canvas.height;
-                const areaPercentage = Math.round((polygonArea / totalArea) * 100);
-
-                const redAreaSpan = document.createElement('p');
-                redAreaSpan.innerHTML = `紅色區域覆蓋率: <strong>${areaPercentage}%</strong>`;
-                document.querySelector('.stats').appendChild(redAreaSpan);
-            }
-
-            ctx.fillStyle = 'black';
-            ctx.font = 'bold 16px Arial';
-            ctx.textAlign = 'center';
-            ctx.fillText('-30°', 30, canvas.height - 10);
-            ctx.fillText('0°', canvas.width / 2, canvas.height - 5);
-            ctx.fillText('+30°', canvas.width - 30, canvas.height - 5);
-            ctx.textAlign = 'right';
-            ctx.fillText('70%', 50, canvas.height - 20);
-            ctx.fillText('100%', 50, 30);
-        }
-
-        function simplifyBoundary(points) {
-            if (points.length < 3) return points;
-
-            let bottom = points[0];
-            for (let i = 1; i < points.length; i++) {
-                if (points[i].y > bottom.y ||
-                    (points[i].y === bottom.y && points[i].x < bottom.x)) {
-                    bottom = points[i];
-                }
-            }
-
-            points.sort((a, b) => {
-                const angleA = Math.atan2(a.y - bottom.y, a.x - bottom.x);
-                const angleB = Math.atan2(b.y - bottom.y, b.x - bottom.x);
-                return angleA - angleB;
-            });
-
-            const hull = [bottom];
-            for (let i = 1; i < points.length; i++) {
-                while (hull.length >= 2 &&
-                    !isCounterClockwise(hull[hull.length - 2], hull[hull.length - 1], points[i])) {
-                    hull.pop();
-                }
-                hull.push(points[i]);
-            }
-
-            return hull;
-        }
-
-        function isCounterClockwise(p1, p2, p3) {
-            return (p2.x - p1.x) * (p3.y - p1.y) - (p2.y - p1.y) * (p3.x - p1.x) > 0;
-        }
-
-        function resetGame() {
-            gameState = {
-                tests: [],
-                currentTest: 0,
-                minTests: 30,
-                maxTests: 50,
-                colorPool: [],
-                testedColors: new Set(),
-                boundaryConfidence: 0,
-                lastIsRed: null,
-                redThreshold: 0,
-                currentGridSize: 6
-            };
-
-            const demographicsContainer = document.querySelector('.demographics-container');
-            if (demographicsContainer) demographicsContainer.remove();
-
-            const tryAgainBtn = document.querySelector('.try-again-btn');
-            if (tryAgainBtn) tryAgainBtn.remove();
-
-            // Clean up any injected area% stat from previous run
-            const extraStats = document.querySelectorAll('.stats p:nth-child(n+4)');
-            extraStats.forEach(el => el.remove());
-
-            document.getElementById('results').classList.add('hidden');
-            document.getElementById('gameMenu').classList.remove('hidden');
-        }
-
-        document.getElementById('startButton').addEventListener('click', startGame);
-    </script>
+      }
+
+      // Soft ambient rings + elevated judgement dots
+      tests.forEach(t => {
+        const x = ((t.hue + 30) / 60) * W;
+        const y = ((100 - t.sat) / 30) * H;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, 10.5, 0, Math.PI * 2);
+        ctx.fillStyle = t.isRed ? 'rgba(255,255,255,0.28)' : 'rgba(15,23,42,0.28)';
+        ctx.fill();
+        ctx.shadowColor = t.isRed ? 'rgba(220,38,38,0.55)' : 'rgba(15,23,42,0.58)';
+        ctx.shadowBlur = 9;
+        ctx.shadowOffsetY = 1.5;
+        ctx.beginPath();
+        ctx.arc(x, y, 6.6, 0, Math.PI * 2);
+        ctx.fillStyle = t.isRed ? 'rgba(255,255,255,0.96)' : 'rgba(15,23,42,0.88)';
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = t.isRed ? '#dc2626' : '#ffffff';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      const drawPill = (text, x, y, align) => {
+        ctx.font = 'bold 12px "Noto Sans TC", system-ui, sans-serif';
+        ctx.textAlign = align;
+        ctx.textBaseline = 'middle';
+        const tw = ctx.measureText(text).width;
+        const px = align === 'center' ? x - tw / 2 - 7 : align === 'left' ? x - 6 : x - tw - 7;
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(px, y - 10, tw + 14, 20, 10);
+        else ctx.rect(px, y - 10, tw + 14, 20);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(text, x, y + 0.5);
+      };
+      drawPill('-30° (洋紅)', 12, H - 18, 'left');
+      drawPill('0° (純紅)', W / 2, H - 18, 'center');
+      drawPill('+30° (橙黃)', W - 12, H - 18, 'right');
+      drawPill('100% 飽和度', 12, 18, 'left');
+      drawPill('70% 飽和度', 12, H - 44, 'left');
+
+      const sEl = document.getElementById('curveS');
+      const mEl = document.getElementById('curveM');
+      const lEl = document.getElementById('curveL');
+      const aM = document.getElementById('areaM');
+      const aL = document.getElementById('areaL');
+      const dM = document.getElementById('dotM');
+      const dL = document.getElementById('dotL');
+      const noL = currentFilter === 'protanopia';
+      const noM = currentFilter === 'deuteranopia';
+      lEl.setAttribute('stroke-opacity', noL ? '0.20' : '1');
+      lEl.setAttribute('stroke-dasharray', noL ? '6 5' : '');
+      aL.setAttribute('fill-opacity', noL ? '0.05' : '1');
+      dL.setAttribute('opacity', noL ? '0.22' : '1');
+      mEl.setAttribute('stroke-opacity', noM ? '0.20' : '1');
+      mEl.setAttribute('stroke-dasharray', noM ? '6 5' : '');
+      aM.setAttribute('fill-opacity', noM ? '0.05' : '1');
+      dM.setAttribute('opacity', noM ? '0.22' : '1');
+      sEl.setAttribute('stroke-opacity', '1');
+
+      const notes = {
+        normal: '正常三色覺：視網膜同時具備 S、M、L 三類視錐細胞，可清晰分辨紅與橙黃色差。白點 = 你判定為「紅色」；黑點 = 「非紅色」。',
+        protanopia: '紅盲 (Protanopia)：缺乏 L（紅）視錐細胞（圖中虛線），紅色長波光無法有效刺激，紅與橙／黃顯得暗沉且高度相近。',
+        deuteranopia: '綠盲 (Deuteranopia)：缺乏 M（綠）視錐細胞（圖中虛線），紅—橙—綠區間缺乏對比信號，呈現相似的黃褐調。'
+      };
+      document.getElementById('filterNote').textContent = notes[currentFilter];
+    }
+
+    function showResults() {
+      document.getElementById('gameArea').classList.add('hidden');
+      document.getElementById('results').classList.remove('hidden');
+      const redTests = tests.filter(t => t.isRed);
+      const hues = redTests.map(t => t.hue);
+      const range = hues.length >= 2 ? Math.round(Math.max(...hues) - Math.min(...hues)) : 0;
+      document.getElementById('totalTests').textContent = String(tests.length);
+      document.getElementById('redCount').textContent = String(redTests.length);
+      document.getElementById('redRange').textContent = `${range}°`;
+      document.getElementById('redAreaPct').textContent = `${Math.round((redTests.length / tests.length) * 100)}%`;
+      drawMap();
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+        drawMap();
+      });
+    });
+
+    document.getElementById('startButton').onclick = startTest;
+    document.getElementById('yesBtn').onclick = () => answer(true);
+    document.getElementById('noBtn').onclick = () => answer(false);
+    document.getElementById('tryAgainBtn').onclick = () => {
+      document.getElementById('results').classList.add('hidden');
+      document.getElementById('gameMenu').classList.remove('hidden');
+    };
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') answer(true);
+      else if (e.key === 'ArrowLeft') answer(false);
+    });
+    let _mapResizeRaf = 0;
+    window.addEventListener('resize', () => {
+      if (document.getElementById('results').classList.contains('hidden') || _mapResizeRaf) return;
+      _mapResizeRaf = requestAnimationFrame(() => { _mapResizeRaf = 0; drawMap(); });
+    });
+  </script>
 </body>
 </html>

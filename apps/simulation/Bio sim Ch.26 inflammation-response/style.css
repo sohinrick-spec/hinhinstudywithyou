@@ -7,6 +7,28 @@
     --highlight: #ffd43b;
     --font-main: 'Outfit', sans-serif;
     --font-zh: 'Noto Sans TC', sans-serif;
+    --viz-sky-top: #101724;
+    --viz-sky-bot: #1a2433;
+    --viz-epi-top: #b88464;
+    --viz-epi-mid: #9e6b4e;
+    --viz-epi-bot: #7d4f38;
+    --viz-tis-top: #352329;
+    --viz-tis-mid: #271d26;
+    --viz-tis-bot: #1e1824;
+    --viz-sub-bot: #16121c;
+    --viz-fiber: #f4c2b2;
+}
+html:not(.dark) {
+    --viz-sky-top: #e8f1f5;
+    --viz-sky-bot: #f5f9fb;
+    --viz-epi-top: #fde8d6;
+    --viz-epi-mid: #f5cda9;
+    --viz-epi-bot: #e6ab82;
+    --viz-tis-top: #fcebe4;
+    --viz-tis-mid: #f6dcd2;
+    --viz-tis-bot: #ecc8bc;
+    --viz-sub-bot: #e0b6aa;
+    --viz-fiber: #b06d5c;
 }
 
 * {
@@ -78,15 +100,31 @@ main {
 }
 
 .visualization-container {
-    background: #13141f;
+    background: var(--viz-sub-bot);
     border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.28);
     overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
     position: relative;
     /* Ensure it takes full width of its grid cell */
     width: 100%;
 }
+html:not(.dark) .visualization-container {
+    border-color: #cddcdf;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+}
+
+/* SVG label WCAG AA contrast for both light & dark modes */
+.viz-lbl-epi { fill: #f8fafc; paint-order: stroke; stroke: rgba(67, 20, 7, 0.65); stroke-width: 3px; stroke-linejoin: round; }
+.viz-lbl-tissue { fill: #f8fafc; paint-order: stroke; stroke: rgba(24, 14, 24, 0.72); stroke-width: 3.5px; stroke-linejoin: round; }
+.viz-lbl-vessel { fill: #ffe3e3; paint-order: stroke; stroke: rgba(69, 10, 10, 0.78); stroke-width: 3.5px; stroke-linejoin: round; }
+.viz-lbl-nerve { fill: #fef08a; paint-order: stroke; stroke: rgba(24, 14, 24, 0.78); stroke-width: 3.5px; stroke-linejoin: round; }
+.viz-lbl-mast { fill: #f5d0fe; paint-order: stroke; stroke: rgba(46, 16, 101, 0.8); stroke-width: 3px; stroke-linejoin: round; }
+
+html:not(.dark) .viz-lbl-epi { fill: #451a03; stroke: rgba(255, 248, 240, 0.88); }
+html:not(.dark) .viz-lbl-tissue { fill: #4a151b; stroke: rgba(255, 245, 240, 0.92); }
+html:not(.dark) .viz-lbl-nerve { fill: #713f12; stroke: rgba(255, 251, 235, 0.92); }
+html:not(.dark) .viz-lbl-mast { fill: #4c1d95; stroke: rgba(250, 245, 255, 0.92); }
 
 svg {
     width: 100%;
@@ -132,10 +170,33 @@ svg {
 }
 
 .stage-btn.active {
-    background: linear-gradient(90deg, rgba(255,107,107,0.2), transparent);
+    background: linear-gradient(90deg, rgba(255,107,107,0.28), rgba(255,107,107,0.06));
     border-left: 4px solid var(--accent-color);
     color: #fff;
 }
+.stage-btn b { display: block; font-size: 0.96rem; }
+.stage-btn small { display: block; font-size: 0.78rem; opacity: 0.85; margin-top: 2px; }
+.slider-group { display: flex; flex-direction: column; gap: 4px; font-size: 0.88rem; }
+.slider-group label { display: flex; justify-content: space-between; font-weight: 600; }
+.slider-group input[type="range"] { width: 100%; accent-color: var(--accent-color); cursor: pointer; }
+.histamine-meter { padding: 10px 12px; border-radius: 10px; background: rgba(255,107,107,0.12); border: 1px solid rgba(255,107,107,0.3); font-size: 0.82rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+.meter-track { width: 100%; height: 8px; border-radius: 99px; background: rgba(148,163,184,0.25); overflow: hidden; }
+.meter-fill { height: 100%; width: 60%; background: linear-gradient(90deg, #fbbf24, #ef4444); transition: width 0.2s ease; }
+.cascade-cards { display: flex; flex-direction: column; gap: 8px; }
+html:not(.dark) body { background-color: #f3f7f8 !important; color: #162b30 !important; }
+html:not(.dark) h1 { background: linear-gradient(45deg, #b91c1c, #b45309) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; }
+html:not(.dark) .subtitle { color: #334155 !important; -webkit-text-fill-color: #334155 !important; }
+html:not(.dark) .description { color: #475569 !important; }
+html:not(.dark) .histamine-meter { background: #fff1f2 !important; border-color: #fda4af !important; color: #881337 !important; }
+html:not(.dark) .stage-buttons, html:not(.dark) .info-card { background: #ffffff !important; border-color: #d6e2e4 !important; color: #162b30 !important; }
+html:not(.dark) .stage-btn { background: #f2f7f8 !important; color: #162b30 !important; border-color: #cddcdf !important; }
+html:not(.dark) .stage-btn.active { background: #fee2e2 !important; color: #991b1b !important; border-left-color: #dc2626 !important; }
+html:not(.dark) .mechanism-box { background: #fef9c3 !important; color: #451a03 !important; border-left-color: #ca8a04 !important; }
+html:not(.dark) .mechanism-box h3 { color: #92400e !important; }
+html:not(.dark) .mechanism-box p, html:not(.dark) .info-card p { color: #334155 !important; }
+html.dark .stage-buttons, html.dark .info-card { background: #14232c !important; border-color: #2b414b !important; color: #edf6f7 !important; }
+html.dark .stage-btn { background: #1a2c36 !important; color: #edf6f7 !important; border-color: #35505c !important; }
+html.dark .stage-btn.active { background: rgba(239,68,68,0.25) !important; color: #fecaca !important; border-left-color: #f87171 !important; }
 
 .info-card {
     background: var(--card-bg);

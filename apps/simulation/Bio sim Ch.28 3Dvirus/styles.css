@@ -1,98 +1,283 @@
+* { box-sizing: border-box; }
+
 body {
     margin: 0;
-    overflow: hidden; /* Prevent scrollbars */
+    overflow: hidden;
+    background-color: #e9f1f4;
+    font-family: "Noto Sans TC", "PingFang HK", system-ui, sans-serif;
+}
+
+html.dark body {
+    background-color: #0a131f;
 }
 
 canvas {
-    display: block; /* Remove default inline spacing */
-    position: absolute;
+    display: block;
+    position: fixed;
+    inset: 0;
     z-index: 1;
 }
 
-#controls {
+#hud {
     position: fixed;
-    top: 10px;
-    left: 10px;
-    z-index: 100;
-    background: rgba(255, 255, 255, 0.7);
-    padding: 5px;
-    border-radius: 5px;
-}
-
-#controls button {
-    margin: 2px;
-    padding: 5px 10px;
-    cursor: pointer;
-}
-
-/* Create a flex container for sliders */
-.sliders-group {
-    position: fixed;
-    top: 70px;
-    left: 10px;
+    top: calc(var(--hinhin-bar-h, 38px) + 12px);
+    left: 14px;
     z-index: 100;
     display: flex;
-    gap: 20px;
+    flex-direction: column;
+    gap: 8px;
+    max-width: calc(100vw - 28px);
+}
+
+.panel-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: fit-content;
+    max-width: 100%;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.84), rgba(241, 247, 249, 0.72));
+    color: #162a2c;
+    padding: 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 76, 92, 0.16);
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    box-shadow: 0 10px 28px rgba(15, 41, 48, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.panel-row button {
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.32);
+    background: rgba(241, 245, 249, 0.8);
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+
+.panel-row button:hover:not(:disabled) {
+    background: rgba(226, 238, 242, 0.95);
+    border-color: rgba(15, 118, 110, 0.45);
+}
+
+.panel-row button:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.panel-row button.active {
+    background: linear-gradient(135deg, #0d9488, #0f766e);
+    border-color: rgba(15, 118, 110, 0.85);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.panel-row button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.sliders-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .slider-container {
-    background: rgba(255, 255, 255, 0.7);
-    padding: 5px;
-    border-radius: 5px;
-    width: 100px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.84), rgba(241, 247, 249, 0.72));
+    color: #162a2c;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(15, 76, 92, 0.16);
+    width: 158px;
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    box-shadow: 0 8px 24px rgba(15, 41, 48, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.slider-container label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #0f3a44;
+    margin-bottom: 4px;
 }
 
 .slider-container input[type="range"] {
     width: 100%;
+    accent-color: #0f766e;
+    cursor: pointer;
 }
 
-/* Target the label elements specifically within the slider containers */
-.slider-container label {
-    font-size: 12px; /* 將 16px 改成你想要的大小，例如 12px, 1.2em, etc. */
-    /* 你也可以添加其他字體樣式 */
-    /* font-weight: bold; */
-    /* color: #333; */
+#infoCard {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    z-index: 100;
+    width: min(320px, calc(100vw - 28px));
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.88), rgba(241, 248, 250, 0.78));
+    color: #162a2c;
+    border: 1px solid rgba(15, 76, 92, 0.18);
+    border-radius: 16px;
+    padding: 13px 15px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    backdrop-filter: blur(16px) saturate(155%);
+    -webkit-backdrop-filter: blur(16px) saturate(155%);
+    box-shadow: 0 14px 36px rgba(15, 41, 48, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+#infoCard h2 {
+    margin: 0 0 5px;
+    font-size: 14px;
+    color: #0f4c5c;
+    letter-spacing: 0.01em;
+}
+
+#infoCard p {
+    margin: 0 0 9px;
+}
+
+.scale-note {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(204, 251, 241, 0.55);
+    border: 1px solid rgba(15, 118, 110, 0.18);
+    border-left: 3px solid #0f766e;
+    font-size: 11.5px;
+    color: #134e4a;
 }
 
 #labels {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    position: fixed;
+    inset: 0;
     pointer-events: none;
-    z-index: 2;
+    z-index: 20;
 }
 
 #lines {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    position: fixed;
+    inset: 0;
     pointer-events: none;
-    z-index: 1;
-    display: none; /* Hide the lines container */
-
+    z-index: 19;
 }
 
 .label {
-    background: rgba(255, 255, 255, 0.8);
-    padding: 5px 10px;
-    border-radius: 4px;
-    border: 1px solid rgba(0, 0, 0, 0.3);
-    pointer-events: none;
-    z-index: 2;
+    background: rgba(255, 255, 255, 0.88);
+    color: #0f2930;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 118, 110, 0.42);
+    font-size: 11.5px;
+    font-weight: 700;
+    pointer-events: auto;
+    cursor: pointer;
     position: absolute;
+    white-space: nowrap;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 4px 14px rgba(15, 41, 48, 0.16);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.label:hover {
+    border-color: #0f766e;
+    box-shadow: 0 6px 18px rgba(15, 118, 110, 0.28);
 }
 
 .label-line {
     position: absolute;
-    height: 5px;
-    background: rgba(255, 255, 0, 0.8);
-    border: 1px solid rgba(0, 0, 0, 0.5);
+    height: 1.5px;
+    background: linear-gradient(90deg, rgba(15, 118, 110, 0.3), rgba(15, 118, 110, 0.8));
     pointer-events: none;
-    z-index: 1;
     transform-origin: 0% 50%;
+}
 
+.label-line::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    transform: translateY(-50%);
+    background: #0f766e;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75);
+}
+
+html.dark .panel-row,
+html.dark .slider-container,
+html.dark #infoCard {
+    background: linear-gradient(155deg, rgba(16, 29, 42, 0.82), rgba(10, 20, 32, 0.72));
+    color: #edf6f7;
+    border-color: rgba(148, 210, 224, 0.24);
+    box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+html.dark .panel-row button {
+    background: rgba(30, 50, 66, 0.75);
+    color: #d8eaee;
+    border-color: rgba(100, 148, 170, 0.32);
+}
+
+html.dark .panel-row button:hover:not(:disabled) {
+    background: rgba(42, 70, 90, 0.88);
+    border-color: rgba(94, 234, 212, 0.45);
+}
+
+html.dark .panel-row button.active {
+    background: linear-gradient(135deg, #0d9488, #0f766e);
+    border-color: rgba(94, 234, 212, 0.55);
+    color: #ffffff;
+    box-shadow: 0 4px 16px rgba(13, 148, 136, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+html.dark .slider-container label {
+    color: #dbeff2;
+}
+
+html.dark .slider-container input[type="range"] {
+    accent-color: #2dd4bf;
+}
+
+html.dark #infoCard h2 {
+    color: #5eead4;
+}
+
+html.dark .scale-note {
+    background: rgba(15, 76, 72, 0.35);
+    border-color: rgba(94, 234, 212, 0.18);
+    border-left-color: #2dd4bf;
+    color: #ccfbf1;
+}
+
+html.dark .label {
+    background: rgba(13, 25, 36, 0.88);
+    color: #ecfeff;
+    border-color: rgba(94, 234, 212, 0.5);
+    box-shadow: 0 6px 18px rgba(2, 6, 23, 0.45);
+}
+
+html.dark .label:hover {
+    border-color: #5eead4;
+    box-shadow: 0 6px 20px rgba(45, 212, 191, 0.32);
+}
+
+html.dark .label-line {
+    background: linear-gradient(90deg, rgba(94, 234, 212, 0.28), rgba(94, 234, 212, 0.85));
+}
+
+html.dark .label-line::after {
+    background: #5eead4;
+    box-shadow: 0 0 0 2px rgba(10, 19, 31, 0.85);
+}
+
+@media (max-width: 640px) {
+    .panel-row {
+        border-radius: 14px;
+    }
 }

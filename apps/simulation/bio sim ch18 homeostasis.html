@@ -411,7 +411,7 @@
   </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
+<link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 <style>
 body .theme-switch { z-index:2147483601 }
 #reg article > .strip:first-child { padding-inline-end:56px }
@@ -958,54 +958,396 @@ function closeModalAndReset() {
 bindEvents();
 </script>
 <style>
-#reg{position:fixed;inset:0;z-index:2147483600;overflow:auto;background:#eff6f4;color:#163b39;font:16px/1.55 system-ui;padding:clamp(12px,4vw,50px);text-align:left}
-#reg[hidden]{display:none}#reg article{margin:auto;max-width:1000px}#reg h1{font-size:clamp(23px,4vw,34px);margin:8px 0}#reg button,#reg select{border:1px solid #b6d2cf;background:white;color:#14635e;border-radius:12px;padding:11px;font:inherit;cursor:pointer;margin:3px}
-#reg .on{background:#086859;color:white}#reg .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:15px 0}
-#reg .tile,#reg .plot{border-radius:16px;background:white;padding:14px}#reg .tile b{font-size:24px;display:block}
-#reg svg{display:block;width:100%;max-height:340px}#reg small{font-size:13px;color:#486563}
-#reg .strip{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center}
+#reg{position:fixed;inset:0;z-index:2147483600;overflow:auto;background:radial-gradient(ellipse at 20% 0%,#e6f4f1 0%,#eff6f4 45%,#eaf1f6 100%);color:#163b39;font:15px/1.55 "Noto Sans TC","IBM Plex Sans",system-ui,sans-serif;padding:clamp(12px,3vw,28px);text-align:left}
+html.has-hinhin-sim-bar #reg{top:var(--hinhin-bar-h,38px)}
+html.dark #reg{background:radial-gradient(ellipse at 20% 0%,#122530 0%,#0c151c 50%,#091118 100%);color:#edf6f7}
+#reg[hidden]{display:none}
+#reg article{margin:auto;max-width:1100px}
+#reg h1{font-size:clamp(21px,3vw,28px);margin:6px 0 10px;letter-spacing:-0.01em}
+#reg button,#reg select{border:1px solid #9abdb8;background:#fff;color:#0f514c;border-radius:10px;padding:8px 13px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;margin:2px;transition:transform .12s ease,box-shadow .15s ease,border-color .15s ease,filter .15s ease;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+#reg button:hover,#reg select:hover{border-color:#0d9488;transform:translateY(-1px)}
+html.dark #reg button:not(.on):not(.inj),html.dark #reg select{background:#182b36;color:#edf6f7;border-color:#33505e;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+#reg button.on{background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff;border-color:#0f766e;box-shadow:0 3px 10px rgba(13,148,136,.28)}
+#reg button.inj{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border-color:#1e40af;box-shadow:0 3px 10px rgba(37,99,235,.28)}
+#reg button.inj:hover{filter:brightness(1.08)}
+#reg .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}
+#reg .tile,#reg .plot,#reg .org-card{border-radius:14px;background:rgba(255,255,255,.94);border:1px solid #cce0dc;padding:13px 14px;box-shadow:0 4px 16px rgba(15,35,42,.05)}
+html.dark #reg .tile,html.dark #reg .plot,html.dark #reg .org-card{background:linear-gradient(180deg,#162731 0%,#12212a 100%);border-color:#28414d;color:#edf6f7;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+#reg .tile{position:relative;overflow:hidden}
+#reg .tile b{font-size:22px;display:block;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:-0.02em;margin-top:2px}
+#reg .tile small{display:block;font-size:11.5px;color:#526b69;margin-top:2px}
+html.dark #reg .tile small{color:#9eb6be}
+#reg .viz-row{display:grid;grid-template-columns:1.58fr 1fr;gap:12px;align-items:stretch}
+#reg svg{display:block;width:100%;height:auto}
+#reg small{font-size:12.5px;color:#486563}
+html.dark #reg small{color:#9eb6be}
+#reg .strip{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:8px}
+#reg .gluco-warn{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:#fee2e2;border:1px solid #fca5a5;color:#b91c1c;font-weight:700;font-size:12px}
+html.dark #reg .gluco-warn{background:rgba(220,38,38,.2);border-color:rgba(248,113,113,.45);color:#fca5a5}
+#reg .flow-dash{animation:flowDash 1.1s linear infinite}
+@keyframes flowDash{to{stroke-dashoffset:-16}}
+@media(max-width:860px){#reg .viz-row{grid-template-columns:1fr}}
 </style>
 <div id="reg"><article>
-<div class="strip"><strong>CH 18　/　恆常性</strong><button id="arcade">切換至節奏遊戲 ↗</button></div>
-<h1>血糖如何回復平衡？</h1>
-<div class="strip"><select aria-label="生理模式" id="caseG"><option>正常負反饋</option><option>胰島素分泌減少</option><option>細胞對胰島素的反應降低</option></select><small>轉換模式會重新開始</small></div>
-<div class="tiles" id="tilesG"></div><div class="plot"><svg viewBox="0 0 720 264" id="traceG" role="img" aria-label="最近 180 分鐘的相對指數"></svg>
-<div class="strip"><strong id="timeG"></strong><span>相對指數　·　虛擬時間（分鐘）</span></div></div>
-<div style="margin:12px 0"><button class="on" id="playG">▶ 開始</button><button id="mealG">＋ 進食一餐</button><button id="moveG">運動 20 分鐘</button><button id="stepG">前進 10 分鐘</button><button id="resetG">重設</button></div>
-<p id="whyG"></p><small>教學模型以 100 為血糖參考線，其他指數各用獨立的相對尺度。曲線可比較變化時間和方向。數字並非臨床量度或治療建議。</small>
+<div class="strip"><strong>CH 18　/　恆常性 · 血糖負反饋調節</strong><button id="arcade">切換至節奏遊戲 ↗</button></div>
+<h1>血糖如何回復平衡？（含一型／二型糖尿病與糖尿閾值）</h1>
+<div class="strip">
+  <select aria-label="生理模式" id="caseG">
+    <option value="0">正常負反饋</option>
+    <option value="1">一型糖尿病 (Type 1 — 缺乏胰島素)</option>
+    <option value="2">二型糖尿病 (Type 2 — 胰島素阻抗)</option>
+  </select>
+  <small id="modeHintG">雙 Y 軸：左軸血糖 (mg/dL / mmol/L)｜右軸激素 (μU/mL 或相對單位)</small>
+</div>
+<div class="tiles" id="tilesG"></div>
+<div class="viz-row">
+  <div class="plot">
+    <svg viewBox="0 0 700 300" id="traceG" role="img" aria-label="雙 Y 軸血糖與激素變化圖"></svg>
+    <div class="strip" style="margin-top:4px"><strong id="timeG"></strong><span id="statusTagG"></span></div>
+  </div>
+  <div class="org-card">
+    <strong style="font-size:13.5px;display:block;margin-bottom:6px">負反饋器官連動：胰島 α/β 細胞 ↔ 肝臟</strong>
+    <svg viewBox="0 0 320 275" id="organSvgG" role="img" aria-label="胰臟與肝臟血糖調節示意圖"></svg>
+  </div>
+</div>
+<div style="margin:12px 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px">
+  <button class="on" id="playG">▶ 開始</button>
+  <button id="mealG">＋ 進食一餐 (含碳水化合物)</button>
+  <button id="moveG">🏃 運動 20 分鐘 (非胰島素攝取)</button>
+  <button class="inj" id="injG">💉 注射胰島素</button>
+  <button id="stepG">前進 10 分鐘</button>
+  <button id="resetG">↺ 重設</button>
+</div>
+<p id="whyG" style="font-size:14px;margin:6px 0"></p>
+<small>註：模型包含基礎耗糖（腦/紅血球）、胰島素依賴型 GLUT4 攝取、運動非胰島素攝取、肝糖合成/分解及腎閾值（&gt;180 mg/dL 出現<strong>糖尿</strong>）。教學數值供概念比較，並非臨床治療指示。</small>
 </article></div>
 <script>
 (()=>{
-const el=x=>document.getElementById(x),names=['血糖','胰島素','胰高血糖素','肝糖貯量'],colors=['#09655f','#99541b','#93408d','#345cca']
+const el=x=>document.getElementById(x)
+const colors=['#0d9488','#2563eb','#9333ea','#d97706']
 let state,series,running=false
+
+// Realistic glucose kinetics without fake insulin-independent clamp!
 function stepG(s,mode){
- const absorbed=s.food*.055, use=s.run>0?1.05:0, excess=s.g-100
- const ins=s.i+.23*(Math.min(155,Math.max(0,16+excess*3))*(mode===1?.25:1)-s.i)
- const gluc=s.a+.24*(Math.max(0,14-excess*3)-s.a)
- const action=ins*(mode===2?.32:1)
- const store=Math.min(160-s.l,Math.max(0,action-16)*.021)
- const release=Math.min(s.l,Math.max(0,gluc-14)*.046)
- return {t:s.t+1,g:Math.max(1,s.g+absorbed-use-.028*excess-.026*(action-16)+release-store),i:ins,a:gluc,l:s.l+store-release,food:s.food-absorbed,run:Math.max(0,s.run-1)}
+  const absorbed = s.food * 0.065; // gut carbohydrate absorption (mg/dL per min)
+  const brainBasal = 0.42; // insulin-independent basal uptake (brain, RBCs)
+  const exerciseUptake = s.run > 0 ? 1.55 : 0; // contraction-stimulated GLUT4 (insulin-independent!)
+  const dev = s.g - 90; // deviation from fasting setpoint 90 mg/dL (5.0 mmol/L)
+
+  // Endogenous insulin secretion by pancreatic beta cells
+  const betaTarget = mode === 1
+    ? Math.max(0.5, (10 + Math.max(0, dev) * 1.1) * 0.04) // Type 1: autoimmune beta-cell loss -> almost zero insulin!
+    : Math.min(120, Math.max(2, 10 + dev * 1.05));        // Normal & Type 2 (hypersecretion compensates)
+  const endoIns = s.endoIns + 0.20 * (betaTarget - s.endoIns);
+  // Exogenous injected insulin decays exponentially
+  const exoIns = s.exoIns * 0.965;
+  const totalIns = endoIns + exoIns;
+
+  // Glucagon secretion by pancreatic alpha cells (suppressed when glucose high)
+  const alphaTarget = Math.min(90, Math.max(5, 18 - dev * 0.95));
+  const gluc = s.a + 0.20 * (alphaTarget - s.a);
+
+  // Insulin sensitivity: Type 2 has marked insulin resistance (0.28x action)
+  const sens = mode === 2 ? 0.28 : 1.0;
+  const insAction = totalIns * sens;
+
+  // GLUT4 tissue uptake + hepatic glycogenesis (glucose -> glycogen)
+  const glut4Uptake = Math.max(0, insAction - 3) * 0.085 * (s.g / 90);
+  const store = Math.min(180 - s.l, Math.max(0, insAction - 8) * 0.045 * (s.g > 85 ? 1 : 0.25));
+
+  // Hepatic glycogenolysis (glycogen -> glucose) + basal hepatic output
+  const release = Math.min(s.l, 0.36 + Math.max(0, gluc - 14) * 0.075);
+
+  // Renal threshold (>180 mg/dL -> glucosuria excretion in urine!)
+  const renalLoss = s.g > 180 ? (s.g - 180) * 0.048 : 0;
+
+  const nextG = Math.max(32, Math.min(420, s.g + absorbed + release - brainBasal - exerciseUptake - glut4Uptake - store - renalLoss));
+  return {
+    t: s.t + 1,
+    g: nextG,
+    endoIns,
+    exoIns,
+    i: totalIns,
+    a: gluc,
+    l: Math.max(0, Math.min(180, s.l + store - release)),
+    food: Math.max(0, s.food - absorbed),
+    run: Math.max(0, s.run - 1),
+    renal: renalLoss
+  };
 }
+
+function drawOrganDiagram(r, mode){
+  const svg = el('organSvgG');
+  const isHigh = r.g > 110, isLow = r.g < 70;
+  const insActive = r.i > 16;
+  const glucActive = r.a > 24;
+  const storing = insActive && r.g >= 95;
+  const releasing = glucActive || r.g < 85;
+  const renalHit = r.g > 180;
+  const dark = document.documentElement.classList.contains('dark');
+  const ink = dark ? '#edf6f7' : '#0f172a';
+  const mut = dark ? '#9eb6be' : '#475569';
+  const boxBg = dark ? '#112029' : '#f5faf9';
+  const cardBg = dark ? '#182c38' : '#ffffff';
+  const betaState = mode === 1 ? 'β細胞受損 (缺胰島素)' : (isHigh ? 'β細胞興奮 → 釋放胰島素' : 'β細胞基礎分泌');
+  const alphaState = isLow ? 'α細胞興奮 → 釋放胰高血糖素' : 'α細胞受抑制';
+  const liverDir = storing ? '葡萄糖 → 肝糖 (貯存)' : (releasing ? '肝糖 → 葡萄糖 (釋放)' : '合成 ⇌ 分解 平衡');
+  const storeColor = storing ? '#3b82f6' : (dark ? '#38515e' : '#cbd5e1');
+  const relColor = releasing ? '#a855f7' : (dark ? '#38515e' : '#cbd5e1');
+  const vesselFill = isHigh ? (dark ? '#45141a' : '#fee2e2') : isLow ? (dark ? '#43200f' : '#ffedd5') : (dark ? '#0f2f27' : '#dcfce7');
+  const vesselStroke = isHigh ? '#ef4444' : isLow ? '#f97316' : '#10b981';
+  const vesselTxt = isHigh ? (dark ? '#fca5a5' : '#b91c1c') : isLow ? (dark ? '#fdba74' : '#c2410c') : (dark ? '#6ee7b7' : '#15803d');
+  const glyPct = Math.max(0, Math.min(100, (r.l / 180) * 100));
+  const betaGlow = mode === 1 ? 0.18 : (insActive ? 1 : 0.62);
+  const alphaGlow = glucActive ? 1 : 0.48;
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="org-pancreas" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fde68a"/>
+        <stop offset="52%" stop-color="#f59e0b"/>
+        <stop offset="100%" stop-color="#b45309"/>
+      </linearGradient>
+      <linearGradient id="org-liver" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#e15868"/>
+        <stop offset="48%" stop-color="#a8263b"/>
+        <stop offset="100%" stop-color="#6b1526"/>
+      </linearGradient>
+      <linearGradient id="org-kidney" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${renalHit?'#f87171':'#94a3b8'}"/>
+        <stop offset="100%" stop-color="${renalHit?'#b91c1c':'#475569'}"/>
+      </linearGradient>
+      <filter id="org-shadow" x="-15%" y="-15%" width="130%" height="140%">
+        <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="${dark?'#000000':'#0f172a'}" flood-opacity="${dark?0.45:0.14}"/>
+      </filter>
+      <filter id="org-dot-glow" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="1.8" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <marker id="arr-sense" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 Z" fill="#d97706"/>
+      </marker>
+      <marker id="arr-ins" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M0,1 L9,5 L0,9 Z" fill="${storeColor}"/>
+      </marker>
+      <marker id="arr-glu" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M0,1 L9,5 L0,9 Z" fill="${relColor}"/>
+      </marker>
+      <marker id="arr-fb" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M0,1 L9,5 L0,9 Z" fill="#0284c7"/>
+      </marker>
+    </defs>
+
+    <rect x="0" y="0" width="320" height="275" rx="10" fill="${boxBg}" stroke="${dark?'#263f4c':'#cfe2df'}" stroke-width="1"/>
+
+    <!-- Top Blood Glucose Vessel Capsule -->
+    <g filter="url(#org-shadow)">
+      <rect x="52" y="10" width="216" height="46" rx="23" fill="${vesselFill}" stroke="${vesselStroke}" stroke-width="2"/>
+      <rect x="64" y="14" width="192" height="10" rx="5" fill="rgba(255,255,255,${dark?0.06:0.45})"/>
+    </g>
+    <text x="160" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="${ink}">血液葡萄糖濃度</text>
+    <text x="160" y="46" text-anchor="middle" font-size="13.5" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${vesselTxt}">${r.g.toFixed(0)} mg/dL · ${(r.g/18).toFixed(1)} mmol/L</text>
+
+    <!-- Left Card: Sculpted Golden Pancreas with Glowing α/β Islets -->
+    <rect x="12" y="88" width="128" height="114" rx="11" fill="${cardBg}" stroke="${dark?'#3d3320':'#f3d59b'}" stroke-width="1.4" filter="url(#org-shadow)"/>
+    <text x="76" y="105" text-anchor="middle" font-size="11.5" font-weight="800" fill="${ink}">胰臟（胰島 α / β）</text>
+    <!-- Golden pancreas silhouette -->
+    <path d="M26,129 C22,120 34,113 48,116 C66,118 92,115 114,111 C124,109 128,115 123,121 C116,128 96,133 74,134 C56,135 44,142 33,138 C28,136 28,132 26,129 Z" fill="url(#org-pancreas)" stroke="#b45309" stroke-width="1"/>
+    <!-- Duct line -->
+    <path d="M35,131 Q74,126 118,116" fill="none" stroke="rgba(255,251,235,0.65)" stroke-width="1.3" stroke-linecap="round"/>
+    <!-- Glowing β-cells (blue) & α-cells (purple) clusters -->
+    <g filter="url(#org-dot-glow)">
+      <circle cx="52" cy="126" r="3.4" fill="${mode===1?'#64748b':'#3b82f6'}" opacity="${betaGlow}" stroke="#eff6ff" stroke-width="${mode===1?0.5:0.8}" stroke-dasharray="${mode===1?'2 1':'none'}"/>
+      <circle cx="62" cy="123" r="3" fill="${mode===1?'#64748b':'#2563eb'}" opacity="${betaGlow}"/>
+      <circle cx="71" cy="128" r="2.8" fill="${mode===1?'#64748b':'#60a5fa'}" opacity="${betaGlow}"/>
+      <circle cx="88" cy="122" r="3.3" fill="#a855f7" opacity="${alphaGlow}" stroke="#faf5ff" stroke-width="0.7"/>
+      <circle cx="98" cy="120" r="2.8" fill="#9333ea" opacity="${alphaGlow}"/>
+    </g>
+    <text x="76" y="152" text-anchor="middle" font-size="10.2" font-weight="700" fill="${mode===1?'#94a3b8':'#2563eb'}">● β細胞：${r.endoIns.toFixed(0)} μU/mL</text>
+    <text x="76" y="165" text-anchor="middle" font-size="9" fill="${mut}">${betaState}</text>
+    <text x="76" y="180" text-anchor="middle" font-size="10.2" font-weight="700" fill="#9333ea">● α細胞：${r.a.toFixed(0)} 相對</text>
+    <text x="76" y="193" text-anchor="middle" font-size="9" fill="${mut}">${alphaState}</text>
+
+    <!-- Right Card: Sculpted Shaded Liver Lobes + Glycogen Bar -->
+    <rect x="180" y="88" width="128" height="114" rx="11" fill="${cardBg}" stroke="${dark?'#3d2832':'#e5bfc7'}" stroke-width="1.4" filter="url(#org-shadow)"/>
+    <text x="244" y="105" text-anchor="middle" font-size="11.5" font-weight="800" fill="${ink}">肝臟及肌肉</text>
+    <!-- Two-lobed shaded liver silhouette -->
+    <path d="M202,135 C198,120 212,110 232,112 C243,113 247,118 248,120 C252,114 267,110 278,113 C286,115 289,122 280,126 C268,131 255,134 244,136 C230,139 208,144 202,135 Z" fill="url(#org-liver)" stroke="#7f1d1d" stroke-width="0.9"/>
+    <path d="M214,119 Q228,114 240,119" fill="none" stroke="rgba(255,228,230,0.42)" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M247,118 L244,133" fill="none" stroke="rgba(255,228,230,0.35)" stroke-width="1"/>
+    <!-- Glycogen storage meter bar -->
+    <text x="244" y="151" text-anchor="middle" font-size="10.2" font-weight="700" fill="${ink}">肝糖貯量：${r.l.toFixed(0)} / 180</text>
+    <rect x="196" y="156" width="96" height="6" rx="3" fill="${dark?'#263b47':'#e2e8f0'}"/>
+    <rect x="196" y="156" width="${(0.96*glyPct).toFixed(1)}" height="6" rx="3" fill="#d97706"/>
+    <text x="244" y="176" text-anchor="middle" font-size="9.5" font-weight="700" fill="${storing?'#2563eb':releasing?'#9333ea':mut}">${liverDir}</text>
+    <text x="244" y="191" text-anchor="middle" font-size="8.8" fill="${mode===2?'#f59e0b':r.run>0?'#0d9488':mut}">${mode===2?'⚠ GLUT4 胰島素阻抗':(r.run>0?'🏃 運動攝糖中 (免胰島素)':'葡萄糖 ⇌ 肝糖')}</text>
+
+    <!-- Animated/Crisp Endocrine Feedback Flow Arrows -->
+    <path d="M114,56 Q90,68 78,84" stroke="#d97706" stroke-width="2.1" fill="none" stroke-dasharray="4 4" class="flow-dash" marker-end="url(#arr-sense)"/>
+    <text x="72" y="72" text-anchor="middle" font-size="8.5" font-weight="600" fill="#d97706">感應</text>
+
+    <path d="M140,126 L176,126" stroke="${storeColor}" stroke-width="${storing?2.8:2}" fill="none" stroke-dasharray="${storing?'4 4':'none'}" class="${storing?'flow-dash':''}" marker-end="url(#arr-ins)"/>
+    <text x="160" y="120" text-anchor="middle" font-size="8.2" font-weight="700" fill="${storing?'#2563eb':mut}">胰島素</text>
+
+    <path d="M140,162 L176,162" stroke="${relColor}" stroke-width="${releasing?2.8:2}" fill="none" stroke-dasharray="${releasing?'4 4':'none'}" class="${releasing?'flow-dash':''}" marker-end="url(#arr-glu)"/>
+    <text x="160" y="156" text-anchor="middle" font-size="8.2" font-weight="700" fill="${releasing?'#9333ea':mut}">升糖素</text>
+
+    <path d="M244,86 Q234,68 208,57" stroke="#0284c7" stroke-width="2.1" fill="none" stroke-dasharray="4 4" class="flow-dash" marker-end="url(#arr-fb)"/>
+    <text x="249" y="72" text-anchor="middle" font-size="8.5" font-weight="600" fill="#0284c7">負反饋</text>
+
+    <!-- Bottom Renal Threshold Monitor Card with Kidney Icon -->
+    <rect x="12" y="216" width="296" height="48" rx="10" fill="${renalHit?(dark?'#3e1419':'#fee2e2'):cardBg}" stroke="${renalHit?'#dc2626':(dark?'#2d4a57':'#cbd5e1')}" stroke-width="${renalHit?1.8:1.2}" filter="url(#org-shadow)"/>
+    <g transform="translate(24,225)">
+      <path d="M11,2 C4,2 0,9 1,16 C2,24 8,29 14,27 C17,26 16,21 13,19 C11,17 11,12 14,10 C17,8 17,2 11,2 Z" fill="url(#org-kidney)" stroke="${renalHit?'#fca5a5':'#334155'}" stroke-width="0.9"/>
+      ${renalHit ? `<circle cx="19" cy="14" r="2" fill="#facc15"/><circle cx="24" cy="19" r="1.8" fill="#facc15"/><circle cx="18" cy="24" r="1.6" fill="#fde047"/>` : ''}
+    </g>
+    <text x="172" y="236" text-anchor="middle" font-size="11.2" font-weight="800" fill="${renalHit?(dark?'#fca5a5':'#b91c1c'):ink}">腎臟濾過閾值（180 mg/dL）</text>
+    <text x="172" y="253" text-anchor="middle" font-size="10" font-weight="600" fill="${renalHit?(dark?'#fecaca':'#dc2626'):mut}">${renalHit?`⚠ 出現糖尿！正排出 ${r.renal.toFixed(2)} mg/dL/min`:'全部葡萄糖被腎小管重吸收（無糖尿）'}</text>
+  `;
+}
+
 function render(){
- const r=state,lower=Math.max(0,r.t-180),peak=Math.max(180,...series.map(x=>Math.ceil(x.g/20)*20))
- el('tilesG').innerHTML=names.map((name,i)=>'<div class="tile" style="border-top:4px solid '+colors[i]+'">'+name+'<b style="color:'+colors[i]+'">'+[r.g,r.i,r.a,r.l][i].toFixed(1)+'</b></div>').join('')
- let y=v=>229-207*v/peak,x=t=>48+650*(t-lower)/180
- el('traceG').innerHTML=[0,50,100,150,peak].map(v=>`<path d="M48 ${y(v)}H700" stroke="${v==100?'#699994':'#dee9e5'}" stroke-dasharray="5 3"/><text x="5" y="${y(v)+5}" fill="#395963">${v}</text>`).join('')+[0,45,90,135,180].map(t=>`<text x="${x(lower+t)}" y="255" text-anchor="middle" fill="#395963">${lower+t}</text>`).join('')+['g','i','a','l'].map((k,i)=>`<polyline fill="none" stroke="${colors[i]}" stroke-width="3" points="${series.map(p=>x(p.t)+','+y(p[k])).join(' ')}"/><circle cx="${x(r.t)}" cy="${y(r[k])}" r="4" fill="${colors[i]}"/>`).join('')
- el('playG').textContent=running?'Ⅱ 暫停':'▶ 播放'
- el('timeG').textContent='第 '+r.t+' 分鐘'+(r.run?' · 運動尚餘 '+r.run+' 分鐘':'')+(r.food>1?' · 消化吸收中':'')
- el('whyG').textContent=(r.g>103?'血糖偏高 → 胰島素分泌受刺激，促進細胞攝取葡萄糖及合成肝糖。':r.g<97?'血糖偏低 → 胰高血糖素增加，促進肝糖分解，肝臟釋放葡萄糖。':'血糖接近參考值。試比較進食與運動後兩種激素的變化。')+['',' 相同刺激下，分泌量較少。',' 相同胰島素水平下，細胞反應較弱。'][el('caseG').selectedIndex]
+  const r = state, mode = el('caseG').selectedIndex;
+  const lower = Math.max(0, r.t - 180);
+  const gPeak = Math.max(240, Math.ceil(Math.max(...series.map(p => p.g)) / 40) * 40);
+  const hPeak = Math.max(100, Math.ceil(Math.max(...series.map(p => Math.max(p.i, p.a))) / 20) * 20);
+
+  el('tilesG').innerHTML = [
+    { n:'血糖', v:`${r.g.toFixed(0)} mg/dL`, sub:`${(r.g/18).toFixed(1)} mmol/L`, c:colors[0] },
+    { n:'胰島素 (總量)', v:`${r.i.toFixed(1)} μU/mL`, sub:`內源 ${r.endoIns.toFixed(1)} · 外源 ${r.exoIns.toFixed(1)}`, c:colors[1] },
+    { n:'胰高血糖素', v:`${r.a.toFixed(1)}`, sub:'相對單位', c:colors[2] },
+    { n:'肝糖貯量', v:`${r.l.toFixed(0)}`, sub:'上限 180 單位', c:colors[3] }
+  ].map(x => `<div class="tile" style="border-top:3.5px solid ${x.c}"><span style="font-size:12px;font-weight:600;color:var(--text-secondary,#64748b);display:flex;align-items:center;gap:6px"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${x.c}"></i>${x.n}</span><b style="color:${x.c}">${x.v}</b><small>${x.sub}</small></div>`).join('');
+
+  const dark = document.documentElement.classList.contains('dark');
+  const plotBg = dark ? '#0f1c24' : '#f9fcfb';
+  const txtCol = dark ? '#b6c8ce' : '#334155';
+  const gridCol = dark ? '#203642' : '#e2ece9';
+  const padL = 52, padR = 48, padT = 26, padB = 38;
+  const W = 700, H = 300;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const x = t => padL + plotW * (t - lower) / 180;
+  const yG = v => H - padB - plotH * Math.min(gPeak, Math.max(0, v)) / gPeak;
+  const yH = v => H - padB - plotH * Math.min(hPeak, Math.max(0, v)) / hPeak;
+
+  const gTicks = [0, 70, 110, 180, gPeak].filter((v, i, a) => v <= gPeak && a.indexOf(v) === i);
+  const hTicks = [0, Math.round(hPeak / 2), hPeak];
+  const gPts = series.map(p => `${x(p.t).toFixed(1)},${yG(p.g).toFixed(1)}`).join(' ');
+  const iPts = series.map(p => `${x(p.t).toFixed(1)},${yH(p.i).toFixed(1)}`).join(' ');
+  const aPts = series.map(p => `${x(p.t).toFixed(1)},${yH(p.a).toFixed(1)}`).join(' ');
+  const xFirst = x(series[0].t).toFixed(1), xLast = x(r.t).toFixed(1), yBase = (H - padB).toFixed(1);
+  const gArea = `${xFirst},${yBase} ${gPts} ${xLast},${yBase}`;
+  const iArea = `${xFirst},${yBase} ${iPts} ${xLast},${yBase}`;
+  const y180 = yG(180);
+
+  el('traceG').innerHTML = `
+    <defs>
+      <linearGradient id="tg-g-area" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${colors[0]}" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="${colors[0]}" stop-opacity="0.02"/>
+      </linearGradient>
+      <linearGradient id="tg-i-area" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${colors[1]}" stop-opacity="0.16"/>
+        <stop offset="100%" stop-color="${colors[1]}" stop-opacity="0.01"/>
+      </linearGradient>
+      <linearGradient id="tg-renal-zone" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ef4444" stop-opacity="${dark?0.24:0.16}"/>
+        <stop offset="100%" stop-color="#ef4444" stop-opacity="${dark?0.08:0.05}"/>
+      </linearGradient>
+      <clipPath id="tg-above-180">
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${Math.max(0,y180-padT)}"/>
+      </clipPath>
+      <filter id="tg-glow" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="2.5" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    <!-- Plot card surface -->
+    <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" rx="4" fill="${plotBg}" stroke="${gridCol}" stroke-width="1"/>
+
+    <!-- Red renal-threshold warning zone (>180 mg/dL) -->
+    <rect x="${padL}" y="${padT}" width="${plotW}" height="${Math.max(0,y180-padT)}" fill="url(#tg-renal-zone)"/>
+    <text x="${W-padR-8}" y="${padT+14}" text-anchor="end" font-size="10.2" font-weight="700" fill="${dark?'#fca5a5':'#b91c1c'}">▲ 糖尿區 (&gt;180 mg/dL)</text>
+
+    <!-- Normal blood-glucose comfort band (70-110 mg/dL) -->
+    <rect x="${padL}" y="${yG(110)}" width="${plotW}" height="${yG(70)-yG(110)}" fill="${dark?'rgba(16,185,129,0.16)':'rgba(16,185,129,0.13)'}"/>
+    <text x="${padL+8}" y="${yG(90)+3.5}" text-anchor="start" font-size="9.5" font-weight="600" fill="${dark?'#6ee7b7':'#047857'}" opacity="0.82">正常 70–110</text>
+
+    <!-- Vertical subtle time gridlines -->
+    ${[0,45,90,135,180].map(dt => `<path d="M${x(lower+dt)} ${padT}V${H-padB}" stroke="${gridCol}" stroke-width="0.9"/><text x="${x(lower+dt)}" y="${H-16}" text-anchor="middle" font-size="11" font-family="IBM Plex Mono, monospace" fill="${txtCol}">${lower+dt} 分</text>`).join('')}
+
+    <!-- Horizontal gridlines & left Y-axis ticks -->
+    ${gTicks.map(v => `<path d="M${padL} ${yG(v)}H${W-padR}" stroke="${v===180?'#dc2626':gridCol}" stroke-dasharray="${v===180||v===110||v===70?'5 3':'none'}" stroke-width="${v===180?1.6:1}"/>
+      <text x="${padL-7}" y="${yG(v)+4}" text-anchor="end" font-size="10.8" font-family="IBM Plex Mono, monospace" font-weight="${v===180?'700':'500'}" fill="${v===180?(dark?'#f87171':'#dc2626'):txtCol}">${v}</text>`).join('')}
+    <path d="M${padL} ${yG(90)}H${W-padR}" stroke="${colors[0]}" stroke-dasharray="3 4" stroke-width="0.9" opacity="0.45"/>
+
+    <!-- Axis titles & right Y-axis ticks -->
+    <text x="15" y="${padT+plotH/2}" transform="rotate(-90 15 ${padT+plotH/2})" text-anchor="middle" font-size="11" font-weight="700" fill="${colors[0]}">血糖 (mg/dL)</text>
+    ${hTicks.map(v => `<text x="${W-padR+7}" y="${yH(v)+4}" text-anchor="start" font-size="10.8" font-family="IBM Plex Mono, monospace" fill="${colors[1]}">${v}</text>`).join('')}
+    <text x="${W-11}" y="${padT+plotH/2}" transform="rotate(90 ${W-11} ${padT+plotH/2})" text-anchor="middle" font-size="11" font-weight="700" fill="${colors[1]}">激素 (μU/mL)</text>
+
+    <!-- Gradient area tints beneath curves -->
+    <polygon points="${iArea}" fill="url(#tg-i-area)"/>
+    <polygon points="${gArea}" fill="url(#tg-g-area)"/>
+    <!-- Extra red warning tint where blood glucose breaches renal threshold -->
+    <polygon points="${gArea}" fill="rgba(220,38,38,0.16)" clip-path="url(#tg-above-180)"/>
+
+    <!-- Smooth crisp series lines -->
+    <polyline fill="none" stroke="${colors[1]}" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="6 3" points="${iPts}"/>
+    <polyline fill="none" stroke="${colors[2]}" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3" points="${aPts}"/>
+    <polyline fill="none" stroke="${r.g>180?'#ef4444':colors[0]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${gPts}"/>
+
+    <!-- Live glowing point markers -->
+    <g filter="url(#tg-glow)">
+      <circle cx="${x(r.t)}" cy="${yG(r.g)}" r="5" fill="${r.g>180?'#ef4444':colors[0]}" stroke="#fff" stroke-width="1.5"/>
+    </g>
+    <circle cx="${x(r.t)}" cy="${yH(r.i)}" r="3.6" fill="${colors[1]}" stroke="#fff" stroke-width="1"/>
+    <circle cx="${x(r.t)}" cy="${yH(r.a)}" r="3.6" fill="${colors[2]}" stroke="#fff" stroke-width="1"/>
+
+    <!-- Modern legend pills across top -->
+    <rect x="${padL}" y="2" width="96" height="19" rx="9" fill="${dark?'rgba(13,148,136,0.2)':'rgba(13,148,136,0.12)'}"/>
+    <line x1="${padL+8}" y1="11.5" x2="${padL+22}" y2="11.5" stroke="${colors[0]}" stroke-width="2.8" stroke-linecap="round"/>
+    <text x="${padL+27}" y="15" font-size="10.2" font-weight="700" fill="${colors[0]}">血糖 (左軸)</text>
+
+    <rect x="${padL+104}" y="2" width="108" height="19" rx="9" fill="${dark?'rgba(37,99,235,0.2)':'rgba(37,99,235,0.12)'}"/>
+    <line x1="${padL+112}" y1="11.5" x2="${padL+128}" y2="11.5" stroke="${colors[1]}" stroke-width="2.2" stroke-dasharray="4 2"/>
+    <text x="${padL+133}" y="15" font-size="10.2" font-weight="700" fill="${colors[1]}">胰島素 (右軸)</text>
+
+    <rect x="${padL+220}" y="2" width="132" height="19" rx="9" fill="${dark?'rgba(147,51,234,0.2)':'rgba(147,51,234,0.12)'}"/>
+    <line x1="${padL+228}" y1="11.5" x2="${padL+244}" y2="11.5" stroke="${colors[2]}" stroke-width="2" stroke-dasharray="2 2"/>
+    <text x="${padL+249}" y="15" font-size="10.2" font-weight="700" fill="${colors[2]}">胰高血糖素 (右軸)</text>
+  `;
+
+  drawOrganDiagram(r, mode);
+
+  el('playG').textContent = running ? 'Ⅱ 暫停' : '▶ 播放';
+  el('timeG').textContent = `第 ${r.t} 分鐘` + (r.run ? ` · 運動尚餘 ${r.run} 分鐘` : '') + (r.food > 2 ? ' · 消化吸收中' : '');
+  el('statusTagG').innerHTML = r.g > 180 ? '<span class="gluco-warn">⚠ 糖尿 (Glucosuria)</span>' : (r.g >= 70 && r.g <= 110 ? '<span style="color:#16a34a;font-weight:700">✓ 正常範圍 (70–110)</span>' : '');
+
+  const explanations = [
+    r.g > 110 ? '血糖偏高 → 胰島 β 細胞分泌胰島素，經 GLUT4 促進攝糖及肝糖合成（負反饋下降）。'
+              : r.g < 70 ? '血糖偏低 → 胰島 α 細胞分泌胰高血糖素，促進肝糖分解回升。'
+              : '血糖處於正常範圍 (70–110 mg/dL)。試比較進食、運動後激素變化。',
+    '<b>一型糖尿病：</b>β 細胞被自身免疫破壞，幾乎無內源胰島素。進食後血糖會持續飆升並突破 180 mg/dL 出現<strong>糖尿</strong>，無法單靠自身回復平衡！試按「<b>注射胰島素</b>」或「<b>運動</b>」觀察降糖效果。',
+    '<b>二型糖尿病：</b>胰島素仍分泌偏高，但靶細胞受體阻抗（敏感度僅約 28%），故即使注射同等劑量胰島素，降糖反應亦明顯較一型糖尿病弱。'
+  ];
+  el('whyG').innerHTML = explanations[mode];
 }
+
 function advance(n){while(n--){state=stepG(state,el('caseG').selectedIndex);series.push(state);if(series.length>181)series.shift()}render()}
-function reset(){running=false;state={t:0,g:100,i:16,a:14,l:65,food:0,run:0};series=[state];render()}
+function reset(){running=false;const m=el('caseG').selectedIndex;state={t:0,g:m===1?135:(m===2?120:90),endoIns:m===1?1:10,exoIns:0,i:m===1?1:10,a:18,l:70,food:0,run:0,renal:0};series=[state];render()}
 el('playG').onclick=()=>{running=!running;render()}
 el('stepG').onclick=()=>{running=false;advance(10)}
-el('mealG').onclick=()=>{state.food=Math.min(190,state.food+110);running=true;advance(1)}
+el('mealG').onclick=()=>{state.food=Math.min(260,state.food+120);running=true;advance(1)}
 el('moveG').onclick=()=>{state.run=20;running=true;advance(1)}
+el('injG').onclick=()=>{state.exoIns=Math.min(110,state.exoIns+45);running=true;advance(1)}
 el('resetG').onclick=el('caseG').onchange=reset
 el('arcade').onclick=()=>{running=false;el('reg').hidden=true}
 el('reg').addEventListener('keypress',e=>e.stopPropagation())
-setInterval(()=>{if(running)advance(1)},170);reset()
+new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['class']})
+setInterval(()=>{if(running)advance(1)},170);
+reset()
 })()
 </script>
 </body>

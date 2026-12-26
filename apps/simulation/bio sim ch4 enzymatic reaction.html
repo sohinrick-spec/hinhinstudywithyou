@@ -10,9 +10,9 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-global: #f4f6f9;
+            --bg-global: #f1f5f9;
             --bg-panel: #ffffff;
-            --bg-canvas: #0b111e;
+            --bg-canvas: #070d19;
             --text-primary: #1a2332;
             --text-secondary: #4a5a70;
             --text-muted: #506379;
@@ -22,6 +22,7 @@
             --accent-green: #2e7d32;
             --accent-amber: #e65100;
             --accent-violet: #5e35b1;
+            --panel-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 18px -4px rgba(15, 23, 42, 0.06);
         }
 
         body {
@@ -40,10 +41,26 @@
             font-family: 'IBM Plex Mono', monospace;
         }
 
+        .sim-card {
+            border-radius: 10px;
+            box-shadow: var(--panel-shadow);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
         canvas {
             background-color: var(--bg-canvas);
-            border: 1px solid var(--text-primary);
-            border-radius: 4px;
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            border-radius: 8px;
+            display: block;
+        }
+
+        #simCanvas {
+            box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55), 0 8px 24px -8px rgba(7, 13, 25, 0.45);
+        }
+
+        #energyCanvas, #mmCanvas {
+            border-color: #d4dbe6;
+            border-radius: 6px;
         }
 
         /* 儀表板滑塊美化 */
@@ -55,9 +72,9 @@
         }
 
         input[type="range"]::-webkit-slider-runnable-track {
-            background: #e2e8f0;
-            height: 3px;
-            border-radius: 2px;
+            background: linear-gradient(90deg, #dbe4f0, #cbd5e1);
+            height: 4px;
+            border-radius: 99px;
         }
 
         input[type="range"]::-webkit-slider-thumb {
@@ -65,24 +82,46 @@
             appearance: none;
             margin-top: -5px;
             background-color: var(--accent-primary);
-            height: 13px;
-            width: 13px;
+            height: 14px;
+            width: 14px;
             border-radius: 50%;
-            border: 1px solid #ffffff;
-            transition: transform 0.1s ease;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(25, 118, 210, 0.45);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
         }
 
         input[type="range"]:hover::-webkit-slider-thumb {
-            transform: scale(1.2);
+            transform: scale(1.18);
+            box-shadow: 0 0 0 4px rgba(25, 118, 210, 0.18);
         }
+        html.has-hinhin-sim-bar header { top: var(--hinhin-bar-h, 38px); }
+        html.dark .sim-card { box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28); }
+        html.dark #simCanvas { border-color: #2f5266 !important; }
+        html.dark #energyCanvas, html.dark #mmCanvas { background-color: #101d26 !important; border-color: #36505e !important; }
+        html.dark #enzyme-status-box { background-color: #172832 !important; border-color: #2b414b !important; }
+        html.dark #status-text { color: #d5e4ea !important; }
     </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
+<link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
+<style>
+    html.dark body { background-color: #0c151c !important; color: #edf6f7 !important; }
+    html.dark header { background-color: #14232c !important; border-color: #2b414b !important; }
+    html.dark .border-gray-200, html.dark .border-gray-300 { border-color: #2b414b !important; }
+    html.dark .bg-gray-200 { background-color: #203744 !important; color: #edf6f7 !important; }
+    html.dark #dynamic-legend { background-color: #172832 !important; border-color: #2b414b !important; color: #d5e4ea !important; }
+    html.dark #btn-energy-play, html.dark #btn-energy-pause, html.dark #btn-energy-replay { background-color: #1d303b !important; color: #edf6f7 !important; border-color: #35505c !important; }
+    html.dark #btn-energy-play:hover, html.dark #btn-energy-pause:hover, html.dark #btn-energy-replay:hover { background-color: #2a4656 !important; color: #ffffff !important; }
+    html.dark input[type="range"]::-webkit-slider-runnable-track { background: #324f5e !important; }
+    html.dark #energyCanvas, html.dark #mmCanvas { background-color: #101d26 !important; border-color: #36505e !important; }
+    html.dark #enzyme-status-box { background-color: #172832 !important; border-color: #2b414b !important; color: #edf6f7 !important; }
+    html.dark #status-text { color: #d5e4ea !important; }
+    html.dark input[type="range"]::-webkit-slider-runnable-track { background: linear-gradient(90deg, #27414f, #355768) !important; }
+</style>
 </head>
 <body class="min-h-screen antialiased">
 
-    <header class="border-b border-gray-300 bg-white p-4 sticky top-0 z-50">
+    <header class="border-b border-gray-300 bg-white p-4 sticky top-0 z-50" style="box-shadow: 0 1px 10px rgba(15,23,42,0.05);">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
             <div>
                 <h1 class="text-lg font-bold text-gray-900 flex items-center gap-2 tracking-tight">
@@ -91,12 +130,12 @@
                 <p class="text-xs text-gray-500 mt-0.5">動態模型 · 合成代謝與分解代謝</p>
             </div>
             <div class="flex flex-wrap gap-3">
-                <select id="reaction-mode" onchange="resetSimulation()" class="bg-white border border-gray-300 text-gray-800 rounded-sm px-3 py-1.5 text-xs font-medium focus:outline-none focus:border-blue-600">
-                    <option value="decomposition">✂️ 分解代謝 </option>     
+                <select id="reaction-mode" onchange="resetSimulation()" class="bg-white border border-gray-300 text-gray-800 rounded-md px-3 py-1.5 text-xs font-medium focus:outline-none focus:border-blue-600 shadow-sm">
+                    <option value="decomposition">✂️ 分解代謝 </option>
                     <option value="synthesis">🧩 合成代謝 </option>
                 </select>
-                <button onclick="resetSimulation()" class="bg-red-700 hover:bg-red-800 text-white font-medium py-1.5 px-4 rounded-sm transition text-xs tracking-wide">
-                    🔄 重置實驗
+                <button onclick="resetSimulation()" class="bg-red-700 hover:bg-red-800 text-white font-medium py-1.5 px-4 rounded-md transition text-xs tracking-wide shadow-sm">
+                    🔄 重置新鮮酵素
                 </button>
             </div>
         </div>
@@ -159,35 +198,35 @@ draw()
 })()
 </script>
 <main class="max-w-7xl mx-auto p-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
-        
+
         <div class="lg:col-span-2 flex flex-col gap-4">
-            <div class="relative bg-white p-4 rounded-sm border border-gray-300">
-                
-                <div id="dynamic-legend" class="bg-gray-50 text-[12px] md:text-[12px] font-semibold text-gray-600 p-1.5 rounded-sm border border-gray-200 flex flex-wrap gap-3.5 mb-3 justify-center items-center">
+            <div class="relative bg-white p-4 sim-card border border-gray-300">
+
+                <div id="dynamic-legend" class="bg-gray-50 text-[12px] md:text-[12px] font-semibold text-gray-600 px-3 py-2 rounded-md border border-gray-200 flex flex-wrap gap-x-4 gap-y-1.5 mb-3 justify-center items-center">
                 </div>
-                
+
                 <div class="w-full flex justify-center">
-                    <canvas id="simCanvas" width="1500" height="920" style="width: 750px; height: 460px;" class="w-full max-w-full h-auto"></canvas>
+                    <canvas id="simCanvas" width="750" height="460" style="width: 750px; height: 460px;" class="w-full max-w-full h-auto"></canvas>
                 </div>
             </div>
 
             <div class="grid grid-cols-3 gap-4">
-                <div class="bg-white p-3 rounded-sm border border-gray-300">
+                <div class="bg-white p-3.5 sim-card border border-gray-300">
                     <p class="text-[12px] uppercase font-bold tracking-wider text-gray-400">受質濃度</p>
                     <p id="stat-substrate" class="text-2xl mono-metric text-purple-700 mt-1">0</p>
                 </div>
-                <div class="bg-white p-3 rounded-sm border border-gray-300">
+                <div class="bg-white p-3.5 sim-card border border-gray-300">
                     <p class="text-[12px] uppercase font-bold tracking-wider text-gray-400">已催化生成產物</p>
                     <p id="stat-product" class="text-2xl mono-metric text-green-700 mt-1">0</p>
                 </div>
-                <div class="bg-white p-3 rounded-sm border border-gray-300">
+                <div class="bg-white p-3.5 sim-card border border-gray-300">
                     <p class="text-[12px] uppercase font-bold tracking-wider text-gray-400">實驗耗時</p>
                     <small id="earlyRate" style="font-size:12px"></small><p id="stat-timer" class="text-2xl mono-metric text-blue-700 mt-1">0.0 <span class="text-xs font-normal text-gray-400">s</span></p>
                 </div>
             </div>
         </div>
 
-        <div class="bg-white p-5 rounded-sm border border-gray-300 flex flex-col gap-4">
+        <div class="bg-white p-5 sim-card border border-gray-300 flex flex-col gap-4">
             <div>
                 <h3 class="text-sm font-bold uppercase tracking-wider text-gray-900">🎛️ 變數控制台</h3>
                 <p class="text-xs text-gray-500 mt-0.5">調整影響反應速率的因素</p>
@@ -232,9 +271,33 @@ draw()
                 <input type="range" id="slide-ph" min="2" max="12" step="0.5" value="7.0" class="w-full py-1">
             </div>
 
-            <div id="enzyme-status-box" class="mt-1 p-2.5 bg-gray-50 border border-gray-200 rounded-sm text-xs flex items-center gap-2.5">
+            <div class="flex flex-col gap-1.5 border-t border-gray-200 pt-2">
+                <div class="flex justify-between text-xs items-center">
+                    <label class="text-gray-700 font-medium" for="inhibitor-mode">5. 抑制劑類型</label>
+                    <select id="inhibitor-mode" class="bg-white border border-gray-300 text-gray-800 rounded-sm px-2 py-1 text-xs font-medium">
+                        <option value="none">無抑制劑</option>
+                        <option value="competitive">競爭性抑制劑</option>
+                        <option value="noncompetitive">非競爭性抑制劑</option>
+                    </select>
+                </div>
+                <div class="flex justify-between text-xs">
+                    <label class="text-gray-700 font-medium">抑制劑濃度</label>
+                    <span id="val-inh" class="mono-text text-red-700 font-bold">0</span>
+                </div>
+                <input type="range" id="slide-inh" min="0" max="30" step="1" value="0" class="w-full py-1">
+                <p id="inh-note" class="text-[11px] text-gray-500 leading-snug">競爭性：與受質爭奪活性部位（Vmax 不變、Km 上升）；非競爭性：結合變構部位使活性部位變形（Vmax 下降、Km 不變）。</p>
+            </div>
+
+            <div id="enzyme-status-box" class="mt-1 p-2.5 bg-gray-50 border border-gray-200 rounded-md text-xs flex items-center gap-2.5">
                 <span id="status-indicator" class="w-2.5 h-2.5 rounded-full bg-green-600 flex-shrink-0"></span>
-                <span id="status-text" class="text-gray-600 font-medium">酶結構：活性正常。</span>
+                <span id="status-text" class="text-gray-600 font-medium">酶結構：活性正常（已變性 0%）。</span>
+            </div>
+
+            <div class="border-t border-gray-200 pt-3 flex flex-col gap-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-gray-900">📈 受質濃度 vs 反應速率（V<sub>max</sub> / K<sub>m</sub>）</h4>
+                <div class="w-full bg-gray-50 p-1.5 rounded-md border border-gray-200 flex justify-center">
+                    <canvas id="mmCanvas" width="310" height="125" style="width: 310px; height: 125px;" class="w-full h-auto bg-white border border-gray-200 rounded-md"></canvas>
+                </div>
             </div>
 
             <div class="border-t border-gray-200 pt-3 flex flex-col gap-2">
@@ -243,14 +306,14 @@ draw()
                         <h4 class="text-xs font-bold uppercase tracking-wider text-gray-900 flex items-center gap-1">📊 代謝能量與活化能圖解</h4>
                         <p id="energy-chart-title" class="text-[12px] text-gray-500 mt-0.5">當前：分解反應曲線 (放能)</p>
                     </div>
-                    <div class="flex bg-gray-100 p-0.5 rounded border border-gray-200">
+                    <div class="flex bg-gray-100 p-0.5 rounded-md border border-gray-200">
                         <button id="btn-energy-play" class="hover:bg-white text-gray-700 font-semibold px-1.5 py-0.5 rounded text-[12px] transition-all flex items-center">▶</button>
                         <button id="btn-energy-pause" class="hover:bg-white text-gray-700 font-semibold px-1.5 py-0.5 rounded text-[12px] transition-all flex items-center">❚❚</button>
                         <button id="btn-energy-replay" class="hover:bg-white text-gray-700 font-semibold px-1.5 py-0.5 rounded text-[12px] transition-all flex items-center">🔄</button>
                     </div>
                 </div>
-                <div class="w-full bg-gray-50 p-1.5 rounded-sm border border-gray-200 flex justify-center">
-                    <canvas id="energyCanvas" width="620" height="350" style="width: 310px; height: 175px;" class="w-full h-auto bg-white border border-gray-200 rounded-sm"></canvas>
+                <div class="w-full bg-gray-50 p-1.5 rounded-md border border-gray-200 flex justify-center">
+                    <canvas id="energyCanvas" width="310" height="175" style="width: 310px; height: 175px;" class="w-full h-auto bg-white border border-gray-200 rounded-md"></canvas>
                 </div>
             </div>
 
@@ -260,62 +323,407 @@ draw()
     <script>
         const canvas = document.getElementById('simCanvas');
         const ctx = canvas.getContext('2d');
-        // 初始化主模擬畫面的雙倍高清縮放比例
-        ctx.scale(2, 2);
+
+        function setupRetinaCanvas(el, logicalW, logicalH) {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = Math.round(logicalW * dpr);
+            const targetH = Math.round(logicalH * dpr);
+            if (el.width !== targetW || el.height !== targetH) {
+                el.width = targetW;
+                el.height = targetH;
+            }
+            const c = el.getContext('2d');
+            c.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return c;
+        }
+
+        setupRetinaCanvas(canvas, 750, 460);
 
         let enzymes = [];
-        let substrates = []; 
+        let substrates = [];
         let products = [];
+        let inhibitors = [];
+        let sparkEffects = [];
+
+        // Subtle deterministic microscope field motes for depth
+        const ambientMotes = Array.from({ length: 24 }, (_, i) => ({
+            x: ((i * 137.5) % 720) + 15,
+            y: ((i * 89.3) % 430) + 15,
+            r: 1.1 + (i % 3) * 0.75,
+            vx: ((i % 2 === 0 ? 1 : -1) * (0.08 + (i % 4) * 0.04)),
+            vy: ((i % 3 === 0 ? 1 : -1) * (0.06 + (i % 5) * 0.03)),
+            alpha: 0.05 + (i % 4) * 0.02
+        }));
+
+        function spawnSpark(x, y, color, count) {
+            if (sparkEffects.length > 32) sparkEffects.shift();
+            const dots = [];
+            const n = count || 6;
+            for (let i = 0; i < n; i++) {
+                const a = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.35;
+                dots.push({ a, speed: 0.9 + Math.random() * 1.1, size: 1.2 + Math.random() * 1.2 });
+            }
+            sparkEffects.push({ x, y, color, age: 0, maxAge: 28, dots });
+        }
+
+        function drawMicroscopeBackdrop(temp, nowTs) {
+            const bgGrad = ctx.createRadialGradient(375, 225, 30, 375, 225, 470);
+            bgGrad.addColorStop(0, '#102036');
+            bgGrad.addColorStop(0.58, '#0a1424');
+            bgGrad.addColorStop(1, '#050a13');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, 750, 460);
+
+            // Subtle thermal ambient edge tint
+            if (temp < 20 || temp > 45) {
+                const isHot = temp > 45;
+                const intensity = isHot
+                    ? Math.min(0.18, ((temp - 45) / 30) * 0.18)
+                    : Math.min(0.14, ((20 - temp) / 15) * 0.14);
+                const tGrad = ctx.createRadialGradient(375, 230, 140, 375, 230, 460);
+                tGrad.addColorStop(0, 'rgba(0,0,0,0)');
+                tGrad.addColorStop(1, isHot
+                    ? `rgba(239, 68, 68, ${intensity.toFixed(3)})`
+                    : `rgba(56, 189, 248, ${intensity.toFixed(3)})`);
+                ctx.fillStyle = tGrad;
+                ctx.fillRect(0, 0, 750, 460);
+            }
+
+            // Faint calibrated microscope grid
+            ctx.save();
+            ctx.strokeStyle = 'rgba(125, 211, 252, 0.045)';
+            ctx.lineWidth = 0.75;
+            ctx.beginPath();
+            for (let gx = 40; gx < 750; gx += 40) {
+                ctx.moveTo(gx, 0); ctx.lineTo(gx, 460);
+            }
+            for (let gy = 40; gy < 460; gy += 40) {
+                ctx.moveTo(0, gy); ctx.lineTo(750, gy);
+            }
+            ctx.stroke();
+
+            // Subtle optical eyepiece reticle rings
+            ctx.strokeStyle = 'rgba(125, 211, 252, 0.06)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(375, 230, 145, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([4, 6]);
+            ctx.beginPath();
+            ctx.arc(375, 230, 215, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Ambient bokeh depth motes
+            const pulse = 0.85 + 0.15 * Math.sin(nowTs * 0.0015);
+            for (const m of ambientMotes) {
+                m.x = (m.x + m.vx + 750) % 750;
+                m.y = (m.y + m.vy + 460) % 460;
+                ctx.fillStyle = `rgba(148, 210, 245, ${(m.alpha * pulse).toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawSparkEffects() {
+            for (let i = sparkEffects.length - 1; i >= 0; i--) {
+                const sp = sparkEffects[i];
+                sp.age += 1;
+                if (sp.age >= sp.maxAge) {
+                    sparkEffects.splice(i, 1);
+                    continue;
+                }
+                const p = sp.age / sp.maxAge;
+                const alpha = (1 - p) * (1 - p);
+                const radius = 10 + p * 26;
+                ctx.save();
+                ctx.globalAlpha = alpha * 0.85;
+                ctx.strokeStyle = sp.color;
+                ctx.lineWidth = 1.8 * (1 - p * 0.6);
+                ctx.beginPath();
+                ctx.arc(sp.x, sp.y, radius, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                for (const d of sp.dots) {
+                    const dist = 8 + p * 28 * d.speed;
+                    const dx = sp.x + Math.cos(d.a) * dist;
+                    const dy = sp.y + Math.sin(d.a) * dist;
+                    ctx.beginPath();
+                    ctx.arc(dx, dy, d.size * (1 - p * 0.5), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        function drawRoundedRectPath(c, x, y, w, h, r) {
+            const rr = Math.min(r, w / 2, h / 2);
+            c.beginPath();
+            c.moveTo(x + rr, y);
+            c.lineTo(x + w - rr, y);
+            c.quadraticCurveTo(x + w, y, x + w, y + rr);
+            c.lineTo(x + w, y + h - rr);
+            c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+            c.lineTo(x + rr, y + h);
+            c.quadraticCurveTo(x, y + h, x, y + h - rr);
+            c.lineTo(x, y + rr);
+            c.quadraticCurveTo(x, y, x + rr, y);
+            c.closePath();
+        }
+
+        function drawGlossyMolecule(c, x, y, type, scale) {
+            const sc = scale || 1;
+            c.save();
+            c.translate(x, y);
+            c.scale(sc, sc);
+            if (type === 'S' || type === 'AB') {
+                const grad = c.createRadialGradient(-4, -2.5, 1.2, 0, 0, 14);
+                grad.addColorStop(0, '#f5d0fe');
+                grad.addColorStop(0.42, '#c084fc');
+                grad.addColorStop(0.85, '#9333ea');
+                grad.addColorStop(1, '#581c87');
+                c.shadowColor = 'rgba(192, 132, 252, 0.45)';
+                c.shadowBlur = 7 * sc;
+                c.beginPath();
+                c.ellipse(0, 0, 14, 7.2, 0, 0, Math.PI * 2);
+                c.fillStyle = grad;
+                c.fill();
+                c.shadowBlur = 0;
+                c.strokeStyle = 'rgba(243, 232, 255, 0.55)';
+                c.lineWidth = 0.9;
+                c.stroke();
+                // Specular highlight
+                c.fillStyle = 'rgba(255, 255, 255, 0.52)';
+                c.beginPath();
+                c.ellipse(-4.5, -2.6, 4.6, 1.7, -0.18, 0, Math.PI * 2);
+                c.fill();
+            } else if (type === 'A') {
+                const r = R_SUB_SMALL;
+                const grad = c.createRadialGradient(-2, -3, 1, 0, 1, r + 6);
+                grad.addColorStop(0, '#dcfce7');
+                grad.addColorStop(0.45, '#4ade80');
+                grad.addColorStop(0.85, '#16a34a');
+                grad.addColorStop(1, '#14532d');
+                c.shadowColor = 'rgba(74, 222, 128, 0.45)';
+                c.shadowBlur = 6 * sc;
+                c.beginPath();
+                c.moveTo(0, -r - 3);
+                c.lineTo(r + 3, r + 1.5);
+                c.lineTo(-r - 3, r + 1.5);
+                c.closePath();
+                c.lineJoin = 'round';
+                c.fillStyle = grad;
+                c.fill();
+                c.shadowBlur = 0;
+                c.strokeStyle = 'rgba(220, 252, 231, 0.55)';
+                c.lineWidth = 0.9;
+                c.stroke();
+                c.fillStyle = 'rgba(255, 255, 255, 0.58)';
+                c.beginPath();
+                c.ellipse(-1.4, -2.2, 2.2, 1.2, -0.5, 0, Math.PI * 2);
+                c.fill();
+            } else if (type === 'B') {
+                const r = R_SUB_SMALL;
+                const grad = c.createRadialGradient(-2.5, -2.5, 1, 0, 0, r * 1.7);
+                grad.addColorStop(0, '#fef9c3');
+                grad.addColorStop(0.45, '#facc15');
+                grad.addColorStop(0.85, '#ca8a04');
+                grad.addColorStop(1, '#713f12');
+                c.shadowColor = 'rgba(250, 204, 21, 0.42)';
+                c.shadowBlur = 6 * sc;
+                drawRoundedRectPath(c, -r, -r, r * 2, r * 2, 2.6);
+                c.fillStyle = grad;
+                c.fill();
+                c.shadowBlur = 0;
+                c.strokeStyle = 'rgba(254, 249, 195, 0.58)';
+                c.lineWidth = 0.9;
+                c.stroke();
+                c.fillStyle = 'rgba(255, 255, 255, 0.55)';
+                c.beginPath();
+                c.ellipse(-2.2, -2.4, 2.4, 1.2, -0.3, 0, Math.PI * 2);
+                c.fill();
+            }
+            c.restore();
+        }
 
         let productsCount = 0;
         let startTime = Date.now();
         let activeReaction = 'decomposition';
-        let globalDenatured = false;
+        let denaturedFraction = 0; // irreversible thermal denaturation (0..1)
+        let lastAnimTs = performance.now();
 
         // 幾何尺寸常數 (基於邏輯分辨率 750x460)
-        const R_ENZYME = 20;
+        const R_ENZYME = 21;
         const R_SUB_BIG = 10;
         const R_SUB_SMALL = 6;
+        const R_INH = 6;
 
         let energyProgress = 0;
         let energyPlaying = true;
 
-        function drawHexagonPath(c, x, y, r) {
+        // Temperature activity curve: realistic Q10≈2 rise to 37°C, gradual denaturation >45°C reaching 0 at ≥60°C
+        function tempActivityFactor(temp) {
+            if (temp <= 37) return Math.pow(2, (temp - 37) / 10);
+            if (temp <= 45) return 1.0 - (temp - 37) * 0.015;
+            if (temp >= 60) return 0;
+            // Smooth decline from ~0.88 at 45°C down to 0 at 60°C
+            const t = (temp - 45) / 15;
+            return 0.88 * Math.pow(1 - t, 1.8);
+        }
+
+        function drawEnzymeShape(c, x, y, r, deform, showAllosteric) {
+            // Circular enzyme with a clear complementary active-site notch on the right
+            const notchHalf = 0.52 * (1 - deform * 0.72); // closes/flattens when denatured/warped
+            const notchDepth = r * (0.68 - deform * 0.48);
             c.beginPath();
-            for (let i = 0; i < 6; i++) {
-                let angle = (Math.PI / 3) * i;
-                c.lineTo(x + r * Math.cos(angle), y + r * Math.sin(angle));
+            if (showAllosteric) {
+                // Smooth circular outline with active-site notch on right and indented allosteric pocket on left
+                c.arc(x, y, r, notchHalf, Math.PI - 0.28);
+                c.lineTo(x - r + 6.5, y);
+                c.arc(x, y, r, Math.PI + 0.28, Math.PI * 2 - notchHalf);
+            } else {
+                c.arc(x, y, r, notchHalf, Math.PI * 2 - notchHalf);
             }
+            c.lineTo(x + r - notchDepth, y);
             c.closePath();
+            return { notchHalf, notchDepth };
+        }
+
+        class Inhibitor {
+            constructor(x, y, vx, vy, kind) {
+                this.x = x; this.y = y; this.vx = vx; this.vy = vy;
+                this.kind = kind; // 'competitive' | 'noncompetitive'
+                this.boundTo = null;
+            }
+            update(speedFactor) {
+                if (this.boundTo) {
+                    const e = this.boundTo;
+                    if (this.kind === 'competitive') { this.x = e.x + R_ENZYME * 0.62; this.y = e.y; }
+                    else { this.x = e.x - R_ENZYME * 0.72; this.y = e.y; }
+                    return;
+                }
+                this.x += this.vx * speedFactor;
+                this.y += this.vy * speedFactor;
+                if (this.x - R_INH < 0) { this.x = R_INH; this.vx *= -1; }
+                if (this.x + R_INH > 750) { this.x = 750 - R_INH; this.vx *= -1; }
+                if (this.y - R_INH < 0) { this.y = R_INH; this.vy *= -1; }
+                if (this.y + R_INH > 460) { this.y = 460 - R_INH; this.vy *= -1; }
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                if (this.kind === 'competitive') {
+                    const grad = ctx.createRadialGradient(-2.5, -2, 1, 0, 0, 9.5);
+                    grad.addColorStop(0, '#fecaca');
+                    grad.addColorStop(0.45, '#ef4444');
+                    grad.addColorStop(0.85, '#b91c1c');
+                    grad.addColorStop(1, '#7f1d1d');
+                    ctx.shadowColor = 'rgba(239, 68, 68, 0.5)';
+                    ctx.shadowBlur = 7;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 8.8, 5.4, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    ctx.strokeStyle = 'rgba(254, 202, 202, 0.7)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    // Distinct blocker bar & specular sheen
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(-3.2, -1.6); ctx.lineTo(3.2, 1.6);
+                    ctx.moveTo(3.2, -1.6); ctx.lineTo(-3.2, 1.6);
+                    ctx.stroke();
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+                    ctx.beginPath();
+                    ctx.ellipse(-2.8, -2.2, 2.8, 1, -0.2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    const grad = ctx.createRadialGradient(-2, -2.5, 1, 0, 0, 9);
+                    grad.addColorStop(0, '#fef3c7');
+                    grad.addColorStop(0.42, '#f59e0b');
+                    grad.addColorStop(0.85, '#b45309');
+                    grad.addColorStop(1, '#78350f');
+                    ctx.shadowColor = 'rgba(245, 158, 11, 0.5)';
+                    ctx.shadowBlur = 7;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -7.8);
+                    ctx.lineTo(7.8, 0);
+                    ctx.lineTo(0, 7.8);
+                    ctx.lineTo(-7.8, 0);
+                    ctx.closePath();
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    ctx.strokeStyle = 'rgba(254, 243, 199, 0.72)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    // Faceted diamond top highlight
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+                    ctx.beginPath();
+                    ctx.moveTo(0, -6.4);
+                    ctx.lineTo(3.2, -0.8);
+                    ctx.lineTo(-3.2, -0.8);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
         }
 
         class Enzyme {
-            constructor(x, y, vx, vy) {
+            constructor(x, y, vx, vy, threshold) {
                 this.x = x;
                 this.y = y;
                 this.vx = vx;
                 this.vy = vy;
-                this.status = 'free'; 
+                this.status = 'free';
                 this.timer = 0;
                 this.boundTarget = null;
                 this.boundA = null;
                 this.boundB = null;
+                this.denatureThreshold = threshold; // 0..1
+                this.denatured = false; // IRREVERSIBLE once true
+                this.compInh = null;
+                this.compTimer = 0;
+                this.nonCompInh = null;
+                this.nonCompTimer = 0;
             }
 
-            update(speedFactor, lockTime) {
+            releaseAll() {
+                if (this.boundTarget) { this.boundTarget.isBound = false; this.boundTarget = null; }
+                if (this.boundA) { this.boundA.isBound = false; this.boundA = null; }
+                if (this.boundB) { this.boundB.isBound = false; this.boundB = null; }
+                if (this.compInh) { this.compInh.boundTo = null; this.compInh = null; }
+                if (this.nonCompInh) { this.nonCompInh.boundTo = null; this.nonCompInh = null; }
+                this.status = 'free'; this.timer = 0;
+            }
+
+            update(speedFactor, lockTime, phDeformed) {
                 this.x += this.vx * speedFactor;
                 this.y += this.vy * speedFactor;
                 this.bounceWalls();
 
-                if (globalDenatured) {
-                    this.status = 'free';
-                    this.timer = 0;
-                    if(this.boundTarget) { this.boundTarget.isBound = false; this.boundTarget = null; }
-                    if(this.boundA) { this.boundA.isBound = false; this.boundA = null; }
-                    if(this.boundB) { this.boundB.isBound = false; this.boundB = null; }
+                if (!this.denatured && denaturedFraction >= this.denatureThreshold) {
+                    this.denatured = true;
+                    this.releaseAll();
+                }
+                if (this.denatured || phDeformed) {
+                    if (this.status !== 'free' || this.compInh || this.nonCompInh) this.releaseAll();
                     return;
                 }
-
+                if (this.compInh) {
+                    this.compTimer--;
+                    if (this.compTimer <= 0) { this.compInh.boundTo = null; this.compInh = null; }
+                }
+                if (this.nonCompInh) {
+                    this.nonCompTimer--;
+                    if (this.nonCompTimer <= 0) { this.nonCompInh.boundTo = null; this.nonCompInh = null; }
+                }
                 if (this.status === 'complex') {
                     this.timer += 1;
                     if (this.timer >= lockTime) {
@@ -338,12 +746,14 @@ draw()
                         products.push(new Product(this.x, this.y, Math.random()*2-1, Math.random()*2-1, 'A'));
                         products.push(new Product(this.x, this.y, Math.random()*2-1, Math.random()*2-1, 'B'));
                         productsCount++;
+                        spawnSpark(this.x + 6, this.y, '#34d399', 7);
                     }
                 } else {
                     if (this.boundA && this.boundB) {
                         substrates = substrates.filter(s => s !== this.boundA && s !== this.boundB);
                         products.push(new Product(this.x, this.y, Math.random()*2-1, Math.random()*2-1, 'AB'));
                         productsCount++;
+                        spawnSpark(this.x + 6, this.y, '#c084fc', 7);
                     }
                 }
                 this.status = 'free';
@@ -353,55 +763,166 @@ draw()
                 this.boundB = null;
             }
 
-            draw() {
-                drawHexagonPath(ctx, this.x, this.y, R_ENZYME);
-                if (globalDenatured) {
-                    ctx.fillStyle = '#64748b'; 
+            draw(phDeform) {
+                const inhMode = document.getElementById('inhibitor-mode').value;
+                const showAllo = inhMode === 'noncompetitive';
+                const deform = this.denatured ? 1 : this.nonCompInh ? 0.85 : phDeform;
+
+                // Palette per biological state: [highlight, mid, deep, rim, glow]
+                let pal;
+                if (this.denatured) {
+                    pal = ['#78869a', '#526071', '#334155', '#94a3b8', null];
+                } else if (this.nonCompInh) {
+                    pal = ['#fcd34d', '#d97706', '#78350f', '#fde68a', 'rgba(245, 158, 11, 0.4)'];
+                } else if (this.compInh) {
+                    pal = ['#fca5a5', '#dc2626', '#7f1d1d', '#fecaca', 'rgba(239, 68, 68, 0.42)'];
                 } else if (this.status === 'complex') {
-                    ctx.fillStyle = '#0d9488'; 
+                    pal = ['#5eead4', '#0d9488', '#115e59', '#99f6e4', 'rgba(45, 212, 191, 0.55)'];
                 } else if (this.status === 'has_A' || this.status === 'has_B') {
-                    ctx.fillStyle = '#4f46e5'; 
+                    pal = ['#a5b4fc', '#4f46e5', '#312e81', '#c7d2fe', 'rgba(129, 140, 248, 0.45)'];
                 } else {
-                    ctx.fillStyle = '#2563eb'; 
+                    pal = ['#60a5fa', '#2563eb', '#1e3a8a', '#93c5fd', 'rgba(59, 130, 246, 0.42)'];
                 }
+
+                ctx.save();
+                // Catalysis aura halo when forming enzyme-substrate complex
+                if (!this.denatured && this.status === 'complex') {
+                    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.012);
+                    const halo = ctx.createRadialGradient(this.x, this.y, R_ENZYME * 0.7, this.x, this.y, R_ENZYME + 13 + pulse * 4);
+                    halo.addColorStop(0, 'rgba(45, 212, 191, 0.34)');
+                    halo.addColorStop(0.65, 'rgba(45, 212, 191, 0.12)');
+                    halo.addColorStop(1, 'rgba(45, 212, 191, 0)');
+                    ctx.fillStyle = halo;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, R_ENZYME + 17, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = `rgba(94, 234, 212, ${(0.35 + pulse * 0.3).toFixed(2)})`;
+                    ctx.lineWidth = 1.2;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, R_ENZYME + 5 + pulse * 2.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // 3D radial-shaded enzyme body
+                const { notchHalf, notchDepth } = drawEnzymeShape(ctx, this.x, this.y, R_ENZYME, deform, showAllo);
+                const grad = ctx.createRadialGradient(
+                    this.x - R_ENZYME * 0.34, this.y - R_ENZYME * 0.34, R_ENZYME * 0.12,
+                    this.x, this.y, R_ENZYME * 1.08
+                );
+                grad.addColorStop(0, pal[0]);
+                grad.addColorStop(0.55, pal[1]);
+                grad.addColorStop(1, pal[2]);
+
+                if (pal[4]) {
+                    ctx.shadowColor = pal[4];
+                    ctx.shadowBlur = this.status === 'complex' ? 14 : 9;
+                }
+                ctx.fillStyle = grad;
                 ctx.fill();
-                ctx.strokeStyle = '#0f172a';
-                ctx.lineWidth = 1.5;
+                ctx.shadowBlur = 0;
+
+                ctx.strokeStyle = this.denatured ? 'rgba(148, 163, 184, 0.45)' : 'rgba(15, 23, 42, 0.72)';
+                ctx.lineWidth = 1.4;
                 ctx.stroke();
 
-                if (!globalDenatured && this.status === 'complex') {
+                // Glossy top-left highlight crescent & glowing active-site rim for intact enzymes
+                if (!this.denatured) {
                     ctx.save();
-                    ctx.globalAlpha = 0.85;
-                    if (activeReaction === 'decomposition') {
-                        ctx.fillStyle = '#c084fc';
-                        ctx.beginPath();
-                        ctx.ellipse(this.x, this.y, 11, 6, 0, 0, Math.PI * 2);
-                        ctx.fill();
-                    } else {
-                        ctx.fillStyle = '#4ade80';
-                        ctx.beginPath();
-                        ctx.moveTo(this.x - 5, this.y - 5);
-                        ctx.lineTo(this.x, this.y + 4);
-                        ctx.lineTo(this.x - 10, this.y + 4);
-                        ctx.closePath();
-                        ctx.fill();
-
-                        ctx.fillStyle = '#facc15';
-                        ctx.fillRect(this.x + 2, this.y - 4, 7, 7);
-                    }
-                    ctx.restore();
-                } else if (!globalDenatured && this.status === 'has_A') {
-                    ctx.fillStyle = '#4ade80';
+                    drawEnzymeShape(ctx, this.x, this.y, R_ENZYME - 1, deform, showAllo);
+                    ctx.clip();
+                    const gloss = ctx.createRadialGradient(
+                        this.x - 8, this.y - 9, 1,
+                        this.x - 6, this.y - 7, 13
+                    );
+                    gloss.addColorStop(0, 'rgba(255, 255, 255, 0.48)');
+                    gloss.addColorStop(0.55, 'rgba(255, 255, 255, 0.12)');
+                    gloss.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                    ctx.fillStyle = gloss;
                     ctx.beginPath();
-                    ctx.moveTo(this.x, this.y - 5);
-                    ctx.lineTo(this.x + 5, this.y + 5);
-                    ctx.lineTo(this.x - 5, this.y + 5);
-                    ctx.closePath();
+                    ctx.ellipse(this.x - 7, this.y - 8, 11, 6.5, -0.55, 0, Math.PI * 2);
                     ctx.fill();
-                } else if (!globalDenatured && this.status === 'has_B') {
-                    ctx.fillStyle = '#facc15';
-                    ctx.fillRect(this.x - 4, this.y - 4, 8, 8);
+                    ctx.restore();
+
+                    // Luminous active-site notch highlight
+                    const tipX = this.x + R_ENZYME - notchDepth;
+                    const topX = this.x + R_ENZYME * Math.cos(-notchHalf);
+                    const topY = this.y + R_ENZYME * Math.sin(-notchHalf);
+                    const botX = this.x + R_ENZYME * Math.cos(notchHalf);
+                    const botY = this.y + R_ENZYME * Math.sin(notchHalf);
+                    ctx.save();
+                    ctx.strokeStyle = this.compInh
+                        ? 'rgba(254, 202, 202, 0.85)'
+                        : this.nonCompInh
+                            ? 'rgba(253, 230, 138, 0.65)'
+                            : (this.status === 'complex' ? '#5eead4' : '#67e8f9');
+                    ctx.shadowColor = this.status === 'complex' ? '#2dd4bf' : '#38bdf8';
+                    ctx.shadowBlur = 6;
+                    ctx.lineWidth = 1.9;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(topX, topY);
+                    ctx.lineTo(tipX, this.y);
+                    ctx.lineTo(botX, botY);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Allosteric site accent rim when non-competitive mode active
+                    if (showAllo) {
+                        ctx.save();
+                        ctx.strokeStyle = this.nonCompInh ? '#fde047' : 'rgba(252, 211, 77, 0.72)';
+                        ctx.lineWidth = 1.6;
+                        ctx.lineCap = 'round';
+                        ctx.beginPath();
+                        ctx.moveTo(this.x + R_ENZYME * Math.cos(Math.PI - 0.28), this.y + R_ENZYME * Math.sin(Math.PI - 0.28));
+                        ctx.lineTo(this.x - R_ENZYME + 6.5, this.y);
+                        ctx.lineTo(this.x + R_ENZYME * Math.cos(Math.PI + 0.28), this.y + R_ENZYME * Math.sin(Math.PI + 0.28));
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                } else {
+                    // Denatured fracture lines — clearly visually damaged & matte
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(15, 23, 42, 0.72)';
+                    ctx.lineWidth = 1.3;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x - 10, this.y - 11);
+                    ctx.lineTo(this.x - 3, this.y - 3);
+                    ctx.lineTo(this.x - 7, this.y + 4);
+                    ctx.lineTo(this.x + 2, this.y + 11);
+                    ctx.moveTo(this.x - 3, this.y - 3);
+                    ctx.lineTo(this.x + 7, this.y - 6);
+                    ctx.moveTo(this.x + 4, this.y + 2);
+                    ctx.lineTo(this.x + 12, this.y + 7);
+                    ctx.stroke();
+                    ctx.strokeStyle = 'rgba(203, 213, 225, 0.28)';
+                    ctx.lineWidth = 0.75;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x - 9, this.y - 11);
+                    ctx.lineTo(this.x - 2, this.y - 3);
+                    ctx.lineTo(this.x - 6, this.y + 4);
+                    ctx.stroke();
+                    ctx.restore();
                 }
+
+                // Bound substrates inside the active site
+                if (!this.denatured && this.status === 'complex') {
+                    if (activeReaction === 'decomposition') {
+                        drawGlossyMolecule(ctx, this.x + 9, this.y, 'S', 0.72);
+                    } else {
+                        drawGlossyMolecule(ctx, this.x + 4, this.y - 1, 'A', 0.65);
+                        drawGlossyMolecule(ctx, this.x + 12.5, this.y + 0.5, 'B', 0.62);
+                    }
+                } else if (!this.denatured && this.status === 'has_A') {
+                    drawGlossyMolecule(ctx, this.x + 8, this.y, 'A', 0.68);
+                } else if (!this.denatured && this.status === 'has_B') {
+                    drawGlossyMolecule(ctx, this.x + 9, this.y, 'B', 0.68);
+                }
+                ctx.restore();
             }
         }
 
@@ -411,7 +932,7 @@ draw()
                 this.y = y;
                 this.vx = vx;
                 this.vy = vy;
-                this.type = type; 
+                this.type = type;
                 this.isBound = false;
             }
 
@@ -419,7 +940,7 @@ draw()
                 if (!this.isBound) {
                     this.x += this.vx * speedFactor;
                     this.y += this.vy * speedFactor;
-                    
+
                     let r = (this.type === 'S') ? R_SUB_BIG : R_SUB_SMALL;
                     if (this.x - r < 0) { this.x = r; this.vx *= -1; }
                     if (this.x + r > 750) { this.x = 750 - r; this.vx *= -1; }
@@ -429,24 +950,8 @@ draw()
             }
 
             draw() {
-                if (this.isBound) return; 
-
-                ctx.beginPath();
-                if (this.type === 'S') {
-                    ctx.fillStyle = '#c084fc';
-                    ctx.ellipse(this.x, this.y, 14, 7, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                } else if (this.type === 'A') {
-                    ctx.fillStyle = '#4ade80';
-                    ctx.moveTo(this.x, this.y - R_SUB_SMALL - 3);
-                    ctx.lineTo(this.x + R_SUB_SMALL + 3, this.y + R_SUB_SMALL + 1);
-                    ctx.lineTo(this.x - R_SUB_SMALL - 3, this.y + R_SUB_SMALL + 1);
-                    ctx.closePath();
-                    ctx.fill();
-                } else if (this.type === 'B') {
-                    ctx.fillStyle = '#facc15';
-                    ctx.fillRect(this.x - R_SUB_SMALL, this.y - R_SUB_SMALL, R_SUB_SMALL * 2, R_SUB_SMALL * 2);
-                }
+                if (this.isBound) return;
+                drawGlossyMolecule(ctx, this.x, this.y, this.type, 1);
             }
         }
 
@@ -456,7 +961,7 @@ draw()
                 this.y = y;
                 this.vx = vx || (Math.random() - 0.5) * 2;
                 this.vy = vy || (Math.random() - 0.5) * 2;
-                this.type = type; 
+                this.type = type;
             }
 
             update(speedFactor) {
@@ -471,22 +976,30 @@ draw()
             }
 
             draw() {
-                ctx.beginPath();
-                if (this.type === 'A') {
-                    ctx.fillStyle = '#4ade80';
-                    ctx.moveTo(this.x, this.y - R_SUB_SMALL - 3);
-                    ctx.lineTo(this.x + R_SUB_SMALL + 3, this.y + R_SUB_SMALL + 1);
-                    ctx.lineTo(this.x - R_SUB_SMALL - 3, this.y + R_SUB_SMALL + 1);
-                    ctx.closePath();
-                    ctx.fill();
-                } else if (this.type === 'B') {
-                    ctx.fillStyle = '#facc15';
-                    ctx.fillRect(this.x - R_SUB_SMALL, this.y - R_SUB_SMALL, R_SUB_SMALL * 2, R_SUB_SMALL * 2);
-                } else if (this.type === 'AB') {
-                    ctx.fillStyle = '#c084fc';
-                    ctx.ellipse(this.x, this.y, 14, 7, 0, 0, Math.PI * 2);
-                    ctx.fill();
+                drawGlossyMolecule(ctx, this.x, this.y, this.type, 1);
+            }
+        }
+
+        function syncInhibitors() {
+            const kind = document.getElementById('inhibitor-mode').value;
+            const n = kind === 'none' ? 0 : parseInt(document.getElementById('slide-inh').value);
+            enzymes.forEach(e => {
+                if (e.compInh && e.compInh.kind !== kind) { e.compInh.boundTo = null; e.compInh = null; }
+                if (e.nonCompInh && e.nonCompInh.kind !== kind) { e.nonCompInh.boundTo = null; e.nonCompInh = null; }
+            });
+            inhibitors = inhibitors.filter(i => i.kind === kind);
+            while (inhibitors.length > n) {
+                const rem = inhibitors.pop();
+                if (rem.boundTo) {
+                    if (rem.boundTo.compInh === rem) rem.boundTo.compInh = null;
+                    if (rem.boundTo.nonCompInh === rem) rem.boundTo.nonCompInh = null;
                 }
+            }
+            while (inhibitors.length < n) {
+                inhibitors.push(new Inhibitor(
+                    Math.random() * 720 + 15, Math.random() * 430 + 15,
+                    (Math.random() - 0.5) * 3.2, (Math.random() - 0.5) * 3.2, kind
+                ));
             }
         }
 
@@ -494,9 +1007,11 @@ draw()
         function resetSimulation() {
             rateSamples=[];
             document.getElementById('earlyRate').textContent='量度首 5 秒…';
-            enzymes = []; substrates = []; products = [];
+            enzymes = []; substrates = []; products = []; inhibitors = []; sparkEffects = [];
             productsCount = 0;
+            denaturedFraction = 0;
             startTime = Date.now();
+            lastAnimTs = performance.now();
 
             activeReaction = document.getElementById('reaction-mode').value;
             const countEnzyme = parseInt(document.getElementById('slide-enzyme').value);
@@ -505,65 +1020,33 @@ draw()
             const legendDiv = document.getElementById('dynamic-legend');
             const chartTitle = document.getElementById('energy-chart-title');
 
+            const enzIcon = `<span style="display:inline-block;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#60a5fa,#2563eb 60%,#1e3a8a);box-shadow:0 0 4px rgba(59,130,246,.45);border:1px solid #1e3a8a"></span>`;
+            const denIcon = `<span style="display:inline-block;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#94a3b8,#64748b 65%,#334155);border:1px dashed #475569"></span>`;
+            const compIcon = `<span style="display:inline-block;width:12px;height:7px;border-radius:99px;background:radial-gradient(circle at 35% 30%,#fecaca,#ef4444 55%,#7f1d1d);box-shadow:0 0 3px rgba(239,68,68,.4)"></span>`;
+            const nonCompIcon = `<span style="display:inline-block;width:9px;height:9px;transform:rotate(45deg);background:radial-gradient(circle at 35% 30%,#fef3c7,#f59e0b 55%,#78350f);box-shadow:0 0 3px rgba(245,158,11,.4)"></span>`;
+
             if (activeReaction === 'decomposition') {
                 document.getElementById('lbl-substrate').innerText = "2. 受質濃度 ";
                 if (chartTitle) chartTitle.innerText = "當前：分解反應曲線 (放能反應)";
-                // 精確還原 SVG 圖示形狀 (包含粗黑邊框與平頂平底的六角形)
                 legendDiv.innerHTML = `
-                    <span class="flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5 text-blue-600" viewBox="0 0 20 20" fill="currentColor">
-                            <polygon points="2,10 6,3 14,3 18,10 14,17 6,17"/>
-                        </svg> 酶 
-                    </span>
-                    <span class="flex items-center gap-1">
-                        <svg class="w-4 h-2.5 text-purple-400" viewBox="0 0 20 10" fill="currentColor">
-                            <ellipse cx="10" cy="5" rx="8" ry="4"/>
-                        </svg> 受質 
-                    </span>
-                    <span class="flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 20 20">
-                            <polygon points="2,10 6,3 14,3 18,10 14,17 6,17" fill="#0d9488" stroke="#0f172a" stroke-width="1.5"/>
-                            <ellipse cx="10" cy="10" rx="4.5" ry="2.5" fill="#c084fc"/>
-                        </svg> 酶受質複合物 
-                    </span>
-                    <span class="flex items-center gap-1">
-                        <svg class="w-3 h-3 text-green-400 inline mr-0.5" viewBox="0 0 10 10" fill="currentColor"><polygon points="5,1 10,9 0,9"/></svg>
-                        <svg class="w-2.5 h-2.5 text-yellow-400 inline" viewBox="0 0 10 10" fill="currentColor"><rect width="8" height="8" x="1" y="1"/></svg> 
-                        生成物 
-                    </span>
+                    <span class="flex items-center gap-1.5">${enzIcon} 酶（含活性部位凹槽）</span>
+                    <span class="flex items-center gap-1.5">${denIcon} 已變性酶</span>
+                    <span class="flex items-center gap-1"><svg class="w-4 h-2.5 text-purple-400" viewBox="0 0 20 10" fill="currentColor"><ellipse cx="10" cy="5" rx="8" ry="4"/></svg> 受質</span>
+                    <span class="flex items-center gap-1.5">${compIcon} 競爭性抑制劑</span>
+                    <span class="flex items-center gap-1.5">${nonCompIcon} 非競爭性抑制劑</span>
+                    <span class="flex items-center gap-1"><svg class="w-3 h-3 text-green-400 inline mr-0.5" viewBox="0 0 10 10" fill="currentColor"><polygon points="5,1 10,9 0,9"/></svg><svg class="w-2.5 h-2.5 text-yellow-400 inline" viewBox="0 0 10 10" fill="currentColor"><rect width="8" height="8" x="1" y="1" rx="2"/></svg> 生成物</span>
                 `;
             } else {
                 document.getElementById('lbl-substrate').innerText = "2. 受質";
                 if (chartTitle) chartTitle.innerText = "當前：合成反應曲線 (吸能反應)";
-                // 精確還原 SVG 圖示形狀 (包含粗黑邊框與平頂平底的六角形，以及內部正方形與三角形)
                 legendDiv.innerHTML = `
-                    <span class="flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5 text-blue-600" viewBox="0 0 20 20" fill="currentColor">
-                            <polygon points="2,10 6,3 14,3 18,10 14,17 6,17"/>
-                        </svg> 游離酶 
-                    </span>
-                    <span class="flex items-center gap-1">
-                        <svg class="w-2.5 h-2.5 text-green-400" viewBox="0 0 10 10" fill="currentColor">
-                            <polygon points="5,1 10,9 0,9"/>
-                        </svg> 受質 A 
-                    </span>
-                    <span class="flex items-center gap-1">
-                        <svg class="w-2.5 h-2.5 text-yellow-400" viewBox="0 0 10 10" fill="currentColor">
-                            <rect width="8" height="8" x="1" y="1"/>
-                        </svg> 受質 B 
-                    </span>
-                    <span class="flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 20 20">
-                            <polygon points="2,10 6,3 14,3 18,10 14,17 6,17" fill="#0d9488" stroke="#0f172a" stroke-width="1.5"/>
-                            <polygon points="7,6 10,12 4,12" fill="#4ade80"/>
-                            <rect x="11" y="7" width="4.5" height="4.5" fill="#facc15"/>
-                        </svg> 酶受質複合物 
-                    </span>
-                    <span class="flex items-center gap-1">
-                        <svg class="w-4 h-2.5 text-purple-400" viewBox="0 0 20 10" fill="currentColor">
-                            <ellipse cx="10" cy="5" rx="8" ry="4"/>
-                        </svg> 生成物
-                    </span>
+                    <span class="flex items-center gap-1.5">${enzIcon} 游離酶</span>
+                    <span class="flex items-center gap-1.5">${denIcon} 已變性酶</span>
+                    <span class="flex items-center gap-1"><svg class="w-2.5 h-2.5 text-green-400" viewBox="0 0 10 10" fill="currentColor"><polygon points="5,1 10,9 0,9"/></svg> 受質 A</span>
+                    <span class="flex items-center gap-1"><svg class="w-2.5 h-2.5 text-yellow-400" viewBox="0 0 10 10" fill="currentColor"><rect width="8" height="8" x="1" y="1" rx="2"/></svg> 受質 B</span>
+                    <span class="flex items-center gap-1.5">${compIcon} 競爭性</span>
+                    <span class="flex items-center gap-1.5">${nonCompIcon} 非競爭性</span>
+                    <span class="flex items-center gap-1"><svg class="w-4 h-2.5 text-purple-400" viewBox="0 0 20 10" fill="currentColor"><ellipse cx="10" cy="5" rx="8" ry="4"/></svg> 生成物</span>
                 `;
             }
 
@@ -572,9 +1055,11 @@ draw()
                     Math.random() * (750 - 50) + 25,
                     Math.random() * (460 - 50) + 25,
                     (Math.random() - 0.5) * 2.5,
-                    (Math.random() - 0.5) * 2.5
+                    (Math.random() - 0.5) * 2.5,
+                    (i + 0.5) / countEnzyme
                 ));
             }
+            syncInhibitors();
 
             if (activeReaction === 'decomposition') {
                 for (let i = 0; i < countSubstrate; i++) {
@@ -609,8 +1094,30 @@ draw()
         }
 
         function handleCollisions() {
+            // Inhibitor binding
             for (let e of enzymes) {
-                if (e.status === 'complex') continue; 
+                if (e.denatured) continue;
+                for (let inh of inhibitors) {
+                    if (inh.boundTo) continue;
+                    const dist = Math.hypot(e.x - inh.x, e.y - inh.y);
+                    if (dist < R_ENZYME + R_INH) {
+                        if (inh.kind === 'competitive' && e.status === 'free' && !e.compInh && !e.nonCompInh) {
+                            e.compInh = inh; inh.boundTo = e; e.compTimer = 110;
+                            spawnSpark(e.x + 12, e.y, '#f87171', 4);
+                        } else if (inh.kind === 'noncompetitive' && !e.nonCompInh) {
+                            if (e.boundTarget) { e.boundTarget.isBound = false; e.boundTarget = null; }
+                            if (e.boundA) { e.boundA.isBound = false; e.boundA = null; }
+                            if (e.boundB) { e.boundB.isBound = false; e.boundB = null; }
+                            e.status = 'free'; e.timer = 0;
+                            e.nonCompInh = inh; inh.boundTo = e; e.nonCompTimer = 130;
+                            spawnSpark(e.x - 14, e.y, '#fbbf24', 4);
+                        }
+                    }
+                }
+            }
+
+            for (let e of enzymes) {
+                if (e.denatured || e.compInh || e.nonCompInh || e.status === 'complex') continue;
 
                 for (let s of substrates) {
                     if (s.isBound) continue;
@@ -626,23 +1133,26 @@ draw()
                             e.boundTarget = s;
                             s.isBound = true;
                             e.timer = 0;
-                            break; 
-                        } 
+                            spawnSpark(e.x + 10, e.y, '#38bdf8', 5);
+                            break;
+                        }
                         else if (activeReaction === 'synthesis') {
                             if (e.status === 'free') {
-                                if (s.type === 'A') { e.status = 'has_A'; e.boundA = s; s.isBound = true; }
-                                else if (s.type === 'B') { e.status = 'has_B'; e.boundB = s; s.isBound = true; }
+                                if (s.type === 'A') { e.status = 'has_A'; e.boundA = s; s.isBound = true; spawnSpark(e.x + 10, e.y, '#4ade80', 4); }
+                                else if (s.type === 'B') { e.status = 'has_B'; e.boundB = s; s.isBound = true; spawnSpark(e.x + 10, e.y, '#facc15', 4); }
                             } else if (e.status === 'has_A' && s.type === 'B') {
                                 e.status = 'complex';
                                 e.boundB = s;
                                 s.isBound = true;
                                 e.timer = 0;
+                                spawnSpark(e.x + 10, e.y, '#2dd4bf', 5);
                                 break;
                             } else if (e.status === 'has_B' && s.type === 'A') {
                                 e.status = 'complex';
                                 e.boundA = s;
                                 s.isBound = true;
                                 e.timer = 0;
+                                spawnSpark(e.x + 10, e.y, '#2dd4bf', 5);
                                 break;
                             }
                         }
@@ -651,65 +1161,70 @@ draw()
             }
         }
 
-        function getEnergyY(x, mode) {
+        function getEnergyY(x, mode, catalyzed = true) {
+            const peak = mode === 'decomposition'
+                ? (catalyzed ? 0.80 : 0.96)
+                : (catalyzed ? 0.78 : 0.95);
             if (mode === 'decomposition') {
-                if (x < 0.2) return 0.55; 
+                if (x < 0.2) return 0.50;
                 else if (x < 0.45) {
                     let t = (x - 0.2) / 0.25;
-                    return 0.55 + 0.38 * Math.sin(t * Math.PI / 2); 
+                    return 0.50 + (peak - 0.50) * Math.sin(t * Math.PI / 2);
                 } else if (x < 0.75) {
                     let t = (x - 0.45) / 0.30;
                     let factor = (1 - Math.cos(t * Math.PI)) / 2;
-                    return 0.93 - (0.93 - 0.20) * factor; 
+                    return peak - (peak - 0.16) * factor;
                 } else {
-                    return 0.20; 
+                    return 0.16;
                 }
             } else {
-                if (x < 0.2) return 0.35; 
+                if (x < 0.2) return 0.30;
                 else if (x < 0.45) {
                     let t = (x - 0.2) / 0.25;
-                    return 0.35 + 0.55 * Math.sin(t * Math.PI / 2); 
+                    return 0.30 + (peak - 0.30) * Math.sin(t * Math.PI / 2);
                 } else if (x < 0.75) {
                     let t = (x - 0.45) / 0.30;
                     let factor = (1 - Math.cos(t * Math.PI)) / 2;
-                    return 0.90 - (0.90 - 0.65) * factor; 
+                    return peak - (peak - 0.56) * factor;
                 } else {
-                    return 0.65; 
+                    return 0.56;
                 }
             }
         }
 
-        function drawArrowHead(eCtx, x, y, angle) {
+        function drawArrowHead(eCtx, x, y, angle, color) {
             eCtx.save();
             eCtx.translate(x, y);
             eCtx.rotate(angle);
-            eCtx.fillStyle = '#475569';
+            eCtx.fillStyle = color || '#475569';
             eCtx.beginPath();
             eCtx.moveTo(0, 0);
-            eCtx.lineTo(-5, -3);
-            eCtx.lineTo(-5, 3);
+            eCtx.lineTo(-5, -2.8);
+            eCtx.lineTo(-5, 2.8);
             eCtx.closePath();
             eCtx.fill();
             eCtx.restore();
         }
 
-        function drawEnergyArrow(eCtx, fromX, fromY, toX, toY, width, color) {
+        function drawEnergyArrow(eCtx, fromX, fromY, toX, toY, width, color, dashed) {
+            eCtx.save();
             eCtx.strokeStyle = color;
             eCtx.lineWidth = width;
+            if (dashed) eCtx.setLineDash([3, 2.5]);
             eCtx.beginPath();
             eCtx.moveTo(fromX, fromY);
             eCtx.lineTo(toX, toY);
             eCtx.stroke();
+            eCtx.setLineDash([]);
 
             let angle = Math.atan2(toY - fromY, toX - fromX);
-            eCtx.save();
             eCtx.translate(toX, toY);
             eCtx.rotate(angle);
             eCtx.fillStyle = color;
             eCtx.beginPath();
             eCtx.moveTo(0, 0);
-            eCtx.lineTo(-6, -3.5);
-            eCtx.lineTo(-6, 3.5);
+            eCtx.lineTo(-5.5, -3);
+            eCtx.lineTo(-5.5, 3);
             eCtx.closePath();
             eCtx.fill();
             eCtx.restore();
@@ -718,7 +1233,7 @@ draw()
         function updateAndDrawEnergyChart() {
             const eCanvas = document.getElementById('energyCanvas');
             if (!eCanvas) return;
-            const eCtx = eCanvas.getContext('2d');
+            const eCtx = setupRetinaCanvas(eCanvas, 310, 175);
             const mode = document.getElementById('reaction-mode').value;
 
             if (energyPlaying) {
@@ -726,196 +1241,245 @@ draw()
                 if (energyProgress > 1.0) energyProgress = 0.0;
             }
 
-            eCtx.clearRect(0, 0, eCanvas.width, eCanvas.height);
+            const dark = document.documentElement.classList.contains('dark');
+            const ink = dark ? '#e2eef2' : '#1a2332';
+            const mut = dark ? '#9bb2bd' : '#475569';
+            const axisCol = dark ? '#7e9ba8' : '#475569';
+            const gridCol = dark ? 'rgba(148, 196, 214, 0.10)' : 'rgba(15, 23, 42, 0.06)';
+            const uncatCol = dark ? '#fbbf24' : '#d97706';
+            const catCol = dark ? '#38bdf8' : '#1976d2';
 
-            eCtx.save();
-            eCtx.scale(2, 2);
+            eCtx.fillStyle = dark ? '#101d26' : '#ffffff';
+            eCtx.fillRect(0, 0, 310, 175);
 
-            const padL = 45;
-            const padR = 25;
+            const padL = 44;
+            const padR = 26;
             const padT = 25;
-            const padB = 32;
+            const padB = 30;
             const graphW = 310 - padL - padR;
             const graphH = 175 - padT - padB;
+            const baseY = 175 - padB;
 
-            eCtx.strokeStyle = '#475569';
-            eCtx.lineWidth = 1.2;
+            // Subtle horizontal energy gridlines
+            eCtx.strokeStyle = gridCol;
+            eCtx.lineWidth = 0.75;
             eCtx.beginPath();
-            eCtx.moveTo(padL, 175 - padB);
-            eCtx.lineTo(padL, padT - 10);
-            eCtx.moveTo(padL, 175 - padB);
-            eCtx.lineTo(310 - padR + 10, 175 - padB);
+            for (let g = 1; g <= 4; g++) {
+                const gy = baseY - (g / 4) * graphH;
+                eCtx.moveTo(padL, gy);
+                eCtx.lineTo(padL + graphW + 6, gy);
+            }
             eCtx.stroke();
 
-            drawArrowHead(eCtx, padL, padT - 12, -Math.PI / 2);
-            drawArrowHead(eCtx, 310 - padR + 12, 175 - padB, 0);
+            // Precompute curve points
+            const ptsUncat = [];
+            const ptsCat = [];
+            for (let i = 0; i <= 100; i++) {
+                const px = i / 100;
+                const cx = padL + px * graphW;
+                ptsUncat.push([cx, baseY - getEnergyY(px, mode, false) * graphH]);
+                ptsCat.push([cx, baseY - getEnergyY(px, mode, true) * graphH]);
+            }
 
-            eCtx.fillStyle = '#1a2332';
-            eCtx.font = 'bold 9px system-ui, -apple-system, sans-serif';
+            // Shaded area under uncatalyzed curve
+            const uncatGrad = eCtx.createLinearGradient(0, padT, 0, baseY);
+            uncatGrad.addColorStop(0, dark ? 'rgba(251, 191, 36, 0.16)' : 'rgba(217, 119, 6, 0.13)');
+            uncatGrad.addColorStop(1, 'rgba(217, 119, 6, 0.01)');
+            eCtx.beginPath();
+            eCtx.moveTo(ptsUncat[0][0], baseY);
+            for (const [cx, cy] of ptsUncat) eCtx.lineTo(cx, cy);
+            eCtx.lineTo(ptsUncat[100][0], baseY);
+            eCtx.closePath();
+            eCtx.fillStyle = uncatGrad;
+            eCtx.fill();
+
+            // Shaded area under catalyzed curve
+            const catGrad = eCtx.createLinearGradient(0, padT + 14, 0, baseY);
+            catGrad.addColorStop(0, dark ? 'rgba(56, 189, 248, 0.24)' : 'rgba(25, 118, 210, 0.18)');
+            catGrad.addColorStop(1, 'rgba(25, 118, 210, 0.01)');
+            eCtx.beginPath();
+            eCtx.moveTo(ptsCat[0][0], baseY);
+            for (const [cx, cy] of ptsCat) eCtx.lineTo(cx, cy);
+            eCtx.lineTo(ptsCat[100][0], baseY);
+            eCtx.closePath();
+            eCtx.fillStyle = catGrad;
+            eCtx.fill();
+
+            // Axes
+            eCtx.strokeStyle = axisCol;
+            eCtx.lineWidth = 1.25;
+            eCtx.beginPath();
+            eCtx.moveTo(padL, baseY);
+            eCtx.lineTo(padL, padT - 10);
+            eCtx.moveTo(padL, baseY);
+            eCtx.lineTo(310 - padR + 10, baseY);
+            eCtx.stroke();
+
+            drawArrowHead(eCtx, padL, padT - 12, -Math.PI / 2, axisCol);
+            drawArrowHead(eCtx, 310 - padR + 12, baseY, 0, axisCol);
+
+            eCtx.fillStyle = ink;
+            eCtx.font = '600 8.5px Inter, system-ui, -apple-system, sans-serif';
             eCtx.textAlign = 'center';
             eCtx.fillText("能量水平", padL, padT - 15);
             eCtx.textAlign = 'right';
-            eCtx.fillText("反應進度", padL + graphW + 15, 175 - padB + 16);
+            eCtx.fillText("反應進程", padL + graphW + 15, baseY + 15);
             eCtx.textAlign = 'left';
 
-            eCtx.beginPath();
-            for (let i = 0; i <= 100; i++) {
-                let px = i / 100;
-                let py = getEnergyY(px, mode);
-                let cx = padL + px * graphW;
-                let cy = 175 - padB - py * graphH;
-                if (i === 0) eCtx.moveTo(cx, cy);
-                else eCtx.lineTo(cx, cy);
-            }
-            eCtx.strokeStyle = '#1976d2';
-            eCtx.lineWidth = 2;
-            eCtx.stroke();
-
-            let yReact = 175 - padB - getEnergyY(0.1, mode) * graphH;
-            let yProd = 175 - padB - getEnergyY(0.9, mode) * graphH;
-            let yPeak = 175 - padB - getEnergyY(0.45, mode) * graphH;
-
-            eCtx.setLineDash([3, 3]);
-            eCtx.strokeStyle = '#cbd5e1';
-            eCtx.lineWidth = 1;
-            eCtx.beginPath();
-            eCtx.moveTo(padL + 0.05 * graphW, yReact);
-            eCtx.lineTo(padL + 0.95 * graphW, yReact);
-            eCtx.stroke();
-            eCtx.setLineDash([]);
-
-            eCtx.font = 'bold 10px system-ui, sans-serif';
-            eCtx.textBaseline = 'middle';
-            
-            let rx = padL + 0.15 * graphW; 
-            eCtx.fillStyle = '#475569';
-            eCtx.textAlign = 'center';
-            eCtx.fillText("反應物", rx, yReact + 16);
-
-            let pxPos = padL + 0.8 * graphW; 
-            eCtx.fillStyle = '#475569';
-            eCtx.textAlign = 'center';
-            eCtx.fillText("生成物", pxPos, yProd + 16);
-
-            if (mode === 'decomposition') {
-                eCtx.fillStyle = '#c084fc';
-                eCtx.beginPath();
-                eCtx.ellipse(rx, yReact - 10, 10, 5, 0, 0, Math.PI * 2);
-                eCtx.fill();
-
-                eCtx.fillStyle = '#4ade80';
-                eCtx.beginPath();
-                eCtx.moveTo(pxPos - 10, yProd - 6);
-                eCtx.lineTo(pxPos - 4, yProd - 14);
-                eCtx.lineTo(pxPos + 2, yProd - 6);
-                eCtx.closePath();
-                eCtx.fill();
-
-                eCtx.fillStyle = '#facc15';
-                eCtx.fillRect(pxPos + 5, yProd - 13, 7, 7);
-
-                let arrowX = padL + 0.9 * graphW;
-                drawEnergyArrow(eCtx, arrowX, yReact, arrowX, yProd, 1.5, '#dc2626');
-                eCtx.fillStyle = '#dc2626';
-                eCtx.font = 'bold 8px system-ui';
-                eCtx.textAlign = 'left';
-                eCtx.fillText("釋出能量", arrowX + 5, (yReact + yProd) / 2 - 5);
-                eCtx.fillText("(ΔH < 0)", arrowX + 5, (yReact + yProd) / 2 + 7);
-            } 
-            else {
-                eCtx.fillStyle = '#4ade80';
-                eCtx.beginPath();
-                eCtx.moveTo(rx - 10, yReact - 6);
-                eCtx.lineTo(rx - 4, yReact - 14);
-                eCtx.lineTo(rx + 2, yReact - 6);
-                eCtx.closePath();
-                eCtx.fill();
-
-                eCtx.fillStyle = '#facc15';
-                eCtx.fillRect(rx + 5, yReact - 13, 7, 7);
-
-                eCtx.fillStyle = '#c084fc';
-                eCtx.beginPath();
-                eCtx.ellipse(pxPos, yProd - 10, 10, 5, 0, 0, Math.PI * 2);
-                eCtx.fill();
-
-                let arrowX = padL + 0.9 * graphW;
-                drawEnergyArrow(eCtx, arrowX, yReact, arrowX, yProd, 1.5, '#059669');
-                eCtx.fillStyle = '#059669';
-                eCtx.font = 'bold 8px system-ui';
-                eCtx.textAlign = 'left';
-                eCtx.fillText("吸收能量", arrowX + 5, (yReact + yProd) / 2 - 5);
-                eCtx.fillText("(ΔH > 0)", arrowX + 5, (yReact + yProd) / 2 + 7);
-            }
-
-            let eaX = padL + 0.45 * graphW;
-            drawEnergyArrow(eCtx, eaX, yReact, eaX, yPeak, 1.2, '#d97706');
-            eCtx.fillStyle = '#d97706';
-            eCtx.font = '600 8.5px system-ui, sans-serif';
-            eCtx.textAlign = 'right';
-            eCtx.fillText("活化能", eaX - 5, (yReact + yPeak) / 2);
-
-            let complexX = eaX;
-            let complexY = yPeak - 14;
-
-            // ① 繪製酶（藍綠色平頂六角形，配合粗邊框）
+            // Uncatalyzed curve (dashed, higher Ea)
             eCtx.save();
             eCtx.beginPath();
-            for (let i = 0; i < 6; i++) {
-                let angle = (Math.PI / 3) * i;
-                eCtx.lineTo(complexX + 9 * Math.cos(angle), complexY + 9 * Math.sin(angle));
-            }
-            eCtx.closePath();
-            eCtx.fillStyle = '#0d9488'; // 活性催化狀態顏色
-            eCtx.fill();
-            eCtx.strokeStyle = '#0f172a';
-            eCtx.lineWidth = 1.5; // 提升邊框厚度，完美還原圖片質感
+            eCtx.setLineDash([4, 3]);
+            ptsUncat.forEach(([cx, cy], idx) => idx === 0 ? eCtx.moveTo(cx, cy) : eCtx.lineTo(cx, cy));
+            eCtx.strokeStyle = uncatCol;
+            eCtx.lineWidth = 1.75;
+            eCtx.lineJoin = 'round';
             eCtx.stroke();
             eCtx.restore();
 
-            // ② 在酶內部繪製咬合的受質
-            if (mode === 'decomposition') {
-                eCtx.fillStyle = '#c084fc';
-                eCtx.beginPath();
-                eCtx.ellipse(complexX, complexY, 4.5, 2.5, 0, 0, Math.PI * 2);
-                eCtx.fill();
-            } else {
-                eCtx.fillStyle = '#4ade80';
-                eCtx.beginPath();
-                eCtx.moveTo(complexX - 3, complexY - 2);
-                eCtx.lineTo(complexX, complexY + 3);
-                eCtx.lineTo(complexX - 6, complexY + 3);
-                eCtx.closePath();
-                eCtx.fill();
+            // Catalyzed curve (solid, lower Ea)
+            eCtx.save();
+            eCtx.beginPath();
+            ptsCat.forEach(([cx, cy], idx) => idx === 0 ? eCtx.moveTo(cx, cy) : eCtx.lineTo(cx, cy));
+            eCtx.strokeStyle = catCol;
+            eCtx.lineWidth = 2.3;
+            eCtx.lineCap = 'round';
+            eCtx.lineJoin = 'round';
+            eCtx.shadowColor = dark ? 'rgba(56, 189, 248, 0.35)' : 'rgba(25, 118, 210, 0.22)';
+            eCtx.shadowBlur = 4;
+            eCtx.stroke();
+            eCtx.restore();
 
-                eCtx.fillStyle = '#facc15';
-                eCtx.fillRect(complexX + 1, complexY - 2, 4, 4);
+            // Mini legend
+            eCtx.font = '600 7.5px Inter, system-ui, sans-serif';
+            eCtx.textAlign = 'right';
+            eCtx.fillStyle = uncatCol; eCtx.fillText('-- 無酶（較高 Eₐ）', 302, 12);
+            eCtx.fillStyle = catCol; eCtx.fillText('— 有酶（降低 Eₐ）', 302, 22);
+
+            const yReact = baseY - getEnergyY(0.1, mode, true) * graphH;
+            const yProd = baseY - getEnergyY(0.9, mode, true) * graphH;
+            const yPeak = baseY - getEnergyY(0.45, mode, true) * graphH;
+            const yPeakUn = baseY - getEnergyY(0.45, mode, false) * graphH;
+
+            // Reactant energy baseline
+            eCtx.save();
+            eCtx.setLineDash([3, 3]);
+            eCtx.strokeStyle = dark ? 'rgba(148, 196, 214, 0.28)' : '#cbd5e1';
+            eCtx.lineWidth = 1;
+            eCtx.beginPath();
+            eCtx.moveTo(padL + 0.04 * graphW, yReact);
+            eCtx.lineTo(padL + 0.96 * graphW, yReact);
+            eCtx.stroke();
+            eCtx.restore();
+
+            eCtx.font = '600 9px Inter, system-ui, sans-serif';
+            eCtx.textBaseline = 'middle';
+
+            const rx = padL + 0.14 * graphW;
+            eCtx.fillStyle = mut;
+            eCtx.textAlign = 'center';
+            eCtx.fillText("反應物", rx, yReact + 15);
+
+            const pxPos = padL + 0.80 * graphW;
+            eCtx.fillStyle = mut;
+            eCtx.textAlign = 'center';
+            eCtx.fillText("生成物", pxPos, yProd + 15);
+
+            if (mode === 'decomposition') {
+                drawGlossyMolecule(eCtx, rx, yReact - 9, 'S', 0.65);
+                drawGlossyMolecule(eCtx, pxPos - 5, yProd - 9, 'A', 0.62);
+                drawGlossyMolecule(eCtx, pxPos + 7, yProd - 9, 'B', 0.6);
+
+                const arrowX = padL + 0.91 * graphW;
+                const dCol = dark ? '#fb7185' : '#dc2626';
+                drawEnergyArrow(eCtx, arrowX, yReact, arrowX, yProd, 1.5, dCol, false);
+                eCtx.fillStyle = dCol;
+                eCtx.font = '700 7.5px Inter, system-ui, sans-serif';
+                eCtx.textAlign = 'left';
+                eCtx.fillText("釋出能量", arrowX + 4, (yReact + yProd) / 2 - 4);
+                eCtx.fillText("(ΔH < 0)", arrowX + 4, (yReact + yProd) / 2 + 6);
+            } else {
+                drawGlossyMolecule(eCtx, rx - 5, yReact - 9, 'A', 0.62);
+                drawGlossyMolecule(eCtx, rx + 7, yReact - 9, 'B', 0.6);
+                drawGlossyMolecule(eCtx, pxPos, yProd - 9, 'S', 0.65);
+
+                const arrowX = padL + 0.91 * graphW;
+                const dCol = dark ? '#34d399' : '#059669';
+                drawEnergyArrow(eCtx, arrowX, yReact, arrowX, yProd, 1.5, dCol, false);
+                eCtx.fillStyle = dCol;
+                eCtx.font = '700 7.5px Inter, system-ui, sans-serif';
+                eCtx.textAlign = 'left';
+                eCtx.fillText("吸收能量", arrowX + 4, (yReact + yProd) / 2 - 4);
+                eCtx.fillText("(ΔH > 0)", arrowX + 4, (yReact + yProd) / 2 + 6);
             }
-            
-            eCtx.fillStyle = '#0f766e';
-            eCtx.font = 'bold 8.5px system-ui, sans-serif';
+
+            // Crisp dashed Ea arrows
+            const eaX = padL + 0.45 * graphW;
+            drawEnergyArrow(eCtx, eaX - 7, yReact, eaX - 7, yPeakUn, 1.25, uncatCol, true);
+            drawEnergyArrow(eCtx, eaX + 7, yReact, eaX + 7, yPeak, 1.35, catCol, true);
+            eCtx.fillStyle = uncatCol;
+            eCtx.font = '700 7.5px Inter, system-ui, sans-serif';
+            eCtx.textAlign = 'right';
+            eCtx.fillText("Eₐ(無酶)", eaX - 10, (yReact + yPeakUn) / 2);
+            eCtx.fillStyle = catCol;
             eCtx.textAlign = 'left';
-            eCtx.fillText("酶受質複合物", eaX + 12, yPeak - 14);
+            eCtx.fillText("Eₐ(有酶)", eaX + 10, (yReact + yPeak) / 2 + 2);
+
+            // Mini radial-shaded notched enzyme-substrate complex at transition peak
+            const complexX = eaX;
+            const complexY = yPeak - 13;
+            eCtx.save();
+            drawEnzymeShape(eCtx, complexX, complexY, 8.5, 0, false);
+            const ezGrad = eCtx.createRadialGradient(complexX - 3, complexY - 3, 1, complexX, complexY, 9);
+            ezGrad.addColorStop(0, '#5eead4');
+            ezGrad.addColorStop(0.6, '#0d9488');
+            ezGrad.addColorStop(1, '#115e59');
+            eCtx.fillStyle = ezGrad;
+            eCtx.fill();
+            eCtx.strokeStyle = dark ? '#99f6e4' : '#0f172a';
+            eCtx.lineWidth = 1;
+            eCtx.stroke();
+            eCtx.restore();
+
+            if (mode === 'decomposition') {
+                drawGlossyMolecule(eCtx, complexX + 3.5, complexY, 'S', 0.34);
+            } else {
+                drawGlossyMolecule(eCtx, complexX + 1.5, complexY - 1, 'A', 0.34);
+                drawGlossyMolecule(eCtx, complexX + 5.5, complexY + 0.5, 'B', 0.32);
+            }
+
+            eCtx.fillStyle = dark ? '#5eead4' : '#0f766e';
+            eCtx.font = '700 8px Inter, system-ui, sans-serif';
+            eCtx.textAlign = 'left';
+            eCtx.fillText("酶受質複合物", eaX + 11, yPeak - 13);
 
             eCtx.textBaseline = 'alphabetic';
             eCtx.textAlign = 'left';
 
-            let tx = energyProgress;
-            let ty = getEnergyY(tx, mode);
-            let tcx = padL + tx * graphW;
-            let tcy = 175 - padB - ty * graphH;
+            // Animated reaction progress bead with luminous glow
+            const tx = energyProgress;
+            const ty = getEnergyY(tx, mode, true);
+            const tcx = padL + tx * graphW;
+            const tcy = baseY - ty * graphH;
 
-            eCtx.fillStyle = '#e11d48';
+            eCtx.save();
+            eCtx.shadowColor = 'rgba(225, 29, 72, 0.7)';
+            eCtx.shadowBlur = 7;
+            const beadGrad = eCtx.createRadialGradient(tcx - 1.2, tcy - 1.2, 0.6, tcx, tcy, 4.5);
+            beadGrad.addColorStop(0, '#fda4af');
+            beadGrad.addColorStop(0.5, '#e11d48');
+            beadGrad.addColorStop(1, '#881337');
+            eCtx.fillStyle = beadGrad;
             eCtx.beginPath();
-            eCtx.arc(tcx, tcy, 4.5, 0, Math.PI * 2);
+            eCtx.arc(tcx, tcy, 4.3, 0, Math.PI * 2);
             eCtx.fill();
+            eCtx.shadowBlur = 0;
 
-            eCtx.strokeStyle = 'rgba(225, 29, 72, 0.4)';
-            eCtx.lineWidth = 1.5;
+            eCtx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+            eCtx.lineWidth = 1.4;
             eCtx.beginPath();
-            eCtx.arc(tcx, tcy, 6.5 + Math.sin(Date.now() / 100) * 1.5, 0, Math.PI * 2);
+            eCtx.arc(tcx, tcy, 6.5 + Math.sin(Date.now() / 100) * 1.4, 0, Math.PI * 2);
             eCtx.stroke();
-
             eCtx.restore();
         }
 
@@ -925,39 +1489,227 @@ draw()
             document.getElementById('btn-energy-replay').addEventListener('click', () => { energyProgress = 0; energyPlaying = true; });
         }
 
+        function drawMMChart() {
+            const c = document.getElementById('mmCanvas');
+            if (!c) return;
+            const g = setupRetinaCanvas(c, 310, 125);
+            const dark = document.documentElement.classList.contains('dark');
+            g.fillStyle = dark ? '#101d26' : '#ffffff';
+            g.fillRect(0, 0, 310, 125);
+
+            const padL = 36, padB = 22, padT = 14, w = 310 - padL - 14, h = 125 - padB - padT;
+            const x0 = padL, y0 = 125 - padB;
+            const mode = document.getElementById('inhibitor-mode').value;
+            const inhRatio = parseInt(document.getElementById('slide-inh').value) / 30;
+            const ink = dark ? '#e2eef2' : '#1e293b';
+            const mut = dark ? '#9bb2bd' : '#64748b';
+            const gridCol = dark ? 'rgba(148, 196, 214, 0.11)' : 'rgba(15, 23, 42, 0.06)';
+            const ctrlCol = dark ? '#38bdf8' : '#1976d2';
+            const compCol = dark ? '#f87171' : '#dc2626';
+            const ncCol = dark ? '#fbbf24' : '#d97706';
+
+            const vmax = 1.0, km = 18;
+            const vmaxNC = vmax / (1 + 1.5 * inhRatio);
+            const kmC = km * (1 + 2.4 * inhRatio);
+            const yScale = h * 0.90;
+
+            // Crisp background grid
+            g.strokeStyle = gridCol;
+            g.lineWidth = 0.75;
+            g.beginPath();
+            for (let i = 1; i <= 4; i++) {
+                const gy = y0 - (i / 4) * yScale;
+                g.moveTo(x0, gy); g.lineTo(x0 + w, gy);
+                const gx = x0 + (i / 4) * w;
+                g.moveTo(gx, y0); g.lineTo(gx, padT);
+            }
+            g.stroke();
+
+            // Vmax asymptote line & glowing callout
+            const yVmax = y0 - vmax * yScale;
+            g.save();
+            g.setLineDash([3, 3]);
+            g.strokeStyle = dark ? 'rgba(56, 189, 248, 0.4)' : 'rgba(25, 118, 210, 0.35)';
+            g.lineWidth = 1;
+            g.beginPath();
+            g.moveTo(x0, yVmax); g.lineTo(x0 + w, yVmax);
+            g.stroke();
+            if (mode === 'noncompetitive' && inhRatio > 0) {
+                const yVnc = y0 - vmaxNC * yScale;
+                g.strokeStyle = dark ? 'rgba(251, 191, 36, 0.5)' : 'rgba(217, 119, 6, 0.45)';
+                g.beginPath();
+                g.moveTo(x0, yVnc); g.lineTo(x0 + w, yVnc);
+                g.stroke();
+            }
+
+            // Km reference line at 1/2 Vmax
+            const activeKm = (mode === 'competitive' && inhRatio > 0) ? kmC : km;
+            const activeVm = (mode === 'noncompetitive' && inhRatio > 0) ? vmaxNC : vmax;
+            const xKm = x0 + Math.min(1, activeKm / 80) * w;
+            const yHalf = y0 - (activeVm * 0.5) * yScale;
+            const kmCol = (mode === 'competitive' && inhRatio > 0) ? compCol : (mode === 'noncompetitive' && inhRatio > 0) ? ncCol : ctrlCol;
+            g.strokeStyle = dark ? 'rgba(148, 196, 214, 0.35)' : 'rgba(71, 85, 105, 0.35)';
+            g.setLineDash([2, 2.5]);
+            g.beginPath();
+            g.moveTo(x0, yHalf); g.lineTo(xKm, yHalf); g.lineTo(xKm, y0);
+            g.stroke();
+            g.restore();
+
+            // Smooth area fill under control curve
+            const areaGrad = g.createLinearGradient(0, yVmax, 0, y0);
+            areaGrad.addColorStop(0, dark ? 'rgba(56, 189, 248, 0.22)' : 'rgba(25, 118, 210, 0.14)');
+            areaGrad.addColorStop(1, 'rgba(25, 118, 210, 0.01)');
+            g.beginPath();
+            g.moveTo(x0, y0);
+            for (let i = 0; i <= 60; i++) {
+                const s = (i / 60) * 80;
+                const v = vmax * s / (km + s);
+                g.lineTo(x0 + (s / 80) * w, y0 - v * yScale);
+            }
+            g.lineTo(x0 + w, y0);
+            g.closePath();
+            g.fillStyle = areaGrad;
+            g.fill();
+
+            // Axes
+            g.strokeStyle = mut; g.lineWidth = 1.15;
+            g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0, padT - 4); g.moveTo(x0, y0); g.lineTo(x0 + w + 4, y0); g.stroke();
+            g.fillStyle = ink; g.font = '600 8px Inter, system-ui, sans-serif';
+            g.textAlign = 'center'; g.fillText('受質濃度 [S]', x0 + w / 2, 120);
+            g.save(); g.translate(10, y0 - h / 2); g.rotate(-Math.PI / 2); g.fillText('速率 V', 0, 0); g.restore();
+
+            function plot(vm, k, col, dash) {
+                g.save();
+                g.beginPath();
+                g.setLineDash(dash);
+                for (let i = 0; i <= 60; i++) {
+                    const s = (i / 60) * 80;
+                    const v = vm * s / (k + s);
+                    const px = x0 + (s / 80) * w, py = y0 - v * yScale;
+                    i === 0 ? g.moveTo(px, py) : g.lineTo(px, py);
+                }
+                g.strokeStyle = col;
+                g.lineWidth = dash.length ? 1.8 : 2.1;
+                g.lineJoin = 'round';
+                if (!dash.length) {
+                    g.shadowColor = dark ? 'rgba(56, 189, 248, 0.35)' : 'rgba(25, 118, 210, 0.18)';
+                    g.shadowBlur = 4;
+                }
+                g.stroke();
+                g.restore();
+            }
+            plot(vmax, km, ctrlCol, []);
+            if (mode === 'competitive' && inhRatio > 0) plot(vmax, kmC, compCol, [4, 3]);
+            if (mode === 'noncompetitive' && inhRatio > 0) plot(vmaxNC, km, ncCol, [4, 3]);
+
+            // Glowing Vmax & Km callout pills
+            function drawCallout(text, cx, cy, col) {
+                g.save();
+                g.font = '700 7px "IBM Plex Mono", monospace';
+                const tw = g.measureText(text).width + 7;
+                g.fillStyle = dark ? 'rgba(16, 29, 38, 0.92)' : 'rgba(255, 255, 255, 0.92)';
+                g.strokeStyle = col;
+                g.lineWidth = 0.85;
+                g.shadowColor = col;
+                g.shadowBlur = 4;
+                drawRoundedRectPath(g, cx - tw / 2, cy - 5.5, tw, 11, 3);
+                g.fill();
+                g.stroke();
+                g.shadowBlur = 0;
+                g.fillStyle = col;
+                g.textAlign = 'center';
+                g.textBaseline = 'middle';
+                g.fillText(text, cx, cy + 0.3);
+                g.restore();
+            }
+            drawCallout('Vmax', x0 + 18, yVmax + 0.5, ctrlCol);
+            if (mode === 'noncompetitive' && inhRatio > 0) {
+                drawCallout("Vmax'", x0 + 20, y0 - vmaxNC * yScale, ncCol);
+            }
+            drawCallout(mode === 'competitive' && inhRatio > 0 ? "Km'" : 'Km', Math.min(x0 + w - 14, Math.max(x0 + 14, xKm)), y0 - 7, kmCol);
+
+            // Current [S] operating point with glowing halo
+            const curS = parseInt(document.getElementById('slide-substrate').value);
+            const curV = mode === 'competitive' ? vmax * curS / (kmC + curS)
+                : mode === 'noncompetitive' ? vmaxNC * curS / (km + curS)
+                : vmax * curS / (km + curS);
+            const dotX = x0 + (curS / 80) * w;
+            const dotY = y0 - curV * yScale;
+            const dotCol = mode === 'competitive' ? compCol : mode === 'noncompetitive' ? ncCol : ctrlCol;
+
+            g.save();
+            g.shadowColor = dotCol;
+            g.shadowBlur = 7;
+            g.fillStyle = dotCol;
+            g.beginPath(); g.arc(dotX, dotY, 3.6, 0, Math.PI * 2); g.fill();
+            g.shadowBlur = 0;
+            g.strokeStyle = dark ? '#0f172a' : '#ffffff';
+            g.lineWidth = 1.2;
+            g.stroke();
+            g.restore();
+
+            g.font = '600 7.5px Inter, system-ui, sans-serif'; g.textAlign = 'right';
+            g.fillStyle = ctrlCol; g.fillText('— 無抑制劑', 300, 14);
+            if (mode === 'competitive') { g.fillStyle = compCol; g.fillText('-- 競爭性（Vmax不變, Km↑）', 300, 24); }
+            if (mode === 'noncompetitive') { g.fillStyle = ncCol; g.fillText('-- 非競爭性（Vmax↓, Km不變）', 300, 24); }
+        }
+
         function animate() {
             requestAnimationFrame(animate);
-            ctx.clearRect(0, 0, 750, 460);
+            const nowTs = performance.now();
+            const dtSec = Math.min(0.1, (nowTs - lastAnimTs) / 1000);
+            lastAnimTs = nowTs;
+            setupRetinaCanvas(canvas, 750, 460);
 
             const temp = parseFloat(document.getElementById('slide-temp').value);
             const ph = parseFloat(document.getElementById('slide-ph').value);
+            drawMicroscopeBackdrop(temp, nowTs);
 
-            globalDenatured = (temp > 55 || ph < 4.0 || ph > 10.0);
-            let phErr = Math.abs(ph - 7.0);
-            let lockTime = Math.round(35 + (phErr * 30)); 
-            let speedFactor = (temp / 37) * 1.3;
-
-            const indicator = document.getElementById('status-indicator');
-            const statusTxt = document.getElementById('status-text');
-            if (globalDenatured) {
-                indicator.className = "w-2.5 h-2.5 rounded-full bg-red-600 flex-shrink-0";
-                statusTxt.innerText = "❌ 警告：極端環境下酶結構完全變性，催化活性歸零！";
-                speedFactor = temp > 55 ? speedFactor * 1.2 : speedFactor * 0.4;
-            } else if (phErr > 1.5 || temp > 45) {
-                indicator.className = "w-2.5 h-2.5 rounded-full bg-orange-600 flex-shrink-0";
-                statusTxt.innerText = "⚠️ 提示：當前 pH 或溫度偏離最佳值，催化速率減緩。";
-            } else {
-                indicator.className = "w-2.5 h-2.5 rounded-full bg-green-600 flex-shrink-0";
-                statusTxt.innerText = "酶結構：空間構象極佳，活性高度穩定。";
+            // Irreversible thermal denaturation: >45°C progressively denatures; ≥60°C quickly reaches 100%; cooling NEVER revives!
+            if (temp >= 60) {
+                denaturedFraction = 1;
+            } else if (temp > 45) {
+                const rate = ((temp - 45) / 15) * 0.45;
+                denaturedFraction = Math.min(1, denaturedFraction + rate * dtSec);
             }
 
-            if (!globalDenatured) {
+            const phErr = Math.abs(ph - 7.0);
+            const phDeformed = (ph < 4.0 || ph > 10.0);
+            const phDeformAmt = phDeformed ? 0.95 : Math.min(0.45, Math.max(0, phErr - 1.0) * 0.14);
+            const actTemp = tempActivityFactor(temp);
+            const speedFactor = Math.max(0.28, (0.35 + actTemp * 1.15) * (temp > 45 ? 1.25 : 1));
+            const lockTime = Math.round(28 + (phErr * 28) + (1 - Math.max(0.1, actTemp)) * 18);
+
+            const denPct = Math.round(denaturedFraction * 100);
+            const indicator = document.getElementById('status-indicator');
+            const statusTxt = document.getElementById('status-text');
+            if (denPct >= 100 || phDeformed) {
+                indicator.className = "w-2.5 h-2.5 rounded-full bg-red-600 flex-shrink-0";
+                statusTxt.innerText = denPct >= 100
+                    ? `❌ 酵素已完全熱變性（100%，不可逆）！降溫無法恢復，請按「重置新鮮酵素」。`
+                    : `❌ 極端 pH 使活性部位暫時嚴重變形，無法結合受質！`;
+            } else if (denPct > 0) {
+                indicator.className = "w-2.5 h-2.5 rounded-full bg-orange-600 flex-shrink-0";
+                statusTxt.innerText = `⚠️ 熱變性進行中／已不可逆變性 ${denPct}%（降溫不會回復已變性酵素）。`;
+            } else if (phErr > 1.5 || temp < 20 || temp > 45) {
+                indicator.className = "w-2.5 h-2.5 rounded-full bg-orange-500 flex-shrink-0";
+                statusTxt.innerText = temp < 20
+                    ? "ℹ️ 低溫減慢分子動能與碰撞速率（酵素未變性，升溫可回復）。"
+                    : "⚠️ pH 或溫度偏離最適值（37°C / pH 7），催化速率減緩。";
+            } else {
+                indicator.className = "w-2.5 h-2.5 rounded-full bg-green-600 flex-shrink-0";
+                statusTxt.innerText = `酶結構：空間構象極佳，活性穩定（已變性 ${denPct}%）。`;
+            }
+
+            if (!phDeformed && denPct < 100) {
                 handleCollisions();
             }
 
-            enzymes.forEach(e => { e.update(speedFactor, lockTime); e.draw(); });
+            enzymes.forEach(e => { e.update(speedFactor, lockTime, phDeformed); e.draw(phDeformAmt); });
+            inhibitors.forEach(inh => { inh.update(speedFactor); inh.draw(); });
             substrates.forEach(s => { s.update(speedFactor); s.draw(); });
             products.forEach(p => { p.update(speedFactor); p.draw(); });
+            drawSparkEffects();
 
             if (substrates.filter(s => !s.isBound).length > 0) {
                 let currentSec = (Date.now() - startTime) / 1000;
@@ -972,17 +1724,30 @@ draw()
             }
 
             updateAndDrawEnergyChart();
+            drawMMChart();
         }
 
         function syncParams() {
-            const ids = ['enzyme', 'substrate', 'temp', 'ph'];
-            ids.forEach(id => {
+            // Preserve denaturedFraction when adjusting temp/pH/inhibitor so irreversible denaturation is testable!
+            ['enzyme', 'substrate'].forEach(id => {
                 document.getElementById(`slide-${id}`).addEventListener('input', () => {
                     updateUIValues();
-                    {
-                        resetSimulation();
-                    }
+                    resetSimulation();
                 });
+            });
+            ['temp', 'ph'].forEach(id => {
+                document.getElementById(`slide-${id}`).addEventListener('input', () => {
+                    updateUIValues();
+                });
+            });
+            document.getElementById('slide-inh').addEventListener('input', () => {
+                updateUIValues(); syncInhibitors();
+            });
+            document.getElementById('inhibitor-mode').addEventListener('change', () => {
+                if (document.getElementById('inhibitor-mode').value !== 'none' && +document.getElementById('slide-inh').value === 0) {
+                    document.getElementById('slide-inh').value = 10;
+                }
+                updateUIValues(); syncInhibitors();
             });
         }
 
@@ -991,6 +1756,8 @@ draw()
             document.getElementById('val-substrate').innerText = document.getElementById('slide-substrate').value;
             document.getElementById('val-temp').innerText = document.getElementById('slide-temp').value + ' °C';
             document.getElementById('val-ph').innerText = parseFloat(document.getElementById('slide-ph').value).toFixed(1);
+            const inhV = document.getElementById('val-inh');
+            if (inhV) inhV.innerText = document.getElementById('inhibitor-mode').value === 'none' ? '0' : document.getElementById('slide-inh').value;
         }
 
         window.onload = () => {

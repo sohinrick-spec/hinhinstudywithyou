@@ -6,131 +6,647 @@
     <title>遺傳定律模擬器 — HinHin Biology</title>
     <style>
         :root {
-            --primary: #2c3e50;
-            --accent: #e74c3c;
-            --canvas-bg: #111216;
-            --tab-bg: #e2e8f0;
-            --tab-active: #3b82f6;
+            --m-primary: #0f2933;
+            --m-muted: #526873;
+            --m-surface: #ffffff;
+            --m-panel: #f1f6f8;
+            --m-border: #d4e1e6;
+            --accent: #0f766e;
+            --canvas-bg: #080d17;
+            --tab-bg: #e6eff2;
+            --tab-active: #0284c7;
+            --linked-bg: #fef9c3;
+            --linked-border: #eab308;
+            --linked-ink: #854d0e;
         }
-        /* iPad 觸控與版面最佳化 */
+        html.dark {
+            --m-primary: #edf6f7;
+            --m-muted: #9db7c0;
+            --m-surface: #13212a;
+            --m-panel: #192b36;
+            --m-border: #2c4553;
+            --tab-bg: #1a2d38;
+            --tab-active: #0ea5e9;
+            --linked-bg: #292211;
+            --linked-border: #ca8a04;
+            --linked-ink: #fde68a;
+        }
+
+        /* Base Layout */
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background-color: #f8fafc;
+            font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background:
+                radial-gradient(ellipse 75% 45% at 15% 0%, rgba(14, 165, 233, 0.08), transparent 60%),
+                radial-gradient(ellipse 65% 40% at 90% 10%, rgba(16, 185, 129, 0.08), transparent 55%),
+                #f2f7f9;
             margin: 0;
-            padding: 15px;
-            color: #334155;
+            padding: 16px;
+            color: var(--m-primary);
             -webkit-tap-highlight-color: transparent;
         }
+        html.dark body {
+            background:
+                radial-gradient(ellipse 75% 45% at 15% 0%, rgba(56, 189, 248, 0.10), transparent 55%),
+                radial-gradient(ellipse 65% 40% at 90% 10%, rgba(16, 185, 129, 0.08), transparent 50%),
+                #0b141b !important;
+            color: #edf6f7 !important;
+        }
+
         .container {
-            max-width: 100%;
-            margin: auto;
-            background: white;
-            padding: 20px;
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            max-width: 1120px;
+            margin: 8px auto 16px;
+            background: var(--m-surface);
+            padding: 22px;
+            border-radius: 18px;
+            border: 1px solid var(--m-border);
+            box-shadow: 0 14px 36px rgba(15, 41, 51, 0.08);
             box-sizing: border-box;
         }
-        h1 { text-align: center; color: var(--primary); margin: 0 0 5px 0; font-size: 26px; }
-        .subtitle { text-align: center; color: #64748b; margin-bottom: 20px; font-size: 15px; }
-        
-        /* Tabs */
-        .tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        html.dark .container {
+            background: #13212a !important;
+            border-color: #29414e !important;
+            color: #edf6f7 !important;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--m-primary);
+            margin: 0 0 6px 0;
+            font-size: clamp(22px, 3vw, 27px);
+            letter-spacing: -0.02em;
+        }
+        .subtitle {
+            text-align: center;
+            color: var(--m-muted);
+            margin-bottom: 18px;
+            font-size: 14.5px;
+        }
+        html.dark .subtitle { color: #a7c0c8 !important; }
+
+        /* Tab Pills */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+            padding: 6px;
+            border-radius: 14px;
+            background: var(--m-panel);
+            border: 1px solid var(--m-border);
+        }
+        html.dark .tabs {
+            background: #0f1b23 !important;
+            border-color: #253b47 !important;
+        }
         .tab-btn {
-            padding: 14px 18px; font-size: 15px; font-weight: 600; border: none;
-            border-radius: 8px; background: var(--tab-bg); color: #475569;
-            cursor: pointer; transition: all 0.2s ease; touch-action: manipulation;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            background: transparent;
+            color: #3f5865;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            touch-action: manipulation;
+        }
+        .tab-btn:hover {
+            background: rgba(2, 132, 199, 0.1);
+            color: #0369a1;
         }
         .tab-btn.active {
-            background: var(--tab-active); color: white;
-            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+        }
+        .tab-btn.linked-tab {
+            background: rgba(250, 204, 21, 0.26);
+            border-color: rgba(202, 138, 4, 0.35);
+            color: #854d0e;
+        }
+        .tab-btn.linked-tab:hover {
+            background: rgba(250, 204, 21, 0.4);
+        }
+        .tab-btn.linked-tab.active {
+            background: linear-gradient(135deg, #d97706, #ca8a04);
+            color: #ffffff;
+            border-color: rgba(254, 240, 138, 0.45);
+            box-shadow: 0 6px 16px rgba(202, 138, 4, 0.35);
+        }
+        html.dark .tab-btn { color: #b8cfd7; }
+        html.dark .tab-btn:hover { background: rgba(56, 189, 248, 0.14); color: #e0f2fe; }
+        html.dark .tab-btn.active {
+            background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
+            color: #ffffff !important;
+        }
+        html.dark .tab-btn.linked-tab {
+            background: rgba(161, 98, 7, 0.32) !important;
+            border-color: rgba(250, 204, 21, 0.35) !important;
+            color: #fef08a !important;
+        }
+        html.dark .tab-btn.linked-tab.active {
+            background: linear-gradient(135deg, #d97706, #b45309) !important;
+            color: #ffffff !important;
         }
 
+        /* Educational Note */
         .educational-note {
-            background-color: #f0fdf4; border-left: 5px solid #2ecc71; padding: 15px;
-            border-radius: 8px; margin-bottom: 20px; line-height: 1.6; font-size: 15px; color: #166534;
+            background: linear-gradient(135deg, #ecfdf5, #f0fdfa);
+            border: 1px solid #a7f3d0;
+            border-left: 5px solid #10b981;
+            padding: 13px 16px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            line-height: 1.6;
+            font-size: 14.5px;
+            color: #134e4a;
+        }
+        html.dark .educational-note {
+            background: linear-gradient(135deg, #0f2726, #11242c) !important;
+            border-color: #1f4d48 !important;
+            border-left-color: #34d399 !important;
+            color: #ccfbf1 !important;
         }
 
-        /* Setup Panel */
+        /* Setup Panels */
         .setup-panel {
-            display: flex; justify-content: space-around; background: #f1f5f9; padding: 16px;
-            border-radius: 12px; margin-bottom: 20px; border: 1px solid #e2e8f0; flex-wrap: wrap; gap: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--m-panel);
+            padding: 14px 18px;
+            border-radius: 14px;
+            margin-bottom: 18px;
+            border: 1px solid var(--m-border);
+            flex-wrap: wrap;
+            gap: 14px 22px;
         }
-        .setup-group { display: flex; align-items: center; }
-        .setup-group label { font-weight: 600; margin-right: 10px; color: var(--primary); font-size: 15px; cursor: pointer; }
-        .setup-group select { padding: 8px 14px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 15px; background: white; cursor: pointer; outline: none; }
-        .setup-group input[type="checkbox"] { transform: scale(1.4); margin-right: 10px; cursor: pointer; }
+        html.dark .setup-panel {
+            background: #172933 !important;
+            border-color: #2b4553 !important;
+            color: #edf6f7 !important;
+        }
+        .setup-panel-linked {
+            background: linear-gradient(135deg, #fefce8, #fffbeb);
+            border-color: #fde047;
+        }
+        html.dark .setup-panel-linked {
+            background: linear-gradient(135deg, #252012, #1c242b) !important;
+            border-color: #854d0e !important;
+        }
+        .setup-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .setup-group label {
+            font-weight: 600;
+            color: var(--m-primary);
+            font-size: 14.5px;
+            cursor: pointer;
+        }
+        html.dark .setup-group label { color: #e2f1f4 !important; }
+        .setup-group select {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            font-size: 14.5px;
+            font-weight: 500;
+            background: #ffffff;
+            color: #0f172a;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .setup-group select:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+        }
+        html.dark .setup-group select {
+            background: #0d1a22 !important;
+            color: #edf6f7 !important;
+            border-color: #365260 !important;
+        }
+        .setup-group input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: #d97706;
+            cursor: pointer;
+            vertical-align: middle;
+            margin-right: 4px;
+        }
 
-        /* Canvas */
-        .canvas-container {
-            position: relative; width: 100%; background: var(--canvas-bg); border-radius: 14px;
-            overflow: hidden; box-shadow: inset 0 4px 12px rgba(0,0,0,0.4);
+        /* Recombination Frequency Card */
+        .recomb-card {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            background: rgba(254, 240, 138, 0.55);
+            border: 1px solid rgba(202, 138, 4, 0.45);
+            padding: 9px 14px;
+            border-radius: 12px;
         }
-        canvas { display: block; width: 100%; height: auto; max-height: 75vh; object-fit: contain; }
+        html.dark .recomb-card {
+            background: rgba(120, 53, 15, 0.34) !important;
+            border-color: rgba(250, 204, 21, 0.38) !important;
+        }
+        .recomb-card label {
+            color: #78350f !important;
+            margin: 0;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        html.dark .recomb-card label { color: #fde68a !important; }
+        .recomb-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: #f59e0b;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+        }
+        html.dark .recomb-pill {
+            background: #d97706;
+            color: #fffbeb;
+        }
+        .recomb-card input[type="range"] {
+            width: 136px;
+            accent-color: #d97706;
+            cursor: pointer;
+            background: transparent !important;
+            border: none !important;
+        }
+        .btn-testcross {
+            background: linear-gradient(135deg, #0f766e, #0d9488);
+            color: #ffffff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 13.5px;
+            font-weight: 700;
+            box-shadow: 0 3px 8px rgba(15, 118, 110, 0.25);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .btn-testcross:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+        /* Canvas Container */
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            background: radial-gradient(circle at 50% 35%, #16243b, #080d17 75%);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            box-shadow: inset 0 4px 18px rgba(0, 0, 0, 0.55), 0 10px 26px rgba(8, 13, 23, 0.22);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 64vh;
+            object-fit: contain;
+        }
 
         /* Controls */
-        .control-bar { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
+        .control-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 18px 0;
+        }
         .btn {
-            padding: 14px 22px; font-size: 16px; font-weight: 600; color: white; border: none;
-            border-radius: 10px; cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05); touch-action: manipulation;
+            padding: 12px 20px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffffff;
+            border: none;
+            border-radius: 11px;
+            cursor: pointer;
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+            touch-action: manipulation;
         }
-        .btn-rep { background-color: #8b5cf6; }
-        .btn-rep:hover { background-color: #7c3aed; transform: translateY(-2px); }
-        .btn-meiosis { background-color: #3b82f6; }
-        .btn-meiosis:hover { background-color: #2563eb; transform: translateY(-2px); }
-        .btn-fertilize { background-color: #10b981; }
-        .btn-fertilize:hover { background-color: #059669; transform: translateY(-2px); }
-        .btn-fast { background-color: #f59e0b; }
-        .btn-fast:hover { background-color: #d97706; transform: translateY(-2px); }
-        
-        .btn:active { transform: translateY(1px); }
-        .btn:disabled { background-color: #94a3b8; cursor: not-allowed; transform: none; opacity: 0.6; }
+        .btn-rep { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+        .btn-rep:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-2px); }
+        .btn-meiosis { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .btn-meiosis:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-2px); }
+        .btn-fertilize { background: linear-gradient(135deg, #10b981, #059669); }
+        .btn-fertilize:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-2px); }
+        .btn-fast { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .btn-fast:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-2px); }
+        .btn:active:not(:disabled) { transform: translateY(1px); }
+        .btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+            opacity: 0.55;
+            box-shadow: none;
+        }
+        html.dark .btn:disabled { background: #334155; color: #94a3b8; }
 
-        /* Stats Panel */
-        .stats-dashboard {
-            background: #fff8f1; border: 2px solid #fed7aa; border-radius: 12px;
-            padding: 18px; margin-top: 15px; text-align: center; transition: all 0.3s;
+        /* Extra Punnett Dashboard (X-linked & ABO) */
+        .extra-dashboard {
+            display: none;
+            background: var(--m-panel);
+            border: 1px solid var(--m-border);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 16px;
         }
-        .stats-title { font-size: 18px; font-weight: bold; color: #9a3412; margin-bottom: 12px; display: flex; justify-content: center; align-items: center; gap: 15px; flex-wrap: wrap; }
-        .stats-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+        html.dark .extra-dashboard {
+            background: #101d25 !important;
+            border-color: #294250 !important;
+        }
+        .extra-grid {
+            display: grid;
+            grid-template-columns: minmax(280px, 1.3fr) minmax(240px, 1fr);
+            gap: 18px;
+            align-items: stretch;
+        }
+        @media (max-width: 740px) {
+            .extra-grid { grid-template-columns: 1fr; }
+        }
+        .punnett-card, .ratio-card {
+            background: var(--m-surface);
+            border: 1px solid var(--m-border);
+            border-radius: 14px;
+            padding: 16px;
+        }
+        html.dark .punnett-card, html.dark .ratio-card {
+            background: #162630 !important;
+            border-color: #2c4654 !important;
+        }
+        .card-heading {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--m-primary);
+            margin: 0 0 12px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .punnett-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 6px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+        .punnett-table th {
+            padding: 8px 10px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .punnett-table th.corner-th {
+            background: var(--m-panel);
+            color: var(--m-muted);
+            font-size: 12.5px;
+        }
+        .punnett-table th.p1-th {
+            background: rgba(14, 165, 233, 0.14);
+            color: #0369a1;
+            border: 1px solid rgba(14, 165, 233, 0.3);
+        }
+        html.dark .punnett-table th.p1-th {
+            background: rgba(56, 189, 248, 0.16);
+            color: #7dd3fc;
+        }
+        .punnett-table th.p2-th {
+            background: rgba(244, 63, 94, 0.12);
+            color: #be123c;
+            border: 1px solid rgba(244, 63, 94, 0.28);
+        }
+        html.dark .punnett-table th.p2-th {
+            background: rgba(251, 113, 133, 0.16);
+            color: #fda4af;
+        }
+        .punnett-table td {
+            padding: 12px 8px;
+            border-radius: 10px;
+            border: 1px solid var(--m-border);
+            background: var(--m-panel);
+            vertical-align: middle;
+        }
+        html.dark .punnett-table td {
+            background: #101e27;
+            border-color: #2b4553;
+        }
+        .punnett-geno {
+            display: block;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            margin-bottom: 4px;
+        }
+        .punnett-pheno {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+        .tone-ok { background: rgba(16, 185, 129, 0.16); color: #047857; }
+        .tone-carrier { background: rgba(245, 158, 11, 0.18); color: #b45309; }
+        .tone-affected { background: rgba(239, 68, 68, 0.16); color: #b91c1c; }
+        .tone-a { background: rgba(14, 165, 233, 0.16); color: #0369a1; }
+        .tone-b { background: rgba(168, 85, 247, 0.16); color: #7e22ce; }
+        .tone-ab { background: rgba(236, 72, 153, 0.16); color: #be185d; }
+        .tone-o { background: rgba(100, 116, 139, 0.16); color: #334155; }
+        html.dark .tone-ok { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; }
+        html.dark .tone-carrier { background: rgba(245, 158, 11, 0.24); color: #fcd34d; }
+        html.dark .tone-affected { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+        html.dark .tone-a { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
+        html.dark .tone-b { background: rgba(192, 132, 252, 0.22); color: #d8b4fe; }
+        html.dark .tone-ab { background: rgba(244, 114, 182, 0.22); color: #f9a8d4; }
+        html.dark .tone-o { background: rgba(148, 163, 184, 0.22); color: #cbd5e1; }
+
+        .ratio-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .ratio-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .ratio-row-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--m-primary);
+            font-variant-numeric: tabular-nums;
+        }
+        .ratio-bar-track {
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.2);
+            overflow: hidden;
+        }
+        .ratio-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+
+        /* Stats Dashboard */
+        .stats-dashboard {
+            background: linear-gradient(135deg, #fffbeb, #fff7ed);
+            border: 1.5px solid #fed7aa;
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-top: 14px;
+            text-align: center;
+            transition: all 0.25s;
+        }
+        html.dark .stats-dashboard {
+            background: linear-gradient(135deg, #1b242c, #211e18) !important;
+            border-color: #7c4a1d !important;
+            color: #fde68a !important;
+        }
+        .stats-empty {
+            color: #9a3412;
+            margin: 0;
+            font-size: 15px;
+        }
+        html.dark .stats-empty { color: #fcd34d !important; }
+        .stats-title {
+            font-size: 16.5px;
+            font-weight: 700;
+            color: #9a3412;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            font-variant-numeric: tabular-nums;
+        }
+        html.dark .stats-title { color: #fde68a !important; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 10px;
+        }
         .stat-box {
-            background: white; border: 1px solid #fdba74; border-radius: 8px;
-            padding: 10px 18px; font-size: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); color: #431407;
+            background: #ffffff;
+            border: 1px solid #fdba74;
+            border-radius: 11px;
+            padding: 10px 14px;
+            font-size: 14.5px;
+            box-shadow: 0 2px 6px rgba(154, 52, 18, 0.06);
+            color: #431407;
+            text-align: left;
+            font-variant-numeric: tabular-nums;
+        }
+        html.dark .stat-box {
+            background: #13212a !important;
+            border-color: #92400e !important;
+            color: #fef3c7 !important;
+        }
+        .stat-box-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 6px;
+            margin-bottom: 5px;
+        }
+        .stat-pct {
+            font-weight: 800;
+            color: #c2410c;
+            font-size: 14px;
+        }
+        html.dark .stat-pct { color: #fbbf24; }
+        .stat-count {
+            font-size: 12.5px;
+            color: #7c2d12;
+            opacity: 0.85;
+            margin-bottom: 6px;
+        }
+        html.dark .stat-count { color: #fde68a; }
+        .stat-bar {
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(234, 88, 12, 0.14);
+            overflow: hidden;
+        }
+        .stat-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #f59e0b, #10b981);
         }
         .btn-reset {
-            background: #ef4444; color: white; border: none; padding: 8px 16px;
-            border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; touch-action: manipulation;
+            background: #ef4444;
+            color: #ffffff;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13.5px;
+            font-weight: 700;
+            touch-action: manipulation;
         }
-        .btn-reset:active { background: #dc2626; }
+        .btn-reset:hover { background: #dc2626; }
 
         /* Status Panel */
         .status-panel {
-            background: #1e293b; color: #f8fafc; padding: 18px 24px; border-radius: 10px;
-            font-size: 16px; line-height: 1.6; min-height: 55px; display: flex; align-items: center;
-            justify-content: center; text-align: center; border: 1px solid #334155; margin-top: 20px;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #f8fafc;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-size: 15px;
+            line-height: 1.6;
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border: 1px solid #334155;
+            margin-top: 16px;
+        }
+        html.dark .status-panel {
+            background: linear-gradient(135deg, #0c1720, #162834);
+            border-color: #2b4553;
         }
     </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
+<link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 </head>
 <body>
 
 <div class="container">
     <h1>染色體視角遺傳模擬器</h1>
-    <div class="subtitle">涵蓋單基因、獨立分配、連鎖互換，支援大數法則統計驗證（植物配子版）</div>
+    <div class="subtitle">涵蓋單基因、獨立分配、連鎖互換、性連鎖與等顯性，支援大數法則統計驗證</div>
 
     <div class="tabs">
         <button class="tab-btn active" onclick="switchMode('mono', this)">第一定律：單基因 (形狀 R/r)</button>
         <button class="tab-btn" onclick="switchMode('di', this)">第二定律：雙基因獨立分配 (形狀+顏色)</button>
-        <button class="tab-btn" style="background-color: #fde047; color: #854d0e;" onclick="switchMode('linked', this)">進階：連鎖基因與互換 (Crossing Over)</button>
+        <button class="tab-btn linked-tab" onclick="switchMode('linked', this)">進階：連鎖與互換 (cM)</button>
+        <button class="tab-btn" onclick="switchMode('xlinked', this)">性連鎖：紅綠色盲 (X<sup>B</sup>/X<sup>b</sup>)</button>
+        <button class="tab-btn" onclick="switchMode('abo', this)">等顯性：ABO 血型 (I<sup>A</sup>/I<sup>B</sup>/i)</button>
     </div>
 
     <div class="educational-note" id="edu-note"></div>
 
     <div class="setup-panel" id="setup-mono">
         <div class="setup-group">
-            <label>父本 (♂)：</label>
+            <label for="p1-select-mono">父本 (♂)：</label>
             <select id="p1-select-mono" onchange="resetSimulation()">
                 <option value="Rr" selected>雜合子 (Rr) - 光滑</option>
                 <option value="RR">顯性純合子 (RR) - 光滑</option>
@@ -138,7 +654,7 @@
             </select>
         </div>
         <div class="setup-group">
-            <label>母本 (♀)：</label>
+            <label for="p2-select-mono">母本 (♀)：</label>
             <select id="p2-select-mono" onchange="resetSimulation()">
                 <option value="Rr" selected>雜合子 (Rr) - 光滑</option>
                 <option value="RR">顯性純合子 (RR) - 光滑</option>
@@ -149,7 +665,7 @@
 
     <div class="setup-panel" id="setup-di" style="display: none;">
         <div class="setup-group">
-            <label>父本 (♂)：</label>
+            <label for="p1-select-di">父本 (♂)：</label>
             <select id="p1-select-di" onchange="resetSimulation()">
                 <option value="RrYy" selected>雙雜合子 (RrYy) - 光黃</option>
                 <option value="RRYY">雙顯純合 (RRYY) - 光黃</option>
@@ -158,7 +674,7 @@
             </select>
         </div>
         <div class="setup-group">
-            <label>母本 (♀)：</label>
+            <label for="p2-select-di">母本 (♀)：</label>
             <select id="p2-select-di" onchange="resetSimulation()">
                 <option value="RrYy" selected>雙雜合子 (RrYy) - 光黃</option>
                 <option value="RRYY">雙顯純合 (RRYY) - 光黃</option>
@@ -168,33 +684,87 @@
         </div>
     </div>
 
-    <div class="setup-panel" id="setup-linked" style="display: none; background: #fef9c3; border-color: #fde047;">
+    <div class="setup-panel setup-panel-linked" id="setup-linked" style="display: none;">
         <div class="setup-group">
-            <label>父本連鎖相 (♂)：</label>
+            <label for="p1-select-linked">父本連鎖相 (♂)：</label>
             <select id="p1-select-linked" onchange="resetSimulation()">
-                <option value="RY/ry" selected>互引相 (RY 連鎖 / ry 連鎖)</option>
-                <option value="Ry/rY">互斥相 (Ry 連鎖 / rY 連鎖)</option>
+                <option value="RY/ry" selected>互引相 (RY / ry)</option>
+                <option value="Ry/rY">互斥相 (Ry / rY)</option>
+                <option value="ry/ry">雙隱性測交親本 (ry / ry)</option>
             </select>
         </div>
         <div class="setup-group">
-            <label>母本連鎖相 (♀)：</label>
+            <label for="p2-select-linked">母本連鎖相 (♀)：</label>
             <select id="p2-select-linked" onchange="resetSimulation()">
-                <option value="RY/ry" selected>互引相 (RY 連鎖 / ry 連鎖)</option>
-                <option value="Ry/rY">互斥相 (Ry 連鎖 / rY 連鎖)</option>
+                <option value="RY/ry" selected>互引相 (RY / ry)</option>
+                <option value="Ry/rY">互斥相 (Ry / rY)</option>
+                <option value="ry/ry">雙隱性測交親本 (ry / ry)</option>
             </select>
         </div>
-        <div class="setup-group" style="background: #fef08a; padding: 6px 14px; border-radius: 8px;">
-            <label for="cb-crossover" style="color: #b45309; margin: 0;">
-                <input type="checkbox" id="cb-crossover" onchange="resetSimulation()">
-                發生基因互換 (Crossing Over)
+        <div class="recomb-card">
+            <label for="cb-crossover">
+                <input type="checkbox" id="cb-crossover" checked onchange="resetSimulation()">
+                互換重組
             </label>
+            <label for="recomb-slider">
+                重組率 r = <span class="recomb-pill"><span id="recomb-val">16</span>% cM</span>
+            </label>
+            <input type="range" id="recomb-slider" min="0" max="50" step="2" value="16" oninput="document.getElementById('recomb-val').textContent=this.value; resetSimulation();">
+            <button type="button" class="btn-testcross" onclick="applyLinkedTestCross()">測交預設 × rryy</button>
         </div>
+    </div>
+
+    <div class="setup-panel" id="setup-xlinked" style="display: none;">
+        <div class="setup-group">
+            <label for="p1-select-x">父本 (♂)：</label>
+            <select id="p1-select-x" onchange="renderExtraPanel()">
+                <option value="XBY" selected>XᴮY（正常男性）</option>
+                <option value="XbY">XᵇY（紅綠色盲男性）</option>
+            </select>
+        </div>
+        <div class="setup-group">
+            <label for="p2-select-x">母本 (♀)：</label>
+            <select id="p2-select-x" onchange="renderExtraPanel()">
+                <option value="XBXb" selected>XᴮXᵇ（正常攜帶者）</option>
+                <option value="XBXB">XᴮXᴮ（正常純合）</option>
+                <option value="XbXb">XᵇXᵇ（紅綠色盲女性）</option>
+            </select>
+        </div>
+        <button type="button" class="btn btn-fast" onclick="simulateExtra(1000)">快速產生 1000 子代</button>
+    </div>
+
+    <div class="setup-panel" id="setup-abo" style="display: none;">
+        <div class="setup-group">
+            <label for="p1-select-abo">父本血型基因型：</label>
+            <select id="p1-select-abo" onchange="renderExtraPanel()">
+                <option value="IAi" selected>Iᴬi（A 型雜合）</option>
+                <option value="IBi">Iᴮi（B 型雜合）</option>
+                <option value="IAIB">IᴬIᴮ（AB 型 · 等顯性）</option>
+                <option value="IAIA">IᴬIᴬ（A 型純合）</option>
+                <option value="IBIB">IᴮIᴮ（B 型純合）</option>
+                <option value="ii">ii（O 型）</option>
+            </select>
+        </div>
+        <div class="setup-group">
+            <label for="p2-select-abo">母本血型基因型：</label>
+            <select id="p2-select-abo" onchange="renderExtraPanel()">
+                <option value="IBi" selected>Iᴮi（B 型雜合）</option>
+                <option value="IAi">Iᴬi（A 型雜合）</option>
+                <option value="IAIB">IᴬIᴮ（AB 型 · 等顯性）</option>
+                <option value="IAIA">IᴬIᴬ（A 型純合）</option>
+                <option value="IBIB">IᴮIᴮ（B 型純合）</option>
+                <option value="ii">ii（O 型）</option>
+            </select>
+        </div>
+        <button type="button" class="btn btn-fast" onclick="simulateExtra(1000)">快速產生 1000 子代</button>
     </div>
 
     <div class="workspace">
         <div class="canvas-container">
             <canvas id="geneticCanvas" width="1020" height="840"></canvas>
         </div>
+
+        <div class="extra-dashboard" id="extra-dashboard"></div>
 
         <div class="control-bar">
             <button class="btn btn-rep" id="btn-rep" onclick="runReplication()">1. 進行 DNA 複製 (X型)</button>
@@ -204,7 +774,7 @@
         </div>
 
         <div class="stats-dashboard" id="stats-panel">
-            <p style="color:#9a3412; margin:0; font-size:16px;">尚未產生子代。點擊「單次隨機受精」或「快速產生1000子代」來驗證大數法則。</p>
+            <p class="stats-empty">尚未產生子代。點擊「單次隨機受精」或「快速產生 1000 子代」來驗證大數法則。</p>
         </div>
 
         <div class="status-panel" id="status-text">
@@ -227,14 +797,17 @@
         };
     }
 
+    const CANVAS_W = 1020;
+    const CANVAS_H = 840;
     const canvas = document.getElementById('geneticCanvas');
     const ctx = canvas.getContext('2d');
+    let currentDpr = 1;
 
-    let currentMode = 'mono'; 
-    let state = 'init'; 
+    let currentMode = 'mono';
+    let state = 'init';
     let p1Genotype = null, p2Genotype = null;
     let p1PickedIndex = 0, p2PickedIndex = 0;
-    
+
     let p1LinkedGametes = [];
     let p2LinkedGametes = [];
 
@@ -242,27 +815,35 @@
     let phenotypeStats = {};
 
     const colors = {
-        p1Chr1A: '#38bdf8', p1Chr1B: '#0284c7', 
-        p2Chr1A: '#f87171', p2Chr1B: '#b91c1c', 
+        p1Chr1A: '#38bdf8', p1Chr1B: '#0284c7',
+        p2Chr1A: '#fb7185', p2Chr1B: '#e11d48',
         p1Chr2A: '#818cf8', p1Chr2B: '#4f46e5',
-        p2Chr2A: '#fb923c', p2Chr2B: '#c2410c',
-        geneRDom: '#16a34a', geneRRec: '#7c3aed', 
-        geneYDom: '#eab308', geneYRec: '#22c55e', 
-        centromere: '#ea580c'
+        p2Chr2A: '#fb923c', p2Chr2B: '#ea580c',
+        geneRDom: '#16a34a', geneRRec: '#7c3aed',
+        geneYDom: '#eab308', geneYRec: '#22c55e',
+        centromere: '#f97316'
     };
 
+    function shadeHex(hex, percent) {
+        const num = parseInt(hex.replace('#', ''), 16);
+        const r = Math.min(255, Math.max(0, ((num >> 16) & 255) + Math.round(255 * percent)));
+        const g = Math.min(255, Math.max(0, ((num >> 8) & 255) + Math.round(255 * percent)));
+        const b = Math.min(255, Math.max(0, (num & 255) + Math.round(255 * percent)));
+        return `rgb(${r}, ${g}, ${b})`;
+    }
+
     function setupCanvasDPR() {
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = 1020 * dpr;
-        canvas.height = 840 * dpr;
-        ctx.scale(dpr, dpr);
+        currentDpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(CANVAS_W * currentDpr);
+        canvas.height = Math.round(CANVAS_H * currentDpr);
+        ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
     }
 
     window.onload = function() {
         setupCanvasDPR();
         switchMode('mono');
     };
-    
+
     window.onresize = function() {
         setupCanvasDPR();
         draw();
@@ -272,22 +853,26 @@
     function updateStatsUI() {
         const container = document.getElementById('stats-panel');
         let total = Object.values(phenotypeStats).reduce((a, b) => a + b, 0);
-        
+
         if (total === 0) {
-            container.innerHTML = '<p style="color:#9a3412; margin:0; font-size:16px;">尚未產生子代。點擊「單次隨機受精」或「快速產生1000子代」來驗證大數法則。</p>';
+            container.innerHTML = '<p class="stats-empty">尚未產生子代。點擊「單次隨機受精」或「快速產生 1000 子代」來驗證大數法則。</p>';
             return;
         }
-        
+
         let html = `<div class="stats-title">📊 子代表現型即時統計 (樣本數: ${total}) <button onclick="resetStats()" class="btn-reset">重置統計</button></div>`;
         html += `<div class="stats-grid">`;
-        
-        // 為了讓比例顯示更穩定，將結果進行排序
-        let sortedKeys = Object.keys(phenotypeStats).sort((a,b) => phenotypeStats[b] - phenotypeStats[a]);
-        
+
+        let sortedKeys = Object.keys(phenotypeStats).sort((a, b) => phenotypeStats[b] - phenotypeStats[a]);
+        const unit = (currentMode === 'xlinked' || currentMode === 'abo') ? '人' : '顆';
+
         for (let pheno of sortedKeys) {
             let count = phenotypeStats[pheno];
             let percentage = ((count / total) * 100).toFixed(1);
-            html += `<div class="stat-box"><strong>${pheno}</strong>: ${count} 顆 (${percentage}%)</div>`;
+            html += `<div class="stat-box">
+                <div class="stat-box-head"><strong>${pheno}</strong><span class="stat-pct">${percentage}%</span></div>
+                <div class="stat-count">${count} ${unit}</div>
+                <div class="stat-bar"><div class="stat-bar-fill" style="width:${percentage}%"></div></div>
+            </div>`;
         }
         html += `</div>`;
         container.innerHTML = html;
@@ -296,11 +881,10 @@
     function resetStats() {
         phenotypeStats = {};
         updateStatsUI();
-        
-        // 如果狀態處於受精階段，退回到減數分裂狀態，清空畫布下半部
+
         if (state === 'fertilization') {
             state = 'meiosis';
-            document.getElementById('status-text').innerHTML = `【統計已重置】請點擊「單次隨機受精」或「快速產生1000子代」重新收集數據。`;
+            document.getElementById('status-text').innerHTML = `【統計已重置】請點擊「單次隨機受精」或「快速產生 1000 子代」重新收集數據。`;
             draw();
         }
     }
@@ -308,18 +892,24 @@
     function switchMode(mode, btnElement = null) {
         currentMode = mode;
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-        
+
         if (btnElement) {
             btnElement.classList.add('active');
         } else {
-            if(mode === 'mono') document.querySelectorAll('.tab-btn')[0].classList.add('active');
-            else if(mode === 'di') document.querySelectorAll('.tab-btn')[1].classList.add('active');
-            else if(mode === 'linked') document.querySelectorAll('.tab-btn')[2].classList.add('active');
+            const idxMap = { mono: 0, di: 1, linked: 2, xlinked: 3, abo: 4 };
+            const targetBtn = document.querySelectorAll('.tab-btn')[idxMap[mode] ?? 0];
+            if (targetBtn) targetBtn.classList.add('active');
         }
-        
+
         document.getElementById('setup-mono').style.display = 'none';
         document.getElementById('setup-di').style.display = 'none';
         document.getElementById('setup-linked').style.display = 'none';
+        document.getElementById('setup-xlinked').style.display = 'none';
+        document.getElementById('setup-abo').style.display = 'none';
+        const isExtra = mode === 'xlinked' || mode === 'abo';
+        document.querySelector('.canvas-container').style.display = isExtra ? 'none' : 'block';
+        document.querySelector('.control-bar').style.display = isExtra ? 'none' : 'flex';
+        document.getElementById('extra-dashboard').style.display = isExtra ? 'block' : 'none';
 
         if (mode === 'mono') {
             document.getElementById('setup-mono').style.display = 'flex';
@@ -329,23 +919,184 @@
             document.getElementById('edu-note').innerHTML = `<strong>💡 第二定律：雙基因獨立分配：</strong><br>形狀 (R/r) 與顏色 (Y/y) 基因位於<strong>「非同源染色體」</strong>上。產生配子時自由組合，必產生 <strong>4 種</strong>等比例的雌雄配子。`;
         } else if (mode === 'linked') {
             document.getElementById('setup-linked').style.display = 'flex';
-            document.getElementById('edu-note').innerHTML = `<strong>💡 進階：基因連鎖與互換：</strong><br>形狀與顏色基因位於<strong>「同一條染色體」</strong>上。勾選「互換」可觀察同源染色體片段交換，產生重組型配子！`;
+            document.getElementById('edu-note').innerHTML = `<strong>💡 進階：基因連鎖與互換重組 (Crossing Over)：</strong><br>重組率 <b>r（0–50% cM）</b>決定配子比例：兩種<b>親代型各佔 (1−r)/2</b>、兩種<b>重組型各佔 r/2</b>。按「測交預設 × rryy」即可清楚看到親代型明顯多於重組型！`;
+        } else if (mode === 'xlinked') {
+            document.getElementById('setup-xlinked').style.display = 'flex';
+            document.getElementById('edu-note').innerHTML = `<strong>💡 性連鎖遺傳：紅綠色盲（X 連鎖隱性，Xᴮ / Xᵇ）：</strong><br>致病等位基因位於 X 染色體。男性只有一條 X，因此表現色盲的機率遠高於女性；父親的 Xᵇ 只會傳給女兒，不會傳給兒子。`;
+            phenotypeStats = {};
+            updateStatsUI();
+            renderExtraPanel();
+            return;
+        } else if (mode === 'abo') {
+            document.getElementById('setup-abo').style.display = 'flex';
+            document.getElementById('edu-note').innerHTML = `<strong>💡 多等位基因與等顯性：ABO 血型 (Iᴬ, Iᴮ, i)：</strong><br>Iᴬ 與 Iᴮ 對 i 均為顯性，而 <b>Iᴬ 與 Iᴮ 之間為等顯性 (codominance)</b>，同時表現出 A 與 B 抗原（AB 型）。`;
+            phenotypeStats = {};
+            updateStatsUI();
+            renderExtraPanel();
+            return;
         }
         resetSimulation();
     }
 
-    // 修復了之前導致死機的 Syntax Error 語法錯誤
-    function generateLinkedGametes(pGenotype, colA, colB, isCrossover) {
-        let g1 = { r: pGenotype[0].r, y: pGenotype[0].y, cTop: colA, cBot: colA, type: '親代型' };
-        let g2 = { r: pGenotype[1].r, y: pGenotype[1].y, cTop: colB, cBot: colB, type: '親代型' };
+    function applyLinkedTestCross() {
+        document.getElementById('p1-select-linked').value = 'RY/ry';
+        document.getElementById('p2-select-linked').value = 'ry/ry';
+        document.getElementById('cb-crossover').checked = true;
+        document.getElementById('recomb-slider').value = '16';
+        document.getElementById('recomb-val').textContent = '16';
+        resetSimulation();
+        runReplication();
+        runMeiosis();
+        runFertilization(1000);
+    }
 
-        if (!isCrossover) {
-            return [g1, g2];
-        } else {
-            let g3 = { r: pGenotype[0].r, y: pGenotype[1].y, cTop: colA, cBot: colB, type: '重組型' };
-            let g4 = { r: pGenotype[1].r, y: pGenotype[0].y, cTop: colB, cBot: colA, type: '重組型' };
-            return [g1, g2, g3, g4];
+    function generateLinkedGametes(pGenotype, colA, colB, isCrossover) {
+        const rPct = isCrossover ? Number(document.getElementById('recomb-slider').value) / 100 : 0;
+        const pW = (1 - rPct) / 2;
+        const recW = rPct / 2;
+        const g1 = { r: pGenotype[0].r, y: pGenotype[0].y, cTop: colA, cBot: colA, type: '親代型', prob: pW };
+        const g2 = { r: pGenotype[1].r, y: pGenotype[1].y, cTop: colB, cBot: colB, type: '親代型', prob: pW };
+        if (!isCrossover || rPct === 0) return [{ ...g1, prob: 0.5 }, { ...g2, prob: 0.5 }];
+        const g3 = { r: pGenotype[0].r, y: pGenotype[1].y, cTop: colA, cBot: colB, type: '重組型', prob: recW };
+        const g4 = { r: pGenotype[1].r, y: pGenotype[0].y, cTop: colB, cBot: colA, type: '重組型', prob: recW };
+        return [g1, g2, g3, g4];
+    }
+
+    function pickWeightedGamete(gametes) {
+        let u = Math.random();
+        for (let i = 0; i < gametes.length; i++) {
+            u -= gametes[i].prob;
+            if (u <= 0) return i;
         }
+        return gametes.length - 1;
+    }
+
+    function renderExtraPanel() {
+        const p = document.getElementById('status-text');
+        const dash = document.getElementById('extra-dashboard');
+        if (currentMode === 'xlinked') {
+            const m = document.getElementById('p1-select-x').value === 'XBY' ? ['Xᴮ', 'Y'] : ['Xᵇ', 'Y'];
+            const fVal = document.getElementById('p2-select-x').value;
+            const f = fVal === 'XBXB' ? ['Xᴮ', 'Xᴮ'] : fVal === 'XbXb' ? ['Xᵇ', 'Xᵇ'] : ['Xᴮ', 'Xᵇ'];
+            const rows = [];
+            const counts = {};
+            const grid = [];
+            for (const fg of f) {
+                const rowCells = [];
+                for (const mg of m) {
+                    const isMale = mg === 'Y';
+                    const g = isMale ? fg + 'Y' : ([fg, mg].includes('Xᴮ') ? (fg === mg ? fg + mg : 'XᴮXᵇ') : 'XᵇXᵇ');
+                    const pheno = isMale
+                        ? (fg === 'Xᵇ' ? '色盲男性' : '正常男性')
+                        : (g === 'XᵇXᵇ' ? '色盲女性' : g === 'XᴮXᵇ' ? '攜帶者女性（正常）' : '正常女性');
+                    const tone = pheno.includes('色盲') ? 'tone-affected' : pheno.includes('攜帶者') ? 'tone-carrier' : 'tone-ok';
+                    rows.push(`${g} → ${pheno}`);
+                    counts[pheno] = (counts[pheno] || 0) + 1;
+                    rowCells.push({ g, pheno, tone });
+                }
+                grid.push(rowCells);
+            }
+            const barColors = {
+                '色盲男性': '#ef4444', '色盲女性': '#dc2626',
+                '攜帶者女性（正常）': '#f59e0b', '正常男性': '#10b981', '正常女性': '#0ea5e9'
+            };
+            dash.innerHTML = `<div class="extra-grid">
+                <div class="punnett-card">
+                    <div class="card-heading"><span>🧬 龐氏方格 (Punnett Square)</span><span style="font-size:12px;opacity:0.75;">父本配子 (♂) × 母本配子 (♀)</span></div>
+                    <table class="punnett-table">
+                        <thead><tr><th class="corner-th">♀＼♂</th><th class="p1-th">♂ ${m[0]}</th><th class="p1-th">♂ ${m[1]}</th></tr></thead>
+                        <tbody>
+                            ${f.map((fg, rIdx) => `<tr>
+                                <th class="p2-th">♀ ${fg}</th>
+                                ${grid[rIdx].map(c => `<td><span class="punnett-geno">${c.g}</span><span class="punnett-pheno ${c.tone}">${c.pheno}</span></td>`).join('')}
+                            </tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ratio-card">
+                    <div class="card-heading"><span>📐 理論表現型比例</span><span style="font-size:12px;opacity:0.75;">X 連鎖隱性</span></div>
+                    <div class="ratio-list">
+                        ${Object.entries(counts).map(([k, v]) => `<div class="ratio-row">
+                            <div class="ratio-row-head"><span>${k}</span><span>${v}/4 (${v * 25}%)</span></div>
+                            <div class="ratio-bar-track"><div class="ratio-bar-fill" style="width:${v * 25}%;background:${barColors[k] || '#0ea5e9'}"></div></div>
+                        </div>`).join('')}
+                    </div>
+                </div>
+            </div>`;
+            p.innerHTML = `龐氏方格理論比例：${rows.join('　｜　')}`;
+        } else if (currentMode === 'abo') {
+            const splitAbo = s => s === 'IAIB' ? ['Iᴬ', 'Iᴮ'] : s === 'IAIA' ? ['Iᴬ', 'Iᴬ'] : s === 'IBIB' ? ['Iᴮ', 'Iᴮ'] : s === 'IAi' ? ['Iᴬ', 'i'] : s === 'IBi' ? ['Iᴮ', 'i'] : ['i', 'i'];
+            const m = splitAbo(document.getElementById('p1-select-abo').value);
+            const f = splitAbo(document.getElementById('p2-select-abo').value);
+            const counts = {};
+            const grid = [];
+            const orderAlleles = (a, b) => {
+                const rank = { 'Iᴬ': 0, 'Iᴮ': 1, 'i': 2 };
+                return rank[a] <= rank[b] ? a + b : b + a;
+            };
+            for (const b of f) {
+                const rowCells = [];
+                for (const a of m) {
+                    const hasA = a === 'Iᴬ' || b === 'Iᴬ', hasB = a === 'Iᴮ' || b === 'Iᴮ';
+                    const ph = hasA && hasB ? 'AB 型（等顯性）' : hasA ? 'A 型' : hasB ? 'B 型' : 'O 型';
+                    const tone = hasA && hasB ? 'tone-ab' : hasA ? 'tone-a' : hasB ? 'tone-b' : 'tone-o';
+                    counts[ph] = (counts[ph] || 0) + 1;
+                    rowCells.push({ g: orderAlleles(a, b), pheno: ph, tone });
+                }
+                grid.push(rowCells);
+            }
+            const barColors = { 'A 型': '#0ea5e9', 'B 型': '#a855f7', 'AB 型（等顯性）': '#ec4899', 'O 型': '#64748b' };
+            dash.innerHTML = `<div class="extra-grid">
+                <div class="punnett-card">
+                    <div class="card-heading"><span>🩸 ABO 血型龐氏方格</span><span style="font-size:12px;opacity:0.75;">父本配子 (♂) × 母本配子 (♀)</span></div>
+                    <table class="punnett-table">
+                        <thead><tr><th class="corner-th">♀＼♂</th><th class="p1-th">♂ ${m[0]}</th><th class="p1-th">♂ ${m[1]}</th></tr></thead>
+                        <tbody>
+                            ${f.map((fg, rIdx) => `<tr>
+                                <th class="p2-th">♀ ${fg}</th>
+                                ${grid[rIdx].map(c => `<td><span class="punnett-geno">${c.g}</span><span class="punnett-pheno ${c.tone}">${c.pheno}</span></td>`).join('')}
+                            </tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ratio-card">
+                    <div class="card-heading"><span>📐 理論血型分佈</span><span style="font-size:12px;opacity:0.75;">多等位基因</span></div>
+                    <div class="ratio-list">
+                        ${Object.entries(counts).map(([k, v]) => `<div class="ratio-row">
+                            <div class="ratio-row-head"><span>${k}</span><span>${v}/4 (${v * 25}%)</span></div>
+                            <div class="ratio-bar-track"><div class="ratio-bar-fill" style="width:${v * 25}%;background:${barColors[k] || '#0ea5e9'}"></div></div>
+                        </div>`).join('')}
+                    </div>
+                </div>
+            </div>`;
+            p.innerHTML = '理論表現型比例：' + Object.entries(counts).map(([k, v]) => `${k} ${v * 25}%`).join('　｜　');
+        }
+    }
+
+    function simulateExtra(n) {
+        phenotypeStats = {};
+        if (currentMode === 'xlinked') {
+            const m = document.getElementById('p1-select-x').value === 'XBY' ? ['Xᴮ', 'Y'] : ['Xᵇ', 'Y'];
+            const fVal = document.getElementById('p2-select-x').value;
+            const f = fVal === 'XBXB' ? ['Xᴮ', 'Xᴮ'] : fVal === 'XbXb' ? ['Xᵇ', 'Xᵇ'] : ['Xᴮ', 'Xᵇ'];
+            for (let i = 0; i < n; i++) {
+                const mg = m[Math.floor(Math.random() * 2)];
+                const fg = f[Math.floor(Math.random() * 2)];
+                const ph = mg === 'Y' ? (fg === 'Xᵇ' ? '色盲男性' : '正常男性') : (fg === 'Xᵇ' && mg === 'Xᵇ' ? '色盲女性' : fg !== mg ? '攜帶者女性（正常）' : '正常女性');
+                phenotypeStats[ph] = (phenotypeStats[ph] || 0) + 1;
+            }
+        } else if (currentMode === 'abo') {
+            const splitAbo = s => s === 'IAIB' ? ['Iᴬ', 'Iᴮ'] : s === 'IAIA' ? ['Iᴬ', 'Iᴬ'] : s === 'IBIB' ? ['Iᴮ', 'Iᴮ'] : s === 'IAi' ? ['Iᴬ', 'i'] : s === 'IBi' ? ['Iᴮ', 'i'] : ['i', 'i'];
+            const m = splitAbo(document.getElementById('p1-select-abo').value);
+            const f = splitAbo(document.getElementById('p2-select-abo').value);
+            for (let i = 0; i < n; i++) {
+                const a = m[Math.floor(Math.random() * 2)], b = f[Math.floor(Math.random() * 2)];
+                const hasA = a === 'Iᴬ' || b === 'Iᴬ', hasB = a === 'Iᴮ' || b === 'Iᴮ';
+                const ph = hasA && hasB ? 'AB 型（等顯性）' : hasA ? 'A 型' : hasB ? 'B 型' : 'O 型';
+                phenotypeStats[ph] = (phenotypeStats[ph] || 0) + 1;
+            }
+        }
+        updateStatsUI();
     }
 
     function resetSimulation() {
@@ -358,20 +1109,20 @@
         } else if (currentMode === 'linked') {
             const parseLinked = (val) => {
                 const parts = val.split('/');
-                return [ { r: parts[0][0], y: parts[0][1] }, { r: parts[1][0], y: parts[1][1] } ];
+                return [{ r: parts[0][0], y: parts[0][1] }, { r: parts[1][0], y: parts[1][1] }];
             };
             p1Genotype = parseLinked(document.getElementById('p1-select-linked').value);
             p2Genotype = parseLinked(document.getElementById('p2-select-linked').value);
-            
+
             const isCrossover = document.getElementById('cb-crossover').checked;
             p1LinkedGametes = generateLinkedGametes(p1Genotype, colors.p1Chr1A, colors.p1Chr1B, isCrossover);
             p2LinkedGametes = generateLinkedGametes(p2Genotype, colors.p2Chr1A, colors.p2Chr1B, isCrossover);
         }
 
         state = 'init';
-        phenotypeStats = {}; // 清空統計
+        phenotypeStats = {};
         updateStatsUI();
-        
+
         document.getElementById('btn-rep').disabled = false;
         document.getElementById('btn-meiosis').disabled = true;
         document.getElementById('btn-fertilize').disabled = true;
@@ -380,49 +1131,232 @@
         draw();
     }
 
-    // 繪製實體豌豆表現型
+    // 繪製 3D 光澤實體豌豆表現型
     function drawPea(ctx, cx, cy, radius, isRound, isYellow) {
         ctx.save();
-        const fillColor = isYellow ? '#facc15' : '#4ade80'; 
-        const shadowColor = isYellow ? '#ca8a04' : '#16a34a';
-        const wrinkleLine = isYellow ? '#b45309' : '#15803d';
+        // Ground contact shadow
+        const shGrad = ctx.createRadialGradient(cx + 2, cy + radius * 0.85, 2, cx + 2, cy + radius * 0.85, radius * 1.15);
+        shGrad.addColorStop(0, 'rgba(0, 0, 0, 0.52)');
+        shGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = shGrad;
+        ctx.beginPath();
+        ctx.ellipse(cx + 2, cy + radius * 0.85, radius * 1.05, radius * 0.34, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const grad = ctx.createRadialGradient(
+            cx - radius * 0.34, cy - radius * 0.36, radius * 0.08,
+            cx, cy, radius * 1.08
+        );
+        if (isYellow) {
+            grad.addColorStop(0, '#fefce8');
+            grad.addColorStop(0.28, '#fde047');
+            grad.addColorStop(0.72, '#eab308');
+            grad.addColorStop(1, '#854d0e');
+        } else {
+            grad.addColorStop(0, '#dcfce7');
+            grad.addColorStop(0.28, '#4ade80');
+            grad.addColorStop(0.72, '#16a34a');
+            grad.addColorStop(1, '#14532d');
+        }
+        const strokeColor = isYellow ? '#a16207' : '#15803d';
+        const wrinkleColor = isYellow ? '#713f12' : '#052e16';
 
         if (isRound) {
             ctx.beginPath();
-            ctx.arc(cx, cy, radius, 0, Math.PI*2);
-            ctx.fillStyle = fillColor; ctx.fill();
-            ctx.lineWidth = 2; ctx.strokeStyle = shadowColor; ctx.stroke();
-            // 圓潤高光
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = strokeColor;
+            ctx.stroke();
+
+            // Specular highlight arc
             ctx.beginPath();
-            ctx.ellipse(cx - radius*0.3, cy - radius*0.3, radius*0.4, radius*0.2, -Math.PI/4, 0, Math.PI*2);
-            ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fill();
+            ctx.ellipse(cx - radius * 0.32, cy - radius * 0.32, radius * 0.38, radius * 0.18, -Math.PI / 4, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
+            ctx.fill();
+
+            // Subtle bounce rim light
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius - 2, Math.PI * 0.15, Math.PI * 0.65);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Tiny hilum scar
+            ctx.beginPath();
+            ctx.ellipse(cx + radius * 0.42, cy + radius * 0.12, radius * 0.1, radius * 0.18, 0.3, 0, Math.PI * 2);
+            ctx.fillStyle = isYellow ? 'rgba(133, 77, 14, 0.45)' : 'rgba(20, 83, 45, 0.45)';
+            ctx.fill();
         } else {
             ctx.beginPath();
-            const points = 16;
+            const points = 28;
             for (let i = 0; i <= points; i++) {
                 const angle = (i / points) * Math.PI * 2;
-                const r = radius * (0.88 + 0.12 * Math.sin(angle * 7));
+                const r = radius * (0.87 + 0.11 * Math.sin(angle * 7) + 0.04 * Math.cos(angle * 5));
                 const px = cx + Math.cos(angle) * r;
                 const py = cy + Math.sin(angle) * r;
                 if (i === 0) ctx.moveTo(px, py);
                 else ctx.lineTo(px, py);
             }
             ctx.closePath();
-            ctx.fillStyle = fillColor; ctx.fill();
-            ctx.lineWidth = 2; ctx.strokeStyle = shadowColor; ctx.stroke();
-            
-            // 皺褶紋理
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = strokeColor;
+            ctx.stroke();
+
+            // Shaded crease grooves + highlight ridge
+            const drawCrease = (x1, y1, qx, qy, x2, y2) => {
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.quadraticCurveTo(qx, qy, x2, y2);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x1 + 1, y1 + 1.5);
+                ctx.quadraticCurveTo(qx + 1, qy + 1.5, x2 + 1, y2 + 1.5);
+                ctx.strokeStyle = wrinkleColor;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            };
+            drawCrease(cx - radius * 0.52, cy - radius * 0.18, cx - radius * 0.04, cy + radius * 0.28, cx + radius * 0.44, cy - radius * 0.06);
+            drawCrease(cx - radius * 0.22, cy + radius * 0.42, cx + radius * 0.24, cy + radius * 0.56, cx + radius * 0.5, cy + radius * 0.16);
+            drawCrease(cx - radius * 0.36, cy - radius * 0.48, cx - radius * 0.05, cy - radius * 0.24, cx + radius * 0.26, cy - radius * 0.44);
+
             ctx.beginPath();
-            ctx.moveTo(cx - radius*0.5, cy - radius*0.2);
-            ctx.quadraticCurveTo(cx, cy + radius*0.4, cx + radius*0.4, cy);
-            ctx.moveTo(cx - radius*0.2, cy + radius*0.4);
-            ctx.quadraticCurveTo(cx + radius*0.3, cy + radius*0.7, cx + radius*0.5, cy + radius*0.1);
-            ctx.strokeStyle = wrinkleLine; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.stroke();
-            
-            ctx.beginPath();
-            ctx.arc(cx - radius*0.2, cy - radius*0.3, radius*0.15, 0, Math.PI*2);
-            ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fill();
+            ctx.arc(cx - radius * 0.26, cy - radius * 0.32, radius * 0.14, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+            ctx.fill();
         }
+        ctx.restore();
+    }
+
+    // 繪製單條 3D 細胞遺傳帶紋染色分體臂
+    function drawChromatidArm(x, yTop, armH, width, baseColor, isSelected) {
+        ctx.save();
+        const r = width * 0.48;
+        ctx.beginPath();
+        ctx.roundRect(x - width / 2, yTop, width, armH, r);
+
+        // 3D cylindrical horizontal shading
+        const grad = ctx.createLinearGradient(x - width / 2, 0, x + width / 2, 0);
+        grad.addColorStop(0, shadeHex(baseColor, -0.32));
+        grad.addColorStop(0.28, shadeHex(baseColor, 0.22));
+        grad.addColorStop(0.55, baseColor);
+        grad.addColorStop(0.85, shadeHex(baseColor, -0.18));
+        grad.addColorStop(1, shadeHex(baseColor, -0.36));
+
+        if (isSelected && state !== 'init') {
+            ctx.shadowBlur = 14;
+            ctx.shadowColor = 'rgba(16, 185, 129, 0.85)';
+        }
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Clip inside chromatid for cytogenetic G-banding & glass highlight
+        ctx.save();
+        ctx.clip();
+        const bandStep = Math.max(8, armH / 5.2);
+        for (let by = yTop + 6; by < yTop + armH - 6; by += bandStep) {
+            ctx.fillStyle = 'rgba(10, 15, 28, 0.24)';
+            ctx.fillRect(x - width / 2, by, width, bandStep * 0.36);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+            ctx.fillRect(x - width / 2, by + bandStep * 0.38, width, bandStep * 0.18);
+        }
+        // Glossy vertical specular highlight
+        const specGrad = ctx.createLinearGradient(x - width * 0.35, 0, x - width * 0.02, 0);
+        specGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+        specGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.42)');
+        specGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = specGrad;
+        ctx.fillRect(x - width * 0.36, yTop + 3, width * 0.34, armH - 6);
+        ctx.restore();
+
+        // Crisp edge outline
+        ctx.beginPath();
+        ctx.roundRect(x - width / 2, yTop, width, armH, r);
+        ctx.strokeStyle = (isSelected && state !== 'init') ? '#34d399' : 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = (isSelected && state !== 'init') ? 2.2 : 1;
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function drawCentromere(x, y, rx, ry) {
+        ctx.save();
+        // Outer luminous halo
+        const halo = ctx.createRadialGradient(x, y, 2, x, y, Math.max(rx, ry) * 2.1);
+        halo.addColorStop(0, 'rgba(253, 224, 71, 0.65)');
+        halo.addColorStop(0.45, 'rgba(249, 115, 22, 0.28)');
+        halo.addColorStop(1, 'rgba(249, 115, 22, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(x, y, Math.max(rx, ry) * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3D sphere core
+        const core = ctx.createRadialGradient(x - rx * 0.3, y - ry * 0.35, 1, x, y, Math.max(rx, ry) * 1.15);
+        core.addColorStop(0, '#fef9c3');
+        core.addColorStop(0.42, '#fb923c');
+        core.addColorStop(1, '#9a3412');
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fillStyle = core;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 251, 235, 0.85)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Specular dot
+        ctx.beginPath();
+        ctx.ellipse(x - rx * 0.28, y - ry * 0.28, rx * 0.28, ry * 0.2, -0.3, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.fill();
+        ctx.restore();
+    }
+
+    function drawGeneBadge(cx, cy, label) {
+        if (!label) return;
+        ctx.save();
+        let topCol, botCol, borderCol, textColor;
+        if (label === 'R') {
+            topCol = '#22c55e'; botCol = '#15803d'; borderCol = '#bbf7d0'; textColor = '#ffffff';
+        } else if (label === 'r') {
+            topCol = '#a855f7'; botCol = '#6d28d9'; borderCol = '#e9d5ff'; textColor = '#ffffff';
+        } else if (label === 'Y') {
+            topCol = '#fde047'; botCol = '#ca8a04'; borderCol = '#fef9c3'; textColor = '#1c1917';
+        } else {
+            topCol = '#4ade80'; botCol = '#16a34a'; borderCol = '#dcfce7'; textColor = '#052e16';
+        }
+
+        const bw = 26, bh = 21;
+        ctx.shadowBlur = 6;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.48)';
+        ctx.shadowOffsetY = 2;
+
+        const g = ctx.createLinearGradient(0, cy - bh / 2, 0, cy + bh / 2);
+        g.addColorStop(0, topCol);
+        g.addColorStop(1, botCol);
+        ctx.beginPath();
+        ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 6);
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
+        ctx.font = '800 13.5px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, cx, cy + 0.5);
         ctx.restore();
     }
 
@@ -430,331 +1364,527 @@
         ctx.save();
         ctx.globalAlpha = opacity;
 
-        if (isSelected && state !== 'init') {
-            ctx.shadowBlur = 12; ctx.shadowColor = '#10b981';
-            ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
-        } else {
-            ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1;
-        }
-
-        const width = 16;
-        const armHeight = (height - 14) / 2;
-        const gene1Y = y - (height / 4) - 4;
-        const gene2Y = y + (height / 4) + 4;
-        
-        const drawGeneBox = (cx, cy, label) => {
-            if (!label) return;
-            let boxColor;
-            if (label === 'R') boxColor = colors.geneRDom;
-            else if (label === 'r') boxColor = colors.geneRRec;
-            else if (label === 'Y') boxColor = colors.geneYDom;
-            else if (label === 'y') boxColor = colors.geneYRec;
-            
-            const textColor = (label === 'Y' || label === 'y') ? '#000000' : '#ffffff'; 
-
-            ctx.shadowBlur = 0; ctx.fillStyle = boxColor;
-            ctx.beginPath(); ctx.roundRect(cx - 13, cy - 11, 26, 22, 5); ctx.fill();
-            ctx.strokeStyle = (label==='Y'||label==='y') ? '#d97706' : '#ffffff'; ctx.stroke();
-            ctx.fillStyle = textColor; ctx.font = 'bold 15px system-ui'; 
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(label, cx, cy);
-        };
+        const width = 17;
+        const gap = 5;
+        const armHeight = (height - gap * 2) / 2;
+        const gene1Y = y - (height / 4) - 3;
+        const gene2Y = y + (height / 4) + 3;
+        const isRecombinant = cTop !== cBot;
 
         if (shape === 'I') {
-            ctx.beginPath(); ctx.fillStyle = cTop;
-            ctx.roundRect(x - width/2, y - height/2, width, armHeight, width/2); ctx.fill();
-            if (isSelected && state !== 'init') ctx.stroke();
-            
-            ctx.beginPath(); ctx.fillStyle = cBot;
-            ctx.roundRect(x - width/2, y + 7, width, armHeight, width/2); ctx.fill();
-            if (isSelected && state !== 'init') ctx.stroke();
+            drawChromatidArm(x, y - height / 2, armHeight, width, cTop, isSelected);
+            drawChromatidArm(x, y + gap, armHeight, width, cBot, isSelected);
 
-            ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI*2); ctx.fillStyle = colors.centromere; ctx.fill();
-            ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
-            
-            drawGeneBox(x, gene1Y, label1);
-            if(label2) drawGeneBox(x, gene2Y, label2);
+            // Golden crossover junction seam for recombinant chromatids
+            if (isRecombinant) {
+                ctx.save();
+                const seam = ctx.createRadialGradient(x, y, 2, x, y, 20);
+                seam.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
+                seam.addColorStop(1, 'rgba(250, 204, 21, 0)');
+                ctx.fillStyle = seam;
+                ctx.beginPath();
+                ctx.arc(x, y, 20, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
 
+            drawCentromere(x, y, 7.5, 6.5);
+            drawGeneBadge(x, gene1Y, label1);
+            if (label2) drawGeneBadge(x, gene2Y, label2);
         } else if (shape === 'X') {
-            const offset = 9;
-            ctx.beginPath(); ctx.fillStyle = cTop;
-            ctx.roundRect(x - offset - width/2, y - height/2, width, armHeight, width/2); ctx.fill();
-            ctx.beginPath(); ctx.fillStyle = cBot;
-            ctx.roundRect(x - offset - width/2, y + 7, width, armHeight, width/2); ctx.fill();
-            if (isSelected) ctx.stroke();
-            
-            ctx.beginPath(); ctx.fillStyle = cTop;
-            ctx.roundRect(x + offset - width/2, y - height/2, width, armHeight, width/2); ctx.fill();
-            ctx.beginPath(); ctx.fillStyle = cBot;
-            ctx.roundRect(x + offset - width/2, y + 7, width, armHeight, width/2); ctx.fill();
-            if (isSelected) ctx.stroke();
+            const offset = 10;
+            const splay = 0.085;
 
-            ctx.beginPath(); ctx.ellipse(x, y, 11, 7, 0, 0, Math.PI*2); ctx.fillStyle = colors.centromere; ctx.fill();
-            ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
-            
-            drawGeneBox(x - offset, gene1Y, label1);
-            drawGeneBox(x + offset, gene1Y, label1);
-            if(label2){
-                drawGeneBox(x - offset, gene2Y, label2);
-                drawGeneBox(x + offset, gene2Y, label2);
+            // Left sister chromatid (splayed outward from centromere)
+            ctx.save();
+            ctx.translate(x - offset * 0.65, y);
+            ctx.save();
+            ctx.rotate(-splay);
+            drawChromatidArm(0, -height / 2, armHeight, width, cTop, isSelected);
+            ctx.restore();
+            ctx.save();
+            ctx.rotate(splay);
+            drawChromatidArm(0, gap, armHeight, width, cBot, isSelected);
+            ctx.restore();
+            ctx.restore();
+
+            // Right sister chromatid (splayed outward from centromere)
+            ctx.save();
+            ctx.translate(x + offset * 0.65, y);
+            ctx.save();
+            ctx.rotate(splay);
+            drawChromatidArm(0, -height / 2, armHeight, width, cTop, isSelected);
+            ctx.restore();
+            ctx.save();
+            ctx.rotate(-splay);
+            drawChromatidArm(0, gap, armHeight, width, cBot, isSelected);
+            ctx.restore();
+            ctx.restore();
+
+            drawCentromere(x, y, 12.5, 7);
+
+            const gxOffset = offset + 1.5;
+            drawGeneBadge(x - gxOffset, gene1Y, label1);
+            drawGeneBadge(x + gxOffset, gene1Y, label1);
+            if (label2) {
+                drawGeneBadge(x - gxOffset, gene2Y, label2);
+                drawGeneBadge(x + gxOffset, gene2Y, label2);
             }
         }
         ctx.restore();
     }
 
-    function draw() {
-        ctx.clearRect(0, 0, 1020, 840);
-        const COL_SEP = 510; 
+    // 繪製連鎖互換 Chiasma 發光交叉橋
+    function drawChiasmaGlow(x1, x2, y, height, colA, colB, rPct, opacity) {
+        ctx.save();
+        ctx.globalAlpha = opacity;
+        const midX = (x1 + x2) / 2;
+        const chiasmaY = y + height * 0.14;
 
-        const drawSectionLabel = (text, y) => {
-            ctx.font = '500 15px system-ui'; ctx.fillStyle = '#64748b'; ctx.textAlign = 'left';
-            ctx.fillText(text, 40, y);
+        // Luminous golden crossing-over radial aura
+        const aura = ctx.createRadialGradient(midX, chiasmaY, 4, midX, chiasmaY, 42);
+        aura.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
+        aura.addColorStop(0.35, 'rgba(250, 204, 21, 0.36)');
+        aura.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(midX, chiasmaY, 42, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crossed inner non-sister chromatid exchange ribbons
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 4.5;
+        ctx.strokeStyle = colA;
+        ctx.beginPath();
+        ctx.moveTo(x1 + 12, y + 6);
+        ctx.bezierCurveTo(midX - 4, chiasmaY, midX + 6, chiasmaY, x2 - 12, y + height * 0.34);
+        ctx.stroke();
+
+        ctx.strokeStyle = colB;
+        ctx.beginPath();
+        ctx.moveTo(x2 - 12, y + 6);
+        ctx.bezierCurveTo(midX + 4, chiasmaY, midX - 6, chiasmaY, x1 + 12, y + height * 0.34);
+        ctx.stroke();
+
+        // Chiasma bright spark center
+        ctx.fillStyle = '#fef9c3';
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = '#facc15';
+        ctx.beginPath();
+        ctx.arc(midX, chiasmaY, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Tiny spark motes
+        const sparks = [[-12, -10], [13, -8], [-9, 12], [11, 11]];
+        ctx.fillStyle = 'rgba(254, 249, 195, 0.85)';
+        for (const [dx, dy] of sparks) {
+            ctx.beginPath();
+            ctx.arc(midX + dx, chiasmaY + dy, 1.6, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Compact chiasma tag
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(midX - 50, y + height / 2 + 6, 100, 20, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '700 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`交叉互換 r=${rPct}%`, midX, y + height / 2 + 16);
+        ctx.restore();
+    }
+
+    function drawMicroscopyBackdrop() {
+        // Deep radial-gradient fluorescence microscopy backdrop
+        const bg = ctx.createRadialGradient(CANVAS_W * 0.5, CANVAS_H * 0.36, 40, CANVAS_W * 0.5, CANVAS_H * 0.45, 720);
+        bg.addColorStop(0, '#162640');
+        bg.addColorStop(0.52, '#0c1525');
+        bg.addColorStop(1, '#060a13');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+        // Subtle paternal (cyan) and maternal (rose) optical field tint
+        const p1Glow = ctx.createRadialGradient(255, 270, 20, 255, 270, 280);
+        p1Glow.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+        p1Glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = p1Glow;
+        ctx.fillRect(0, 0, CANVAS_W / 2, 570);
+
+        const p2Glow = ctx.createRadialGradient(765, 270, 20, 765, 270, 280);
+        p2Glow.addColorStop(0, 'rgba(251, 113, 133, 0.08)');
+        p2Glow.addColorStop(1, 'rgba(251, 113, 133, 0)');
+        ctx.fillStyle = p2Glow;
+        ctx.fillRect(CANVAS_W / 2, 0, CANVAS_W / 2, 570);
+
+        // Faint microscopy reticle grid
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.045)';
+        ctx.lineWidth = 1;
+        for (let gx = 60; gx < CANVAS_W; gx += 60) {
+            ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, CANVAS_H); ctx.stroke();
+        }
+        for (let gy = 60; gy < CANVAS_H; gy += 60) {
+            ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(CANVAS_W, gy); ctx.stroke();
+        }
+        ctx.restore();
+
+        // Stage horizontal lane frames & active spotlight
+        const lanes = [
+            { y: 12, h: 174, active: state === 'init' },
+            { y: 196, h: 180, active: state === 'replicated', show: state !== 'init' },
+            { y: 384, h: 182, active: state === 'meiosis', show: state === 'meiosis' || state === 'fertilization' },
+            { y: 576, h: 248, active: state === 'fertilization', show: state === 'fertilization' }
+        ];
+        for (const lane of lanes) {
+            if (lane.show === false) continue;
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(18, lane.y, CANVAS_W - 36, lane.h, 14);
+            ctx.fillStyle = lane.active ? 'rgba(30, 58, 95, 0.24)' : 'rgba(15, 23, 42, 0.22)';
+            ctx.fill();
+            ctx.strokeStyle = lane.active ? 'rgba(56, 189, 248, 0.32)' : 'rgba(148, 163, 184, 0.12)';
+            ctx.lineWidth = lane.active ? 1.5 : 1;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Parent Header Badges
+        const drawParentPill = (cx, label, bgCol, borderCol, textCol) => {
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(cx - 56, 20, 112, 26, 13);
+            ctx.fillStyle = bgCol;
+            ctx.fill();
+            ctx.strokeStyle = borderCol;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+            ctx.fillStyle = textCol;
+            ctx.font = '700 14px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, cx, 33.5);
+            ctx.restore();
         };
+        drawParentPill(255, '父本 (♂)', 'rgba(14, 165, 233, 0.16)', 'rgba(56, 189, 248, 0.45)', '#bae6fd');
+        drawParentPill(765, '母本 (♀)', 'rgba(244, 63, 94, 0.16)', 'rgba(251, 113, 133, 0.45)', '#fecdd3');
 
-        drawSectionLabel('親本體細胞 (2n) - 未複製', 35);
-        ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 18px system-ui'; ctx.textAlign = 'center';
-        ctx.fillText('父本 (♂)', 250, 35);
-        ctx.fillText('母本 (♀)', 770, 35);
+        // Subtle center divider line
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([5, 5]);
+        const maxSepY = state === 'init' ? 180 : state === 'replicated' ? 370 : 560;
+        ctx.beginPath();
+        ctx.moveTo(510, 22);
+        ctx.lineTo(510, maxSepY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+    }
 
-        const sInit = state === 'init' ? 1 : 0.2;
-        const sRep = state === 'replicated' ? 1 : 0.2;
-        
-        ctx.beginPath(); ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1;
-        ctx.moveTo(COL_SEP, 20); ctx.lineTo(COL_SEP, 170);
+    function drawSectionPill(text, y, active = false) {
+        ctx.save();
+        ctx.font = '600 13px system-ui, sans-serif';
+        const tw = ctx.measureText(text).width;
+        ctx.beginPath();
+        ctx.roundRect(30, y - 13, tw + 22, 24, 12);
+        ctx.fillStyle = active ? 'rgba(14, 165, 233, 0.22)' : 'rgba(15, 23, 42, 0.65)';
+        ctx.fill();
+        ctx.strokeStyle = active ? 'rgba(56, 189, 248, 0.5)' : 'rgba(148, 163, 184, 0.24)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = active ? '#e0f2fe' : '#94a3b8';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 41, y - 0.5);
+        ctx.restore();
+    }
+
+    function drawOffspringSummaryCard(x, y, finalG, isRound, isYellow, isMono) {
+        ctx.save();
+        const cardW = 315, cardH = 128;
+        ctx.beginPath();
+        ctx.roundRect(x, y, cardW, cardH, 14);
+        const cardGrad = ctx.createLinearGradient(x, y, x, y + cardH);
+        cardGrad.addColorStop(0, 'rgba(22, 38, 60, 0.92)');
+        cardGrad.addColorStop(1, 'rgba(12, 21, 35, 0.95)');
+        ctx.fillStyle = cardGrad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.fillText('最新子代結果 (F₁ / Offspring)', x + 18, y + 22);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 24px system-ui, sans-serif';
+        ctx.fillText(`基因型：${finalG}`, x + 18, y + 52);
+
+        const phenoLabel = isMono
+            ? `${isRound ? '光滑' : '皺褶'}豌豆`
+            : `${isRound ? '光滑' : '皺褶'}${isYellow ? '黃色' : '綠色'}豌豆`;
+
+        // Glossy trait badge
+        ctx.beginPath();
+        ctx.roundRect(x + 18, y + 76, 178, 30, 15);
+        ctx.fillStyle = isRound ? 'rgba(16, 185, 129, 0.2)' : 'rgba(168, 85, 247, 0.22)';
+        ctx.fill();
+        ctx.strokeStyle = isRound ? 'rgba(52, 211, 153, 0.55)' : 'rgba(192, 132, 252, 0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = isRound ? '#6ee7b7' : '#e9d5ff';
+        ctx.font = '700 15px system-ui, sans-serif';
+        ctx.fillText(`表現型：${phenoLabel}`, x + 30, y + 91.5);
+
+        // 3D glossy pea specimen
+        drawPea(ctx, x + cardW - 56, y + 66, 32, isRound, isMono ? true : isYellow);
+        ctx.restore();
+    }
+
+    function draw() {
+        ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
+        ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+        drawMicroscopyBackdrop();
+
+        drawSectionPill('親本體細胞 (2n) - 未複製', 34, state === 'init');
+
+        const sInit = state === 'init' ? 1 : 0.28;
+        const sRep = state === 'replicated' ? 1 : 0.28;
 
         // ================= 單基因 =================
         if (currentMode === 'mono') {
-            drawChromosome(220, 110, 105, p1Genotype[0], null, colors.p1Chr1A, colors.p1Chr1A, false, sInit, 'I');
-            drawChromosome(280, 110, 105, p1Genotype[1], null, colors.p1Chr1B, colors.p1Chr1B, false, sInit, 'I');
-            drawChromosome(740, 110, 105, p2Genotype[0], null, colors.p2Chr1A, colors.p2Chr1A, false, sInit, 'I');
-            drawChromosome(800, 110, 105, p2Genotype[1], null, colors.p2Chr1B, colors.p2Chr1B, false, sInit, 'I');
+            drawChromosome(220, 114, 106, p1Genotype[0], null, colors.p1Chr1A, colors.p1Chr1A, false, sInit, 'I');
+            drawChromosome(290, 114, 106, p1Genotype[1], null, colors.p1Chr1B, colors.p1Chr1B, false, sInit, 'I');
+            drawChromosome(730, 114, 106, p2Genotype[0], null, colors.p2Chr1A, colors.p2Chr1A, false, sInit, 'I');
+            drawChromosome(800, 114, 106, p2Genotype[1], null, colors.p2Chr1B, colors.p2Chr1B, false, sInit, 'I');
 
             if (state !== 'init') {
-                drawSectionLabel('DNA 已複製 (2n)', 210);
-                ctx.moveTo(COL_SEP, 210); ctx.lineTo(COL_SEP, 360);
-                drawChromosome(220, 290, 105, p1Genotype[0], null, colors.p1Chr1A, colors.p1Chr1A, false, sRep, 'X');
-                drawChromosome(290, 290, 105, p1Genotype[1], null, colors.p1Chr1B, colors.p1Chr1B, false, sRep, 'X');
-                drawChromosome(730, 290, 105, p2Genotype[0], null, colors.p2Chr1A, colors.p2Chr1A, false, sRep, 'X');
-                drawChromosome(800, 290, 105, p2Genotype[1], null, colors.p2Chr1B, colors.p2Chr1B, false, sRep, 'X');
+                drawSectionPill('DNA 已複製 (2n · 姊妹染色分體)', 216, state === 'replicated');
+                drawChromosome(215, 294, 108, p1Genotype[0], null, colors.p1Chr1A, colors.p1Chr1A, false, sRep, 'X');
+                drawChromosome(295, 294, 108, p1Genotype[1], null, colors.p1Chr1B, colors.p1Chr1B, false, sRep, 'X');
+                drawChromosome(725, 294, 108, p2Genotype[0], null, colors.p2Chr1A, colors.p2Chr1A, false, sRep, 'X');
+                drawChromosome(805, 294, 108, p2Genotype[1], null, colors.p2Chr1B, colors.p2Chr1B, false, sRep, 'X');
             }
 
             if (state === 'meiosis' || state === 'fertilization') {
-                drawSectionLabel('單倍體配子 (n)', 390);
-                ctx.moveTo(COL_SEP, 390); ctx.lineTo(COL_SEP, 550);
-                ctx.font = '14px system-ui'; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center';
-                
+                drawSectionPill('單倍體配子 (n)', 404, state === 'meiosis');
+                ctx.font = '600 13px system-ui, sans-serif';
+                ctx.textAlign = 'center';
+
                 const p1_0 = state === 'fertilization' && p1PickedIndex === 0;
                 const p1_1 = state === 'fertilization' && p1PickedIndex === 1;
-                ctx.fillText('雄配子 A', 160, 400); drawChromosome(160, 490, 85, p1Genotype[0], null, colors.p1Chr1A, colors.p1Chr1A, p1_0, p1_0||state==='meiosis'?1:0.2, 'I');
-                ctx.fillText('雄配子 B', 340, 400); drawChromosome(340, 490, 85, p1Genotype[1], null, colors.p1Chr1B, colors.p1Chr1B, p1_1, p1_1||state==='meiosis'?1:0.2, 'I');
+                ctx.fillStyle = p1_0 ? '#7dd3fc' : '#94a3b8';
+                ctx.fillText('雄配子 A', 165, 428);
+                drawChromosome(165, 496, 86, p1Genotype[0], null, colors.p1Chr1A, colors.p1Chr1A, p1_0, p1_0 || state === 'meiosis' ? 1 : 0.25, 'I');
+                ctx.fillStyle = p1_1 ? '#7dd3fc' : '#94a3b8';
+                ctx.fillText('雄配子 B', 345, 428);
+                drawChromosome(345, 496, 86, p1Genotype[1], null, colors.p1Chr1B, colors.p1Chr1B, p1_1, p1_1 || state === 'meiosis' ? 1 : 0.25, 'I');
 
                 const p2_0 = state === 'fertilization' && p2PickedIndex === 0;
                 const p2_1 = state === 'fertilization' && p2PickedIndex === 1;
-                ctx.fillText('雌配子 A', 680, 400); drawChromosome(680, 490, 85, p2Genotype[0], null, colors.p2Chr1A, colors.p2Chr1A, p2_0, p2_0||state==='meiosis'?1:0.2, 'I');
-                ctx.fillText('雌配子 B', 860, 400); drawChromosome(860, 490, 85, p2Genotype[1], null, colors.p2Chr1B, colors.p2Chr1B, p2_1, p2_1||state==='meiosis'?1:0.2, 'I');
+                ctx.fillStyle = p2_0 ? '#fda4af' : '#94a3b8';
+                ctx.fillText('雌配子 A', 675, 428);
+                drawChromosome(675, 496, 86, p2Genotype[0], null, colors.p2Chr1A, colors.p2Chr1A, p2_0, p2_0 || state === 'meiosis' ? 1 : 0.25, 'I');
+                ctx.fillStyle = p2_1 ? '#fda4af' : '#94a3b8';
+                ctx.fillText('雌配子 B', 855, 428);
+                drawChromosome(855, 496, 86, p2Genotype[1], null, colors.p2Chr1B, colors.p2Chr1B, p2_1, p2_1 || state === 'meiosis' ? 1 : 0.25, 'I');
             }
 
             if (state === 'fertilization') {
-                drawSectionLabel('受精卵子代 (2n) — 顯示最近一次生成的結果', 590);
+                drawSectionPill('受精卵子代 (2n) — 顯示最近一次生成的結果', 598, true);
                 const g1 = p1Genotype[p1PickedIndex], g2 = p2Genotype[p2PickedIndex];
-                drawChromosome(480, 700, 105, g1, null, p1PickedIndex===0?colors.p1Chr1A:colors.p1Chr1B, p1PickedIndex===0?colors.p1Chr1A:colors.p1Chr1B, true, 1, 'I');
-                drawChromosome(540, 700, 105, g2, null, p2PickedIndex===0?colors.p2Chr1A:colors.p2Chr1B, p2PickedIndex===0?colors.p2Chr1A:colors.p2Chr1B, true, 1, 'I');
+                drawChromosome(520, 712, 114, g1, null, p1PickedIndex === 0 ? colors.p1Chr1A : colors.p1Chr1B, p1PickedIndex === 0 ? colors.p1Chr1A : colors.p1Chr1B, true, 1, 'I');
+                drawChromosome(590, 712, 114, g2, null, p2PickedIndex === 0 ? colors.p2Chr1A : colors.p2Chr1B, p2PickedIndex === 0 ? colors.p2Chr1A : colors.p2Chr1B, true, 1, 'I');
 
-                let finalG = (g1==='r'&&g2==='R') ? 'Rr' : g1+g2;
-                ctx.textAlign='left'; ctx.fillStyle='#fff'; ctx.font='bold 24px system-ui';
-                ctx.fillText(`基因型: ${finalG}`, 150, 680);
-                
+                let finalG = (g1 === 'r' && g2 === 'R') ? 'Rr' : g1 + g2;
                 const isRound = finalG.includes('R');
-                const phenoText = `表現型: ${isRound ? '光滑' : '皺褶'}豌豆`;
-                ctx.font='600 18px system-ui'; ctx.fillStyle = isRound ? '#4ade80' : '#c084fc';
-                ctx.fillText(phenoText, 150, 720);
-                
-                let textW = ctx.measureText(phenoText).width;
-                drawPea(ctx, 150 + textW + 40, 712, 26, isRound, true); 
+                drawOffspringSummaryCard(68, 646, finalG, isRound, true, true);
             }
-        } 
+        }
         // ================= 雙基因獨立分配 =================
         else if (currentMode === 'di') {
-            drawChromosome(170, 110, 105, p1Genotype[0], null, colors.p1Chr1A, colors.p1Chr1A, false, sInit, 'I');
-            drawChromosome(220, 110, 105, p1Genotype[1], null, colors.p1Chr1B, colors.p1Chr1B, false, sInit, 'I');
-            drawChromosome(280, 115, 75, p1Genotype[2], null, colors.p1Chr2A, colors.p1Chr2A, false, sInit, 'I'); 
-            drawChromosome(330, 115, 75, p1Genotype[3], null, colors.p1Chr2B, colors.p1Chr2B, false, sInit, 'I');
-            
-            drawChromosome(690, 110, 105, p2Genotype[0], null, colors.p2Chr1A, colors.p2Chr1A, false, sInit, 'I');
-            drawChromosome(740, 110, 105, p2Genotype[1], null, colors.p2Chr1B, colors.p2Chr1B, false, sInit, 'I');
-            drawChromosome(800, 115, 75, p2Genotype[2], null, colors.p2Chr2A, colors.p2Chr2A, false, sInit, 'I');
-            drawChromosome(850, 115, 75, p2Genotype[3], null, colors.p2Chr2B, colors.p2Chr2B, false, sInit, 'I');
+            drawChromosome(165, 114, 106, p1Genotype[0], null, colors.p1Chr1A, colors.p1Chr1A, false, sInit, 'I');
+            drawChromosome(218, 114, 106, p1Genotype[1], null, colors.p1Chr1B, colors.p1Chr1B, false, sInit, 'I');
+            drawChromosome(284, 120, 78, p1Genotype[2], null, colors.p1Chr2A, colors.p1Chr2A, false, sInit, 'I');
+            drawChromosome(336, 120, 78, p1Genotype[3], null, colors.p1Chr2B, colors.p1Chr2B, false, sInit, 'I');
+
+            drawChromosome(684, 114, 106, p2Genotype[0], null, colors.p2Chr1A, colors.p2Chr1A, false, sInit, 'I');
+            drawChromosome(737, 114, 106, p2Genotype[1], null, colors.p2Chr1B, colors.p2Chr1B, false, sInit, 'I');
+            drawChromosome(803, 120, 78, p2Genotype[2], null, colors.p2Chr2A, colors.p2Chr2A, false, sInit, 'I');
+            drawChromosome(855, 120, 78, p2Genotype[3], null, colors.p2Chr2B, colors.p2Chr2B, false, sInit, 'I');
 
             if (state !== 'init') {
-                drawSectionLabel('DNA 已複製 (2n)', 210);
-                ctx.moveTo(COL_SEP, 210); ctx.lineTo(COL_SEP, 360);
-                drawChromosome(160, 290, 105, p1Genotype[0], null, colors.p1Chr1A, colors.p1Chr1A, false, sRep, 'X');
-                drawChromosome(225, 290, 105, p1Genotype[1], null, colors.p1Chr1B, colors.p1Chr1B, false, sRep, 'X');
-                drawChromosome(290, 295, 75, p1Genotype[2], null, colors.p1Chr2A, colors.p1Chr2A, false, sRep, 'X');
-                drawChromosome(350, 295, 75, p1Genotype[3], null, colors.p1Chr2B, colors.p1Chr2B, false, sRep, 'X');
-                
-                drawChromosome(670, 290, 105, p2Genotype[0], null, colors.p2Chr1A, colors.p2Chr1A, false, sRep, 'X');
-                drawChromosome(735, 290, 105, p2Genotype[1], null, colors.p2Chr1B, colors.p2Chr1B, false, sRep, 'X');
-                drawChromosome(800, 295, 75, p2Genotype[2], null, colors.p2Chr2A, colors.p2Chr2A, false, sRep, 'X');
-                drawChromosome(860, 295, 75, p2Genotype[3], null, colors.p2Chr2B, colors.p2Chr2B, false, sRep, 'X');
+                drawSectionPill('DNA 已複製 (2n · 兩對非同源染色體)', 216, state === 'replicated');
+                drawChromosome(155, 294, 106, p1Genotype[0], null, colors.p1Chr1A, colors.p1Chr1A, false, sRep, 'X');
+                drawChromosome(225, 294, 106, p1Genotype[1], null, colors.p1Chr1B, colors.p1Chr1B, false, sRep, 'X');
+                drawChromosome(296, 300, 78, p1Genotype[2], null, colors.p1Chr2A, colors.p1Chr2A, false, sRep, 'X');
+                drawChromosome(360, 300, 78, p1Genotype[3], null, colors.p1Chr2B, colors.p1Chr2B, false, sRep, 'X');
+
+                drawChromosome(660, 294, 106, p2Genotype[0], null, colors.p2Chr1A, colors.p2Chr1A, false, sRep, 'X');
+                drawChromosome(730, 294, 106, p2Genotype[1], null, colors.p2Chr1B, colors.p2Chr1B, false, sRep, 'X');
+                drawChromosome(801, 300, 78, p2Genotype[2], null, colors.p2Chr2A, colors.p2Chr2A, false, sRep, 'X');
+                drawChromosome(865, 300, 78, p2Genotype[3], null, colors.p2Chr2B, colors.p2Chr2B, false, sRep, 'X');
             }
 
             if (state === 'meiosis' || state === 'fertilization') {
-                drawSectionLabel('產生 4 種可能配子 (n)', 390);
-                ctx.moveTo(COL_SEP, 390); ctx.lineTo(COL_SEP, 550);
-                const combi = [{r:0,y:2}, {r:0,y:3}, {r:1,y:2}, {r:1,y:3}];
-                ctx.font = '14px system-ui'; ctx.textAlign = 'center';
-                
-                for(let i=0; i<4; i++) {
-                    const cx = 80 + i*115;
+                drawSectionPill('產生 4 種可能配子 (n · 獨立分配)', 404, state === 'meiosis');
+                const combi = [{ r: 0, y: 2 }, { r: 0, y: 3 }, { r: 1, y: 2 }, { r: 1, y: 3 }];
+                ctx.font = '600 13px system-ui, sans-serif';
+                ctx.textAlign = 'center';
+
+                for (let i = 0; i < 4; i++) {
+                    const cx = 78 + i * 115;
                     const isSel = (state === 'fertilization' && p1PickedIndex === i);
-                    const op = isSel || state==='meiosis' ? 1 : 0.2;
-                    ctx.fillStyle = '#94a3b8'; ctx.fillText(`雄配子 ${i+1}`, cx+15, 400);
-                    drawChromosome(cx, 490, 85, p1Genotype[combi[i].r], null, combi[i].r===0?colors.p1Chr1A:colors.p1Chr1B, combi[i].r===0?colors.p1Chr1A:colors.p1Chr1B, isSel, op, 'I');
-                    drawChromosome(cx+30, 495, 60, p1Genotype[combi[i].y], null, combi[i].y===2?colors.p1Chr2A:colors.p1Chr2B, combi[i].y===2?colors.p1Chr2A:colors.p1Chr2B, isSel, op, 'I');
+                    const op = isSel || state === 'meiosis' ? 1 : 0.25;
+                    ctx.fillStyle = isSel ? '#7dd3fc' : '#94a3b8';
+                    ctx.fillText(`雄配子 ${i + 1}`, cx + 16, 428);
+                    drawChromosome(cx, 496, 86, p1Genotype[combi[i].r], null, combi[i].r === 0 ? colors.p1Chr1A : colors.p1Chr1B, combi[i].r === 0 ? colors.p1Chr1A : colors.p1Chr1B, isSel, op, 'I');
+                    drawChromosome(cx + 32, 502, 62, p1Genotype[combi[i].y], null, combi[i].y === 2 ? colors.p1Chr2A : colors.p1Chr2B, combi[i].y === 2 ? colors.p1Chr2A : colors.p1Chr2B, isSel, op, 'I');
                 }
-                for(let i=0; i<4; i++) {
-                    const cx = 570 + i*115;
+                for (let i = 0; i < 4; i++) {
+                    const cx = 568 + i * 115;
                     const isSel = (state === 'fertilization' && p2PickedIndex === i);
-                    const op = isSel || state==='meiosis' ? 1 : 0.2;
-                    ctx.fillStyle = '#94a3b8'; ctx.fillText(`雌配子 ${i+1}`, cx+15, 400);
-                    drawChromosome(cx, 490, 85, p2Genotype[combi[i].r], null, combi[i].r===0?colors.p2Chr1A:colors.p2Chr1B, combi[i].r===0?colors.p2Chr1A:colors.p2Chr1B, isSel, op, 'I');
-                    drawChromosome(cx+30, 495, 60, p2Genotype[combi[i].y], null, combi[i].y===2?colors.p2Chr2A:colors.p2Chr2B, combi[i].y===2?colors.p2Chr2A:colors.p2Chr2B, isSel, op, 'I');
+                    const op = isSel || state === 'meiosis' ? 1 : 0.25;
+                    ctx.fillStyle = isSel ? '#fda4af' : '#94a3b8';
+                    ctx.fillText(`雌配子 ${i + 1}`, cx + 16, 428);
+                    drawChromosome(cx, 496, 86, p2Genotype[combi[i].r], null, combi[i].r === 0 ? colors.p2Chr1A : colors.p2Chr1B, combi[i].r === 0 ? colors.p2Chr1A : colors.p2Chr1B, isSel, op, 'I');
+                    drawChromosome(cx + 32, 502, 62, p2Genotype[combi[i].y], null, combi[i].y === 2 ? colors.p2Chr2A : colors.p2Chr2B, combi[i].y === 2 ? colors.p2Chr2A : colors.p2Chr2B, isSel, op, 'I');
                 }
             }
 
             if (state === 'fertilization') {
-                drawSectionLabel('雙基因受精卵子代 (2n) — 顯示最近一次生成的結果', 590);
-                const combi = [{r:0,y:2}, {r:0,y:3}, {r:1,y:2}, {r:1,y:3}];
+                drawSectionPill('雙基因受精卵子代 (2n) — 顯示最近一次生成的結果', 598, true);
+                const combi = [{ r: 0, y: 2 }, { r: 0, y: 3 }, { r: 1, y: 2 }, { r: 1, y: 3 }];
                 const p1T_L = p1Genotype[combi[p1PickedIndex].r], p1T_C = combi[p1PickedIndex].r === 0 ? colors.p1Chr1A : colors.p1Chr1B;
                 const p1Y_L = p1Genotype[combi[p1PickedIndex].y], p1Y_C = combi[p1PickedIndex].y === 2 ? colors.p1Chr2A : colors.p1Chr2B;
                 const p2T_L = p2Genotype[combi[p2PickedIndex].r], p2T_C = combi[p2PickedIndex].r === 0 ? colors.p2Chr1A : colors.p2Chr1B;
                 const p2Y_L = p2Genotype[combi[p2PickedIndex].y], p2Y_C = combi[p2PickedIndex].y === 2 ? colors.p2Chr2A : colors.p2Chr2B;
 
-                drawChromosome(410, 700, 105, p1T_L, null, p1T_C, p1T_C, true, 1, 'I');
-                drawChromosome(460, 700, 105, p2T_L, null, p2T_C, p2T_C, true, 1, 'I');
-                drawChromosome(540, 705, 75, p1Y_L, null, p1Y_C, p1Y_C, true, 1, 'I');
-                drawChromosome(590, 705, 75, p2Y_L, null, p2Y_C, p2Y_C, true, 1, 'I');
+                drawChromosome(462, 712, 112, p1T_L, null, p1T_C, p1T_C, true, 1, 'I');
+                drawChromosome(516, 712, 112, p2T_L, null, p2T_C, p2T_C, true, 1, 'I');
+                drawChromosome(598, 718, 82, p1Y_L, null, p1Y_C, p1Y_C, true, 1, 'I');
+                drawChromosome(652, 718, 82, p2Y_L, null, p2Y_C, p2Y_C, true, 1, 'I');
 
                 const finalG = [p1T_L, p2T_L].sort().reverse().join('') + [p1Y_L, p2Y_L].sort().reverse().join('');
-                ctx.textAlign='left'; ctx.fillStyle='#fff'; ctx.font='bold 24px system-ui';
-                ctx.fillText(`子代基因型: ${finalG}`, 80, 680);
-                
                 const isRound = finalG.includes('R');
                 const isYellow = finalG.includes('Y');
-                const phenoText = `表現型: ${(isRound?'光滑':'皺褶')}${(isYellow?'黃色':'綠色')}豌豆`;
-                
-                ctx.font='600 18px system-ui'; ctx.fillStyle = '#4ade80';
-                ctx.fillText(phenoText, 80, 720);
-                
-                let textW = ctx.measureText(phenoText).width;
-                drawPea(ctx, 80 + textW + 40, 712, 26, isRound, isYellow);
+                drawOffspringSummaryCard(58, 646, finalG, isRound, isYellow, false);
             }
         }
         // ================= 雙基因連鎖互換 =================
         else if (currentMode === 'linked') {
-            const chrLen = 140; 
-            
-            drawChromosome(210, 110, chrLen, p1Genotype[0].r, p1Genotype[0].y, colors.p1Chr1A, colors.p1Chr1A, false, sInit, 'I');
-            drawChromosome(290, 110, chrLen, p1Genotype[1].r, p1Genotype[1].y, colors.p1Chr1B, colors.p1Chr1B, false, sInit, 'I');
-            
-            drawChromosome(730, 110, chrLen, p2Genotype[0].r, p2Genotype[0].y, colors.p2Chr1A, colors.p2Chr1A, false, sInit, 'I');
-            drawChromosome(810, 110, chrLen, p2Genotype[1].r, p2Genotype[1].y, colors.p2Chr1B, colors.p2Chr1B, false, sInit, 'I');
+            const chrLen = 132;
+            const isCrossover = document.getElementById('cb-crossover').checked;
+            const rPct = Number(document.getElementById('recomb-slider').value);
+
+            drawChromosome(210, 116, chrLen, p1Genotype[0].r, p1Genotype[0].y, colors.p1Chr1A, colors.p1Chr1A, false, sInit, 'I');
+            drawChromosome(300, 116, chrLen, p1Genotype[1].r, p1Genotype[1].y, colors.p1Chr1B, colors.p1Chr1B, false, sInit, 'I');
+
+            drawChromosome(720, 116, chrLen, p2Genotype[0].r, p2Genotype[0].y, colors.p2Chr1A, colors.p2Chr1A, false, sInit, 'I');
+            drawChromosome(810, 116, chrLen, p2Genotype[1].r, p2Genotype[1].y, colors.p2Chr1B, colors.p2Chr1B, false, sInit, 'I');
 
             if (state !== 'init') {
-                drawSectionLabel('DNA 已複製 (2n)', 210);
-                ctx.moveTo(COL_SEP, 210); ctx.lineTo(COL_SEP, 360);
-                
-                drawChromosome(210, 290, chrLen, p1Genotype[0].r, p1Genotype[0].y, colors.p1Chr1A, colors.p1Chr1A, false, sRep, 'X');
-                drawChromosome(290, 290, chrLen, p1Genotype[1].r, p1Genotype[1].y, colors.p1Chr1B, colors.p1Chr1B, false, sRep, 'X');
-                
-                drawChromosome(730, 290, chrLen, p2Genotype[0].r, p2Genotype[0].y, colors.p2Chr1A, colors.p2Chr1A, false, sRep, 'X');
-                drawChromosome(810, 290, chrLen, p2Genotype[1].r, p2Genotype[1].y, colors.p2Chr1B, colors.p2Chr1B, false, sRep, 'X');
+                drawSectionPill(
+                    isCrossover && rPct > 0 ? `DNA 已複製 (2n) · 減數分裂 I 前期交叉互換` : 'DNA 已複製 (2n · 完全連鎖)',
+                    216,
+                    state === 'replicated'
+                );
+
+                drawChromosome(206, 286, chrLen, p1Genotype[0].r, p1Genotype[0].y, colors.p1Chr1A, colors.p1Chr1A, false, sRep, 'X');
+                drawChromosome(304, 286, chrLen, p1Genotype[1].r, p1Genotype[1].y, colors.p1Chr1B, colors.p1Chr1B, false, sRep, 'X');
+
+                drawChromosome(716, 286, chrLen, p2Genotype[0].r, p2Genotype[0].y, colors.p2Chr1A, colors.p2Chr1A, false, sRep, 'X');
+                drawChromosome(814, 286, chrLen, p2Genotype[1].r, p2Genotype[1].y, colors.p2Chr1B, colors.p2Chr1B, false, sRep, 'X');
+
+                if (isCrossover && rPct > 0) {
+                    drawChiasmaGlow(206, 304, 286, chrLen, colors.p1Chr1A, colors.p1Chr1B, rPct, Math.min(1, sRep + 0.35));
+                    drawChiasmaGlow(716, 814, 286, chrLen, colors.p2Chr1A, colors.p2Chr1B, rPct, Math.min(1, sRep + 0.35));
+                }
             }
 
             if (state === 'meiosis' || state === 'fertilization') {
-                const isCrossover = document.getElementById('cb-crossover').checked;
-                drawSectionLabel(isCrossover ? '發生互換！列出全部 4 種配子 (n)' : '完全連鎖，僅產生 2 種配子 (n)', 390);
-                ctx.moveTo(COL_SEP, 390); ctx.lineTo(COL_SEP, 550);
-                
-                for (let i = 0; i < p1LinkedGametes.length; i++) {
-                    let g = p1LinkedGametes[i];
-                    let cx = p1LinkedGametes.length === 2 ? 160 + i * 180 : 80 + i * 100;
-                    let isSel = (state === 'fertilization' && p1PickedIndex === i);
-                    let op = isSel || state === 'meiosis' ? 1 : 0.2;
+                drawSectionPill(
+                    isCrossover && rPct > 0 ? '發生互換！列出全部 4 種配子 (n)' : '完全連鎖，僅產生 2 種配子 (n)',
+                    404,
+                    state === 'meiosis'
+                );
 
-                    ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center'; ctx.font = '14px system-ui';
-                    ctx.fillText(`雄配子 ${i+1}`, cx, 395);
-                    if (p1LinkedGametes.length === 4) {
-                        ctx.fillStyle = g.type === '重組型' ? '#eab308' : '#94a3b8';
-                        ctx.font = 'bold 12px system-ui';
-                        ctx.fillText(`(${g.type})`, cx, 415);
+                const drawLinkedGameteRow = (gametes, pickedIdx, baseX2, baseX4, prefix) => {
+                    for (let i = 0; i < gametes.length; i++) {
+                        let g = gametes[i];
+                        let cx = gametes.length === 2 ? baseX2 + i * 180 : baseX4 + i * 106;
+                        let isSel = (state === 'fertilization' && pickedIdx === i);
+                        let op = isSel || state === 'meiosis' ? 1 : 0.25;
+                        const pctText = `${Math.round(g.prob * 100)}%`;
+
+                        ctx.textAlign = 'center';
+                        ctx.fillStyle = isSel ? '#f8fafc' : '#94a3b8';
+                        ctx.font = '600 12.5px system-ui, sans-serif';
+                        ctx.fillText(`${prefix} ${i + 1}`, cx, 424);
+
+                        if (gametes.length === 4) {
+                            const isRec = g.type === '重組型';
+                            ctx.fillStyle = isRec ? '#fde047' : '#94a3b8';
+                            ctx.font = '700 11px system-ui, sans-serif';
+                            ctx.fillText(`${g.type} ${pctText}`, cx, 440);
+                        } else {
+                            ctx.fillStyle = '#94a3b8';
+                            ctx.font = '600 11px system-ui, sans-serif';
+                            ctx.fillText(`親代型 50%`, cx, 440);
+                        }
+                        drawChromosome(cx, 502, 108, g.r, g.y, g.cTop, g.cBot, isSel, op, 'I');
                     }
-                    drawChromosome(cx, 490, 110, g.r, g.y, g.cTop, g.cBot, isSel, op, 'I');
-                }
+                };
 
-                for (let i = 0; i < p2LinkedGametes.length; i++) {
-                    let g = p2LinkedGametes[i];
-                    let cx = p2LinkedGametes.length === 2 ? 680 + i * 180 : 600 + i * 100;
-                    let isSel = (state === 'fertilization' && p2PickedIndex === i);
-                    let op = isSel || state === 'meiosis' ? 1 : 0.2;
-
-                    ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center'; ctx.font = '14px system-ui';
-                    ctx.fillText(`雌配子 ${i+1}`, cx, 395);
-                    if (p2LinkedGametes.length === 4) {
-                        ctx.fillStyle = g.type === '重組型' ? '#eab308' : '#94a3b8';
-                        ctx.font = 'bold 12px system-ui';
-                        ctx.fillText(`(${g.type})`, cx, 415);
-                    }
-                    drawChromosome(cx, 490, 110, g.r, g.y, g.cTop, g.cBot, isSel, op, 'I');
-                }
+                drawLinkedGameteRow(p1LinkedGametes, p1PickedIndex, 165, 96, '雄配子');
+                drawLinkedGameteRow(p2LinkedGametes, p2PickedIndex, 675, 606, '雌配子');
             }
 
             if (state === 'fertilization') {
-                drawSectionLabel('連鎖基因受精卵子代 (2n) — 顯示最近一次生成的結果', 590);
-                
+                drawSectionPill('連鎖基因受精卵子代 (2n) — 顯示最近一次生成的結果', 598, true);
+
                 const g1 = p1LinkedGametes[p1PickedIndex];
                 const g2 = p2LinkedGametes[p2PickedIndex];
 
-                drawChromosome(470, 700, 130, g1.r, g1.y, g1.cTop, g1.cBot, true, 1, 'I');
-                drawChromosome(550, 700, 130, g2.r, g2.y, g2.cTop, g2.cBot, true, 1, 'I');
+                drawChromosome(505, 714, 134, g1.r, g1.y, g1.cTop, g1.cBot, true, 1, 'I');
+                drawChromosome(585, 714, 134, g2.r, g2.y, g2.cTop, g2.cBot, true, 1, 'I');
 
                 const rStr = [g1.r, g2.r].sort().reverse().join('');
                 const yStr = [g1.y, g2.y].sort().reverse().join('');
                 const finalG = rStr + yStr;
-                
-                ctx.textAlign='left'; ctx.fillStyle='#fff'; ctx.font='bold 24px system-ui';
-                ctx.fillText(`子代基因型: ${finalG}`, 80, 680);
-                
+
                 const isRound = finalG.includes('R');
                 const isYellow = finalG.includes('Y');
-                const phenoText = `表現型: ${(isRound?'光滑':'皺褶')}${(isYellow?'黃色':'綠色')}豌豆`;
-                
-                ctx.font='600 18px system-ui'; ctx.fillStyle = '#4ade80';
-                ctx.fillText(phenoText, 80, 720);
-                
-                let textW = ctx.measureText(phenoText).width;
-                drawPea(ctx, 80 + textW + 40, 712, 26, isRound, isYellow);
+                drawOffspringSummaryCard(58, 646, finalG, isRound, isYellow, false);
             }
         }
-        
-        ctx.stroke();
     }
 
     function runReplication() {
         state = 'replicated';
         document.getElementById('btn-rep').disabled = true;
         document.getElementById('btn-meiosis').disabled = false;
-        document.getElementById('status-text').innerText = "【DNA 複製】所有染色體複製為 X 型。請點擊「2. 減數分裂」。";
+        document.getElementById('status-text').innerText = "【DNA 複製】所有染色體複製為 X 型（姊妹染色分體）。請點擊「2. 減數分裂」。";
         draw();
     }
 
     function runMeiosis() {
         state = 'meiosis';
         document.getElementById('btn-meiosis').disabled = true;
-        document.getElementById('btn-fertilize').disabled = false; 
-        document.getElementById('btn-fast').disabled = false; 
-        
+        document.getElementById('btn-fertilize').disabled = false;
+        document.getElementById('btn-fast').disabled = false;
+
         let msg = "";
         if (currentMode === 'mono') {
             msg = "【減數分裂】同源染色體分離，形成雌雄配子。";
@@ -768,44 +1898,43 @@
                 msg = "【完全連鎖】未發生互換，同一染色體上的基因綁定在一起。只產生親代型配子。";
             }
         }
-        
+
         document.getElementById('status-text').innerText = msg + " 請點擊下方按鈕進行隨機受精。";
         draw();
     }
 
     function runFertilization(times = 1) {
         state = 'fertilization';
-        
+
         for (let i = 0; i < times; i++) {
             let finalG = "";
             let isRound = false;
-            let isYellow = true; 
+            let isYellow = true;
 
             if (currentMode === 'mono') {
                 p1PickedIndex = Math.floor(Math.random() * 2);
                 p2PickedIndex = Math.floor(Math.random() * 2);
                 const g1 = p1Genotype[p1PickedIndex], g2 = p2Genotype[p2PickedIndex];
-                finalG = (g1==='r'&&g2==='R') ? 'Rr' : g1+g2;
+                finalG = (g1 === 'r' && g2 === 'R') ? 'Rr' : g1 + g2;
                 isRound = finalG.includes('R');
             } else if (currentMode === 'di') {
                 p1PickedIndex = Math.floor(Math.random() * 4);
                 p2PickedIndex = Math.floor(Math.random() * 4);
-                const combi = [{r:0,y:2}, {r:0,y:3}, {r:1,y:2}, {r:1,y:3}];
+                const combi = [{ r: 0, y: 2 }, { r: 0, y: 3 }, { r: 1, y: 2 }, { r: 1, y: 3 }];
                 const p1T = p1Genotype[combi[p1PickedIndex].r], p1Y = p1Genotype[combi[p1PickedIndex].y];
                 const p2T = p2Genotype[combi[p2PickedIndex].r], p2Y = p2Genotype[combi[p2PickedIndex].y];
                 finalG = [p1T, p2T].sort().reverse().join('') + [p1Y, p2Y].sort().reverse().join('');
                 isRound = finalG.includes('R');
                 isYellow = finalG.includes('Y');
             } else if (currentMode === 'linked') {
-                p1PickedIndex = Math.floor(Math.random() * p1LinkedGametes.length);
-                p2PickedIndex = Math.floor(Math.random() * p2LinkedGametes.length);
+                p1PickedIndex = pickWeightedGamete(p1LinkedGametes);
+                p2PickedIndex = pickWeightedGamete(p2LinkedGametes);
                 const g1 = p1LinkedGametes[p1PickedIndex], g2 = p2LinkedGametes[p2PickedIndex];
                 finalG = [g1.r, g2.r].sort().reverse().join('') + [g1.y, g2.y].sort().reverse().join('');
                 isRound = finalG.includes('R');
                 isYellow = finalG.includes('Y');
             }
 
-            // 紀錄表現型統計數據
             let phenoStr = "";
             if (currentMode === 'mono') {
                 phenoStr = isRound ? "光滑" : "皺褶";
@@ -814,15 +1943,15 @@
             }
             phenotypeStats[phenoStr] = (phenotypeStats[phenoStr] || 0) + 1;
         }
-        
+
         updateStatsUI();
-        
+
         if (times === 1) {
-            document.getElementById('status-text').innerHTML = `【受精成功】已產生 1 個新子代！畫面上顯示為最新結果。<br><span style="color:#4ade80;">💡 您可以狂按「單次隨機受精」，或直接點擊「快速產生 1000 子代」來加速實驗。</span>`;
+            document.getElementById('status-text').innerHTML = `【受精成功】已產生 1 個新子代！畫面上顯示為最新結果。<br><span style="color:#4ade80;">💡 您可以連續點擊「單次隨機受精」，或直接點擊「快速產生 1000 子代」來加速實驗。</span>`;
         } else {
             document.getElementById('status-text').innerHTML = `【批量受精完成】已瞬間隨機產生 ${times} 個子代並納入統計！<br><span style="color:#facc15;">💡 觀察上方儀表板，大樣本下的比例是否極度接近理論值？</span>`;
         }
-        
+
         draw();
     }
 </script>

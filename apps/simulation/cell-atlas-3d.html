@@ -46,15 +46,26 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tog[aria-pressed="true"]::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:6px;vertical-align:2px}
 .plain:hover,.tog:hover{color:var(--text)}
 
-#index{position:absolute;left:16px;top:84px;bottom:46px;width:228px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 8px;z-index:4;backdrop-filter:blur(8px)}
+#index{position:absolute;left:16px;top:var(--chipTop,84px);bottom:46px;width:252px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 8px;z-index:4;backdrop-filter:blur(8px)}
 #index h3{margin:12px 8px 4px;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.14em}
 #index h3:first-child{margin-top:2px}
 .item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:transparent;padding:6px 8px;border-radius:8px;cursor:pointer}
 .item:hover{background:rgba(255,255,255,.06)}
 .item.on{background:rgba(255,191,90,.14);box-shadow:inset 0 0 0 1px rgba(255,191,90,.45)}
 .sw{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.08)}
-.item .nm{font-size:14px;min-width:0}
-.item .en{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:84px}
+.item .itxt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.item .nm{font-size:14px;min-width:0;overflow-wrap:anywhere}
+.item .en{font-family:var(--mono);font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+#pathwayBar{position:absolute;left:50%;bottom:38px;transform:translateX(-50%);z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:min(94vw,820px);padding:8px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+#pathwayBar[hidden]{display:none!important}
+.pw-steps{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.pw-step{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:4px 9px;font-size:12px;cursor:pointer;white-space:nowrap}
+.pw-step.on{background:var(--accent);color:#0b1322;border-color:var(--accent);font-weight:700}
+html:not(.dark) .pw-step.on{color:#fff}
+.pw-arrow{color:var(--muted);font-size:11px}
+.pw-note{width:100%;font-size:12px;color:var(--text);padding-top:2px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pw-nav{display:flex;gap:4px;flex-shrink:0}
+.pw-nav button{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:6px;padding:2px 8px;font-size:12px;cursor:pointer}
 
 #card{position:absolute;right:16px;top:84px;width:360px;max-height:calc(100% - 130px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px 16px;z-index:4;backdrop-filter:blur(8px)}
 #card .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--muted);display:flex;align-items:center;gap:8px}
@@ -117,23 +128,47 @@ table.cmp td.n{color:#ff9d8a}
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
+<link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 <style>
 html:not(.dark) {
   color-scheme:light;
-  --bg-0:#f3f7f8; --bg-1:#d5e6ee; --panel:rgba(255,255,255,.96);
-  --panel-solid:#fff; --line:#b6cbd2; --text:#142d35; --muted:#435e68; --accent:#965400;
+  --bg-0:#f3f7f8; --bg-1:#d5e6ee; --panel:rgba(255,255,255,.80);
+  --panel-solid:#fff; --line:rgba(19,65,78,.16); --text:#142d35; --muted:#435e68; --accent:#965400;
 }
-html:not(.dark) .lbl { background:rgba(255,255,255,.95) }
-html:not(.dark) .lbl.hot { background:#fff2d4 }
+html:not(.dark) .lbl {
+  background:rgba(255,255,255,.88); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  box-shadow:0 4px 12px rgba(15,45,58,.12);
+}
+html:not(.dark) .lbl.hot { background:rgba(255,244,218,.96) }
 html:not(.dark) #card li { color:#274353 }
 html:not(.dark) #card a { color:#165c97 }
 html:not(.dark) :is(.chip.no b,table.cmp td.n) { color:#a63831 }
 html:not(.dark) table.cmp td.y { color:#14653b }
-html:not(.dark) .item:hover { background:#e2eff2 }
-html.dark { --panel:rgba(11,19,34,.94); --line:#39516a }
+html:not(.dark) .item:hover { background:rgba(15,118,110,.08) }
+html:not(.dark) :is(#index,#card,#pathwayBar,.seg,.tog,.plain,#tip) {
+  backdrop-filter:blur(16px) saturate(1.35); -webkit-backdrop-filter:blur(16px) saturate(1.35);
+  box-shadow:0 12px 32px rgba(15,45,58,.11),0 2px 6px rgba(15,45,58,.05),inset 0 1px 0 rgba(255,255,255,.78);
+}
+html.dark { --panel:rgba(10,18,32,.78); --line:rgba(148,192,232,.22); --text:#eef4fc; --muted:#b8c8dd; --accent:#ffbf5a }
+html.dark #card li { color:#e2ebf6 }
+html.dark .seg button.on { background:#eef4fc; color:#060b15 }
+html.dark :is(#index,#card,#pathwayBar,.seg,.tog,.plain,#tip) {
+  backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  box-shadow:0 14px 36px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08);
+}
+html.dark .lbl {
+  background:rgba(8,15,28,.82); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  box-shadow:0 4px 14px rgba(0,0,0,.38);
+}
+:is(.item,.pw-step,.pw-nav button,.seg button,.tog,.plain) {
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .14s ease;
+}
+#pathwayBar { padding:9px 12px; gap:7px; border-radius:14px }
+.pw-step:hover:not(.on) { border-color:var(--accent); color:var(--text) }
+.pw-nav button:hover { border-color:var(--accent); color:var(--accent) }
 #stage { max-inline-size:none }
-.bar { padding-inline-end:54px }
+.bar { padding-inline-end:0 }
+html.has-hinhin-sim-bar .bar { padding-inline-end:0 }
 </style>
 </head>
 <body>
@@ -151,6 +186,7 @@ html.dark { --panel:rgba(11,19,34,.94); --line:#39516a }
         <button id="btnAnimal" class="on" aria-pressed="true">動物細胞</button>
         <button id="btnPlant" aria-pressed="false">植物細胞</button>
       </div>
+      <button id="btnPathway" class="tog" aria-pressed="false">分泌路徑導覽</button>
       <button id="btnCut" class="tog" aria-pressed="true">剖面</button>
       <button id="btnLabel" class="tog" aria-pressed="true">標籤</button>
       <button id="btnSpin" class="tog" aria-pressed="true">旋轉</button>
@@ -159,6 +195,7 @@ html.dark { --panel:rgba(11,19,34,.94); --line:#39516a }
   </header>
   <nav id="index" aria-label="細胞構造索引"></nav>
   <section id="card" aria-live="polite"></section>
+  <div id="pathwayBar" hidden aria-label="分泌路徑步驟導覽"></div>
   <div id="tip" hidden></div>
   <p class="hint">拖曳旋轉・滾輪或雙指縮放・點選胞器</p>
   <div id="loading">正在組裝細胞…</div>
@@ -2487,7 +2524,7 @@ const DATA = {
   ribosome:{n:"核糖體",en:"Ribosome",c:"#e0558a",g:"蛋白質生產與運輸",a:"有",p:"有",
     lead:"合成蛋白質的地方。",
     pts:["由 RNA 與蛋白質組成，分成大、小兩個次單元（模型中每顆核糖體都是一大一小兩顆球）。",
-      "有的游離在細胞質中，有的好幾顆串在一起（多核糖體），有的附著在內質網、細胞膜或核膜外膜朝向細胞質的那一側。",
+      "有的游離在細胞質中，有的好幾顆串在一起（多核糖體），有的附著在粗糙內質網或核膜外膜朝向細胞質的一側（不會附著在細胞膜上）。",
       "粗糙內質網表面的顆粒感，就是附著在上面的核糖體。"]},
   roughER:{n:"粗糙內質網",en:"Rough ER",c:"#4f9be8",g:"蛋白質生產與運輸",a:"有",p:"有",also:["ribosome"],
     lead:"表面布滿核糖體，負責摺疊、修飾剛合成的蛋白質。",
@@ -2499,38 +2536,39 @@ const DATA = {
     pts:["合成醣類、脂質和類固醇激素。",
       "分解藥物與毒物，進行解毒。",
       "儲存鈣離子。肌肉細胞裡的平滑內質網稱為肌質網，儲存肌肉收縮需要的鈣離子。"]},
-  golgi:{n:"高基氏體",en:"Golgi apparatus",c:"#f6b24a",g:"蛋白質生產與運輸",a:"有",p:"有",also:["vesicle"],
+  golgi:{n:"高爾基體",en:"Golgi apparatus",c:"#f6b24a",g:"蛋白質生產與運輸",a:"有",p:"有",also:["vesicle"],
     lead:"細胞的物流中心：分類、標記、包裝並運送蛋白質與脂質。",
     pts:["由一疊扁平的膜囊組成。",
       "靠近內質網的一面稱為順面，接收運輸囊泡；另一面稱為反面，送出包裝好的分泌囊泡。模型中顏色由淺黃（順面）漸變到橘（反面）。",
-      "加工方式包括接上短的醣鏈、加上磷酸基當作標籤。植物細胞的高基氏體還會合成一部分細胞壁的多醣。"]},
+      "加工方式包括接上短的醣鏈、加上磷酸基當作標籤。植物細胞的高爾基體還會合成一部分細胞壁的多醣。"]},
   vesicle:{n:"囊泡",en:"Vesicle",c:"#ffcf70",g:"蛋白質生產與運輸",a:"有",p:"有",
     lead:"在胞器之間運送物質的小膜囊。",
     pts:["囊泡的膜可以和其他膜融合，把內容物送進胞器，或釋放到細胞外。",
-      "模型中移動的金色小球正在演示運輸路線：內質網 → 高基氏體順面，高基氏體反面 → 細胞膜。"]},
-  mito:{n:"粒線體",en:"Mitochondrion",c:"#ff8a5c",g:"能量轉換",a:"有",p:"有",
+      "模型中移動的金色小球正在演示運輸路線：內質網 → 高爾基體順面，高爾基體反面 → 細胞膜。"]},
+  mito:{n:"線粒體",en:"Mitochondrion",c:"#ff8a5c",g:"能量轉換",a:"有",p:"有",
     lead:"進行細胞呼吸，製造細胞能使用的 ATP。",
-    pts:["有內、外兩層膜。內膜向內摺疊形成皺褶，內膜包圍的空間稱為基質。",
-      "細胞呼吸消耗氧氣、產生二氧化碳，ATP 在內膜上合成。",
-      "粒線體有自己的 DNA 和核糖體，模型中的深色小環代表粒線體 DNA。",
-      "需要大量能量的肌肉細胞，粒線體特別多。"]},
+    pts:["有內、外兩層膜。內膜向內摺疊形成皺褶（嵴），內膜包圍的空間稱為基質。",
+      "細胞呼吸消耗氧氣、產生二氧化碳，ATP 主要在內膜上合成。",
+      "線粒體有自己的 DNA 和核糖體，模型中的深色小環代表線粒體 DNA。",
+      "需要大量能量的肌肉細胞，線粒體特別多。"]},
   chloro:{n:"葉綠體",en:"Chloroplast",c:"#3fae55",g:"能量轉換",a:"沒有",p:"有",
     lead:"進行光合作用，把光能轉成儲存在醣類裡的化學能。",
     pts:["有內、外兩層膜。內膜裡有許多扁平的膜囊，稱為類囊體，一疊一疊堆成葉綠餅。",
       "類囊體膜上有葉綠素，進行光反應；包圍類囊體的液體稱為基質，醣類在這裡合成。",
-      "和粒線體一樣，葉綠體也有自己的 DNA 和核糖體。",
+      "和線粒體一樣，葉綠體也有自己的 DNA 和核糖體。",
       "模型中的葉綠體會繞著中央液泡緩慢移動，示意植物細胞的細胞質流動。"]},
-  vacuole:{n:"中央液泡",en:"Central vacuole",c:"#8fd3ff",g:"分解與儲存",a:"沒有",p:"有",
-    lead:"植物細胞裡最大的構造，占了細胞大部分的體積。",
-    pts:["充滿液體，調節細胞內的水分濃度，並提供膨壓支撐細胞。",
+  vacuole:{n:"中央液泡",en:"Central vacuole",c:"#8fd3ff",g:"分解與儲存",a:"無大型中央液泡",p:"有",
+    lead:"成熟植物細胞裡最大的構造，占了細胞大部分的體積。",
+    pts:["充滿細胞液，調節細胞內的水分與水勢，並提供膨壓支撐細胞。",
       "缺水時中央液泡縮小，植物就會萎凋。",
-      "液泡內的酵素也能分解大分子，在植物細胞中承擔類似溶體的工作。"]},
-  lysosome:{n:"溶體",en:"Lysosome",c:"#3ccf9c",g:"分解與儲存",a:"有",p:"通常沒有",
+      "液泡內的酵素也能分解大分子，在植物細胞中承擔類似溶酶體的工作。",
+      "註：動物細胞也可有細小而暫時的液泡（如食物泡），但不會有成熟植物細胞那樣的大型中央液泡。"]},
+  lysosome:{n:"溶酶體",en:"Lysosome",c:"#3ccf9c",g:"分解與儲存",a:"有",p:"通常沒有",
     lead:"動物細胞的回收處理站，分解大分子和老舊胞器。",
-    pts:["內含消化酵素，可分解蛋白質、多醣、脂質、核酸，甚至衰老的胞器。",
-      "這些酵素要在比細胞質更酸的環境才能作用，所以溶體內部比較酸。",
-      "巨噬細胞吞入細菌後，就由溶體把它摧毀。",
-      "植物細胞通常沒有獨立的溶體，分解工作由液泡負責。"]},
+    pts:["內含水解酶，可分解蛋白質、多醣、脂質、核酸，甚至衰老的胞器。",
+      "這些酵素要在比細胞質更酸的環境才能作用，所以溶酶體內部比較酸。",
+      "巨噬細胞吞入細菌後，就由溶酶體把它摧毀。",
+      "植物細胞通常沒有獨立的溶酶體，分解工作由液泡負責。"]},
   peroxisome:{n:"過氧化體",en:"Peroxisome",c:"#b7e35a",g:"分解與儲存",a:"有",p:"有",
     lead:"單層膜的小圓胞器，負責氧化分解與解毒。",
     pts:["進行氧化反應，分解脂肪酸和胺基酸，也能分解毒物；肝細胞的過氧化體會協助分解酒精。",
@@ -2977,7 +3015,7 @@ let view={w:1,h:1,aw:1,ah:1};
 function layoutView(){
   const w=app.clientWidth,h=app.clientHeight;let l=0,r=0,t=0,b=0;
   const chipTop=parseFloat(getComputedStyle(app).getPropertyValue("--chipTop"))||74;
-  if(w>=1200){l=16+228;r=16+cardEl.offsetWidth;t=70;}
+  if(w>=1200){l=16+252;r=16+cardEl.offsetWidth;t=70;}
   else if(w>860){r=16+cardEl.offsetWidth;t=chipTop+40;}
   else{t=chipTop+40;b=12+cardEl.offsetHeight;}
   view={w,h,aw:Math.max(120,w-l-r),ah:Math.max(120,h-t-b)};
@@ -3009,7 +3047,7 @@ const indexEl=document.getElementById("index"),cardEl=document.getElementById("c
 function buildIndex(){
   let h="";
   GROUPS.forEach(([g,keys])=>{const ks=keys.filter(k=>cell.focus[k]);if(!ks.length)return;h+="<h3>"+g+"</h3>";
-    ks.forEach(k=>{const d=DATA[k];h+='<button class="item" data-k="'+k+'"><span class="sw" style="background:'+d.c+'"></span><span class="nm">'+d.n+'</span><span class="en">'+d.en+"</span></button>";});});
+    ks.forEach(k=>{const d=DATA[k];h+='<button class="item" data-k="'+k+'"><span class="sw" style="background:'+d.c+'"></span><span class="itxt"><span class="nm">'+d.n+'</span><span class="en">'+d.en+"</span></span></button>";});});
   indexEl.innerHTML=h;
   indexEl.querySelectorAll(".item").forEach(b=>b.addEventListener("click",()=>select(b.dataset.k===focusKey?null:b.dataset.k)));
 }
@@ -3022,7 +3060,7 @@ function renderCard(){
     h+='<div class="eyebrow">'+(plant?"植物細胞":"動物細胞")+"・總覽</div><h2>細胞裡的分工</h2>"+'<div class="body">'+
       '<p class="lead">這是一個真核細胞的 3D 剖面模型。從構造清單選一個，或直接點模型上的胞器，鏡頭會飛過去，其他構造會淡出。</p>'+
       "<ul><li>打開「剖面」可以看到細胞膜的磷脂雙層、雙層核膜，以及細胞核裡的核仁和染色質。</li>"+
-      "<li>金色小球是運輸囊泡，正在內質網、高基氏體和細胞膜之間來回運送。</li>"+
+      "<li>金色小球是運輸囊泡，正在內質網、高爾基體和細胞膜之間來回運送。</li>"+
       (plant?"<li>葉綠體會繞著中央液泡慢慢移動，示意細胞質流動。</li>":"<li>綠色微管從細胞核旁的中心體向外放射，紅色微絲貼在細胞膜內側。</li>")+"</ul>"+
       '<div class="sub">細胞骨架的粗細</div><div class="scale">'+
       '<span>微絲</span><span class="bar2" style="width:28%;background:'+DATA.actin.c+'"></span><span class="num">≈ 7 nm</span>'+
@@ -3030,9 +3068,9 @@ function renderCard(){
       '<span>微管</span><span class="bar2" style="width:100%;background:'+DATA.microtubule.c+'"></span><span class="num">≈ 25 nm</span></div>'+
       '<div class="sub">動物細胞 vs. 植物細胞</div><table class="cmp"><thead><tr><th>構造</th><th>動物</th><th>植物</th></tr></thead><tbody>'+
       '<tr><td>細胞壁</td><td class="n">沒有</td><td class="y">有</td></tr><tr><td>葉綠體</td><td class="n">沒有</td><td class="y">有</td></tr>'+
-      '<tr><td>中央液泡</td><td class="n">沒有</td><td class="y">有</td></tr><tr><td>中心體</td><td class="y">有</td><td class="n">沒有</td></tr>'+
-      '<tr><td>溶體</td><td class="y">有</td><td class="n">通常沒有</td></tr></tbody></table>'+
-      '<p class="src">示意模型：為了看得清楚，胞器的大小與數量都經過調整，實際細胞中的核糖體、粒線體多得多。資料來源：'+SRC+"。</p></div>";
+      '<tr><td>大型中央液泡*</td><td class="n">沒有</td><td class="y">有</td></tr><tr><td>中心體</td><td class="y">有</td><td class="n">沒有</td></tr>'+
+      '<tr><td>溶酶體</td><td class="y">有</td><td class="n">通常沒有</td></tr></tbody></table>'+
+      '<p class="src">* 動物細胞可有細小而暫時的液泡，但不具大型中央永久液泡。示意模型：為了看得清楚，胞器的大小與數量都經過調整，實際細胞中的核糖體、線粒體多得多。資料來源：'+SRC+"。</p></div>";
   }else{
     const d=DATA[focusKey];
     const cA=d.a==="有"?"":" no",cP=d.p==="有"?"":" no";
@@ -3112,6 +3150,33 @@ $("btnCut").onclick=()=>{setCut(!cutOn);setPressed($("btnCut"),cutOn);};
 $("btnLabel").onclick=()=>{labelsOn=!labelsOn;setPressed($("btnLabel"),labelsOn);updateLabelState();};
 $("btnSpin").onclick=()=>{controls.autoRotate=!controls.autoRotate;setPressed($("btnSpin"),controls.autoRotate);};
 $("btnReset").onclick=()=>select(null);
+const PATHWAY=[
+  {k:"ribosome",t:"核糖體",n:"依 mRNA 密碼子在粗面內質網表面合成多肽鏈。"},
+  {k:"roughER",t:"粗面內質網",n:"多肽鏈進入內腔，摺疊成正確三維構形並作初步修飾。"},
+  {k:"vesicle",t:"運輸囊泡",n:"從內質網出芽，將未成熟蛋白質運送至高爾基體順面。"},
+  {k:"golgi",t:"高爾基體",n:"進一步修飾（如接上醣鏈）、分類及包裝蛋白質。"},
+  {k:"vesicle",t:"分泌囊泡",n:"從高爾基體反面出芽，沿細胞骨架移向細胞膜。"},
+  {k:"membrane",t:"細胞膜外排",n:"分泌囊泡與細胞膜融合，藉胞吐作用把蛋白質釋出細胞外。"}
+];
+let pwOpen=false,pwIdx=0;
+const pwBar=$("pathwayBar");
+function renderPathway(){
+  pwBar.hidden=!pwOpen;
+  setPressed($("btnPathway"),pwOpen);
+  if(!pwOpen)return;
+  const st=PATHWAY[pwIdx];
+  pwBar.innerHTML='<div class="pw-steps">'+
+    PATHWAY.map((s,i)=>(i?'<span class="pw-arrow">→</span>':'')+
+      '<button class="pw-step'+(i===pwIdx?' on':'')+'" data-i="'+i+'">'+(i+1)+'. '+s.t+'</button>').join('')+
+    '</div><div class="pw-note"><span><b>'+st.t+'：</b>'+st.n+'</span><span class="pw-nav">'+
+    '<button id="pwPrev">←</button><button id="pwNext">→</button><button id="pwClose">✕</button></span></div>';
+  pwBar.querySelectorAll(".pw-step").forEach(b=>b.onclick=()=>{pwIdx=+b.dataset.i;goPathway();});
+  $("pwPrev").onclick=()=>{pwIdx=(pwIdx-1+PATHWAY.length)%PATHWAY.length;goPathway();};
+  $("pwNext").onclick=()=>{pwIdx=(pwIdx+1)%PATHWAY.length;goPathway();};
+  $("pwClose").onclick=()=>{pwOpen=false;renderPathway();};
+}
+function goPathway(){renderPathway();if(cell&&cell.focus[PATHWAY[pwIdx].k])select(PATHWAY[pwIdx].k);}
+$("btnPathway").onclick=()=>{pwOpen=!pwOpen;if(pwOpen)goPathway();else renderPathway();};
 setPressed($("btnSpin"),controls.autoRotate);setPressed($("btnLabel"),labelsOn);
 
 function resize(){const w=app.clientWidth,h=app.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;

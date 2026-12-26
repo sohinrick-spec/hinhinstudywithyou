@@ -1,47 +1,57 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>3D Virus Structure</title>
+    <title>3D 病毒結構與形態比較</title>
     <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="../../../src/ui-theme.css">
-<script defer src="../../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="../readability.css">
+    <link rel="stylesheet" href="../../../src/ui-theme.css">
+    <script defer src="../../../src/ui-theme.js"></script>
+    <link rel="stylesheet" href="../readability.css"><script defer src="../sim-shell.js"></script>
 </head>
 <body>
     <canvas id="virusCanvas"></canvas>
-    <div id="controls">
-        <button id="toggleSpike">刺突蛋白</button>
-        <button id="toggleEnvelope">套膜</button>        
-        <button id="toggleCapsid">蛋白質外殼</button>     
-        <button id="toggleGeneticMaterial">遺傳物質</button>           
-    </div>
 
-    <div class="sliders-group">
-        <!-- Opacity Slider -->
-        <div class="slider-container">
-            <label for="opacitySlider">套膜透明度</label>
-            <input type="range" id="opacitySlider" 
-                   min="0" max="1" step="0.1" value="1">
+    <div id="hud">
+        <div id="morphBar" class="panel-row" role="group" aria-label="病毒形態切換">
+            <button class="morph-btn active" data-morph="enveloped">包膜 RNA 病毒</button>
+            <button class="morph-btn" data-morph="icosahedral">無包膜腺病毒</button>
+            <button class="morph-btn" data-morph="phage">噬菌體</button>
         </div>
 
-        <!-- Clipping Plane Slider -->
-        <div class="slider-container">
-            <label for="clippingSlider">剖面</label>
-            <input type="range" id="clippingSlider" 
-                min="-2" max="2" step="0.05" value="2"> <!-- 或 step="0.1" -->
-         
+        <div id="controls" class="panel-row">
+            <button id="toggleSpike" class="active">刺突蛋白</button>
+            <button id="toggleEnvelope" class="active">包膜</button>
+            <button id="toggleCapsid" class="active">蛋白質衣殼</button>
+            <button id="toggleGeneticMaterial" class="active">遺傳物質</button>
+            <button id="toggleLabels" class="active">中／英標籤</button>
+        </div>
+
+        <div class="sliders-group">
+            <div class="slider-container">
+                <label for="opacitySlider">包膜透明度</label>
+                <input type="range" id="opacitySlider" min="0" max="1" step="0.05" value="0.85">
+            </div>
+            <div class="slider-container">
+                <label for="clippingSlider">剖面位置</label>
+                <input type="range" id="clippingSlider" min="-2" max="2" step="0.05" value="2">
+            </div>
         </div>
     </div>
 
-    <div id="labels">
-        <!-- Labels will be added here dynamically -->
-    </div>
+    <aside id="infoCard">
+        <h2 id="infoTitle">包膜 RNA 病毒（冠狀／流感型）</h2>
+        <p id="infoBody">外層為取自宿主細胞膜的磷脂雙層包膜，上嵌糖蛋白刺突以識別宿主受體；包膜內為蛋白質衣殼及單鏈 RNA。</p>
+        <div class="scale-note">
+            <b>病毒大小 (20–300 nm) 與非生物特徵</b><br>
+            遠小於細菌（約 1,000–5,000 nm）。<b>非細胞結構</b>：無細胞膜／細胞質／核糖體，不能自行進行新陳代謝或繁殖，必須寄生在活宿主細胞內才可複製，故一般不被歸類為完整生物。
+        </div>
+    </aside>
+
+    <div id="labels"></div>
     <div id="lines"></div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-    <!-- Load modular components -->
     <script type="module" src="script.js"></script>
 </body>
 </html>

@@ -1,3 +1,4 @@
+@import url("sim-shell.css");
 /* Simulator controls and text. Keep specimen and diagram colours independent. */
 html:not(.dark) {
   --text-dim:#506379;

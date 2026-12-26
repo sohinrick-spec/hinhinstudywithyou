@@ -45,6 +45,19 @@
   --safe-bottom:env(safe-area-inset-bottom,0px);
   --safe-left:env(safe-area-inset-left,0px);
 }
+html.dark{
+  --lab-bg:#0c151c; --panel:#14232c; --panel-2:#192b36; --panel-3:#203642;
+  --line:#2b414b; --line-soft:#223640;
+  --ink:#edf6f7; --ink-2:#c6d6db; --ink-dim:#9eb9c2;
+  --white:#edf6f7; --muted:#9eb9c2;
+  --cyan:#38bdf8; --blue:#60a5fa; --green:#4ade80; --red:#f87171;
+  --orange:#fb923c; --amber:#fbbf24; --yellow:#fde68a; --purple:#c4b5fd; --violet:#c4b5fd; --pink:#f472b6;
+}
+html.dark .modal-card, html.dark .card, html.dark .intro-box{background:#14232c;color:#edf6f7;border-color:#2b414b}
+html.dark .large-button{background:#0f766e;color:#ffffff;border-color:#2dd4bf}
+html.dark .action-card{background:#192b36;color:#edf6f7;border-color:#2b414b}
+html.dark .action-card.disabled{opacity:.5}
+html.dark button.secondary, html.dark .tab-btn{background:#1d303b;color:#edf6f7;border-color:#2e4857}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;margin:0;overflow:hidden}
 body{
@@ -682,9 +695,192 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
+<link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 <style>
 .dense .entity-name,.entity-name { max-width:84px; font-size:12px; line-height:1.2; white-space:normal; overflow-wrap:anywhere }
+
+/* Targeted visual polish: card sheen, lane depth, specimen contrast, light/dark parity */
+:is(.hud-top strong,.zone-count,.entity-count,.turn-badge,.status-card strong,.result-stat strong,.mission-badge,.level-number){
+  font-variant-numeric:tabular-nums;
+}
+.topbar,.level-strip,.command-header{
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 2px 10px rgba(15,23,42,.04);
+}
+.panel{
+  box-shadow:0 4px 18px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);
+}
+.hud-card,.status-card{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.9),rgba(241,245,249,.6));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(15,23,42,.05);
+}
+.zone{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -18px 28px -22px rgba(15,23,42,.12),0 2px 8px rgba(15,23,42,.05);
+}
+.zone-outside{
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%,rgba(234,88,12,.10),transparent 70%),
+    repeating-linear-gradient(45deg,rgba(230,81,0,.04) 0 6px,transparent 6px 12px),
+    linear-gradient(180deg,#fff7f0 0%,#fae9dc 100%);
+}
+.zone-outside .zone-header{border-bottom:2px solid rgba(230,81,0,.35)}
+.zone-outside.respiratory{
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%,rgba(25,118,210,.11),transparent 70%),
+    repeating-linear-gradient(45deg,rgba(25,118,210,.045) 0 6px,transparent 6px 12px),
+    linear-gradient(180deg,#f3f9fe 0%,#e4f0fb 100%);
+}
+.zone-outside.respiratory .zone-header{border-bottom:2px solid rgba(25,118,210,.35)}
+.zone-tissue{
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%,rgba(198,40,40,.11),transparent 70%),
+    radial-gradient(circle at 18px 18px,rgba(198,40,40,.065) 0 8px,transparent 9px),
+    linear-gradient(180deg,#fef5f6 0%,#f9e5e7 100%);
+  background-size:auto,64px 58px,auto;
+}
+.zone-tissue .zone-header{border-bottom:2px solid rgba(198,40,40,.35)}
+.zone-immune{
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%,rgba(15,118,110,.11),transparent 70%),
+    linear-gradient(0deg,rgba(25,118,210,.05) 1px,transparent 1px) 0 0/22px 22px,
+    linear-gradient(180deg,#f3f9fc 0%,#e4eff7 100%);
+}
+.zone-immune .zone-header{border-bottom:2px solid rgba(15,118,110,.38)}
+.entity{
+  background:linear-gradient(165deg,#ffffff 0%,#f4f7fb 100%);
+  border-color:rgba(100,116,139,.24);
+  box-shadow:0 3px 9px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.95);
+}
+.entity:hover{
+  border-color:#0f766e;
+  box-shadow:0 6px 14px rgba(15,23,42,.13),0 0 0 1px rgba(15,118,110,.18);
+}
+.entity-art{filter:drop-shadow(0 2px 3px rgba(15,23,42,.22))}
+.action-card{
+  background-image:linear-gradient(155deg,rgba(255,255,255,.98) 0%,rgba(241,246,251,.92) 56%,rgba(232,240,248,.82) 100%);
+  box-shadow:0 2px 6px rgba(15,23,42,.06),inset 0 1px 0 rgba(255,255,255,.96);
+  transition:transform .14s ease,box-shadow .16s ease,border-color .15s ease,background-color .15s ease;
+}
+.action-card:hover:not(:disabled){
+  transform:translateY(-1.5px);
+  border-color:#64748b;
+  box-shadow:0 7px 16px -4px rgba(15,23,42,.14),inset 0 1px 0 rgba(255,255,255,1);
+}
+.codex-item{
+  background-image:linear-gradient(165deg,#ffffff,#f4f7fb);
+  box-shadow:0 1px 4px rgba(15,23,42,.05),inset 0 1px 0 rgba(255,255,255,.9);
+  transition:transform .14s ease,box-shadow .16s ease,border-color .15s ease;
+}
+.codex-item:hover{transform:translateY(-1px);box-shadow:0 5px 12px -3px rgba(15,23,42,.12)}
+.modal-card{box-shadow:0 18px 46px rgba(15,23,42,.24),inset 0 1px 0 rgba(255,255,255,.75)}
+
+/* Dark-mode parity for board lanes, entities, cards, and controls */
+html.dark body{
+  background:
+    linear-gradient(0deg,rgba(148,193,204,.04) 1px,transparent 1px) 0 0/26px 26px,
+    linear-gradient(90deg,rgba(148,193,204,.04) 1px,transparent 1px) 0 0/26px 26px,
+    #0b141b;
+}
+html.dark .topbar,html.dark .level-strip,html.dark .command-header{
+  background:#112029;border-color:#26404d;
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 3px 14px rgba(0,0,0,.3);
+}
+html.dark .panel{background:#12212b;border-color:#27404d;box-shadow:0 6px 24px rgba(0,0,0,.34)}
+html.dark .hud-card,html.dark .status-card{
+  background-image:linear-gradient(180deg,#1a2f3b,#142530);
+  border-color:#2d4a58;box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+html.dark .zone{
+  border-color:#2a4552;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),inset 0 -20px 30px -20px rgba(0,0,0,.55);
+}
+html.dark .zone-outside{
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%,rgba(251,146,60,.16),transparent 70%),
+    repeating-linear-gradient(45deg,rgba(251,146,60,.05) 0 6px,transparent 6px 12px),
+    linear-gradient(180deg,#251d1a 0%,#1a1514 100%);
+}
+html.dark .zone-outside .zone-header{border-bottom:2px solid rgba(251,146,60,.45)}
+html.dark .zone-outside.respiratory{
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%,rgba(56,189,248,.16),transparent 70%),
+    repeating-linear-gradient(45deg,rgba(56,189,248,.05) 0 6px,transparent 6px 12px),
+    linear-gradient(180deg,#142534 0%,#101c27 100%);
+}
+html.dark .zone-outside.respiratory .zone-header{border-bottom:2px solid rgba(56,189,248,.48)}
+html.dark .zone-tissue{
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%,rgba(248,113,113,.16),transparent 70%),
+    radial-gradient(circle at 18px 18px,rgba(248,113,113,.07) 0 8px,transparent 9px),
+    linear-gradient(180deg,#261a1e 0%,#1c1317 100%);
+  background-size:auto,64px 58px,auto;
+}
+html.dark .zone-tissue .zone-header{border-bottom:2px solid rgba(248,113,113,.48)}
+html.dark .zone-immune{
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%,rgba(45,212,191,.16),transparent 70%),
+    linear-gradient(0deg,rgba(94,234,212,.045) 1px,transparent 1px) 0 0/22px 22px,
+    linear-gradient(180deg,#132730 0%,#0f1e26 100%);
+}
+html.dark .zone-immune .zone-header{border-bottom:2px solid rgba(45,212,191,.48)}
+html.dark .zone-header,html.dark .zone-footer{background:rgba(15,28,37,.92);border-color:#294350}
+html.dark .zone-count{background:#1d3543;border-color:#355666;color:#edf6f7}
+html.dark .entity{
+  background:linear-gradient(165deg,#1d3544 0%,#152733 100%);
+  border-color:#355566;
+  box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
+}
+html.dark .entity:hover{border-color:#2dd4bf;box-shadow:0 6px 16px rgba(0,0,0,.45),0 0 0 1px rgba(45,212,191,.38)}
+html.dark .entity.inactive{background:#162731;border-color:#2b4350}
+html.dark .entity-art{filter:drop-shadow(0 0 6px rgba(226,244,248,.18)) drop-shadow(0 2px 4px rgba(0,0,0,.55))}
+html.dark .entity-name{background:#0f1d26;color:#e4f2f5}
+html.dark .mission-bar,html.dark .battle-status,html.dark .command-bottom{background:#112029;border-color:#27404d}
+html.dark .mission-badge{background:#1a303d;border-color:#315060;color:#e4f2f5}
+html.dark .antigen-badge{background:#6d28d9;border-color:#8b5cf6;color:#fff}
+html.dark .target-banner{background:#2d1f12;border-color:#9a5b1f;border-left-color:#fb923c;color:#fed7aa}
+html.dark .target-banner button{background:#1b2f3b;border-color:#385463;color:#edf6f7}
+html.dark .goal-bar{background:#102920;border-color:#275a45;border-left-color:#4ade80}
+html.dark .goal-chip{background:#16342a;border-color:#2d634d;color:#dcfce7}
+html.dark .goal-chip.done{background:#194433;border-color:#4ade80;color:#bbf7d0}
+html.dark .goal-bar > .goal-chip:last-child{background:#241e3d !important;border-color:#5b4b8a;color:#ddd6fe !important}
+html.dark .goal-bar > .goal-chip:last-child b{color:#ede9fe}
+html.dark .sequence-card{background:#1d1b33;border-color:#3f3a6b;border-left-color:#a78bfa}
+html.dark .tab{background:#172934;border-color:#2d4856;color:#c6dce2}
+html.dark .tab:hover{background:#1f3644}
+html.dark .tab.on{background:#0f766e;border-color:#2dd4bf;color:#fff}
+html.dark .action-card{
+  background-image:linear-gradient(155deg,#1d3544 0%,#162935 58%,#13232e 100%);
+  border-color:#2f4c5c;
+  box-shadow:0 3px 10px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07);
+}
+html.dark .action-card:hover:not(:disabled){
+  border-color:#2dd4bf;
+  box-shadow:0 8px 18px -4px rgba(0,0,0,.45),0 0 0 1px rgba(45,212,191,.28),inset 0 1px 0 rgba(255,255,255,.1);
+}
+html.dark .action-card .condition{color:#fdba74}
+html.dark .action-card.cooling{background:#101c24}
+html.dark .action-card.recommend{border-color:#4ade80}
+html.dark .codex-item{
+  background-image:linear-gradient(165deg,#1d3442,#152732);
+  border-color:#2f4c5c;color:#e6f3f6;
+}
+html.dark .codex-item:hover{border-color:#2dd4bf}
+html.dark .log-entry{background:#172934;border-color:#284250;color:#d6e7ec}
+html.dark .log-entry.good{background:#122a22;border-left-color:#4ade80}
+html.dark .log-entry.warn{background:#2c2013;border-left-color:#fbbf24}
+html.dark .log-entry.danger{background:#2d161b;border-left-color:#f87171}
+html.dark .log-entry.learn{background:#1f1c38;border-left-color:#a78bfa}
+html.dark .icon-button,html.dark .node-circle,html.dark .ghost-button,html.dark .restart-mini{
+  background:#192d38;border-color:#304d5c;color:#edf6f7;
+}
+html.dark .restart-mini{color:#fca5a5;border-color:#7f3b41}
+html.dark .quiz-option{background:#192c37;border-color:#304c5b;color:#edf6f7}
+html.dark .quiz-option:hover{background:#223a48;border-color:#4d7284}
+html.dark .quiz-option.right{background:#153626;border-color:#4ade80;color:#bbf7d0}
+html.dark .quiz-option.wrong{background:#3a181c;border-color:#f87171;color:#fecaca}
+html.dark .quiz-explain{background:#1e1b35;border-color:#464078;color:#e2dcf8}
+html.dark .result-stat{background:#192c37;border-color:#304c5b}
+html.dark .modal-card{box-shadow:0 22px 54px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.06)}
+html.dark #abCanvas{background:#f8fafc;border-color:#3b5a69}
 </style>
 </head>
 <body>
@@ -2090,6 +2286,7 @@ function startLevel(index){
   game.memoryResponseUsed = false;
   game.passiveUsed = false;
   game.vaccinated = false;
+  game.vaccineLatentTurns = 0;
   game.passiveDecay = false;
   game.combo = 0;
   game.quizScore = 0;
@@ -2147,8 +2344,13 @@ function spawnWave(n){
 /* =========================================================
    L. 教學卡
 ========================================================= */
+let pendingLesson = null;
 function showLesson(L){
   if(!L.lesson) return;
+  if($("helpModal") && !$("helpModal").classList.contains("hidden")){
+    pendingLesson = L;
+    return;
+  }
   $("lessonIcon").innerHTML = '<use href="#'+L.lesson.icon+'"></use>';
   $("lessonTitle").textContent = L.lesson.title;
   $("lessonSub").textContent = L.lesson.sub || "";
@@ -2441,15 +2643,20 @@ function execute(id,target){
     const add = game.helperActive ? 2 : 1;
     for(let i=0;i<add;i++) addEntity("plasma","immune");
     game.plasma += add;
-    game.memoryB[antigen()] = true;
-    if(ofKind("memory").length === 0) addEntity("memory","immune");
-    unlockCodex("bcell"); unlockCodex("plasma"); unlockCodex("memory");
+    if(game.helperActive){
+      game.memoryB[antigen()] = true;
+      if(ofKind("memory").length === 0) addEntity("memory","immune");
+      unlockCodex("memory");
+    }
+    unlockCodex("bcell"); unlockCodex("plasma");
     const b = ofKind("bcell")[0];
     const from = el(target.id), to = b ? el(b.id) : null;
     if(from && to) fxIcon(centerOf(from),centerOf(to),"ic-bcell",420,48);
-    if(to) fxText(centerOf(to),"+"+add+" 漿細胞","#63b8ff");
-    addLog("B細胞表面的受體與"+antigen()+"抗原結合而被活化"+(game.helperActive?"（淋巴激活素加強）":"")+"，分化成"+add+"個漿細胞和記憶B細胞。","learn");
-    addScore(45);
+    if(to) fxText(centerOf(to),"+"+add+" 漿細胞"+(game.helperActive?" +記憶B":"（未成記憶）"),"#63b8ff");
+    addLog(game.helperActive
+      ? "B細胞受體結合"+antigen()+"抗原並獲輔助T細胞分泌的淋巴激活素活化，分化成"+add+"個漿細胞及記憶B細胞。"
+      : "B細胞初步分化成1個漿細胞，但未獲輔助T細胞活化，暫不能形成記憶B細胞！（請先活化輔助T細胞）","learn");
+    addScore(game.helperActive ? 45 : 30);
     sfx.good();
     break;
   }
@@ -2568,18 +2775,13 @@ function execute(id,target){
     break;
   }
 
-  /* ---- 接種 ---- */
+  /* ---- 接種疫苗（主動免疫：2 回合潛伏期） ---- */
   case "vaccine":{
     game.vaccinated = true;
-    game.memoryB[antigen()] = true;
-    game.memoryT[antigen()] = true;
-    addEntity("plasma","immune"); game.plasma += 1;
-    game.antibodies += 3;
-    if(ofKind("memory").length === 0) addEntity("memory","immune");
-    unlockCodex("vaccine"); unlockCodex("memory");
-    const m = ofKind("memory")[0];
-    if(m){ const n = el(m.id); if(n) fxRing(centerOf(n),"#9be3b2"); }
-    addLog("接種含已減毒抗原的疫苗，引發初次反應：產生少量抗體和記憶細胞。日後同類抗原入侵會引發再次反應。","learn");
+    game.vaccineLatentTurns = 2;
+    unlockCodex("vaccine");
+    addLog("已接種含減毒抗原的疫苗（人工主動免疫）：需經過 2 回合潛伏期才會產生抗體與記憶B/T細胞！（對比：抗血清／被動免疫即時生效但會衰減且無記憶）","learn");
+    showToast("疫苗已接種：2 回合潛伏期後產生抗體與記憶細胞");
     addScore(45);
     sfx.good();
     break;
@@ -2691,10 +2893,25 @@ function endTurn(){
     addLog("漿細胞持續工作，自動製造了 "+auto+" 個抗體。","good");
   }
 
-  /* 5. 被動免疫抗體分解 */
+  /* 5. 被動免疫抗體分解 & 疫苗潛伏期倒數 */
   if(game.passiveDecay && game.antibodies > 0){
     game.antibodies = Math.max(0, game.antibodies-2);
-    addLog("注射得來的抗體逐漸被分解（被動免疫維持時間較短）。","warn");
+    addLog("注射得來的現成抗體（抗血清／被動免疫）逐漸被分解，且不會形成記憶細胞。","warn");
+  }
+  if(game.vaccineLatentTurns > 0){
+    game.vaccineLatentTurns--;
+    if(game.vaccineLatentTurns === 0){
+      game.memoryB[antigen()] = true;
+      game.memoryT[antigen()] = true;
+      addEntity("plasma","immune"); game.plasma += 1;
+      game.antibodies += 3;
+      if(ofKind("memory").length === 0) addEntity("memory","immune");
+      unlockCodex("memory");
+      addLog("疫苗潛伏期結束！初次免疫反應啟動：產生抗體 (+3)、漿細胞與記憶B/T細胞（主動免疫建立）。","good");
+      showToast("疫苗生效：已建立主動免疫記憶！");
+    }else{
+      addLog("疫苗潛伏期中（尚餘 "+game.vaccineLatentTurns+" 回合才產生抗體與記憶細胞）。","learn");
+    }
   }
 
   /* 6. 傷害 */
@@ -2740,14 +2957,14 @@ function endTurn(){
   if(drain>0) addLog("毒素在血液中令身體虛弱：本回合行動能量減少 "+drain+" 點。","danger");
   game.abHistory.push(game.antibodies);
 
-  /* 8. 新一波 / 持續感染源 */
+  /* 8. 新一波 / 持續感染源（僅在波次尚未完結前追加，避免無限軟鎖） */
   const wave = L.waves[game.turn-1] || 0;
   if(wave > 0){
     spawnWave(wave);
     addLog("新一波 "+wave+" 個"+pathogenLabel()+"到達第一道防線。","warn");
-  }else if((L.sustain||0)>0 && goalsLeft().length>0){
+  }else if((L.sustain||0)>0 && game.turn < L.waves.length && goalsLeft().length>0){
     spawnWave(L.sustain);
-    addLog("感染源仍未被免疫系統徹底認識，"+L.sustain+" 個"+pathogenLabel()+"再次到達（完成學習目標才會停止）。","warn");
+    addLog("感染源尚未受控，"+L.sustain+" 個"+pathogenLabel()+"再次到達。","warn");
   }
 
   if(game.health <= 0){ failLevel(); render(); return; }
@@ -2778,17 +2995,12 @@ function checkComplete(){
   if(!(tissueFoes().length===0 && sealed && remainWaves===0)) return;
 
   const left = goalsLeft();
-  if(left.length){                       /* ★ 沒用到指定機制 → 不能通關 */
-    if(!game.goalWarned){
-      game.goalWarned = true;
-      addLog("感染暫時受控，但本關的學習目標未完成："
-        + left.map(g=>g.t+"（"+(game.stats[g.k]||0)+"/"+g.n+"）").join("、"),"warn");
-      showToast("必須完成學習目標才算通關："+left[0].t);
-    }
-    return;
-  }
   game.completed = true;
-  addLog("所有病原體、毒素及受感染細胞已被清除，並完成全部學習目標！","good");
+  if(left.length){
+    addLog("所有波次病原體已清除，成功通關！未完成的額外學習目標（"+left.map(g=>g.t).join("、")+"）影響星級評價。","good");
+  }else{
+    addLog("所有病原體、毒素及受感染細胞已被清除，並完成全部學習目標！","good");
+  }
   sfx.win();
   startQuiz();
 }
@@ -2796,9 +3008,10 @@ function checkComplete(){
 function stars(){
   const L = cur();
   const shareCap = (L.maxShare !== undefined) ? L.maxShare : .45;
+  const allGoals = goalsLeft().length === 0;
   let s = 1;
-  if(game.health>=45 && game.turn<=L.par+5) s = 2;
-  if(game.health>=70 && game.turn<=L.par
+  if(allGoals || (game.health>=45 && game.turn<=L.par+5)) s = 2;
+  if(allGoals && game.health>=70 && game.turn<=L.par
      && varietyCount() >= (L.minVariety||3)
      && spamShare() <= shareCap) s = 3;
   return s;
@@ -3278,7 +3491,15 @@ window.addEventListener("resize", ()=>{ if(currentTab==="graph") drawGraph(); })
    Y. 視窗控制
 ========================================================= */
 function openHelp(){ $("helpModal").classList.remove("hidden"); }
-function closeHelp(){ $("helpModal").classList.add("hidden"); sfx.tap(); }
+function closeHelp(){
+  $("helpModal").classList.add("hidden");
+  sfx.tap();
+  if(pendingLesson){
+    const L = pendingLesson;
+    pendingLesson = null;
+    showLesson(L);
+  }
+}
 function confirmRestart(){ $("restartModal").classList.remove("hidden"); }
 function closeRestartModal(){ $("restartModal").classList.add("hidden"); }
 function restartGame(){

@@ -3,106 +3,223 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>拮抗肌與關節活動模擬器｜Ch.17 人體的運動</title>
+<title>拮抗肌與關節活動模擬器｜Ch.16/17 人體的運動</title>
 <style>
 *{box-sizing:border-box}
-:root{--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--bg:#eef2f7;--flexc:#c2410c;--extc:#047857;--navy:#1e3a5f}
+:root{--ink:#1f2937;--muted:#64748b;--line:#e2e8f0;--bg:#eef2f7;--card:#ffffff;--inset:#f8fafc;--flexc:#c2410c;--extc:#047857;--navy:#1e3a5f;--accent:#2563eb}
+html.dark{--ink:#edf6f7;--muted:#9eb6be;--line:#2b414b;--bg:#0c151c;--card:#14232c;--inset:#1a2c36;--navy:#0f2537;--accent:#38bdf8}
 html,body{margin:0}
-body{font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC","Heiti TC",sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;height:100vh}
-header{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--navy);color:#fff;flex-wrap:wrap}
-header h1{font-size:20px;margin:0}
-header .sub{font-size:13px;opacity:.75}
+body{font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;min-height:calc(100vh - 38px)}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--navy);color:#fff;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,0.12)}
+header h1{font-size:19px;margin:0}
+header .sub{font-size:12px;opacity:.82}
 .tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
-.tab,.hbtn{border:0;padding:8px 14px;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;font-size:15px;cursor:pointer;font-family:inherit}
-.tab.on{background:#fff;color:var(--navy);font-weight:700}
+.tab,.hbtn{border:0;padding:7px 12px;border-radius:8px;background:rgba(255,255,255,.15);color:#fff;font-size:13.5px;cursor:pointer;font-family:inherit;font-weight:600}
+.tab.on{background:#fff;color:#0f2537;font-weight:700}
 .hbtn{background:transparent;border:1px solid rgba(255,255,255,.35)}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:12px;padding:12px;min-height:0}
-#stage{background:#fff;border-radius:14px;position:relative;min-height:0;box-shadow:0 1px 3px rgba(0,0,0,.1);overflow:hidden}
-#svg{width:100%;height:100%;display:block;user-select:none;touch-action:none}
-.legend{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;display:flex;gap:12px;flex-wrap:wrap;max-width:calc(100% - 20px)}
-.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(0,0,0,.3)}
-.hint{position:absolute;right:10px;top:10px;font-size:12px;color:var(--muted);background:rgba(255,255,255,.85);padding:4px 8px;border-radius:8px}
-#panel{overflow:auto;display:flex;flex-direction:column;gap:12px;min-height:0}
-.card{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
-.card h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.badge{font-size:12px;padding:2px 8px;border-radius:99px;background:#e0e7ff;color:#3730a3;font-weight:600}
+#stage{background:radial-gradient(ellipse 75% 68% at 50% 42%,#ffffff 0%,#f3f7fc 64%,#e4eef8 100%);border:1px solid var(--line);border-radius:12px;position:relative;min-height:460px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,0.85),0 4px 16px rgba(15,23,42,0.06)}
+#svg{width:100%;height:100%;max-height:calc(100vh - 120px);display:block;user-select:none;touch-action:none}
+.legend{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.94);color:#1e293b;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:12px;display:flex;gap:10px;flex-wrap:wrap;max-width:calc(100% - 20px);backdrop-filter:blur(6px)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(0,0,0,.3)}
+.hint{position:absolute;right:10px;top:10px;font-size:11.5px;color:#475569;background:rgba(255,255,255,.92);border:1px solid #cbd5e1;padding:4px 9px;border-radius:6px;backdrop-filter:blur(6px)}
+.synovial-overlay{position:absolute;right:12px;bottom:48px;width:254px;background:rgba(255,255,255,.97);color:#0f172a;border:2px solid #0284c7;border-radius:10px;padding:8px;box-shadow:0 10px 26px rgba(15,23,42,.2);z-index:20}
+.synovial-overlay h4{margin:0 0 4px;font-size:12.5px;color:#0369a1;display:flex;justify-content:space-between;align-items:center}
+.synovial-overlay button{border:0;background:transparent;color:#475569;font-size:14px;cursor:pointer;font-weight:700}
+#panel{overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px;color:var(--ink)}
+.card h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ink)}
+.badge{font-size:11.5px;padding:2px 8px;border-radius:99px;background:#e0e7ff;color:#3730a3;font-weight:700}
+html.dark .badge{background:rgba(56,189,248,0.2);color:#7dd3fc}
 .angrow{display:flex;align-items:baseline;gap:10px}
-.angle{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--navy)}
+.angle{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent)}
 .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
-.act{border:0;border-radius:10px;padding:10px 6px;font-size:15px;font-weight:700;color:#fff;cursor:pointer;line-height:1.35;font-family:inherit}
-.act small{display:block;font-weight:500;font-size:12px;opacity:.92}
+.act{border:0;border-radius:8px;padding:9px 6px;font-size:14px;font-weight:700;color:#fff;cursor:pointer;line-height:1.3;font-family:inherit}
+.act small{display:block;font-weight:500;font-size:11px;opacity:.92}
 .act.flex{background:var(--flexc)}.act.ext{background:var(--extc)}
-.act.para{background:#9ca3af}
-.act:active{transform:translateY(1px)}
-input[type=range]{width:100%}
-.rl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
-.mus{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}
+.act:disabled{background:#64748b !important;opacity:0.55;cursor:not-allowed}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.rl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.torque-hud{margin-top:8px;background:var(--inset);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;color:var(--ink)}
+.torque-hud b{color:var(--accent)}
+.mus{border:1px solid var(--line);background:var(--inset);border-radius:8px;padding:8px 10px;margin-top:7px}
 .mus .top{display:flex;align-items:center;gap:6px}
 .mus .nm{font-weight:700;margin-right:auto}
-.role{font-size:12px;padding:1px 7px;border-radius:99px;color:#fff}
+.role{font-size:11px;padding:1px 7px;border-radius:99px;color:#fff;font-weight:700}
 .role.flex{background:var(--flexc)}.role.ext{background:var(--extc)}
-.st{font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;min-width:56px;text-align:center}
-.st.c{background:#fde2e4;color:#b00020}.st.r{background:#f3f4f6;color:#4b5563}.st.p{background:#e5e7eb;color:#374151}.st.q{background:#fef3c7;color:#92400e}
-.bar{height:10px;background:#f3f4f6;border-radius:99px;margin:7px 0 3px;position:relative}
+.st{font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px;min-width:52px;text-align:center}
+.st.c{background:#fde2e4;color:#b00020}.st.r{background:#e2e8f0;color:#334155}.st.p{background:#475569;color:#f8fafc}.st.q{background:#fef3c7;color:#92400e}
+.bar{height:9px;background:#cbd5e1;border-radius:99px;margin:6px 0 3px;position:relative;overflow:visible}
 .bar i{display:block;height:100%;background:#f08a93;border-radius:99px}
-.bar .mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:#374151;left:66.6%}
-.meta{font-size:12px;color:var(--muted);line-height:1.5}
-#explain{font-size:15.5px;line-height:1.65;min-height:4.5em}
-#explain .c{color:#b00020;font-weight:700}#explain .r{color:#4b5563;font-weight:700}
-#explain .warn{color:#b45309}
-.opts label{display:flex;align-items:center;gap:6px;font-size:14px;margin:3px 0;cursor:pointer}
+.bar .mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:#1e293b;left:66.6%}
+.meta{font-size:12px;color:var(--muted);line-height:1.45}
+#explain{font-size:13.5px;line-height:1.6;min-height:4em;color:var(--ink)}
+#explain .c{color:#dc2626;font-weight:700}#explain .r{color:var(--muted);font-weight:700}
+#explain .warn{color:#d97706;font-weight:700}
+.opts label{display:flex;align-items:center;gap:6px;font-size:13px;margin:3px 0;cursor:pointer;color:var(--ink)}
 .opts .grid{display:grid;grid-template-columns:1fr 1fr}
-.row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
-select{font-size:14px;padding:4px 6px;border-radius:6px;border:1px solid #cbd5e1;font-family:inherit}
-.btn{border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer;font-family:inherit}
-.btn.pri{background:#2563eb;color:#fff;border-color:#2563eb}
-.btn.on{background:#1e3a5f;color:#fff}
-details summary{cursor:pointer;font-weight:700;font-size:15px}
-.notes{font-size:14px;line-height:1.7;padding-left:18px;margin:6px 0}
-#modeNote{font-size:13.5px;line-height:1.65;background:#f8fafc;border-left:4px solid #93c5fd;padding:6px 10px;border-radius:6px;margin-top:6px}
-.quiz{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(560px,94%);background:#fffbeb;border:2px solid #f59e0b;border-radius:14px;padding:12px 16px;box-shadow:0 6px 20px rgba(0,0,0,.15);font-size:16px}
+.row{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap;font-size:13px;color:var(--ink)}
+select{font-size:13px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit}
+.btn{border:1px solid var(--line);background:var(--inset);color:var(--ink);border-radius:7px;padding:6px 11px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:#2563eb;color:#fff;border-color:#1d4ed8}
+.btn.on{background:#0f2537;color:#fff;border-color:#0f2537}
+details summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--ink)}
+.notes{font-size:12.5px;line-height:1.6;padding-left:18px;margin:6px 0;color:var(--muted)}
+.notes b{color:var(--ink)}
+#modeNote{font-size:12.5px;line-height:1.55;background:var(--inset);border-left:4px solid var(--accent);padding:6px 10px;border-radius:5px;margin-top:6px;color:var(--ink)}
+.quiz{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(540px,94%);background:#fffbeb;color:#1e293b;border:2px solid #f59e0b;border-radius:12px;padding:12px 15px;box-shadow:0 8px 24px rgba(0,0,0,.22);font-size:15px;z-index:30}
 .quiz .qh{display:flex;justify-content:space-between;font-weight:800;color:#92400e;margin-bottom:6px}
-.quiz .qq{font-size:18px;margin:4px 0 10px}
+.quiz .qq{font-size:16px;margin:4px 0 10px;color:#0f172a}
 .quiz .qopts{display:flex;gap:8px;flex-wrap:wrap}
-.quiz .qopt{flex:1;min-width:120px;font-size:17px;padding:10px;border-radius:10px;border:2px solid #d97706;background:#fff;cursor:pointer;font-weight:700;font-family:inherit}
+.quiz .qopt{flex:1;min-width:110px;font-size:15px;padding:8px;border-radius:8px;border:2px solid #d97706;background:#ffffff;color:#0f172a;cursor:pointer;font-weight:700;font-family:inherit}
 .quiz .qopt:hover{background:#fef3c7}
-.quiz .qexp{font-size:14.5px;line-height:1.6;background:#fff;border-radius:8px;padding:8px 10px;margin-bottom:8px}
-.quiz .qexp .c{color:#b00020;font-weight:700}.quiz .qexp .r{color:#4b5563;font-weight:700}
-@media (max-width:900px){body{height:auto}main{grid-template-columns:1fr}#stage{height:64vh}}
+.quiz .qexp{font-size:13.5px;line-height:1.55;background:#fff;color:#1e293b;border-radius:7px;padding:8px 10px;margin-bottom:8px;border:1px solid #fde68a}
+.quiz .btn{background:#f8fafc;color:#0f172a;border-color:#cbd5e1}
+.quiz .btn.pri{background:#2563eb;color:#fff;border-color:#1d4ed8}
+@media (max-width:960px){main{grid-template-columns:1fr}#stage{min-height:420px}}
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
-<link rel="stylesheet" href="readability.css">
+<link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 <style>
-html.dark .card,html.dark #stage { color:#1f2937; --ink:#1f2937; --muted:#506379 }
+html.dark{--ink:#edf6f7;--muted:#a8c0c8;--line:#2b414b;--bg:#0c151c;--card:#14232c;--inset:#1a2c36;--navy:#0f2537;--accent:#38bdf8}
+html.dark body{background:var(--bg) !important;color:var(--ink) !important}
+html.dark .card{background:var(--card) !important;border-color:var(--line) !important;color:var(--ink) !important}
+html.dark .card h3,html.dark .mus .nm,html.dark details summary,html.dark .notes b{color:#edf6f7 !important}
+html.dark .mus,html.dark .torque-hud,html.dark #modeNote{background:var(--inset) !important;border-color:var(--line) !important;color:#e2f0f5 !important}
+html.dark .btn{background:#1d3240 !important;color:#edf6f7 !important;border-color:#385666 !important}
+html.dark .btn.pri{background:#1d4ed8 !important;color:#ffffff !important;border-color:#3b82f6 !important}
+html.dark .btn.on{background:#0284c7 !important;color:#ffffff !important;border-color:#38bdf8 !important}
+html.dark .tab.on{background:#e0f2fe !important;color:#0c2538 !important}
+html.dark .st.c{background:#4c111b !important;color:#fecdd3 !important}
+html.dark .st.r{background:#1f3442 !important;color:#cbd5e1 !important}
+html.dark .st.p{background:#334155 !important;color:#f8fafc !important}
+html.dark .st.q{background:#452709 !important;color:#fde68a !important}
+html.dark .bar{background:#273e4b !important}
+html.dark .bar .mark{background:#e2e8f0 !important}
+html.dark #explain .c{color:#f87171 !important}
+html.dark #explain .warn{color:#fbbf24 !important}
+html.dark .quiz{background:#182834 !important;color:#edf6f7 !important;border-color:#f59e0b !important}
+html.dark .quiz .qh{color:#fbbf24 !important}
+html.dark .quiz .qq{color:#f8fafc !important}
+html.dark .quiz .qopt{background:#1f3544 !important;color:#f8fafc !important;border-color:#d97706 !important}
+html.dark .quiz .qopt:hover{background:#2c485c !important}
+html.dark .quiz .qexp{background:#101e27 !important;color:#dcecf2 !important;border-color:#4b6777 !important}
+html.dark #stage{background:radial-gradient(ellipse 78% 72% at 50% 42%,#1a2e3b 0%,#11202a 62%,#0a141c 100%) !important;border-color:#2b414b !important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.05),0 6px 20px rgba(0,0,0,0.42) !important}
+html.dark .legend{background:rgba(15,28,37,.92) !important;color:#e2f0f5 !important;border-color:#34505e !important}
+html.dark .hint{background:rgba(15,28,37,.9) !important;color:#b8d0da !important;border-color:#34505e !important}
+html.dark .synovial-overlay{background:rgba(16,30,39,.97) !important;color:#edf6f7 !important;border-color:#38bdf8 !important;box-shadow:0 12px 28px rgba(0,0,0,.5) !important}
+html.dark .synovial-overlay h4{color:#7dd3fc !important}
+html.dark .synovial-overlay button{color:#b8d0da !important}
+html.dark .syn-bg{fill:#0e1c26 !important}
+html.dark .syn-lbl-cart{fill:#93c5fd !important}
+html.dark .syn-lbl-fluid{fill:#7dd3fc !important}
+html.dark .syn-lbl-lig{fill:#fdba74 !important}
+html.dark .syn-lbl-mem{fill:#38bdf8 !important}
+html.dark #svg .lbl,html.dark #svg .blbl,html.dark #svg .tlbl,html.dark #svg .angt,html.dark #svg .nlbl{stroke:#0d1a22 !important}
+html.dark #svg .blbl{fill:#f3e1b8 !important}
+html.dark #svg .tlbl{fill:#cbd5e1 !important}
+html.dark #svg .tlbl.force-lbl{fill:#fda4af !important}
+html.dark #svg .angt{fill:#60a5fa !important}
+html.dark #svg .nlbl{fill:#fbbf24 !important}
+html.dark #svg .lbl-con{fill:#fb7185 !important}
+html.dark #svg .lbl-rel{fill:#f8b4be !important}
+html.dark #svg .lbl-para{fill:#cbd5e1 !important}
+html.dark #svg .lbl-quiz{fill:#f1c5c5 !important}
+html.dark #svg .skin path,html.dark #svg .skin rect{fill:url(#skinGradDark) !important;stroke:#a87b60 !important;stroke-opacity:.72 !important}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>拮抗肌與關節活動模擬器</h1>
-    <div class="sub">S5 生物｜Ch.17 人體的運動｜屈肌與伸肌</div>
+    <div class="sub">Ch.16/17 人體的運動｜二頭肌雙肌腱起點、三頭肌滑輪弧、槓桿力矩與滑液關節</div>
   </div>
   <div class="tabs" id="tabs"></div>
-  <button class="hbtn" id="fsBtn" title="全螢幕">⛶ 全螢幕</button>
+  <button class="hbtn" id="synBtn">🔍 滑液關節切面</button>
 </header>
 
 <main>
   <div id="stage">
     <svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
     <div class="legend">
-      <span><i class="sw" style="background:#d7263d"></i>收縮中的肌肉</span>
-      <span><i class="sw" style="background:#f6b8bd"></i>放鬆的肌肉</span>
-      <span><i class="sw" style="background:#f7f2e4"></i>腱（沒有彈性）</span>
+      <span><i class="sw" style="background:#d7263d"></i>收縮</span>
+      <span><i class="sw" style="background:#f6b8bd"></i>放鬆</span>
+      <span><i class="sw" style="background:#f7f2e4"></i>腱（無彈性）</span>
       <span><i class="sw" style="background:#f3e7c9"></i>骨</span>
       <span><i class="sw" style="background:#d4a017"></i>運動神經元</span>
     </div>
-    <div class="hint">提示：可直接點擊圖中的肌肉令它收縮</div>
+    <div class="hint">可直接點擊圖中肌肉收縮</div>
     <div class="quiz" id="quizBox" hidden></div>
+
+    <div class="synovial-overlay" id="synOverlay" hidden>
+      <h4>滑液關節放大圖 <button id="synClose" aria-label="關閉">×</button></h4>
+      <svg viewBox="0 0 230 165" width="100%">
+        <defs>
+          <linearGradient id="synBoneTop" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#d7c39a"/>
+            <stop offset="32%" stop-color="#fffaf0"/>
+            <stop offset="72%" stop-color="#eedbb7"/>
+            <stop offset="100%" stop-color="#c4ab7d"/>
+          </linearGradient>
+          <linearGradient id="synBoneBot" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#d7c39a"/>
+            <stop offset="32%" stop-color="#fffaf0"/>
+            <stop offset="72%" stop-color="#eedbb7"/>
+            <stop offset="100%" stop-color="#c4ab7d"/>
+          </linearGradient>
+          <radialGradient id="synFluidGrad" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stop-color="#e0f2fe"/>
+            <stop offset="65%" stop-color="#bae6fd"/>
+            <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.72"/>
+          </radialGradient>
+          <linearGradient id="synCartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#dbeafe"/>
+            <stop offset="50%" stop-color="#60a5fa"/>
+            <stop offset="100%" stop-color="#2563eb"/>
+          </linearGradient>
+          <linearGradient id="synLigGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#78350f"/>
+            <stop offset="50%" stop-color="#d97706"/>
+            <stop offset="100%" stop-color="#78350f"/>
+          </linearGradient>
+        </defs>
+        <rect class="syn-bg" width="230" height="165" fill="#f5f9fe" rx="6"/>
+        <!-- Joint capsule & synovial fluid cavity -->
+        <rect x="38" y="28" width="154" height="108" rx="22" fill="url(#synFluidGrad)" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="6 3"/>
+        <rect x="44" y="34" width="142" height="96" rx="18" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.2"/>
+        <!-- Upper bone epiphysis -->
+        <path d="M84,2 L146,2 L146,48 Q115,74 84,48 Z" fill="url(#synBoneTop)" stroke="#8f7648" stroke-width="1.8"/>
+        <!-- Lower bone epiphysis -->
+        <path d="M84,163 L146,163 L146,112 Q115,86 84,112 Z" fill="url(#synBoneBot)" stroke="#8f7648" stroke-width="1.8"/>
+        <!-- Glossy articular cartilage cushions -->
+        <path d="M84,48 Q115,74 146,48 Q115,81 84,48 Z" fill="url(#synCartGrad)" stroke="#1d4ed8" stroke-width="1"/>
+        <path d="M84,112 Q115,86 146,112 Q115,79 84,112 Z" fill="url(#synCartGrad)" stroke="#1d4ed8" stroke-width="1"/>
+        <!-- Shaded ligament straps -->
+        <path d="M48,36 Q38,82 48,128" fill="none" stroke="url(#synLigGrad)" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M182,36 Q192,82 182,128" fill="none" stroke="url(#synLigGrad)" stroke-width="5.5" stroke-linecap="round"/>
+        <g font-size="10.5" font-weight="700" fill="#0f172a" font-family="Noto Sans TC,sans-serif">
+          <text class="syn-lbl-cart" x="115" y="71" text-anchor="middle" fill="#1d4ed8">軟骨 (減摩擦/吸震)</text>
+          <text class="syn-lbl-fluid" x="115" y="96" text-anchor="middle" fill="#0369a1">滑液 (潤滑)</text>
+          <text class="syn-lbl-lig" x="4" y="85" fill="#78350f">韌帶</text>
+          <text class="syn-lbl-mem" x="192" y="85" fill="#0369a1">滑膜</text>
+        </g>
+      </svg>
+    </div>
   </div>
 
   <div id="panel">
     <div id="jointsBox"></div>
+
+    <div class="card" id="leverCard">
+      <h3>⚖️ 槓桿與負荷計算（肘關節）</h3>
+      <div class="row" style="margin-top:2px;">
+        <label for="loadSlider"><b>手部負荷：</b><span id="loadVal">2.0</span> kg</label>
+        <input type="range" id="loadSlider" min="0" max="10" step="0.5" value="2">
+      </div>
+      <div class="torque-hud" id="torqueHud"></div>
+    </div>
 
     <div class="card">
       <h3>📖 發生了甚麼？</h3>
@@ -111,7 +228,7 @@ html.dark .card,html.dark #stage { color:#1f2937; --ink:#1f2937; --muted:#506379
 
     <div class="card">
       <h3>🫀 肌肉狀態</h3>
-      <div class="meta">長條上的黑線 = 起始姿勢時的肌腹長度（100%）</div>
+      <div class="meta">黑線 = 起始肌腹長度 (100%)</div>
       <div id="musclesBox"></div>
     </div>
 
@@ -134,19 +251,16 @@ html.dark .card,html.dark #stage { color:#1f2937; --ink:#1f2937; --muted:#506379
         <button class="btn" id="demoBtn">▶ 自動示範</button>
         <button class="btn pri" id="quizBtn">🎯 隨堂小測</button>
       </div>
-      <div class="meta" style="margin-top:6px">快捷鍵：1–4 切換模式｜F 屈／E 伸（第一個關節）｜D 背屈／P 蹠屈（踝）｜Q 小測｜R 重設</div>
     </div>
 
     <div class="card">
       <details open>
-        <summary>🧠 教學重點</summary>
+        <summary>🧠 HKDSE 教學重點</summary>
         <ul class="notes">
-          <li>骨骼肌只能<b>收縮（拉）</b>，不能<b>推</b>，所以必須<b>成對</b>運作，稱為<b>拮抗肌</b>。</li>
-          <li><b>屈肌</b>收縮令關節<b>屈曲</b>（角度變小）；<b>伸肌</b>收縮令關節<b>伸直</b>（角度變大）。</li>
-          <li>一塊肌肉收縮時，它的拮抗肌會<b>放鬆</b>，並被<b>拉長</b>。</li>
-          <li>肌肉收縮時<b>變短變粗</b>；<b>腱沒有彈性</b>，長度不變，能有效把拉力傳到骨。</li>
-          <li>肌肉一定<b>跨越關節</b>，兩端分別依附在不同的骨上（起點和止點）。</li>
-          <li>肘關節、膝關節和踝關節都是<b>鉸鏈關節</b>，只能在一個平面上活動。</li>
+          <li>骨骼肌只能<b>收縮（拉）</b>，不能<b>推</b>，必須成對協作（<b>拮抗肌</b>）。</li>
+          <li><b>二頭肌</b>有<b>兩條起點肌腱</b>（長頭、短頭）附著肩胛骨，止點在橈骨。</li>
+          <li><b>三頭肌</b>長頭起於肩胛骨，止點經鷹嘴（肘尖）後方滑輪弧附著尺骨。</li>
+          <li><b>屈肘</b>屬<b>第三類槓桿</b>（支點-施力點-阻力點，機械利益 &lt; 1，但活動幅大、速度快）；<b>伸肘</b>由三頭肌拉鷹嘴屬<b>第一類槓桿</b>（施力點-支點-阻力點）。</li>
         </ul>
         <div id="modeNote"></div>
       </details>
@@ -155,7 +269,6 @@ html.dark .card,html.dark #stage { color:#1f2937; --ink:#1f2937; --muted:#506379
 </main>
 
 <script>
-/* ================== 基本設定（老師可按課本用語修改） ================== */
 const ROLE_LABEL = {
   elbow:{flex:'屈肌', ext:'伸肌'},
   knee:{flex:'屈肌', ext:'伸肌'},
@@ -166,9 +279,6 @@ const $ = id => document.getElementById(id);
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
 const fmt = p => p[0].toFixed(1)+','+p[1].toFixed(1);
 
-/* ================== 解剖模型 ==================
-   每個關節建立一個「骨的坐標系」：u 沿骨的長軸，v 垂直於骨。
-   肘／膝：+v = 肢體後方；足部：+v = 腳掌一面。 */
 const MODELS = {
   arm:{
     order:['elbow'],
@@ -179,27 +289,30 @@ const MODELS = {
     },
     frames:[
       {f:0,
-       skin:`<path d="M258,58 Q300,38 342,58 L338,326 Q300,352 262,326 Z"/>`,
-       bones:`<path d="M256,60 L302,64 L322,74 L324,86 L304,86 L306,92 L296,150 L266,192 L252,120 Z"/>
-              <circle cx="300" cy="88" r="19"/><rect x="289" y="96" width="22" height="214" rx="9"/>
-              <ellipse cx="300" cy="320" rx="19" ry="13"/>`},
+       skin:`<path d="M254,54 Q300,34 346,54 L340,328 Q300,356 260,328 Z"/>`,
+       bones:`<path d="M248,52 L308,58 L328,72 L328,88 L306,88 L296,154 L260,192 L244,116 Z"/>
+              <circle cx="300" cy="88" r="19"/><rect x="289" y="96" width="22" height="216" rx="9"/>
+              <ellipse cx="300" cy="322" rx="19" ry="13"/>`},
       {f:1,
-       skin:`<rect x="-30" y="-26" width="316" height="54" rx="26"/>`,
-       bones:`<path d="M4,1 L226,3 L226,11 L2,14 Q-14,22 -21,20 Q-28,10 -18,3 Z"/>
+       skin:`<rect x="-32" y="-26" width="320" height="54" rx="26"/>`,
+       bones:`<path d="M4,1 L226,3 L226,11 L2,14 Q-16,22 -24,20 Q-30,10 -18,3 Z"/>
               <rect x="8" y="-12" width="224" height="10" rx="5"/>
-              <path d="M228,-14 Q262,-20 280,-6 Q286,4 274,10 Q250,16 228,10 Z"/>`}
+              <path d="M228,-14 Q264,-20 282,-6 Q288,4 276,10 Q250,16 228,10 Z"/>`}
     ],
     boneLabels:[
-      {f:0,x:300,y:210,t:'肱骨'},{f:0,x:236,y:96,t:'肩胛骨'},
-      {f:1,x:150,y:-20,t:'橈骨'},{f:1,x:150,y:26,t:'尺骨'}
+      {f:0,x:300,y:210,t:'肱骨'},{f:0,x:234,y:96,t:'肩胛骨'},
+      {f:1,x:150,y:-21,t:'橈骨'},{f:1,x:150,y:26,t:'尺骨'}
     ],
     muscles:{
       biceps:{name:'二頭肌', joint:'elbow', role:'flex',
-        pts:[{f:0,x:320,y:86},{f:1,x:45,y:-12}], tO:28, tI:24, w:16, gain:1.2,
-        hint:{f:0,x:1,y:0}, origin:'肩胛骨', insertion:'橈骨', pulls:'把橈骨向上拉，令前臂提起', tLabel:'腱', nx:10},
+        pts:[{f:0,x:320,y:80},{f:1,x:45,y:-12}],
+        extraOrigin:{f:0,x:304,y:68}, // second origin tendon (long head) to scapula!
+        tO:32, tI:24, w:16, gain:1.2,
+        hint:{f:0,x:1,y:0}, origin:'肩胛骨（雙肌腱：長頭＋短頭）', insertion:'橈骨', pulls:'把橈骨向上拉，令前臂屈曲', tLabel:'腱', nx:10},
       triceps:{name:'三頭肌', joint:'elbow', role:'ext',
-        pts:[{f:0,x:276,y:112},{f:0,x:282,y:300},{f:1,x:-20,y:18}], tO:22, tI:66, w:16, gain:1.8,
-        hint:{f:0,x:-1,y:0}, origin:'肩胛骨和肱骨', insertion:'尺骨（肘尖）', pulls:'拉動尺骨的肘尖，令前臂伸直', nx:-10}
+        pts:[{f:0,x:268,y:84},{f:0,x:276,y:220},{fn:'elbowWrap'},{f:1,x:-22,y:17}],
+        tO:26, tI:54, w:16, gain:1.5,
+        hint:{f:0,x:-1,y:0}, origin:'肩胛骨（長頭）與肱骨', insertion:'尺骨鷹嘴（肘尖）', pulls:'繞過肘後方滑輪拉動鷹嘴，令前臂伸直', tLabel:'腱', nx:-10}
     }
   },
   leg:{
@@ -209,7 +322,7 @@ const MODELS = {
             min:50, max:178, def:170, prox:[0,-1], flexWord:'屈曲（小腿向後屈）', extWord:'伸直（小腿伸直）',
             angleNote:'大腿與小腿的夾角'},
       ankle:{name:'踝關節', type:'鉸鏈關節', parent:1, frame:2, pivot:[240,0], phi:t=>t-180,
-             min:70, max:145, def:95, prox:[-1,0], flexWord:'背屈（腳尖向上）', extWord:'蹠屈（腳尖向下／踮腳）',
+             min:70, max:145, def:95, prox:[-1,0], flexWord:'背屈（腳尖向上）', extWord:'蹠屈（踮腳）',
              angleNote:'小腿與腳背的夾角'}
     },
     frames:[
@@ -240,21 +353,27 @@ const MODELS = {
       quadriceps:{name:'股四頭肌', joint:'knee', role:'ext',
         pts:[{f:0,x:322,y:100},{f:0,x:324,y:312},{fn:'kneeWrap'},{f:1,x:42,y:-15}], tO:20, tI:110, w:17, gain:1.2,
         hint:{f:0,x:1,y:0}, patella:48, origin:'盆骨和股骨', insertion:'脛骨（經髕骨和髕韌帶）',
-        pulls:'經髕骨和髕韌帶拉動脛骨，令小腿伸直', nx:10},
+        pulls:'經髕骨拉動脛骨，令小腿伸直', nx:10},
       gastrocnemius:{name:'腓腸肌', joint:'ankle', role:'ext',
         pts:[{f:0,x:284,y:296},{f:2,x:-46,y:16}], tO:18, tI:120, w:15, gain:1.3,
         hint:{f:1,x:0,y:1}, origin:'股骨下端', insertion:'跟骨（經跟腱）',
-        pulls:'經跟腱把跟骨向上拉，令腳尖向下（踮腳）', tLabel:'跟腱', nx:-45},
+        pulls:'經跟腱拉跟骨向上，令腳尖向下（踮腳）', tLabel:'跟腱', nx:-45},
       tibialis:{name:'脛骨前肌', joint:'ankle', role:'flex',
         pts:[{f:1,x:30,y:-14},{f:1,x:228,y:-18},{f:2,x:55,y:1}], tO:15, tI:95, w:10, gain:2.5,
-        hint:{f:1,x:0,y:-1}, origin:'脛骨', insertion:'足部的骨', pulls:'把足背向上拉，令腳尖向上', tLabel:'腱', nx:45}
+        hint:{f:1,x:0,y:-1}, origin:'脛骨', insertion:'足部的骨', pulls:'拉足背向上，令腳尖向上', tLabel:'腱', nx:45}
     }
   }
 };
 for (const M of Object.values(MODELS)) for (const [id,m] of Object.entries(M.muscles)) m.id=id;
 
-/* 股四頭肌腱繞過膝前方（髕骨在此滑動） */
+/* Pulley wrap curves: triceps wraps cleanly behind elbow (olecranon) even at acute flexion; quadriceps over knee */
 const VIA = {
+  elbowWrap(F){
+    const E = F[1];
+    // Posterior elbow pulley point pushed outward so tendon never clips humerus at 40 deg flexion
+    const flexFactor = Math.max(0, Math.cos(E.a));
+    return [E.ox - 28 - flexFactor * 4, E.oy + 12];
+  },
   kneeWrap(F){
     const K=F[1]; let dx=1+Math.sin(K.a), dy=-Math.cos(K.a);
     const L=Math.hypot(dx,dy)||1; return [K.ox+26*dx/L, K.oy+26*dy/L];
@@ -262,19 +381,18 @@ const VIA = {
 };
 
 const MODES = {
-  elbow:{label:'肘關節', model:'arm', joints:['elbow'], muscles:['biceps','triceps'], vb:[140,10,460,625], lock:{},
-    note:'二頭肌的起點在<b>肩胛骨</b>，止點在<b>橈骨</b>；三頭肌的止點在<b>尺骨</b>的肘尖（鷹嘴）。試留意：三頭肌收縮時，肘尖被拉向上臂後方，前臂就會伸直。'},
-  knee:{label:'膝關節', model:'leg', joints:['knee'], muscles:['hamstrings','quadriceps'], vb:[-40,20,620,640], lock:{ankle:95},
-    note:'<b>股四頭肌</b>在大腿前方，經<b>髕骨</b>和<b>髕韌帶</b>連接到脛骨。髕骨是長在腱裏面的骨，屈膝時會沿股骨前方滑動。<b>膕繩肌</b>在大腿後方。'},
-  ankle:{label:'踝關節', model:'leg', joints:['ankle'], muscles:['tibialis','gastrocnemius'], vb:[110,265,450,460], lock:{knee:180},
-    note:'<b>腓腸肌</b>經<b>跟腱</b>連接到跟骨，收縮時把腳跟拉起（踮腳）；<b>脛骨前肌</b>收縮時把腳尖拉起。<br>⚠ 踝關節的動作在解剖學上稱為「背屈」和「蹠屈」，不同課本對屈肌／伸肌的叫法未必一致。本模擬器按「令關節角度變小 = 屈曲」定義，請按所用課本解說。'},
-  leg:{label:'整條腿（綜合）', model:'leg', joints:['knee','ankle'], muscles:['hamstrings','quadriceps','gastrocnemius','tibialis'], vb:[-80,20,660,700], lock:{},
-    note:'<b>腓腸肌同時跨越膝關節和踝關節</b>，所以屈膝時它的長度也會改變（它亦會協助屈膝）。試觀察：一個動作（例如踢球、步行）往往同時涉及多組拮抗肌。'}
+  elbow:{label:'肘關節', model:'arm', joints:['elbow'], muscles:['biceps','triceps'], vb:[90,8,550,635], lock:{},
+    note:'二頭肌具<b>兩條起點肌腱</b>連接肩胛骨；三頭肌長頭起於肩胛骨並繞過肘尖後方的滑輪弧。'},
+  knee:{label:'膝關節', model:'leg', joints:['knee'], muscles:['hamstrings','quadriceps'], vb:[-70,18,670,645], lock:{ankle:95},
+    note:'股四頭肌經髕骨滑動拉動脛骨；膕繩肌位於大腿後方屈膝。'},
+  ankle:{label:'踝關節', model:'leg', joints:['ankle'], muscles:['tibialis','gastrocnemius'], vb:[85,260,490,470], lock:{knee:180},
+    note:'腓腸肌經跟腱連接跟骨（蹠屈／踮腳）；脛骨前肌（背屈／舉起腳尖）。'},
+  leg:{label:'整條腿', model:'leg', joints:['knee','ankle'], muscles:['hamstrings','quadriceps','gastrocnemius','tibialis'], vb:[-100,18,700,705], lock:{},
+    note:'腓腸肌同時跨越膝與踝兩個關節，動作往往牽涉多組拮抗肌。'}
 };
 
-/* ================== 狀態 ================== */
 let mode='elbow', ang={}, target={}, state={}, paralysed=null, quiz=null, score={c:0,n:0};
-let demo=false, demoT=0, demoIdx=0, speed=50, dragging=false, lastGeo={};
+let demo=false, demoT=0, demoIdx=0, speed=50, dragging=false, lastGeo={}, loadKg=2;
 const opts={labels:true,bones:true,nerves:true,skin:true,angle:true,oi:false};
 const svg=$('svg');
 
@@ -283,11 +401,10 @@ function muscleOf(j,role){const md=MODES[mode],M=curModel();
   return md.muscles.map(id=>M.muscles[id]).find(m=>m.joint===j&&m.role===role);}
 const roleText=m=>ROLE_LABEL[m.joint][m.role];
 const other=r=>r==='flex'?'ext':'flex';
-
-/* ================== 幾何計算 ================== */
 function toWorld(F,x,y){const c=Math.cos(F.a),s=Math.sin(F.a);return [F.ox+x*c-y*s, F.oy+x*s+y*c];}
 function rot(v,a){const c=Math.cos(a),s=Math.sin(a);return [v[0]*c-v[1]*s, v[0]*s+v[1]*c];}
 const tf=F=>`translate(${F.ox.toFixed(2)},${F.oy.toFixed(2)}) rotate(${(F.a/D2R).toFixed(3)})`;
+const add=(a,v,k)=>[a[0]+v[0]*k,a[1]+v[1]*k];
 
 function computeFrames(M){
   const F=[{ox:0,oy:0,a:0}];
@@ -315,55 +432,130 @@ function muscleGeo(m,F){
   if(p[0]*hint[0]+p[1]*hint[1]<0) p=[-p[0],-p[1]];
   return {pts,total,A:A.p,B:B.p,tendO,tendI,L,t,p,at,hint};
 }
-const add=(a,v,k)=>[a[0]+v[0]*k,a[1]+v[1]*k];
-
 function bellyPath(g,w){
   const {A,B,t,p,L}=g,o=1.33*w;
   const c1=add(A,t,L*.22), c2=add(B,t,-L*.22);
   return `M${fmt(A)} C${fmt(add(c1,p,o))} ${fmt(add(c2,p,o))} ${fmt(B)} C${fmt(add(c2,p,-o*.18))} ${fmt(add(c1,p,-o*.18))} ${fmt(A)}Z`;
 }
-function fibers(g,w){
+function fibers(g,w,con){
   const {A,B,t,p,L}=g,o=1.33*w,c1=add(A,t,L*.22),c2=add(B,t,-L*.22);let s='';
-  for(const k of [0.12,0.42,0.72]){const off=o*k;
-    s+=`<path d="M${fmt(A)} C${fmt(add(c1,p,off))} ${fmt(add(c2,p,off))} ${fmt(B)}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.3"/>`;}
+  for(const k of [0.06,0.28,0.52,0.76]){const off=o*k;
+    s+=`<path d="M${fmt(A)} C${fmt(add(c1,p,off))} ${fmt(add(c2,p,off))} ${fmt(B)}" fill="none" stroke="${con?'rgba(255,235,238,.44)':'rgba(255,255,255,.52)'}" stroke-width="${con?'1.35':'1.15'}"/>`;}
+  for(const k of [0.18,0.42,0.66]){const off=o*k;
+    s+=`<path d="M${fmt(A)} C${fmt(add(c1,p,off))} ${fmt(add(c2,p,off))} ${fmt(B)}" fill="none" stroke="rgba(95,12,24,${con?.24:.12})" stroke-width="1"/>`;}
+  // Specular fascia highlight along convex belly crest
+  const sh1=add(A,t,L*.2), sh2=add(B,t,-L*.2), sp=o*0.86;
+  s+=`<path d="M${fmt(add(sh1,p,sp*0.58))} C${fmt(add(c1,p,sp))} ${fmt(add(c2,p,sp))} ${fmt(add(sh2,p,sp*0.58))}" fill="none" stroke="rgba(255,255,255,${con?.42:.34})" stroke-width="${con?2.6:1.9}" stroke-linecap="round"/>`;
   return s;
 }
 function bez(P,t){const u=1-t;return [0,1].map(k=>u*u*u*P[0][k]+3*u*u*t*P[1][k]+3*u*t*t*P[2][k]+t*t*t*P[3][k]);}
-const polyl=(pts)=>{const s=pts.map(fmt).join(' ');return `<polyline points="${s}" class="td1"/><polyline points="${s}" class="td2"/>`;};
+const polyl=(pts)=>{const s=pts.map(fmt).join(' ');return `<polyline points="${s}" class="td1"/><polyline points="${s}" class="td2"/><polyline points="${s}" class="td3"/>`;};
 
-const DEFS=`<defs><style>
-.skin path,.skin rect{fill:#fde3d0;fill-opacity:.5;stroke:#e9b99a;stroke-width:1.5}
-.bone path,.bone rect,.bone circle,.bone ellipse,ellipse.bone{fill:#f3e7c9;stroke:#a08a5c;stroke-width:1.5}
-.td1{fill:none;stroke:#8a7f66;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-.td2{fill:none;stroke:#f7f2e4;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}
-.lbl{font-size:16px;font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+const DEFS=`<defs>
+<linearGradient id="skinGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+  <stop offset="0%" stop-color="#f7cfb2" stop-opacity=".42"/>
+  <stop offset="35%" stop-color="#fde8d7" stop-opacity=".56"/>
+  <stop offset="72%" stop-color="#f8d2b8" stop-opacity=".44"/>
+  <stop offset="100%" stop-color="#e3ad8a" stop-opacity=".32"/>
+</linearGradient>
+<linearGradient id="skinGradDark" x1="0%" y1="0%" x2="100%" y2="0%">
+  <stop offset="0%" stop-color="#d49f7d" stop-opacity=".18"/>
+  <stop offset="40%" stop-color="#f2c9ad" stop-opacity=".26"/>
+  <stop offset="100%" stop-color="#b57d5c" stop-opacity=".14"/>
+</linearGradient>
+<linearGradient id="boneGrad" x1="0%" y1="0%" x2="100%" y2="12%">
+  <stop offset="0%" stop-color="#d5c095"/>
+  <stop offset="28%" stop-color="#fffdf6"/>
+  <stop offset="52%" stop-color="#f5e9ce"/>
+  <stop offset="82%" stop-color="#dfc99c"/>
+  <stop offset="100%" stop-color="#bda374"/>
+</linearGradient>
+<linearGradient id="tendonGrad" gradientUnits="userSpaceOnUse" x1="120" y1="60" x2="520" y2="520">
+  <stop offset="0%" stop-color="#ffffff"/>
+  <stop offset="48%" stop-color="#f6f0e1"/>
+  <stop offset="100%" stop-color="#dfd4bc"/>
+</linearGradient>
+<linearGradient id="musContract" x1="0%" y1="0%" x2="100%" y2="18%">
+  <stop offset="0%" stop-color="#8b0e20"/>
+  <stop offset="26%" stop-color="#ef3b52"/>
+  <stop offset="56%" stop-color="#cc1c34"/>
+  <stop offset="86%" stop-color="#9e1124"/>
+  <stop offset="100%" stop-color="#6b0a17"/>
+</linearGradient>
+<linearGradient id="musRelax" x1="0%" y1="0%" x2="100%" y2="18%">
+  <stop offset="0%" stop-color="#d58791"/>
+  <stop offset="30%" stop-color="#fde0e3"/>
+  <stop offset="62%" stop-color="#f2b2ba"/>
+  <stop offset="100%" stop-color="#c97480"/>
+</linearGradient>
+<linearGradient id="musPara" x1="0%" y1="0%" x2="100%" y2="18%">
+  <stop offset="0%" stop-color="#64748b"/>
+  <stop offset="32%" stop-color="#cbd5e1"/>
+  <stop offset="66%" stop-color="#94a3b8"/>
+  <stop offset="100%" stop-color="#475569"/>
+</linearGradient>
+<linearGradient id="musQuiz" x1="0%" y1="0%" x2="100%" y2="18%">
+  <stop offset="0%" stop-color="#b58686"/>
+  <stop offset="32%" stop-color="#f0d5d5"/>
+  <stop offset="66%" stop-color="#d8adad"/>
+  <stop offset="100%" stop-color="#9d6d6d"/>
+</linearGradient>
+<radialGradient id="weightGrad" cx="35%" cy="32%" r="68%">
+  <stop offset="0%" stop-color="#64748b"/>
+  <stop offset="48%" stop-color="#334155"/>
+  <stop offset="100%" stop-color="#0f172a"/>
+</radialGradient>
+<filter id="boneShadow" x="-12%" y="-12%" width="124%" height="124%">
+  <feDropShadow dx="1.5" dy="2.5" stdDeviation="2.4" flood-color="#1e293b" flood-opacity="0.18"/>
+</filter>
+<filter id="musShadow" x="-14%" y="-14%" width="128%" height="128%">
+  <feDropShadow dx="1" dy="2" stdDeviation="2.2" flood-color="#450a0a" flood-opacity="0.22"/>
+</filter>
+<filter id="impulseGlow" x="-50%" y="-50%" width="200%" height="200%">
+  <feGaussianBlur stdDeviation="2.2" result="b"/>
+  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+<style>
+.skin path,.skin rect{fill:url(#skinGrad);stroke:#d8a384;stroke-width:1.4}
+.bone path,.bone rect,.bone circle,.bone ellipse,ellipse.bone{fill:url(#boneGrad);stroke:#8e7649;stroke-width:1.45}
+.td1{fill:none;stroke:#7a6e54;stroke-width:7.2;stroke-linecap:round;stroke-linejoin:round}
+.td2{fill:none;stroke:url(#tendonGrad);stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}
+.td3{fill:none;stroke:rgba(255,255,255,.78);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+.lbl{font-size:15.5px;font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.lbl-con{fill:#b00020}.lbl-rel{fill:#9b3b47}.lbl-para{fill:#475569}.lbl-quiz{fill:#7c4a4a}
 .blbl{font-size:13px;font-weight:700;fill:#6b5a35;paint-order:stroke;stroke:#fff;stroke-width:3.5px}
-.tlbl{font-size:12.5px;font-weight:700;fill:#6b6250;paint-order:stroke;stroke:#fff;stroke-width:3.5px}
-.angt{font-size:19px;font-weight:800;fill:#1d4ed8;paint-order:stroke;stroke:#fff;stroke-width:4px}
-.nlbl{font-size:12.5px;font-weight:700;fill:#a16207;paint-order:stroke;stroke:#fff;stroke-width:3.5px}
+.tlbl{font-size:12px;font-weight:700;fill:#475569;paint-order:stroke;stroke:#fff;stroke-width:3.5px}
+.tlbl.force-lbl{fill:#7f1020}
+.angt{font-size:18px;font-weight:800;fill:#1d4ed8;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.nlbl{font-size:12px;font-weight:700;fill:#a16207;paint-order:stroke;stroke:#fff;stroke-width:3.5px}
 </style>
-<marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7f1020"/></marker></defs>`;
+<marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9f1239"/></marker></defs>`;
 
-/* ================== 繪圖 ================== */
 function render(now){
   const md=MODES[mode],M=curModel(),F=computeFrames(M);
   const hide=!!(quiz&&quiz.phase!=='done');
   let out=DEFS,tend='',bel='',extra='',nerv='',arcs='',lbl='';
   if(opts.skin) for(const fr of M.frames) out+=`<g class="skin" transform="${tf(F[fr.f])}">${fr.skin}</g>`;
+  out+='<g filter="url(#boneShadow)">';
   for(const fr of M.frames) out+=`<g class="bone" transform="${tf(F[fr.f])}">${fr.bones}</g>`;
+  out+='</g>';
 
   const geo={};
   md.muscles.forEach((id,idx)=>{
     const m=M.muscles[id],g=muscleGeo(m,F);geo[id]=g;
-    const w=g.w=clamp(m.w*Math.pow(m.rest/g.L,m.gain||1.2),m.w*.45,m.w*2.4);
+    const w=g.w=clamp(m.w*Math.pow(m.rest/g.L,m.gain||1.2),m.w*.45,m.w*2.3);
     const para=paralysed===id, con=!para&&state[m.joint]===m.role;
     let fill,stroke;
-    if(para){fill='#c4c9d2';stroke='#6b7280';}
-    else if(hide){fill='#dcb4b4';stroke='#8b5a5a';}
-    else if(con){fill='#d7263d';stroke='#7f1020';}
-    else {fill='#f6b8bd';stroke='#c0606a';}
+    if(para){fill='url(#musPara)';stroke='#475569';}
+    else if(hide){fill='url(#musQuiz)';stroke='#8b5a5a';}
+    else if(con){fill='url(#musContract)';stroke='#7a0d1d';}
+    else {fill='url(#musRelax)';stroke='#bd616d';}
     tend+=polyl(g.tendO)+polyl(g.tendI);
-    bel+=`<g data-m="${id}" style="cursor:pointer"><path d="${bellyPath(g,w)}" fill="${fill}" stroke="${stroke}" stroke-width="2"${para?' stroke-dasharray="5 4"':''}/>${fibers(g,w)}</g>`;
+    if(m.extraOrigin){
+      const eo=toWorld(F[m.extraOrigin.f],m.extraOrigin.x,m.extraOrigin.y);
+      tend+=polyl([eo,g.A]); // second biceps tendon attached to scapula!
+    }
+    bel+=`<g data-m="${id}" style="cursor:pointer" filter="url(#musShadow)"><path d="${bellyPath(g,w)}" fill="${fill}" stroke="${stroke}" stroke-width="${con?'2.2':'1.8'}"${para?' stroke-dasharray="5 4"':''}/>${fibers(g,w,con)}</g>`;
 
     if(m.patella){
       const q=g.at(g.total-m.patella),a=Math.atan2(q.dir[1],q.dir[0])/D2R;
@@ -373,41 +565,42 @@ function render(now){
     const mid=[(g.A[0]+g.B[0])/2,(g.A[1]+g.B[1])/2];
     const surf=add(mid,g.p,w*.95);
 
-    // 拉力箭咀
     if(con&&!hide){
       const ins=g.pts[g.pts.length-1],prev=g.pts[g.pts.length-2];
       const L=Math.hypot(prev[0]-ins[0],prev[1]-ins[1])||1,u=[(prev[0]-ins[0])/L,(prev[1]-ins[1])/L];
       const side=[-u[1],u[0]],sg=(side[0]*g.hint[0]+side[1]*g.hint[1])>=0?1:-1;
       const s0=add(add(ins,u,6),side,13*sg),s1=add(add(ins,u,38),side,13*sg);
-      extra+=`<line x1="${s0[0].toFixed(1)}" y1="${s0[1].toFixed(1)}" x2="${s1[0].toFixed(1)}" y2="${s1[1].toFixed(1)}" stroke="#7f1020" stroke-width="3.2" marker-end="url(#ah)"/>`;
-      if(opts.labels){const tp=add(add(ins,u,22),side,30*sg);
-        lbl+=`<text class="tlbl" x="${tp[0].toFixed(1)}" y="${(tp[1]+4).toFixed(1)}" text-anchor="middle" style="fill:#7f1020">拉力</text>`;}
+      extra+=`<line x1="${s0[0].toFixed(1)}" y1="${s0[1].toFixed(1)}" x2="${s1[0].toFixed(1)}" y2="${s1[1].toFixed(1)}" stroke="#9f1239" stroke-width="3.4" stroke-linecap="round" marker-end="url(#ah)"/>`;
+      if(opts.labels){const tp=add(add(ins,u,22),side,28*sg);
+        lbl+=`<text class="tlbl force-lbl" x="${tp[0].toFixed(1)}" y="${(tp[1]+4).toFixed(1)}" text-anchor="middle">施力</text>`;}
     }
-    // 神經
     if(opts.nerves){
-      const sx=mid[0]+g.hint[0]*70+(m.nx||0), sy=md.vb[1]+10;
-      const P=[[sx,sy],[sx,sy+(surf[1]-sy)*.55],add(surf,g.p,55),surf];
+      const sx=mid[0]+g.hint[0]*68+(m.nx||0), sy=md.vb[1]+16;
+      const P=[[sx,sy],[sx,sy+(surf[1]-sy)*.55],add(surf,g.p,50),surf];
       const d=`M${fmt(P[0])} C${fmt(P[1])} ${fmt(P[2])} ${fmt(P[3])}`;
-      nerv+=`<path d="${d}" fill="none" stroke="${para?'#9ca3af':'#d4a017'}" stroke-width="2.6"${para?' stroke-dasharray="6 5"':''}/>
-             <ellipse cx="${surf[0].toFixed(1)}" cy="${surf[1].toFixed(1)}" rx="6" ry="4" fill="${para?'#9ca3af':'#d4a017'}"/>`;
+      nerv+=`<path d="${d}" fill="none" stroke="${para?'#94a3b8':'#d4a017'}" stroke-width="2.6"${para?' stroke-dasharray="6 5"':''}/>
+             <ellipse cx="${surf[0].toFixed(1)}" cy="${surf[1].toFixed(1)}" rx="6.2" ry="4.2" fill="${para?'#94a3b8':'#eab308'}" stroke="${para?'#64748b':'#854d0e'}" stroke-width="1"/>`;
       if(para){const c=bez(P,.5);nerv+=`<text x="${c[0].toFixed(1)}" y="${(c[1]+7).toFixed(1)}" text-anchor="middle" font-size="22" font-weight="900" fill="#dc2626">✕</text>`;}
       if(con&&!hide){for(let k=0;k<3;k++){const tt=((now/1000)*0.9+k/3)%1,c=bez(P,tt);
-        nerv+=`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="4.6" fill="#ffd400" stroke="#b45309" stroke-width="1.4"/>`;}}
-      if(idx===0&&opts.labels) lbl+=`<text class="nlbl" x="${(sx+6).toFixed(1)}" y="${(sy+14).toFixed(1)}">運動神經元（神經脈衝）</text>`;
+        nerv+=`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="4.8" fill="#fef08a" stroke="#d97706" stroke-width="1.4" filter="url(#impulseGlow)"/>`;}}
+      if(idx===0&&opts.labels) lbl+=`<text class="nlbl" x="${(sx+6).toFixed(1)}" y="${(sy+14).toFixed(1)}">運動神經元</text>`;
     }
-    // 名稱
     if(opts.labels){
-      const lp=add(mid,g.p,w+22),anc=g.p[0]>.35?'start':g.p[0]<-.35?'end':'middle';
+      const lp=add(mid,g.p,w+20),anc=g.p[0]>.35?'start':g.p[0]<-.35?'end':'middle';
       const stt=para?'（麻痺）':hide?'':con?'（收縮）':'（放鬆）';
-      const col=para?'#4b5563':hide?'#7c4a4a':con?'#b00020':'#9b3b47';
-      lbl+=`<text class="lbl" x="${lp[0].toFixed(1)}" y="${(lp[1]+6+(g.p[1]>.5?8:0)).toFixed(1)}" text-anchor="${anc}" fill="${col}">${m.name}${stt}</text>`;
-      if(m.tLabel){const q=g.at(g.total-m.tI*.5),tp=add(q.p,g.p,16);
+      const cls=para?'lbl-para':hide?'lbl-quiz':con?'lbl-con':'lbl-rel';
+      lbl+=`<text class="lbl ${cls}" x="${lp[0].toFixed(1)}" y="${(lp[1]+6).toFixed(1)}" text-anchor="${anc}">${m.name}${stt}</text>`;
+      if(m.tLabel){const q=g.at(g.total-m.tI*.5),tp=add(q.p,g.p,15);
         lbl+=`<text class="tlbl" x="${tp[0].toFixed(1)}" y="${(tp[1]+4).toFixed(1)}" text-anchor="${anc}">${m.tLabel}</text>`;}
     }
     if(opts.oi){
       const o=g.pts[0],i=g.pts[g.pts.length-1];
       extra+=`<circle cx="${o[0].toFixed(1)}" cy="${o[1].toFixed(1)}" r="5" fill="#fff" stroke="#111" stroke-width="2"/>
               <circle cx="${i[0].toFixed(1)}" cy="${i[1].toFixed(1)}" r="5" fill="#111"/>`;
+      if(m.extraOrigin){
+        const eo=toWorld(F[m.extraOrigin.f],m.extraOrigin.x,m.extraOrigin.y);
+        extra+=`<circle cx="${eo[0].toFixed(1)}" cy="${eo[1].toFixed(1)}" r="4.5" fill="#fff" stroke="#111" stroke-width="2"/>`;
+      }
       const oo=add(o,g.hint,14),ii=add(i,g.hint,14);
       lbl+=`<text class="tlbl" x="${oo[0].toFixed(1)}" y="${(oo[1]-6).toFixed(1)}" text-anchor="middle">起點</text>
             <text class="tlbl" x="${ii[0].toFixed(1)}" y="${(ii[1]+16).toFixed(1)}" text-anchor="middle">止點</text>`;
@@ -415,15 +608,22 @@ function render(now){
   });
   lastGeo=geo;
 
-  // 關節角度
+  // Hand load dumbbell for elbow mode
+  if(mode==='elbow' && loadKg>0){
+    const hand=toWorld(F[1],260,2);
+    const sz=10+loadKg*1.1;
+    extra+=`<circle cx="${hand[0].toFixed(1)}" cy="${(hand[1]+20).toFixed(1)}" r="${sz.toFixed(1)}" fill="url(#weightGrad)" stroke="#0f172a" stroke-width="1.8" filter="url(#boneShadow)"/>
+            <text x="${hand[0].toFixed(1)}" y="${(hand[1]+24).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#f8fafc">${loadKg.toFixed(0)}kg</text>`;
+  }
+
   for(const j of M.order){
     const J=M.joints[j],C=F[J.frame],o=[C.ox,C.oy];
-    arcs+=`<circle cx="${o[0].toFixed(1)}" cy="${o[1].toFixed(1)}" r="4" fill="#1e3a5f"/>`;
+    arcs+=`<circle cx="${o[0].toFixed(1)}" cy="${o[1].toFixed(1)}" r="4.5" fill="#1e3a5f"/>`;
     if(!opts.angle||!md.joints.includes(j)) continue;
-    const pr=rot(J.prox,F[J.parent].a),di=[Math.cos(C.a),Math.sin(C.a)],r=46;
+    const pr=rot(J.prox,F[J.parent].a),di=[Math.cos(C.a),Math.sin(C.a)],r=44;
     const s0=add(o,pr,r),s1=add(o,di,r),sweep=(pr[0]*di[1]-pr[1]*di[0])>0?1:0;
     let b=[pr[0]+di[0],pr[1]+di[1]];const bl=Math.hypot(b[0],b[1]);b=bl<1e-3?[-pr[1],pr[0]]:[b[0]/bl,b[1]/bl];
-    const tp=add(o,b,r+22);
+    const tp=add(o,b,r+20);
     arcs+=`<path d="M${fmt(o)} L${fmt(s0)} A${r},${r} 0 0 ${sweep} ${fmt(s1)} Z" fill="rgba(37,99,235,.13)" stroke="#2563eb" stroke-width="2"/>
            <text class="angt" x="${tp[0].toFixed(1)}" y="${(tp[1]+6).toFixed(1)}" text-anchor="middle">${Math.round(ang[j])}°</text>`;
   }
@@ -433,7 +633,29 @@ function render(now){
   svg.innerHTML=out+tend+bel+extra+nerv+arcs+lbl;
 }
 
-/* ================== 介面 ================== */
+function updateTorqueHud(){
+  const card=$('leverCard');
+  card.style.display=mode==='elbow'?'block':'none';
+  if(mode!=='elbow')return;
+  const g=9.81;
+  const loadN=loadKg*g;
+  const forearmN=1.5*g;
+  const thetaRad=(ang.elbow||150)*D2R;
+  const sinA=Math.max(0.12,Math.abs(Math.sin(thetaRad)));
+  const rLoad=0.32; // m (elbow to hand)
+  const rFore=0.14; // m (elbow to forearm CoM)
+  const rEffort=state.elbow==='ext'?0.025:0.04; // olecranon vs radial tuberosity
+  const torque=(loadN*rLoad+forearmN*rFore)*sinA;
+  const effortN=torque/rEffort;
+  const ma=(rEffort/rLoad).toFixed(2);
+  const leverType=state.elbow==='ext'
+    ?'<b>第一類槓桿 (伸肘)</b>：施力點(鷹嘴) — 支點(肘) — 阻力點(手)'
+    :'<b>第三類槓桿 (屈肘)</b>：支點(肘) — 施力點(橈骨) — 阻力點(手)';
+  $('torqueHud').innerHTML=`${leverType}<br>
+    負荷力矩：<b>${torque.toFixed(1)} N·m</b>｜肌肉需施力：<b>${effortN.toFixed(0)} N</b><br>
+    機械利益 MA = d<sub>E</sub>/d<sub>L</sub> ≈ <b>${ma}</b>（&lt; 1，費力但省距離、速度快）`;
+}
+
 function buildTabs(){
   $('tabs').innerHTML=Object.entries(MODES).map(([k,v],i)=>`<button class="tab${k===mode?' on':''}" data-mode="${k}">${i+1}. ${v.label}</button>`).join('');
 }
@@ -448,12 +670,12 @@ function buildPanel(){
         <button class="act ext" id="be-${j}" data-j="${j}" data-r="ext">${em.name}收縮<small>→ ${J.extWord}</small></button>
       </div>
       <input type="range" id="sl-${j}" data-j="${j}" min="${J.min}" max="${J.max}" step="1">
-      <div class="rl"><span>${J.min}°（屈曲）</span><span>拖動滑桿控制角度</span><span>${J.max}°（伸直）</span></div></div>`;
+      <div class="rl"><span>${J.min}°（屈曲）</span><span>拖動滑桿</span><span>${J.max}°（伸直）</span></div></div>`;
   }).join('');
   $('musclesBox').innerHTML=md.muscles.map(id=>{const m=M.muscles[id];
     return `<div class="mus"><div class="top"><span class="nm">${m.name}</span><span class="role ${m.role}">${roleText(m)}</span><span class="st r" id="st-${id}">放鬆</span></div>
       <div class="bar"><i id="bar-${id}"></i><span class="mark"></span></div>
-      <div class="meta"><span id="len-${id}">肌腹長度 100%</span>｜腱的長度：<b>不變</b></div>
+      <div class="meta"><span id="len-${id}">肌腹長度 100%</span>｜腱長度：<b>不變</b></div>
       <div class="meta">起點：${m.origin} → 止點：${m.insertion}</div></div>`;}).join('');
   $('para').innerHTML=`<option value="">無</option>`+md.muscles.map(id=>`<option value="${id}">${M.muscles[id].name}</option>`).join('');
   $('modeNote').innerHTML=md.note;
@@ -478,7 +700,11 @@ function updatePanel(){
   for(const j of md.joints){
     $('ang-'+j).textContent=Math.round(ang[j])+'°';
     if(!dragging) $('sl-'+j).value=ang[j];
-    ['flex','ext'].forEach(r=>{const b=$((r==='flex'?'bf-':'be-')+j),m=muscleOf(j,r);b.classList.toggle('para',paralysed===m.id);});
+    ['flex','ext'].forEach(r=>{
+      const b=$((r==='flex'?'bf-':'be-')+j),m=muscleOf(j,r);
+      const isPara=paralysed===m.id;
+      b.disabled=isPara; // REAL disabled state when paralysed!
+    });
   }
   for(const id of md.muscles){
     const m=M.muscles[id],g=lastGeo[id];if(!g)continue;
@@ -487,33 +713,27 @@ function updatePanel(){
     if(para){cls='p';txt='麻痺';}else if(hide){cls='q';txt='？';}else if(con){cls='c';txt='收縮中';}
     st.className='st '+cls;st.textContent=txt;
     const pct=g.L/m.rest*100;
-    $('len-'+id).textContent=hide?'肌腹長度 ？':`肌腹長度 ${Math.round(pct)}%${pct<97?'（變短）':pct>103?'（被拉長）':''}`;
+    $('len-'+id).textContent=hide?'肌腹長度 ？':`肌腹長度 ${Math.round(pct)}%${pct<97?'（變短）':pct>103?'（拉長）':''}`;
     const bar=$('bar-'+id);bar.style.width=clamp(pct*0.666,0,100)+'%';
-    bar.style.background=hide?'#e5c07b':con?'#d7263d':'#f08a93';
+    bar.style.background=hide?'#e5c07b':para?'#64748b':con?'#d7263d':'#f08a93';
   }
+  updateTorqueHud();
 }
 function setExplain(h){$('explain').innerHTML=h;}
-function defaultExplain(){setExplain('按下右面的按鈕、拖動滑桿，或直接<b>點擊圖中的肌肉</b>，觀察拮抗肌如何令關節活動。');}
-
+function defaultExplain(){setExplain('按下按鈕、拖動滑桿，或<b>點擊圖中肌肉</b>觀察拮抗肌協作。');}
 function explain(j,role){
   const J=curModel().joints[j],a=muscleOf(j,role),b=muscleOf(j,other(role));
-  let s=`<b>${J.name}${role==='flex'?J.flexWord:J.extWord}</b><br>
+  return `<b>${J.name}${role==='flex'?J.flexWord:J.extWord}</b><br>
    • ${a.name}（${roleText(a)}）<span class="c">收縮</span>：變短、變粗，${a.pulls}。<br>
    • ${b.name}（${roleText(b)}）<span class="r">放鬆</span>：被拉長、變幼。<br>
-   • 腱沒有彈性，長度不變，把肌肉的拉力傳到骨。`;
-  if(j==='knee'&&MODES[mode].muscles.includes('gastrocnemius'))
-    s+=`<br><span class="warn">• 腓腸肌也跨越膝關節，所以它的長度亦隨膝的角度改變。</span>`;
-  return s;
+   • 腱無彈性，長度不變，把拉力傳到骨。`;
 }
 function showParalysed(j,role){
   const J=curModel().joints[j],m=muscleOf(j,role),b=muscleOf(j,other(role));
-  setExplain(`<b class="warn">⚠ ${m.name}麻痺，無法收縮！</b><br>
-   ${J.name}不能${role==='flex'?J.flexWord:J.extWord}。<br>
-   ${b.name}只能收縮（拉），<b>不能「推」</b>，所以不能代替${m.name}工作。<br>
-   👉 這說明骨骼肌必須<b>成對（拮抗肌）</b>運作。<br>
-   <span class="meta">（神經受損，令神經脈衝無法到達肌肉，也會引致肌肉麻痺。）</span>`);
+  setExplain(`<b class="warn">⚠ ${m.name}麻痺，按鈕已停用！</b><br>
+   受重力影響，${J.name}無法主動${role==='flex'?J.flexWord:J.extWord}。<br>
+   ${b.name}只能「拉」而<b>不能「推」</b>，故骨骼肌必須成對運作。`);
 }
-
 function contract(j,role){
   if(quiz&&quiz.phase!=='done')return false;
   const J=curModel().joints[j],m=muscleOf(j,role);
@@ -521,7 +741,6 @@ function contract(j,role){
   state[j]=role;target[j]=role==='flex'?J.min:J.max;
   setExplain(explain(j,role));return true;
 }
-
 function setMode(k){
   mode=k;quiz=null;paralysed=null;demoOff();renderQuiz();
   const md=MODES[mode],M=curModel();
@@ -532,24 +751,19 @@ function setMode(k){
   buildTabs();buildPanel();defaultExplain();
 }
 function resetPose(){
-  const md=MODES[mode],M=curModel();demoOff();
+  const md=MODES[mode],M=curModel();demoOff();paralysed=null;$('para').value='';
   if(quiz){quiz=null;renderQuiz();}
   for(const j of md.joints){ang[j]=target[j]=M.joints[j].def;state[j]=null;}
   defaultExplain();
 }
-
-/* ================== 自動示範 ================== */
 function demoOff(){demo=false;$('demoBtn').classList.remove('on');$('demoBtn').textContent='▶ 自動示範';}
 $('demoBtn').onclick=()=>{
   if(demo){demoOff();return;}
   if(quiz&&quiz.phase!=='done')return;
   demo=true;demoT=1;demoIdx=0;$('demoBtn').classList.add('on');$('demoBtn').textContent='⏸ 停止示範';
 };
-
-/* ================== 隨堂小測 ================== */
 function startQuiz(){
-  const md=MODES[mode],M=curModel();demoOff();
-  paralysed=null;$('para').value='';
+  const md=MODES[mode],M=curModel();demoOff();paralysed=null;$('para').value='';
   const j=md.joints[Math.floor(Math.random()*md.joints.length)],J=M.joints[j];
   let role=Math.random()<.5?'flex':'ext';
   if(role==='flex'&&ang[j]-J.min<30)role='ext';else if(role==='ext'&&J.max-ang[j]<30)role='flex';
@@ -560,21 +774,21 @@ function startQuiz(){
   state[j]=role;target[j]=end;
   const qType=(md.joints.length===1&&Math.random()<.4)?'relax':'contract';
   quiz={j,role,qType,phase:'anim',start,end};
-  setExplain('🎯 小測進行中……請觀察動作，然後作答。');renderQuiz();
+  setExplain('🎯 小測進行中……請觀察動作並作答。');renderQuiz();
 }
 function renderQuiz(){
   const box=$('quizBox');if(!quiz){box.hidden=true;return;}box.hidden=false;
   const md=MODES[mode],M=curModel(),J=M.joints[quiz.j];
   const head=`<div class="qh"><span>🎯 隨堂小測</span><span>得分 ${score.c} / ${score.n}</span></div>`;
-  if(quiz.phase==='anim') box.innerHTML=head+`<div class="qq">請仔細觀察「${J.name}」的動作……</div>`;
-  else if(quiz.phase==='ask') box.innerHTML=head+`<div class="qq">剛才${J.name}的動作中，哪一塊肌肉正在<b>${quiz.qType==='contract'?'收縮':'放鬆並被拉長'}</b>？</div>
+  if(quiz.phase==='anim') box.innerHTML=head+`<div class="qq">觀察「${J.name}」的動作……</div>`;
+  else if(quiz.phase==='ask') box.innerHTML=head+`<div class="qq">哪一塊肌肉正在<b>${quiz.qType==='contract'?'收縮':'放鬆並被拉長'}</b>？</div>
      <div class="qopts">${md.muscles.map(id=>`<button class="qopt" data-ans="${id}">${M.muscles[id].name}</button>`).join('')}</div>
      <div style="margin-top:8px"><button class="btn" data-q="replay">↺ 再看一次</button></div>`;
   else{
     const correct=quiz.qType==='contract'?muscleOf(quiz.j,quiz.role):muscleOf(quiz.j,other(quiz.role));
-    box.innerHTML=head+`<div class="qq">${quiz.ok?'✅ 答對了！':'❌ 答錯了。正確答案是：<b>'+correct.name+'</b>'}</div>
+    box.innerHTML=head+`<div class="qq">${quiz.ok?'✅ 答對了！':'❌ 答錯了，正確答案：<b>'+correct.name+'</b>'}</div>
      <div class="qexp">${explain(quiz.j,quiz.role)}</div>
-     <button class="btn pri" data-q="next">下一題 ▶</button> <button class="btn" data-q="end">結束小測</button>`;
+     <button class="btn pri" data-q="next">下一題 ▶</button> <button class="btn" data-q="end">結束</button>`;
   }
 }
 $('quizBox').addEventListener('click',e=>{
@@ -591,36 +805,30 @@ $('quizBox').addEventListener('click',e=>{
   }
 });
 $('quizBtn').onclick=()=>{if(quiz&&quiz.phase!=='done')return;quiz=null;startQuiz();};
-
-/* ================== 事件 ================== */
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode);});
 svg.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-m]');if(!el)return;
   const m=curModel().muscles[el.dataset.m];demoOff();contract(m.joint,m.role);});
 ['labels','bones','nerves','skin','angle','oi'].forEach(k=>$('o-'+k).onchange=e=>opts[k]=e.target.checked);
 $('speed').onchange=e=>speed=+e.target.value;
+$('loadSlider').oninput=e=>{loadKg=+e.target.value;$('loadVal').textContent=loadKg.toFixed(1);};
 $('para').onchange=e=>{
   if(quiz&&quiz.phase!=='done'){e.target.value='';return;}
   paralysed=e.target.value||null;
-  if(paralysed){const m=curModel().muscles[paralysed];
-    if(state[m.joint]===m.role){state[m.joint]=null;target[m.joint]=ang[m.joint];}
-    setExplain(`<b class="warn">${m.name}已設定為麻痺。</b><br>試按「${m.name}收縮」，看看會發生甚麼事。它的拮抗肌可以代替它嗎？`);}
-  else defaultExplain();
+  if(paralysed){
+    const m=curModel().muscles[paralysed];
+    state[m.joint]=null;
+    // Gravity droop when flexor (biceps) is paralysed!
+    const J=curModel().joints[m.joint];
+    if(m.role==='flex') target[m.joint]=J.max;
+    else target[m.joint]=Math.min(J.max, ang[m.joint]+8);
+    showParalysed(m.joint,m.role);
+  } else defaultExplain();
+  updatePanel();
 };
 $('resetBtn').onclick=resetPose;
-$('fsBtn').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();};
-window.addEventListener('keydown',e=>{
-  if(e.target.tagName==='SELECT')return;
-  const k=e.key.toLowerCase(),md=MODES[mode],keys=Object.keys(MODES);
-  if('1234'.includes(k)&&k.length===1){setMode(keys[+k-1]);return;}
-  if(k==='f'){demoOff();contract(md.joints[0],'flex');}
-  if(k==='e'){demoOff();contract(md.joints[0],'ext');}
-  if(k==='d'&&md.joints.includes('ankle')){demoOff();contract('ankle','flex');}
-  if(k==='p'&&md.joints.includes('ankle')){demoOff();contract('ankle','ext');}
-  if(k==='q')$('quizBtn').click();
-  if(k==='r')resetPose();
-});
+$('synBtn').onclick=()=>{$('synOverlay').hidden=!$('synOverlay').hidden;};
+$('synClose').onclick=()=>{$('synOverlay').hidden=true;};
 
-/* ================== 主循環 ================== */
 let last=performance.now();
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
