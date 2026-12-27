@@ -126,7 +126,8 @@
             flex: 1;
             position: relative;
             background-color: #070d18;
-            overflow: hidden;
+            overflow-x: auto;
+            overflow-y: hidden;
             min-width: 0;
         }
 
@@ -135,6 +136,7 @@
             top: 0;
             left: 0;
             width: 100%;
+            min-width: 520px;
             height: 100%;
             cursor: default;
             display: block;
@@ -587,7 +589,7 @@
                     <button type="button" onclick="applyMutPreset('nonsense',this)">無義突變 (Nonsense)</button>
                     <button type="button" onclick="applyMutPreset('frameshift',this)" style="grid-column:1/-1">移碼突變 (Frameshift · 刪除第 5 鹼基)</button>
                 </div>
-                <div class="mut-hint">點擊 mRNA 鹼基可循環替換 (A→U→G→C)，每 3 鹼基為一組密碼子：</div>
+                <div class="mut-hint">互動式密碼子突變計算器（獨立於上方動畫）。點擊 mRNA 鹼基可循環替換 (A→U→G→C)，每 3 鹼基為一組密碼子：</div>
                 <div id="mut-bases" class="mut-bases"></div>
                 <div id="mut-result" class="mut-result-card"></div>
             </div>
@@ -689,7 +691,7 @@
         let width = 800, height = 600, nuclearMembraneY = 210, currentDpr = 1;
         let rnaPolymerase = { x: 0, y: 0, targetX: 0, index: 0, timer: 0 };
         let dnaStrands = [], mrnaStrand = [], tRNAPool = [], peptideChain = [];
-        let activeTRNA = null;
+        let activeTRNA = null, pSiteTRNA = null, lastTs = 0;
         let ribosome = { x: 0, y: 0, scale: 1, alpha: 0, currentCodonIndex: 0 };
         let mrnaSpacing = 18;
 
@@ -710,6 +712,7 @@
         }
 
         function layoutDnaPositions() {
+            mrnaSpacing = Math.max(12, Math.min(20, (width - 80) / DNA_TEMPLATE.length));
             if (!dnaStrands.length) return;
             const dnaSpacing = (width * 0.84) / (DNA_TEMPLATE.length - 1);
             const startX = width * 0.08;
@@ -719,14 +722,55 @@
                 dnaStrands[i].bottomY = nuclearMembraneY * 0.64;
             }
             ribosome.x = width * 0.5;
-            ribosome.y = height * 0.74;
+            ribosome.y = height * 0.72;
+            const pSiteX = ribosome.x - 27;
+            const aSiteX = ribosome.x + 27;
+            if (currentStage === STAGES.TRANSCRIPTION) {
+                rnaPolymerase.x = dnaStrands[Math.min(rnaPolymerase.index, dnaStrands.length - 1)].x;
+                rnaPolymerase.y = nuclearMembraneY * 0.5;
+                mrnaStrand.forEach((m, idx) => {
+                    m.x = dnaStrands[idx].x;
+                    m.targetX = dnaStrands[idx].x;
+                    m.targetY = dnaStrands[idx].bottomY + 34;
+                });
+            } else if (currentStage === STAGES.EXPORT) {
+                mrnaStrand.forEach((m, idx) => {
+                    m.targetX = width * 0.5 + (idx - DNA_TEMPLATE.length / 2) * mrnaSpacing;
+                    m.targetY = height * 0.54;
+                });
+            } else if (currentStage === STAGES.TRANSLATION_INIT) {
+                mrnaStrand.forEach((m, idx) => {
+                    m.x = pSiteX + (idx - 1) * mrnaSpacing;
+                    m.y = ribosome.y + 8;
+                });
+            } else if (currentStage === STAGES.TRANSLATION_ELONGATION) {
+                const anchorX = ribosome.currentCodonIndex === 0 ? pSiteX : aSiteX;
+                mrnaStrand.forEach((m, idx) => {
+                    m.x = anchorX + (idx - ribosome.currentCodonIndex - 1) * mrnaSpacing;
+                    m.y = ribosome.y + 8;
+                });
+                if (activeTRNA) {
+                    const cg = Math.floor(ribosome.currentCodonIndex / 3);
+                    activeTRNA.targetY = activeTRNA.isReleaseFactor ? ribosome.y - 54 : (activeTRNA.stage === 'LEAVING' ? ribosome.y - 98 : ribosome.y - 62);
+                    if (!activeTRNA.isReleaseFactor && activeTRNA.stage !== 'LEAVING') {
+                        activeTRNA.targetX = cg === 0 ? pSiteX : aSiteX;
+                        if (activeTRNA.stage === 'BONDING') { activeTRNA.x = activeTRNA.targetX; activeTRNA.y = activeTRNA.targetY; }
+                    }
+                }
+                peptideChain.forEach((p, idx) => {
+                    const revIdx = peptideChain.length - 1 - idx;
+                    p.x = pSiteX - revIdx * 23;
+                    p.y = ribosome.y - 102 - Math.min(26, revIdx * 3.5);
+                });
+            }
         }
 
         function resize() {
             const container = canvas.parentElement;
             currentDpr = Math.min(window.devicePixelRatio || 1, 2);
-            width = Math.max(320, container.clientWidth);
-            height = Math.max(320, container.clientHeight);
+            width = Math.max(520, container.clientWidth);
+            height = Math.max(340, container.clientHeight);
+            canvas.style.width = `${width}px`;
             canvas.width = Math.round(width * currentDpr);
             canvas.height = Math.round(height * currentDpr);
             ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
@@ -801,13 +845,16 @@
             tRNAPool = [];
             peptideChain = [];
             activeTRNA = null;
-            ribosome = { x: width * 0.5, y: height * 0.74, scale: 1, alpha: 0, currentCodonIndex: 0 };
+            pSiteTRNA = null;
+            ribosome = { x: width * 0.5, y: height * 0.72, scale: 1, alpha: 0, currentCodonIndex: 0 };
         }
 
-        function update() {
-            animTick += 0.025;
+        function update(dt) {
+            const scale = dt * 60;
+            const lerpK = (k) => 1 - Math.pow(1 - Math.min(0.99, k), scale);
+            animTick += 0.025 * scale;
             if (!isPlaying) return;
-            timer += 0.02 * simSpeed;
+            timer += 0.02 * simSpeed * scale;
 
             const pSiteX = ribosome.x - 27;
             const aSiteX = ribosome.x + 27;
@@ -820,19 +867,19 @@
 
                     {
                         const targetPolyX = dnaStrands[Math.min(rnaPolymerase.index, dnaStrands.length - 1)].x;
-                        rnaPolymerase.x += (targetPolyX - rnaPolymerase.x) * 0.1 * simSpeed;
+                        rnaPolymerase.x += (targetPolyX - rnaPolymerase.x) * lerpK(0.1 * simSpeed);
                         rnaPolymerase.y = nuclearMembraneY * 0.5;
 
                         dnaStrands.forEach((strand, idx) => {
                             const dist = Math.abs(strand.x - rnaPolymerase.x);
                             if (dist < 84 && rnaPolymerase.index >= idx && rnaPolymerase.index < idx + 4) {
-                                strand.unzipRatio += (1 - strand.unzipRatio) * 0.16;
+                                strand.unzipRatio += (1 - strand.unzipRatio) * lerpK(0.16);
                             } else if (idx < rnaPolymerase.index) {
-                                strand.unzipRatio += (0 - strand.unzipRatio) * 0.08;
+                                strand.unzipRatio += (0 - strand.unzipRatio) * lerpK(0.08);
                             }
                         });
 
-                        rnaPolymerase.timer += 0.05 * simSpeed;
+                        rnaPolymerase.timer += 0.05 * simSpeed * scale;
                         if (rnaPolymerase.timer >= 1.0 && rnaPolymerase.index < DNA_TEMPLATE.length) {
                             const idx = rnaPolymerase.index;
                             mrnaStrand.push({
@@ -849,8 +896,8 @@
                         }
 
                         mrnaStrand.forEach(m => {
-                            m.y += (m.targetY - m.y) * 0.15;
-                            if (m.alpha < 1) m.alpha = Math.min(1, m.alpha + 0.1);
+                            m.y += (m.targetY - m.y) * lerpK(0.15);
+                            if (m.alpha < 1) m.alpha = Math.min(1, m.alpha + 0.1 * scale);
                         });
 
                         if (rnaPolymerase.index >= DNA_TEMPLATE.length && Math.abs(rnaPolymerase.x - dnaStrands[dnaStrands.length - 1].x) < 5) {
@@ -867,13 +914,13 @@
                     explanation.innerText = "長鏈 mRNA 通過核膜上的核孔複合體 (Nuclear Pore) 進入細胞質，準備與核糖體結合。";
 
                     {
-                        dnaStrands.forEach(s => { s.unzipRatio += (0 - s.unzipRatio) * 0.08; });
+                        dnaStrands.forEach(s => { s.unzipRatio += (0 - s.unzipRatio) * lerpK(0.08); });
                         let allExported = true;
                         mrnaStrand.forEach((m, idx) => {
                             const targetX = width * 0.5 + (idx - DNA_TEMPLATE.length / 2) * mrnaSpacing;
                             const targetY = height * 0.54;
-                            m.x += (targetX - m.x) * 0.045 * simSpeed;
-                            m.y += (targetY - m.y) * 0.045 * simSpeed;
+                            m.x += (targetX - m.x) * lerpK(0.045 * simSpeed);
+                            m.y += (targetY - m.y) * lerpK(0.045 * simSpeed);
                             if (Math.abs(m.y - targetY) > 5) allExported = false;
                         });
 
@@ -891,12 +938,12 @@
                     statusTitle.innerText = "第二階段：轉譯啟動";
                     explanation.innerText = "核糖體大小次單元與 mRNA 結合，並將起始密碼子 (AUG) 精準定位於 P 位點。";
 
-                    ribosome.alpha += (1 - ribosome.alpha) * 0.06;
+                    ribosome.alpha += (1 - ribosome.alpha) * lerpK(0.06);
                     mrnaStrand.forEach((m, idx) => {
                         const targetX = pSiteX + (idx - 1) * mrnaSpacing;
                         const targetY = ribosome.y + 8;
-                        m.x += (targetX - m.x) * 0.085 * simSpeed;
-                        m.y += (targetY - m.y) * 0.085 * simSpeed;
+                        m.x += (targetX - m.x) * lerpK(0.085 * simSpeed);
+                        m.y += (targetY - m.y) * lerpK(0.085 * simSpeed);
                     });
 
                     if (timer > 2) {
@@ -912,8 +959,8 @@
                         mrnaStrand.forEach((m, idx) => {
                             const targetX = anchorX + (idx - ribosome.currentCodonIndex - 1) * mrnaSpacing;
                             const targetY = ribosome.y + 8;
-                            m.x += (targetX - m.x) * 0.16;
-                            m.y += (targetY - m.y) * 0.16;
+                            m.x += (targetX - m.x) * lerpK(0.16);
+                            m.y += (targetY - m.y) * lerpK(0.16);
                         });
 
                         const currentCodonGroup = Math.floor(ribosome.currentCodonIndex / 3);
@@ -951,24 +998,25 @@
 
                         if (activeTRNA) {
                             if (activeTRNA.isReleaseFactor) {
-                                activeTRNA.y += (activeTRNA.targetY - activeTRNA.y) * 0.065 * simSpeed;
+                                activeTRNA.y += (activeTRNA.targetY - activeTRNA.y) * lerpK(0.065 * simSpeed);
                                 if (Math.abs(activeTRNA.y - activeTRNA.targetY) < 4) {
                                     currentStage = STAGES.FOLDING;
                                     activeTRNA = null;
+                                    pSiteTRNA = null;
                                     document.querySelector('.id-transl').classList.remove('active');
                                     document.querySelector('.id-transl').classList.add('completed');
                                     timer = 0;
                                 }
                             } else {
                                 if (activeTRNA.stage === 'ENTERING') {
-                                    activeTRNA.x += (activeTRNA.targetX - activeTRNA.x) * 0.09 * simSpeed;
-                                    activeTRNA.y += (activeTRNA.targetY - activeTRNA.y) * 0.09 * simSpeed;
+                                    activeTRNA.x += (activeTRNA.targetX - activeTRNA.x) * lerpK(0.09 * simSpeed);
+                                    activeTRNA.y += (activeTRNA.targetY - activeTRNA.y) * lerpK(0.09 * simSpeed);
                                     if (Math.abs(activeTRNA.x - activeTRNA.targetX) < 1.2 && Math.abs(activeTRNA.y - activeTRNA.targetY) < 1.2) {
                                         activeTRNA.stage = 'BONDING';
                                         activeTRNA.timer = 0;
                                     }
                                 } else if (activeTRNA.stage === 'BONDING') {
-                                    activeTRNA.timer += 0.024 * simSpeed;
+                                    activeTRNA.timer += 0.024 * simSpeed * scale;
                                     if (activeTRNA.timer >= 1.0) {
                                         peptideChain.push({
                                             x: activeTRNA.x,
@@ -977,13 +1025,15 @@
                                             name: activeTRNA.aa.name
                                         });
                                         seqPeptideDisplay.innerText = peptideChain.map(p => p.name).join(" - ");
+                                        // Translocated peptidyl-tRNA retains its real anticodon at the P-site
+                                        pSiteTRNA = { bases: [...activeTRNA.bases] };
                                         activeTRNA.stage = 'LEAVING';
                                         activeTRNA.targetX = ribosome.x - 160;
                                         activeTRNA.targetY = ribosome.y - 98;
                                     }
                                 } else if (activeTRNA.stage === 'LEAVING') {
-                                    activeTRNA.x += (activeTRNA.targetX - activeTRNA.x) * 0.065 * simSpeed;
-                                    activeTRNA.y += (activeTRNA.targetY - activeTRNA.y) * 0.065 * simSpeed;
+                                    activeTRNA.x += (activeTRNA.targetX - activeTRNA.x) * lerpK(0.065 * simSpeed);
+                                    activeTRNA.y += (activeTRNA.targetY - activeTRNA.y) * lerpK(0.065 * simSpeed);
                                     if (Math.abs(activeTRNA.x - activeTRNA.targetX) < 28) {
                                         activeTRNA = null;
                                         ribosome.currentCodonIndex += 3;
@@ -996,8 +1046,8 @@
                             const revIdx = peptideChain.length - 1 - idx;
                             const targetX = pSiteX - revIdx * 23;
                             const targetY = ribosome.y - 102 - Math.sin(idx * 0.9 + timer * 1.4) * 7 - Math.min(26, revIdx * 3.5);
-                            p.x += (targetX - p.x) * 0.14;
-                            p.y += (targetY - p.y) * 0.14;
+                            p.x += (targetX - p.x) * lerpK(0.14);
+                            p.y += (targetY - p.y) * lerpK(0.14);
                         });
                     }
                     break;
@@ -1007,7 +1057,7 @@
                     statusTitle.innerText = "最終階段：立體折疊";
                     explanation.innerText = "多肽鏈自核糖體釋放，透過分子內相互作用自發捲曲成具有特定三維構象的功能蛋白質。";
 
-                    foldingProgress += 0.0055 * simSpeed;
+                    foldingProgress += 0.0055 * simSpeed * scale;
                     {
                         const centerX = width * 0.5;
                         const centerY = height * 0.66;
@@ -1015,12 +1065,12 @@
                         peptideChain.forEach((p, idx) => {
                             const angle = idx * 1.38 + foldingProgress * 5.2;
                             const radius = 34 + Math.sin(idx * 1.9 + foldingProgress * 2) * 16 * (1 - Math.min(foldingProgress, 1));
-                            p.x += ((centerX + Math.cos(angle) * radius) - p.x) * 0.055 * simSpeed;
-                            p.y += ((centerY + Math.sin(angle) * radius) - p.y) * 0.055 * simSpeed;
+                            p.x += ((centerX + Math.cos(angle) * radius) - p.x) * lerpK(0.055 * simSpeed);
+                            p.y += ((centerY + Math.sin(angle) * radius) - p.y) * lerpK(0.055 * simSpeed);
                         });
 
-                        ribosome.alpha += (0 - ribosome.alpha) * 0.055;
-                        mrnaStrand.forEach(m => m.alpha += (0 - m.alpha) * 0.055);
+                        ribosome.alpha += (0 - ribosome.alpha) * lerpK(0.055);
+                        mrnaStrand.forEach(m => m.alpha += (0 - m.alpha) * lerpK(0.055));
 
                         if (foldingProgress >= 1.2) {
                             currentStage = STAGES.COMPLETE;
@@ -1041,9 +1091,10 @@
         }
 
         function drawDirectionPill(text, x, y, bg, border, fg) {
+            const cx = Math.max(16, Math.min(width - 16, x));
             ctx.save();
             ctx.beginPath();
-            ctx.roundRect(x - 13, y - 9, 26, 18, 9);
+            ctx.roundRect(cx - 13, y - 9, 26, 18, 9);
             ctx.fillStyle = bg;
             ctx.fill();
             ctx.strokeStyle = border;
@@ -1053,7 +1104,7 @@
             ctx.font = '800 10.5px ui-monospace, monospace';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(text, x, y + 0.5);
+            ctx.fillText(text, cx, y + 0.5);
             ctx.restore();
         }
 
@@ -1471,11 +1522,14 @@
                     ctx.fillText(b, bx, 34);
 
                     if (showHBonds) {
+                        const bondCount = (b === 'G' || b === 'C') ? 3 : 2;
                         ctx.fillStyle = '#fef08a';
-                        ctx.beginPath();
-                        ctx.arc(bx, 53.5, 1.5, 0, Math.PI * 2);
-                        ctx.arc(bx, 57, 1.5, 0, Math.PI * 2);
-                        ctx.fill();
+                        for (let h = 0; h < bondCount; h++) {
+                            const hy = bondCount === 3 ? 52.5 + h * 3 : 53.5 + h * 3.5;
+                            ctx.beginPath();
+                            ctx.arc(bx, hy, 1.4, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
                     }
                 });
             }
@@ -1614,13 +1668,13 @@
             ctx.font = '600 10px "Noto Sans TC", sans-serif';
             ctx.fillText('核糖體大次單元', rx + 46, ry - 84);
 
-            // Previous peptidyl-tRNA docked in P-site during elongation
+            // Previous peptidyl-tRNA docked in P-site during elongation (retaining real anticodon)
             if (peptideChain.length > 0 && currentStage === STAGES.TRANSLATION_ELONGATION) {
-                drawFoldedTRNA(rx - 27, ry - 54, null, null, false, false, 0.88);
+                drawFoldedTRNA(rx - 27, ry - 54, pSiteTRNA ? pSiteTRNA.bases : null, null, false, false, 0.88);
             }
 
-            // 3D-shaded translucent Small Subunit (40S base below mRNA)
-            const smGrad = ctx.createRadialGradient(rx - 22, ry + 16, 6, rx, ry + 24, 96);
+            // 3D-shaded translucent Small Subunit (40S base shifted cleanly below mRNA labels/brackets)
+            const smGrad = ctx.createRadialGradient(rx - 22, ry + 36, 6, rx, ry + 44, 96);
             smGrad.addColorStop(0, 'rgba(251, 207, 232, 0.52)');
             smGrad.addColorStop(0.55, 'rgba(244, 114, 182, 0.36)');
             smGrad.addColorStop(1, 'rgba(157, 23, 77, 0.5)');
@@ -1628,13 +1682,13 @@
             ctx.strokeStyle = 'rgba(249, 168, 212, 0.82)';
             ctx.lineWidth = 1.8;
             ctx.beginPath();
-            ctx.roundRect(rx - 90, ry + 16, 180, 32, 16);
+            ctx.roundRect(rx - 90, ry + 36, 180, 30, 15);
             ctx.fill();
             ctx.stroke();
 
             ctx.fillStyle = 'rgba(253, 242, 248, 0.85)';
             ctx.font = '600 10px "Noto Sans TC", sans-serif';
-            ctx.fillText('核糖體小次單元', rx, ry + 32.5);
+            ctx.fillText('核糖體小次單元', rx, ry + 51.5);
             ctx.restore();
         }
 
@@ -1769,8 +1823,11 @@
             }
         }
 
-        function loop() {
-            update();
+        function loop(ts) {
+            const rawDt = lastTs ? (ts - lastTs) / 1000 : 1 / 60;
+            lastTs = ts || 0;
+            const dt = Math.min(Math.max(rawDt, 0), 0.05);
+            update(dt);
             draw();
             requestAnimationFrame(loop);
         }
@@ -1816,7 +1873,26 @@
                 out.push(aa);
                 if (aa === 'STOP') break;
             }
+            const rem = seq.length % 3;
+            if (rem && out[out.length - 1] !== 'STOP') {
+                out.push(`[未成組: ${seq.slice(seq.length - rem).join('')}]`);
+            }
             return out;
+        }
+
+        function classifyMutation(seq) {
+            const wtStr = WT_MUT.join('');
+            const curStr = seq.join('');
+            if (curStr === wtStr) return '野生型（無突變）';
+            if (seq.length !== WT_MUT.length) return '移碼突變（插入／缺失導致後續密碼子全數偏移）';
+            if (curStr.slice(0, 3) !== 'AUG') return '起始密碼子突變（無法正常啟動翻譯）';
+            const wt = translateShort(WT_MUT);
+            const cur = translateShort(seq);
+            const wtStop = wt.indexOf('STOP');
+            const curStop = cur.indexOf('STOP');
+            if (curStop !== -1 && (wtStop === -1 || curStop < wtStop)) return '無義突變（提前出現終止密碼子）';
+            if (cur.join(',') !== wt.join(',')) return '錯義突變（胺基酸序列改變）';
+            return '沉默突變（密碼子簡併，胺基酸不變）';
         }
 
         function renderMutSandbox() {
@@ -1835,14 +1911,9 @@
                     sp.className = `base-pill base-${b}${isChanged ? ' mutated' : ''}`;
                     sp.title = `第 ${j + 1} 鹼基（點擊循環替換）`;
                     sp.onclick = () => {
+                        document.querySelectorAll('.mut-btns button').forEach(btn => btn.classList.remove('active'));
                         mutSeq[j] = cycle[mutSeq[j]] || 'A';
-                        const wt = translateShort(WT_MUT).join(' - ');
-                        const cur = translateShort(mutSeq).join(' - ');
-                        mutTypeNote = cur === wt
-                            ? '沉默突變（密碼子簡併，胺基酸不變）'
-                            : cur.includes('STOP')
-                                ? '無義突變（提前出現終止密碼子！）'
-                                : '錯義突變（單一胺基酸改變）';
+                        mutTypeNote = classifyMutation(mutSeq);
                         renderMutSandbox();
                     };
                     pod.appendChild(sp);
@@ -1852,7 +1923,7 @@
 
             const wt = translateShort(WT_MUT);
             const cur = translateShort(mutSeq);
-            const same = cur.join() === wt.join();
+            const same = mutSeq.join('') === WT_MUT.join('') || (mutSeq.length === WT_MUT.length && cur.join(',') === wt.join(','));
             document.getElementById('mut-result').innerHTML =
                 `<div class="mut-row"><span class="mut-tag">野生型</span><span>${wt.join(' - ')}</span></div>` +
                 `<div class="mut-row"><span class="mut-tag">突變後</span><span style="font-weight:700;color:${same ? '#10b981' : '#ef4444'}">${cur.join(' - ')}</span></div>` +
@@ -1863,17 +1934,17 @@
             document.querySelectorAll('.mut-btns button').forEach(b => b.classList.remove('active'));
             if (btn) btn.classList.add('active');
             mutSeq = [...WT_MUT];
-            if (kind === 'normal') mutTypeNote = '野生型（無突變）';
-            else if (kind === 'silent') { mutSeq[8] = 'C'; mutTypeNote = '沉默突變 Silent：UUU → UUC 仍編碼 Phe（密碼子簡併性）'; }
-            else if (kind === 'missense') { mutSeq[7] = 'C'; mutTypeNote = '錯義突變 Missense：UUU → UCU（Phe → Ser）'; }
-            else if (kind === 'nonsense') { mutSeq[3] = 'U'; mutTypeNote = '無義突變 Nonsense：AAG → UAG（提前終止轉譯）'; }
-            else if (kind === 'frameshift') { mutSeq.splice(4, 1); mutTypeNote = '移碼突變 Frameshift：刪除第 5 鹼基，後續全部讀碼框偏移！'; }
+            if (kind === 'silent') mutSeq[8] = 'C';
+            else if (kind === 'missense') mutSeq[7] = 'C';
+            else if (kind === 'nonsense') mutSeq[3] = 'U';
+            else if (kind === 'frameshift') mutSeq.splice(4, 1);
+            mutTypeNote = classifyMutation(mutSeq);
             renderMutSandbox();
         };
 
         renderMutSandbox();
         initSimulation();
-        loop();
+        requestAnimationFrame(loop);
     </script>
 </body>
 </html>

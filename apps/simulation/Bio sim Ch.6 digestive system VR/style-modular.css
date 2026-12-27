@@ -12,10 +12,10 @@ body {
     background: #000;
 }
 html.has-hinhin-sim-bar body {
-    height: calc(100vh - var(--hinhin-bar-h, 38px));
+    height: 100vh;
 }
 html.has-hinhin-sim-bar #renderCanvas {
-    height: calc(100vh - var(--hinhin-bar-h, 38px));
+    height: 100%;
 }
 
 canvas {

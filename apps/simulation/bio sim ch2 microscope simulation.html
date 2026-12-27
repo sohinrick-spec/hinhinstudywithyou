@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <title>顯微鏡模擬器 v2 - HinHin Biology</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -389,7 +389,7 @@ kbd {
 .tasks { list-style: none; font-size: 0.75rem; line-height: 1.55; }
 .tasks li { display: flex; gap: 5px; color: var(--muted); padding: 2px 0; }
 .tasks li b { font-family: 'IBM Plex Mono', monospace; }
-.tasks li.done { color: var(--green); text-decoration: line-height; }
+.tasks li.done { color: var(--green); text-decoration: line-through; }
 .bar { height: 5px; background: var(--inset-bg); border: 1px solid var(--border); border-radius: 3px; overflow: hidden; margin: 4px 0 7px; }
 .bar i { display: block; height: 100%; width: 0; background: var(--cyan); transition: width .3s; }
 .ref-wrap { position: relative; }
@@ -769,7 +769,7 @@ function optics() {
   const ink = clamp(dim * contrast, 0.08, 1) * (1 - 0.55 * over);
   const expo = bright < 0.26 ? 'dark' : over > 0.25 ? 'over' : 'good';
 
-  const crashing  = z < -o.crash;
+  const crashing  = z <= -o.crash;
   const nearCrash = z < -(o.crash - 35);
 
   return { o, mag, z, naEff, fov, res, dof, bright, ink, over, expo, useful,
@@ -923,7 +923,7 @@ const SPECIMENS = {
   /* ---------- 水綿 ---------- */
   spiro: {
     name:'水綿（絲狀綠藻）', sub:'Spirogyra', stain:'none', refFov:520,
-    info:'圓柱細胞串成長絲；帶狀葉綠體螺旋纏繞，上面鑲著澱粉的貯藏體（澤性體）。',
+    info:'圓柱細胞串成長絲；帶狀葉綠體螺旋纏繞，上面鑲著澱粉核（pyrenoid）。',
     labels:[{x:-95,y:-90,t:'細胞壁'},{x:30,y:-20,t:'螺旋葉綠體'},{x:-20,y:95,t:'橫隔'}],
     draw(ctx, v) {
       const W = 42, period = 165, septa = 135, b = v.bounds;
@@ -1241,7 +1241,7 @@ function renderScope(O) {
     ctx.strokeStyle = 'rgba(20,20,20,.34)'; ctx.lineWidth = 1;
     ctx.beginPath();
     for (let i = -12; i <= 12; i++) {
-      const x = w/2 + i*gp - ((S.sX % gs) * k), y = h/2 + i*gp - ((S.sY % gs) * k);
+      const x = w/2 + i*gp + ((S.sX % gs) * k), y = h/2 + i*gp + ((S.sY % gs) * k);
       ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.moveTo(0, y); ctx.lineTo(w, y);
     }
     ctx.stroke();
@@ -1501,8 +1501,8 @@ function renderOilDiagram(isOilObj, hasOil) {
   const rays = hasOil
     ? `<polygon points="78,76 142,76 124,33 96,33" fill="url(#odConeOk)" opacity="0.55"/>
        <path d="M84,76 L98,35 L103,14 M136,76 L122,35 L117,14 M110,76 L110,14" stroke="${rayCol}" stroke-width="1.9" stroke-linecap="round" fill="none" marker-end="url(#odArr)"/>`
-    : `<polygon points="84,76 136,76 125,52 95,52" fill="url(#odConeBad)" opacity="0.45"/>
-       <path d="M84,76 L95,52 L60,26 M136,76 L125,52 L160,26" stroke="${rayCol}" stroke-width="1.9" stroke-linecap="round" fill="none" marker-end="url(#odArr)"/>
+    : `<polygon points="96,76 124,76 130,52 90,52" fill="url(#odConeBad)" opacity="0.45"/>
+       <path d="M96,76 L90,52 L54,28 M124,76 L130,52 L166,28" stroke="${rayCol}" stroke-width="1.9" stroke-linecap="round" fill="none" marker-end="url(#odArr)"/>
        <path d="M110,76 L110,14" stroke="${rayCol}" stroke-width="1.9" stroke-linecap="round" fill="none" marker-end="url(#odArr)"/>
        <text x="53" y="21" font-size="8" font-weight="600" fill="${rayCol}" text-anchor="middle">偏折散失</text>
        <text x="167" y="21" font-size="8" font-weight="600" fill="${rayCol}" text-anchor="middle">偏折散失</text>`;
@@ -1562,8 +1562,10 @@ function setZ(coarse, fine) {
   const o = OBJECTIVES[S.obj];
   S.coarse = clamp(coarse, -200, 200);
   S.fine   = clamp(fine, -10, 10);
-  if (S.coarse + S.fine < -o.crash - 8) {
-    S.coarse = -o.crash + 8 - S.fine;
+  const z = S.coarse + S.fine;
+  if (z <= -o.crash) {
+    toast('⚠ 物鏡已撞到蓋玻片！請立即轉動粗調拉遠。');
+  } else if (z <= -o.crash + 8) {
     toast('⚠ 物鏡快撞到蓋玻片了！請先用低倍粗調，高倍只用細調。');
   }
   invalidate();
@@ -1581,7 +1583,21 @@ function setSpecimen(id) {
   toast('載入標本：' + SPECIMENS[id].name);
 }
 function autoFocus() {
-  const target = 0, t0 = performance.now(), z0 = S.coarse + S.fine;
+  const o = OBJECTIVES[S.obj], t0 = performance.now();
+  if (o.p >= 40) {
+    const f0 = S.fine, fTarget = clamp(-S.coarse, -10, 10);
+    toast(Math.abs(S.coarse) > 10
+      ? '⚠ 高倍安全鎖定：僅自動調整細調；偏差過大請切回低倍粗調。'
+      : '高倍安全對焦：自動調整細調以防壓破玻片。');
+    (function step(t) {
+      const p = clamp((t - t0) / 420, 0, 1);
+      S.fine = f0 + (fTarget - f0) * (1 - Math.pow(1-p, 3));
+      invalidate();
+      if (p < 1) requestAnimationFrame(step); else { S.fine = fTarget; syncInputs(); invalidate(); }
+    })(t0);
+    return;
+  }
+  const target = 0, z0 = S.coarse + S.fine;
   (function step(t) {
     const p = clamp((t - t0) / 420, 0, 1);
     const z = z0 + (target - z0) * (1 - Math.pow(1-p, 3));
@@ -1598,11 +1614,11 @@ function snapshot() {
   g.fillStyle = '#0b0b0b'; g.fillRect(0, 0, N, N);
   g.save();
   g.beginPath(); g.arc(N/2, N/2, N/2 - 10, 0, TAU); g.clip();
-  if (HAS_CANVAS_FILTER && S.tech !== 'bf') g.filter = 'invert(1)';
+  if (HAS_CANVAS_FILTER && TECHNIQUES[S.tech].filter !== 'none') g.filter = TECHNIQUES[S.tech].filter;
   g.drawImage(scopeCv, 10, 10, N-20, N-20);
   g.restore();
   g.font = 'bold 15px "IBM Plex Mono",monospace';
-  g.fillStyle = '#1976d2'; g.textAlign = 'left';
+  g.fillStyle = '#e2e8f0'; g.textAlign = 'left';
   g.fillText(O.mag + 'X  ' + SPECIMENS[S.spec].name, 18, 30);
   g.fillStyle = '#8a9ab0'; g.font = '12px "IBM Plex Mono",monospace';
   g.fillText('NA ' + O.naEff.toFixed(2) + ' · 視野 ' + fmtUm(O.fov) + ' · ' + STAINS[S.stain].label, 18, 48);

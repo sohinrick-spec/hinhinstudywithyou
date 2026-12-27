@@ -707,9 +707,9 @@
                 互換重組
             </label>
             <label for="recomb-slider">
-                重組率 r = <span class="recomb-pill"><span id="recomb-val">16</span>% cM</span>
+                重組率 r = <span class="recomb-pill"><span id="recomb-val">16</span>%</span>（圖距 ≈ <span id="map-val">16</span> cM）
             </label>
-            <input type="range" id="recomb-slider" min="0" max="50" step="2" value="16" oninput="document.getElementById('recomb-val').textContent=this.value; resetSimulation();">
+            <input type="range" id="recomb-slider" min="0" max="50" step="2" value="16" oninput="document.getElementById('recomb-val').textContent=this.value; document.getElementById('map-val').textContent=this.value; resetSimulation();">
             <button type="button" class="btn-testcross" onclick="applyLinkedTestCross()">測交預設 × rryy</button>
         </div>
     </div>
@@ -717,26 +717,27 @@
     <div class="setup-panel" id="setup-xlinked" style="display: none;">
         <div class="setup-group">
             <label for="p1-select-x">父本 (♂)：</label>
-            <select id="p1-select-x" onchange="renderExtraPanel()">
+            <select id="p1-select-x" onchange="onExtraParentChange()">
                 <option value="XBY" selected>XᴮY（正常男性）</option>
                 <option value="XbY">XᵇY（紅綠色盲男性）</option>
             </select>
         </div>
         <div class="setup-group">
             <label for="p2-select-x">母本 (♀)：</label>
-            <select id="p2-select-x" onchange="renderExtraPanel()">
+            <select id="p2-select-x" onchange="onExtraParentChange()">
                 <option value="XBXb" selected>XᴮXᵇ（正常攜帶者）</option>
                 <option value="XBXB">XᴮXᴮ（正常純合）</option>
                 <option value="XbXb">XᵇXᵇ（紅綠色盲女性）</option>
             </select>
         </div>
         <button type="button" class="btn btn-fast" onclick="simulateExtra(1000)">快速產生 1000 子代</button>
+        <button type="button" class="btn btn-reset" onclick="resetStats()">重置統計</button>
     </div>
 
     <div class="setup-panel" id="setup-abo" style="display: none;">
         <div class="setup-group">
             <label for="p1-select-abo">父本血型基因型：</label>
-            <select id="p1-select-abo" onchange="renderExtraPanel()">
+            <select id="p1-select-abo" onchange="onExtraParentChange()">
                 <option value="IAi" selected>Iᴬi（A 型雜合）</option>
                 <option value="IBi">Iᴮi（B 型雜合）</option>
                 <option value="IAIB">IᴬIᴮ（AB 型 · 等顯性）</option>
@@ -747,7 +748,7 @@
         </div>
         <div class="setup-group">
             <label for="p2-select-abo">母本血型基因型：</label>
-            <select id="p2-select-abo" onchange="renderExtraPanel()">
+            <select id="p2-select-abo" onchange="onExtraParentChange()">
                 <option value="IBi" selected>Iᴮi（B 型雜合）</option>
                 <option value="IAi">Iᴬi（A 型雜合）</option>
                 <option value="IAIB">IᴬIᴮ（AB 型 · 等顯性）</option>
@@ -757,6 +758,7 @@
             </select>
         </div>
         <button type="button" class="btn btn-fast" onclick="simulateExtra(1000)">快速產生 1000 子代</button>
+        <button type="button" class="btn btn-reset" onclick="resetStats()">重置統計</button>
     </div>
 
     <div class="workspace">
@@ -832,6 +834,16 @@
         return `rgb(${r}, ${g}, ${b})`;
     }
 
+    const sortAlleles = (a, b) => a === b ? 0 : (a < b ? -1 : 1);
+    const isDoubleHet = g => Array.isArray(g) && g.length === 2 && g[0].r !== g[1].r && g[0].y !== g[1].y;
+    const fmtAlleleHtml = s => String(s).replace(/([XI])([ᴮᵇᴬ])/g, (_, base, sup) => `${base}<sup>${({ 'ᴮ':'B', 'ᵇ':'b', 'ᴬ':'A' })[sup]}</sup>`);
+
+    function onExtraParentChange() {
+        phenotypeStats = {};
+        updateStatsUI();
+        renderExtraPanel();
+    }
+
     function setupCanvasDPR() {
         currentDpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.round(CANVAS_W * currentDpr);
@@ -842,6 +854,7 @@
     window.onload = function() {
         setupCanvasDPR();
         switchMode('mono');
+        new MutationObserver(() => draw()).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     };
 
     window.onresize = function() {
@@ -916,20 +929,20 @@
             document.getElementById('edu-note').innerHTML = `<strong>💡 第一定律：單基因遺傳（分離定律）：</strong><br>觀察單一對同源染色體（攜帶 R/r 豌豆形狀基因）在形成雌雄配子時如何分離。`;
         } else if (mode === 'di') {
             document.getElementById('setup-di').style.display = 'flex';
-            document.getElementById('edu-note').innerHTML = `<strong>💡 第二定律：雙基因獨立分配：</strong><br>形狀 (R/r) 與顏色 (Y/y) 基因位於<strong>「非同源染色體」</strong>上。產生配子時自由組合，必產生 <strong>4 種</strong>等比例的雌雄配子。`;
+            document.getElementById('edu-note').innerHTML = `<strong>💡 第二定律：雙基因獨立分配：</strong><br>形狀 (R/r) 與顏色 (Y/y) 基因位於<strong>「非同源染色體」</strong>上。產生配子時自由組合；<strong>雙雜合子 (RrYy)</strong> 會產生 <strong>4 種</strong>等比例的雌雄配子（純合或單雜合親本配子種類較少）。`;
         } else if (mode === 'linked') {
             document.getElementById('setup-linked').style.display = 'flex';
-            document.getElementById('edu-note').innerHTML = `<strong>💡 進階：基因連鎖與互換重組 (Crossing Over)：</strong><br>重組率 <b>r（0–50% cM）</b>決定配子比例：兩種<b>親代型各佔 (1−r)/2</b>、兩種<b>重組型各佔 r/2</b>。按「測交預設 × rryy」即可清楚看到親代型明顯多於重組型！`;
+            document.getElementById('edu-note').innerHTML = `<strong>💡 進階：基因連鎖與互換重組 (Crossing Over)：</strong><br>重組率 <b>r（0–50%）</b>（約對應圖距 <b>≈ r cM</b>；小距離時 1% ≈ 1 cM）決定雙雜合子配子比例：兩種<b>親代型各佔 (1−r)/2</b>、兩種<b>重組型各佔 r/2</b>。按「測交預設 × rryy」即可清楚看到親代型明顯多於重組型！`;
         } else if (mode === 'xlinked') {
             document.getElementById('setup-xlinked').style.display = 'flex';
-            document.getElementById('edu-note').innerHTML = `<strong>💡 性連鎖遺傳：紅綠色盲（X 連鎖隱性，Xᴮ / Xᵇ）：</strong><br>致病等位基因位於 X 染色體。男性只有一條 X，因此表現色盲的機率遠高於女性；父親的 Xᵇ 只會傳給女兒，不會傳給兒子。`;
+            document.getElementById('edu-note').innerHTML = `<strong>💡 性連鎖遺傳：紅綠色盲（X 連鎖隱性，X<sup>B</sup> / X<sup>b</sup>）：</strong><br>致病等位基因位於 X 染色體。男性只有一條 X，因此表現色盲的機率遠高於女性；父親的 X<sup>b</sup> 只會傳給女兒，不會傳給兒子。`;
             phenotypeStats = {};
             updateStatsUI();
             renderExtraPanel();
             return;
         } else if (mode === 'abo') {
             document.getElementById('setup-abo').style.display = 'flex';
-            document.getElementById('edu-note').innerHTML = `<strong>💡 多等位基因與等顯性：ABO 血型 (Iᴬ, Iᴮ, i)：</strong><br>Iᴬ 與 Iᴮ 對 i 均為顯性，而 <b>Iᴬ 與 Iᴮ 之間為等顯性 (codominance)</b>，同時表現出 A 與 B 抗原（AB 型）。`;
+            document.getElementById('edu-note').innerHTML = `<strong>💡 多等位基因與等顯性：ABO 血型 (I<sup>A</sup>, I<sup>B</sup>, i)：</strong><br>I<sup>A</sup> 與 I<sup>B</sup> 對 i 均為顯性，而 <b>I<sup>A</sup> 與 I<sup>B</sup> 之間為等顯性 (codominance)</b>，同時表現出 A 與 B 抗原（AB 型）。`;
             phenotypeStats = {};
             updateStatsUI();
             renderExtraPanel();
@@ -944,6 +957,7 @@
         document.getElementById('cb-crossover').checked = true;
         document.getElementById('recomb-slider').value = '16';
         document.getElementById('recomb-val').textContent = '16';
+        document.getElementById('map-val').textContent = '16';
         resetSimulation();
         runReplication();
         runMeiosis();
@@ -956,7 +970,7 @@
         const recW = rPct / 2;
         const g1 = { r: pGenotype[0].r, y: pGenotype[0].y, cTop: colA, cBot: colA, type: '親代型', prob: pW };
         const g2 = { r: pGenotype[1].r, y: pGenotype[1].y, cTop: colB, cBot: colB, type: '親代型', prob: pW };
-        if (!isCrossover || rPct === 0) return [{ ...g1, prob: 0.5 }, { ...g2, prob: 0.5 }];
+        if (!isCrossover || rPct === 0 || !isDoubleHet(pGenotype)) return [{ ...g1, prob: 0.5 }, { ...g2, prob: 0.5 }];
         const g3 = { r: pGenotype[0].r, y: pGenotype[1].y, cTop: colA, cBot: colB, type: '重組型', prob: recW };
         const g4 = { r: pGenotype[1].r, y: pGenotype[0].y, cTop: colB, cBot: colA, type: '重組型', prob: recW };
         return [g1, g2, g3, g4];
@@ -1004,11 +1018,11 @@
                 <div class="punnett-card">
                     <div class="card-heading"><span>🧬 龐氏方格 (Punnett Square)</span><span style="font-size:12px;opacity:0.75;">父本配子 (♂) × 母本配子 (♀)</span></div>
                     <table class="punnett-table">
-                        <thead><tr><th class="corner-th">♀＼♂</th><th class="p1-th">♂ ${m[0]}</th><th class="p1-th">♂ ${m[1]}</th></tr></thead>
+                        <thead><tr><th class="corner-th">♀＼♂</th><th class="p1-th">♂ ${fmtAlleleHtml(m[0])}</th><th class="p1-th">♂ ${fmtAlleleHtml(m[1])}</th></tr></thead>
                         <tbody>
                             ${f.map((fg, rIdx) => `<tr>
-                                <th class="p2-th">♀ ${fg}</th>
-                                ${grid[rIdx].map(c => `<td><span class="punnett-geno">${c.g}</span><span class="punnett-pheno ${c.tone}">${c.pheno}</span></td>`).join('')}
+                                <th class="p2-th">♀ ${fmtAlleleHtml(fg)}</th>
+                                ${grid[rIdx].map(c => `<td><span class="punnett-geno">${fmtAlleleHtml(c.g)}</span><span class="punnett-pheno ${c.tone}">${c.pheno}</span></td>`).join('')}
                             </tr>`).join('')}
                         </tbody>
                     </table>
@@ -1023,7 +1037,7 @@
                     </div>
                 </div>
             </div>`;
-            p.innerHTML = `龐氏方格理論比例：${rows.join('　｜　')}`;
+            p.innerHTML = `龐氏方格理論比例：${rows.map(fmtAlleleHtml).join('　｜　')}`;
         } else if (currentMode === 'abo') {
             const splitAbo = s => s === 'IAIB' ? ['Iᴬ', 'Iᴮ'] : s === 'IAIA' ? ['Iᴬ', 'Iᴬ'] : s === 'IBIB' ? ['Iᴮ', 'Iᴮ'] : s === 'IAi' ? ['Iᴬ', 'i'] : s === 'IBi' ? ['Iᴮ', 'i'] : ['i', 'i'];
             const m = splitAbo(document.getElementById('p1-select-abo').value);
@@ -1050,11 +1064,11 @@
                 <div class="punnett-card">
                     <div class="card-heading"><span>🩸 ABO 血型龐氏方格</span><span style="font-size:12px;opacity:0.75;">父本配子 (♂) × 母本配子 (♀)</span></div>
                     <table class="punnett-table">
-                        <thead><tr><th class="corner-th">♀＼♂</th><th class="p1-th">♂ ${m[0]}</th><th class="p1-th">♂ ${m[1]}</th></tr></thead>
+                        <thead><tr><th class="corner-th">♀＼♂</th><th class="p1-th">♂ ${fmtAlleleHtml(m[0])}</th><th class="p1-th">♂ ${fmtAlleleHtml(m[1])}</th></tr></thead>
                         <tbody>
                             ${f.map((fg, rIdx) => `<tr>
-                                <th class="p2-th">♀ ${fg}</th>
-                                ${grid[rIdx].map(c => `<td><span class="punnett-geno">${c.g}</span><span class="punnett-pheno ${c.tone}">${c.pheno}</span></td>`).join('')}
+                                <th class="p2-th">♀ ${fmtAlleleHtml(fg)}</th>
+                                ${grid[rIdx].map(c => `<td><span class="punnett-geno">${fmtAlleleHtml(c.g)}</span><span class="punnett-pheno ${c.tone}">${c.pheno}</span></td>`).join('')}
                             </tr>`).join('')}
                         </tbody>
                     </table>
@@ -1074,7 +1088,6 @@
     }
 
     function simulateExtra(n) {
-        phenotypeStats = {};
         if (currentMode === 'xlinked') {
             const m = document.getElementById('p1-select-x').value === 'XBY' ? ['Xᴮ', 'Y'] : ['Xᵇ', 'Y'];
             const fVal = document.getElementById('p2-select-x').value;
@@ -1554,21 +1567,21 @@
             ctx.restore();
         }
 
-        // Parent Header Badges
+        // Parent Header Badges (positioned below drawSectionPill so top-left headers never collide)
         const drawParentPill = (cx, label, bgCol, borderCol, textCol) => {
             ctx.save();
             ctx.beginPath();
-            ctx.roundRect(cx - 56, 20, 112, 26, 13);
+            ctx.roundRect(cx - 56, 48, 112, 24, 12);
             ctx.fillStyle = bgCol;
             ctx.fill();
             ctx.strokeStyle = borderCol;
             ctx.lineWidth = 1.2;
             ctx.stroke();
             ctx.fillStyle = textCol;
-            ctx.font = '700 14px system-ui, sans-serif';
+            ctx.font = '700 13.5px system-ui, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(label, cx, 33.5);
+            ctx.fillText(label, cx, 60.5);
             ctx.restore();
         };
         drawParentPill(255, '父本 (♂)', 'rgba(14, 165, 233, 0.16)', 'rgba(56, 189, 248, 0.45)', '#bae6fd');
@@ -1634,9 +1647,12 @@
             ? `${isRound ? '光滑' : '皺褶'}豌豆`
             : `${isRound ? '光滑' : '皺褶'}${isYellow ? '黃色' : '綠色'}豌豆`;
 
-        // Glossy trait badge
+        // Glossy trait badge sized dynamically to text width
+        const phenoText = `表現型：${phenoLabel}`;
+        ctx.font = '700 15px system-ui, sans-serif';
+        const pillW = Math.min(cardW - 110, Math.max(150, ctx.measureText(phenoText).width + 24));
         ctx.beginPath();
-        ctx.roundRect(x + 18, y + 76, 178, 30, 15);
+        ctx.roundRect(x + 18, y + 76, pillW, 30, 15);
         ctx.fillStyle = isRound ? 'rgba(16, 185, 129, 0.2)' : 'rgba(168, 85, 247, 0.22)';
         ctx.fill();
         ctx.strokeStyle = isRound ? 'rgba(52, 211, 153, 0.55)' : 'rgba(192, 132, 252, 0.55)';
@@ -1644,8 +1660,7 @@
         ctx.stroke();
 
         ctx.fillStyle = isRound ? '#6ee7b7' : '#e9d5ff';
-        ctx.font = '700 15px system-ui, sans-serif';
-        ctx.fillText(`表現型：${phenoLabel}`, x + 30, y + 91.5);
+        ctx.fillText(phenoText, x + 30, y + 91.5);
 
         // 3D glossy pea specimen
         drawPea(ctx, x + cardW - 56, y + 66, 32, isRound, isMono ? true : isYellow);
@@ -1664,10 +1679,10 @@
 
         // ================= 單基因 =================
         if (currentMode === 'mono') {
-            drawChromosome(220, 114, 106, p1Genotype[0], null, colors.p1Chr1A, colors.p1Chr1A, false, sInit, 'I');
-            drawChromosome(290, 114, 106, p1Genotype[1], null, colors.p1Chr1B, colors.p1Chr1B, false, sInit, 'I');
-            drawChromosome(730, 114, 106, p2Genotype[0], null, colors.p2Chr1A, colors.p2Chr1A, false, sInit, 'I');
-            drawChromosome(800, 114, 106, p2Genotype[1], null, colors.p2Chr1B, colors.p2Chr1B, false, sInit, 'I');
+            drawChromosome(220, 126, 98, p1Genotype[0], null, colors.p1Chr1A, colors.p1Chr1A, false, sInit, 'I');
+            drawChromosome(290, 126, 98, p1Genotype[1], null, colors.p1Chr1B, colors.p1Chr1B, false, sInit, 'I');
+            drawChromosome(730, 126, 98, p2Genotype[0], null, colors.p2Chr1A, colors.p2Chr1A, false, sInit, 'I');
+            drawChromosome(800, 126, 98, p2Genotype[1], null, colors.p2Chr1B, colors.p2Chr1B, false, sInit, 'I');
 
             if (state !== 'init') {
                 drawSectionPill('DNA 已複製 (2n · 姊妹染色分體)', 216, state === 'replicated');
@@ -1714,15 +1729,15 @@
         }
         // ================= 雙基因獨立分配 =================
         else if (currentMode === 'di') {
-            drawChromosome(165, 114, 106, p1Genotype[0], null, colors.p1Chr1A, colors.p1Chr1A, false, sInit, 'I');
-            drawChromosome(218, 114, 106, p1Genotype[1], null, colors.p1Chr1B, colors.p1Chr1B, false, sInit, 'I');
-            drawChromosome(284, 120, 78, p1Genotype[2], null, colors.p1Chr2A, colors.p1Chr2A, false, sInit, 'I');
-            drawChromosome(336, 120, 78, p1Genotype[3], null, colors.p1Chr2B, colors.p1Chr2B, false, sInit, 'I');
+            drawChromosome(165, 126, 98, p1Genotype[0], null, colors.p1Chr1A, colors.p1Chr1A, false, sInit, 'I');
+            drawChromosome(218, 126, 98, p1Genotype[1], null, colors.p1Chr1B, colors.p1Chr1B, false, sInit, 'I');
+            drawChromosome(284, 132, 74, p1Genotype[2], null, colors.p1Chr2A, colors.p1Chr2A, false, sInit, 'I');
+            drawChromosome(336, 132, 74, p1Genotype[3], null, colors.p1Chr2B, colors.p1Chr2B, false, sInit, 'I');
 
-            drawChromosome(684, 114, 106, p2Genotype[0], null, colors.p2Chr1A, colors.p2Chr1A, false, sInit, 'I');
-            drawChromosome(737, 114, 106, p2Genotype[1], null, colors.p2Chr1B, colors.p2Chr1B, false, sInit, 'I');
-            drawChromosome(803, 120, 78, p2Genotype[2], null, colors.p2Chr2A, colors.p2Chr2A, false, sInit, 'I');
-            drawChromosome(855, 120, 78, p2Genotype[3], null, colors.p2Chr2B, colors.p2Chr2B, false, sInit, 'I');
+            drawChromosome(684, 126, 98, p2Genotype[0], null, colors.p2Chr1A, colors.p2Chr1A, false, sInit, 'I');
+            drawChromosome(737, 126, 98, p2Genotype[1], null, colors.p2Chr1B, colors.p2Chr1B, false, sInit, 'I');
+            drawChromosome(803, 132, 74, p2Genotype[2], null, colors.p2Chr2A, colors.p2Chr2A, false, sInit, 'I');
+            drawChromosome(855, 132, 74, p2Genotype[3], null, colors.p2Chr2B, colors.p2Chr2B, false, sInit, 'I');
 
             if (state !== 'init') {
                 drawSectionPill('DNA 已複製 (2n · 兩對非同源染色體)', 216, state === 'replicated');
@@ -1776,7 +1791,7 @@
                 drawChromosome(598, 718, 82, p1Y_L, null, p1Y_C, p1Y_C, true, 1, 'I');
                 drawChromosome(652, 718, 82, p2Y_L, null, p2Y_C, p2Y_C, true, 1, 'I');
 
-                const finalG = [p1T_L, p2T_L].sort().reverse().join('') + [p1Y_L, p2Y_L].sort().reverse().join('');
+                const finalG = [p1T_L, p2T_L].sort(sortAlleles).join('') + [p1Y_L, p2Y_L].sort(sortAlleles).join('');
                 const isRound = finalG.includes('R');
                 const isYellow = finalG.includes('Y');
                 drawOffspringSummaryCard(58, 646, finalG, isRound, isYellow, false);
@@ -1787,16 +1802,19 @@
             const chrLen = 132;
             const isCrossover = document.getElementById('cb-crossover').checked;
             const rPct = Number(document.getElementById('recomb-slider').value);
+            const p1CanRecomb = isDoubleHet(p1Genotype);
+            const p2CanRecomb = isDoubleHet(p2Genotype);
+            const anyCanRecomb = p1CanRecomb || p2CanRecomb;
 
-            drawChromosome(210, 116, chrLen, p1Genotype[0].r, p1Genotype[0].y, colors.p1Chr1A, colors.p1Chr1A, false, sInit, 'I');
-            drawChromosome(300, 116, chrLen, p1Genotype[1].r, p1Genotype[1].y, colors.p1Chr1B, colors.p1Chr1B, false, sInit, 'I');
+            drawChromosome(210, 127, 104, p1Genotype[0].r, p1Genotype[0].y, colors.p1Chr1A, colors.p1Chr1A, false, sInit, 'I');
+            drawChromosome(300, 127, 104, p1Genotype[1].r, p1Genotype[1].y, colors.p1Chr1B, colors.p1Chr1B, false, sInit, 'I');
 
-            drawChromosome(720, 116, chrLen, p2Genotype[0].r, p2Genotype[0].y, colors.p2Chr1A, colors.p2Chr1A, false, sInit, 'I');
-            drawChromosome(810, 116, chrLen, p2Genotype[1].r, p2Genotype[1].y, colors.p2Chr1B, colors.p2Chr1B, false, sInit, 'I');
+            drawChromosome(720, 127, 104, p2Genotype[0].r, p2Genotype[0].y, colors.p2Chr1A, colors.p2Chr1A, false, sInit, 'I');
+            drawChromosome(810, 127, 104, p2Genotype[1].r, p2Genotype[1].y, colors.p2Chr1B, colors.p2Chr1B, false, sInit, 'I');
 
             if (state !== 'init') {
                 drawSectionPill(
-                    isCrossover && rPct > 0 ? `DNA 已複製 (2n) · 減數分裂 I 前期交叉互換` : 'DNA 已複製 (2n · 完全連鎖)',
+                    isCrossover && rPct > 0 && anyCanRecomb ? `DNA 已複製 (2n) · 減數分裂 I 前期交叉互換` : 'DNA 已複製 (2n · 無可偵測重組／完全連鎖)',
                     216,
                     state === 'replicated'
                 );
@@ -1807,15 +1825,17 @@
                 drawChromosome(716, 286, chrLen, p2Genotype[0].r, p2Genotype[0].y, colors.p2Chr1A, colors.p2Chr1A, false, sRep, 'X');
                 drawChromosome(814, 286, chrLen, p2Genotype[1].r, p2Genotype[1].y, colors.p2Chr1B, colors.p2Chr1B, false, sRep, 'X');
 
-                if (isCrossover && rPct > 0) {
+                if (isCrossover && rPct > 0 && p1CanRecomb) {
                     drawChiasmaGlow(206, 304, 286, chrLen, colors.p1Chr1A, colors.p1Chr1B, rPct, Math.min(1, sRep + 0.35));
+                }
+                if (isCrossover && rPct > 0 && p2CanRecomb) {
                     drawChiasmaGlow(716, 814, 286, chrLen, colors.p2Chr1A, colors.p2Chr1B, rPct, Math.min(1, sRep + 0.35));
                 }
             }
 
             if (state === 'meiosis' || state === 'fertilization') {
                 drawSectionPill(
-                    isCrossover && rPct > 0 ? '發生互換！列出全部 4 種配子 (n)' : '完全連鎖，僅產生 2 種配子 (n)',
+                    isCrossover && rPct > 0 && anyCanRecomb ? '雙雜合子發生互換，產生重組型配子 (n)' : '完全連鎖或非雙雜合，僅產生親代型配子 (n)',
                     404,
                     state === 'meiosis'
                 );
@@ -1860,8 +1880,8 @@
                 drawChromosome(505, 714, 134, g1.r, g1.y, g1.cTop, g1.cBot, true, 1, 'I');
                 drawChromosome(585, 714, 134, g2.r, g2.y, g2.cTop, g2.cBot, true, 1, 'I');
 
-                const rStr = [g1.r, g2.r].sort().reverse().join('');
-                const yStr = [g1.y, g2.y].sort().reverse().join('');
+                const rStr = [g1.r, g2.r].sort(sortAlleles).join('');
+                const yStr = [g1.y, g2.y].sort(sortAlleles).join('');
                 const finalG = rStr + yStr;
 
                 const isRound = finalG.includes('R');
@@ -1892,10 +1912,11 @@
             msg = "【獨立分配定律】非同源染色體自由組合！產生了 4 種配子。";
         } else if (currentMode === 'linked') {
             const isCrossover = document.getElementById('cb-crossover').checked;
-            if (isCrossover) {
-                msg = "【發生互換】同源染色體的非姊妹染色分體交換了片段！產生了「重組型」配子！";
+            const rPct = Number(document.getElementById('recomb-slider').value);
+            if (isCrossover && rPct > 0 && (isDoubleHet(p1Genotype) || isDoubleHet(p2Genotype))) {
+                msg = "【發生互換】雙雜合親本的非姊妹染色分體交換片段，產生了「重組型」配子！";
             } else {
-                msg = "【完全連鎖】未發生互換，同一染色體上的基因綁定在一起。只產生親代型配子。";
+                msg = "【無可偵測重組／完全連鎖】未產生新組合配子，僅形成親代型配子。";
             }
         }
 
@@ -1923,14 +1944,14 @@
                 const combi = [{ r: 0, y: 2 }, { r: 0, y: 3 }, { r: 1, y: 2 }, { r: 1, y: 3 }];
                 const p1T = p1Genotype[combi[p1PickedIndex].r], p1Y = p1Genotype[combi[p1PickedIndex].y];
                 const p2T = p2Genotype[combi[p2PickedIndex].r], p2Y = p2Genotype[combi[p2PickedIndex].y];
-                finalG = [p1T, p2T].sort().reverse().join('') + [p1Y, p2Y].sort().reverse().join('');
+                finalG = [p1T, p2T].sort(sortAlleles).join('') + [p1Y, p2Y].sort(sortAlleles).join('');
                 isRound = finalG.includes('R');
                 isYellow = finalG.includes('Y');
             } else if (currentMode === 'linked') {
                 p1PickedIndex = pickWeightedGamete(p1LinkedGametes);
                 p2PickedIndex = pickWeightedGamete(p2LinkedGametes);
                 const g1 = p1LinkedGametes[p1PickedIndex], g2 = p2LinkedGametes[p2PickedIndex];
-                finalG = [g1.r, g2.r].sort().reverse().join('') + [g1.y, g2.y].sort().reverse().join('');
+                finalG = [g1.r, g2.r].sort(sortAlleles).join('') + [g1.y, g2.y].sort(sortAlleles).join('');
                 isRound = finalG.includes('R');
                 isYellow = finalG.includes('Y');
             }

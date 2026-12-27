@@ -1,7 +1,7 @@
 /* Shared navigation bar, theme switch docking, and Hub light/dark contrast isolation.
    Scoped strictly to apps/simulation/ so the main study app is unaffected. */
 :root {
-  --hinhin-bar-h: 38px;
+  --hinhin-bar-h: 42px;
   --sim-bar-bg: rgba(248, 251, 252, 0.96);
   --sim-bar-ink: #13363d;
   --sim-bar-muted: #3b5560;
@@ -70,8 +70,9 @@ html.has-hinhin-sim-bar .vr-container {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 10px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--sim-bar-border);
   background: var(--sim-accent-soft);
@@ -114,10 +115,10 @@ html:root body:not(:has(.study-app,.flipped-app)):not(.lesson-reflection) .theme
   inset: auto !important;
   top: auto !important;
   right: auto !important;
-  width: 30px !important;
-  height: 28px !important;
-  min-width: 30px !important;
-  min-height: 28px !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
   padding: 0 !important;
   margin: 0 !important;
   display: inline-flex !important;
@@ -159,8 +160,8 @@ html:root body.simulation-library .theme-switch {
   align-items: center !important;
   justify-content: center !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08) !important;
-  top: 14px !important;
-  right: 14px !important;
+  top: max(14px, env(safe-area-inset-top)) !important;
+  right: max(14px, env(safe-area-inset-right)) !important;
 }
 
 /* Neutralize ui-theme.css:1468-1471 flattening rules on simulation Hub for crisp light/dark WCAG AA contrast */

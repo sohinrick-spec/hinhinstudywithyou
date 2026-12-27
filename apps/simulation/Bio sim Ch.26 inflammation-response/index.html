@@ -35,7 +35,7 @@
                         <input id="anti-slider" type="range" min="0" max="100" step="5" value="0">
                     </div>
                     <div class="histamine-meter">
-                        <span>肥大細胞釋放組織胺 (Histamine)</span>
+                        <span>有效組織胺受體效應 (H₁)</span>
                         <b id="hist-val">60%</b>
                         <div class="meter-track"><div id="hist-bar" class="meter-fill"></div></div>
                     </div>
@@ -53,7 +53,7 @@
                     <p id="stage-desc">肥大細胞偵測細菌／組織損傷後釋放組織胺，同步引發小動脈舒張（紅、熱）、微血管通透性上升（腫、痛）及吞噬細胞穿出血管壁。</p>
                     <div class="mechanism-box">
                         <h3>當前分支與吞噬狀態</h3>
-                        <p id="mechanism-desc">--</p>
+                        <ul id="mechanism-desc"></ul>
                     </div>
                 </div>
             </div>
@@ -300,7 +300,11 @@
                     <!-- Clear High-Contrast Labels (WCAG AA in both light & dark modes) -->
                     <g pointer-events="none" font-family="Noto Sans TC, Outfit, sans-serif">
                         <text class="viz-lbl-epi" x="18" y="30" font-size="12" font-weight="700">表皮 (Epidermis)</text>
-                        <text class="viz-lbl-tissue" x="20" y="280" font-size="14" font-weight="700">組織 (Tissue)</text>
+                        <text class="viz-lbl-tissue" x="20" y="256" font-size="14" font-weight="700">組織 (Tissue)</text>
+                        <g id="arteriole-indicator" opacity="1">
+                            <rect x="12" y="276" width="186" height="22" rx="11" fill="rgba(185,28,28,0.88)" stroke="#fca5a5" stroke-width="1" />
+                            <text id="arteriole-text" x="105" y="291" text-anchor="middle" font-size="11" font-weight="700" fill="#fef2f2">小動脈擴張 → 微血管血流量↑</text>
+                        </g>
                         <text class="viz-lbl-vessel" x="20" y="354" font-size="14" font-weight="700">血管 (Blood Vessel)</text>
                         <text class="viz-lbl-nerve" x="424" y="204" font-size="13.5" font-weight="700">神經 (Nerve)</text>
                         <text class="viz-lbl-mast" x="326" y="244" text-anchor="middle" font-size="11" font-weight="700">肥大細胞</text>

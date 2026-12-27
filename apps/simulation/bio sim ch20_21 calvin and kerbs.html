@@ -97,8 +97,20 @@ html.dark #canvasWrap {background:radial-gradient(circle at 50% 42%,#152935 0%,#
 html.dark canvas#simCanvas {box-shadow:0 18px 44px -12px rgba(0,0,0,.62),0 0 0 1px rgba(125,211,252,.18)}
 html.dark #carbonCalc {color:#86efac !important}
 html.dark #limitBox {background:#2a2515 !important;border-color:#854d0e !important;color:#fef08a !important}
+.log-exp{color:#475569}.log-obs{color:#166534}.pexp{color:#64748b;font-size:12px}.r-loc{color:#64748b}.warn-ink{color:#dc2626}
+html.dark .log-exp{color:#b6cbd2}html.dark .log-obs{color:#86efac}html.dark .pexp{color:#a8c0c8}html.dark .r-loc{color:#a8c0c8}html.dark .warn-ink{color:#f87171}
+html.dark .text-gray-500,html.dark .text-gray-400{color:#a8c0c8 !important}
 html.has-hinhin-sim-bar body {height:100vh}
 html:not(.dark) .hint {color:#506379}
+@media (max-width:768px){
+  html,body{height:auto !important;overflow:auto !important}
+  header>div{flex-wrap:wrap}
+  header>div>div{flex-wrap:wrap}
+  main{flex-direction:column !important}
+  #canvasWrap{min-height:280px}
+  #sidebar{width:100% !important;border-left:none !important;border-top:1px solid #cbd5e1}
+  #sidebar.collapsed{height:0;width:100% !important}
+}
 </style>
 </head>
 <body class="flex flex-col">
@@ -456,14 +468,16 @@ function respV(){
   const sB=Math.min(1,Math.max(i.oligomycin,i.inh_etc));
   const o2Gate=mm(i.o2,.12);
   const nadAvail=Math.max(.08,1-.88*x('nadh')); // NAD+ conservation gate
-  // When O2 ~ 0, Link reaction & Krebs halt while anaerobic fermentation regenerates NAD+ for glycolysis!
-  const isAnaerobic=i.o2<.08;
-  const fermRate=isAnaerobic?0.95*mm(x('pyruvate'),.2)*(1-i.inh_glyco):0;
-  return {gs,isAnaerobic,v:{
-    glycolysis:1.20*mm(x('glucose'),.30)*(1-i.inh_glyco)*(isAnaerobic?0.75:nadAvail+.15),
-    link:isAnaerobic?0:1.05*mm(x('pyruvate'),.28)*o2Gate*nadAvail,
-    krebsForm:isAnaerobic?0:1.15*mm(x('acetylCoA'),.25)*mm(x('succinate'),.28)*(1-i.inh_krebs)*o2Gate,
-    krebsOx:isAnaerobic?0:1.15*mm(x('citrate'),.28)*(1-i.inh_krebs)*o2Gate*nadAvail,
+  // Smooth anaerobic transition as O2 falls below 0.18 toward 0
+  const anaerFrac=clamp((.18-i.o2)/.16,0,1);
+  const aerGate=1-anaerFrac;
+  const isAnaerobic=anaerFrac>.5;
+  const fermRate=anaerFrac*.60*mm(x('pyruvate'),.2)*(1-i.inh_glyco);
+  return {gs,isAnaerobic,anaerFrac,v:{
+    glycolysis:1.20*mm(x('glucose'),.30)*(1-i.inh_glyco)*(aerGate*(nadAvail+.15)+anaerFrac*.85),
+    link:1.05*mm(x('pyruvate'),.28)*o2Gate*aerGate*nadAvail,
+    krebsForm:1.15*mm(x('acetylCoA'),.25)*mm(x('succinate'),.28)*(1-i.inh_krebs)*o2Gate*aerGate,
+    krebsOx:1.15*mm(x('citrate'),.28)*(1-i.inh_krebs)*o2Gate*aerGate*nadAvail,
     etc:1.60*(1-eB)*mm(.9*x('nadh')+.6*x('fadh2'),.35)*o2Gate,
     chemi:1.45*(1-sB)*mm(x('h_gradient'),.28),
     ferm:fermRate}};
@@ -474,15 +488,15 @@ function updateResp(dt){
   const {gs,isAnaerobic,v}=respV(),on=k=>isSimultaneous||S.steps[S.currentStep]===k;
   for(const k in v) S.rates[k]=on(k)?v[k]:0;
   const r=S.rates,x=k=>p[k]/100,sup=on('glycolysis')?1:0;
-  const ferm=v.ferm||0;
+  const ferm=isSimultaneous?(v.ferm||0):0;
   const fermMode=document.getElementById('fermModeSelect')?.value||'lactic';
   p.glucose+=(c.glucose*2.10*gs*sup*(1-x('glucose'))-.90*r.glycolysis)*dt;
   p.pyruvate+=(c.pyruvate*1.70*r.glycolysis*(1-x('pyruvate'))-(.95*r.link+.65*ferm))*dt;
   p.acetylCoA+=(c.acetylCoA*1.60*r.link*(1-x('acetylCoA'))-.95*r.krebsForm)*dt;
   p.citrate+=(c.citrate*1.70*r.krebsForm*(1-x('citrate'))-.95*r.krebsOx)*dt;
   p.succinate+=(c.succinate*1.70*r.krebsOx*(1-x('succinate'))-.95*r.krebsForm)*dt;
-  // Fermentation re-oxidizes NADH -> NAD+ so glycolysis keeps yielding 2 ATP!
-  p.nadh+=(c.nadh*(.45*r.glycolysis+.50*r.link+.95*r.krebsOx)*(1-x('nadh'))-(.90*r.etc+.55*ferm+.03*x('nadh')))*dt;
+  // When ETC stalls, NADH accumulates; fermentation partially re-oxidizes NADH -> NAD+
+  p.nadh+=(c.nadh*(.45*r.glycolysis+.50*r.link+.95*r.krebsOx)*(1-x('nadh'))-(.90*r.etc+.22*ferm+.03*x('nadh')))*dt;
   p.fadh2+=(c.fadh2*.50*r.krebsOx*(1-x('fadh2'))-(.50*r.etc+.02*x('fadh2')))*dt;
   p.h_gradient+=(c.h_gradient*1.70*r.etc*(1-x('h_gradient'))-(1.00*r.chemi+.06*x('h_gradient')))*dt;
   p.atp+=(c.atp*(1.80*r.chemi+.30*r.glycolysis+.18*r.krebsOx)*(1-x('atp'))-.62*x('atp'))*dt;
@@ -1338,7 +1352,10 @@ const PERTURB={
  resp:[
   {label:'葡萄糖脈衝 ＋40%',icon:'atom',expect:'丙酮酸鹽▲ → 乙醯輔酶A▲ → NADH▲ → H⁺梯度▲ → ATP▲',
    run:()=>state.resp.pulse.glucose=.4},
-  {label:'突然缺氧（O₂ → 0）',icon:'droplet',expect:'電子傳遞停 → NADH▲堆積、H⁺梯度▼、ATP▼、CO₂ 停止增加',
+  {label:'突然缺氧（O₂ → 0）',icon:'droplet',
+   expect:()=>document.getElementById('fermModeSelect')?.value==='ethanol'
+     ?'電子傳遞停 → NADH▲堆積（發酵僅部分舒緩）、H⁺梯度▼、ATP▼；乙醇發酵仍產生少量 CO₂'
+     :'電子傳遞停 → NADH▲堆積（發酵僅部分舒緩）、H⁺梯度▼、ATP▼、CO₂ 停止增加',
    run:()=>setSlider('o2',0,state.resp.inputs,'o2')},
   {label:'注入 NADH ＋40',icon:'bolt',expect:'電子傳遞▲ → H⁺梯度▲ → ATP▲；但氧化脫羧被 NADH 回饋抑制',
    run:()=>state.resp.pools.nadh=clamp(state.resp.pools.nadh+40)},
@@ -1368,8 +1385,8 @@ function endObs(){
 function renderLog(){
   const el=document.getElementById('eventLog');
   el.innerHTML=logs.length?logs.map(l=>`<div class="logitem"><b>${l.time}</b> ${l.label}<br>
-   <span style="color:#475569">預測：${l.expect}</span><br>
-   <span style="color:#166534">實測：${l.obsd}</span></div>`).join('')
+   <span class="log-exp">預測：${l.expect}</span><br>
+   <span class="log-obs">實測：${l.obsd}</span></div>`).join('')
    :'<p class="hint">尚無紀錄，試試「擾動實驗室」。</p>';
 }
 
@@ -1417,11 +1434,15 @@ function renderLoc(){
 }
 function renderPerturb(){
   const el=document.getElementById('perturbList');
-  el.innerHTML=PERTURB[activeTab].map((p,i)=>`<button class="pbtn" data-i="${i}">
+  el.innerHTML=PERTURB[activeTab].map((p,i)=>{
+    const exp=typeof p.expect==='function'?p.expect():p.expect;
+    return `<button class="pbtn" data-i="${i}">
     ${ico(p.icon,'ico','#7c3aed',2)}<span><b>${p.label}</b><br>
-    <span style="color:#64748b;font-size:12px">預測：${p.expect}</span></span></button>`).join('');
+    <span class="pexp">預測：${exp}</span></span></button>`;}).join('');
   el.querySelectorAll('.pbtn').forEach(b=>b.onclick=()=>{
-    const c=PERTURB[activeTab][+b.dataset.i];c.run();startObs(c.label,c.expect);});
+    const c=PERTURB[activeTab][+b.dataset.i];
+    const exp=typeof c.expect==='function'?c.expect():c.expect;
+    c.run();startObs(c.label,exp);});
 }
 const STEPTXT={
  photo:[
@@ -1489,7 +1510,7 @@ function renderCarbon(){
      • 連繫反應：2 × 3C → 2 × 2C 乙醯輔酶A + <b>2 CO₂</b> + 2 NADH<br>
      • 克雷伯氏 (×2圈)：2×2C → <b>4 CO₂</b> + 6 NADH + 2 <b>FADH₂</b> + <b>2 ATP</b> (基質磷酸化)<br>
      • 總碳：6C 葡萄糖 → <b>6 CO₂</b>（O₂ 為最終電子受體）<br>
-     • 無氧模式：${isAnaerobic?'<b style="color:#dc2626">進行中</b>':'待機'}（${fermMode==='ethanol'?'乙醇 + CO₂ + 再生 NAD⁺':'乳酸 + 再生 NAD⁺'}）`;
+     • 無氧模式：${isAnaerobic?'<b class="warn-ink">進行中</b>':'待機'}（${fermMode==='ethanol'?'乙醇 + CO₂ + 再生 NAD⁺':'乳酸 + 再生 NAD⁺'}）`;
   }
 }
 
@@ -1519,8 +1540,8 @@ function updateChart(){
   const R=state[activeTab].rates,M=RXN[activeTab];
   document.getElementById('rateReadout').innerHTML=Object.keys(R).map(k=>{
     const on=R[k]>.04;
-    return `<div class="rounded-lg px-2 py-1 text-[12px]" style="background:${M[k].color}14;border-left:3px solid ${M[k].color}">
-     <b>${M[k].name}</b><br><span class="text-[12px] text-gray-500">${M[k].loc}</span><br>
+    return `<div class="rounded-lg px-2 py-1 text-[12px]" style="background:${M[k].color}22;border-left:3px solid ${M[k].color}">
+     <b>${M[k].name}</b><br><span class="text-[12px] r-loc">${M[k].loc}</span><br>
      <span style="font-family:monospace">${R[k].toFixed(2)}</span> <span class="${on?'up':'eq'}">${on?'●':'○'}</span></div>`;
   }).join('');
   if(chartView==='sat')drawSat();
@@ -1534,12 +1555,13 @@ function initSat(){
 function drawSat(){
   if(!satC)return;
   const c=satC.getContext('2d'),Wd=satW,Ht=satH;
+  const dk=document.documentElement.classList.contains('dark');
   c.setTransform(satC.width/satW,0,0,satC.width/satW,0,0);
-  c.clearRect(0,0,Wd,Ht);c.fillStyle='#f9fafb';c.fillRect(0,0,Wd,Ht);
+  c.clearRect(0,0,Wd,Ht);c.fillStyle=dk?'#0f1c24':'#f9fafb';c.fillRect(0,0,Wd,Ht);
   const pad={l:30,r:10,t:10,b:22},gw=Math.max(20,Wd-pad.l-pad.r),gh=Math.max(20,Ht-pad.t-pad.b);
-  c.strokeStyle='#cbd5e0';c.lineWidth=1;c.beginPath();
+  c.strokeStyle=dk?'#476475':'#cbd5e0';c.lineWidth=1;c.beginPath();
   c.moveTo(pad.l,pad.t);c.lineTo(pad.l,pad.t+gh);c.lineTo(pad.l+gw,pad.t+gh);c.stroke();
-  c.fillStyle='#718096';c.font='10px sans-serif';c.textAlign='center';
+  c.fillStyle=dk?'#b6cbd2':'#718096';c.font='10px sans-serif';c.textAlign='center';
   c.fillText(activeTab==='photo'?'光強度 →':'葡萄糖供應 →',pad.l+gw/2,Ht-4);
   c.textAlign='right';c.fillText('速率',pad.l-3,pad.t+gh/2);
   const inh=activeTab==='photo'
@@ -1646,7 +1668,7 @@ function frame(){
   anim++;occ=[];hotspots=[];
   scaleUI();
   ctx.save();ctx.setTransform(1,0,0,1,0,0);
-  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();
+  ctx.fillStyle=document.documentElement.classList.contains('dark')?'#0f1d27':'#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();
   if(!isSimultaneous){const S=state[activeTab];S.timer+=speed;
     if(autoStep&&S.timer>260){step(1);}}
   activeTab==='photo'?updatePhoto(speed):updateResp(speed);
@@ -1774,6 +1796,7 @@ function switchTab(t){
   document.getElementById('obsToast').classList.add('hidden');
   renderLegend();renderPerturb();renderCoupling();renderLoc();renderStep();renderStatus();renderCarbon();
   if(showChart){buildChart();if(chartView==='sat')drawSat();}}
+document.getElementById('fermModeSelect')?.addEventListener('change',()=>{renderPerturb();renderCarbon();});
 document.getElementById('tab-photo').onclick=()=>switchTab('photo');
 document.getElementById('tab-resp').onclick=()=>switchTab('resp');
 

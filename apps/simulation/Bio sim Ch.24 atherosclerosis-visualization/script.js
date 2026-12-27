@@ -53,6 +53,9 @@ let stage = 'normal';
 let targetPlaqueH = 0;
 let currentPlaqueH = 0;
 let clotFormed = false;
+let thrombusTimer = null;
+let thrombusBaseTop = INTIMA_TOP_Y;
+let lastTs = 0;
 let pulseT = 0;
 let cells = [];
 
@@ -103,15 +106,15 @@ class RBC {
         this.tiltSeed = Math.random() * Math.PI * 2;
         this.stopped = false;
     }
-    update() {
+    update(scale = 1) {
         const b = getLumenBoundsAt(this.x);
-        const areaRatio = b.h / LUMEN_FULL_H; // continuity: A1*v1 = A2*v2
-        let vMult = 1 / Math.max(0.22, areaRatio);
+        const areaRatio = Math.pow(b.h / LUMEN_FULL_H, 2); // cylindrical artery: A2/A1 = (d2/d1)^2
+        let vMult = Math.min(8, 1 / Math.max(0.125, areaRatio));
         // Thrombosis severely impedes downstream flow unless stented
         if (clotFormed && !chkStent.checked) {
             if (this.x > 330 && this.x < 465) {
                 vMult *= 0.14;
-                if (this.frac > 0.15 && this.frac < 0.72) this.stopped = Math.random() < 0.06 || this.stopped;
+                if (this.frac > 0.15 && this.frac < 0.72) this.stopped = Math.random() < 0.06 * scale || this.stopped;
             } else if (this.x <= 330) {
                 vMult *= 0.32;
             } else {
@@ -122,7 +125,7 @@ class RBC {
         }
 
         const exBoost = 1 + (+slEx.value / 100) * 0.65;
-        if (!this.stopped) this.x += this.baseSpeed * vMult * exBoost;
+        if (!this.stopped) this.x += this.baseSpeed * vMult * exBoost * scale;
         if (this.x > VESSEL_W + 20) this.reset(false);
 
         const nb = getLumenBoundsAt(this.x);
@@ -190,8 +193,10 @@ function buildStent() {
 
 function buildThrombus() {
     thrombusGroup.innerHTML = '';
+    thrombusGroup.setAttribute('transform', 'translate(0,0)');
     const cx = 448;
     const b = getLumenBoundsAt(cx);
+    thrombusBaseTop = b.top;
     const cy = b.top + 8;
 
     // Subtle rupture crimson halo at exposed fibrous cap crack
@@ -265,7 +270,10 @@ function renderGeometry(h, pulsePx) {
         plaqueBotCore.setAttribute('d', `M${PLAQUE_X0},${botBase} Q${PLAQUE_MID},${botBase - ctrlBot} ${PLAQUE_X1},${botBase} Z`);
 
         const showCap = h > 30;
-        const capTopD = `M${PLAQUE_X0},${topBase + 2} Q${PLAQUE_MID},${topBase + ctrl - 2} ${PLAQUE_X1},${topBase + 2}`;
+        const broke = stage === 'thrombosis' && clotFormed && !chkStent.checked;
+        const capTopD = broke
+            ? `M${PLAQUE_X0},${topBase + 2} Q320,${topBase + ctrl * 0.9 - 2} 422,${topBase + h * 0.85 - 2} M476,${topBase + h * 0.82 - 2} Q550,${topBase + ctrl * 0.55 - 2} ${PLAQUE_X1},${topBase + 2}`
+            : `M${PLAQUE_X0},${topBase + 2} Q${PLAQUE_MID},${topBase + ctrl - 2} ${PLAQUE_X1},${topBase + 2}`;
         const capBotD = `M${PLAQUE_X0},${botBase - 2} Q${PLAQUE_MID},${botBase - ctrlBot + 2} ${PLAQUE_X1},${botBase - 2}`;
         plaqueTopCap.setAttribute('opacity', showCap ? '1' : '0');
         plaqueTopCapHi.setAttribute('opacity', showCap ? '1' : '0');
@@ -282,7 +290,6 @@ function renderGeometry(h, pulsePx) {
         foamBot.setAttribute('transform', `translate(0, ${(-Math.min(h * 0.12, 8)).toFixed(1)})`);
 
         // Endothelium curves OVER the plaque (proving plaque forms INSIDE tunica intima!)
-        const broke = stage === 'thrombosis' && clotFormed && !chkStent.checked;
         const topD = broke
             ? `M0,${topBase} L${PLAQUE_X0},${topBase} Q320,${topBase + ctrl * 0.9} 422,${topBase + h * 0.85} M476,${topBase + h * 0.82} Q550,${topBase + ctrl * 0.55} ${PLAQUE_X1},${topBase} L840,${topBase}`
             : `M0,${topBase} L${PLAQUE_X0},${topBase} Q${PLAQUE_MID},${topBase + ctrl} ${PLAQUE_X1},${topBase} L840,${topBase}`;
@@ -329,10 +336,11 @@ function updateHudAndText() {
     document.getElementById('v-htn').textContent = `${slHtn.value}%`;
     document.getElementById('v-ex').textContent = `${slEx.value}%`;
 
-    // Use targetPlaqueH so stent toggle immediately reflects restored A2/A1 lumen ratio & velocity
+    // Use targetPlaqueH so stent toggle immediately reflects restored circular A2/A1 lumen ratio & velocity
     const midH = Math.max(24, LUMEN_FULL_H - targetPlaqueH * 1.85);
-    const areaPct = Math.round((midH / LUMEN_FULL_H) * 100);
-    const velMult = (LUMEN_FULL_H / Math.max(24, midH)).toFixed(2);
+    const areaRatio = Math.pow(midH / LUMEN_FULL_H, 2);
+    const areaPct = Math.round(areaRatio * 100);
+    const velMult = Math.min(8, 1 / Math.max(0.125, areaRatio)).toFixed(2);
     const risk = getRiskFactor();
     const bp = Math.round(115 + risk * 40 + (100 - areaPct) * 0.55);
     const stiffText = (100 - areaPct) > 40 ? '動脈僵硬↓' : ((100 - areaPct) > 15 ? '彈性略降' : '高彈性');
@@ -374,7 +382,10 @@ function updateHudAndText() {
 }
 
 function setStage(next) {
+    if (thrombusTimer) { clearTimeout(thrombusTimer); thrombusTimer = null; }
     stage = next;
+    chkStent.disabled = (next === 'normal');
+    if (next === 'normal') chkStent.checked = false;
     Object.entries(buttons).forEach(([k, b]) => b.classList.toggle('active', k === next));
     targetPlaqueH = getEffectivePlaqueH();
     thrombusGroup.innerHTML = '';
@@ -382,7 +393,8 @@ function setStage(next) {
     thrombusGroup.setAttribute('opacity', '0');
 
     if (next === 'thrombosis' && !chkStent.checked) {
-        setTimeout(() => {
+        thrombusTimer = setTimeout(() => {
+            thrombusTimer = null;
             if (stage === 'thrombosis' && !chkStent.checked) {
                 clotFormed = true;
                 buildThrombus();
@@ -394,17 +406,24 @@ function setStage(next) {
     updateHudAndText();
 }
 
-function animate() {
+function animate(ts) {
+    const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.0167;
+    if (ts) lastTs = ts;
+    const scale = dt / 0.01667;
     targetPlaqueH = getEffectivePlaqueH();
-    currentPlaqueH += (targetPlaqueH - currentPlaqueH) * 0.08;
+    currentPlaqueH += (targetPlaqueH - currentPlaqueH) * (1 - Math.pow(0.92, scale));
     // Wall elasticity decreases as plaque grows
     const stiffFactor = Math.max(0.25, 1 - currentPlaqueH / 120);
-    pulseT += 0.055;
+    pulseT += 0.055 * scale;
     const pulsePx = Math.sin(pulseT) * 2.5 * stiffFactor;
 
     renderGeometry(currentPlaqueH, pulsePx);
+    if (clotFormed && !chkStent.checked) {
+        const dy = getLumenBoundsAt(448).top - thrombusBaseTop;
+        thrombusGroup.setAttribute('transform', `translate(0,${dy.toFixed(1)})`);
+    }
     updateFlowLines(pulseT * 18);
-    cells.forEach(c => c.update());
+    cells.forEach(c => c.update(scale));
     requestAnimationFrame(animate);
 }
 
@@ -416,9 +435,14 @@ for (let i = 0; i < 42; i++) cells.push(new RBC());
 Object.entries(buttons).forEach(([k, b]) => b.addEventListener('click', () => setStage(k)));
 [slLdl, slSmoke, slHtn, slEx].forEach(el => el.addEventListener('input', () => {
     targetPlaqueH = getEffectivePlaqueH();
+    if (clotFormed && !chkStent.checked) {
+        const dy = getLumenBoundsAt(448).top - thrombusBaseTop;
+        thrombusGroup.setAttribute('transform', `translate(0,${dy.toFixed(1)})`);
+    }
     updateHudAndText();
 }));
 chkStent.addEventListener('change', () => {
+    if (thrombusTimer) { clearTimeout(thrombusTimer); thrombusTimer = null; }
     if (chkStent.checked) {
         clotFormed = false;
         thrombusGroup.setAttribute('opacity', '0');
@@ -432,4 +456,4 @@ chkStent.addEventListener('change', () => {
 });
 
 setStage('normal');
-animate();
+requestAnimationFrame(animate);

@@ -53,7 +53,7 @@ aside>*+*,article>*+*,details p{margin-top:14px}
 .phase-pill{margin-left:auto;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap}
 .scrubber-wrap{display:flex;flex-direction:column;gap:5px}
 .scrubber-wrap input[type=range]{width:100%;margin:0;height:22px;cursor:pointer;accent-color:var(--c);background:transparent}
-.milestones{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.milestones{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
 .milestones button{border:0;background:transparent;padding:2px 6px;border-radius:7px;font-size:12px;font-weight:600;color:#51706b;white-space:nowrap}
 .milestones button:hover{background:var(--soft);color:var(--c)}
 .milestones button.active{background:var(--soft);color:var(--c);font-weight:700}
@@ -252,6 +252,7 @@ const CYCLE_PHASES = [
 ];
 
 // shortcut: analytical bell/exponential curves illustrate HKDSE trends (0–180 min) rather than a full multi-compartment ODE renal model
+const sc2Adh = (t) => 3.2 + 5.6 * (1 - Math.exp(-Math.max(0, t) / 42)) * Math.exp(-Math.max(0, t - 132) / 85);
 const SCENARIOS = [
   {
     name: '飲水 1 L',
@@ -299,8 +300,8 @@ const SCENARIOS = [
     name: '劇烈流汗',
     title: '劇烈流汗（失水失鹽）',
     osm: (t) => 290 + 9.0 * (1 - Math.exp(-t / 36)) * Math.exp(-Math.max(0, t - 125) / 85),
-    adh: (t) => 3.2 + 5.6 * (1 - Math.exp(-t / 42)) * Math.exp(-Math.max(0, t - 132) / 85),
-    ufr: (t) => 1.0 - 0.65 * (1 - Math.exp(-t / 48)),
+    adh: sc2Adh,
+    ufr: (t) => 1.0 - 0.65 * clamp((sc2Adh(Math.max(0, t - 20)) - 3.2) / 5.6, 0, 1),
     adhMark: 55,
     ufrMark: 85,
     adhLabel: 'ADH 持續升高',
@@ -1487,8 +1488,8 @@ function drawNephron(t, phys) {
   ctx.lineWidth = 1.2;
   ctx.stroke();
 
-  // Right-margin Medullary Osmolarity Scale Rail (x = 710..816)
-  const railX = 716, railTop = medTop + 20, railBot = medTop + bandH * 4 - 20;
+  // Right-margin Medullary Osmolarity Scale Rail (x = 710..816) — 300 mOsm/L sits at cortex-medulla border
+  const railX = 716, railTop = medTop, railBot = medTop + bandH * 4 - 16;
   const railGrad = ctx.createLinearGradient(0, railTop, 0, railBot);
   railGrad.addColorStop(0, t.scaleRail[0]);
   railGrad.addColorStop(0.35, t.scaleRail[1]);
@@ -1506,12 +1507,12 @@ function drawNephron(t, phys) {
   ctx.closePath();
   ctx.fill();
 
-  // Neatly spaced osmolarity tick labels on right margin
+  // Neatly spaced osmolarity tick labels on right margin (300 mOsm/L at cortex-medulla border y=180)
   ctx.font = `700 12px ${FONT_STACK}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   for (let b = 0; b < 4; b++) {
-    const by = medTop + b * bandH + bandH * 0.5;
+    const by = lerp(railTop, railBot - 8, b / 3);
     ctx.strokeStyle = t.blue;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -1526,15 +1527,27 @@ function drawNephron(t, phys) {
   if (state.showLabels) {
     drawPill(54, 36, '皮質', t.gold, t, 12.5);
     drawPill(54, 204, '髓質', t.gold, t, 12.5);
-    drawPill(754, 158, '髓質滲透壓梯度', t.blue, t, 11.5);
+    drawPill(754, 152, '髓質滲透壓梯度', t.blue, t, 11.5);
   }
 
-  // --- PERITUBULAR CAPILLARY / VASA RECTA (behind/beside tubules) ---
+  // --- PERITUBULAR CAPILLARY / VASA RECTA (red arterial -> blue venous gradient) ---
+  const vasaOuter = ctx.createLinearGradient(172, 0, 646, 0);
+  vasaOuter.addColorStop(0, t.redDeep);
+  vasaOuter.addColorStop(0.45, '#6b3e6e');
+  vasaOuter.addColorStop(1, t.veinDeep);
+  const vasaMid = ctx.createLinearGradient(172, 0, 646, 0);
+  vasaMid.addColorStop(0, t.red);
+  vasaMid.addColorStop(0.45, '#8c5ca6');
+  vasaMid.addColorStop(1, t.vein);
+  const vasaInner = ctx.createLinearGradient(172, 0, 646, 0);
+  vasaInner.addColorStop(0, t.redLight);
+  vasaInner.addColorStop(0.45, '#c4a0d8');
+  vasaInner.addColorStop(1, t.dark ? '#6bb2f2' : '#7ec2f4');
   drawTubePath(
     NEPHRON_VASA.pts,
-    t.veinDeep,
-    t.vein,
-    t.dark ? '#6bb2f2' : '#7ec2f4',
+    vasaOuter,
+    vasaMid,
+    vasaInner,
     11
   );
 
@@ -1566,6 +1579,28 @@ function drawNephron(t, phys) {
     ctx.beginPath();
     ctx.arc(ix, iy, 3.2, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
+  }
+
+  // Descending limb osmotic water-efflux arrows (permeable to water)
+  for (let i = 0; i < 3; i++) {
+    const dy = 248 + i * 44;
+    const wU = (tm * 0.55 + i * 0.33) % 1;
+    ctx.save();
+    ctx.strokeStyle = t.blue;
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.moveTo(327, dy);
+    ctx.lineTo(293, dy);
+    ctx.stroke();
+    ctx.fillStyle = t.blue;
+    ctx.beginPath();
+    ctx.moveTo(291, dy);
+    ctx.lineTo(298, dy - 3.5);
+    ctx.lineTo(298, dy + 3.5);
+    ctx.closePath();
+    ctx.fill();
+    drawWaterMolecule(lerp(325, 295, wU), dy, 3.1, Math.sin(wU * Math.PI));
     ctx.restore();
   }
 
@@ -1716,8 +1751,9 @@ function drawNephron(t, phys) {
   drawLeaderPin(148, 156, 154, 224, '鮑曼氏囊', t.gold, t, 11.5);
   drawLeaderPin(268, 88, 276, 38, '近曲小管', t.gold, t, 11.5);
   drawLeaderPin(468, 96, 466, 38, '遠曲小管', t.gold, t, 11.5);
-  drawLeaderPin(336, 344, 212, 344, '亨利氏套', t.gold, t, 11.5);
-  drawLeaderPin(418, 286, 492, 286, '主動運出 Na⁺/Cl⁻', t.amber, t, 11);
+  drawLeaderPin(336, 368, 212, 368, '亨利氏套', t.gold, t, 11.5);
+  drawLeaderPin(292, 292, 212, 292, '降支：透水（滲透出水）', t.blue, t, 10.5);
+  drawLeaderPin(418, 286, 496, 286, '升支：運出 Na⁺/Cl⁻（不透水）', t.amber, t, 10.5);
   drawLeaderPin(574, 72, 648, 38, '集尿管', t.gold, t, 11.5);
   drawLeaderPin(648, 134, 748, 96, '圍管微血管', t.vein, t, 11.5);
   drawLeaderPin(586, 386, 492, 386, `水重吸收 (${Math.round(adh * 100)}%)`, t.blue, t, 11.5);
@@ -2579,8 +2615,8 @@ function updateHUD(phys) {
     pill.textContent = `${phys.phaseTitle} · ${Math.round(state.cyclePos * 100)}%`;
     msBtns.forEach((b, i) => b.classList.toggle('active', i === phys.phaseIndex));
   } else {
-    if (document.activeElement !== scrub) scrub.value = String(Math.round(phys.adh * 1000));
-    pill.textContent = `手動模式 · ADH ${Math.round(phys.adh * 100)}%`;
+    if (document.activeElement !== scrub) scrub.value = String(Math.round(((state.balance + 1) / 2) * 1000));
+    pill.textContent = `手動模式 · 平衡 ${state.balance >= 0 ? '+' : ''}${state.balance.toFixed(2)} · ADH ${Math.round(phys.adh * 100)}%`;
     msBtns.forEach((b) => b.classList.remove('active'));
   }
 
@@ -2606,7 +2642,7 @@ function updateHUD(phys) {
 
   const extraCause = (phys.alcohol ? '酒精抑制垂體後葉釋放 ADH，減少水通道蛋白嵌入，令水分流失增加。' : '')
     + (phys.coffee ? '咖啡因在此模型具輕微利尿作用，使尿量略增。' : '');
-  $('reason').textContent = `${extraCause}當血液水勢偏低時，下丘腦滲透感受器偵測變化並促使垂體後葉釋放更多 ADH；ADH 經血液到達集尿管並結合 V2 受體，促使含水通道蛋白（AQP2）的囊泡移向並融合於頂端細胞膜，水分藉髓質滲透壓梯度經滲透作用大量重吸收回血液，令血液水勢回升。`;
+  $('reason').textContent = `${extraCause}當血液水勢偏低時，下丘腦滲透感受器偵測變化，ADH 由下丘腦合成、垂體後葉貯存及釋放至血液；ADH 到達集尿管並結合 V2 受體後，透過細胞內 cAMP 第二信使途徑促使含水通道蛋白（AQP2）的囊泡移向並融合於頂端細胞膜，水分藉髓質滲透壓梯度經滲透作用大量重吸收回血液，令血液水勢回升。`;
 
   const tabHints = [
     '觀察紫光 ADH 結合右側 V2 受體後，胞內水通道蛋白囊泡滑向並嵌入左側頂端膜，讓藍色水分子穿過細胞重吸收至高滲組織液與圍管微血管。',
@@ -2741,9 +2777,10 @@ $('scrubber').addEventListener('input', (e) => {
   const frac = Number(e.target.value) / 1000;
   if (state.tab === 3) {
     state.chartTime = frac * 180;
-  } else {
-    state.autoCycle = true;
+  } else if (state.autoCycle) {
     state.cyclePos = frac >= 1 ? 0.999 : frac;
+  } else {
+    state.balance = clamp(frac * 2 - 1, -1, 1);
   }
   state.hudDirty = true;
 });

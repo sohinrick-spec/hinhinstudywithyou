@@ -56,7 +56,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .item .itxt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
 .item .nm{font-size:14px;min-width:0;overflow-wrap:anywhere}
 .item .en{font-family:var(--mono);font-size:11px;color:var(--muted);overflow-wrap:anywhere}
-#pathwayBar{position:absolute;left:50%;bottom:38px;transform:translateX(-50%);z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:min(94vw,820px);padding:8px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+#pathwayBar{position:absolute;left:calc(268px + (100% - 268px - 376px) / 2);bottom:38px;transform:translateX(-50%);z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:min(calc(100% - 268px - 376px - 24px),820px);padding:8px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.22)}
 #pathwayBar[hidden]{display:none!important}
 .pw-steps{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .pw-step{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:4px 9px;font-size:12px;cursor:pointer;white-space:nowrap}
@@ -110,6 +110,7 @@ table.cmp td.n{color:#ff9d8a}
   .item .en{display:none}
   .item .nm{font-size:13px;white-space:nowrap}
   #card{top:calc(var(--chipTop,74px) + 48px);width:330px;max-height:calc(100% - var(--chipTop,74px) - 96px)}
+  #pathwayBar{left:calc((100% - 346px) / 2);max-width:calc(100% - 346px - 24px)}
 }
 @media (max-width:860px){
   .brand h1{font-size:18px}
@@ -117,6 +118,7 @@ table.cmp td.n{color:#ff9d8a}
   .tog,.plain{padding:6px 9px;font-size:12px}
   .seg button{padding:5px 9px;font-size:12px}
   #card{left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:42%;padding:14px 16px 12px}
+  #pathwayBar{left:12px;right:12px;transform:none;max-width:none;bottom:calc(20px + var(--cardH,0px))}
   #card.min{max-height:none}
   #card.min .body{display:none}
   #card h2{font-size:22px}
@@ -179,7 +181,7 @@ html.has-hinhin-sim-bar .bar { padding-inline-end:0 }
   <header class="bar">
     <div class="brand">
       <h1>3D 細胞構造圖鑑</h1>
-      <p>真核細胞剖面模型・點選胞器看功能</p>
+      <p>真核細胞剖面模型・點選細胞器看功能</p>
     </div>
     <div class="ctrl">
       <div class="seg" role="group" aria-label="細胞種類">
@@ -197,7 +199,7 @@ html.has-hinhin-sim-bar .bar { padding-inline-end:0 }
   <section id="card" aria-live="polite"></section>
   <div id="pathwayBar" hidden aria-label="分泌路徑步驟導覽"></div>
   <div id="tip" hidden></div>
-  <p class="hint">拖曳旋轉・滾輪或雙指縮放・點選胞器</p>
+  <p class="hint">拖曳旋轉・滾輪或雙指縮放・點選細胞器</p>
   <div id="loading">正在組裝細胞…</div>
 </div>
 
@@ -2495,8 +2497,8 @@ const DATA = {
       "膜上嵌著各種蛋白質（模型中的膠囊與環狀通道），有些外側還接著醣鏈；膜中也含有膽固醇。",
       "有機分子、離子、水與氧氣經由細胞膜進入細胞；二氧化碳、氨等廢物也從這裡離開。"]},
   cytoplasm:{n:"細胞質",en:"Cytoplasm",c:"#9cc6ff",g:"邊界與基質",a:"有",p:"有",
-    lead:"細胞膜與核膜之間的整個區域，胞器都懸浮在其中。",
-    pts:["由膠狀的細胞質液、細胞骨架與各種胞器組成。",
+    lead:"細胞膜與核膜之間的整個區域，細胞器都懸浮在其中。",
+    pts:["由膠狀的細胞質液、細胞骨架與各種細胞器組成。",
       "模型中漂浮的細小光點代表細胞質液裡的分子（示意）。"]},
   wall:{n:"細胞壁",en:"Cell wall",c:"#9ccc7c",g:"邊界與基質",a:"沒有",p:"有",
     lead:"細胞膜外堅硬的外殼，保護、支撐細胞並維持形狀。",
@@ -2524,26 +2526,26 @@ const DATA = {
   ribosome:{n:"核糖體",en:"Ribosome",c:"#e0558a",g:"蛋白質生產與運輸",a:"有",p:"有",
     lead:"合成蛋白質的地方。",
     pts:["由 RNA 與蛋白質組成，分成大、小兩個次單元（模型中每顆核糖體都是一大一小兩顆球）。",
-      "有的游離在細胞質中，有的好幾顆串在一起（多核糖體），有的附著在粗糙內質網或核膜外膜朝向細胞質的一側（不會附著在細胞膜上）。",
-      "粗糙內質網表面的顆粒感，就是附著在上面的核糖體。"]},
-  roughER:{n:"粗糙內質網",en:"Rough ER",c:"#4f9be8",g:"蛋白質生產與運輸",a:"有",p:"有",also:["ribosome"],
+      "有的游離在細胞質中，有的好幾顆串在一起（多核糖體），有的附著在粗面內質網或核膜外膜朝向細胞質的一側（不會附著在細胞膜上）。",
+      "粗面內質網表面的顆粒感，就是附著在上面的核糖體。"]},
+  roughER:{n:"粗面內質網",en:"Rough ER",c:"#4f9be8",g:"蛋白質生產與運輸",a:"有",p:"有",also:["ribosome"],
     lead:"表面布滿核糖體，負責摺疊、修飾剛合成的蛋白質。",
     pts:["內質網是一套互相連通的膜囊與管道，內部空間稱為內腔，膜和核膜相連。",
       "核糖體合成的蛋白質進入內腔後被修飾，之後送進膜裡或分泌到細胞外。",
-      "粗糙內質網也會合成磷脂。大量分泌蛋白質的細胞（例如肝細胞）粗糙內質網特別多。"]},
-  smoothER:{n:"平滑內質網",en:"Smooth ER",c:"#6fd6c4",g:"蛋白質生產與運輸",a:"有",p:"有",
+      "粗面內質網也會合成磷脂。大量分泌蛋白質的細胞（例如肝細胞）粗面內質網特別多。"]},
+  smoothER:{n:"光面內質網",en:"Smooth ER",c:"#6fd6c4",g:"蛋白質生產與運輸",a:"有",p:"有",
     lead:"表面幾乎沒有核糖體，負責合成脂質、解毒和儲存鈣離子。",
     pts:["合成醣類、脂質和類固醇激素。",
       "分解藥物與毒物，進行解毒。",
-      "儲存鈣離子。肌肉細胞裡的平滑內質網稱為肌質網，儲存肌肉收縮需要的鈣離子。"]},
+      "儲存鈣離子。肌肉細胞裡的光面內質網稱為肌質網，儲存肌肉收縮需要的鈣離子。"]},
   golgi:{n:"高爾基體",en:"Golgi apparatus",c:"#f6b24a",g:"蛋白質生產與運輸",a:"有",p:"有",also:["vesicle"],
     lead:"細胞的物流中心：分類、標記、包裝並運送蛋白質與脂質。",
     pts:["由一疊扁平的膜囊組成。",
       "靠近內質網的一面稱為順面，接收運輸囊泡；另一面稱為反面，送出包裝好的分泌囊泡。模型中顏色由淺黃（順面）漸變到橘（反面）。",
       "加工方式包括接上短的醣鏈、加上磷酸基當作標籤。植物細胞的高爾基體還會合成一部分細胞壁的多醣。"]},
   vesicle:{n:"囊泡",en:"Vesicle",c:"#ffcf70",g:"蛋白質生產與運輸",a:"有",p:"有",
-    lead:"在胞器之間運送物質的小膜囊。",
-    pts:["囊泡的膜可以和其他膜融合，把內容物送進胞器，或釋放到細胞外。",
+    lead:"在細胞器之間運送物質的小膜囊。",
+    pts:["囊泡的膜可以和其他膜融合，把內容物送進細胞器，或釋放到細胞外。",
       "模型中移動的金色小球正在演示運輸路線：內質網 → 高爾基體順面，高爾基體反面 → 細胞膜。"]},
   mito:{n:"線粒體",en:"Mitochondrion",c:"#ff8a5c",g:"能量轉換",a:"有",p:"有",
     lead:"進行細胞呼吸，製造細胞能使用的 ATP。",
@@ -2553,7 +2555,7 @@ const DATA = {
       "需要大量能量的肌肉細胞，線粒體特別多。"]},
   chloro:{n:"葉綠體",en:"Chloroplast",c:"#3fae55",g:"能量轉換",a:"沒有",p:"有",
     lead:"進行光合作用，把光能轉成儲存在醣類裡的化學能。",
-    pts:["有內、外兩層膜。內膜裡有許多扁平的膜囊，稱為類囊體，一疊一疊堆成葉綠餅。",
+    pts:["有內、外兩層膜。內膜裡有許多扁平的膜囊，稱為類囊體，一疊一疊堆成基粒。",
       "類囊體膜上有葉綠素，進行光反應；包圍類囊體的液體稱為基質，醣類在這裡合成。",
       "和線粒體一樣，葉綠體也有自己的 DNA 和核糖體。",
       "模型中的葉綠體會繞著中央液泡緩慢移動，示意植物細胞的細胞質流動。"]},
@@ -2564,14 +2566,14 @@ const DATA = {
       "液泡內的酵素也能分解大分子，在植物細胞中承擔類似溶酶體的工作。",
       "註：動物細胞也可有細小而暫時的液泡（如食物泡），但不會有成熟植物細胞那樣的大型中央液泡。"]},
   lysosome:{n:"溶酶體",en:"Lysosome",c:"#3ccf9c",g:"分解與儲存",a:"有",p:"通常沒有",
-    lead:"動物細胞的回收處理站，分解大分子和老舊胞器。",
-    pts:["內含水解酶，可分解蛋白質、多醣、脂質、核酸，甚至衰老的胞器。",
+    lead:"動物細胞的回收處理站，分解大分子和老舊細胞器。",
+    pts:["內含水解酶，可分解蛋白質、多醣、脂質、核酸，甚至衰老的細胞器。",
       "這些酵素要在比細胞質更酸的環境才能作用，所以溶酶體內部比較酸。",
       "巨噬細胞吞入細菌後，就由溶酶體把它摧毀。",
       "植物細胞通常沒有獨立的溶酶體，分解工作由液泡負責。"]},
-  peroxisome:{n:"過氧化體",en:"Peroxisome",c:"#b7e35a",g:"分解與儲存",a:"有",p:"有",
-    lead:"單層膜的小圓胞器，負責氧化分解與解毒。",
-    pts:["進行氧化反應，分解脂肪酸和胺基酸，也能分解毒物；肝細胞的過氧化體會協助分解酒精。",
+  peroxisome:{n:"過氧化物酶體",en:"Peroxisome",c:"#b7e35a",g:"分解與儲存",a:"有",p:"有",
+    lead:"單層膜的小圓細胞器，負責氧化分解與解毒。",
+    pts:["進行氧化反應，分解脂肪酸和胺基酸，也能分解毒物；肝細胞的過氧化物酶體會協助分解酒精。",
       "反應會產生過氧化氫（H₂O₂），再由酵素分解成水和氧氣。"]},
   microtubule:{n:"微管",en:"Microtubule",c:"#9be37a",g:"細胞骨架與分裂",a:"有",p:"有",
     lead:"細胞骨架中最粗的纖維，是一根根中空的管子。",
@@ -2584,11 +2586,11 @@ const DATA = {
       "能快速組裝和拆解，讓細胞改變形狀、移動。",
       "和肌凝蛋白一起作用，帶動肌肉收縮和細胞質流動。",
       "模型中緊貼細胞膜內側的紅色短纖維，就是微絲交織成的網。"]},
-  ifil:{n:"中間絲",en:"Intermediate filament",c:"#6ea8ff",g:"細胞骨架與分裂",a:"有",p:"—",
+  ifil:{n:"中間纖維",en:"Intermediate filament",c:"#6ea8ff",g:"細胞骨架與分裂",a:"有",p:"—",
     lead:"粗細介於微絲和微管之間，像細胞內的鋼索。",
     pts:["直徑約 10 nm（8–10 nm），由好幾股纖維狀蛋白交纏而成，角蛋白就是一例。",
-      "不參與運動，主要承受拉力、維持細胞形狀，並把細胞核和其他胞器固定在位置上。",
-      "模型中從細胞核延伸到細胞膜的藍色波浪細絲就是中間絲。"]},
+      "不參與運動，主要承受拉力、維持細胞形狀，並把細胞核和其他細胞器固定在位置上。",
+      "模型中從細胞核延伸到細胞膜的藍色波浪細絲就是中間纖維。"]},
   centrosome:{n:"中心體",en:"Centrosome",c:"#fff08a",g:"細胞骨架與分裂",a:"有",p:"沒有",
     lead:"動物細胞的微管組織中心，位在細胞核附近。",
     pts:["由兩個互相垂直的中心粒組成，每個中心粒是 9 組三聯微管排成的圓筒。",
@@ -2651,6 +2653,9 @@ renderer.localClippingEnabled=true;
 renderer.setClearColor(0x000000,0);
 const scene=new T.Scene();
 scene.fog=new T.Fog(0x0a1424,40,110);
+function syncFogColor(){scene.fog.color.setHex(document.documentElement.classList.contains("dark")?0x0a1424:0xd5e6ee);}
+syncFogColor();
+new MutationObserver(syncFogColor).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
 const camera=new T.PerspectiveCamera(40,1,.1,400);
 const controls=new T.OrbitControls(camera,canvas);
 controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=1.6;controls.maxDistance=90;
@@ -3019,6 +3024,7 @@ function layoutView(){
   else if(w>860){r=16+cardEl.offsetWidth;t=chipTop+40;}
   else{t=chipTop+40;b=12+cardEl.offsetHeight;}
   view={w,h,aw:Math.max(120,w-l-r),ah:Math.max(120,h-t-b)};
+  app.style.setProperty("--cardH",cardEl.offsetHeight+"px");
   camera.setViewOffset(w,h,(r-l)/2,(b-t)/2,w,h);camera.updateProjectionMatrix();
 }
 function homeDist(){const S=cell.type==="plant"?27:23,k=.728;
@@ -3058,19 +3064,19 @@ function renderCard(){
   const plant=cell.type==="plant";let h='<button id="cardToggle" class="plain" aria-expanded="'+(!cardMin)+'">'+(cardMin?"展開":"收起")+"</button>";
   if(!focusKey){
     h+='<div class="eyebrow">'+(plant?"植物細胞":"動物細胞")+"・總覽</div><h2>細胞裡的分工</h2>"+'<div class="body">'+
-      '<p class="lead">這是一個真核細胞的 3D 剖面模型。從構造清單選一個，或直接點模型上的胞器，鏡頭會飛過去，其他構造會淡出。</p>'+
+      '<p class="lead">這是一個真核細胞的 3D 剖面模型。從構造清單選一個，或直接點模型上的細胞器，鏡頭會飛過去，其他構造會淡出。</p>'+
       "<ul><li>打開「剖面」可以看到細胞膜的磷脂雙層、雙層核膜，以及細胞核裡的核仁和染色質。</li>"+
       "<li>金色小球是運輸囊泡，正在內質網、高爾基體和細胞膜之間來回運送。</li>"+
       (plant?"<li>葉綠體會繞著中央液泡慢慢移動，示意細胞質流動。</li>":"<li>綠色微管從細胞核旁的中心體向外放射，紅色微絲貼在細胞膜內側。</li>")+"</ul>"+
       '<div class="sub">細胞骨架的粗細</div><div class="scale">'+
       '<span>微絲</span><span class="bar2" style="width:28%;background:'+DATA.actin.c+'"></span><span class="num">≈ 7 nm</span>'+
-      '<span>中間絲</span><span class="bar2" style="width:36%;background:'+DATA.ifil.c+'"></span><span class="num">≈ 10 nm</span>'+
+      '<span>中間纖維</span><span class="bar2" style="width:36%;background:'+DATA.ifil.c+'"></span><span class="num">≈ 10 nm</span>'+
       '<span>微管</span><span class="bar2" style="width:100%;background:'+DATA.microtubule.c+'"></span><span class="num">≈ 25 nm</span></div>'+
       '<div class="sub">動物細胞 vs. 植物細胞</div><table class="cmp"><thead><tr><th>構造</th><th>動物</th><th>植物</th></tr></thead><tbody>'+
       '<tr><td>細胞壁</td><td class="n">沒有</td><td class="y">有</td></tr><tr><td>葉綠體</td><td class="n">沒有</td><td class="y">有</td></tr>'+
       '<tr><td>大型中央液泡*</td><td class="n">沒有</td><td class="y">有</td></tr><tr><td>中心體</td><td class="y">有</td><td class="n">沒有</td></tr>'+
       '<tr><td>溶酶體</td><td class="y">有</td><td class="n">通常沒有</td></tr></tbody></table>'+
-      '<p class="src">* 動物細胞可有細小而暫時的液泡，但不具大型中央永久液泡。示意模型：為了看得清楚，胞器的大小與數量都經過調整，實際細胞中的核糖體、線粒體多得多。資料來源：'+SRC+"。</p></div>";
+      '<p class="src">* 動物細胞可有細小而暫時的液泡，但不具大型中央永久液泡。示意模型：為了看得清楚，細胞器的大小與數量都經過調整，實際細胞中的核糖體、線粒體多得多。資料來源：'+SRC+"。</p></div>";
   }else{
     const d=DATA[focusKey];
     const cA=d.a==="有"?"":" no",cP=d.p==="有"?"":" no";
@@ -3124,7 +3130,10 @@ canvas.addEventListener("pointerup",e=>{if(!down)return;const moved=Math.hypot(e
 canvas.addEventListener("pointermove",e=>{if(down||e.pointerType==="touch")return;lastMove=e;if(hoverPending)return;hoverPending=true;
   setTimeout(()=>{hoverPending=false;const ev=lastMove;if(!ev||down)return;const k=pickAt(ev.clientX,ev.clientY);
     if(k){const d=DATA[k];tip.innerHTML=d.n+"<small>"+d.en+"</small>";const r=app.getBoundingClientRect();
-      tip.style.left=Math.min(ev.clientX-r.left+14,r.width-tip.offsetWidth-8)+"px";tip.style.top=(ev.clientY-r.top+16)+"px";tip.hidden=false;canvas.style.cursor="pointer";}
+      tip.hidden=false;
+      tip.style.left=Math.max(8,Math.min(ev.clientX-r.left+14,r.width-tip.offsetWidth-8))+"px";
+      tip.style.top=Math.max(8,Math.min(ev.clientY-r.top+16,r.height-tip.offsetHeight-8))+"px";
+      canvas.style.cursor="pointer";}
     else{tip.hidden=true;canvas.style.cursor="";}},70);});
 canvas.addEventListener("pointerleave",()=>{tip.hidden=true;});
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&focusKey)select(null);});
@@ -3139,13 +3148,13 @@ function setMode(type){
     Object.values(cells).forEach(c=>c.root.visible=false);cell=cells[type];cell.root.visible=true;
     $("btnAnimal").classList.toggle("on",type==="animal");$("btnPlant").classList.toggle("on",type==="plant");
     setPressed($("btnAnimal"),type==="animal");setPressed($("btnPlant"),type==="plant");
-    focusKey=null;applyFocus();buildIndex();buildLabels();renderCard();
+    focusKey=null;pwOpen=false;pwIdx=0;renderPathway();applyFocus();buildIndex();buildLabels();renderCard();
     const h=homeView();fly=null;camera.position.copy(h.p);controls.target.copy(h.t);controls.update();
     $("loading").hidden=true;
   },30);
 }
-$("btnAnimal").onclick=()=>{if(cell.type!=="animal")setMode("animal");};
-$("btnPlant").onclick=()=>{if(cell.type!=="plant")setMode("plant");};
+$("btnAnimal").onclick=()=>{if(!cell||cell.type!=="animal")setMode("animal");};
+$("btnPlant").onclick=()=>{if(!cell||cell.type!=="plant")setMode("plant");};
 $("btnCut").onclick=()=>{setCut(!cutOn);setPressed($("btnCut"),cutOn);};
 $("btnLabel").onclick=()=>{labelsOn=!labelsOn;setPressed($("btnLabel"),labelsOn);updateLabelState();};
 $("btnSpin").onclick=()=>{controls.autoRotate=!controls.autoRotate;setPressed($("btnSpin"),controls.autoRotate);};
@@ -3179,7 +3188,7 @@ function goPathway(){renderPathway();if(cell&&cell.focus[PATHWAY[pwIdx].k])selec
 $("btnPathway").onclick=()=>{pwOpen=!pwOpen;if(pwOpen)goPathway();else renderPathway();};
 setPressed($("btnSpin"),controls.autoRotate);setPressed($("btnLabel"),labelsOn);
 
-function resize(){const w=app.clientWidth,h=app.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
+function resize(){const w=app.clientWidth,h=app.clientHeight;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(w,h,false);camera.aspect=w/h;
   const bar=document.querySelector(".bar");app.style.setProperty("--chipTop",(bar.offsetTop+bar.offsetHeight+8)+"px");layoutView();}
 new ResizeObserver(resize).observe(app);resize();
 

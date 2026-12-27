@@ -712,11 +712,11 @@ const DB = {
     bio:'引導特定離子（Na⁺、K⁺、Ca²⁺）或水分子（水通道蛋白 Aquaporin）順著濃度梯度進行被動運輸，是神經衝動與滲透調節的物理基礎。'
   },
   carrier:{
-    name:'載體蛋白', en:'Carrier Protein', color:C.amber, chips:['INTEGRAL','CONFORMATIONAL','ACTIVE'],
+    name:'載體蛋白', en:'Carrier Protein', color:C.amber, chips:['INTEGRAL','CONFORMATIONAL','PASSIVE / ACTIVE'],
     desc:'與特定溶質結合後蛋白本身構型改變（開放→閉合→反向開放），像旋轉門一樣把物質由膜的一側交遞到另一側。',
-    kv:{'運輸方式':'便利擴散／主動運輸','能量需求':'1 ATP / cycle','轉運速率':'10²–10³ /s','飽和動力學':'Michaelis–Menten','代表':'Na⁺/K⁺-ATPase'},
+    kv:{'運輸方式':'便利擴散／主動運輸','能量需求':'0 or 1 ATP / cycle','轉運速率':'10²–10³ /s','飽和動力學':'Michaelis–Menten','代表':'GLUT / Na⁺/K⁺-ATPase'},
     bars:{'疏水性 Hydrophobicity':0.66,'專一性 Specificity':0.94,'通透速率 Flux':0.42},
-    bio:'鈉鉀幫浦每消耗 1 ATP 送出 3 Na⁺、送入 2 K⁺，建立膜電位；葡萄糖運輸蛋白 GLUT 則以構型變換完成便利擴散。'
+    bio:'被動載體蛋白（如葡萄糖運輸蛋白 GLUT）藉構型變換完成便利擴散（0 ATP）；主動幫浦（如 Na⁺/K⁺-ATPase）每消耗 1 ATP 送出 3 Na⁺、送入 2 K⁺，建立膜電位。'
   },
   receptor:{
     name:'受體蛋白', en:'Receptor Protein', color:C.violet, chips:['INTEGRAL','SIGNALING','EXTRACELLULAR SITE'],
@@ -733,11 +733,11 @@ const DB = {
     bio:'作為細胞的「身分證」，用於細胞識別、組織黏附與免疫防禦（區分自我與非我），也是病毒入侵的附著點。'
   },
   enzyme:{
-    name:'膜結合酶', en:'Membrane-bound Enzyme', color:C.teal, chips:['PERIPHERAL','CATALYTIC','INNER FACE'],
-    desc:'附著於膜表面（多位於細胞內側）的球狀蛋白，具活性中心，把代謝反應固定在二維膜面上以提升碰撞效率。',
-    kv:{'催化效率 kcat':'10²–10⁴ /s','定位':'胞內側表面','輔因子':'NAD⁺ / FAD / Cu','代表':'電子傳遞鏈複合體','可逆解離':'YES'},
+    name:'膜結合酶', en:'Membrane-bound Enzyme', color:C.teal, chips:['PERIPHERAL / INTEGRAL','CATALYTIC','INNER FACE'],
+    desc:'包括附著於膜內表面的周邊酶，以及貫穿雙層的內嵌跨膜酶複合體；具活性中心，把代謝反應固定在二維膜面上以提升碰撞效率。',
+    kv:{'催化效率 kcat':'10²–10⁴ /s','定位':'周邊（胞內面）或跨膜','輔因子':'NAD⁺ / FAD / Cu','代表':'ETC 複合體／ATP 合成酶','可逆解離':'周邊可；跨膜否'},
     bars:{'疏水性 Hydrophobicity':0.4,'專一性 Specificity':0.88,'通透速率 Flux':0.15},
-    bio:'將代謝反應直接定位在膜面，如線粒體內膜電子傳遞鏈的複合體 I–IV 與 ATP 合成酶，形成化學滲透偶聯。'
+    bio:'周邊酶附著於膜表面催化局部反應；內嵌跨膜複合體（如線粒體內膜電子傳遞鏈複合體 I–IV 與 ATP 合成酶）則耦合質子梯度與化學滲透。'
   },
   glycolipid:{
     name:'醣脂', en:'Glycolipid', color:C.sugar, chips:['OUTER LEAFLET','CELL ID','GLYCOCALYX'],
@@ -789,11 +789,24 @@ renderer.toneMappingExposure = 1.08;
 host.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
+let ambient, hemi, key, fill, rim, rimLower, grid;
 function syncSceneTheme(){
   const dark = document.documentElement.classList.contains('dark');
   const col = dark ? 0x0e1922 : C.bg;
   scene.background = new THREE.Color(col);
   scene.fog = new THREE.Fog(col, 60, 130);
+  if (ambient) ambient.intensity = dark ? 0.28 : 0.55;
+  if (hemi) hemi.intensity = dark ? 0.55 : 1.15;
+  if (key) key.intensity = dark ? 1.35 : 2.1;
+  if (fill) fill.intensity = dark ? 0.42 : 0.85;
+  if (rim) rim.intensity = dark ? 0.55 : 0.95;
+  if (rimLower) rimLower.intensity = dark ? 0.22 : 0.38;
+  if (grid) {
+    const mats = Array.isArray(grid.material) ? grid.material : [grid.material];
+    mats.forEach(m => m.color.setHex(dark ? 0x2a4152 : C.grid));
+  }
+  const sbHint = document.querySelector('footer.statusbar .sb-hint');
+  if (sbHint) sbHint.textContent = dark ? 'Precision Instrument UI · Dark Lab Theme' : 'Precision Instrument UI · Light Lab Theme';
 }
 syncSceneTheme();
 new MutationObserver(syncSceneTheme).observe(document.documentElement, { attributes:true, attributeFilter:['class'] });
@@ -818,15 +831,16 @@ try{
   pmrem.dispose();
 }catch(e){ /* environment is optional */ }
 
-scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-const hemi = new THREE.HemisphereLight(0xffffff, 0xdde5ef, 1.15); scene.add(hemi);
-const key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(26, 34, 20); scene.add(key);
-const fill = new THREE.DirectionalLight(0xd8e6f7, 0.85); fill.position.set(-22, -26, -18); scene.add(fill);
-const rim = new THREE.DirectionalLight(0xdceeff, 0.95); rim.position.set(-14, 12, -26); scene.add(rim);
-const rimLower = new THREE.DirectionalLight(0xbce3f5, 0.38); rimLower.position.set(16, -14, -22); scene.add(rimLower);
+ambient = new THREE.AmbientLight(0xffffff, 0.55); scene.add(ambient);
+hemi = new THREE.HemisphereLight(0xffffff, 0xdde5ef, 1.15); scene.add(hemi);
+key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(26, 34, 20); scene.add(key);
+fill = new THREE.DirectionalLight(0xd8e6f7, 0.85); fill.position.set(-22, -26, -18); scene.add(fill);
+rim = new THREE.DirectionalLight(0xdceeff, 0.95); rim.position.set(-14, 12, -26); scene.add(rim);
+rimLower = new THREE.DirectionalLight(0xbce3f5, 0.38); rimLower.position.set(16, -14, -22); scene.add(rimLower);
 
-const grid = new THREE.GridHelper(80, 40, C.grid, 0xe6ebf2);
+grid = new THREE.GridHelper(80, 40, C.grid, 0xe6ebf2);
 grid.position.y = -14; grid.visible = false; scene.add(grid);
+syncSceneTheme();
 
 /* ============================================================
    4 · MEMBRANE — bilayer + 排擠場（無洞、無互穿）
@@ -1306,10 +1320,10 @@ function pick(e){
   ptr.x = ((e.clientX-r.left)/r.width)*2-1;
   ptr.y = -((e.clientY-r.top)/r.height)*2+1;
   ray.setFromCamera(ptr, camera);
-  const hits = ray.intersectObjects([proteinGroup, headOuter, headInner, cholMesh, glycoMesh], true);
+  const hits = ray.intersectObjects([proteinGroup, headOuter, headInner, tails, cholMesh, glycoMesh], true);
   if(!hits.length) return null;
   let o = hits[0].object;
-  if(o === headOuter || o === headInner) return { type:'phospholipid', group:null };
+  if(o === headOuter || o === headInner || o === tails) return { type:'phospholipid', group:null };
   if(o === cholMesh) return { type:'cholesterol', group:null };
   if(o === glycoMesh) return { type:'glycolipid', group:null };
   while(o && !o.userData.type) o = o.parent;
@@ -1413,7 +1427,7 @@ function animate(){
     if(p.type === 'receptor' && pt){
       const k = (Math.sin(t*0.6 + s) + 1) / 2, dock = Math.pow(k, 3);
       pt.ligand.position.set(Math.sin(t*1.4+s)*0.18, THREE.MathUtils.lerp(7.2, 2.75, dock), Math.cos(t*1.4+s)*0.18);
-      pt.ligand.rotation.y += dt * 2.2;
+      pt.ligand.rotation.y += dt * 2.2 * (state.paused ? 0 : state.speed);
       if(g !== state.selectedObj && g !== hovered) setGlow(g, dock > 0.94 ? 0.4*(dock-0.94)/0.06 : 0);
     }
     if(p.type === 'antigen' && pt){
@@ -1424,7 +1438,8 @@ function animate(){
       });
     }
     if(p.type === 'enzyme' && pt){
-      pt.core.rotation.y += dt*0.6; pt.core.rotation.x += dt*0.25;
+      const spinScale = state.paused ? 0 : state.speed;
+      pt.core.rotation.y += dt * 0.6 * spinScale; pt.core.rotation.x += dt * 0.25 * spinScale;
       pt.site.scale.setScalar(1 + Math.max(0, Math.sin(t*2.2 + s))*0.45);
     }
   }
@@ -1523,7 +1538,7 @@ function animate(){
   /* --- selection reticle + tracking tag --- */
   if(state.selectedObj){
     const o = state.selectedObj;
-    reticle.position.set(o.position.x, 3.7, o.position.z);
+    reticle.position.set(o.position.x, state.selectedType === 'enzyme' ? -3.4 : 3.7, o.position.z);
     reticle.scale.setScalar(1 + Math.sin(t*3)*0.03);
     const tagEl = $('#focus-tag');
     tmpP.set(o.position.x, 4.9, o.position.z).project(camera);

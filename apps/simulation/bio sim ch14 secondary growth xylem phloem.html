@@ -414,7 +414,7 @@
 
     const width = 700;
     const height = 520;
-    const cx = 310; // 左移以留右側空間給早材/晚材顯微導管插圖
+    const cx = 315; // 左移並配合半徑上限，避免年輪遮蓋左側標籤或撞入右側導管插圖
     const cy = height / 2;
 
     function syncCanvasDPR() {
@@ -445,6 +445,7 @@
     let time = 0;
     let isPlaying = false;
     let animationId;
+    let lastLoopTs = null;
     let auxinMode = 'none';
 
     // 每年氣候參數（降雨 × 氣溫 影響該年年輪寬度）
@@ -465,10 +466,10 @@
         return r;
     }
 
-    // 生長參數設定
+    // 生長參數設定（最大氣候係數 1.35 下 t=3 總半徑 <= 165px，不撞右側插圖）
     const PITH_RADIUS = 26;
     const BASE_CAMBIUM_RADIUS = 44;
-    const GROWTH_PER_YEAR = 34;
+    const GROWTH_PER_YEAR = 20;
     const BUNDLE_COUNT = 8;
 
     // 色彩設定
@@ -518,12 +519,14 @@
         c.restore();
     }
 
-    // 繪製引導線與帶微透底襯的清晰標籤
-    function drawLabel(text, targetR, angle, align) {
+    // 繪製引導線與帶微透底襯的清晰標籤（elbowDist 動態跟隨周皮外徑並留邊界）
+    function drawLabel(text, targetR, angle, align, outerR = 140) {
         const dark = isDarkTheme();
         const targetX = cx + Math.cos(angle) * targetR;
         const targetY = cy + Math.sin(angle) * targetR;
-        const elbowDist = align === 'left' ? 174 : 178;
+        const elbowDist = align === 'left'
+            ? Math.min(outerR + 12, cx - 122)
+            : Math.min(outerR + 12, 518 - cx);
         const elbowX = cx + (align === 'left' ? -elbowDist : elbowDist);
         const elbowY = targetY;
         const lblCol = getLabelColor();
@@ -561,13 +564,15 @@
             timeStatus.innerText = "狀態：剛形成維管束形成層環";
             descStatus.innerText = "初生木質部與韌皮部之間的分生組織相連成環，準備進行次級生長向內生成木材，向外生成樹皮。";
         } else {
+            const isYearEnd = Math.abs(t - Math.round(t)) < 0.015 && t > 0.5;
             const year = Math.ceil(t);
             const frac = t % 1;
             let seasonText = "";
             let desc = "";
 
-            if (frac === 0 && t > 0) {
-                seasonText = `第 ${t} 年結束 (休眠期)`;
+            if (isYearEnd) {
+                const yr = Math.round(t);
+                seasonText = `第 ${yr} 年結束 (休眠期)`;
                 desc = "形成了一圈完整的年輪。可以明顯看出深色的秋材與淺色的春材交界。";
             } else if (frac < 0.5) {
                 seasonText = `第 ${year} 年 - 春夏季`;
@@ -580,12 +585,14 @@
             descStatus.innerText = desc;
         }
 
-        // 更新按鈕狀態
+        // 更新按鈕狀態（容許浮點誤差）
         for(let i=0; i<=3; i++){
             document.getElementById(`btn-s${i}`).classList.remove('active');
         }
-        if(t === 0 || t === 1 || t === 2 || t === 3) {
-            document.getElementById(`btn-s${t}`).classList.add('active');
+        if (t === 0) {
+            document.getElementById('btn-s0').classList.add('active');
+        } else if (Math.abs(t - Math.round(t)) < 0.015 && Math.round(t) >= 1 && Math.round(t) <= 3) {
+            document.getElementById(`btn-s${Math.round(t)}`).classList.add('active');
         }
     }
 
@@ -687,30 +694,46 @@
         const currentCambiumRadius = radiusAtTime(t);
         const phloemThickness = 8 + (t * 4);
         const primPhloemR = currentCambiumRadius + phloemThickness;
-        const cortexOuterR = primPhloemR + 12 + Math.max(0, 4 - t);
-        const peridermOuterR = cortexOuterR + 4 + (t * 3.8);
+        // 皮層隨次級生長加粗而略微變薄受壓
+        const cortexThick = 14 * (1 - Math.min(0.55, t * 0.18));
+        const cortexOuterR = primPhloemR + cortexThick;
+        const peridermThick = t > 0.3 ? 3.2 + (t - 0.3) * 2.8 : 3.2;
+        const peridermOuterR = cortexOuterR + peridermThick;
 
-        // 1. 周皮／木栓層（外樹皮）— 有機波浪邊緣、立體陰影、層狀木栓及縱向龜裂紋理
+        // 1. 表皮 (t=0) 過渡至周皮／木栓層（t>0.3，外樹皮）
         ctx.save();
         ctx.shadowColor = dark ? 'rgba(0, 0, 0, 0.55)' : 'rgba(30, 20, 12, 0.22)';
         ctx.shadowBlur = 20;
         ctx.shadowOffsetY = 6;
-        const barkGrad = ctx.createRadialGradient(cx - peridermOuterR * 0.22, cy - peridermOuterR * 0.22, cortexOuterR * 0.85, cx, cy, peridermOuterR + 4);
-        barkGrad.addColorStop(0, '#7c593e');
-        barkGrad.addColorStop(0.55, '#5d402b');
-        barkGrad.addColorStop(1, '#392517');
-        ctx.fillStyle = barkGrad;
-        ctx.beginPath();
-        const segs = 120;
-        for (let s = 0; s <= segs; s++) {
-            const a = (s / segs) * Math.PI * 2;
-            const rough = t > 0.15 ? (Math.sin(a * 19) * 0.9 + Math.cos(a * 31) * 0.55) * Math.min(1, t / 1.5) * 1.45 : 0;
-            const rr = peridermOuterR + rough;
-            const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
-            if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        if (t <= 0.6) {
+            // 綠色初生表皮（隨周皮形成漸淡）
+            const epAlpha = t <= 0.25 ? 1 : Math.max(0, 1 - (t - 0.25) / 0.35);
+            ctx.globalAlpha = epAlpha;
+            ctx.fillStyle = '#4d8a45';
+            ctx.beginPath(); ctx.arc(cx, cy, cortexOuterR + 3.2, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
         }
-        ctx.closePath();
-        ctx.fill();
+        if (t > 0.2) {
+            const pAlpha = Math.min(1, (t - 0.2) / 0.45);
+            ctx.globalAlpha = pAlpha;
+            const barkGrad = ctx.createRadialGradient(cx - peridermOuterR * 0.22, cy - peridermOuterR * 0.22, cortexOuterR * 0.85, cx, cy, peridermOuterR + 4);
+            barkGrad.addColorStop(0, '#7c593e');
+            barkGrad.addColorStop(0.55, '#5d402b');
+            barkGrad.addColorStop(1, '#392517');
+            ctx.fillStyle = barkGrad;
+            ctx.beginPath();
+            const segs = 120;
+            for (let s = 0; s <= segs; s++) {
+                const a = (s / segs) * Math.PI * 2;
+                const rough = (Math.sin(a * 19) * 0.9 + Math.cos(a * 31) * 0.55) * Math.min(1, t / 1.5) * 1.45;
+                const rr = peridermOuterR + rough;
+                const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+                if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
         ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
 
         // 樹皮縱向龜裂紋理與木栓層同心微紋
@@ -907,19 +930,19 @@
         ctx.restore();
 
         // 8. 動態文字標註
-        drawLabel("周皮／木栓層", peridermOuterR - 2, Math.PI - 0.58, 'left');
-        drawLabel("皮層 (Cortex)", cortexOuterR - 5, Math.PI - 0.25, 'left');
-        drawLabel("初生韌皮部(壓扁)", primPhloemR + 2, Math.PI, 'left');
+        drawLabel(t <= 0.3 ? "表皮 (Epidermis)" : "周皮／木栓層", peridermOuterR - 1, Math.PI - 0.58, 'left', peridermOuterR);
+        drawLabel("皮層 (Cortex)", cortexOuterR - 3, Math.PI - 0.25, 'left', peridermOuterR);
+        drawLabel("初生韌皮部(壓扁)", primPhloemR + 2, Math.PI, 'left', peridermOuterR);
         if (t > 0.1) {
-            drawLabel("次生韌皮部", currentCambiumRadius + phloemThickness / 2, Math.PI + 0.28, 'left');
+            drawLabel("次生韌皮部", currentCambiumRadius + phloemThickness / 2, Math.PI + 0.28, 'left', peridermOuterR);
         }
-        drawLabel("維管束形成層", currentCambiumRadius, Math.PI + 0.58, 'left');
+        drawLabel("維管束形成層", currentCambiumRadius, Math.PI + 0.58, 'left', peridermOuterR);
 
-        drawLabel("初生木質部", PITH_RADIUS + 5, 0.45, 'right');
+        drawLabel("初生木質部", PITH_RADIUS + 5, 0.45, 'right', peridermOuterR);
         if (t > 0) {
             const midXylemR = BASE_CAMBIUM_RADIUS + (currentCambiumRadius - BASE_CAMBIUM_RADIUS) * 0.65;
-            drawLabel("次生木質部(年輪)", midXylemR, 0.85, 'right');
-            drawLabel("髓射線", BASE_CAMBIUM_RADIUS + (currentCambiumRadius - BASE_CAMBIUM_RADIUS) * 0.48, 1.18, 'right');
+            drawLabel("次生木質部(年輪)", midXylemR, 0.85, 'right', peridermOuterR);
+            drawLabel("髓射線", BASE_CAMBIUM_RADIUS + (currentCambiumRadius - BASE_CAMBIUM_RADIUS) * 0.48, 1.18, 'right', peridermOuterR);
         }
 
         drawVesselInset();
@@ -1081,6 +1104,21 @@
             rctx.font = '11px "Noto Sans TC", sans-serif';
             rctx.fillText(z.note, rx + 84, my + 12);
         });
+        // 成熟區左側：木質部與韌皮部標註
+        [
+            { lx: rx - 6, ly: 98, ty: 98, txt: '木質部', col: '#9c3a39' },
+            { lx: rx - 11, ly: 128, ty: 128, txt: '韌皮部', col: isDark ? '#7dd3fc' : '#2c5b84' }
+        ].forEach(it => {
+            rctx.strokeStyle = it.col; rctx.lineWidth = 1.1;
+            rctx.beginPath(); rctx.moveTo(it.lx, it.ly); rctx.lineTo(74, it.ty); rctx.stroke();
+            rctx.fillStyle = it.col; rctx.beginPath(); rctx.arc(it.lx, it.ly, 2.2, 0, Math.PI * 2); rctx.fill();
+            rctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+            rctx.textAlign = 'right'; rctx.textBaseline = 'middle';
+            rctx.fillStyle = isDark ? 'rgba(13,27,36,0.85)' : 'rgba(255,255,255,0.9)';
+            rctx.beginPath(); rctx.roundRect(26, it.ty - 9, 44, 18, 4); rctx.fill();
+            rctx.fillStyle = it.col;
+            rctx.fillText(it.txt, 66, it.ty);
+        });
         rctx.restore();
 
         // 右半部：生長素向光性／向地性互動圖（附發光濃度漸層熱圖）
@@ -1132,9 +1170,9 @@
             rctx.fillStyle = cone;
             rctx.beginPath(); rctx.moveTo(450, 128); rctx.lineTo(575, 145); rctx.lineTo(575, 275); rctx.lineTo(450, 260); rctx.closePath(); rctx.fill();
 
-            rctx.fillStyle = '#f59e0b'; rctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
+            rctx.fillStyle = isDark ? '#f59e0b' : '#b45309'; rctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
             rctx.fillText('☀ 單側光', 488, 134);
-            rctx.strokeStyle = '#f59e0b'; rctx.lineWidth = 2; rctx.lineCap = 'round';
+            rctx.strokeStyle = isDark ? '#f59e0b' : '#b45309'; rctx.lineWidth = 2; rctx.lineCap = 'round';
             [164, 196, 228].forEach(y => {
                 rctx.beginPath(); rctx.moveTo(462, y); rctx.lineTo(516, y); rctx.stroke();
                 rctx.beginPath(); rctx.moveTo(510, y - 4); rctx.lineTo(518, y); rctx.lineTo(510, y + 4); rctx.stroke();
@@ -1153,7 +1191,7 @@
             rctx.fillText('生長素移向背光側 (紅光暈)', 564, 378);
             rctx.fillText('背光側細胞伸長較快 → 向光彎曲', 564, 398);
         } else if (auxinMode === 'geo') {
-            rctx.fillStyle = '#38bdf8'; rctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            rctx.fillStyle = isDark ? '#38bdf8' : '#0369a1'; rctx.font = 'bold 12px "Noto Sans TC", sans-serif';
             rctx.fillText('⬇ 重力方向', 564, 114);
             rctx.strokeStyle = 'rgba(56, 189, 248, 0.25)'; rctx.lineWidth = 1.2; rctx.setLineDash([4, 4]);
             [495, 564, 633].forEach(gx => { rctx.beginPath(); rctx.moveTo(gx, 126); rctx.lineTo(gx, 326); rctx.stroke(); });
@@ -1222,20 +1260,23 @@
     };
     new MutationObserver(() => { drawSimulation(time); drawRootTab(); }).observe(document.documentElement, { attributes:true, attributeFilter:['class'] });
 
-    function loop() {
-        if (isPlaying) {
-            time += 0.005; // 稍微放慢播放速度讓學生看得清
-            if (time > 3) {
-                time = 3;
-                isPlaying = false;
-                playBtn.innerText = "重播動畫";
-                playBtn.style.backgroundColor = "#e67e22";
-            }
-            timeSlider.value = time;
-            updateStatusText(time);
-            drawSimulation(time);
-            animationId = requestAnimationFrame(loop);
+    function loop(ts) {
+        if (!isPlaying) return;
+        if (lastLoopTs === null) lastLoopTs = ts;
+        const dt = Math.min((ts - lastLoopTs) / 1000, 0.05);
+        lastLoopTs = ts;
+        time += dt * 0.3; // 固定時間步長（約 10 秒完成 3 年生長）
+        if (time >= 3) {
+            time = 3;
+            isPlaying = false;
+            lastLoopTs = null;
+            playBtn.innerText = "重播動畫";
+            playBtn.style.backgroundColor = "#e67e22";
         }
+        timeSlider.value = time;
+        updateStatusText(time);
+        drawSimulation(time);
+        if (isPlaying) animationId = requestAnimationFrame(loop);
     }
 
     playBtn.addEventListener('click', () => {
@@ -1245,8 +1286,8 @@
         }
         isPlaying = !isPlaying;
         playBtn.innerText = isPlaying ? "暫停" : "播放動畫";
-        if (isPlaying) loop();
-        else cancelAnimationFrame(animationId);
+        if (isPlaying) { lastLoopTs = null; animationId = requestAnimationFrame(loop); }
+        else { cancelAnimationFrame(animationId); lastLoopTs = null; }
     });
 
     timeSlider.addEventListener('input', (e) => {

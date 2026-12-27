@@ -173,7 +173,7 @@
       <div class="legend-item"><span class="legend-dot" style="background:#94a3b8"></span>中性 / 特殊（Gly / Pro）</div>
       <div class="legend-item"><span style="display:inline-block;width:14px;height:4px;background:#64748b;margin-right:7px;border-radius:2px"></span>肽鍵 (Peptide Bond)</div>
       <div class="legend-item"><span class="legend-ribbon"></span>多肽主鏈絲帶（N-端 → C-端 合成方向）</div>
-      <div style="margin-top:5px;font-size:0.75rem;opacity:0.85">終止密碼子（UAA/UAG/UGA）會招募釋放因子並終止轉譯，<b>不形成胺基酸球體與肽鍵</b>。拖曳旋轉、滾輪縮放；滑過或點擊殘基查看詳情。</div>
+      <div style="margin-top:5px;font-size:0.75rem;opacity:0.85">註：Cys、Tyr 具極性基團，本模型歸類為親水性（部分教材按疏水性指數歸類略有不同）。終止密碼子（UAA/UAG/UGA）會招募釋放因子並終止轉譯，<b>不形成胺基酸球體與肽鍵</b>。拖曳旋轉、滾輪縮放；滑過或點擊殘基查看詳情，點擊空白處關閉提示。</div>
     </div>
   </div>
 
@@ -294,7 +294,7 @@
       animate();
     }
 
-    function showTooltip(e, lock) {
+    function showTooltip(e) {
       const rect = canvas.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -304,10 +304,12 @@
         const d = hits[0].object.userData;
         const propLabel = { hydrophilic:'親水性（偏向外側）', hydrophobic:'疏水性（偏向核心）', neutral:'中性 / 特殊' }[d.info.property] || '';
         tooltip.innerHTML = `<b>#${d.index + 1} ${d.info.full} (${d.info.short}) · ${d.info.chinese}</b><br>密碼子：<code>${d.codon}</code><br>${propLabel}`;
-        tooltip.style.left = `${Math.min(rect.width - 210, e.clientX - rect.left + 12)}px`;
-        tooltip.style.top = `${Math.max(8, e.clientY - rect.top - 12)}px`;
         tooltip.style.display = 'block';
-      } else if (!lock) {
+        const left = Math.max(8, Math.min(rect.width - tooltip.offsetWidth - 8, e.clientX - rect.left + 12));
+        const top = Math.max(8, Math.min(rect.height - tooltip.offsetHeight - 8, e.clientY - rect.top - 12));
+        tooltip.style.left = `${left}px`;
+        tooltip.style.top = `${top}px`;
+      } else {
         tooltip.style.display = 'none';
       }
     }
@@ -514,20 +516,40 @@
     }
 
     function convert() {
-      const raw = document.getElementById('dna').value.toUpperCase().replace(/[^ATCG]/g, '');
+      const inputStr = document.getElementById('dna').value.toUpperCase().replace(/\s+/g, '');
+      const hasU = inputStr.includes('U');
+      const invalidCount = (inputStr.match(/[^ATCG]/g) || []).length;
+      const raw = inputStr.replace(/[^ATCG]/g, '');
       const strandMode = document.getElementById('strandMode').value;
       const startAtAug = document.getElementById('startAtAug').checked;
-      if (!raw) return;
+      if (!raw) {
+        document.getElementById('templateDna').textContent = '';
+        document.getElementById('codingDna').textContent = '';
+        document.getElementById('mrna').textContent = '';
+        document.getElementById('aminoAcidsFull').textContent = '';
+        document.getElementById('aminoAcidsShort').textContent = '';
+        document.getElementById('aminoAcidsChinese').textContent = '';
+        document.getElementById('stopNote').textContent = invalidCount > 0
+          ? `⚠️ 輸入未包含有效 DNA 鹼基（已忽略 ${invalidCount} 個無效字元${hasU ? '，含 RNA 鹼基 U' : ''}），請輸入 A/T/C/G。`
+          : '請輸入 DNA 序列（A / T / C / G）或點選上方預設序列。';
+        tooltip.style.display = 'none';
+        disposePeptideGroup();
+        residueMeshes.length = 0;
+        return;
+      }
 
       const template = strandMode === 'template' ? raw : raw.split('').map(b => complementDna[b]).join('');
       const coding = strandMode === 'coding' ? raw : raw.split('').map(b => complementDna[b]).join('');
       const fullMrna = template.split('').map(b => transcribeBase[b]).join('');
 
       let startIdx = 0;
+      let missingAug = false;
       if (startAtAug) {
         const idx = fullMrna.indexOf('AUG');
-        startIdx = idx >= 0 ? idx : 0;
+        if (idx >= 0) startIdx = idx;
+        else missingAug = true;
       }
+      const utr5 = fullMrna.slice(0, startIdx);
       const codingMrna = fullMrna.slice(startIdx);
 
       const residues = [];
@@ -545,13 +567,23 @@
 
       document.getElementById('templateDna').textContent = "3'-" + template + "-5'";
       document.getElementById('codingDna').textContent = "5'-" + coding + "-3'";
-      document.getElementById('mrna').textContent = "5'-" + (codingMrna.match(/.{1,3}/g) || []).join(' ') + "-3'";
+      const utrHtml = utr5 ? `<span style="opacity:0.42" title="5'-UTR（起始密碼子之前）">${utr5}</span> ` : '';
+      document.getElementById('mrna').innerHTML = "5'-" + utrHtml + (codingMrna.match(/.{1,3}/g) || []).join(' ') + "-3'";
       document.getElementById('aminoAcidsFull').textContent = residues.map(r => r.info.full).join(' - ') || '（無）';
       document.getElementById('aminoAcidsShort').textContent = residues.map(r => r.info.short).join('') || '（無）';
       document.getElementById('aminoAcidsChinese').textContent = residues.map(r => r.info.chinese).join(' - ') || '（無）';
-      document.getElementById('stopNote').textContent = hitStopCodon
-        ? `⛔ 已於終止密碼子 ${hitStopCodon} 處終止轉譯（釋放因子結合，不編碼胺基酸，故 3D 模型不繪製終止球體或肽鍵）。`
-        : '';
+
+      const notes = [];
+      if (invalidCount > 0) {
+        notes.push(`⚠️ 已忽略 ${invalidCount} 個非 DNA 字元${hasU ? '（偵測到 RNA 鹼基 U，請改輸入 DNA 鹼基 T）' : ''}。`);
+      }
+      if (missingAug) {
+        notes.push('⚠️ 未找到起始密碼子 AUG，已暫由序列開頭起讀（僅作示意）。');
+      }
+      if (hitStopCodon) {
+        notes.push(`⛔ 已於終止密碼子 ${hitStopCodon} 處終止轉譯（釋放因子結合，不編碼胺基酸，故 3D 模型不繪製終止球體或肽鍵）。`);
+      }
+      document.getElementById('stopNote').textContent = notes.join(' ');
 
       drawPeptide(residues, mulberry32(simpleHash(codingMrna)));
     }
@@ -559,7 +591,7 @@
     // Default HbA beta-globin N-terminal template strand (3'->5'): Met-Val-His-Leu-Thr-Pro-Glu-Glu + Stop(ATT->UAA)
     const HBA_NORMAL_TEMPLATE = 'TACCACGTGGACTGAGGACTCCTCATT';
     const HBA_SICKLE_TEMPLATE = 'TACCACGTGGACTGAGGACACCTCATT'; // CTC -> CAC (Glu -> Val!)
-    const HELIX_DEMO_TEMPLATE = 'TACCGACGGTTTCGTAAACGAATTAAGCGAATTCTGCAAGTCAGACTTATT';
+    const HELIX_DEMO_TEMPLATE = 'TACCGACGGTTTCGTAAACGATAAAAGCGAATACTGCAAGTCAGACTTATT';
 
     document.getElementById('convertBtn').onclick = convert;
     document.getElementById('strandMode').onchange = convert;

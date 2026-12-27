@@ -55,6 +55,11 @@
   <div class="w-full max-w-xl flex flex-col gap-6">
     
     <div class="text-center mb-4">
+      <div class="mb-3 flex justify-center">
+        <a href="../../index.html" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-bold bg-white/85 dark:bg-slate-800/85 border border-teal-200 dark:border-teal-700/60 text-teal-700 dark:text-teal-300 hover:border-teal-500 shadow-sm transition-colors">
+          <span aria-hidden="true">←</span> 返回「軒軒陪你溫Bio」主頁
+        </a>
+      </div>
       <div class="inline-flex flex-col items-center gap-2 mb-3">
         <img src="https://i.imgur.com/wZLVI47.jpeg" referrerpolicy="no-referrer" alt="HinHin Biology Logo" class="w-16 h-16 rounded-full object-cover border-2 border-teal-100 shadow-md">
         <div class="sim-badge-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-700 text-xs font-semibold tracking-wide uppercase">
@@ -606,6 +611,15 @@
               <i class="fa-solid fa-arrow-right text-xs"></i>
             </div>
           </a>
+          <a href="Bio sim red-boundary.html" class="glass-panel menu-item-card rounded-2xl p-5 flex items-center justify-between group gap-4 border hover:border-amber-500 hover:shadow-[0_8px_20px_-8px_rgba(217,119,6,0.15)]">
+            <div class="flex-1">
+              <div class="text-base font-bold text-amber-700 group-hover:text-amber-600 transition-colors">紅色邊界（色覺與紅綠色盲遺傳）</div>
+              <p class="text-xs text-gray-400 mt-1">L/M/S 視錐細胞光譜與紅綠辨色閾值測試（與 CH15 跨章對應）</p>
+            </div>
+            <div class="flex items-center justify-center w-9 h-9 rounded-xl bg-amber-50 border border-amber-100 text-amber-700 group-hover:bg-amber-700 group-hover:text-white transition-all shadow-sm">
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </div>
+          </a>
         </div>
       </div>
 
@@ -774,30 +788,6 @@
         </div>
       </div>
 
-      <!-- 互動遊戲 red-boundary（資料夾） -->
-      <div class="chapter-container flex flex-col gap-2.5">
-        <button onclick="toggleChapter(this)" class="glass-panel w-full rounded-2xl p-5 flex items-center justify-between font-bold text-lg text-slate-700 hover:text-red-600 transition-colors duration-200 group">
-          <div class="flex items-center gap-3">
-            <span class="w-2 h-6 bg-red-500 rounded-full"></span>
-            <span>互動遊戲</span>
-          </div>
-          <div class="arrow-icon text-gray-400 group-hover:text-red-500 transition-transform duration-300 transform rotate-[-90deg]">
-            <i class="fa-solid fa-chevron-down text-sm"></i>
-          </div>
-        </button>
-        <div class="chapter-content overflow-hidden max-h-0 opacity-0 flex flex-col gap-2.5 pl-1">
-          <a href="Bio sim red-boundary.html" class="glass-panel menu-item-card rounded-2xl p-5 flex items-center justify-between group gap-4 border hover:border-red-300 hover:shadow-[0_8px_20px_-8px_rgba(239,68,68,0.15)]">
-            <div class="flex-1">
-              <div class="text-base font-bold text-red-500 group-hover:text-red-400 transition-colors">紅色邊界遊戲（色覺辨識）</div>
-              <p class="text-xs text-gray-400 mt-1">Red Boundary · L/M/S 視錐細胞光譜與紅綠辨色閾值測試（對應 CH15 / CH25）</p>
-            </div>
-            <div class="flex items-center justify-center w-9 h-9 rounded-xl bg-red-50 border border-red-100 text-red-500 group-hover:bg-red-500 group-hover:text-white transition-all shadow-sm">
-              <i class="fa-solid fa-arrow-right text-xs"></i>
-            </div>
-          </a>
-        </div>
-      </div>
-
     </div>
 
     <div class="text-center text-xs text-gray-400 mt-6 tracking-wider font-medium">
@@ -816,16 +806,22 @@
       content.classList.toggle('opacity-0', !isClosed);
       content.classList.toggle('max-h-[1000px]', isClosed);
       content.classList.toggle('opacity-100', isClosed);
+      content.inert = !isClosed;
       arrow.classList.toggle('rotate-[-90deg]', !isClosed);
       button.setAttribute('aria-expanded', String(isClosed));
     }
 
-    document.querySelectorAll('.chapter-container').forEach(container => {
+    document.querySelectorAll('.chapter-container').forEach((container, idx) => {
       const btn = container.querySelector(':scope > button');
       const content = btn && btn.nextElementSibling;
       const count = container.querySelectorAll('.menu-item-card').length;
       if (!btn || !content || !count) return;
-      btn.setAttribute('aria-expanded', String(!content.classList.contains('max-h-0')));
+      const panelId = 'chapter-panel-' + (idx + 1);
+      content.id = panelId;
+      btn.setAttribute('aria-controls', panelId);
+      const isExpanded = !content.classList.contains('max-h-0');
+      content.inert = !isExpanded;
+      btn.setAttribute('aria-expanded', String(isExpanded));
       const pill = document.createElement('span');
       pill.className = 'chapter-count-pill';
       pill.textContent = count + ' 個模擬';

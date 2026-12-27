@@ -113,7 +113,7 @@ html.dark .synovial-overlay{background:rgba(16,30,39,.97) !important;color:#edf6
 html.dark .synovial-overlay h4{color:#7dd3fc !important}
 html.dark .synovial-overlay button{color:#b8d0da !important}
 html.dark .syn-bg{fill:#0e1c26 !important}
-html.dark .syn-lbl-cart{fill:#93c5fd !important}
+html.dark .syn-lbl-cart{fill:#ffffff !important}
 html.dark .syn-lbl-fluid{fill:#7dd3fc !important}
 html.dark .syn-lbl-lig{fill:#fdba74 !important}
 html.dark .syn-lbl-mem{fill:#38bdf8 !important}
@@ -200,7 +200,7 @@ html.dark #svg .skin path,html.dark #svg .skin rect{fill:url(#skinGradDark) !imp
         <path d="M48,36 Q38,82 48,128" fill="none" stroke="url(#synLigGrad)" stroke-width="5.5" stroke-linecap="round"/>
         <path d="M182,36 Q192,82 182,128" fill="none" stroke="url(#synLigGrad)" stroke-width="5.5" stroke-linecap="round"/>
         <g font-size="10.5" font-weight="700" fill="#0f172a" font-family="Noto Sans TC,sans-serif">
-          <text class="syn-lbl-cart" x="115" y="71" text-anchor="middle" fill="#1d4ed8">軟骨 (減摩擦/吸震)</text>
+          <text class="syn-lbl-cart" x="115" y="71" text-anchor="middle" fill="#ffffff" stroke="#0f172a" stroke-width="2.6" stroke-linejoin="round" style="paint-order:stroke">軟骨 (減摩擦/吸震)</text>
           <text class="syn-lbl-fluid" x="115" y="96" text-anchor="middle" fill="#0369a1">滑液 (潤滑)</text>
           <text class="syn-lbl-lig" x="4" y="85" fill="#78350f">韌帶</text>
           <text class="syn-lbl-mem" x="192" y="85" fill="#0369a1">滑膜</text>
@@ -370,9 +370,8 @@ for (const M of Object.values(MODELS)) for (const [id,m] of Object.entries(M.mus
 const VIA = {
   elbowWrap(F){
     const E = F[1];
-    // Posterior elbow pulley point pushed outward so tendon never clips humerus at 40 deg flexion
-    const flexFactor = Math.max(0, Math.cos(E.a));
-    return [E.ox - 28 - flexFactor * 4, E.oy + 12];
+    // Rotate posterior elbow pulley point with forearm angle E.a
+    return toWorld(E, -26, 12);
   },
   kneeWrap(F){
     const K=F[1]; let dx=1+Math.sin(K.a), dy=-Math.cos(K.a);
@@ -392,9 +391,10 @@ const MODES = {
 };
 
 let mode='elbow', ang={}, target={}, state={}, paralysed=null, quiz=null, score={c:0,n:0};
-let demo=false, demoT=0, demoIdx=0, speed=50, dragging=false, lastGeo={}, loadKg=2;
+let demo=false, demoT=0, demoIdx=0, speed=50, dragging=false, lastGeo={}, loadKg=2, lastRenderKey='';
 const opts={labels:true,bones:true,nerves:true,skin:true,angle:true,oi:false};
 const svg=$('svg');
+let dynLayer=null;
 
 const curModel=()=>MODELS[MODES[mode].model];
 function muscleOf(j,role){const md=MODES[mode],M=curModel();
@@ -415,6 +415,12 @@ function computeFrames(M){
 
 function muscleGeo(m,F){
   const pts=m.pts.map(p=>p.fn?VIA[p.fn](F):toWorld(F[p.f],p.x,p.y));
+  if(m.id==='triceps' && m.pts.some(p=>p.fn==='elbowWrap')){
+    const wIdx=m.pts.findIndex(p=>p.fn==='elbowWrap');
+    const wrap=pts[wIdx], ins=pts[pts.length-1];
+    // Skip wrap segment when insertion rises above the pulley to avoid an upward hairpin bend
+    if(ins[1]<wrap[1]) pts.splice(wIdx,1);
+  }
   const segs=[];let total=0;
   for(let i=0;i<pts.length-1;i++){const L=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);segs.push(L);total+=L;}
   const at=d=>{d=clamp(d,0,total);
@@ -529,12 +535,13 @@ const DEFS=`<defs>
 .angt{font-size:18px;font-weight:800;fill:#1d4ed8;paint-order:stroke;stroke:#fff;stroke-width:4px}
 .nlbl{font-size:12px;font-weight:700;fill:#a16207;paint-order:stroke;stroke:#fff;stroke-width:3.5px}
 </style>
-<marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9f1239"/></marker></defs>`;
+<marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9f1239"/></marker>
+<marker id="ahRes" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0284c7"/></marker></defs>`;
 
 function render(now){
   const md=MODES[mode],M=curModel(),F=computeFrames(M);
   const hide=!!(quiz&&quiz.phase!=='done');
-  let out=DEFS,tend='',bel='',extra='',nerv='',arcs='',lbl='';
+  let out='',tend='',bel='',extra='',nerv='',arcs='',lbl='';
   if(opts.skin) for(const fr of M.frames) out+=`<g class="skin" transform="${tf(F[fr.f])}">${fr.skin}</g>`;
   out+='<g filter="url(#boneShadow)">';
   for(const fr of M.frames) out+=`<g class="bone" transform="${tf(F[fr.f])}">${fr.bones}</g>`;
@@ -608,12 +615,18 @@ function render(now){
   });
   lastGeo=geo;
 
-  // Hand load dumbbell for elbow mode
+  // Hand load for elbow mode: downward dumbbell during flexion/idle, upward elastic resistance during Class-1 triceps extension
   if(mode==='elbow' && loadKg>0){
     const hand=toWorld(F[1],260,2);
     const sz=10+loadKg*1.1;
-    extra+=`<circle cx="${hand[0].toFixed(1)}" cy="${(hand[1]+20).toFixed(1)}" r="${sz.toFixed(1)}" fill="url(#weightGrad)" stroke="#0f172a" stroke-width="1.8" filter="url(#boneShadow)"/>
-            <text x="${hand[0].toFixed(1)}" y="${(hand[1]+24).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#f8fafc">${loadKg.toFixed(0)}kg</text>`;
+    if(state.elbow==='ext'){
+      const yBot=hand[1]+56, yTop=hand[1]+8;
+      extra+=`<line x1="${hand[0].toFixed(1)}" y1="${yBot.toFixed(1)}" x2="${hand[0].toFixed(1)}" y2="${yTop.toFixed(1)}" stroke="#0284c7" stroke-width="3.2" stroke-dasharray="6 4" marker-end="url(#ahRes)"/>
+              <text class="tlbl" x="${(hand[0]+10).toFixed(1)}" y="${(hand[1]+34).toFixed(1)}" fill="#0284c7" font-size="11.5">彈力阻力↑ ${loadKg.toFixed(0)}kg</text>`;
+    } else {
+      extra+=`<circle cx="${hand[0].toFixed(1)}" cy="${(hand[1]+20).toFixed(1)}" r="${sz.toFixed(1)}" fill="url(#weightGrad)" stroke="#0f172a" stroke-width="1.8" filter="url(#boneShadow)"/>
+              <text x="${hand[0].toFixed(1)}" y="${(hand[1]+24).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#f8fafc">${loadKg.toFixed(0)}kg</text>`;
+    }
   }
 
   for(const j of M.order){
@@ -630,7 +643,8 @@ function render(now){
   if(opts.bones) for(const b of M.boneLabels){const p=toWorld(F[b.f],b.x,b.y);
     lbl+=`<text class="blbl" x="${p[0].toFixed(1)}" y="${(p[1]+5).toFixed(1)}" text-anchor="middle">${b.t}</text>`;}
 
-  svg.innerHTML=out+tend+bel+extra+nerv+arcs+lbl;
+  if(!dynLayer){svg.innerHTML=DEFS+'<g id="dynLayer"></g>';dynLayer=$('dynLayer');}
+  dynLayer.innerHTML=out+tend+bel+extra+nerv+arcs+lbl;
 }
 
 function updateTorqueHud(){
@@ -638,22 +652,36 @@ function updateTorqueHud(){
   card.style.display=mode==='elbow'?'block':'none';
   if(mode!=='elbow')return;
   const g=9.81;
+  const isExt=state.elbow==='ext';
   const loadN=loadKg*g;
   const forearmN=1.5*g;
   const thetaRad=(ang.elbow||150)*D2R;
   const sinA=Math.max(0.12,Math.abs(Math.sin(thetaRad)));
   const rLoad=0.32; // m (elbow to hand)
   const rFore=0.14; // m (elbow to forearm CoM)
-  const rEffort=state.elbow==='ext'?0.025:0.04; // olecranon vs radial tuberosity
-  const torque=(loadN*rLoad+forearmN*rFore)*sinA;
-  const effortN=torque/rEffort;
-  const ma=(rEffort/rLoad).toFixed(2);
-  const leverType=state.elbow==='ext'
-    ?'<b>第一類槓桿 (伸肘)</b>：施力點(鷹嘴) — 支點(肘) — 阻力點(手)'
+  const rEffort=isExt?0.025:0.04; // olecranon vs radial tuberosity
+  // Effective perpendicular moment arm includes sin(insertion angle) against the forearm
+  const actId=isExt?'triceps':'biceps';
+  const mg=lastGeo[actId];
+  let sinIns=sinA;
+  if(mg&&mg.pts.length>=2){
+    const ins=mg.pts[mg.pts.length-1],prev=mg.pts[mg.pts.length-2];
+    const tl=Math.hypot(prev[0]-ins[0],prev[1]-ins[1])||1;
+    const tx=(prev[0]-ins[0])/tl,ty=(prev[1]-ins[1])/tl;
+    const fAng=(thetaRad-Math.PI/2),fx=Math.cos(fAng),fy=Math.sin(fAng);
+    sinIns=Math.max(0.15,Math.abs(tx*fy-ty*fx));
+  }
+  const rEffortEff=rEffort*sinIns;
+  const torque=(isExt?loadN*rLoad:loadN*rLoad+forearmN*rFore)*sinA;
+  const effortN=torque/rEffortEff;
+  const ma=(rEffortEff/rLoad).toFixed(3);
+  const leverType=isExt
+    ?'<b>第一類槓桿 (伸肘)</b>：施力點(鷹嘴) — 支點(肘) — 阻力點(手｜向上彈力阻力)'
     :'<b>第三類槓桿 (屈肘)</b>：支點(肘) — 施力點(橈骨) — 阻力點(手)';
+  const extNote=isExt?'<br><span style="color:var(--muted)">註：伸肘改示向上彈力阻力；若持啞鈴放下則由二頭肌離心收縮控制。</span>':'';
   $('torqueHud').innerHTML=`${leverType}<br>
-    負荷力矩：<b>${torque.toFixed(1)} N·m</b>｜肌肉需施力：<b>${effortN.toFixed(0)} N</b><br>
-    機械利益 MA = d<sub>E</sub>/d<sub>L</sub> ≈ <b>${ma}</b>（&lt; 1，費力但省距離、速度快）`;
+    負荷力矩：<b>${torque.toFixed(1)} N·m</b>｜肌肉需施力：<b>${effortN.toFixed(0)} N</b>（sin α ≈ ${sinIns.toFixed(2)}）<br>
+    有效機械利益 MA = (d<sub>E</sub>·sin α)/d<sub>L</sub> ≈ <b>${ma}</b>（&lt; 1，費力但省距離、速度快）${extNote}`;
 }
 
 function buildTabs(){
@@ -684,7 +712,6 @@ function buildPanel(){
   md.joints.forEach(j=>{
     const sl=$('sl-'+j);
     sl.addEventListener('pointerdown',()=>dragging=true);
-    window.addEventListener('pointerup',()=>dragging=false);
     sl.oninput=()=>{
       if(quiz&&quiz.phase!=='done'){sl.value=ang[j];return;}
       demoOff();const v=+sl.value;if(v===Math.round(ang[j]))return;
@@ -829,16 +856,20 @@ $('resetBtn').onclick=resetPose;
 $('synBtn').onclick=()=>{$('synOverlay').hidden=!$('synOverlay').hidden;};
 $('synClose').onclick=()=>{$('synOverlay').hidden=true;};
 
+window.addEventListener('pointerup',()=>dragging=false);
 let last=performance.now();
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  const md=MODES[mode];let moving=false;
+  const md=MODES[mode],M=curModel();let moving=false;
   for(const j of md.joints){if(ang[j]!==target[j]){moving=true;const d=target[j]-ang[j],s=speed*dt;
     ang[j]=Math.abs(d)<=s?target[j]:ang[j]+Math.sign(d)*s;}}
   if(quiz&&quiz.phase==='anim'&&!moving){quiz.phase='ask';renderQuiz();}
   if(demo&&!moving&&!quiz){demoT+=dt;if(demoT>0.8){demoT=0;
     const seq=md.joints.flatMap(j=>[[j,'flex'],[j,'ext']]);const [j,r]=seq[demoIdx%seq.length];demoIdx++;contract(j,r);}}
-  render(now);updatePanel();requestAnimationFrame(loop);
+  const nerveAnim=opts.nerves&&!(quiz&&quiz.phase!=='done')&&md.muscles.some(id=>paralysed!==id&&state[M.muscles[id].joint]===M.muscles[id].role);
+  const key=`${mode}|${md.joints.map(j=>ang[j].toFixed(2)+':'+state[j]).join(',')}|${paralysed}|${quiz?quiz.phase+quiz.ok:''}|${loadKg}|${Object.values(opts).join('')}`;
+  if(moving||nerveAnim||key!==lastRenderKey){lastRenderKey=key;render(now);updatePanel();}
+  requestAnimationFrame(loop);
 }
 setMode('elbow');
 requestAnimationFrame(loop);

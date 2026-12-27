@@ -182,6 +182,7 @@
 
   .btn {
     flex: 1;
+    min-width: 120px;
     max-width: 180px;
     padding: 12px 0;
     border-radius: 4px;
@@ -192,6 +193,7 @@
     cursor: pointer;
     transition: all 0.15s ease;
     user-select: none;
+    touch-action: manipulation;
     text-transform: uppercase;
     border: 1px solid transparent;
   }
@@ -379,7 +381,7 @@
 <div class="models-row">
   <div class="model-panel">
     <div class="model-title">鐘型罩模型</div>
-    <svg id="bell-jar-svg" viewBox="0 0 200 235" xmlns="http://www.w3.org/2000/svg">
+    <svg id="bell-jar-svg" viewBox="-4 -22 212 276" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <filter id="bj-glow" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="2.5" result="blur"/>
@@ -483,7 +485,7 @@
 
   <div class="model-panel">
     <div class="model-title">肋骨籠模型</div>
-    <svg id="ribcage-svg" viewBox="0 0 200 235" xmlns="http://www.w3.org/2000/svg">
+    <svg id="ribcage-svg" viewBox="0 -20 212 232" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <filter id="rc-glow" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="2.5" result="blur"/>
@@ -578,12 +580,13 @@
       <!-- 氣胸破裂示意（預設隱藏） -->
       <g id="rc-pneumo-fx" opacity="0">
         <path d="M 169 92 L 146 92" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/>
-        <polygon points="143,92 151,87.5 151,96.5" fill="#ef4444"/>
+        <polygon id="rc-pneumo-arrow" points="143,92 151,87.5 151,96.5" fill="#ef4444"/>
         <circle cx="139" cy="84" r="2.2" fill="#fca5a5"/>
         <circle cx="142" cy="100" r="2" fill="#fca5a5"/>
         <circle cx="135" cy="112" r="2.4" fill="#fca5a5"/>
         <text x="171" y="83" text-anchor="middle" fill="#f87171" font-size="8" font-weight="bold" font-family="Noto Sans TC">破口</text>
-        <text x="171" y="106" text-anchor="middle" fill="#fca5a5" font-size="7.5" font-family="Noto Sans TC">空氣進入</text>
+        <text id="rc-pneumo-lbl" x="171" y="106" text-anchor="middle" fill="#fca5a5" font-size="7.5" font-family="Noto Sans TC">空氣進入</text>
+        <text x="171" y="117" text-anchor="middle" fill="#fca5a5" font-size="6.4" font-family="Noto Sans TC">胸膜壓≈大氣壓</text>
       </g>
       <!-- Shaded cartilage-ringed trachea & bronchi -->
       <rect x="93" y="2" width="14" height="35" rx="4" fill="url(#rc-trach-grad)" stroke="rgba(224,242,254,0.38)" stroke-width="0.7"/>
@@ -622,7 +625,7 @@
       <path id="rc-dfill" d="M 53 166 Q 100 122 147 166 L 147 186 Q 100 186 53 186 Z" fill="url(#rc-diap-fill)"/>
       <path id="rc-diap" d="M 53 166 Q 100 122 147 166" fill="none" stroke="url(#rc-diap-stroke)" stroke-width="4" stroke-linecap="round"/>
       <text x="27" y="148" text-anchor="middle" fill="#fbbf24" font-size="8" font-weight="600" font-family="Noto Sans TC">橫膈膜</text>
-      <line x1="40" y1="146" x2="72" y2="146" stroke="#fbbf24" stroke-width=".9" opacity=".65"/>
+      <line id="rc-diap-leader" x1="40" y1="146" x2="76.5" y2="149.5" stroke="#fbbf24" stroke-width=".9" opacity=".65"/>
       <text x="27" y="76" text-anchor="middle" fill="#7dd3fc" font-size="7.5" font-weight="600" font-family="Noto Sans TC">肋間肌</text>
       <line x1="40" y1="74" x2="58" y2="78" stroke="#7dd3fc" stroke-width=".9" opacity=".65"/>
       <text x="30" y="38" text-anchor="middle" fill="#cbd5e1" font-size="8" font-weight="600" font-family="Noto Sans TC">肋骨</text>
@@ -670,14 +673,14 @@
 
 <div class="controls">
   <button class="btn btn-inhale" id="btn-in"
-    onpointerdown="manualBreath('inhale')" onpointerup="manualEnd()" onpointerleave="manualEnd()">
+    onpointerdown="manualBreath('inhale')" onpointerup="manualEnd()" onpointerleave="manualEnd()" onpointercancel="manualEnd()">
     ▼ 吸氣
   </button>
   <button class="btn btn-auto" id="btn-auto" onclick="toggleAuto()">
     ▶ 自動呼吸
   </button>
   <button class="btn btn-exhale" id="btn-ex"
-    onpointerdown="manualBreath('exhale')" onpointerup="manualEnd()" onpointerleave="manualEnd()">
+    onpointerdown="manualBreath('exhale')" onpointerup="manualEnd()" onpointerleave="manualEnd()" onpointercancel="manualEnd()">
     ▲ 呼氣
   </button>
   <button class="btn btn-toggle" id="btn-forced" onclick="toggleForcedExhale()">
@@ -811,7 +814,7 @@ let pressure = ATMOS;
 let pressureRaw = ATMOS;  // raw computed pressure (may have sign-switch seam)
 let pressureAmp  = 0;    // smooth 0→1 envelope
 let pressureSign = 0;    // −1 (inhale) / +1 (exhale) / 0 (rest)
-const MAX_PTS=720, dataV=[], dataP=[];
+const dataV=[], dataP=[];
 const cvV=document.getElementById('cv'), cvP=document.getElementById('cp');
 const ctxV=cvV.getContext('2d'), ctxP=cvP.getContext('2d');
 
@@ -994,7 +997,8 @@ function tick(ts){
     // 用力呼氣時，內肋間肌＋腹肌同時收縮，加速排氣產生更大正壓
     targetDTheta = forcedExhale ? -OMEGA * 1.9 : -OMEGA;
   } else {
-    targetDTheta = -theta * (forcedExhale ? 3.2 : 2.0);
+    // 被動彈性回縮：峰壓約 762.6 mmHg，嚴格低於主動呼氣 (764 mmHg) 與用力呼氣 (767.6 mmHg)
+    targetDTheta = -theta * 0.62;
   }
 
   smoothThetaDt += (targetDTheta - smoothThetaDt) * Math.min(1, 15.0 * dt);
@@ -1008,17 +1012,20 @@ function tick(ts){
 const dVdt = smoothThetaDt * Math.cos(theta);
 const normalizedFlow = dVdt / OMEGA;
 // 氣胸時右肺塌陷，單側有效通氣減弱
-const effGain = pneumothorax ? PRESS_DELTA * 0.65 : PRESS_DELTA;
+const ventFactor = pneumothorax ? 0.65 : 1.0;
+const effGain = PRESS_DELTA * ventFactor;
+const effectiveVol = VOL_REST + (volFrac - VOL_REST) * ventFactor;
 pressure = ATMOS - (effGain * normalizedFlow);
 pressureAmp = Math.min(1, Math.abs(pressure - ATMOS) / PRESS_DELTA);
 
   // Airflow particles
   animateParticles(dt);
 
-  dataV.push({t:elapsed,v:volFrac});
+  dataV.push({t:elapsed,v:effectiveVol});
   dataP.push({t:elapsed,v:pressure});
-  if(dataV.length>MAX_PTS)dataV.shift();
-  if(dataP.length>MAX_PTS)dataP.shift();
+  const cutoff = elapsed - 10.5;
+  while(dataV.length && dataV[0].t < cutoff) dataV.shift();
+  while(dataP.length && dataP[0].t < cutoff) dataP.shift();
 
   // Phase progress bar — proportion of full travel
   let fill = 0;
@@ -1136,12 +1143,31 @@ function updateModels(){
   }
   document.getElementById('rc-pneumo-fx').setAttribute('opacity', pneumothorax ? '1' : '0');
   document.getElementById('rc-pneumo-air').setAttribute('opacity', pneumothorax ? '1' : '0');
+  if (pneumothorax) {
+    const pDiff = pressure - ATMOS;
+    const pArrow = document.getElementById('rc-pneumo-arrow');
+    const pLbl = document.getElementById('rc-pneumo-lbl');
+    if (pDiff < -0.05) {
+      pArrow.setAttribute('points', '143,92 151,87.5 151,96.5');
+      pArrow.setAttribute('opacity', '1');
+      pLbl.textContent = '空氣進入';
+    } else if (pDiff > 0.05) {
+      pArrow.setAttribute('points', '172,92 164,87.5 164,96.5');
+      pArrow.setAttribute('opacity', '1');
+      pLbl.textContent = '空氣排出';
+    } else {
+      pArrow.setAttribute('opacity', '0.35');
+      pLbl.textContent = '壓力平衡';
+    }
+  }
 
   // Ribcage diaphragm — 靜止（呼氣末）呈向上拱起的圓頂狀 (Q 100 122)，吸氣收縮向下扁平化，呼氣舒張回升圓頂
   const dsag = 122 + (t - VOL_REST) * 96; // t=0.1→83.6(超拱), t=0.5→122(拱頂), t=0.95→165.2(扁平)
   const clampedDsag = Math.max(92, Math.min(176, dsag));
   document.getElementById('rc-diap').setAttribute('d', `M 53 166 Q 100 ${clampedDsag.toFixed(1)} 147 166`);
   document.getElementById('rc-dfill').setAttribute('d', `M 53 166 Q 100 ${clampedDsag.toFixed(1)} 147 166 L 147 186 Q 100 186 53 186 Z`);
+  // 橫膈膜引導線追蹤即時圓頂曲線 (u=0.25)
+  document.getElementById('rc-diap-leader').setAttribute('y2', (103.75 + 0.375 * clampedDsag).toFixed(1));
 
   // Rib expand — bucket-handle motion: ribs move outward AND upward
   const rx = (t - VOL_REST) * (forcedExhale && phase === 'exhale' ? 12 : 9);
@@ -1149,24 +1175,25 @@ function updateModels(){
   document.querySelectorAll('.rl').forEach(r => r.style.transform = `translate(${-rx}px,${ry_shift}px)`);
   document.querySelectorAll('.rr').forEach(r => r.style.transform = `translate(${rx}px,${ry_shift}px)`);
 
-  // 拮抗肋間肌＋橫膈膜＋腹肌狀態更新
-  const inhaling = phase === 'inhale' || (phase === 'rest' && pressure < ATMOS - 0.35);
-  const forceExhaling = forcedExhale && (phase === 'exhale' || pressure > ATMOS + 0.35);
+  // 拮抗肋間肌＋橫膈膜＋腹肌狀態嚴格依據主動收縮驅動；被動回縮期間顯示「放鬆（彈性回縮）」
+  const inhaling = phase === 'inhale';
+  const forceExhaling = phase === 'exhale' && forcedExhale;
+  const passiveRecoil = phase === 'rest' && Math.abs(pressure - ATMOS) > 0.2;
   document.getElementById('rc-ext-icm').setAttribute('opacity', inhaling ? '1' : '0.2');
   document.getElementById('rc-int-icm').setAttribute('opacity', forceExhaling ? '1' : '0.18');
   const mExt = document.getElementById('m-ext');
   const mInt = document.getElementById('m-int');
   const mDiap = document.getElementById('m-diap');
   const mAbdo = document.getElementById('m-abdo');
-  mExt.textContent = inhaling ? '外肋間肌：收縮（拉高肋骨）' : '外肋間肌：舒張';
+  mExt.textContent = inhaling ? '外肋間肌：收縮（拉高肋骨）' : (passiveRecoil ? '外肋間肌：放鬆（彈性回縮）' : '外肋間肌：舒張');
   mExt.className = 'm-pill ' + (inhaling ? 'contract' : 'relax');
-  mInt.textContent = forceExhaling ? '內肋間肌：收縮（壓低肋骨）' : '內肋間肌：舒張';
+  mInt.textContent = forceExhaling ? '內肋間肌：收縮（壓低肋骨）' : (passiveRecoil ? '內肋間肌：放鬆（彈性回縮）' : '內肋間肌：舒張');
   mInt.className = 'm-pill ' + (forceExhaling ? 'contract-force' : 'relax');
-  mDiap.textContent = inhaling ? '橫膈膜：收縮（下降扁平）' : '橫膈膜：舒張（向上呈圓頂）';
+  mDiap.textContent = inhaling ? '橫膈膜：收縮（下降扁平）' : (passiveRecoil ? '橫膈膜：放鬆（彈性回縮）' : '橫膈膜：舒張（向上呈圓頂）');
   mDiap.className = 'm-pill ' + (inhaling ? 'contract' : 'relax');
-  mAbdo.textContent = forceExhaling ? '腹肌：收縮（推高橫膈膜）' : '腹肌：舒張';
+  mAbdo.textContent = forceExhaling ? '腹肌：收縮（推高橫膈膜）' : (passiveRecoil ? '腹肌：放鬆（彈性回縮）' : '腹肌：舒張');
   mAbdo.className = 'm-pill ' + (forceExhaling ? 'contract-force' : 'relax');
-  document.getElementById('rc-abdo-lbl').textContent = forceExhaling ? '腹肌：收縮 ↑' : '腹肌：舒張';
+  document.getElementById('rc-abdo-lbl').textContent = forceExhaling ? '腹肌：收縮 ↑' : (passiveRecoil ? '腹肌：放鬆（彈性回縮）' : '腹肌：舒張');
   document.getElementById('rc-abdo-lbl').setAttribute('fill', forceExhaling ? '#fb923c' : '#8a9ab0');
 }
 
@@ -1193,20 +1220,23 @@ function drawChart(ctx,cv,data,yMin,yMax,lineCol,bgCol1,bgCol2,valFmt,refV,axMin
   ctx.strokeStyle='rgba(148,163,184,.08)';ctx.lineWidth=.8*dpr;
   for(let i=1;i<4;i++){const y=PT+ch/4*i;ctx.beginPath();ctx.moveTo(PL,y);ctx.lineTo(PL+cw,y);ctx.stroke();}
 
-  // Phase bg bands driven by actual alveolar pressure vs atmospheric pressure
+  // Phase bg bands driven by actual alveolar pressure vs atmospheric pressure (neutral 'rest' band near ATMOS)
   const pVisible = dataP.filter(d=>d.t>=tStart);
   if(pVisible.length>1){
     ctx.save();
     ctx.beginPath();ctx.rect(PL,PT,cw,ch);ctx.clip();
+    const bandOf = v => Math.abs(v - ATMOS) < 0.05 ? 'rest' : (v < ATMOS ? 'inhale' : 'exhale');
     let bandStart=xOf(pVisible[0].t);
-    let bandType=pVisible[0].v<ATMOS?'inhale':'exhale';
+    let bandType=bandOf(pVisible[0].v);
     for(let i=1;i<pVisible.length;i++){
       const d=pVisible[i];
-      const thisType=d.v<ATMOS?'inhale':'exhale';
+      const thisType=bandOf(d.v);
       if(thisType!==bandType||i===pVisible.length-1){
         const bx=xOf(d.t);
-        ctx.fillStyle=bandType==='inhale'?'rgba(56,189,248,.055)':'rgba(251,146,60,.055)';
-        ctx.fillRect(bandStart,PT,bx-bandStart,ch);
+        if(bandType!=='rest'){
+          ctx.fillStyle=bandType==='inhale'?'rgba(56,189,248,.055)':'rgba(251,146,60,.055)';
+          ctx.fillRect(bandStart,PT,bx-bandStart,ch);
+        }
         bandStart=bx;bandType=thisType;
       }
     }
@@ -1375,6 +1405,19 @@ function togglePneumothorax(){
   btn.classList.toggle('active-pneumo', pneumothorax);
 }
 document.querySelectorAll('.btn').forEach(b=>b.addEventListener('contextmenu',e=>e.preventDefault()));
+window.addEventListener('keydown', e => {
+  if (e.repeat) return;
+  const tag = e.target && e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  const k = e.key.toLowerCase();
+  if (k === 'arrowdown' || k === 'i') { e.preventDefault(); manualBreath('inhale'); }
+  else if (k === 'arrowup' || k === 'e') { e.preventDefault(); manualBreath('exhale'); }
+  else if (k === ' ' && tag !== 'BUTTON') { e.preventDefault(); toggleAuto(); }
+});
+window.addEventListener('keyup', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'arrowdown' || k === 'i' || k === 'arrowup' || k === 'e') manualEnd();
+});
 requestAnimationFrame(tick);
 </script>
 </body>

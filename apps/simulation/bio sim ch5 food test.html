@@ -283,7 +283,7 @@
     --rose:#e55353;
     --green:#3aa76d;
     --amber:#f59e0b;
-    --violet:#8b63e8;
+    --violet:#c4b5fd;
     --panel-shadow:0 4px 20px rgba(0,0,0,.32);
   }
   html.dark header{ background:#14232c !important; border-color:var(--border) !important; }
@@ -889,7 +889,7 @@
 
   // 取得目前樣本於本立德試驗中的有效糖度級別 (0..4)
   function getEffectiveSugarLevel(sample){
-    if (state.acidHydrolysed && state.neutralised && sample.nonReducing) return 4;
+    if (state.acidHydrolysed && state.neutralised && (sample.nonReducing || sample.starch)) return 4;
     if (sample.id === 'glucose' && state.sugarOverride !== null) return state.sugarOverride;
     return sample.sugarLevel || 0;
   }
@@ -1027,7 +1027,7 @@
       '<div class="challenge-card mt-2 font-tc">' +
         '<div class="flex items-center justify-between mb-1.5">' +
           '<p class="text-[12px] font-bold" style="color:var(--violet);">🕵️ 盲測診斷：' + sample.nameTC + '</p>' +
-          '<span class="text-[11px]" style="color:var(--text-dim);">' + (state.unknownSolved[sample.id] ? '已驗證' : '請勾選檢出的成分') + '</span>' +
+          '<span id="unknownStatusLabel" class="text-[11px]" style="color:var(--text-dim);">' + (state.unknownSolved[sample.id] ? '已驗證' : '請勾選檢出的成分') + '</span>' +
         '</div>' +
         '<div class="flex flex-wrap gap-1 mb-2">' + obsText + '</div>' +
         '<div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 mb-2">' +
@@ -1068,6 +1068,8 @@
       const nameMap = { glucose:'游離葡萄糖', reducingSugar:'還原糖', nonReducing:'非還原糖(蔗糖)', starch:'澱粉', protein:'蛋白質', oil:'脂質', hasVitC:'維他命C' };
       if (wrong.length === 0) {
         state.unknownSolved[sample.id] = true;
+        const stEl = document.getElementById('unknownStatusLabel');
+        if (stEl) stEl.textContent = '已驗證';
         fb.style.color = 'var(--green)';
         fb.textContent = '✓ 完全正確！（' + sample.hint + '）';
         log('盲測診斷成功！' + sample.nameTC + ' 成分為：' + sample.hint, 'ok');
@@ -1318,7 +1320,7 @@
         '<span class="font-mono font-bold" style="color:var(--amber);">'+BENEDICT_SCALE[state.sugarOverride ?? 4].label+'</span>' +
       '</div>' : '';
 
-    const hydroBar = (sample.nonReducing || sample.isUnknown || state.acidHydrolysed) ?
+    const hydroBar = (sample.nonReducing || sample.starch || sample.isUnknown || state.acidHydrolysed) ?
       '<div class="flex flex-wrap items-center justify-center gap-1 mt-1 font-tc">' +
         '<span class="hydro-step '+(state.acidHydrolysed?'done':'')+'">① 稀 HCl 煮沸水解</span>' +
         '<span style="color:var(--text-dim);">→</span>' +
@@ -1341,7 +1343,7 @@
     document.getElementById('benchArea').innerHTML = benchWrap(
       '<div class="flex flex-col items-center gap-2.5">' +
         '<div class="relative">' +
-          '<svg width="286" height="278" viewBox="0 16 286 278">' +
+          '<svg width="286" height="294" viewBox="0 0 286 294">' +
             labGlassDefs(uid, liquidColor) +
             '<defs>' +
               '<clipPath id="'+uid+'_tClip"><path d="'+tubeInnerD+'"/></clipPath>' +
@@ -1648,6 +1650,8 @@
       label = '陽性：DCPIP完全被還原，溶液呈'+sample.nameTC+'本身的顏色（共 '+state.dropsAdded+' 滴）';
     } else if (state.dropsAdded >= maxDrops && threshold === null) {
       label = '陰性：即使滴加 '+maxDrops+' 滴仍未完全褪色';
+    } else if (state.dropsAdded > 0 && threshold === null) {
+      label = '稀釋變淡（未褪色，陰性）（已滴加 '+state.dropsAdded+' 滴）';
     } else if (state.dropsAdded > 0) {
       label = '褪色中…（已滴加 '+state.dropsAdded+' 滴，並輕輕搖動混合）';
     }
@@ -1678,6 +1682,7 @@
         '<div class="stat-box text-center px-4">' +
           '<p class="stat-label">溶液讀數</p>' +
           '<p class="font-tc text-[13px] font-semibold mt-1" style="color:var(--text-primary);">'+label+'</p>' +
+          '<p class="font-tc text-[11px] mt-1.5" style="color:var(--text-dim);">HKDSE 提示：酸性樣本可令藍色 DCPIP 略偏粉紅（非褪色）；須逐滴加入並避免劇烈搖動，以免空氣中氧氣重新氧化已還原的 DCPIP。</p>' +
         '</div>' +
       '</div>'
     );
@@ -1708,12 +1713,12 @@
       const sample = SAMPLES[state.selectedSample];
       addBtn('加入本立德試劑', 'btn-primary', function(){ addBenedictReagent(); }, state.reagentVolume > 0);
       addBtn('開始水浴加熱', 'btn-amber', function(){ startHeatBath(); }, state.reagentVolume <= 0 || state.heatBathRunning || state.heatBathDone);
-      if (sample.nonReducing || sample.isUnknown || state.acidHydrolysed) {
+      if (sample.nonReducing || sample.starch || sample.isUnknown || state.acidHydrolysed) {
         const sep = document.createElement('div');
         sep.className = 'text-[11px] font-tc pt-2 border-t';
         sep.style.borderColor = 'var(--border)';
         sep.style.color = 'var(--text-dim)';
-        sep.textContent = '非還原糖（蔗糖）酸水解流程：';
+        sep.textContent = '非還原糖（蔗糖）／澱粉酸水解流程：';
         box.appendChild(sep);
         addBtn('① 稀 HCl 煮沸水解', 'btn-violet', doAcidHydrolysis, state.acidHydrolysed || state.heatBathRunning);
         addBtn('② NaHCO₃ 中和酸性', 'btn-teal', doNeutralise, !state.acidHydrolysed || state.neutralised || state.heatBathRunning);
@@ -1767,7 +1772,7 @@
     state.heatBathDone = false;
     state.testStatus = 'idle';
     state.temperature = 95.0;
-    log('① 已加入稀鹽酸 (HCl) 並煮沸 2 分鐘：蔗糖水解為葡萄糖與果糖（還原糖）。下一步必須先用 NaHCO₃ 中和！', 'warn');
+    log('① 已加入稀鹽酸 (HCl) 並煮沸 2 分鐘：非還原糖（蔗糖）或澱粉水解為還原糖。下一步必須先用 NaHCO₃ 中和！', 'warn');
     renderBench(); renderActionButtons(); renderMetrics(); renderStatusBadge();
     setTimeout(function(){ state.acidBoilAnim = false; if (state.currentTest === 'benedict') renderBench(); }, 2200);
   }
@@ -1834,7 +1839,7 @@
         if (acidBlocked) {
           log('酸性未中和：本立德試劑需要鹼性環境才能被還原，保持藍色。請先按「② NaHCO₃ 中和酸性」。', 'warn');
         } else if (positive) {
-          log('水浴加熱完成：' + scaleItem.desc + (state.acidHydrolysed ? '（確認原本含非還原糖／蔗糖）' : ''), 'ok');
+          log('水浴加熱完成：' + scaleItem.desc + (state.acidHydrolysed ? '（確認原本含非還原糖／澱粉）' : ''), 'ok');
         } else {
           log('水浴加熱完成。溶液保持藍色：陰性' + (sample.nonReducing ? '（蔗糖為非還原糖，請進行酸水解步驟①→②再測）' : ''), 'dim');
         }
@@ -1993,6 +1998,12 @@
 
   document.getElementById('resetBtn').addEventListener('click', resetStation);
   document.getElementById('shuffleUnknownBtn').addEventListener('click', function(){
+    if (state.timerHandle) { clearInterval(state.timerHandle); state.timerHandle = null; }
+    state.timeElapsed = 0;
+    state.dropsAdded = 0;
+    state.reagentVolume = 0;
+    state.temperature = 25.0;
+    state.isHeated = false;
     assignUnknownProfiles();
     resetTransientFlags();
     state.testStatus = 'idle';

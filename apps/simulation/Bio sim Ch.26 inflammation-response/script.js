@@ -21,6 +21,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const nerveBranch2 = document.getElementById('nerve-branch-2');
     const nerveEndingHalo = document.getElementById('nerve-ending-halo');
     const pathogens = document.getElementById('pathogens');
+    const arterioleIndicator = document.getElementById('arteriole-indicator');
+    const arterioleText = document.getElementById('arteriole-text');
 
     const loadSlider = document.getElementById('load-slider');
     const antiSlider = document.getElementById('anti-slider');
@@ -41,6 +43,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let vesselWidth = 80;
     let swellingLevel = 0;
     let phagocytosed = 0;
+    let lastMechHtml = '';
+    let lastTs = 0;
     const particles = [];
     const histGranules = [];
     const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -125,7 +129,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const y = 14 + Math.random() * 62;
         g.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`);
         bloodCellsGroup.appendChild(g);
-        particles.push({ el: g, bodyEl, type, x, y, r, speedOffset: 0.8 + Math.random() * 0.45, leaked: false });
+        particles.push({ el: g, bodyEl, type, x, y, r, speedOffset: 0.8 + Math.random() * 0.45, leaked: false, opacity: 1 });
+    }
+
+    function updatePathogenOpacity() {
+        if (!pathogens) return;
+        const activeCount = Math.ceil(bacterialLoad * pathogens.children.length);
+        const clearFactor = Math.max(0.12, 1 - phagocytosed / 12);
+        Array.from(pathogens.children).forEach((b, i) => {
+            b.setAttribute('opacity', i < activeCount ? clearFactor.toFixed(2) : '0.08');
+        });
     }
 
     function updateCascade() {
@@ -138,11 +151,10 @@ document.addEventListener('DOMContentLoaded', () => {
         histBar.style.width = `${pct}%`;
 
         injurySite.setAttribute('opacity', bacterialLoad > 0.05 ? String(Math.min(1, 0.35 + bacterialLoad * 0.7)) : '0');
-        // Show bacteria proportional to load
-        if (pathogens) {
-            Array.from(pathogens.children).forEach((b, i) => {
-                b.setAttribute('opacity', i < Math.ceil(bacterialLoad * pathogens.children.length) ? '1' : '0.08');
-            });
+        updatePathogenOpacity();
+        if (arterioleIndicator && arterioleText) {
+            arterioleIndicator.setAttribute('opacity', histamine > 0.12 ? String(Math.min(1, 0.45 + histamine * 0.55)) : '0.35');
+            arterioleText.textContent = histamine > 0.25 ? '小動脈擴張 → 微血管血流量↑' : '小動脈正常管徑 → 基準血流';
         }
 
         const stop1 = document.getElementById('vessel-stop-1');
@@ -190,18 +202,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const vasod = Math.round(histamine * 100);
         const perm = Math.round(Math.max(0, histamine - 0.1) / 0.9 * 100);
-        mechanismDesc.innerHTML =
+        const mechHtml =
             `<li>(A) 小動脈舒張度：<b>${vasod}%</b>（決定紅與熱）</li>` +
             `<li>(B) 微血管通透性：<b>${perm}%</b>（決定腫、痛與組織液滲出）</li>` +
             `<li>(C) 吞噬細胞穿壁 (Diapedesis) 已吞噬細菌：<b>${phagocytosed}</b></li>`;
+        if (mechHtml !== lastMechHtml) {
+            mechanismDesc.innerHTML = mechHtml;
+            lastMechHtml = mechHtml;
+        }
     }
 
-    function animate() {
-        const targetWidth = 76 + histamine * 54;
+    function animate(ts) {
+        const rawDt = lastTs ? (ts - lastTs) / 1000 : 1 / 60;
+        lastTs = ts || 0;
+        const dt = Math.min(Math.max(rawDt, 0), 0.05);
+        const scale = dt * 60;
+
+        // Cap capillary dilation slightly so lumen stays clear of tissue label
+        const targetWidth = 76 + histamine * 36;
         const flowSpeed = 1.6 + histamine * 3.8;
         const targetSwelling = Math.max(0, (histamine - 0.08) / 0.92);
-        vesselWidth += (targetWidth - vesselWidth) * 0.06;
-        swellingLevel += (targetSwelling - swellingLevel) * 0.05;
+        vesselWidth += (targetWidth - vesselWidth) * (1 - Math.pow(1 - 0.06, scale));
+        swellingLevel += (targetSwelling - swellingLevel) * (1 - Math.pow(1 - 0.05, scale));
 
         const bulgeY = 50 - swellingLevel * 46;
         const now = Date.now() / 1000;
@@ -252,30 +274,36 @@ document.addEventListener('DOMContentLoaded', () => {
         const canLeak = histamine > 0.2;
         particles.forEach(p => {
             if (p.leaked) {
+                // Keep extravasated cells in tissue and let them gradually resolve instead of teleporting back
                 if (histamine < 0.1) {
-                    p.leaked = false;
-                    p.y = lumenY + Math.random() * vesselWidth;
-                } else if (p.type === 'wbc') {
+                    p.opacity = Math.max(0.22, p.opacity - 0.14 * dt);
+                    p.el.setAttribute('opacity', p.opacity.toFixed(2));
+                } else if (p.opacity < 1) {
+                    p.opacity = Math.min(1, p.opacity + 0.5 * dt);
+                    p.el.setAttribute('opacity', p.opacity.toFixed(2));
+                }
+                if (p.type === 'wbc') {
                     const dx = 400 - p.x;
                     const dy = -220 - p.y;
                     const dist = Math.hypot(dx, dy);
                     if (dist > 14) {
-                        p.x += (dx / dist) * (0.7 + histamine * 0.8);
-                        p.y += (dy / dist) * (0.7 + histamine * 0.8);
+                        const step = (0.7 + histamine * 0.8) * scale;
+                        p.x += (dx / dist) * step;
+                        p.y += (dy / dist) * step;
                     } else {
-                        p.x += (Math.random() - 0.5) * 1.4;
-                        p.y += (Math.random() - 0.5) * 1.4;
-                        if (Math.random() < 0.015 && bacterialLoad > 0.05) {
+                        p.x += (Math.random() - 0.5) * 1.4 * scale;
+                        p.y += (Math.random() - 0.5) * 1.4 * scale;
+                        if (Math.random() < 0.015 * scale && bacterialLoad > 0.05 && histamine >= 0.1) {
                             phagocytosed++;
                             updateCascade();
                         }
                     }
                 } else {
-                    p.y = Math.max(-245, p.y - 0.35 * histamine);
-                    p.x += (Math.random() - 0.5) * 1.4;
+                    p.y = Math.max(-245, p.y - 0.35 * histamine * scale);
+                    p.x += (Math.random() - 0.5) * 1.4 * scale;
                 }
             } else {
-                p.x += flowSpeed * p.speedOffset;
+                p.x += flowSpeed * p.speedOffset * scale;
                 if (p.x > 800) {
                     p.x = -16;
                     p.y = lumenY + Math.random() * vesselWidth;
@@ -283,7 +311,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (p.y < lumenY + 3) p.y = lumenY + 3;
                 if (p.y > lumenY + vesselWidth - 3) p.y = lumenY + vesselWidth - 3;
                 if (canLeak && (p.type === 'wbc' || p.type === 'plasma') && p.x > 300 && p.x < 500) {
-                    const prob = (p.type === 'plasma' ? 0.012 : 0.008) * histamine;
+                    const prob = (p.type === 'plasma' ? 0.012 : 0.008) * histamine * scale;
                     if (Math.random() < prob) p.leaked = true;
                 }
             }
@@ -331,6 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loadSlider.addEventListener('input', () => {
         bacterialLoad = Number(loadSlider.value) / 100;
+        phagocytosed = 0;
         updateCascade();
     });
     antiSlider.addEventListener('input', () => {
@@ -352,7 +381,13 @@ document.addEventListener('DOMContentLoaded', () => {
         highlighted = null;
         loadSlider.value = '60';
         antiSlider.value = '0';
-        particles.forEach(p => { p.leaked = false; p.y = 40; });
+        const lumenY = 50 - vesselWidth / 2;
+        particles.forEach(p => {
+            p.leaked = false;
+            p.opacity = 1;
+            p.el.setAttribute('opacity', '1');
+            p.y = lumenY + 4 + Math.random() * Math.max(8, vesselWidth - 8);
+        });
         buttons.forEach(b => b.classList.remove('active'));
         updateCascade();
     });
@@ -361,5 +396,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initHistamineGranules();
     initParticles();
     updateCascade();
-    animate();
+    requestAnimationFrame(animate);
 });

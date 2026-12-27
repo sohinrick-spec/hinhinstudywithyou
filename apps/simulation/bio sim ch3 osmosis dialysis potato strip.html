@@ -436,7 +436,7 @@ html.dark .chart-wrap + div > div:nth-child(3) span { background-color: #fb923c 
 <div class="main-grid">
 
   <div class="panel">
-    <div class="panel-title">試管裝置（各 3 支，每支放 1 條薯條）</div>
+    <div class="panel-title">燒杯裝置（共 3 個，每個放 1 條薯條）</div>
     <div class="tubes-row" id="tubesRow"></div>
   </div>
 
@@ -474,51 +474,47 @@ html.dark .chart-wrap + div > div:nth-child(3) span { background-color: #fb923c 
 <small id="footB"></small></details>
 <script>
 (()=>{
-const potato=true, get=id=>document.getElementById(id),value=id=>Number(get(id).value)
+const get=id=>document.getElementById(id),value=id=>Number(get(id).value)
 let rows=[]
-function measureB(x,m,t,ph,e,z){
- if(potato){
+function measureB(x,m,t,z){
  const pct=(z-x)*(x<z?1.2:1.5)*(1-Math.exp(-t/25))/(1-Math.exp(-60/25))
  return [x,m,t,+(m*(1+pct/100)).toFixed(3),+pct.toFixed(2)]
- }
- const activity=50*e*2**(Math.min(x-37,0)/10)*Math.exp(-(((Math.max(x-37,0)/11)**2)+((ph-7)/1.8)**2))
- return [x,ph,e,activity>=10?+(3000/activity).toFixed(1):'>300',activity>=10?+activity.toFixed(2):null]
 }
 function run(all){
  let fields=[...get('settingsB').querySelectorAll('input')]
  if(!fields.every(el=>el.reportValidity()))return
- const xs=all?(potato?[0,4,8,12,16,20]:[10,20,30,37,40,45,50,60]):[value('xB')]
- for(let x of xs)rows.push(measureB(x,...(potato?[value('mB'),value('tB'),0,0,value('zB')]:[0,0,value('phB'),value('eB'),0])))
+ const xs=all?[0,4,8,12,16,20]:[value('xB')]
+ for(let x of xs)rows.push(measureB(x,value('mB'),value('tB'),value('zB')))
  draw()
 }
-const headers=potato?['蔗糖 %','初重 g','分鐘','終重 g','變化 %']:['温度 °C','pH','酶量 ×','終點 s','活性 %']
+const headers=['蔗糖 %','初重 g','分鐘','終重 g','變化 %']
 function draw(){
- const last=rows.at(-1), lo=potato?-25:0,hi=potato?25:100, max=potato?20:80
+ const last=rows.at(-1), lo=-25, hi=25, max=20
  const X=x=>45+x/max*394,Y=y=>182-(y-lo)/(hi-lo)*146
  const points=rows.filter(r=>r[4]!=null&&r[1]===last[1]&&r[2]===last[2]).sort((a,b)=>a[0]-b[0])
- let h='<g fill="#254954" font-size="14"><text x="8" y="19">'+(potato?'質量變化 (%)':'相對活性 (%)')+'</text>'
+ let h='<g fill="#254954" font-size="14"><text x="8" y="19">質量變化 (%)</text>'
  for(let j=0;j<=4;j++){
  let v=lo+j*(hi-lo)/4
  h+=`<path d="M45 ${Y(v)}H439" stroke="${v===0?'#206960':'#c8dcd8'}"/><text x="39" y="${Y(v)+5}" text-anchor="end">${v}</text><text text-anchor="middle" x="${X(max*j/4)}" y="203">${max*j/4}</text>`
  }
- get('chartB').innerHTML=h+'<text x="235" y="228" text-anchor="middle">'+(potato?'蔗糖濃度 (%)':'温度 (°C)')+'</text></g><polyline stroke="#0d7267" stroke-width="3" fill="none" points="'+points.map(r=>X(r[0])+','+Y(r[4])).join(' ')+'"/>'+points.map(r=>`<circle cx="${X(r[0])}" cy="${Y(r[4])}" r="4" fill="#b65e28"/>`).join('')
+ get('chartB').innerHTML=h+'<text x="235" y="228" text-anchor="middle">蔗糖濃度 (%)</text></g><polyline stroke="#0d7267" stroke-width="3" fill="none" points="'+points.map(r=>X(r[0])+','+Y(r[4])).join(' ')+'"/>'+points.map(r=>`<circle cx="${X(r[0])}" cy="${Y(r[4])}" r="4" fill="#b65e28"/>`).join('')
  get('dataB').innerHTML=rows.length?'<table>'+[headers,...rows.slice().reverse()].map(r=>'<tr>'+r.map(v=>'<td>'+(v??'—')+'</td>').join('')+'</tr>').join('')+'</table>':'選「整組比較」繪製曲線。'
- get('footB').textContent=(potato?'以相同初重及時間找出零交點。原動畫為標準樣本 A。':'獨立的澱粉酶模型。以碘液測試不再變藍黑為終點，30 秒相當於 100%。超過 300 秒不繪點，並不代表活性為零。')+' 圖中只顯示與最後一次相同控制條件的數據。數值為教學模擬。'
+ get('footB').textContent='以相同初重及時間找出零交點。原動畫為標準樣本 A。 圖中只顯示與最後一次相同控制條件的數據。數值為教學模擬。'
  get('fileB').disabled=!rows.length
 }
 get('recordB').onclick=()=>run(false);get('groupB').onclick=()=>run(true)
 get('clearB').onclick=()=>{rows=[];draw()}
-get('fileB').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[headers,...rows].map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download=potato?'osmosis.csv':'amylase.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-if(potato)get('zB').onchange=get('clearB').onclick
+get('fileB').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[headers,...rows].map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='osmosis.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+get('zB').onchange=get('clearB').onclick
 draw()
 })()
 </script>
 <div class="info-row" id="infoRow"></div>
 
 <div class="osmosis-note">
-  <strong>滲透原理：</strong>
-  水分子從<strong>低濃度</strong>（水較多）側，穿越半透膜淨移動至<strong>高濃度</strong>（水較少）側。
-  標準樣本 A 在此模型的等滲濃度為 <strong>10% 蔗糖溶液</strong>（等滲），故浸於蒸餾水時水流入、浸於 20% 蔗糖時水流出、浸於 10% 時幾乎無淨移動。
+  <strong>滲透原理（水勢概念）：</strong>
+  水分子藉滲透從<strong>高水勢</strong>側，穿越具選擇透性的細胞膜淨移動至<strong>低水勢</strong>側（<strong>高水勢 → 低水勢</strong>）。
+  標準樣本 A 的等滲濃度為 <strong>10% 蔗糖溶液</strong>（外界水勢 ≈ 細胞液水勢），故浸於蒸餾水時水淨流入細胞、浸於 20% 蔗糖時水淨流出、浸於 10% 時幾乎無淨移動。
 </div>
 
 <script>
@@ -780,12 +776,12 @@ function buildTubeSVG(cfg, t) {
   const dark = document.documentElement.classList.contains('dark');
   const id = cfg.id;
 
-  // 低滲：水流入薯條 → 液位下降；高滲：水流出薯條 → 液位上升
-  const liquidH = 122 + (cfg.type === 'hypo' ? -11 * prog : cfg.type === 'hyper' ? 10 * prog : 0);
+  // 薯條完全浸沒，整體總體積守恆，液位高度維持不變
+  const liquidH = 122;
 
-  // Potato dimensions (initial L0 = 68px)
+  // Potato dimensions (initial L0 = 68px, scaled proportionally to displayed % change)
   const L0 = 68;
-  const potatoH = Math.max(36, L0 + cfg.finalLen * 1.45 * prog);
+  const potatoH = Math.max(36, L0 * (1 + (cfg.finalLen / 100) * prog));
   const potatoW = 18 + (cfg.type === 'hypo' ? 3.2 * prog : cfg.type === 'hyper' ? -3.4 * prog : 0);
 
   const W = 100, H = 216;
@@ -1089,8 +1085,8 @@ function renderCells(t) {
       `Q ${(x1 + bow).toFixed(1)} ${cy.toFixed(1)} ${x1.toFixed(1)} ${(y1 + r).toFixed(1)} ` +
       `Q ${x1.toFixed(1)} ${y1.toFixed(1)} ${(x1 + r).toFixed(1)} ${y1.toFixed(1)} Z`;
 
-    // Chloroplasts nestled inside the cytoplasm ring (move with retracting protoplast)
-    const cpDefs = [
+    // Starch grains (amyloplasts) nestled inside potato tuber cytoplasm (no chloroplasts in underground tubers)
+    const sgDefs = [
       { x: x1 + mw * 0.22, y: y1 + 5.2 + bow * 0.22, rot: -10 },
       { x: x1 + mw * 0.74, y: y1 + 5.4 + bow * 0.22, rot: 12 },
       { x: x1 + mw * 0.26, y: y2 - 5.2 - bow * 0.22, rot: 10 },
@@ -1098,11 +1094,12 @@ function renderCells(t) {
       { x: x1 + 6.4 + bow * 0.42, y: cy - 8, rot: 82 },
       { x: x1 + 6.8 + bow * 0.42, y: cy + 12, rot: -76 }
     ];
-    const chloroplasts = cpDefs.map(cp => `
-      <g transform="translate(${cp.x.toFixed(1)},${cp.y.toFixed(1)}) rotate(${cp.rot})">
-        <ellipse cx="0" cy="0" rx="5.8" ry="2.9" fill="url(#${id}_chl)" stroke="${dark ? '#14532d' : '#166534'}" stroke-width="0.7"/>
-        <line x1="-2.8" y1="0.3" x2="2.6" y2="0.3" stroke="rgba(20,83,45,0.45)" stroke-width="0.6"/>
-        <circle cx="-2.1" cy="-1.0" r="0.95" fill="rgba(255,255,255,0.75)"/>
+    const starchGrains = sgDefs.map(sg => `
+      <g transform="translate(${sg.x.toFixed(1)},${sg.y.toFixed(1)}) rotate(${sg.rot})">
+        <ellipse cx="0" cy="0" rx="5.2" ry="3.2" fill="url(#${id}_stg)" stroke="${dark ? '#b4a068' : '#a18c52'}" stroke-width="0.65" opacity="0.88"/>
+        <ellipse cx="-0.8" cy="0" rx="3.2" ry="1.8" fill="none" stroke="${dark ? 'rgba(120,96,42,0.42)' : 'rgba(120,96,42,0.32)'}" stroke-width="0.5"/>
+        <ellipse cx="-1.3" cy="0" rx="1.4" ry="0.8" fill="none" stroke="${dark ? 'rgba(120,96,42,0.42)' : 'rgba(120,96,42,0.32)'}" stroke-width="0.45"/>
+        <circle cx="-1.9" cy="-1.1" r="0.8" fill="rgba(255,255,255,0.68)"/>
       </g>`).join('');
 
     // Shaded purple nucleus tucked inside right-side cytoplasm band
@@ -1148,10 +1145,10 @@ function renderCells(t) {
             <stop offset="52%" stop-color="${vStops[1]}"/>
             <stop offset="100%" stop-color="${vStops[2]}"/>
           </radialGradient>
-          <radialGradient id="${id}_chl" cx="32%" cy="30%" r="70%">
-            <stop offset="0%" stop-color="#a7f3d0"/>
-            <stop offset="48%" stop-color="#22c55e"/>
-            <stop offset="100%" stop-color="#14532d"/>
+          <radialGradient id="${id}_stg" cx="35%" cy="32%" r="72%">
+            <stop offset="0%" stop-color="#fefce8"/>
+            <stop offset="55%" stop-color="#ebd89b"/>
+            <stop offset="100%" stop-color="#bfa35e"/>
           </radialGradient>
           <radialGradient id="${id}_nuc" cx="35%" cy="30%" r="70%">
             <stop offset="0%" stop-color="#f3e8ff"/>
@@ -1175,8 +1172,8 @@ function renderCells(t) {
         <!-- Turgid / vacuole specular highlight crescent -->
         <ellipse cx="${(vx + vw * 0.28).toFixed(1)}" cy="${(vy + vh * 0.24).toFixed(1)}" rx="${Math.max(8, vw * 0.16).toFixed(1)}" ry="${Math.max(2.5, vh * 0.10).toFixed(1)}" transform="rotate(-8 ${(vx + vw * 0.28).toFixed(1)} ${(vy + vh * 0.24).toFixed(1)})" fill="rgba(255,255,255,${cfg.type === 'hypo' ? (0.34 + 0.24 * prog).toFixed(2) : cfg.type === 'hyper' ? '0.24' : '0.36'})"/>
         ${turgorArrows}
-        <!-- Distinct botanical chloroplasts with specular dots -->
-        ${chloroplasts}
+        <!-- Translucent pale-golden amyloplasts / starch grains with concentric rings -->
+        ${starchGrains}
         <!-- Shaded nucleus with nucleolus & highlight -->
         <g>
           <circle cx="${nucX.toFixed(1)}" cy="${nucY.toFixed(1)}" r="${nucR.toFixed(1)}" fill="url(#${id}_nuc)" stroke="${dark ? '#e9d5ff' : '#4c1d95'}" stroke-width="0.85"/>
@@ -1184,7 +1181,7 @@ function renderCells(t) {
           <circle cx="${(nucX - nucR * 0.35).toFixed(1)}" cy="${(nucY - nucR * 0.35).toFixed(1)}" r="1.2" fill="rgba(255,255,255,0.78)"/>
         </g>
         <text x="${(vx + vw / 2).toFixed(1)}" y="${(vy + vh / 2 + 3.5).toFixed(1)}" font-size="9.5" font-weight="700" fill="${ink}" text-anchor="middle">液泡</text>
-        ${gapNote || `<text x="108" y="128" font-size="8.5" fill="${mut}" text-anchor="middle">細胞壁 · 細胞膜 · 葉綠體 · 細胞核</text>`}
+        ${gapNote || `<text x="108" y="128" font-size="8.5" fill="${mut}" text-anchor="middle">細胞壁 · 細胞膜 · 澱粉粒 · 細胞核</text>`}
       </svg>
       <div class="cell-desc">${desc}</div>
     </div>`;

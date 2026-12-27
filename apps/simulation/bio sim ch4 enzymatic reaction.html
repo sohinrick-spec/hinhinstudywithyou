@@ -116,6 +116,12 @@
     html.dark #energyCanvas, html.dark #mmCanvas { background-color: #101d26 !important; border-color: #36505e !important; }
     html.dark #enzyme-status-box { background-color: #172832 !important; border-color: #2b414b !important; color: #edf6f7 !important; }
     html.dark #status-text { color: #d5e4ea !important; }
+    .text-orange-700 { color: #c2410c; }
+    html.dark .text-purple-700 { color: #c4b5fd !important; }
+    html.dark .text-green-700 { color: #6ee7b7 !important; }
+    html.dark .text-blue-700 { color: #7dd3fc !important; }
+    html.dark .text-red-700 { color: #fca5a5 !important; }
+    html.dark .text-orange-700 { color: #fdba74 !important; }
     html.dark input[type="range"]::-webkit-slider-runnable-track { background: linear-gradient(90deg, #27414f, #355768) !important; }
 </style>
 </head>
@@ -151,7 +157,7 @@
 #bench td,#bench th{border-bottom:1px solid #d3e0df;padding:6px}
 #bench #pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));align-items:center;gap:10px}
 </style>
-<details id="bench" open><summary>探究實驗 · 澱粉酶與碘液終點</summary>
+<details id="bench"><summary>探究實驗 · 澱粉酶與碘液終點</summary>
 <div id="settingsB"><label>温度 °C <input required type="number" id="xB" min="0" max="80" step="1" value="37"></label><label>pH <input required type="number" id="phB" min="3" max="11" step="0.5" value="7"></label><label>酶量 × <input required type="number" id="eB" min="0" max="2" step="0.25" value="1"></label></div>
 <button id="recordB">記錄一次</button><button id="groupB">整組比較</button><button id="clearB">清除</button><button id="fileB">匯出 CSV</button>
 <div id="pair"><svg id="chartB" viewBox="0 0 470 235" style="width:100%"></svg><div id="dataB" style="max-height:240px;overflow:auto"></div></div>
@@ -165,7 +171,7 @@ function measureB(x,m,t,ph,e,z){
  const pct=(z-x)*(x<z?1.2:1.5)*(1-Math.exp(-t/25))/(1-Math.exp(-60/25))
  return [x,m,t,+(m*(1+pct/100)).toFixed(3),+pct.toFixed(2)]
  }
- const activity=50*e*2**(Math.min(x-37,0)/10)*Math.exp(-(((Math.max(x-37,0)/11)**2)+((ph-7)/1.8)**2))
+ const activity=100*e*2**(Math.min(x-37,0)/10)*Math.exp(-(((Math.max(x-37,0)/11)**2)+((ph-7)/1.8)**2))
  return [x,ph,e,activity>=10?+(3000/activity).toFixed(1):'>300',activity>=10?+activity.toFixed(2):null]
 }
 function run(all){
@@ -1253,7 +1259,7 @@ draw()
             eCtx.fillRect(0, 0, 310, 175);
 
             const padL = 44;
-            const padR = 26;
+            const padR = 64;
             const padT = 25;
             const padB = 30;
             const graphW = 310 - padL - padR;
@@ -1396,8 +1402,8 @@ draw()
                 eCtx.fillStyle = dCol;
                 eCtx.font = '700 7.5px Inter, system-ui, sans-serif';
                 eCtx.textAlign = 'left';
-                eCtx.fillText("釋出能量", arrowX + 4, (yReact + yProd) / 2 - 4);
-                eCtx.fillText("(ΔH < 0)", arrowX + 4, (yReact + yProd) / 2 + 6);
+                eCtx.fillText("淨釋出能量", arrowX + 4, (yReact + yProd) / 2 - 4);
+                eCtx.fillText("(ΔG < 0)", arrowX + 4, (yReact + yProd) / 2 + 6);
             } else {
                 drawGlossyMolecule(eCtx, rx - 5, yReact - 9, 'A', 0.62);
                 drawGlossyMolecule(eCtx, rx + 7, yReact - 9, 'B', 0.6);
@@ -1409,8 +1415,8 @@ draw()
                 eCtx.fillStyle = dCol;
                 eCtx.font = '700 7.5px Inter, system-ui, sans-serif';
                 eCtx.textAlign = 'left';
-                eCtx.fillText("吸收能量", arrowX + 4, (yReact + yProd) / 2 - 4);
-                eCtx.fillText("(ΔH > 0)", arrowX + 4, (yReact + yProd) / 2 + 6);
+                eCtx.fillText("淨吸收能量", arrowX + 4, (yReact + yProd) / 2 - 4);
+                eCtx.fillText("(ΔG > 0)", arrowX + 4, (yReact + yProd) / 2 + 6);
             }
 
             // Crisp dashed Ea arrows
@@ -1425,9 +1431,9 @@ draw()
             eCtx.textAlign = 'left';
             eCtx.fillText("Eₐ(有酶)", eaX + 10, (yReact + yPeak) / 2 + 2);
 
-            // Mini radial-shaded notched enzyme-substrate complex at transition peak
+            // Mini radial-shaded notched enzyme-substrate complex seated on the transition peak
             const complexX = eaX;
-            const complexY = yPeak - 13;
+            const complexY = yPeak - 8.5;
             eCtx.save();
             drawEnzymeShape(eCtx, complexX, complexY, 8.5, 0, false);
             const ezGrad = eCtx.createRadialGradient(complexX - 3, complexY - 3, 1, complexX, complexY, 9);
@@ -1451,7 +1457,7 @@ draw()
             eCtx.fillStyle = dark ? '#5eead4' : '#0f766e';
             eCtx.font = '700 8px Inter, system-ui, sans-serif';
             eCtx.textAlign = 'left';
-            eCtx.fillText("酶受質複合物", eaX + 11, yPeak - 13);
+            eCtx.fillText("酶受質複合物", eaX + 11, complexY);
 
             eCtx.textBaseline = 'alphabetic';
             eCtx.textAlign = 'left';
@@ -1508,10 +1514,16 @@ draw()
             const compCol = dark ? '#f87171' : '#dc2626';
             const ncCol = dark ? '#fbbf24' : '#d97706';
 
-            const vmax = 1.0, km = 18;
+            const enzymeCount = parseInt(document.getElementById('slide-enzyme').value);
+            const temp = parseFloat(document.getElementById('slide-temp').value);
+            const ph = parseFloat(document.getElementById('slide-ph').value);
+            const actTemp = tempActivityFactor(temp);
+            const phActivity = (ph < 4.0 || ph > 10.0) ? 0 : Math.exp(-Math.pow((ph - 7.0) / 2.2, 2));
+            const vmax = Math.max(0, (enzymeCount / 12) * (1 - denaturedFraction) * actTemp * phActivity);
+            const km = 18;
             const vmaxNC = vmax / (1 + 1.5 * inhRatio);
             const kmC = km * (1 + 2.4 * inhRatio);
-            const yScale = h * 0.90;
+            const yScale = h * 0.90 / 2.1;
 
             // Crisp background grid
             g.strokeStyle = gridCol;
@@ -1675,22 +1687,32 @@ draw()
 
             const phErr = Math.abs(ph - 7.0);
             const phDeformed = (ph < 4.0 || ph > 10.0);
+            // Irreversible extreme-pH denaturation (HKDSE: extreme pH breaks ionic/H-bonds permanently)
+            if (phDeformed) {
+                const phDist = ph < 4.0 ? (4.0 - ph) : (ph - 10.0);
+                const phRate = Math.min(1, 0.35 + phDist * 0.25);
+                denaturedFraction = Math.min(1, denaturedFraction + phRate * dtSec);
+            }
             const phDeformAmt = phDeformed ? 0.95 : Math.min(0.45, Math.max(0, phErr - 1.0) * 0.14);
             const actTemp = tempActivityFactor(temp);
-            const speedFactor = Math.max(0.28, (0.35 + actTemp * 1.15) * (temp > 45 ? 1.25 : 1));
+            // Kinetic speed rises monotonically with temperature even after denaturation
+            const speedFactor = 0.45 + 1.45 * Math.max(0, Math.min(1, temp / 70));
             const lockTime = Math.round(28 + (phErr * 28) + (1 - Math.max(0.1, actTemp)) * 18);
 
             const denPct = Math.round(denaturedFraction * 100);
             const indicator = document.getElementById('status-indicator');
             const statusTxt = document.getElementById('status-text');
-            if (denPct >= 100 || phDeformed) {
+            if (denPct >= 100) {
                 indicator.className = "w-2.5 h-2.5 rounded-full bg-red-600 flex-shrink-0";
-                statusTxt.innerText = denPct >= 100
-                    ? `❌ 酵素已完全熱變性（100%，不可逆）！降溫無法恢復，請按「重置新鮮酵素」。`
-                    : `❌ 極端 pH 使活性部位暫時嚴重變形，無法結合受質！`;
+                statusTxt.innerText = phDeformed
+                    ? `❌ 酵素已被極端 pH 不可逆變性（100%）！調回 pH 7 亦無法恢復，請按「重置新鮮酵素」。`
+                    : `❌ 酵素已完全不可逆變性（100%）！降溫或調回最適 pH 無法恢復，請按「重置新鮮酵素」。`;
+            } else if (phDeformed) {
+                indicator.className = "w-2.5 h-2.5 rounded-full bg-red-600 flex-shrink-0";
+                statusTxt.innerText = `❌ 極端 pH 正造成不可逆變性（已變性 ${denPct}%）！調回 pH 7 無法修復已變性酵素。`;
             } else if (denPct > 0) {
                 indicator.className = "w-2.5 h-2.5 rounded-full bg-orange-600 flex-shrink-0";
-                statusTxt.innerText = `⚠️ 熱變性進行中／已不可逆變性 ${denPct}%（降溫不會回復已變性酵素）。`;
+                statusTxt.innerText = `⚠️ 高溫／極端 pH 導致不可逆變性 ${denPct}%（恢復條件亦不會回復已變性酵素）。`;
             } else if (phErr > 1.5 || temp < 20 || temp > 45) {
                 indicator.className = "w-2.5 h-2.5 rounded-full bg-orange-500 flex-shrink-0";
                 statusTxt.innerText = temp < 20

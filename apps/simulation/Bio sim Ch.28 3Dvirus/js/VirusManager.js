@@ -9,8 +9,8 @@ import { LabelManager } from './LabelManager.js';
 
 const INFO = {
     enveloped: {
-        title: '包膜 RNA 病毒（冠狀／流感型）',
-        body: '外層為磷脂雙層包膜（取自宿主細胞膜），上嵌糖蛋白刺突以識別宿主細胞受體；內部為蛋白質衣殼與單鏈 RNA。'
+        title: '套膜二十面體型（如皰疹／黃病毒科）',
+        body: '外層為取自宿主細胞膜的磷脂雙層套膜，上嵌糖蛋白刺突以識別宿主受體；本模型內部為二十面體衣殼與核酸（註：冠狀病毒與流感病毒實際具螺旋狀核衣殼，HIV 具圓錐狀衣殼，並非此二十面體套膜型）。'
     },
     icosahedral: {
         title: '無包膜二十面體腺病毒 (Naked Icosahedral)',
@@ -148,7 +148,7 @@ export class VirusManager {
             transparent: true,
             opacity: 0.28,
             depthWrite: false,
-            side: THREE.FrontSide,
+            side: THREE.DoubleSide,
             clipShadows: true
         });
         this.capsidStructure.traverse(child => {
@@ -185,10 +185,22 @@ export class VirusManager {
             clearcoat: 0.48,
             clearcoatRoughness: 0.2,
             transparent: true,
-            opacity: 0.93
+            opacity: 0.93,
+            side: THREE.DoubleSide
         });
         const capsid = new THREE.Mesh(geo, mat);
         group.add(capsid);
+
+        // Coiled dsDNA inside icosahedral capsid so clipped cross-section is never hollow
+        const icoDnaMat = new THREE.MeshPhysicalMaterial({
+            color: 0xf43f5e,
+            emissive: 0x9f1239,
+            emissiveIntensity: 0.4,
+            roughness: 0.24,
+            metalness: 0.12,
+            clearcoat: 0.52
+        });
+        group.add(new THREE.Mesh(new THREE.TorusKnotGeometry(0.42, 0.065, 80, 12), icoDnaMat));
 
         const edgeMat = new THREE.LineBasicMaterial({
             color: 0xbae6fd,
@@ -252,7 +264,8 @@ export class VirusManager {
             clearcoat: 0.52,
             clearcoatRoughness: 0.18,
             transparent: true,
-            opacity: 0.86
+            opacity: 0.86,
+            side: THREE.DoubleSide
         });
         const dnaMat = new THREE.MeshPhysicalMaterial({
             color: 0xf43f5e,
@@ -321,26 +334,33 @@ export class VirusManager {
         base.position.set(0, -0.98, 0);
         group.add(head, headEdges, dna, collar, sheath, base);
 
-        const upperGeo = new THREE.CylinderGeometry(0.026, 0.026, 0.9, 10);
-        const lowerGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.85, 10);
+        const upperGeo = new THREE.CylinderGeometry(0.026, 0.026, 1, 10);
+        const lowerGeo = new THREE.CylinderGeometry(0.02, 0.02, 1, 10);
         const jointGeo = new THREE.SphereGeometry(0.04, 12, 12);
         const pinGeo = new THREE.ConeGeometry(0.032, 0.14, 8);
+        const upAxis = new THREE.Vector3(0, 1, 0);
+        const addLegSegment = (p1, p2, geo) => {
+            const dir = p2.clone().sub(p1);
+            const seg = new THREE.Mesh(geo, fiberMat);
+            seg.scale.set(1, dir.length(), 1);
+            seg.position.copy(p1).addScaledVector(dir, 0.5);
+            seg.quaternion.setFromUnitVectors(upAxis, dir.normalize());
+            group.add(seg);
+        };
         for (let i = 0; i < 6; i++) {
             const ang = (i / 6) * Math.PI * 2;
-            const upper = new THREE.Mesh(upperGeo, fiberMat);
-            upper.position.set(Math.cos(ang) * 0.55, -1.05, Math.sin(ang) * 0.55);
-            upper.rotation.z = Math.cos(ang) * 0.85;
-            upper.rotation.x = -Math.sin(ang) * 0.85;
+            const c = Math.cos(ang), s = Math.sin(ang);
+            const socket = new THREE.Vector3(c * 0.33, -0.99, s * 0.33);
+            const knee = new THREE.Vector3(c * 0.88, -1.16, s * 0.88);
+            const foot = new THREE.Vector3(c * 0.95, -1.96, s * 0.95);
+            addLegSegment(socket, knee, upperGeo);
             const joint = new THREE.Mesh(jointGeo, sheathMat);
-            joint.position.set(Math.cos(ang) * 0.88, -1.16, Math.sin(ang) * 0.88);
-            const lower = new THREE.Mesh(lowerGeo, fiberMat);
-            lower.position.set(Math.cos(ang) * 0.95, -1.55, Math.sin(ang) * 0.95);
-            lower.rotation.z = Math.cos(ang) * 0.2;
-            lower.rotation.x = -Math.sin(ang) * 0.2;
+            joint.position.copy(knee);
+            addLegSegment(knee, foot, lowerGeo);
             const pin = new THREE.Mesh(pinGeo, baseMat);
             pin.rotation.x = Math.PI;
-            pin.position.set(Math.cos(ang) * 0.26, -1.1, Math.sin(ang) * 0.26);
-            group.add(upper, joint, lower, pin);
+            pin.position.set(c * 0.26, -1.1, s * 0.26);
+            group.add(joint, pin);
         }
         group.visible = false;
         return group;
@@ -384,7 +404,7 @@ export class VirusManager {
         this.phageGroup.visible = mode === 'phage';
 
         document.querySelectorAll('.morph-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.morph === mode));
-        ['toggleEnvelope', 'toggleSpike', 'toggleCapsid', 'toggleGeneticMaterial'].forEach(id => {
+        ['toggleEnvelope', 'toggleSpike', 'toggleCapsid', 'toggleGeneticMaterial', 'opacitySlider'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.disabled = !isEnv;
         });
@@ -414,6 +434,13 @@ export class VirusManager {
             this.labelsVisible = !this.labelsVisible;
             this.labelManager.setVisibility(this.labelsVisible);
             this.syncButtons();
+        });
+        document.getElementById('infoToggle')?.addEventListener('click', (e) => {
+            const card = document.getElementById('infoCard');
+            if (!card) return;
+            const exp = card.classList.toggle('expanded');
+            e.currentTarget.setAttribute('aria-expanded', String(exp));
+            e.currentTarget.textContent = exp ? '收起 ▴' : '展開 ▾';
         });
     }
 
@@ -478,7 +505,11 @@ export class VirusManager {
         });
         this.spikeProteins?.traverse(child => {
             if (child.isMesh && child.material) {
-                child.material.transparent = opacity < 0.99;
+                const nextTransparent = opacity < 0.99;
+                if (child.material.transparent !== nextTransparent) {
+                    child.material.transparent = nextTransparent;
+                    child.material.needsUpdate = true;
+                }
                 child.material.opacity = opacity;
             }
         });

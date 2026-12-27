@@ -444,7 +444,7 @@
                         </div>
                     </div>
                     <div class="description">
-                        <strong>雙面折射原理（HKDSE）：</strong>光線進入人眼時，約 <strong>70% 折射</strong>發生於空氣—<strong>角膜</strong>介面（曲率固定）；<strong>晶狀體</strong>只負責其餘約 30% 的微調折射（由睫狀肌改變厚度以作調節）。矯正近物看遠凸透鏡或老花時，凸透鏡會先減低入射光線的發散度，而不會令光線在進入角膜前錯誤會聚。
+                        <strong>雙面折射原理（HKDSE）：</strong>光線進入人眼時，約 <strong>70% 折射</strong>發生於空氣—<strong>角膜</strong>介面（曲率固定）；<strong>晶狀體</strong>只負責其餘約 30% 的微調折射（由睫狀肌改變厚度以作調節）。矯正遠視或老花時，凸透鏡會先減低入射光線的發散度，而不會令光線在進入角膜前錯誤會聚。
                     </div>
                 </div>
             </div>
@@ -884,21 +884,21 @@
             ctx.quadraticCurveTo(o.retinaX - 18, CENTER_Y + 62, o.retinaX - 42, CENTER_Y + 86);
             ctx.stroke();
 
-            // Yellow spot (fovea centralis / 黃點) glowing focal patch on optical axis
-            const fovGlow = ctx.createRadialGradient(o.retinaX - 6, CENTER_Y, 1, o.retinaX - 6, CENTER_Y, 16);
+            // Yellow spot (fovea centralis / 黃點) glowing focal patch aligned directly with o.retinaX
+            const fovGlow = ctx.createRadialGradient(o.retinaX, CENTER_Y, 1, o.retinaX, CENTER_Y, 16);
             fovGlow.addColorStop(0, 'rgba(253, 224, 71, 0.95)');
             fovGlow.addColorStop(0.5, 'rgba(250, 204, 21, 0.35)');
             fovGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
             ctx.fillStyle = fovGlow;
             ctx.beginPath();
-            ctx.arc(o.retinaX - 6, CENTER_Y, 16, 0, Math.PI * 2);
+            ctx.arc(o.retinaX, CENTER_Y, 16, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.fillStyle = '#fde047';
             ctx.strokeStyle = '#b45309';
             ctx.lineWidth = 1.2;
             ctx.beginPath();
-            ctx.ellipse(o.retinaX - 6, CENTER_Y, 4.2, 11, 0, 0, Math.PI * 2);
+            ctx.ellipse(o.retinaX, CENTER_Y, 4.2, 11, 0, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
 
@@ -1149,31 +1149,31 @@
 
         function drawObjectAndRays(o, dark) {
             const isNear = state.target === 'near';
-            // Upright extended object arrow
+            // Upright extended object arrow (scaled so straight chief ray fits cleanly inside retina)
             const objX = isNear ? 88 : 44;
-            const objH = isNear ? 48 : 40;
+            const objH = isNear ? 34 : 36;
             const tipY = CENTER_Y - objH;
             const objCol = dark ? '#2dd4bf' : '#0f766e';
 
-            // Ray tracing helper for marginal bundle from object BASE showing exact focal plane
+            // Ray tracing helper for marginal bundle matching exact K_D paraxial scaling (0 D flat lens = 0 deflection!)
             const d_sc = CORNEA_X - SPEC_X;
             const traceRay = (hSpec) => {
-                // h in upward-positive coords relative to axis
+                const mIn = -o.vObj * hSpec / K_D;
                 const m0 = -(o.vObj + o.specD) * hSpec / K_D;
                 const hC = hSpec + m0 * d_sc;
                 const m1 = m0 - hC * D_CORNEA / K_D;
                 const hL = hC + m1 * d_cl;
                 const m2 = m1 - hL * o.dLens / K_D;
-                return { hSpec, hC, hL, m2 };
+                return { hSpec, mIn, hC, hL, m2 };
             };
 
             const rTop = traceRay(18);
             const rBot = traceRay(-18);
             const xStart = isNear ? objX : 20;
-            const yStartTop = isNear ? CENTER_Y : (CENTER_Y - rTop.hSpec - (-(o.vObj) * 18 / K_D) * (SPEC_X - xStart));
-            const yStartBot = isNear ? CENTER_Y : (CENTER_Y - rBot.hSpec - (-(o.vObj) * -18 / K_D) * (SPEC_X - xStart));
-            const yPreCTop = isNear ? CENTER_Y : (CENTER_Y - rTop.hC);
-            const yPreCBot = isNear ? CENTER_Y : (CENTER_Y - rBot.hC);
+            const yStartTop = CENTER_Y - (rTop.hSpec - rTop.mIn * (SPEC_X - xStart));
+            const yStartBot = CENTER_Y - (rBot.hSpec - rBot.mIn * (SPEC_X - xStart));
+            const yPreCTop = CENTER_Y - (rTop.hC - rTop.mIn * (CORNEA_X - xStart));
+            const yPreCBot = CENTER_Y - (rBot.hC - rBot.mIn * (CORNEA_X - xStart));
             const yRetTop = CENTER_Y - (rTop.hL + rTop.m2 * (o.retinaX - CRYST_X));
             const yRetBot = CENTER_Y - (rBot.hL + rBot.m2 * (o.retinaX - CRYST_X));
 
@@ -1241,13 +1241,13 @@
                 const yLens = CENTER_Y - r.hL;
                 const yRet = CENTER_Y - (r.hL + r.m2 * (o.retinaX - CRYST_X));
 
-                // Incoming segment
-                const yStart = isNear ? CENTER_Y : (ySpec - (-(o.vObj) * h0 / K_D) * (SPEC_X - xStart));
+                // Incoming segment (consistent paraxial slope: 0 D flat lens causes strictly zero deflection)
+                const yStart = CENTER_Y - (r.hSpec - r.mIn * (SPEC_X - xStart));
                 if (state.lens !== 'none') {
                     drawSeg(xStart, yStart, SPEC_X, ySpec, cPre, false);
                     drawSeg(SPEC_X, ySpec, CORNEA_X, yCornea, cPre, false);
                 } else {
-                    const yPreC = isNear ? CENTER_Y : yCornea;
+                    const yPreC = CENTER_Y - (r.hC - r.mIn * (CORNEA_X - xStart));
                     drawSeg(xStart, yPreC, CORNEA_X, yCornea, cPre, false);
                 }
                 // Aqueous segment (after ~70% corneal refraction!)
@@ -1264,8 +1264,8 @@
                 }
             });
 
-            // Chief ray from object TIP (teal dashed) forming real, inverted, diminished image
-            const tipSlope = isNear ? (objH / (CRYST_X - objX)) * 0.42 : 0.088;
+            // Chief ray from object TIP passing straight through optical center (nodal point) with zero kink
+            const tipSlope = objH / (CRYST_X - objX);
             const chiefAtLensY = CENTER_Y; // passes through optical center (nodal point)
             const chiefStartX = objX;
             const chiefStartY = tipY;
@@ -1429,7 +1429,7 @@
             label('睫狀體', 350, 316, CRYST_X + 2, 240);
             label('鞏膜', 428, 336, sclX, sclY);
 
-            label('黃點 (中央凹)', o.retinaX + 58, 130, o.retinaX - 2, CENTER_Y - 2, 'left');
+            label('黃點 (中央凹)', o.retinaX + 58, 130, o.retinaX, CENTER_Y, 'left');
             label('盲點', o.retinaX + 58, 260, o.retinaX - 9, CENTER_Y + 34, 'left');
             label('視神經', o.retinaX + 76, 294, o.retinaX + 58, CENTER_Y + 46, 'left');
         }
@@ -1483,15 +1483,32 @@
                 c.fill();
             };
 
-            // Consistent blur across all DPRs via logical offscreen buffer; sharp mode draws directly at full Retina DPR
+            // Consistent blur across all DPRs; downscale/upscale fallback when ctx.filter is unavailable (Safari/WebKit < 17)
             const blurPx = Math.min(11, o.blurRadius * 0.65);
+            const supportsFilter = typeof blurOffCtx.filter === 'string';
             if (blurPx > 0.35) {
                 blurOffCtx.clearRect(0, 0, w, h);
                 blurOffCtx.save();
-                blurOffCtx.filter = `blur(${blurPx.toFixed(2)}px)`;
-                drawTargetArrow(blurOffCtx);
-                blurOffCtx.restore();
-                bCtx.drawImage(blurOff, 0, 0, w, h);
+                if (supportsFilter) {
+                    blurOffCtx.filter = `blur(${blurPx.toFixed(2)}px)`;
+                    drawTargetArrow(blurOffCtx);
+                    blurOffCtx.restore();
+                    bCtx.drawImage(blurOff, 0, 0, w, h);
+                } else {
+                    drawTargetArrow(blurOffCtx);
+                    blurOffCtx.restore();
+                    const scale = 1 + blurPx * 1.1;
+                    const tmp = document.createElement('canvas');
+                    tmp.width = Math.max(4, Math.round(w / scale));
+                    tmp.height = Math.max(4, Math.round(h / scale));
+                    const tCtx = tmp.getContext('2d');
+                    tCtx.imageSmoothingEnabled = true;
+                    tCtx.drawImage(blurOff, 0, 0, tmp.width, tmp.height);
+                    bCtx.save();
+                    bCtx.imageSmoothingEnabled = true;
+                    bCtx.drawImage(tmp, 0, 0, w, h);
+                    bCtx.restore();
+                }
             } else {
                 bCtx.save();
                 drawTargetArrow(bCtx);
@@ -1540,6 +1557,7 @@
             box.innerHTML = html;
         }
 
+        setLens('none', true);
         initCanvas();
         updateSimulation();
         window.addEventListener('resize', () => { initCanvas(); updateSimulation(); });

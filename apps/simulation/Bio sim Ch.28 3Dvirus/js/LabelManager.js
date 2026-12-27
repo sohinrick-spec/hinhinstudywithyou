@@ -76,7 +76,7 @@ export class LabelManager {
             objectPos.setFromMatrixPosition(data.object.matrixWorld).add(data.anchorOffset);
             objectPos.project(this.camera);
 
-            if (labelPos.z > 1 || objectPos.z > 1) {
+            if (labelPos.z > 1 || labelPos.z < -1 || objectPos.z > 1 || objectPos.z < -1) {
                 data.element.style.display = 'none';
                 data.lineElement.style.display = 'none';
                 return;

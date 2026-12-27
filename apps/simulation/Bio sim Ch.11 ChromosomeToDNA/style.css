@@ -76,12 +76,33 @@ html.has-hinhin-sim-bar #pack-card {
     top: calc(var(--hinhin-bar-h, 38px) + 12px);
 }
 
-#pack-card h4 {
+#pack-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0;
     margin: 0 0 6px;
+    border: none;
+    background: transparent;
+    font-family: inherit;
     font-size: 12.5px;
     font-weight: 700;
     color: #5eead4;
     letter-spacing: 0.02em;
+    cursor: pointer;
+    text-align: left;
+}
+#pack-card.collapsed #pack-toggle { margin-bottom: 0; }
+#pack-card.collapsed .pk-body { display: none; }
+html.dark body { background-color: #070d18; }
+html.dark #info, html.dark #pack-card {
+    background: linear-gradient(155deg, rgba(10, 20, 36, 0.88), rgba(7, 14, 26, 0.82));
+    border-color: rgba(56, 189, 248, 0.28);
+}
+html.dark #levels {
+    background: linear-gradient(155deg, rgba(10, 20, 36, 0.9), rgba(7, 14, 26, 0.86));
+    border-color: rgba(56, 189, 248, 0.3);
 }
 
 .pk-scale {
@@ -203,6 +224,14 @@ html.has-hinhin-sim-bar #pack-card {
         max-width: 224px;
         padding: 9px 11px;
         font-size: 11px;
+    }
+    #pack-toggle::after {
+        content: '▾';
+        font-size: 11px;
+        margin-left: 8px;
+    }
+    #pack-card.collapsed #pack-toggle::after {
+        content: '▸';
     }
     html.has-hinhin-sim-bar #pack-card {
         top: auto;

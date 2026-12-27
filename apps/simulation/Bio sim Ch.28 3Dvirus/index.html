@@ -14,7 +14,7 @@
 
     <div id="hud">
         <div id="morphBar" class="panel-row" role="group" aria-label="病毒形態切換">
-            <button class="morph-btn active" data-morph="enveloped">包膜 RNA 病毒</button>
+            <button class="morph-btn active" data-morph="enveloped">套膜二十面體型</button>
             <button class="morph-btn" data-morph="icosahedral">無包膜腺病毒</button>
             <button class="morph-btn" data-morph="phage">噬菌體</button>
         </div>
@@ -40,8 +40,11 @@
     </div>
 
     <aside id="infoCard">
-        <h2 id="infoTitle">包膜 RNA 病毒（冠狀／流感型）</h2>
-        <p id="infoBody">外層為取自宿主細胞膜的磷脂雙層包膜，上嵌糖蛋白刺突以識別宿主受體；包膜內為蛋白質衣殼及單鏈 RNA。</p>
+        <div class="info-head">
+            <h2 id="infoTitle">套膜二十面體型（如皰疹／黃病毒科）</h2>
+            <button type="button" id="infoToggle" aria-expanded="false" aria-label="展開或收起病毒說明">展開 ▾</button>
+        </div>
+        <p id="infoBody">外層為取自宿主細胞膜的磷脂雙層套膜，上嵌糖蛋白刺突以識別宿主受體；本模型內部為二十面體衣殼與核酸（註：冠狀病毒與流感病毒實際具螺旋狀核衣殼，HIV 具圓錐狀衣殼，並非此二十面體套膜型）。</p>
         <div class="scale-note">
             <b>病毒大小 (20–300 nm) 與非生物特徵</b><br>
             遠小於細菌（約 1,000–5,000 nm）。<b>非細胞結構</b>：無細胞膜／細胞質／核糖體，不能自行進行新陳代謝或繁殖，必須寄生在活宿主細胞內才可複製，故一般不被歸類為完整生物。

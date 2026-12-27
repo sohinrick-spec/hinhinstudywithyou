@@ -269,18 +269,18 @@
           <!-- Translucent area fills (exact monotonic paths closed along baseline y=172) -->
           <path id="areaS" d="M56,172 L56,158 C68,108 81,28 95,28 C110,28 128,118 148,163 C158,170 168,172 184,172 Z" fill="url(#gradS)" fill-opacity="1"/>
           <path id="areaM" d="M165,172 C218,170 268,28 321,28 C374,28 424,170 477,172 Z" fill="url(#gradM)" fill-opacity="1"/>
-          <path id="areaL" d="M222,172 C278,170 328,28 381,28 C438,28 498,170 560,172 Z" fill="url(#gradL)" fill-opacity="1"/>
-          <!-- Curves (monotonic bell curves strictly 28 <= y <= 172: S=420nm, M=534nm, L=564nm) -->
+          <path id="areaL" d="M222,172 C278,170 328,28 381,28 C448,28 525,168 640,172 Z" fill="url(#gradL)" fill-opacity="1"/>
+          <!-- Curves (monotonic bell curves strictly 28 <= y <= 172: S=420nm, M=534nm, L=564nm with tail to ~695nm) -->
           <path id="curveS" d="M56,158 C68,108 81,28 95,28 C110,28 128,118 148,163 C158,170 168,172 184,172" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
           <path id="curveM" d="M165,172 C218,170 268,28 321,28 C374,28 424,170 477,172" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/>
-          <path id="curveL" d="M222,172 C278,170 328,28 381,28 C438,28 498,170 560,172" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+          <path id="curveL" d="M222,172 C278,170 328,28 381,28 C448,28 525,168 640,172" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
           <circle id="dotS" class="peak-dot" cx="95" cy="28" r="3.6" fill="#2563eb" stroke="#ffffff" stroke-width="1.4"/>
           <circle id="dotM" class="peak-dot" cx="321" cy="28" r="3.6" fill="#16a34a" stroke="#ffffff" stroke-width="1.4"/>
           <circle id="dotL" class="peak-dot" cx="381" cy="28" r="3.6" fill="#dc2626" stroke="#ffffff" stroke-width="1.4"/>
           <!-- Labels -->
           <text class="lbl-s" x="95" y="19" fill="#2563eb" font-size="12" font-weight="700" text-anchor="middle">S 視錐 (420 nm 藍)</text>
           <text class="lbl-m" x="315" y="19" fill="#16a34a" font-size="12" font-weight="700" text-anchor="middle">M 視錐 (534 nm 綠)</text>
-          <text class="lbl-l" x="435" y="34" fill="#dc2626" font-size="12" font-weight="700" text-anchor="middle">L 視錐 (564 nm 紅)</text>
+          <text class="lbl-l" id="lbl-l" x="458" y="30" fill="#dc2626" font-size="12" font-weight="700" text-anchor="middle">L 視錐 (564 nm 紅)</text>
           <g class="cone-tick" fill="#475569" font-size="11" text-anchor="middle">
             <text x="56" y="190">400</text><text x="155" y="190">450</text><text x="254" y="190">500</text>
             <text x="353" y="190">550</text><text x="452" y="190">600</text><text x="551" y="190">650</text>
@@ -373,13 +373,25 @@
       return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
     }
 
-    // Approximate Brettel/Viénot linear dichromacy RGB projection for teaching illustration
+    // Linear-light sRGB conversion + Viénot (1999) dichromacy projection
+    const toLin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const toSrgb = c => { c = Math.max(0, Math.min(1, c)); return 255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055); };
     function applyColorFilter(r, g, b, mode) {
+      if (mode === 'normal') return [r, g, b];
+      const lr = toLin(r), lg = toLin(g), lb = toLin(b);
       if (mode === 'protanopia') {
-        return [0.567 * r + 0.433 * g, 0.558 * r + 0.442 * g, 0.242 * g + 0.758 * b];
+        return [
+          toSrgb(0.152286 * lr + 1.052583 * lg - 0.204868 * lb),
+          toSrgb(0.114503 * lr + 0.786281 * lg + 0.099216 * lb),
+          toSrgb(-0.003882 * lr - 0.048116 * lg + 1.051998 * lb)
+        ];
       }
       if (mode === 'deuteranopia') {
-        return [0.625 * r + 0.375 * g, 0.700 * r + 0.300 * g, 0.300 * g + 0.700 * b];
+        return [
+          toSrgb(0.367322 * lr + 0.860646 * lg - 0.227968 * lb),
+          toSrgb(0.280085 * lr + 0.672501 * lg + 0.047413 * lb),
+          toSrgb(-0.011820 * lr + 0.042940 * lg + 0.968881 * lb)
+        ];
       }
       return [r, g, b];
     }
@@ -398,22 +410,25 @@
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+      const pad = 14, pW = W - pad * 2, pH = H - pad * 2;
+      ctx.fillStyle = document.documentElement.classList.contains('dark') ? '#0f1c24' : '#f1f5f9';
+      ctx.fillRect(0, 0, W, H);
       const cols = 96, rows = 40;
-      const cw = W / cols, ch = H / rows;
+      const cw = pW / cols, ch = pH / rows;
       for (let i = 0; i < cols; i++) {
         for (let j = 0; j < rows; j++) {
           const hue = -30 + (60 * i) / (cols - 1);
           const sat = 100 - (30 * j) / (rows - 1);
           const [r, g, b] = applyColorFilter(...hslToRgb(hue, sat, 50), currentFilter);
           ctx.fillStyle = `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
-          ctx.fillRect(i * cw, j * ch, cw + 0.8, ch + 0.8);
+          ctx.fillRect(pad + i * cw, pad + j * ch, cw + 0.8, ch + 0.8);
         }
       }
 
-      // Soft ambient rings + elevated judgement dots
+      // Soft ambient rings + elevated judgement dots (inset 14px so outer dots are never sliced)
       tests.forEach(t => {
-        const x = ((t.hue + 30) / 60) * W;
-        const y = ((100 - t.sat) / 30) * H;
+        const x = pad + ((t.hue + 30) / 60) * pW;
+        const y = pad + ((100 - t.sat) / 30) * pH;
         ctx.save();
         ctx.beginPath();
         ctx.arc(x, y, 10.5, 0, Math.PI * 2);
@@ -447,11 +462,11 @@
         ctx.fillStyle = '#0f172a';
         ctx.fillText(text, x, y + 0.5);
       };
-      drawPill('-30° (洋紅)', 12, H - 18, 'left');
-      drawPill('0° (純紅)', W / 2, H - 18, 'center');
-      drawPill('+30° (橙黃)', W - 12, H - 18, 'right');
-      drawPill('100% 飽和度', 12, 18, 'left');
-      drawPill('70% 飽和度', 12, H - 44, 'left');
+      drawPill('-30° (洋紅)', pad + 10, H - pad - 14, 'left');
+      drawPill('0° (純紅)', W / 2, H - pad - 14, 'center');
+      drawPill('+30° (橙黃)', W - pad - 10, H - pad - 14, 'right');
+      drawPill('100% 飽和度', pad + 10, pad + 14, 'left');
+      drawPill('70% 飽和度', pad + 10, H - pad - 38, 'left');
 
       const sEl = document.getElementById('curveS');
       const mEl = document.getElementById('curveM');

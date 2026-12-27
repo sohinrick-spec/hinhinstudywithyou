@@ -10,8 +10,9 @@ const dnaStructure = {
         group: null       // Three.js組對象
     },
     nucleosomes: {
-        count: 20,         // 核小體數量
-        positions: [],    // 核小體位置數組
+        count: 13,         // 核小體數量（間隔 > 3.2，避免重疊）
+        positions: [],    // 核小體局部位置數組
+        items: [],        // 核小體 Group 參考（用於 getWorldPosition）
         group: null       // Three.js組對象
     },
     dna: {
@@ -39,14 +40,15 @@ function init() {
     scene.background = new THREE.Color(0x0b1222);
     scene.fog = new THREE.FogExp2(0x0b1222, 0.0065);
 
-    // 相機
-    camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    // 相機（依 #container 實際尺寸計算，避免頂欄 38px 裁切）
+    const sz = getContainerSize();
+    camera = new THREE.PerspectiveCamera(75, sz.w / sz.h, 0.1, 1000);
     camera.position.z = 50; // 初始相機距離
 
     // 渲染器（Retina DPR + ACESFilmic 色調映射 + sRGB 色彩空間安全相容）
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(sz.w, sz.h);
     if ('ACESFilmicToneMapping' in THREE) {
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.12;
@@ -78,7 +80,7 @@ function init() {
     controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true; // 啟用阻尼效果，讓旋轉更平滑
     controls.dampingFactor = 0.1;
-    controls.screenSpacePanning = false; // true: 右鍵平移；false: 中鍵平移 (或Shift+左鍵)
+    controls.screenSpacePanning = true; // 螢幕空間平移（右鍵/雙指）
     controls.minDistance = 0.5; // 最小縮放距離
     controls.maxDistance = 100; // 最大縮放距離
     controls.target.set(0, 0, 0); // 控制器對準場景中心
@@ -94,6 +96,9 @@ function init() {
 
     // --- 事件監聽 ---
     window.addEventListener('resize', onWindowResize, false);
+    if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(onWindowResize).observe(container);
+    }
     controls.addEventListener('change', onControlsChange); // 監聽控制器變化 (包含縮放)
 
     // --- 隱藏載入提示 ---
@@ -127,25 +132,25 @@ function createTextSprite(text, color) {
     return sp;
 }
 
-// --- 創建中期染色體 (兩條姊妹染色單體 + 著絲點 + 端粒) ---
+// --- 創建中期染色體 (兩條姊妹染色單體 + 着絲點 + 端粒) ---
 function createChromosome() {
     dnaStructure.chromosome.group = new THREE.Group();
 
     const chromatidMatA = new THREE.MeshPhysicalMaterial({
         color: 0x3b82f6, emissive: 0x172554, emissiveIntensity: 0.24,
-        roughness: 0.3, metalness: 0.14, clearcoat: 0.38, clearcoatRoughness: 0.24, transparent: true
+        roughness: 0.3, metalness: 0.14, clearcoat: 0.38, clearcoatRoughness: 0.24
     });
     const chromatidMatB = new THREE.MeshPhysicalMaterial({
         color: 0x60a5fa, emissive: 0x1e3a8a, emissiveIntensity: 0.24,
-        roughness: 0.3, metalness: 0.14, clearcoat: 0.38, clearcoatRoughness: 0.24, transparent: true
+        roughness: 0.3, metalness: 0.14, clearcoat: 0.38, clearcoatRoughness: 0.24
     });
     const centromereMat = new THREE.MeshPhysicalMaterial({
         color: 0xa78bfa, emissive: 0x5b21b6, emissiveIntensity: 0.34,
-        roughness: 0.24, metalness: 0.28, clearcoat: 0.55, clearcoatRoughness: 0.18, transparent: true
+        roughness: 0.24, metalness: 0.28, clearcoat: 0.55, clearcoatRoughness: 0.18
     });
     const telomereMat = new THREE.MeshPhysicalMaterial({
         color: 0xfb7185, emissive: 0x9f1239, emissiveIntensity: 0.34,
-        roughness: 0.26, metalness: 0.18, clearcoat: 0.48, clearcoatRoughness: 0.2, transparent: true
+        roughness: 0.26, metalness: 0.18, clearcoat: 0.48, clearcoatRoughness: 0.2
     });
 
     const height = dnaStructure.chromosome.length; // 50
@@ -182,7 +187,7 @@ function createChromosome() {
     cenMesh.rotation.y = Math.PI / 2;
     dnaStructure.chromosome.group.add(cenMesh);
 
-    const lblCen = createTextSprite('著絲點', '#ddd6fe');
+    const lblCen = createTextSprite('着絲點', '#ddd6fe');
     lblCen.scale.set(9.5, 3.8, 1);
     lblCen.position.set(0, -1.5, 4.2);
     dnaStructure.chromosome.group.add(lblCen);
@@ -195,10 +200,11 @@ function createChromosome() {
     scene.add(dnaStructure.chromosome.group);
 }
 
-// --- 創建核小體 (組蛋白八聚體 8 個亞基 + 連接組蛋白 H1 + 右手環繞 DNA) ---
+// --- 創建核小體 (組蛋白八聚體 8 個亞基 + 連接組蛋白 H1 + 左手超螺旋環繞 ~1.65 圈 / ~147 bp) ---
 function createNucleosomes() {
     dnaStructure.nucleosomes.group = new THREE.Group();
     dnaStructure.nucleosomes.positions = [];
+    dnaStructure.nucleosomes.items = [];
 
     const histoneSpecs = [
         { color: 0xfacc15, emissive: 0x713f12 },
@@ -208,21 +214,25 @@ function createNucleosomes() {
     ]; // H2A, H2B, H3, H4 各兩份
     const histoneMats = histoneSpecs.map(s => new THREE.MeshPhysicalMaterial({
         color: s.color, emissive: s.emissive, emissiveIntensity: 0.16,
-        roughness: 0.32, metalness: 0.12, clearcoat: 0.32, clearcoatRoughness: 0.25, transparent: true
+        roughness: 0.32, metalness: 0.12, clearcoat: 0.32, clearcoatRoughness: 0.25
     }));
     const h1Mat = new THREE.MeshPhysicalMaterial({
         color: 0xa78bfa, emissive: 0x4c1d95, emissiveIntensity: 0.24,
-        roughness: 0.28, metalness: 0.22, clearcoat: 0.45, clearcoatRoughness: 0.2, transparent: true
+        roughness: 0.28, metalness: 0.22, clearcoat: 0.45, clearcoatRoughness: 0.2
     });
     const dnaMaterial = new THREE.MeshPhysicalMaterial({
         color: 0xf43f5e, emissive: 0x881337, emissiveIntensity: 0.24,
-        roughness: 0.3, metalness: 0.16, clearcoat: 0.4, clearcoatRoughness: 0.22, transparent: true
+        roughness: 0.3, metalness: 0.16, clearcoat: 0.4, clearcoatRoughness: 0.22
     });
     const subunitGeo = new THREE.SphereGeometry(0.46, 18, 16);
-    const h1Geo = new THREE.CylinderGeometry(0.24, 0.24, 0.9, 14);
+    const h1Geo = new THREE.CylinderGeometry(0.24, 0.24, 1.05, 14);
 
     const dnaPoints = [];
     const nucleosomeCount = dnaStructure.nucleosomes.count;
+    const radius = 1.32;
+    const endAngle = Math.PI * 2 * 1.65;
+    const dyadAngle = Math.atan2(Math.sin(endAngle), 1 + Math.cos(endAngle));
+    let prevExitPt = null;
 
     for (let i = 0; i < nucleosomeCount; i++) {
         const nucleosome = new THREE.Group();
@@ -240,42 +250,40 @@ function createNucleosomes() {
                 nucleosome.add(sub);
             }
         }
-        // 連接組蛋白 H1 夾於 DNA 進出處
+        // 連接組蛋白 H1 鎖定於 DNA 進出雙端 (dyad) 處
         const h1 = new THREE.Mesh(h1Geo, h1Mat);
-        h1.position.set(1.25, 0, 0);
-        h1.rotation.z = Math.PI / 8;
+        h1.position.set(Math.cos(dyadAngle) * 1.12, 0, Math.sin(dyadAngle) * 1.12);
+        h1.rotation.y = -dyadAngle;
         nucleosome.add(h1);
 
-        const wrappingPoints = 16;
-        const radius = 1.32;
-        if (i > 0) {
-            const prevPosition = dnaStructure.nucleosomes.positions[i - 1];
+        const wrappingPoints = 18;
+        const entryPt = new THREE.Vector3(basePosition.x + radius, basePosition.y - 0.45, basePosition.z);
+        if (prevExitPt) {
             for (let s = 1; s < 5; s++) {
-                const alpha = s / 5;
-                dnaPoints.push(new THREE.Vector3(
-                    prevPosition.x + (basePosition.x - prevPosition.x) * alpha,
-                    prevPosition.y + (basePosition.y - prevPosition.y) * alpha,
-                    prevPosition.z + (basePosition.z - prevPosition.z) * alpha
-                ));
+                dnaPoints.push(new THREE.Vector3().lerpVectors(prevExitPt, entryPt, s / 5));
             }
         }
         for (let j = 0; j < wrappingPoints; j++) {
             const frac = j / (wrappingPoints - 1);
-            const angle = frac * Math.PI * 2 * 1.65;
+            const angle = frac * endAngle;
             const heightOffset = frac * 0.9 - 0.45;
-            dnaPoints.push(new THREE.Vector3(
+            // Three.js 右手座標系：y 遞增配 +Math.sin(θ) 為左手超螺旋（約 1.65 圈 / ~147 bp）
+            const pt = new THREE.Vector3(
                 basePosition.x + Math.cos(angle) * radius,
                 basePosition.y + heightOffset,
-                basePosition.z - Math.sin(angle) * radius
-            ));
+                basePosition.z + Math.sin(angle) * radius
+            );
+            dnaPoints.push(pt);
+            if (j === wrappingPoints - 1) prevExitPt = pt.clone();
         }
 
         nucleosome.position.copy(basePosition);
+        dnaStructure.nucleosomes.items.push(nucleosome);
         dnaStructure.nucleosomes.group.add(nucleosome);
     }
 
     const dnaCurve = new THREE.CatmullRomCurve3(dnaPoints);
-    const dnaGeometry = new THREE.TubeGeometry(dnaCurve, 300, 0.14, 12, false);
+    const dnaGeometry = new THREE.TubeGeometry(dnaCurve, 420, 0.14, 12, false);
     dnaStructure.nucleosomes.group.add(new THREE.Mesh(dnaGeometry, dnaMaterial));
     scene.add(dnaStructure.nucleosomes.group);
 }
@@ -286,11 +294,11 @@ function createDNA() {
 
     const strandMaterial1 = new THREE.MeshPhysicalMaterial({
         color: 0xf43f5e, emissive: 0x881337, emissiveIntensity: 0.24,
-        roughness: 0.28, metalness: 0.18, clearcoat: 0.48, clearcoatRoughness: 0.18, transparent: true
+        roughness: 0.28, metalness: 0.18, clearcoat: 0.48, clearcoatRoughness: 0.18
     });
     const strandMaterial2 = new THREE.MeshPhysicalMaterial({
         color: 0x3b82f6, emissive: 0x1e3a8a, emissiveIntensity: 0.24,
-        roughness: 0.28, metalness: 0.18, clearcoat: 0.48, clearcoatRoughness: 0.18, transparent: true
+        roughness: 0.28, metalness: 0.18, clearcoat: 0.48, clearcoatRoughness: 0.18
     });
 
     const BASE_COLORS = { A: 0xef4444, T: 0xf59e0b, G: 0x22c55e, C: 0x38bdf8 };
@@ -299,19 +307,20 @@ function createDNA() {
     Object.keys(BASE_COLORS).forEach(b => {
         baseMaterials[b] = new THREE.MeshStandardMaterial({
             color: BASE_COLORS[b], emissive: BASE_EMISSIVE[b], emissiveIntensity: 0.22,
-            roughness: 0.32, metalness: 0.14, transparent: true
+            roughness: 0.32, metalness: 0.14
         });
     });
     const COMP = { A: 'T', T: 'A', G: 'C', C: 'G' };
     const HBONDS = { A: 2, T: 2, G: 3, C: 3 };
     const seq = ['A','T','G','C','C','G','T','A','G','A','C','T','A','G','C','T','G','C','A','T','C','G','T','A','A','G','C','T'];
 
-    const radius = 0.56;
-    const height = 10;
-    const turns = 3.2;
+    // B-DNA 比例：直徑 2 nm / 螺距 3.4 nm（ratio ≈ 1.70）、約 10.5 bp/圈 (28 bp / 2.67 圈 ≈ 10.49)
+    const radius = 0.58;
+    const turns = 2.67;
+    const height = turns * 1.7 * (radius * 2); // ~5.26
     const segments = 60;
-    const tubeRadius = 0.085;
-    const baseRadius = 0.042;
+    const tubeRadius = 0.082;
+    const baseRadius = 0.04;
     // 約 140° (2.44 rad) 相位差以清楚區分大溝 (major groove) 與小溝 (minor groove)
     const STRAND_OFFSET = 2.44;
 
@@ -319,7 +328,8 @@ function createDNA() {
     const points2 = [];
     const basePositions = [];
     const totalSteps = Math.round(segments * turns);
-    const bpStep = Math.max(1, Math.floor(totalSteps / seq.length));
+    const bpIndices = new Map();
+    seq.forEach((b, k) => bpIndices.set(Math.round((k / (seq.length - 1)) * totalSteps), b));
 
     for (let i = 0; i <= totalSteps; i++) {
         const angle = (i / segments) * Math.PI * 2;
@@ -334,11 +344,11 @@ function createDNA() {
         const z2 = -Math.sin(angle + STRAND_OFFSET) * radius;
         points2.push(new THREE.Vector3(x2, y, z2));
 
-        if (i % bpStep === 0 && basePositions.length < seq.length) {
+        if (bpIndices.has(i)) {
             basePositions.push({
                 p1: new THREE.Vector3(x1, y, z1),
                 p2: new THREE.Vector3(x2, y, z2),
-                b1: seq[basePositions.length]
+                b1: bpIndices.get(i)
             });
         }
     }
@@ -350,7 +360,7 @@ function createDNA() {
 
     const hBondMat = new THREE.MeshStandardMaterial({
         color: 0xf0fdfa, emissive: 0x5eead4, emissiveIntensity: 0.85,
-        roughness: 0.2, metalness: 0.05, transparent: true
+        roughness: 0.2, metalness: 0.05
     });
     const hBeadGeo = new THREE.SphereGeometry(0.024, 10, 10);
 
@@ -378,10 +388,10 @@ function createDNA() {
         m2.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
         dnaStructure.dna.group.add(m2);
 
-        // 氫鍵：A–T 兩條，G–C 三條
+        // 氫鍵：A–T 兩條，G–C 三條（與鹼基對共平面排列）
         const nBonds = HBONDS[b1];
         const mid = pos.p1.clone().addScaledVector(dir, totalLen * 0.5);
-        const perp = new THREE.Vector3(0, 1, 0);
+        const perp = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
         for (let k = 0; k < nBonds; k++) {
             const off = (k - (nBonds - 1) / 2) * 0.055;
             const bead = new THREE.Mesh(hBeadGeo, hBondMat);
@@ -460,40 +470,30 @@ function findClosestPointOnChromosome(targetPoint) {
     return closestPoint || new THREE.Vector3(0, 0, 0);
 }
 
-// 找到最接近目標點的核小體
+// 找到最接近目標點的核小體（以旋轉後的世界座標計算）
 function findClosestNucleosome(targetPoint) {
+    dnaStructure.nucleosomes.group.updateMatrixWorld(true);
     let closestIndex = 0;
     let minDistance = Infinity;
-    
-    dnaStructure.nucleosomes.positions.forEach((position, index) => {
-        const distance = position.distanceTo(targetPoint);
+    const tmp = new THREE.Vector3();
+    const bestPos = new THREE.Vector3();
+
+    dnaStructure.nucleosomes.items.forEach((item, index) => {
+        item.getWorldPosition(tmp);
+        const distance = tmp.distanceTo(targetPoint);
         if (distance < minDistance) {
             minDistance = distance;
             closestIndex = index;
+            bestPos.copy(tmp);
         }
     });
-    
-    return {
-        index: closestIndex,
-        position: dnaStructure.nucleosomes.positions[closestIndex]
-    };
+
+    return { index: closestIndex, position: bestPos };
 }
 
-// 找到對應DNA片段的核小體位置
+// 找到對應DNA片段的核小體世界座標
 function findNucleosomeForDNA(targetPoint) {
-    // 由于只有一个DNA双螺旋，我们需要找到最接近的核小体
-    let closestIndex = 0;
-    let minDistance = Infinity;
-    
-    dnaStructure.nucleosomes.positions.forEach((position, index) => {
-        const distance = position.distanceTo(targetPoint);
-        if (distance < minDistance) {
-            minDistance = distance;
-            closestIndex = index;
-        }
-    });
-    
-    return dnaStructure.nucleosomes.positions[closestIndex] || new THREE.Vector3(0, 0, 0);
+    return findClosestNucleosome(targetPoint).position;
 }
 
 // --- 層級切換動畫 ---
@@ -555,8 +555,9 @@ function transitionToLevel(targetLevel, targetPoint) {
             updateInfo();
             refreshNavigation();
             console.log(`Transition complete. Current level: ${currentLevel}`);
-            // 恢復目標群組的透明度
-            prepareGroupForTransition(targetGroupToShow, 1);
+            // 恢復不透明狀態避免 WebGL alpha 排序閃爍
+            restoreGroupOpacity(targetGroupToShow);
+            restoreGroupOpacity(targetGroupToHide);
         }
     })
     .to(camera.position, { // 相機位置動畫
@@ -593,34 +594,44 @@ function transitionToLevel(targetLevel, targetPoint) {
     }, 0);
 }
 
-// 準備群組進行透明度過渡
+// 準備群組進行透明度過渡（含文字精靈）
 function prepareGroupForTransition(group, initialOpacity) {
     group.traverse(child => {
-        if (child.isMesh && child.material) {
-            if (Array.isArray(child.material)) {
-                child.material.forEach(mat => {
+        if ((child.isMesh || child.isSprite) && child.material) {
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            mats.forEach(mat => {
+                if (!mat.transparent) {
                     mat.transparent = true;
-                    mat.opacity = initialOpacity;
-                });
-            } else {
-                child.material.transparent = true;
-                child.material.opacity = initialOpacity;
-            }
+                    mat.needsUpdate = true;
+                }
+                mat.opacity = initialOpacity;
+            });
         }
     });
 }
 
-// 更新群組透明度
+// 動畫結束後關閉一般網格的 transparent，避免排序錯誤（保留 Sprite 透明通道）
+function restoreGroupOpacity(group) {
+    group.traverse(child => {
+        if ((child.isMesh || child.isSprite) && child.material) {
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            mats.forEach(mat => {
+                mat.opacity = 1;
+                if (!child.isSprite && mat.transparent) {
+                    mat.transparent = false;
+                    mat.needsUpdate = true;
+                }
+            });
+        }
+    });
+}
+
+// 更新群組透明度（含文字精靈）
 function updateGroupOpacity(group, opacity) {
     group.traverse(child => {
-        if (child.isMesh && child.material) {
-            if (Array.isArray(child.material)) {
-                child.material.forEach(mat => {
-                    mat.opacity = opacity;
-                });
-            } else {
-                child.material.opacity = opacity;
-            }
+        if ((child.isMesh || child.isSprite) && child.material) {
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            mats.forEach(mat => { mat.opacity = opacity; });
         }
     });
 }
@@ -636,12 +647,20 @@ function updateInfo() {
     infoLevelText.textContent = levelName;
 }
 
-// --- 窗口大小調整 ---
+// --- 容器尺寸與視窗調整 ---
+function getContainerSize() {
+    return {
+        w: Math.max(1, container.clientWidth || window.innerWidth),
+        h: Math.max(1, container.clientHeight || window.innerHeight)
+    };
+}
+
 function onWindowResize() {
-    camera.aspect = window.innerWidth / window.innerHeight;
+    const { w, h } = getContainerSize();
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(w, h);
 }
 
 // --- 動畫循環 ---
@@ -679,4 +698,10 @@ function refreshNavigation(){
  else transitionToLevel('chromosome',new THREE.Vector3(0,0,0))
 }
 document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{desiredLevel=b.dataset.zoom;refreshNavigation()})
+const packToggle=document.getElementById('pack-toggle'),packCard=document.getElementById('pack-card');
+if(packToggle&&packCard){
+ const syncPack=()=>{const collapsed=window.innerWidth<=640;packCard.classList.toggle('collapsed',collapsed);packToggle.setAttribute('aria-expanded',String(!collapsed));};
+ syncPack();
+ packToggle.onclick=()=>{const c=packCard.classList.toggle('collapsed');packToggle.setAttribute('aria-expanded',String(!c));};
+}
 refreshNavigation()

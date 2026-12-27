@@ -61,7 +61,7 @@ header {
 }
 
 h1 {
-    font-size: 2.5rem;
+    font-size: clamp(1.6rem, 5vw, 2.5rem);
     font-weight: 600;
     background: linear-gradient(45deg, #ff6b6b, #fcc419);
     -webkit-background-clip: text;
@@ -96,6 +96,9 @@ main {
     .controls-panel {
         flex-direction: row;
         flex-wrap: wrap;
+    }
+    .controls-panel > * {
+        flex: 1 1 280px;
     }
 }
 
@@ -193,7 +196,7 @@ html:not(.dark) .stage-btn { background: #f2f7f8 !important; color: #162b30 !imp
 html:not(.dark) .stage-btn.active { background: #fee2e2 !important; color: #991b1b !important; border-left-color: #dc2626 !important; }
 html:not(.dark) .mechanism-box { background: #fef9c3 !important; color: #451a03 !important; border-left-color: #ca8a04 !important; }
 html:not(.dark) .mechanism-box h3 { color: #92400e !important; }
-html:not(.dark) .mechanism-box p, html:not(.dark) .info-card p { color: #334155 !important; }
+html:not(.dark) .mechanism-box p, html:not(.dark) .mechanism-box ul, html:not(.dark) .info-card p { color: #334155 !important; }
 html.dark .stage-buttons, html.dark .info-card { background: #14232c !important; border-color: #2b414b !important; color: #edf6f7 !important; }
 html.dark .stage-btn { background: #1a2c36 !important; color: #edf6f7 !important; border-color: #35505c !important; }
 html.dark .stage-btn.active { background: rgba(239,68,68,0.25) !important; color: #fecaca !important; border-left-color: #f87171 !important; }
@@ -233,8 +236,12 @@ html.dark .stage-btn.active { background: rgba(239,68,68,0.25) !important; color
     letter-spacing: 1px;
 }
 
-.mechanism-box p {
+.mechanism-box p, .mechanism-box ul {
     margin-bottom: 0;
     font-size: 0.95rem;
     color: #e0e0e0;
+}
+.mechanism-box ul {
+    padding-left: 18px;
+    line-height: 1.55;
 }

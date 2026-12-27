@@ -201,15 +201,8 @@ class CapsidProteinManager {
             // 7. 將這個在切面上計算出的位置，重新投影回單位球面上
             const projectedPos = potentialPosTangent.clone().normalize();
 
-            // 8. (可選但推薦) 邊界檢查：仍然檢查原始 *平面* 上的對應點是否在三角形內
-            //    這有助於避免蛋白質放置在離原始面太遠的地方
-            const posOnPlaneForCheck = center.clone().add(
-                new THREE.Vector3(
-                    Math.cos(angleRad) * this.config.hexRadius,
-                    Math.sin(angleRad) * this.config.hexRadius,
-                    0
-                ).applyMatrix3(new THREE.Matrix3().setFromMatrix4(matrix)) // 沿用舊的計算方式僅用於檢查
-            );
+            // 8. 邊界檢查：直接沿目前切面基底向量檢查三角形範圍
+            const posOnPlaneForCheck = center.clone().add(offsetInTangentPlane);
 
             if (this.isPointInTriangle(posOnPlaneForCheck, v0, v1, v2)) {
                 // 9. 如果檢查通過，放置蛋白質在 *新計算並投影回球面* 的位置
@@ -343,13 +336,13 @@ class CapsidProteinManager {
     }
 
     getEdgeKey(v1, v2) {
-        const p1 = v1.toArray().join(',');
-        const p2 = v2.toArray().join(',');
+        const p1 = this.getVertexKey(v1);
+        const p2 = this.getVertexKey(v2);
         return p1 < p2 ? `${p1}-${p2}` : `${p2}-${p1}`;
     }
 
     getVertexKey(vertex) {
-        return vertex.toArray().join(',');
+        return vertex.toArray().map(n => (Number(n.toFixed(4)) === 0 ? '0.0000' : n.toFixed(4))).join(',');
     }
 
     updateConfig(newConfig) {

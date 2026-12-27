@@ -130,6 +130,32 @@ canvas {
     box-shadow: 0 14px 36px rgba(15, 41, 48, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
+.info-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+#infoToggle {
+    display: none;
+    border: 1px solid rgba(15, 76, 92, 0.22);
+    background: rgba(255, 255, 255, 0.72);
+    color: #0f4c5c;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+html.dark #infoToggle {
+    background: rgba(30, 50, 66, 0.75);
+    border-color: rgba(94, 234, 212, 0.3);
+    color: #99f6e4;
+}
+
 #infoCard h2 {
     margin: 0 0 5px;
     font-size: 14px;
@@ -279,5 +305,16 @@ html.dark .label-line::after {
 @media (max-width: 640px) {
     .panel-row {
         border-radius: 14px;
+    }
+    #infoToggle {
+        display: inline-flex;
+        align-items: center;
+    }
+    #infoCard:not(.expanded) h2 {
+        margin: 0;
+    }
+    #infoCard:not(.expanded) #infoBody,
+    #infoCard:not(.expanded) .scale-note {
+        display: none;
     }
 }

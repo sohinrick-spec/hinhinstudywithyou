@@ -300,7 +300,7 @@
                 <button class="preset-btn active" id="pre-normal" onclick="applyDrugPreset('normal')">正常突觸</button>
                 <button class="preset-btn" id="pre-curare" onclick="applyDrugPreset('curare')">箭毒 (Curare)</button>
                 <button class="preset-btn" id="pre-op" onclick="applyDrugPreset('op')">有機磷 (AChE抑)</button>
-                <button class="preset-btn" id="pre-ssri" onclick="applyDrugPreset('ssri')">SSRI (阻斷回收)</button>
+                <button class="preset-btn" id="pre-ssri" onclick="applyDrugPreset('ssri')">膽鹼回收抑 (Hemicholinium)</button>
             </div>
 
             <p class="panel-title">基礎清除機制</p>
@@ -319,7 +319,7 @@
             <div class="settings-panel">
                 <label class="setting-label" style="color:var(--accent-red);">
                     <input type="checkbox" id="cbReuptakeInhibitor" onchange="clearPresetHighlight()">
-                    回收泵抑制劑 (例：SSRI)
+                    膽鹼回收抑制劑 (例：Hemicholinium)
                 </label>
                 <label class="setting-label" style="color:var(--accent-red);">
                     <input type="checkbox" id="cbDegradationInhibitor" onchange="clearPresetHighlight()">
@@ -360,7 +360,8 @@
         const sCtx = scopeCanvas.getContext('2d');
 
         const SIM_W = 920, SIM_H = 470;
-        const SCOPE_W = 920, SCOPE_H = 112;
+        const SCOPE_H = 112;
+        let scopeW = 920;
         function setupHiDPICanvas(cvs, c2d, w, h) {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             cvs.width = Math.round(w * dpr);
@@ -370,7 +371,8 @@
         }
         function syncAllHiDPI() {
             setupHiDPICanvas(canvas, ctx, SIM_W, SIM_H);
-            setupHiDPICanvas(scopeCanvas, sCtx, SCOPE_W, SCOPE_H);
+            scopeW = Math.max(240, Math.round(scopeCanvas.getBoundingClientRect().width)) || 920;
+            setupHiDPICanvas(scopeCanvas, sCtx, scopeW, SCOPE_H);
         }
         syncAllHiDPI();
         window.addEventListener('resize', syncAllHiDPI);
@@ -411,6 +413,7 @@
         let summationGap = 0;
 
         let vesicles = [];
+        let vesicleCharge = 1; // 1 = full ACh resynthesis, drops when choline reuptake (CHT1) is blocked
         let neurotransmitters = [];
         let receptors = [];
         let enzymes = []; // Continuously present in synaptic cleft!
@@ -444,7 +447,7 @@
                 setStatus('已套用「<b>有機磷農藥／神經毒氣</b>」預設：抑制突觸間隙內的乙醯膽鹼酯酶 (AChE)，ACh 無法分解並持續刺激受體，引致過度興奮／痙攣。', 'var(--accent-red)');
             } else if (name === 'ssri') {
                 cbReuptakeInhibitor.checked = true;
-                setStatus('已套用「<b>SSRI（選擇性再攝取抑制劑）</b>」預設：阻斷突觸前膜再攝取泵，延長神經遞質停留於突觸間隙的時間。（註：此原理用於血清素突觸，本圖藉同類泵機制示範。）', 'var(--accent-red)');
+                setStatus('已套用「<b>膽鹼回收抑制（如 Hemicholinium）</b>」預設：阻斷前膜 <b>CHT1</b> 膽鹼回收泵，已水解的膽鹼無法返回合成新 ACh，突觸小泡逐漸耗竭。（對比：<b>SSRI</b> 用於血清素突觸，直接阻斷完整血清素回收，並非 ACh 突觸。）', 'var(--accent-red)');
             } else {
                 setStatus('已套用「<b>正常突觸</b>」預設：AChE 降解與膽鹼再攝取泵均正常運作。', 'var(--accent-green)');
             }
@@ -482,6 +485,7 @@
             cholineParticles = [];
             hydrolysisSparkles = [];
             state7Timer = 0;
+            vesicleCharge = 1;
         }
 
         function setStatus(html, borderColor) {
@@ -793,7 +797,14 @@
 
             // Labels
             drawLabel('突觸小體 (突觸前神經元)', 18, 30);
-            drawLabel(cbReuptakeInhibitor.checked ? '膽鹼再攝取泵 (被抑制)' : '膽鹼再攝取泵', 278, 42, 422, 114);
+            if (vesicleCharge < 0.7) {
+                ctx.save();
+                ctx.fillStyle = '#fca5a5';
+                ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+                ctx.fillText(`⚠ 膽鹼回收受阻：小泡再合成下降 (${Math.round(vesicleCharge * 100)}%)`, 28, 396);
+                ctx.restore();
+            }
+            drawLabel(cbReuptakeInhibitor.checked ? 'CHT1 膽鹼回收泵 (被抑制)' : 'CHT1 膽鹼回收泵', 278, 42, 422, 114);
             drawLabel('電壓門控 Ca²⁺ 通道', 310, 68, 426, 148);
             drawLabel(cbReceptorInhibitor.checked ? 'ACh 受體＋Na⁺ 通道 (被箭毒阻斷)' : 'ACh 受體＋配體門控 Na⁺ 通道', 562, 34, 538, 142);
             drawLabel('突觸間隙 (AChE 常駐)', 484, 454, 484, 390, 'center');
@@ -819,13 +830,17 @@
                     ctx.arc(v.x, v.y, 19.5, 0, Math.PI * 2);
                     ctx.fillStyle = vGrad;
                     ctx.fill();
-                    ctx.strokeStyle = nearMembrane ? '#6ee7b7' : '#34d399';
+                    ctx.strokeStyle = vesicleCharge < 0.65 ? '#f87171' : (nearMembrane ? '#6ee7b7' : '#34d399');
                     ctx.lineWidth = 2;
+                    if (vesicleCharge < 0.65) ctx.setLineDash([4, 3]);
                     ctx.stroke();
+                    ctx.setLineDash([]);
                     ctx.shadowBlur = 0;
 
-                    // Glossy 3D ACh payload inside vesicle
-                    [[-6,-5],[5,6],[6,-4],[-5,6],[0,-1],[-1,-8],[2,2]].forEach(pt => {
+                    // Glossy 3D ACh payload inside vesicle (depletes when choline reuptake is blocked)
+                    const payload = [[-6,-5],[5,6],[6,-4],[-5,6],[0,-1],[-1,-8],[2,2]];
+                    const nDots = Math.max(1, Math.round(payload.length * vesicleCharge));
+                    payload.slice(0, nDots).forEach(pt => {
                         const px = v.x + pt[0], py = v.y + pt[1];
                         const ng = ctx.createRadialGradient(px - 1, py - 1, 0.5, px, py, 3.2);
                         ng.addColorStop(0, '#fca5a5');
@@ -1043,11 +1058,20 @@
                 drawPulseDot(x, 102, '#2dd4bf', '#14b8a6');
                 drawPulseDot(x, 402, '#2dd4bf', '#14b8a6');
                 if (curP > 0.65) {
-                    ctx.shadowBlur = 10; ctx.shadowColor = '#ef4444';
-                    ctx.fillStyle = '#fca5a5';
+                    const msg = '✕ 無法逆向跨越突觸！（突觸後膜無突觸小泡）';
                     ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
                     ctx.textAlign = 'center';
-                    ctx.fillText('✕ 無法逆向跨越突觸！（突觸後膜無突觸小泡）', 520, 250);
+                    const tw = ctx.measureText(msg).width;
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = 'rgba(6, 13, 24, 0.88)';
+                    ctx.strokeStyle = 'rgba(248, 113, 113, 0.65)';
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.roundRect(520 - tw / 2 - 12, 232, tw + 24, 28, 14);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fca5a5';
+                    ctx.fillText(msg, 520, 251);
                 }
             }
             ctx.restore();
@@ -1055,6 +1079,8 @@
 
         function triggerEPSP(strength) {
             if (cbReceptorInhibitor.checked) return;
+            // Absolute refractory period: voltage-gated Na+ channels inactivated during spike/repolarization
+            if (apPhase > 0 && apPhase < 14) return;
             vm = Math.min(-45, vm + strength);
             epspTimer = 18;
             if (vm >= -55 && apPhase <= 0) {
@@ -1062,22 +1088,24 @@
             }
         }
 
-        function updateOscilloscope() {
+        function updateOscilloscope(dtMs) {
+            const dt = dtMs / 1000;
+            const scale = dtMs / 16.67;
             if (apPhase > 0) {
-                apPhase += 1;
+                apPhase += scale;
                 if (apPhase < 6) vm = -55 + (apPhase / 6) * 85; // peak +30 mV
                 else if (apPhase < 14) vm = 30 - ((apPhase - 6) / 8) * 112; // repolarize to -82 mV (hyperpolarization)
                 else if (apPhase < 26) vm = -82 + ((apPhase - 14) / 12) * 12; // recover to -70 mV
                 else { apPhase = 0; vm = -70; }
             } else {
-                // Exponential decay back to resting potential -70 mV
-                vm += (-70 - vm) * 0.06;
+                // Exponential dt-based decay back to resting potential -70 mV
+                vm = -70 + (vm + 70) * Math.exp(-dt / 0.14);
                 if (Math.abs(vm + 70) < 0.05) vm = -70;
             }
             vmHistory.push(vm);
             vmHistory.shift();
 
-            const w = SCOPE_W, h = SCOPE_H;
+            const w = scopeW, h = SCOPE_H;
             sCtx.clearRect(0, 0, w, h);
 
             // Dark-clinical phosphor monitor backdrop
@@ -1172,18 +1200,20 @@
             const flags = [];
             if (cbReceptorInhibitor.checked) flags.push('受體阻斷劑（箭毒）');
             if (cbDegradationInhibitor.checked) flags.push('AChE 抑制劑（有機磷）');
-            if (cbReuptakeInhibitor.checked) flags.push('再攝取抑制劑（SSRI）');
-            if (!cbReuptake.checked) flags.push('已停用再攝取泵');
+            if (cbReuptakeInhibitor.checked) flags.push('膽鹼回收抑制劑（Hemicholinium）');
+            if (!cbReuptake.checked) flags.push('已停用 CHT1 膽鹼回收泵');
             if (!cbDegradation.checked) flags.push('已停用 AChE');
 
             if (flags.length === 0) {
-                setStatus('<b>✔ 正常模擬完成：</b>未啟用任何抑制劑，AChE 與膽鹼再攝取泵共同把突觸間隙清理乾淨。', 'var(--accent-green)');
+                setStatus('<b>✔ 正常模擬完成：</b>AChE 將 ACh 水解為膽鹼與乙酸，CHT1 再把膽鹼回收供前膜重新合成小泡。', 'var(--accent-green)');
             } else if (cbReceptorInhibitor.checked) {
                 setStatus(`<b>✔ 模擬結束（已啟用：${flags.join('、')}）：</b>因受體遭阻斷，突觸後膜未能打開 Na⁺ 通道，膜電位維持 -70 mV。`, 'var(--accent-purple)');
-            } else if (!effReup && !effDeg) {
-                setStatus(`<b>⚠ 過度興奮警告（已啟用：${flags.join('、')}）：</b>兩項清除途徑皆失效，ACh 滯留並不斷刺激受體，引致持續 EPSP／重複放電。`, 'var(--accent-red)');
+            } else if (!effDeg) {
+                setStatus(`<b>⚠ 過度興奮／痙攣警告（已啟用：${flags.join('、')}）：</b>AChE 失效，完整 ACh 不能經 CHT1 直接回收，滯留突觸間隙並持續刺激受體，引致重複 EPSP／肌肉痙攣直至沖洗或重置！`, 'var(--accent-red)');
+            } else if (!effReup) {
+                setStatus(`<b>ℹ 模擬完成（已啟用：${flags.join('、')}）：</b>AChE 仍分解 ACh，但膽鹼無法經 CHT1 回收，前膜突觸小泡再合成明顯下降（剩餘約 ${Math.round(vesicleCharge * 100)}%）。（註：SSRI 僅作用於血清素突觸，直接阻止完整血清素回收。）`, 'var(--accent-yellow)');
             } else {
-                setStatus(`<b>ℹ 模擬完成（已啟用：${flags.join('、')}）：</b>仍有部分清除機制運作，但 ACh 停留時間明顯延長。`, 'var(--accent-yellow)');
+                setStatus(`<b>ℹ 模擬完成（已啟用：${flags.join('、')}）：</b>清除機制受部分影響。`, 'var(--accent-yellow)');
             }
         }
 
@@ -1193,25 +1223,26 @@
             lastTime = timestamp;
 
             if (!isPaused) {
+                const scale = dt / 16.67;
                 animTime += dt;
                 // Continuous gentle drift of resident AChE enzymes
                 enzymes.forEach(ez => {
-                    ez.x += ez.vx; ez.y += ez.vy;
+                    ez.x += ez.vx * scale; ez.y += ez.vy * scale;
                     if (ez.x < CLEFT_LEFT + 8 || ez.x > CLEFT_RIGHT - 8) ez.vx *= -1;
                     if (ez.y < 120 || ez.y > 400) ez.vy *= -1;
                 });
 
                 // Update hydrolysis sparkles
-                hydrolysisSparkles.forEach(sp => { sp.r += 0.55; sp.alpha -= 0.045; });
+                hydrolysisSparkles.forEach(sp => { sp.r += 0.55 * scale; sp.alpha -= 0.045 * scale; });
                 hydrolysisSparkles = hydrolysisSparkles.filter(sp => sp.alpha > 0);
 
-                // Handle temporal summation queue
+                // Handle temporal summation queue (65 ms gap + 8 mV with tau=140 ms crosses -55 mV on 3rd pulse at 60 & 120 Hz)
                 if (summationQueue > 0) {
                     summationGap -= dt;
                     if (summationGap <= 0) {
                         summationQueue--;
-                        summationGap = 320;
-                        triggerEPSP(9.5); // 2nd/3rd EPSP builds up toward -55 mV threshold!
+                        summationGap = 65;
+                        triggerEPSP(8);
                         naIons.push({ x: 536, y: 205, vx: 2.2, vy: 0, alpha: 1 });
                         naIons.push({ x: 536, y: 262, vx: 2.4, vy: 0, alpha: 1 });
                         naIons.push({ x: 536, y: 319, vx: 2.1, vy: 0, alpha: 1 });
@@ -1219,19 +1250,20 @@
                 }
 
                 // Update ions
-                caIons.forEach(i => { i.x += i.vx; i.y += i.vy; i.alpha -= 0.015; });
+                caIons.forEach(i => { i.x += i.vx * scale; i.y += i.vy * scale; i.alpha -= 0.015 * scale; });
                 caIons = caIons.filter(i => i.alpha > 0);
-                naIons.forEach(i => { i.x += i.vx; i.y += i.vy; i.alpha -= 0.018; });
+                naIons.forEach(i => { i.x += i.vx * scale; i.y += i.vy * scale; i.alpha -= 0.018 * scale; });
                 naIons = naIons.filter(i => i.alpha > 0);
                 cholineParticles.forEach(cp => {
                     if (cp.isCholine && cbReuptake.checked && !cbReuptakeInhibitor.checked) {
                         const target = cp.y < 250 ? reuptakePumps[0] : reuptakePumps[1];
                         const dx = target.x - cp.x, dy = target.y - cp.y;
                         const d = Math.hypot(dx, dy);
-                        if (d > 5) { cp.x += (dx / d) * 2.2; cp.y += (dy / d) * 2.2; }
-                        else { cp.x -= 1.2; cp.alpha -= 0.04; }
+                        if (d > 5) { cp.x += (dx / d) * 2.2 * scale; cp.y += (dy / d) * 2.2 * scale; }
+                        else { cp.x -= 1.2 * scale; cp.alpha -= 0.04 * scale; vesicleCharge = Math.min(1, vesicleCharge + 0.03 * scale); }
                     } else {
-                        cp.x += cp.vx; cp.y += cp.vy; cp.alpha -= 0.015;
+                        cp.x += cp.vx * scale; cp.y += cp.vy * scale; cp.alpha -= 0.015 * scale;
+                        if (cp.isCholine) vesicleCharge = Math.max(0.28, vesicleCharge - 0.002 * scale);
                     }
                 });
                 cholineParticles = cholineParticles.filter(c => c.alpha > 0);
@@ -1287,11 +1319,12 @@
                 } else if (state === 4) {
                     progress += dt * 0.0012;
                     neurotransmitters.forEach(nt => {
+                        const k = 1 - Math.pow(0.94, scale);
                         if (nt.target) {
-                            nt.x += ((nt.target.x - 8) - nt.x) * 0.06;
-                            nt.y += (nt.target.y - nt.y) * 0.06;
+                            nt.x += ((nt.target.x - 8) - nt.x) * k;
+                            nt.y += (nt.target.y - nt.y) * k;
                         } else {
-                            nt.x += nt.vx; nt.y += nt.vy;
+                            nt.x += nt.vx * scale; nt.y += nt.vy * scale;
                             if (nt.x > CLEFT_RIGHT || nt.x < CLEFT_LEFT) nt.vx *= -1;
                             if (nt.y < 115 || nt.y > 400) nt.vy *= -1;
                         }
@@ -1339,54 +1372,57 @@
                     state7Timer += dt;
                     const effReup = cbReuptake.checked && !cbReuptakeInhibitor.checked;
                     const effDeg = cbDegradation.checked && !cbDegradationInhibitor.checked;
+                    if (!effReup) vesicleCharge = Math.max(0.28, vesicleCharge - 0.00012 * dt);
+                    const kEz = 1 - Math.pow(0.94, scale);
                     let activeCount = 0;
                     neurotransmitters.forEach(nt => {
                         if (!nt.active) return;
                         activeCount++;
                         if (effDeg) {
-                            // Seek nearest AChE enzyme and cleave into choline + acetate
-                            const ez = enzymes[Math.floor(Math.random() * enzymes.length)];
-                            nt.x += (ez.x - nt.x) * 0.06;
-                            nt.y += (ez.y - nt.y) * 0.06;
+                            // Seek NEAREST AChE enzyme and cleave into choline + acetate
+                            let ez = enzymes[0], bestD = Infinity;
+                            for (const cand of enzymes) {
+                                const d = Math.hypot(cand.x - nt.x, cand.y - nt.y);
+                                if (d < bestD) { bestD = d; ez = cand; }
+                            }
+                            nt.x += (ez.x - nt.x) * kEz;
+                            nt.y += (ez.y - nt.y) * kEz;
                             if (Math.hypot(ez.x - nt.x, ez.y - nt.y) < 16) {
                                 nt.active = false;
                                 hydrolysisSparkles.push({ x: nt.x, y: nt.y, r: 5, alpha: 0.95 });
                                 cholineParticles.push({ x: nt.x, y: nt.y, vx: -0.6, vy: 0, alpha: 1, size: 3.5, isCholine: true });
                                 cholineParticles.push({ x: nt.x, y: nt.y, vx: (Math.random() - 0.5) * 1.2, vy: (Math.random() - 0.5) * 1.2, alpha: 0.9, size: 2.5, isCholine: false });
                             }
-                        } else if (effReup) {
-                            const pump = nt.y < 250 ? reuptakePumps[0] : reuptakePumps[1];
-                            nt.x += (pump.x - nt.x) * 0.05;
-                            nt.y += (pump.y - nt.y) * 0.05;
-                            if (Math.hypot(pump.x - nt.x, pump.y - nt.y) < 12) nt.active = false;
                         } else {
-                            // Residual neurotransmitter keeps colliding & re-binding receptors!
-                            nt.x += nt.vx * 0.6; nt.y += nt.vy * 0.6;
+                            // CHT1 transports hydrolyzed choline ONLY — NEVER intact ACh!
+                            // When AChE is inhibited, intact ACh persists in cleft causing repetitive EPSPs (spasms).
+                            nt.x += nt.vx * 0.6 * scale; nt.y += nt.vy * 0.6 * scale;
                             if (nt.x > CLEFT_RIGHT || nt.x < CLEFT_LEFT) nt.vx *= -1;
                             if (nt.y < 115 || nt.y > 400) nt.vy *= -1;
-                            if (!cbReceptorInhibitor.checked && Math.random() < 0.025) {
+                            if (!cbReceptorInhibitor.checked && Math.random() < 0.025 * scale) {
                                 triggerEPSP(11);
                             }
                         }
                     });
-                    if ((effReup || effDeg) && activeCount === 0) {
+                    if (effDeg && activeCount === 0) {
                         state = 8;
                         describeCompletion();
-                        startBtn.disabled = false; pauseBtn.disabled = true;
+                        startBtn.disabled = false; reverseBtn.disabled = false; pauseBtn.disabled = true;
                     } else if (state7Timer > 5200) {
                         state = 8;
                         describeCompletion();
-                        startBtn.disabled = false; pauseBtn.disabled = true;
+                        startBtn.disabled = false; reverseBtn.disabled = false; pauseBtn.disabled = true;
                     }
                 } else if (state === 9) {
                     progress += dt * 0.0009;
                     if (progress >= 1) {
                         state = 0; progress = 0;
+                        startBtn.disabled = false; reverseBtn.disabled = false; pauseBtn.disabled = true;
                         setStatus('<b>反向測試結果（單向傳遞）：</b>刺激突觸後神經元無法逆向跨越突觸，因突觸小泡僅存在於突觸前末梢，且受體只分布於突觸後膜。', 'var(--accent-blue)');
                     }
                 }
 
-                updateOscilloscope();
+                updateOscilloscope(dt);
             }
 
             drawStaticStructure();
@@ -1401,7 +1437,7 @@
         startBtn.addEventListener('click', () => {
             initData();
             state = 1; progress = 0; isPaused = false;
-            startBtn.disabled = true; pauseBtn.disabled = false;
+            startBtn.disabled = true; reverseBtn.disabled = true; pauseBtn.disabled = false;
             pauseBtn.textContent = '⏸ 暫停';
             setStatus('<b>【步驟 1/7】神經脈衝抵達：</b>動作電位沿軸突傳入突觸前末梢（突觸小體）。', 'var(--accent-yellow)');
         });
@@ -1418,6 +1454,7 @@
 
         reverseBtn.addEventListener('click', () => {
             state = 9; progress = 0; isPaused = false;
+            startBtn.disabled = true; reverseBtn.disabled = true; pauseBtn.disabled = false;
             setStatus('<b>⇄ 反向刺激測試：</b>在突觸後樹突施加電刺激，觀察電信號能否逆向傳回突觸前神經元。', 'var(--accent-blue)');
         });
 
@@ -1436,7 +1473,7 @@
             initData();
             state = 0; progress = 0; isPaused = false;
             vm = -70; apPhase = 0; vmHistory.fill(-70); summationQueue = 0;
-            startBtn.disabled = false; pauseBtn.disabled = true; pauseBtn.textContent = '⏸ 暫停';
+            startBtn.disabled = false; reverseBtn.disabled = false; pauseBtn.disabled = true; pauseBtn.textContent = '⏸ 暫停';
             setStatus('系統已重置。可點擊「啟動單次脈衝」、「時間總和示範」或「反向刺激測試」。', 'var(--accent-green)');
         });
 

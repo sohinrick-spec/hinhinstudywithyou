@@ -130,7 +130,7 @@ html.dark details a{color:var(--accent)!important}
     <div>
       <small>第 2 章　/　E1 · 03</small>
       <h1>體溫調節</h1>
-      <p>60fps 觀察皮膚小動脈舒張／收縮、表皮微血管血流、排汗蒸發、豎毛肌與發燒調定點的完整負反饋。</p>
+      <p>60fps 觀察皮膚小動脈舒張／收縮、真皮淺層微血管血流、排汗蒸發、豎毛肌與發燒調定點的完整負反饋。</p>
     </div>
     <button onclick="resetSim()">↺　重設實驗</button>
   </nav>
@@ -248,7 +248,7 @@ html.dark details a{color:var(--accent)!important}
 
   <details>
     <summary>模型假設與延伸閱讀</summary>
-    <p>正常下丘腦調定點約為 37.0°C；發燒時致熱原將調定點上調（例如 39.0°C），身體在 37°C 時亦會啟動產熱與保溫機制（寒顫與小動脈收縮）。注意 HKDSE 重點：表皮微血管壁不含平滑肌，不能主動收縮或舒張，血流量變化由真皮<strong>小動脈</strong>平滑肌調節。數值僅作生物學教學示範。</p>
+    <p>正常下丘腦調定點約為 37.0°C；發燒時致熱原將調定點上調（例如 39.0°C），身體在 37°C 時亦會啟動產熱與保溫機制（寒顫與小動脈收縮）。注意 HKDSE 重點：真皮淺層微血管壁不含平滑肌，不能主動收縮或舒張，血流量變化由真皮<strong>小動脈</strong>平滑肌調節。數值僅作生物學教學示範。</p>
     <a style="color:#ac5523;text-decoration:underline" href="https://openstax.org/books/anatomy-and-physiology-2e/pages/24-6-energy-and-heat-balance">OpenStax · 體溫調節 ↗</a>　
     <a style="color:#ac5523;text-decoration:underline" href="https://pressbooks-dev.oer.hawaii.edu/anatomyandphysiology/chapter/accessory-structures-of-the-skin/">解剖圖參考 · University of Hawaiʻi ↗</a>
   </details>
@@ -314,12 +314,12 @@ html.dark details a{color:var(--accent)!important}
     const { temp, humidity, wind, clothes, activity, core, setPoint } = state;
     const demand = (temp - 24) * 0.062 + (clothes - 1) * 0.25 + activity * 0.55 - wind * 0.075 * (temp < 34 ? 1 : -0.22);
     const err = core - setPoint;
-    const signal = clamp(demand * 0.8 + err * 1.45, -1, 1);
+    const signal = clamp(demand * 0.72 + err * 1.5, -1, 1);
     const hot = Math.max(0, signal);
     const cold = Math.max(0, -signal);
     const evaporation = hot * (1 - humidity / 108) * (1 + wind * 0.1) / (1 + clothes * 0.14);
     const shivering = clamp((cold - 0.32) / 0.68, 0, 1);
-    const net = demand + cold * 1.35 + shivering * 0.65 - hot * clamp((35 - temp) / 11, -0.18, 0.58) - evaporation * 1.85 - err * 0.42;
+    const net = demand + cold * 0.96 + shivering * 0.56 - hot * clamp((35 - temp) / 11, -0.18, 0.58) * 0.65 - evaporation * 0.36 - err * 0.55;
     return { signal, hot, cold, evaporation, shivering, net };
   }
 
@@ -464,27 +464,50 @@ html.dark details a{color:var(--accent)!important}
       ctx.restore();
     }
 
-    // 3. Heat-loss radiation waves rising from skin surface (scales with vasodilation & gradient)
-    const radStrength = clamp(0.15 + hot * 0.85, 0, 1) * clamp((state.core - state.temp + 8) / 24, 0.15, 1.1);
-    if (radStrength > 0.22) {
-      const waveCount = Math.round(2 + radStrength * 5);
+    // 3. Radiation heat waves: upward heat-loss only when core > ambient; subtle amber inward gain when ambient > core
+    if (state.core > state.temp) {
+      const radStrength = clamp(0.15 + hot * 0.85, 0, 1) * clamp((state.core - state.temp) / 24, 0.15, 1.1);
+      if (radStrength > 0.18) {
+        const waveCount = Math.round(2 + radStrength * 5);
+        ctx.save();
+        for (let i = 0; i < waveCount; i++) {
+          const phase = (t * (0.7 + hot * 0.6) + i / waveCount) % 1;
+          const wx = 205 + i * 74;
+          const wy = Y_TOP - 8 - phase * 58;
+          ctx.globalAlpha = Math.sin(phase * Math.PI) * 0.72;
+          ctx.strokeStyle = isDark ? '#fb923c' : '#ea580c';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(wx, wy + 18);
+          ctx.bezierCurveTo(wx - 7, wy + 12, wx + 7, wy + 6, wx, wy);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(wx - 4, wy + 4);
+          ctx.lineTo(wx, wy - 2);
+          ctx.lineTo(wx + 4, wy + 4);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    } else if (state.temp > state.core) {
+      const gainStrength = clamp((state.temp - state.core) / 10, 0.25, 1);
+      const waveCount = Math.round(2 + gainStrength * 3);
       ctx.save();
       for (let i = 0; i < waveCount; i++) {
-        const phase = (t * (0.7 + hot * 0.6) + i / waveCount) % 1;
-        const wx = 205 + i * 74;
-        const wy = Y_TOP - 8 - phase * 58;
-        ctx.globalAlpha = Math.sin(phase * Math.PI) * 0.72;
-        ctx.strokeStyle = isDark ? '#fb923c' : '#ea580c';
-        ctx.lineWidth = 2.2;
+        const phase = (t * 0.55 + i / waveCount) % 1;
+        const wx = 225 + i * 95;
+        const wy = Y_TOP - 66 + phase * 56;
+        ctx.globalAlpha = Math.sin(phase * Math.PI) * (0.35 + gainStrength * 0.25);
+        ctx.strokeStyle = isDark ? '#fbbf24' : '#d97706';
+        ctx.lineWidth = 1.9;
         ctx.beginPath();
-        ctx.moveTo(wx, wy + 18);
-        ctx.bezierCurveTo(wx - 7, wy + 12, wx + 7, wy + 6, wx, wy);
+        ctx.moveTo(wx, wy - 16);
+        ctx.bezierCurveTo(wx - 6, wy - 10, wx + 6, wy - 5, wx, wy);
         ctx.stroke();
-        // Tiny arrowhead
         ctx.beginPath();
-        ctx.moveTo(wx - 4, wy + 4);
-        ctx.lineTo(wx, wy - 2);
-        ctx.lineTo(wx + 4, wy + 4);
+        ctx.moveTo(wx - 4, wy - 4);
+        ctx.lineTo(wx, wy + 2);
+        ctx.lineTo(wx + 4, wy - 4);
         ctx.stroke();
       }
       ctx.restore();
@@ -717,16 +740,27 @@ html.dark details a{color:var(--accent)!important}
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Hair shaft rising above epidermis smoothly
+    // Subterranean hair root stays anchored inside follicle pocket
+    ctx.beginPath();
+    ctx.moveTo(321, 274);
+    ctx.quadraticCurveTo(321, 206, 321.5, Y_TOP + 4);
+    ctx.lineTo(328.5, Y_TOP + 4);
+    ctx.quadraticCurveTo(329, 206, 329, 274);
+    ctx.closePath();
+    ctx.fillStyle = '#3f271e';
+    ctx.fill();
+    ctx.strokeStyle = '#92624a';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    // Only the external hair shaft rotates above epidermis surface
     ctx.save();
     ctx.translate(325, Y_TOP + 4);
     ctx.rotate(hairAngle);
     ctx.beginPath();
-    ctx.moveTo(-4, 140);
-    ctx.quadraticCurveTo(-5, 60, -3.5, 0);
+    ctx.moveTo(-3.5, 0);
     ctx.quadraticCurveTo(-2, -45, 0, -86);
     ctx.quadraticCurveTo(3, -45, 3.5, 0);
-    ctx.quadraticCurveTo(4, 60, 4, 140);
     ctx.closePath();
     ctx.fillStyle = '#3f271e';
     ctx.fill();
@@ -865,7 +899,7 @@ html.dark details a{color:var(--accent)!important}
     ctx.restore();
 
     // 10. Non-Overlapping Leader Callouts
-    drawCallout(276, 178, 224, 34, '表皮微血管網（管徑不變）', isDark ? '#fda4af' : '#be123c');
+    drawCallout(276, 178, 224, 34, '真皮淺層微血管網（管徑不變）', isDark ? '#fda4af' : '#be123c');
     drawCallout(378, 200, 424, 52, cold > 0.15 ? '豎毛肌收縮（毛髮豎起）' : '豎毛肌放鬆', isDark ? '#fda4af' : '#be123c');
     drawCallout(302, 202, 74, 194, '皮脂腺', isDark ? '#fcd34d' : '#a16207');
     drawCallout(320, 268, 74, 252, '毛囊', isDark ? '#f8a978' : '#9a3412');
@@ -1045,20 +1079,28 @@ html.dark details a{color:var(--accent)!important}
       (state.setPoint > 37.2 && state.core < state.setPoint - 0.25
         ? `發燒時致熱原把下丘腦調定點上調至 ${state.setPoint.toFixed(1)}°C，即使核心體溫已達 ${state.core.toFixed(1)}°C 仍被判為「偏冷」，觸發寒顫產熱及皮膚小動脈收縮！`
         : M.cold > 0.05
-          ? '寒冷刺激使皮膚小動脈平滑肌收縮，減少流經表皮微血管網的血量（微血管本身無平滑肌，管徑不變）；同時豎毛肌收縮滯留空氣，較冷時骨骼肌不自主顫抖產熱。'
+          ? '寒冷刺激使皮膚小動脈平滑肌收縮，減少流經真皮淺層微血管網的血量（微血管本身無平滑肌，管徑不變）；同時豎毛肌收縮滯留空氣，較冷時骨骼肌不自主顫抖產熱。'
           : M.hot > 0.05
             ? (state.humidity > 75
               ? '炎熱促使皮膚小動脈舒張增加散熱並大量排汗；但高濕度令汗液難以蒸發，汗珠積聚在皮膚表面，蒸發散熱效率大幅下降。'
-              : '炎熱促使皮膚小動脈舒張，加快流經表皮微血管網的血液以輻射散熱，同時汗腺分泌汗液在低濕度空氣中迅速蒸發帶走大量潛熱。')
+              : '炎熱促使皮膚小動脈舒張，加快流經真皮淺層微血管網的血液以輻射散熱，同時汗腺分泌汗液在低濕度空氣中迅速蒸發帶走大量潛熱。')
             : '產熱速率與散熱速率大致相等，核心體溫穩定維持在調定點附近。') +
       ' 核心體溫的改變會反過來調節效應器強度（負反饋）。';
 
     $('hint').textContent = '開啟「自動循環情境演示」可無縫循環對比寒風、常溫、乾熱、濕熱與發燒 39°C 五大教學情境；拖動任何滑桿即可即時切換為手動探究模式。';
-    $('extra').textContent = `蒸發散熱效率：${Math.round(clamp(M.evaporation * 100, 0, 100))}%　｜　注意：表皮微血管管徑固定不變，血流量由小動脈調控。`;
+    $('extra').textContent = `蒸發散熱效率：${Math.round(clamp(M.evaporation * 100, 0, 100))}%　｜　注意：真皮淺層微血管管徑固定不變，血流量由小動脈調控。`;
   }
 
   // --- Controls ---
-  window.changeTab = i => { state.tab = i; syncUI(true); };
+  window.changeTab = i => {
+    state.tab = i;
+    if (i === 1 && state.zoomed) {
+      state.zoomed = false;
+      $('scene').classList.remove('zoom');
+      $('zoomBtn').textContent = '＋ 放大圖像';
+    }
+    syncUI(true);
+  };
   window.togglePlay = () => {
     state.playing = !state.playing;
     $('playBtn').textContent = state.playing ? '⏸ 暫停' : '▶ 播放';
@@ -1083,6 +1125,7 @@ html.dark details a{color:var(--accent)!important}
     state.autoCycle = true;
     state.cyclePos = (idx + 0.08) / SCENARIOS.length;
     applyScenarioFromCycle(state.cyclePos);
+    if (idx === 4) state.core = 37.0;
     syncUI(true);
   };
   window.nextScenario = () => {

@@ -13,16 +13,18 @@
     <div id="info">
         <div class="info-hint">滑鼠滾輪縮放 · 左鍵拖曳旋轉 · 右鍵平移</div>
         <div class="info-level">目前層級：<strong id="level-text">染色體</strong></div>
-        <div class="info-sub">右手 B-DNA 雙螺旋 · 5'→3' 反平行配對</div>
+        <div class="info-sub">核小體左手超螺旋 (~1.65 圈 / ~147 bp) · 右手 B-DNA 雙螺旋 (~10.5 bp/圈) · 5'→3' 反平行配對</div>
     </div>
     <div id="pack-card">
-        <h4>📏 DNA 包裝層級與圖例</h4>
+        <button id="pack-toggle" type="button" aria-expanded="true">📏 DNA 包裝層級與圖例</button>
+        <div class="pk-body">
         <div class="pk-scale">DNA 2 nm → 核小體 11 nm → 染色質纖維 30 nm → 中期染色體 ~1400 nm</div>
         <div class="pk-ratio">
             <div class="pk-row"><span class="pk-dot" style="background:#ef4444"></span>A (腺嘌呤) ＝ <span class="pk-dot" style="background:#f59e0b"></span>T (胸腺嘧啶)：2 條氫鍵</div>
             <div class="pk-row"><span class="pk-dot" style="background:#22c55e"></span>G (鳥嘌呤) ≡ <span class="pk-dot" style="background:#38bdf8"></span>C (胞嘧啶)：3 條氫鍵</div>
-            <div class="pk-row"><span class="pk-dot" style="background:#fde047"></span>組蛋白八聚體 + 連接組蛋白 H1</div>
-            <div class="pk-row"><span class="pk-dot" style="background:#a78bfa"></span>著絲點／<span class="pk-accent-tel">端粒</span>（中期染色體）</div>
+            <div class="pk-row"><span class="pk-dot" style="background:#fde047"></span>組蛋白八聚體 + 連接組蛋白 H1（左手環繞 ~147 bp）</div>
+            <div class="pk-row"><span class="pk-dot" style="background:#a78bfa"></span>着絲點／<span class="pk-accent-tel">端粒</span>（中期染色體）</div>
+        </div>
         </div>
     </div>
     <div id="loading">載入中...</div>

@@ -803,10 +803,10 @@ button.bd:hover {
 <div class="ctrl-card">
   <h3>影響滲透的因素 — 概念摘要</h3>
   <div class="prin-grid">
-    <div class="prin"><div class="pt">🌡 溫度</div><div class="pb">溫度↑ → 水分子熱運動加快 → 滲透<em>速率</em>↑。温度亦會影響理想溶液的滲透壓差。</div></div>
+    <div class="prin"><div class="pt">🌡 溫度</div><div class="pb">溫度↑ → 水分子熱運動加快 → 滲透<em>速率</em>↑。溫度亦會影響理想溶液的滲透壓差。</div></div>
     <div class="prin"><div class="pt">💧 水勢梯度</div><div class="pb">濃度差的絕對值越大，初始淨水流越強。管內較稀時液面下降。可用 π = iCRT 計算。</div></div>
     <div class="prin"><div class="pt">📐 透析膜表面積</div><div class="pb">表面積↑ → 單位時間通過的水分子數↑ → 初始速率↑。平衡高度不受影響。</div></div>
-    <div class="prin"><div class="pt">🔬 膜透水性</div><div class="pb">透水性（如通道蛋白數目）↑ → 速率↑，不改變熱力學平衡高度。</div></div>
+    <div class="prin"><div class="pt">🔬 膜透水性</div><div class="pb">透水性（如膜孔隙密度）↑ → 速率↑，不改變熱力學平衡高度。</div></div>
     <div class="prin"><div class="pt">⚖️ 動態平衡</div><div class="pb">平衡時兩側水分子進出速率相等，水柱靜壓差與裝置反壓之和等於滲透壓差 Δπ。</div></div>
     <div class="prin"><div class="pt">🔄 對照設計</div><div class="pb">當管內外濃度相同時，ΔΨ = 0，液面不移動，排除毛細管現象等干擾。</div></div>
   </div>
@@ -831,13 +831,15 @@ button.bd:hover {
           <button onclick="setPermTime(0)">↺ 重設 (0 min)</button>
         </div>
         <div style="font-size:12.5px;color:var(--tx-secondary);line-height:1.5">
-          <strong>燒杯外液食物試驗：</strong>（點選以測試當前時間點的外液樣本）
+          <strong>食物試驗樣本位置：</strong>
+          <label style="margin-right:8px"><input type="radio" name="perm-sample" value="ext" checked onchange="setPermSample('ext')"> 燒杯外液</label>
+          <label><input type="radio" name="perm-sample" value="in" onchange="setPermSample('in')"> 透析管內液</label>
         </div>
         <div class="btn-row" style="flex-wrap:wrap">
           <button onclick="runFoodTest('iodine')">🧪 碘液測試（澱粉）</button>
           <button onclick="runFoodTest('benedict')">🔥 本立德試驗＋加熱（葡萄糖）</button>
         </div>
-        <div class="test-res" id="perm-test-out">調整時間或播放擴散，再點擊上方按鈕檢測燒杯外液是否含澱粉或葡萄糖。</div>
+        <div class="test-res" id="perm-test-out">調整時間或播放擴散，再選擇取樣位置並點擊上方按鈕檢測澱粉或葡萄糖。</div>
       </div>
     </div>
     <div class="insight" style="margin-top:12px">
@@ -861,30 +863,30 @@ function osmPressure(pct, tempC) {
   return 1000 * molarity(pct) * R_GAS * (tempC + 273.15); // Pa
 }
 
-// Diluted inner concentration as water enters tubing (shortcut: effective bag volume V0=10 mL + 0.65 mL/cm rise for clear teaching plateau)
-function dilutedConc(conc0, rise) {
-  const v = Math.max(2, 10 + rise * 0.65);
+// Diluted inner concentration as water enters tubing (added capillary volume scales with boreMm² normalized to 1.0 mm bore)
+function dilutedConc(conc0, rise, boreMm = 1) {
+  const v = Math.max(2, 10 + rise * 0.65 * (boreMm * boreMm));
   return conc0 * 10 / v;
 }
 
 // Equilibrium rise (cm) accounting for internal dilution. Area/perm affect RATE only.
-function eqRise(conc0, ext, tempC) {
+function eqRise(conc0, ext, tempC, boreMm = 1) {
   let r = 0;
   for (let i = 0; i < 12; i++) {
-    const c = dilutedConc(conc0, r);
+    const c = dilutedConc(conc0, r, boreMm);
     const dPi = osmPressure(c, tempC) - osmPressure(ext, tempC);
     r = dPi / (1000 * 9.81 + 18000000) * 100;
   }
   return r;
 }
 // Instantaneous effective target rise given current diluted concentration
-function instTarget(conc0, ext, tempC, rise) {
-  const dPi = osmPressure(dilutedConc(conc0, rise), tempC) - osmPressure(ext, tempC);
+function instTarget(conc0, ext, tempC, rise, boreMm = 1) {
+  const dPi = osmPressure(dilutedConc(conc0, rise, boreMm), tempC) - osmPressure(ext, tempC);
   return dPi / (1000 * 9.81 + 18000000) * 100;
 }
 // Rate of rise (cm/sec of sim-time). Driven by diluted ΔΨ.
 function riseRate(rise, conc0, ext, area, perm, tempC, diameter=1) {
-  const deficit = instTarget(conc0, ext, tempC, rise) - rise;
+  const deficit = instTarget(conc0, ext, tempC, rise, diameter) - rise;
   const k = 0.018 * area * perm * (1 + (tempC - 25) * 0.024);
   return deficit * k / (diameter * diameter);
 }
@@ -1026,10 +1028,11 @@ function updateApparatus(suffix, rise, conc, ext, area) {
   pill.setAttribute('fill', dark ? '#10202c' : '#ffffff');
   pill.setAttribute('stroke', rise > 0.05 || rise < -0.05 ? accent : (dark ? '#334e60' : '#cbd5e1'));
 
-  // ── inner sucrose solution (colour reflects live diluted conc) ──
-  const liveC = dilutedConc(conc, rise);
+  // ── inner sucrose solution (bag stays full/gently swelling as water enters) ──
+  const boreMm = suffix === 'e' ? +document.getElementById('bore').value : 1;
+  const liveC = dilutedConc(conc, rise, boreMm);
   const ratio = Math.min(liveC / 40, 1);
-  const innerH = Math.max(10, tubeH * 0.72 - rise * 0.45);
+  const innerH = Math.max(10, Math.min(tubeH - 6, tubeH * 0.72 + Math.min(8, Math.max(-6, rise * 0.35))));
   const innerTop = Math.max(tubeY + 4, botY - innerH);
   const si = document.getElementById('si' + suffix);
   si.setAttribute('x', (cx - halfW).toFixed(1));
@@ -1090,10 +1093,11 @@ function renderWaterParticles(suffix, p, rise, wallSec) {
   const grp = document.getElementById('particles-' + suffix);
   if (!grp) return;
   const g = bagGeom[suffix];
-  const deficit = instTarget(p.conc, p.ext, p.temp, rise) - rise;
-  const rate = riseRate(rise, p.conc, p.ext, p.area, p.perm, p.temp, suffix === 'e' ? +document.getElementById('bore').value : 1);
+  const boreMm = suffix === 'e' ? +document.getElementById('bore').value : 1;
+  const deficit = instTarget(p.conc, p.ext, p.temp, rise, boreMm) - rise;
+  const rate = riseRate(rise, p.conc, p.ext, p.area, p.perm, p.temp, boreMm);
   const dark = document.documentElement.classList.contains('dark');
-  const speed = simRunning ? (0.28 + Math.min(0.85, Math.abs(rate) * 2.2)) : 0.14;
+  const speed = simRunning ? (0.28 + Math.min(0.85, Math.abs(rate) * 2.2)) : 0;
   const dir = Math.abs(deficit) < 0.04 ? 0 : (deficit > 0 ? 1 : -1); // 1 = net inward, -1 = net outward, 0 = dynamic eq
 
   let out = '';
@@ -1101,12 +1105,12 @@ function renderWaterParticles(suffix, p, rise, wallSec) {
     const s = h2oSeeds[i];
     // Decide individual particle direction: equilibrium = 50/50, net flow = 75/25 in flow direction
     const movesInward = dir === 0 ? (i % 2 === 0) : (dir > 0 ? s.inwardBias : !s.inwardBias);
-    const prog = (s.phase + wallSec * speed * (0.85 + (i % 3) * 0.12)) % 1;
+    const prog = simRunning ? ((s.phase + wallSec * speed * (0.85 + (i % 3) * 0.12)) % 1) : s.phase;
     const edgeX = s.side < 0 ? g.left : g.right;
     const span = 20;
     const dist = movesInward ? (span * (1 - prog) - 8 * prog) : (-8 * (1 - prog) + span * prog);
     const px = edgeX + s.side * dist;
-    const py = g.top + (g.bottom - g.top) * s.yFrac + Math.sin(wallSec * 2.6 + i * 1.4) * 2.2;
+    const py = g.top + (g.bottom - g.top) * s.yFrac + (simRunning ? Math.sin(wallSec * 2.6 + i * 1.4) * 2.2 : 0);
     const alpha = Math.sin(prog * Math.PI) * (simRunning ? 0.92 : 0.62);
     const fill = movesInward ? (dark ? '#38bdf8' : '#0284c7') : (dark ? '#67e8f9' : '#0ea5e9');
     out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${s.size.toFixed(1)}" fill="${fill}" opacity="${alpha.toFixed(2)}"/>` +
@@ -1116,33 +1120,35 @@ function renderWaterParticles(suffix, p, rise, wallSec) {
 }
 
 // ── Metrics & insights ────────────────────────────────────────────────────────
-function deltaPsi(p, rise=0) {
-  return (osmPressure(dilutedConc(p.conc, rise), p.temp) - osmPressure(p.ext, p.temp)) / 1000; // kPa
+function deltaPsi(p, rise=0, boreMm=1) {
+  return (osmPressure(dilutedConc(p.conc, rise, boreMm), p.temp) - osmPressure(p.ext, p.temp)) / 1000; // kPa
 }
 
-function buildInsight(p,rise,eq){
+function buildInsight(p,rise,eq,boreMm=1){
  const gap=eq-rise;
- const cur=dilutedConc(p.conc,rise).toFixed(1);
+ const cur=dilutedConc(p.conc,rise,boreMm).toFixed(1);
  return Math.abs(gap)<.01?`接近動態平衡（管內已稀釋至約 ${cur}%），水仍雙向移動。`:(gap>0?`水淨移入，管內稀釋至 ${cur}%（ΔΨ 逐步減小）。`:`水淨移出，管內濃縮至 ${cur}%。`)+' 預計平台位移 '+eq.toFixed(2)+' cm';
 }
 function updateMetrics() {
   const pe = getPE(), pc = getPC();
+  const boreE = +document.getElementById('bore').value;
   document.getElementById('m-rise-e').textContent = riseE.toFixed(1);
   document.getElementById('m-rise-c').textContent = riseC.toFixed(1);
-  document.getElementById('m-psi-e').textContent = deltaPsi(pe, riseE).toFixed(1);
-  document.getElementById('m-psi-c').textContent = deltaPsi(pc, riseC).toFixed(1);
+  document.getElementById('m-psi-e').textContent = deltaPsi(pe, riseE, boreE).toFixed(1);
+  document.getElementById('m-psi-c').textContent = deltaPsi(pc, riseC, 1).toFixed(1);
   document.getElementById('m-time').textContent = (simT/60).toFixed(2);
   document.getElementById('headP').textContent=(riseE*.0981).toFixed(3);
   const lc = document.getElementById('liveConcE');
-  if (lc) lc.textContent = dilutedConc(pe.conc, riseE).toFixed(1) + '%';
+  if (lc) lc.textContent = dilutedConc(pe.conc, riseE, boreE).toFixed(1) + '%';
   updateInsights();
 }
 
 // ── Event Handlers ────────────────────────────────────────────────────────────
 function updateInsights() {
   const pe = getPE(), pc = getPC();
-  document.getElementById('ins-e').textContent = buildInsight(pe, riseE, eqRise(pe.conc, pe.ext, pe.temp));
-  document.getElementById('ins-c').textContent = buildInsight(pc, riseC, eqRise(pc.conc, pc.ext, pc.temp));
+  const boreE = +document.getElementById('bore').value;
+  document.getElementById('ins-e').textContent = buildInsight(pe, riseE, eqRise(pe.conc, pe.ext, pe.temp, boreE), boreE);
+  document.getElementById('ins-c').textContent = buildInsight(pc, riseC, eqRise(pc.conc, pc.ext, pc.temp, 1), 1);
 }
 
 function updateLabels() {
@@ -1347,9 +1353,10 @@ function updatePermView() {
   const ink = dark ? '#e2eef4' : '#1a2332';
   const sub = dark ? '#94b2c4' : '#4a5a70';
   const svg = document.getElementById('permSvg');
-  const ben = getBenedictVisual(t);
+  const ben = permSample === 'in' ? { top: '#ef4444', bot: '#991b1b', glow: '#dc2626', ppt: '#7f1d1d', label: '磚紅 (+++)' } : getBenedictVisual(t);
   const iodActive = activeFoodTest === 'iodine';
   const benActive = activeFoodTest === 'benedict';
+  const iodIsPos = permSample === 'in';
 
   svg.innerHTML = `
     <defs>
@@ -1385,8 +1392,8 @@ function updatePermView() {
         <stop offset="100%" stop-color="${ben.glow}" stop-opacity="0"/>
       </radialGradient>
       <linearGradient id="liq-iod" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#d97706" stop-opacity="${iodActive ? '0.92' : '0.52'}"/>
-        <stop offset="100%" stop-color="#92400e" stop-opacity="${iodActive ? '0.96' : '0.58'}"/>
+        <stop offset="0%" stop-color="${iodIsPos ? '#1e3a8a' : '#d97706'}" stop-opacity="${iodActive ? '0.94' : '0.52'}"/>
+        <stop offset="100%" stop-color="${iodIsPos ? '#0f172a' : '#92400e'}" stop-opacity="${iodActive ? '0.98' : '0.58'}"/>
       </linearGradient>
       <linearGradient id="liq-ben" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="${ben.top}" stop-opacity="${benActive ? '0.92' : '0.52'}"/>
@@ -1454,7 +1461,7 @@ function updatePermView() {
     <text x="228" y="141" font-size="8.5" font-weight="700" fill="${sub}" text-anchor="middle">膜孔放大</text>
 
     <!-- Side Reagent Test Tubes & Realistic Glow -->
-    <text x="328" y="20" font-size="10.5" font-weight="700" fill="${ink}" text-anchor="middle">外液食物試驗管</text>
+    <text x="328" y="20" font-size="10.5" font-weight="700" fill="${ink}" text-anchor="middle">${permSample === 'in' ? '管內液食物試驗管' : '外液食物試驗管'}</text>
     <!-- Wooden/Metal Mini Rack -->
     <rect x="270" y="232" width="116" height="8" rx="3" fill="${dark ? '#334155' : '#94a3b8'}"/>
     <rect x="276" y="124" width="104" height="5" rx="2" fill="${dark ? '#475569' : '#cbd5e1'}"/>
@@ -1462,12 +1469,17 @@ function updatePermView() {
     <!-- Tube 1: Iodine -->
     <circle cx="300" cy="194" r="34" fill="url(#glow-iod)"/>
     <path d="M289 156 L289 216 Q289 229 300 229 Q311 229 311 216 L311 156 Z" fill="url(#liq-iod)"/>
-    <ellipse cx="300" cy="156" rx="11" ry="2.6" fill="#fbbf24" fill-opacity="0.72"/>
-    <path d="M288 86 L288 216 Q288 230 300 230 Q312 230 312 216 L312 86" fill="url(#p-glass)" stroke="${iodActive ? '#f59e0b' : (dark ? '#7dd3fc' : '#64748b')}" stroke-width="${iodActive ? '2.1' : '1.4'}"/>
+    <ellipse cx="300" cy="156" rx="11" ry="2.6" fill="${iodIsPos ? '#3b82f6' : '#fbbf24'}" fill-opacity="0.72"/>
+    <path d="M288 86 L288 216 Q288 230 300 230 Q312 230 312 216 L312 86" fill="url(#p-glass)" stroke="${iodActive ? (iodIsPos ? '#60a5fa' : '#f59e0b') : (dark ? '#7dd3fc' : '#64748b')}" stroke-width="${iodActive ? '2.1' : '1.4'}"/>
     <ellipse cx="300" cy="86" rx="12" ry="2.5" fill="none" stroke="${dark ? '#93c5fd' : '#94a3b8'}" stroke-width="1.2"/>
     <line x1="291.5" y1="92" x2="291.5" y2="215" stroke="#ffffff" stroke-width="2" opacity="0.45"/>
-    <text x="300" y="75" font-size="9.5" font-weight="700" fill="${iodActive ? '#f59e0b' : ink}" text-anchor="middle">碘液</text>
-    <text x="300" y="252" font-size="8.5" font-weight="700" fill="${iodActive ? (dark ? '#fbbf24' : '#b45309') : sub}" text-anchor="middle">${iodActive ? '黃棕 (−)' : '待測'}</text>
+    <text x="300" y="75" font-size="9.5" font-weight="700" fill="${iodActive ? (iodIsPos ? (dark ? '#93c5fd' : '#1e3a8a') : (dark ? '#fbbf24' : '#b45309')) : ink}" text-anchor="middle">碘液</text>
+    <text x="300" y="252" font-size="8.5" font-weight="700" fill="${iodActive ? (iodIsPos ? (dark ? '#93c5fd' : '#1e3a8a') : (dark ? '#fbbf24' : '#b45309')) : sub}" text-anchor="middle">${iodActive ? (iodIsPos ? '藍黑 (+)' : '黃棕 (−)') : '待測'}</text>
+
+    <!-- Boiling water-bath beaker behind Tube 2 (Benedict's requires heating) -->
+    <rect x="334" y="138" width="44" height="94" rx="4" fill="${dark ? 'rgba(56,189,248,0.14)' : 'rgba(186,230,253,0.45)'}" stroke="${dark ? '#7dd3fc' : '#64748b'}" stroke-width="1.2"/>
+    <ellipse cx="356" cy="138" rx="22" ry="3.2" fill="${dark ? 'rgba(125,211,252,0.22)' : 'rgba(224,242,254,0.72)'}" stroke="${dark ? '#7dd3fc' : '#38bdf8'}" stroke-width="0.9"/>
+    ${benActive ? `<circle cx="341" cy="212" r="1.6" fill="#e0f2fe" opacity="0.7"/><circle cx="371" cy="196" r="1.8" fill="#e0f2fe" opacity="0.7"/><circle cx="343" cy="176" r="1.4" fill="#e0f2fe" opacity="0.65"/><text x="356" y="132" font-size="7" font-weight="600" fill="${dark ? '#fdba74' : '#b45309'}" text-anchor="middle">沸水浴</text>` : ''}
 
     <!-- Tube 2: Benedict's + Heat -->
     <circle cx="356" cy="194" r="36" fill="url(#glow-ben)"/>
@@ -1493,12 +1505,13 @@ function renderPermParticles(wallSec) {
   if (!layer) return;
   const t = +document.getElementById('perm-time').value;
   const fracOut = 0.68 * (1 - Math.exp(-t / 10));
+  const animT = permTimer ? wallSec : 0;
   let html = '';
 
   // 6 large purple starch polysaccharides staying strictly inside the dialysis bag
   for (let i = 0; i < 6; i++) {
-    const bx = 114 + (i % 2) * 34 + Math.sin(wallSec * 1.1 + i * 2.1) * 3.5;
-    const by = 104 + Math.floor(i / 2) * 36 + Math.cos(wallSec * 0.9 + i * 1.7) * 3.2;
+    const bx = 114 + (i % 2) * 34 + Math.sin(animT * 1.1 + i * 2.1) * 3.5;
+    const by = 104 + Math.floor(i / 2) * 36 + Math.cos(animT * 0.9 + i * 1.7) * 3.2;
     html += `<g opacity="0.92">
       <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="6.8" fill="#7e22ce"/>
       <circle cx="${(bx + 8.5).toFixed(1)}" cy="${(by + 3.5).toFixed(1)}" r="6.0" fill="#9333ea"/>
@@ -1512,18 +1525,18 @@ function renderPermParticles(wallSec) {
   const nOut = Math.round(nTotal * fracOut);
   for (let i = 0; i < nTotal; i++) {
     let gx, gy;
-    const wobX = Math.sin(wallSec * 2.1 + i * 1.9) * 3.2;
-    const wobY = Math.cos(wallSec * 1.8 + i * 2.3) * 3.2;
+    const wobX = Math.sin(animT * 2.1 + i * 1.9) * 3.2;
+    const wobY = Math.cos(animT * 1.8 + i * 2.3) * 3.2;
     if (i < nOut) {
       const side = i % 2 === 0 ? -1 : 1;
       const spread = 46 + ((i * 17) % 34) * (0.45 + 0.55 * Math.min(1, t / 18));
       gx = 132 + side * spread + wobX;
       gy = 92 + ((i * 29) % 122) + wobY;
-    } else if (t > 0 && i === nOut) {
-      // One glucose molecule actively gliding across the semi-permeable wall!
-      const crossP = (wallSec * 0.55) % 1;
+    } else if (t > 0 && permTimer && i === nOut) {
+      // One glucose molecule actively gliding across the semi-permeable wall while playing
+      const crossP = (animT * 0.55) % 1;
       gx = 160 + crossP * 26;
-      gy = 148 + Math.sin(wallSec * 3) * 4;
+      gy = 148 + Math.sin(animT * 3) * 4;
     } else {
       gx = 107 + ((i * 19) % 50) + wobX * 0.7;
       gy = 92 + ((i * 23) % 108) + wobY * 0.7;
@@ -1534,14 +1547,32 @@ function renderPermParticles(wallSec) {
   layer.innerHTML = html;
 }
 
+let permSample = 'ext';
+function setPermSample(loc) {
+  permSample = loc;
+  updatePermView();
+  if (activeFoodTest) renderFoodTestResult(activeFoodTest);
+}
 function renderFoodTestResult(kind) {
   const t = +document.getElementById('perm-time').value;
   const out = document.getElementById('perm-test-out');
   if (kind === 'iodine') {
+    if (permSample === 'in') {
+      out.style.borderColor = '#1e3a8a';
+      out.style.boxShadow = '0 0 0 2px rgba(30,58,138,0.18)';
+      out.innerHTML = `<span class="swatch-pill" style="background:#1e3a8a;box-shadow:0 0 10px rgba(30,58,138,0.7)"></span><strong>碘液測試（透析管內液，${t} min）：藍黑色（陽性 ＋）</strong><br>澱粉分子過大，無法穿過透析管孔洞，因此全程留在管內。`;
+      return;
+    }
     out.style.borderColor = '#d97706';
     out.style.boxShadow = '0 0 0 2px rgba(217,119,6,0.16)';
-    out.innerHTML = `<span class="swatch-pill" style="background:#b45309;box-shadow:0 0 10px rgba(217,119,6,0.7)"></span><strong>碘液測試（燒杯外液，${t} min）：黃棕色（陰性 −）</strong><br>外液不含澱粉，因為澱粉分子過大，不能穿過選擇透性膜孔洞。（管內液測得藍黑色，為陽性。）`;
+    out.innerHTML = `<span class="swatch-pill" style="background:#b45309;box-shadow:0 0 10px rgba(217,119,6,0.7)"></span><strong>碘液測試（燒杯外液，${t} min）：黃棕色（陰性 −）</strong><br>外液不含澱粉，因為澱粉分子過大，不能穿過選擇透性膜孔洞。（切換至「透析管內液」可確認管內呈藍黑色陽性。）`;
   } else {
+    if (permSample === 'in') {
+      out.style.borderColor = '#b91c1c';
+      out.style.boxShadow = '0 0 0 2px rgba(185,28,28,0.18)';
+      out.innerHTML = `<span class="swatch-pill" style="background:#b91c1c;box-shadow:0 0 12px rgba(220,38,38,0.8)"></span><strong>本立德試驗（透析管內液，${t} min）：磚紅色沉澱（陽性 ＋＋＋）</strong><br>管內仍含有葡萄糖（隨擴散進行部分移至外液，平衡時內外濃度接近）。`;
+      return;
+    }
     const ben = getBenedictVisual(t);
     out.style.borderColor = ben.glow;
     out.style.boxShadow = `0 0 0 2px ${ben.glow}33`;

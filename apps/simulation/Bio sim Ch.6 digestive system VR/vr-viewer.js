@@ -127,40 +127,7 @@ class VRViewer {
         // 应用旋转设置
         this.applyRotation(sceneData);
         
-        // 加载纹理
-        console.log(`📸 加载纹理: ${sceneData.texture}`);
-        const texture = new BABYLON.Texture(sceneData.texture, this.scene);
-        
-        if (this.config.disableLighting) {
-            this.mat.disableLighting = true;
-            this.mat.emissiveTexture = texture;
-        } else {
-            this.mat.diffuseTexture = texture;
-        }
-        
-        // 添加纹理加载监听器（如果observable可用）
-        if (texture.onLoadObservable) {
-            texture.onLoadObservable.add(() => {
-                console.log(`✓ 纹理加载成功: ${sceneData.texture}`);
-            });
-        }
-        if (texture.onErrorObservable) {
-            texture.onErrorObservable.add((error) => {
-                console.error(`✗ 纹理加载失败: ${sceneData.texture}`, error);
-            });
-        }
-        
-        // 应用纹理缩放
-        const targetTexture = this.config.disableLighting ? this.mat.emissiveTexture : this.mat.diffuseTexture;
-        
-        if (sceneData && sceneData.direction) {
-            targetTexture.uScale = sceneData.direction.uScale;
-            targetTexture.vScale = sceneData.direction.vScale;
-        } else {
-            targetTexture.uScale = -1;
-            targetTexture.vScale = -1;
-        }
-        
+        // 初始纹理改由 init() 緊接著的 loadScene() 載入，避免重複建立兩次
         this.mat.backFaceCulling = false;
         this.sphere.material = this.mat;
     }
@@ -251,27 +218,29 @@ class VRViewer {
         this._boundWheel = this.wheelZoomHandler.bind(this);
         document.addEventListener('wheel', this._boundWheel);
         
-        const zoomInBtn = document.getElementById('zoom-in');
-        const zoomOutBtn = document.getElementById('zoom-out');
+        this._zoomInBtn = document.getElementById('zoom-in');
+        this._zoomOutBtn = document.getElementById('zoom-out');
         
-        if (zoomInBtn) {
-            zoomInBtn.addEventListener('click', (e) => {
+        if (this._zoomInBtn) {
+            this._boundZoomIn = (e) => {
                 e.stopPropagation();
                 if (this.allowFovAdjustment) {
                     this.currentFov = Math.max(this.fovMinLimit, this.currentFov - zoomStep);
                     this.camera.fov = this.currentFov;
                 }
-            });
+            };
+            this._zoomInBtn.addEventListener('click', this._boundZoomIn);
         }
         
-        if (zoomOutBtn) {
-            zoomOutBtn.addEventListener('click', (e) => {
+        if (this._zoomOutBtn) {
+            this._boundZoomOut = (e) => {
                 e.stopPropagation();
                 if (this.allowFovAdjustment) {
                     this.currentFov = Math.min(this.fovMaxLimit, this.currentFov + zoomStep);
                     this.camera.fov = this.currentFov;
                 }
-            });
+            };
+            this._zoomOutBtn.addEventListener('click', this._boundZoomOut);
         }
     }
 
@@ -424,8 +393,10 @@ class VRViewer {
             let hotspot = document.getElementById(`portal-${index}`);
             
             if (!hotspot) {
-                hotspot = document.createElement('div');
+                hotspot = document.createElement('button');
+                hotspot.type = 'button';
                 hotspot.id = `portal-${index}`;
+                hotspot.setAttribute('aria-label', portal.name);
                 
                 const isEntrance = portal.name.includes('←');
                 hotspot.className = isEntrance ? 'portal-hotspot entrance' : 'portal-hotspot';
@@ -469,8 +440,8 @@ class VRViewer {
                 screenPos.y > 0 && screenPos.y < viewH) {
                 
                 hotspot.style.display = 'flex';
-                hotspot.style.left = (screenPos.x - 30) + 'px';
-                hotspot.style.top = (screenPos.y - 30) + 'px';
+                hotspot.style.left = screenPos.x + 'px';
+                hotspot.style.top = screenPos.y + 'px';
             } else {
                 hotspot.style.display = 'none';
             }
@@ -555,7 +526,7 @@ class VRViewer {
      */
     applyFovLimits(sceneData) {
         const defaultMinFov = Math.PI / 8;
-        const defaultMaxFov = Math.PI / 2;
+        const defaultMaxFov = Math.max(2.0, (sceneData && sceneData.initialFov) || 0);
         
         let minFov = defaultMinFov;
         let maxFov = defaultMaxFov;
@@ -620,6 +591,8 @@ class VRViewer {
     destroy() {
         if (this._boundWheel) document.removeEventListener('wheel', this._boundWheel);
         if (this._boundResize) window.removeEventListener('resize', this._boundResize);
+        if (this._zoomInBtn && this._boundZoomIn) this._zoomInBtn.removeEventListener('click', this._boundZoomIn);
+        if (this._zoomOutBtn && this._boundZoomOut) this._zoomOutBtn.removeEventListener('click', this._boundZoomOut);
         if (this.engine) this.engine.dispose();
     }
 }

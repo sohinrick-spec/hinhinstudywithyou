@@ -25,8 +25,8 @@
 
     <!-- 缩放控制 -->
     <div class="controls">
-        <button id="zoom-in" class="control-btn">+</button>
-        <button id="zoom-out" class="control-btn">−</button>
+        <button id="zoom-in" class="control-btn" aria-label="放大">+</button>
+        <button id="zoom-out" class="control-btn" aria-label="縮小">−</button>
     </div>
 
     <!-- 调试信息面板 -->
@@ -83,8 +83,8 @@
             pharynx: { ph: 7.0, label: '咽部', note: '吞嚥時會厭蓋住氣管入口，防止食團誤入呼吸道。', bolus: { starch: '食團通過（無新分泌）', protein: '食團通過', lipid: '食團通過' } },
             esophagus: { ph: 7.0, label: '食道', note: '藉環肌與縱肌交替收縮（蠕動 Peristalsis）推送食團入胃。', bolus: { starch: '物理推送（無新消化）', protein: '物理推送', lipid: '物理推送' } },
             stomach: { ph: 2.0, label: '胃', note: '胃酸 (HCl, pH ≈ 2) 殺菌並激活胃蛋白酶，令唾液澱粉酶失活。', bolus: { starch: '停止分解（pH 過低令澱粉酶變性）', protein: '胃蛋白酶分解為多肽（化學消化）', lipid: '未化學消化（攪動物理混合）' } },
-            small_intestine: { ph: 8.0, label: '小腸', note: '吸收核心：葡萄糖與氨基酸 → 微血管；脂肪酸與甘油 → 乳糜管 (Lacteal)。', bolus: { starch: '胰澱粉酶＋麥芽糖酶 → 葡萄糖', protein: '胰蛋白酶＋肽酶 → 氨基酸', lipid: '膽汁乳化（物理作用，非化學！）增大表面積 → 脂肪酶分解為脂肪酸＋甘油' } },
-            big_intestine: { ph: 7.0, label: '大腸', note: '主要吸收剩餘水分及礦物質，形成糞便並由直腸排出。', bolus: { starch: '幾乎已全部吸收', protein: '幾乎已全部吸收', lipid: '幾乎已全部吸收' } }
+            small_intestine: { ph: 8.0, label: '小腸', note: '吸收核心：葡萄糖與氨基酸 → 微血管；脂肪酸與甘油（於上皮細胞內重組為三酸甘油酯）→ 乳糜管 (Lacteal)。', bolus: { starch: '胰澱粉酶＋麥芽糖酶 → 葡萄糖', protein: '胰蛋白酶＋肽酶 → 氨基酸', lipid: '膽汁乳化（物理作用，非化學！）增大表面積 → 脂肪酶分解為脂肪酸＋甘油（上皮細胞內重組為三酸甘油酯後進入乳糜管）' } },
+            big_intestine: { ph: 7.0, label: '大腸', note: '主要吸收剩餘水分及礦物質；消化產物幾乎已全部吸收（膳食纖維除外），其餘形成糞便並由直腸排出。', bolus: { starch: '消化產物幾乎已全部吸收（膳食纖維除外）', protein: '幾乎已全部吸收', lipid: '幾乎已全部吸收' } }
         };
 
         const RESPIRATORY_HUD = {
@@ -149,7 +149,7 @@
                 });
             } else if (hudState.themeId === 'respiratory-system') {
                 const act = hudState.activity;
-                const po2Alv = Math.round(104 - (act / 100) * 6);
+                const po2Alv = Math.round(104 - (act / 100) * 2);
                 const po2Cap = Math.round(40 - (act / 100) * 12);
                 const pco2Cap = Math.round(45 + (act / 100) * 15);
                 const pco2Alv = 40;
@@ -307,9 +307,19 @@
             const hud = document.getElementById('vr-hud');
             const hudToggle = document.getElementById('vr-hud-toggle');
             const hudCaret = document.getElementById('vr-hud-caret');
+            if (window.innerWidth < 640) {
+                hud.classList.add('collapsed');
+                hudCaret.textContent = '▸';
+            }
             hudToggle.addEventListener('click', () => {
                 const collapsed = hud.classList.toggle('collapsed');
                 hudCaret.textContent = collapsed ? '▸' : '▾';
+                if (!collapsed) {
+                    const sceneList = document.querySelector('.scene-list');
+                    const sceneToggle = document.querySelector('.scene-selector-toggle');
+                    if (sceneList) sceneList.classList.remove('visible');
+                    if (sceneToggle) sceneToggle.classList.remove('active');
+                }
             });
 
             // 从URL参数读取主题，或使用默认主题

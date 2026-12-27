@@ -11,10 +11,10 @@ export class SpikeProteinManager {
     }
 
     createSpikes() {
-        // --- 1. 創建基礎幾何體 ---
+        // --- 1. 創建基礎幾何體 (narrow stalk flaring up into trimer head) ---
         const cylinderGeometry = new THREE.CylinderGeometry(
-            this.config.spikeRadius * 0.1, // top radius (可以調整，例如保持與底部相同)
-            this.config.spikeRadius * 2,   // bottom radius
+            this.config.spikeRadius * 1.35, // top radius (> bottomRadius)
+            this.config.spikeRadius * 0.55, // bottom radius
             this.config.spikeLength,
             this.config.detail,
             1
@@ -22,8 +22,11 @@ export class SpikeProteinManager {
         // **重要：將圓柱體向上移動，使其底部在 Y=0**
         cylinderGeometry.translate(0, this.config.spikeLength / 2, 0);
 
+        const headSphereRadius = this.config.spikeRadius * 1.8;
+        const headOffsetRadius = this.config.spikeRadius * 1.2;
+        const headYPosition = this.config.spikeLength;
         const spikeTipGeometry = new THREE.SphereGeometry(
-            this.config.spikeRadius * 2, // 頂部球體半徑 (可以調整)
+            headSphereRadius,
             this.config.detail,
             this.config.detail
         );
@@ -65,21 +68,7 @@ export class SpikeProteinManager {
             // 圓柱體不需要額外定位，因為它的幾何體已經移動過，底部在組的原點
             singleSpikeGroup.add(cylinderMesh);
 
-            // --- d. 創建並添加頂部球體網格到單獨組 ---
-
-            // 定義頭部球體的半徑和相對於中心軸的偏移量
-            // 可以調整這些值來改變頭部的外觀
-            const headSphereRadius = this.config.spikeRadius * 1.8; // 稍微調整頭部球體大小
-            const headOffsetRadius = this.config.spikeRadius * 1.2; // 頭部球體中心離 Y 軸的距離
-            const headYPosition = this.config.spikeLength; // 頭部球體的 Y 坐標 (在圓柱頂部)
-
-            // 重新創建頭部球體的幾何體 (如果半徑改變了)
-            const spikeTipGeometry = new THREE.SphereGeometry(
-                headSphereRadius,
-                this.config.detail,
-                this.config.detail
-            );
-
+            // --- d. 創建並添加頂部球體網格到單獨組（重用單一 spikeTipGeometry） ---
             // 計算三個球體在 XZ 平面上的位置 (圍繞 Y 軸)
             const angleIncrement = (Math.PI * 2) / 3; // 360 度 / 3 = 120 度
 

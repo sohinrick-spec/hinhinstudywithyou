@@ -55,7 +55,7 @@ aside>*+*,article>*+*,details p{margin-top:14px}
 .scrubber-phase{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--c);white-space:nowrap}
 .scrubber-track{display:flex;flex-direction:column;gap:4px;min-width:0}
 .scrubber-track input[type=range]{width:100%;margin:0;accent-color:var(--c);cursor:pointer;height:20px}
-.scrubber-marks{display:flex;justify-content:space-between;gap:2px;font-size:11px;color:#5d7470;font-variant-numeric:tabular-nums}
+.scrubber-marks{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px;font-size:11px;color:#5d7470;font-variant-numeric:tabular-nums}
 .scrubber-marks button{border:0;background:transparent;padding:1px 4px;font-size:11px;font-weight:600;color:#5d7470;border-radius:5px;line-height:1.3}
 .scrubber-marks button:hover,.scrubber-marks button.near{background:var(--soft);color:var(--c)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 16px 14px}
@@ -118,6 +118,7 @@ html.dark .scrubber-row,html.dark .ivf-box{background:#182934;border-color:#2e46
 html.dark .h-bar-bg{background:#243844}
 html.dark :is(.legend,header){border-color:#354f58}
 html.dark button.primary{background:var(--c);color:white;border-color:var(--c)}
+html.dark input[type=range]{background:transparent!important;border-color:transparent!important}
 html.dark details a{color:var(--accent)!important}
 </style>
 </head>
@@ -259,19 +260,19 @@ html.dark details a{color:var(--accent)!important}
   const QUIZ_EXPLAIN = '排卵前持續偏高的雌激素產生正反饋，引起 LH 高峰，促使成熟格拉夫卵泡破裂並排出次級卵母細胞。';
 
   const MODE_EXPLAIN = [
-    'FSH 促進卵泡生長，發育中的格拉夫卵泡分泌雌激素並使子宮內膜增生。排卵前高濃度雌激素產生正反饋，引發 LH 急升觸發排卵。排卵後黃體分泌孕酮與雌激素維持分泌期內膜及螺旋動脈；若未受精，黃體退化為白體，孕酮急降導致內膜脫落。',
-    '假設第 14 天排卵並於輸卵管受精，胚胎經合子、2 細胞、4 細胞發育為囊胚，約第 21 天着床於厚而富含螺旋動脈的子宮內膜。滋養層分泌 hCG 維持黃體繼續分泌孕酮與雌激素，維持內膜並透過負反饋抑制 FSH 及 LH。',
-    '外源雌激素與孕激素透過負反饋持續抑制下丘腦及垂體前葉，令內源 FSH 與 LH 維持低水平，阻止卵泡成熟與 LH 高峰，從而抑制排卵；同時使子宮內膜保持薄弱並令子宮頸黏液增稠。圖中僅繪示內源性激素。',
+    '下丘腦分泌 GnRH 刺激垂體前葉釋放 FSH 與 LH。FSH 促進卵泡生長，發育中的格拉夫卵泡分泌雌激素並使子宮內膜增生。排卵前高濃度雌激素產生正反饋（刺激 GnRH／LH），引發 LH 急升觸發排卵。排卵後黃體分泌孕酮與雌激素維持分泌期內膜及螺旋動脈；若未受精，黃體退化為白體，孕酮急降導致內膜脫落。',
+    '假設第 14 天排卵並於輸卵管受精，胚胎經合子、2 細胞、4 細胞、桑椹胚發育為囊胚，約第 21 天着床於厚而富含螺旋動脈的子宮內膜。滋養層分泌 hCG 維持黃體繼續分泌孕酮與雌激素，維持內膜並透過負反饋抑制下丘腦 GnRH 及垂體前葉 FSH／LH。',
+    '外源雌激素與孕激素透過負反饋持續抑制下丘腦 GnRH 及垂體前葉，令內源 FSH 與 LH 維持低水平，阻止卵泡成熟與 LH 高峰，從而抑制排卵；同時使子宮內膜保持薄弱並令子宮頸黏液增稠。圖中僅繪示內源性激素。',
     '此情境重點展示單一孕激素令子宮頸黏液增稠，形成黏液栓阻礙精子進入子宮腔。不同劑量及配方之孕激素丸亦可在部分週期抑制排卵。',
-    '下丘腦或垂體前葉分泌的 FSH 與 LH 持續偏低，卵巢內的卵泡未能發育為格拉夫卵泡，亦無雌激素高峰與 LH 急升，因此沒有排卵與黃體形成，子宮內膜缺乏週期性增厚。',
+    '下丘腦 GnRH 或垂體前葉分泌的 FSH 與 LH 持續偏低，卵巢內的卵泡未能發育為格拉夫卵泡，亦無雌激素高峰與 LH 急升，因此沒有排卵與黃體形成，子宮內膜缺乏週期性增厚。',
     '示意流程展示外源 FSH 刺激多個卵泡同步發育、注射 hCG 模擬 LH 高峰以觸發卵母細胞最終成熟，取卵後補充孕酮支持子宮內膜以利胚胎着床。圖中包括外源激素訊號。'
   ];
 
   const HORMONE_HINTS = [
-    'FSH（促卵泡激素）由垂體前葉分泌，在卵泡期刺激卵泡生長並促進雌激素分泌。',
-    'LH（黃體生成素）於排卵前因雌激素正反饋而急升，觸發格拉夫卵泡破裂排卵，並促進殘留卵泡轉化為黃體。',
-    '雌激素促進子宮內膜增生修復；低水平時呈負反饋，排卵前持續高水平則觸發正反饋引致 LH 急升。',
-    '孕酮由黃體分泌，進一步增厚子宮內膜並促進子宮腺與螺旋動脈發育，同時對下丘腦及垂體產生負反饋。',
+    'FSH（促卵泡激素）受下丘腦 GnRH 調控並由垂體前葉分泌，在卵泡期刺激卵泡生長並促進雌激素分泌。',
+    'LH（黃體生成素）受下丘腦 GnRH 調控；排卵前因雌激素正反饋而急升，觸發格拉夫卵泡破裂排卵，並促進殘留卵泡轉化為黃體。',
+    '雌激素促進子宮內膜增生修復；低水平時呈負反饋抑制 GnRH／FSH／LH，排卵前持續高水平則觸發正反饋引致 LH 急升。',
+    '孕酮由黃體分泌，進一步增厚子宮內膜並促進子宮腺與螺旋動脈發育，同時對下丘腦（GnRH）及垂體產生負反饋。',
     'hCG（人絨毛膜促性腺激素）於囊胚着床後由滋養層分泌，可取代 LH 維持黃體活性，亦用於 IVF 觸發成熟。'
   ];
 
@@ -418,10 +419,10 @@ html.dark details a{color:var(--accent)!important}
       const trigOn = state.trigger;
       const supOn = state.support;
       const fsh = stimOn ? 8 + 60 * smoothstep(0.5, 2.2, d) * (1 - smoothstep(11.4, 13.4, d)) : 6;
-      const lh = 5.5 + (trigOn ? 9 * gauss(d, 13.4, 0.9) : 0);
+      const lh = 5.5 + (trigOn ? 11 * gauss(d, 13.8, 0.65) : 0);
       const est = 12 + (stimOn ? 78 * gauss(d, 12.2, 3.2) + (trigOn ? 38 : 14) * gauss(d, 21.0, 4.4) : 0);
-      const progBase = 4 + smoothstep(13.6, 16.0, d) * (supOn ? 72 * (1 - 0.18 * smoothstep(25.5, 29, d)) : (trigOn && stimOn ? 34 * gauss(d, 21.0, 4.5) : 2));
-      const hcg = trigOn ? 78 * gauss(d, 13.2, 1.15) : 0;
+      const progBase = 4 + smoothstep(13.8, 16.0, d) * (supOn ? 76 : (trigOn && stimOn ? 34 * gauss(d, 21.0, 4.5) : 2));
+      const hcg = trigOn ? 88 * gauss(d, 13.8, 0.52) : 0;
       return [fsh, lh, est, progBase, hcg];
     }
 
@@ -454,8 +455,8 @@ html.dark details a{color:var(--accent)!important}
       if (!state.stim) return 0.19;
       if (d < 5.5) return lerp(0.68, 0.18, smoothstep(1.0, 5.5, d));
       if (d < 14.5) return lerp(0.18, 0.72, smoothstep(5.5, 14.5, d));
-      if (state.support) return lerp(0.72, 0.92, smoothstep(14.5, 22.5, d)) - 0.18 * smoothstep(26.5, 29.0, d);
-      return lerp(0.72, 0.42, smoothstep(14.5, 28.5, d));
+      if (state.support) return lerp(0.72, 0.92, smoothstep(14.5, 22.0, d));
+      return lerp(0.72, 0.28, smoothstep(14.5, 28.0, d));
     }
 
     if (d < 5.5) {
@@ -1160,7 +1161,7 @@ html.dark details a{color:var(--accent)!important}
         ctx.lineWidth = 1;
         ctx.stroke();
       }
-    } else if (d < 18.2) {
+    } else if (d < 17.8) {
       // 4-cell cleavage stage
       ctx.beginPath();
       ctx.arc(ex, ey, 8.8, 0, Math.PI * 2);
@@ -1177,6 +1178,36 @@ html.dark details a{color:var(--accent)!important}
         ctx.fill();
         ctx.strokeStyle = '#92400e';
         ctx.lineWidth = 0.9;
+        ctx.stroke();
+      }
+    } else if (d < 19.2) {
+      // Morula (桑椹胚) multi-cell cluster
+      ctx.beginPath();
+      ctx.arc(ex, ey, 9.2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(254, 243, 199, 0.56)';
+      ctx.fill();
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      const ringPts = 8;
+      for (let i = 0; i < ringPts; i++) {
+        const a = (i / ringPts) * Math.PI * 2 + 0.25;
+        ctx.beginPath();
+        ctx.arc(ex + Math.cos(a) * 4.4, ey + Math.sin(a) * 4.4, 2.35, 0, Math.PI * 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+      }
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + 0.6;
+        ctx.beginPath();
+        ctx.arc(ex + Math.cos(a) * 1.9, ey + Math.sin(a) * 1.9, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fill();
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 0.65;
         ctx.stroke();
       }
     } else if (d < 20.8) {
@@ -1845,7 +1876,8 @@ html.dark details a{color:var(--accent)!important}
     drawBackdrop(P);
 
     // Top status pills
-    drawPill(18, 24, `卵巢切面 · ${info.phase}（第 ${d.toFixed(1)} 天）`, P.accent, P, { align: 'left', dot: true, size: 12.5, h: 26 });
+    const dispDay = Math.min(cycleMax(), d).toFixed(1);
+    drawPill(18, 24, `卵巢切面 · ${info.phase}（第 ${dispDay} 天）`, P.accent, P, { align: 'left', dot: true, size: 12.5, h: 26 });
     drawPill(W - 18, 24, info.badge, P.ink, P, { align: 'right', size: 12, h: 26 });
 
     // Right side anatomical reproductive organs
@@ -1879,12 +1911,12 @@ html.dark details a{color:var(--accent)!important}
 
   function xToDay(px) {
     const raw = 1 + ((px - PLOT_L) / PLOT_W) * cycleMax();
-    return clamp(raw, 1, cycleMax() + 0.99);
+    return clamp(raw, 1, cycleMax());
   }
 
   // Render Tab 2: Synchronized 3-Tier Chart with 60fps Draggable Cursor
   function drawTimelineTab(P) {
-    const d = state.day;
+    const d = Math.min(cycleMax(), state.day);
     const total = cycleMax();
     const vals = hormoneValues(d);
     const info = getPhaseInfo(d);
@@ -1927,22 +1959,28 @@ html.dark details a{color:var(--accent)!important}
     drawTierCard(t2Y, t2H, '激素濃度', '相對水平');
     drawTierCard(t3Y, t3H, '子宮內膜', '與螺旋動脈');
 
-    // Subtle vertical phase bands across all 3 tiers
-    if (ov || state.mode === 5) {
+    // Subtle vertical phase bands across all 3 tiers (hide ovulatory band when ovulation is suppressed)
+    if (ov || (state.mode === 5 && state.stim)) {
       const bands = state.mode === 1
         ? [
             [1, 5.5, P.phaseTint[0], '月經期'],
             [5.5, 13.4, P.phaseTint[1], '卵泡期'],
             [13.4, 14.8, P.phaseTint[2], '排卵'],
             [14.8, 21.0, P.phaseTint[3], '黃體期'],
-            [21.0, 43.0, P.phaseTint[4], '着床後（hCG 維持）']
+            [21.0, 42.0, P.phaseTint[4], '着床後（hCG 維持）']
           ]
-        : [
-            [1, 5.5, P.phaseTint[0], '月經期'],
-            [5.5, 13.4, P.phaseTint[1], '卵泡期'],
-            [13.4, 14.8, P.phaseTint[2], '排卵'],
-            [14.8, 29.0, P.phaseTint[3], '黃體期']
-          ];
+        : state.mode === 5
+          ? [
+              [1, 12.6, P.phaseTint[1], 'FSH 刺激期'],
+              ...(state.trigger ? [[12.6, 14.8, P.phaseTint[2], 'hCG 觸發']] : []),
+              [14.8, 28.0, P.phaseTint[3], state.support ? '黃體期支持' : '無孕酮支持']
+            ]
+          : [
+              [1, 5.5, P.phaseTint[0], '月經期'],
+              [5.5, 13.4, P.phaseTint[1], '卵泡期'],
+              [13.4, 14.8, P.phaseTint[2], '排卵'],
+              [14.8, 28.0, P.phaseTint[3], '黃體期']
+            ];
       for (const [d0, d1, fill, lbl] of bands) {
         const bx = dayToX(d0);
         const bw = dayToX(d1) - bx;
@@ -2305,15 +2343,16 @@ html.dark details a{color:var(--accent)!important}
       ctx.beginPath();
       ctx.moveTo(tx, chartBottom);
       ctx.lineTo(tx, chartBottom + 6);
-      ctx.strokeStyle = tk === 14 ? P.hormones[1] : P.muted;
-      ctx.lineWidth = tk === 14 ? 2 : 1.2;
+      const showOvMark = tk === 14 && info.ov;
+      ctx.strokeStyle = showOvMark ? P.hormones[1] : P.muted;
+      ctx.lineWidth = showOvMark ? 2 : 1.2;
       ctx.stroke();
 
-      ctx.font = `${tk === 14 ? '700' : '600'} 11.5px ui-monospace,SFMono-Regular,Menlo,monospace`;
-      ctx.fillStyle = tk === 14 ? P.hormones[1] : P.muted;
+      ctx.font = `${showOvMark ? '700' : '600'} 11.5px ui-monospace,SFMono-Regular,Menlo,monospace`;
+      ctx.fillStyle = showOvMark ? P.hormones[1] : P.muted;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(tk === 14 ? '14 (排卵)' : String(tk), tx, chartBottom + 8);
+      ctx.fillText(showOvMark ? '14 (排卵)' : String(tk), tx, chartBottom + 8);
     }
     ctx.font = '600 11px system-ui,"PingFang HK","Noto Sans TC",sans-serif';
     ctx.fillStyle = P.muted;
@@ -2469,14 +2508,14 @@ html.dark details a{color:var(--accent)!important}
 
   function buildScrubberMarks() {
     const marks = keyDays();
-    scrubberEl.max = String(cycleMax() + 0.99);
+    scrubberEl.max = String(cycleMax());
     $('scrubberMarks').innerHTML = marks.map(kd =>
       `<button type="button" data-kd="${kd}" onclick="jumpToDay(${kd})">D${kd}</button>`
     ).join('');
   }
 
   function syncDOM(force = false) {
-    const d = state.day;
+    const d = Math.min(cycleMax(), state.day);
     const vals = hormoneValues(d);
     const info = getPhaseInfo(d);
     const dayStr = `第 ${d.toFixed(1)} 天`;
@@ -2511,10 +2550,10 @@ html.dark details a{color:var(--accent)!important}
     if (force || domKey !== lastDomKey) {
       lastDomKey = domKey;
       const pathSteps = state.mode === 5
-        ? ['FSH 刺激', 'hCG 觸發', '取卵', '孕酮支持']
+        ? ['外源 FSH 刺激', 'hCG 觸發', '取卵', '孕酮支持']
         : info.preg
           ? ['囊胚着床', 'hCG', '維持黃體', '孕酮維持內膜']
-          : ['下丘腦', '垂體前葉', '卵巢', '子宮內膜'];
+          : ['下丘腦 (GnRH)', '垂體前葉 (FSH/LH)', '卵巢', '子宮內膜'];
       $('path').innerHTML = pathSteps.map(s => `<span>${s}</span>`).join(' → ');
       $('reason').textContent = MODE_EXPLAIN[state.mode];
       $('hint').textContent = HORMONE_HINTS[state.focus];
@@ -2544,11 +2583,11 @@ html.dark details a{color:var(--accent)!important}
     if (state.playing && !draggingChart && !scrubbing) {
       const maxD = cycleMax();
       state.day += dt * DAYS_PER_SEC * state.speed;
-      if (state.day >= maxD + 1) {
+      if (state.day >= maxD) {
         if (state.loop) {
-          state.day = 1 + ((state.day - 1) % maxD);
+          state.day = 1 + ((state.day - 1) % (maxD - 1));
         } else {
-          state.day = maxD + 0.99;
+          state.day = maxD;
           state.playing = false;
           syncPlayBtn();
         }
@@ -2618,7 +2657,7 @@ html.dark details a{color:var(--accent)!important}
     syncPlayBtn();
   });
   scrubberEl.addEventListener('input', () => {
-    state.day = clamp(+scrubberEl.value, 1, cycleMax() + 0.99);
+    state.day = clamp(+scrubberEl.value, 1, cycleMax());
     syncDOM(false);
     renderFrame();
   });
@@ -2649,7 +2688,7 @@ html.dark details a{color:var(--accent)!important}
   };
 
   window.togglePlay = () => {
-    if (!state.playing && !state.loop && state.day >= cycleMax() + 0.95) {
+    if (!state.playing && !state.loop && state.day >= cycleMax() - 0.05) {
       state.day = 1.0;
     }
     state.playing = !state.playing;
@@ -2680,7 +2719,7 @@ html.dark details a{color:var(--accent)!important}
   };
 
   window.jumpToDay = dayVal => {
-    state.day = clamp(dayVal, 1, cycleMax() + 0.99);
+    state.day = clamp(dayVal, 1, cycleMax());
     state.playing = false;
     syncPlayBtn();
     syncDOM(false);
@@ -2689,7 +2728,7 @@ html.dark details a{color:var(--accent)!important}
 
   window.setMode = m => {
     state.mode = m;
-    state.day = clamp(state.day, 1, cycleMax() + 0.99);
+    state.day = clamp(state.day, 1, cycleMax());
     buildScrubberMarks();
     syncDOM(true);
     renderFrame();

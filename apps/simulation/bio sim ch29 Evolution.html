@@ -107,7 +107,7 @@
 <script defer src="../../src/ui-theme.js"></script>
 <link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 </head>
-<body class="w-full h-screen p-4 overflow-hidden flex flex-col justify-between gap-3">
+<body class="w-full min-h-screen lg:h-screen p-4 overflow-y-auto lg:overflow-hidden flex flex-col justify-between gap-3">
 
     <!-- Header -->
     <header class="w-full flex justify-between items-center border-b border-slate-800 pb-2 shrink-0">
@@ -126,10 +126,10 @@
     </header>
 
     <!-- Main Workspace -->
-    <main class="w-full flex-1 grid grid-cols-4 gap-4 min-h-0">
+    <main class="w-full flex-1 grid grid-cols-1 lg:grid-cols-4 gap-4 min-h-0">
 
         <!-- Controls (1/4) -->
-        <section class="col-span-1 flex flex-col gap-3 h-full min-h-0">
+        <section class="lg:col-span-1 flex flex-col gap-3 h-auto lg:h-full min-h-0">
             <div class="glass-panel p-4 rounded-xl flex flex-col gap-3 shrink-0">
                 <h2 class="text-sm font-semibold text-slate-200 border-b border-slate-700/50 pb-1.5">⚙️ 模擬控制面板</h2>
                 <div class="grid grid-cols-2 gap-2">
@@ -184,9 +184,9 @@
         </section>
 
         <!-- Canvas (3/4) -->
-        <section class="col-span-3 flex flex-col gap-3 h-full min-h-0">
+        <section class="lg:col-span-3 flex flex-col gap-3 h-auto lg:h-full min-h-0">
             <!-- HUD Stats -->
-            <div class="grid grid-cols-4 gap-3 shrink-0">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
                 <div class="glass-panel hud-card p-2.5 rounded-xl text-center text-emerald-400">
                     <span class="block text-[12px] text-slate-400">當前世代</span>
                     <span id="statGen" class="text-lg font-bold text-emerald-400">1</span>
@@ -206,19 +206,19 @@
             </div>
 
             <!-- Eco Field (Retina DPR Canvas) -->
-            <div class="glass-panel habitat-frame rounded-2xl overflow-hidden relative flex-1 min-h-0">
+            <div class="glass-panel habitat-frame rounded-2xl overflow-hidden relative flex-1 min-h-[280px] lg:min-h-0">
                 <canvas id="habitatCanvas" class="w-full h-full absolute inset-0 block"></canvas>
             </div>
         </section>
     </main>
 
     <!-- Charts footer -->
-    <footer class="w-full h-[184px] shrink-0 grid grid-cols-3 gap-4 border-t border-slate-800 pt-2 max-h-[184px]">
-        <div class="col-span-2 glass-panel p-2.5 rounded-xl grid grid-cols-2 gap-3 h-full">
-            <div class="relative w-full h-full"><canvas id="chartDistribution"></canvas></div>
-            <div class="relative w-full h-full"><canvas id="chartHistory"></canvas></div>
+    <footer class="w-full h-auto lg:h-[184px] shrink-0 grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-slate-800 pt-2 lg:max-h-[184px]">
+        <div class="md:col-span-2 glass-panel p-2.5 rounded-xl grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[200px] lg:h-full">
+            <div class="relative w-full h-full min-h-[170px] lg:min-h-0"><canvas id="chartDistribution"></canvas></div>
+            <div class="relative w-full h-full min-h-[170px] lg:min-h-0"><canvas id="chartHistory"></canvas></div>
         </div>
-        <div class="col-span-1 glass-panel p-3 rounded-xl flex flex-col h-full overflow-hidden">
+        <div class="md:col-span-1 glass-panel p-3 rounded-xl flex flex-col min-h-[140px] max-h-[220px] lg:max-h-none lg:h-full overflow-hidden">
             <h3 class="text-[12px] font-bold text-slate-400 border-b border-slate-800 pb-1 mb-1">📜 種羣紀錄</h3>
             <div id="eventLogger" class="flex-1 overflow-y-auto text-[12px] font-mono space-y-1 text-slate-400">
                 <div>[系統初始化] 起始種羣 40 隻。</div>
@@ -339,7 +339,6 @@
                     vx,
                     neck: Math.max(3, Math.min(7.5, len)),
                     phase: Math.random() * Math.PI * 2,
-                    isDying: false,
                     opacity: 1
                 };
             }
@@ -415,6 +414,7 @@
             reset() {
                 this.isPlaying = false;
                 this.gen = 1;
+                this.speed = 5;
                 this.treeH = 3.5;
                 this.mutationRate = 0.01;
                 this.selectionMode = 'directional';
@@ -424,6 +424,11 @@
                 document.getElementById("valSliderA").innerText = "3.5 m";
                 document.getElementById("sliderMutation").value = 1.0;
                 document.getElementById("valMutation").innerText = "1.0%";
+                document.querySelectorAll(".btnSpeed").forEach(x => {
+                    x.className = x.dataset.speed === '5'
+                        ? "btnSpeed py-1 text-[12px] rounded font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                        : "btnSpeed py-1 text-[12px] rounded font-medium text-slate-400";
+                });
                 document.querySelectorAll(".btnSel").forEach(x => {
                     x.className = x.dataset.mode === 'directional'
                         ? "btnSel py-1 text-[11px] rounded font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
@@ -471,7 +476,7 @@
             updateMetrics() {
                 const heights = this.pop.map(g => g.neck);
                 document.getElementById('alleles').textContent = heights.length
-                    ? '增長等位基因頻率 p(A) = ' + (this.pop.reduce((sum, g) => sum + g.genes[0] + g.genes[1], 0) / (2 * heights.length)).toFixed(3)
+                    ? '增長等位基因頻率 p(A) = ' + (this.pop.reduce((sum, g) => sum + g.genes.reduce((a, b) => a + b, 0), 0) / (16 * heights.length)).toFixed(3)
                     : '種羣滅絕 · 請重設';
                 if (!heights.length) {
                     this.currentMean = this.currentDev = null;
@@ -497,7 +502,10 @@
 
             log(msg) {
                 const l = document.getElementById("eventLogger");
-                l.innerHTML += `<div>${msg}</div>`;
+                const entry = document.createElement('div');
+                entry.textContent = msg;
+                l.appendChild(entry);
+                while (l.children.length > 80) l.firstChild.remove();
                 l.scrollTop = l.scrollHeight;
             }
 
@@ -517,10 +525,6 @@
 
             stepGiraffes() {
                 this.pop.forEach(g => {
-                    if (g.isDying) {
-                        g.opacity = Math.max(0, g.opacity - 0.05);
-                        return;
-                    }
                     g.x += g.vx;
                     if (g.x < 35 || g.x > 965) {
                         g.vx *= -1;
@@ -1129,9 +1133,13 @@
                     }
                 });
 
-                // 14 bins spanning 3.0m to 7.55m (step 0.35m)
+                // 15 even bins spanning [3.0, 7.5] m (step 0.3 m)
                 const labels = [];
-                for (let i = 0; i < 14; i++) labels.push((3.0 + i * 0.35).toFixed(1));
+                for (let i = 0; i < 15; i++) {
+                    const lo = (3.0 + i * 0.3).toFixed(1);
+                    const hi = (3.0 + (i + 1) * 0.3).toFixed(1);
+                    labels.push(`${lo}–${hi}`);
+                }
 
                 // Custom plugin: draw Mean line, ±1 SD band, and Tree Target marker
                 const distOverlayPlugin = {
@@ -1143,7 +1151,7 @@
                         const col = sim.getChartColors();
 
                         const valToX = (val) => {
-                            const frac = (val - 3.0) / (14 * 0.35);
+                            const frac = (val - 3.0) / 4.5;
                             return chartArea.left + Math.max(0, Math.min(1, frac)) * (chartArea.right - chartArea.left);
                         };
 
@@ -1177,15 +1185,15 @@
                         ctx.stroke();
                         ctx.setLineDash([]);
 
-                        // Mean dashed vertical indicator
+                        // Mean dashed vertical indicator (starts below mean pill)
                         ctx.strokeStyle = '#f59e0b';
                         ctx.lineWidth = 2;
                         ctx.beginPath();
-                        ctx.moveTo(meanX, chartArea.top + 14);
+                        ctx.moveTo(meanX, chartArea.top + 32);
                         ctx.lineTo(meanX, chartArea.bottom);
                         ctx.stroke();
 
-                        // Mean pill badge
+                        // Mean pill badge positioned cleanly below ±1 SD bracket
                         const badge = `均值 ${sim.currentMean.toFixed(2)}m`;
                         ctx.font = '700 9.5px "Noto Sans TC", sans-serif';
                         const bw = ctx.measureText(badge).width + 10;
@@ -1194,13 +1202,13 @@
                         ctx.strokeStyle = '#f59e0b';
                         ctx.lineWidth = 1;
                         ctx.beginPath();
-                        ctx.roundRect(bx, chartArea.top + 13, bw, 15, 7);
+                        ctx.roundRect(bx, chartArea.top + 16, bw, 15, 7);
                         ctx.fill();
                         ctx.stroke();
                         ctx.fillStyle = col.meanText;
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'middle';
-                        ctx.fillText(badge, bx + bw / 2, chartArea.top + 20.5);
+                        ctx.fillText(badge, bx + bw / 2, chartArea.top + 23.5);
                         ctx.restore();
                     }
                 };
@@ -1215,7 +1223,7 @@
                             backgroundColor: (context) => {
                                 const chart = context.chart;
                                 const { ctx, chartArea } = chart;
-                                const binCenter = 3.0 + (context.dataIndex + 0.5) * 0.35;
+                                const binCenter = 3.0 + (context.dataIndex + 0.5) * 0.3;
                                 const favored = sim.isFavoredHeight(binCenter);
                                 if (!chartArea) return favored ? 'rgba(16, 185, 129, 0.72)' : 'rgba(148, 163, 184, 0.45)';
                                 const grad = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
@@ -1229,7 +1237,7 @@
                                 return grad;
                             },
                             borderColor: (context) => {
-                                const binCenter = 3.0 + (context.dataIndex + 0.5) * 0.35;
+                                const binCenter = 3.0 + (context.dataIndex + 0.5) * 0.3;
                                 return sim.isFavoredHeight(binCenter) ? '#10b981' : '#f59e0b';
                             },
                             borderWidth: 1.2,
@@ -1281,10 +1289,10 @@
             }
 
             updateCharts() {
-                const bins = new Array(14).fill(0);
+                const bins = new Array(15).fill(0);
                 this.pop.forEach(g => {
-                    const idx = Math.floor((g.neck - 3.0) / 0.35);
-                    const sIdx = Math.max(0, Math.min(13, idx));
+                    const idx = Math.floor((g.neck - 3.0) / 0.3);
+                    const sIdx = Math.max(0, Math.min(14, idx));
                     bins[sIdx] += 1;
                 });
                 this.chartDist.data.datasets[0].data = bins;

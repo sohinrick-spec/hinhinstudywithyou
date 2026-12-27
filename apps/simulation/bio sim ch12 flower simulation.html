@@ -257,7 +257,7 @@ input[type=range]::-moz-range-thumb:hover { transform: scale(1.18); }
   <input type="range" min="0" max="100" value="18" oninput="setSpd(+this.value)">
   <div class="sep"></div>
   <span class="clabel">視角</span>
-  <div class="vrow">
+  <div class="vrow" id="viewRow">
     <button class="vbtn on" onclick="setView('free',this)">自由</button>
     <button class="vbtn"    onclick="setView('top',this)">俯視<br><small>橫切面</small></button>
     <button class="vbtn"    onclick="setView('side',this)">正視<br><small>縱切面</small></button>
@@ -514,7 +514,9 @@ const RIM_R = 1.1;  // receptacle rim radius
     const aGeo = new THREE.SphereGeometry(0.18, 8, 6);
     aGeo.scale(0.9, 1.5, 0.9);
     const anth = new THREE.Mesh(aGeo, mkMat('anther'));
-    anth.position.set(fx, FH, fz);
+    anth.position.set(0, FH, 0).applyEuler(fil.rotation).add(fil.position);
+    anth.userData.filRef = fil;
+    anth.userData.baseFH = FH;
     add(anth, 'stamen', 'anther',
       i===2 ? new THREE.Vector3(Math.sin(a)*2.2, FH+0.3, Math.cos(a)*2.2) : undefined);
   }
@@ -564,16 +566,14 @@ const ovaryCapMeshes = [];   // flat cross-section caps (hidden until cut)
     ovaryCapMeshes.push(cap);
   }
 
-  {
-    const pGeo = new THREE.CylinderGeometry(0.07, 0.07, 1.5, 10);
-    const pMat = new THREE.MeshStandardMaterial({color:0xb89030, roughness:.6, clippingPlanes:[], clipShadows:true});
-    const placenta = new THREE.Mesh(pGeo, pMat);
-    placenta.position.set(0, 0.75, 0);
-    flowerGroup.add(placenta);
-    layers['carpel'].push(placenta);
-    placenta.userData.basePos = placenta.position.clone();
-    ovaryCutMeshes.push(placenta);
-  }
+  const pGeo = new THREE.CylinderGeometry(0.07, 0.07, 1.5, 10);
+  const pMat = new THREE.MeshStandardMaterial({color:0xb89030, roughness:.6, clippingPlanes:[], clipShadows:true});
+  const placenta = new THREE.Mesh(pGeo, pMat);
+  placenta.position.set(0, 0.75, 0);
+  flowerGroup.add(placenta);
+  layers['carpel'].push(placenta);
+  placenta.userData.basePos = placenta.position.clone();
+  ovaryCutMeshes.push(placenta);
 
   const ovulePositions = [];
   for(let i=0; i<6; i++){
@@ -584,8 +584,10 @@ const ovaryCapMeshes = [];   // flat cross-section caps (hidden until cut)
     ovulePositions.push([0, 0.75 - 0.6 + oy, oz]);
   }
   const ovuleMeshes = [];
+  const ovuleMeta = [];
   const cutOnlyMeshes = [];
   ovulePositions.forEach(([ox,oy,oz], i)=>{
+    const side = oz > 0 ? 1 : -1;
     const og = new THREE.SphereGeometry(0.11, 14, 10);
     const ovMat = mkMat('ovule');
     ovMat.clippingPlanes = [];
@@ -600,12 +602,12 @@ const ovaryCapMeshes = [];   // flat cross-section caps (hidden until cut)
     ovaryCutMeshes.push(ov);
     ovuleMeshes.push(ov);
 
-    // 珠被 (Integuments) — 綠色半開口外殼，剖開時清晰可見
+    // 珠被 (Integuments) — 綠色半開口外殼，旋轉 ±π/2 使開口正對珠孔 (±Z)
     const intGeo = new THREE.SphereGeometry(0.155, 16, 12, 0.32, Math.PI * 2 - 0.64);
     const intMat = new THREE.MeshStandardMaterial({ color: 0x34d399, roughness: 0.5, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
     const integ = new THREE.Mesh(intGeo, intMat);
     integ.position.set(ox, oy, oz);
-    integ.rotation.y = oz > 0 ? Math.PI : 0;
+    integ.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2;
     integ.userData.partKey = 'integument';
     integ.visible = false;
     clickable.push(integ);
@@ -618,7 +620,7 @@ const ovaryCapMeshes = [];   // flat cross-section caps (hidden until cut)
     const mpGeo = new THREE.TorusGeometry(0.042, 0.015, 8, 16);
     const mpMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xb45309, emissiveIntensity: 0.4 });
     const mp = new THREE.Mesh(mpGeo, mpMat);
-    mp.position.set(ox + 0.02, oy, oz + (oz > 0 ? 0.14 : -0.14));
+    mp.position.set(ox + 0.02, oy, oz + side * 0.14);
     mp.userData.partKey = 'micropyle';
     mp.visible = false;
     clickable.push(mp);
@@ -632,11 +634,12 @@ const ovaryCapMeshes = [];   // flat cross-section caps (hidden until cut)
     const fMat2 = new THREE.MeshStandardMaterial({color:0xc0a040, clippingPlanes:[], clipShadows:true});
     const fun = new THREE.Mesh(fGeo2, fMat2);
     fun.position.set(0, oy, oz/2);
-    fun.rotation.z = Math.PI/2;
+    fun.rotation.x = Math.PI/2;
     flowerGroup.add(fun);
     layers['carpel'].push(fun);
     fun.userData.basePos = fun.position.clone();
     ovaryCutMeshes.push(fun);
+    ovuleMeta.push({ ov, integ, mp, fun, baseOy: oy, baseOz: oz, side });
     if(i===0) {
       labelDefs['ovule'] = { mesh:ov, layerKey:'carpel', dir:new THREE.Vector3(1.6, 0, 0) };
       labelDefs['integument'] = { mesh:integ, layerKey:'carpel', dir:new THREE.Vector3(1.2, 0.6, 0.5), cutOnly:true };
@@ -644,7 +647,7 @@ const ovaryCapMeshes = [];   // flat cross-section caps (hidden until cut)
     }
   });
 
-  // 花粉管 (用於受精後時間軸)
+  // 花粉管：幾何原點平移至柱頭頂端 (0, 3.45, 0)，確保向下生長且不與柱頭脫鉤
   const ptCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 3.45, 0),
     new THREE.Vector3(0.05, 2.3, 0.04),
@@ -653,17 +656,21 @@ const ovaryCapMeshes = [];   // flat cross-section caps (hidden until cut)
     new THREE.Vector3(0, 0.45, 0.32)
   ]);
   const pollenTubeGeo = new THREE.TubeGeometry(ptCurve, 40, 0.032, 8, false);
+  pollenTubeGeo.translate(0, -3.45, 0);
   const pollenTubeMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 0.65 });
   const pollenTube = new THREE.Mesh(pollenTubeGeo, pollenTubeMat);
+  pollenTube.position.set(0, 3.45, 0);
   pollenTube.visible = false;
-  pollenTube.userData.basePos = new THREE.Vector3(0, 0, 0);
+  pollenTube.userData.isPollenTube = true;
+  pollenTube.userData.basePos = new THREE.Vector3(0, 3.45, 0);
   flowerGroup.add(pollenTube);
-  window._flowerExtras = { ovuleMeshes, cutOnlyMeshes, pollenTube, ovaryMesh: ovary };
 
   const sGeo = new THREE.CylinderGeometry(0.09, 0.16, 1.8, 10);
   const style = new THREE.Mesh(sGeo, mkMat('style'));
   style.position.set(0, 1.5 + 0.9, 0);
   add(style, 'carpel', 'style', new THREE.Vector3(0.9, 2.4, 0));
+
+  window._flowerExtras = { ovuleMeshes, ovuleMeta, cutOnlyMeshes, pollenTube, ovaryMesh: ovary, ovaryInner, placenta, styleMesh: style };
 
   const stGeo = new THREE.CylinderGeometry(0.2, 0.14, 0.16, 14);
   const stig  = new THREE.Mesh(stGeo, mkMat('stigma'));
@@ -730,14 +737,28 @@ cvs.addEventListener('mousemove', e=>{
 });
 cvs.addEventListener('wheel', e=>{ tRadius=clamp(tRadius+e.deltaY*.022,4,30); e.preventDefault(); },{passive:false});
 cvs.addEventListener('contextmenu', e=>e.preventDefault());
-cvs.addEventListener('touchstart', e=>{ dragging=true; prevMX=e.touches[0].clientX; prevMY=e.touches[0].clientY; },{passive:true});
-cvs.addEventListener('touchmove', e=>{
-  if(!dragging) return;
-  const dx=e.touches[0].clientX-prevMX, dy=e.touches[0].clientY-prevMY;
-  tTheta-=dx*.007; tPhi=clamp(tPhi-dy*.007,.06,Math.PI*.88);
-  prevMX=e.touches[0].clientX; prevMY=e.touches[0].clientY;
+let tStartX=0, tStartY=0, tLastX=0, tLastY=0, tStartTime=0, tMulti=false;
+cvs.addEventListener('touchstart', e=>{
+  if(e.touches.length!==1){ tMulti=true; dragging=false; return; }
+  dragging=true; tMulti=false;
+  prevMX=tStartX=tLastX=e.touches[0].clientX;
+  prevMY=tStartY=tLastY=e.touches[0].clientY;
+  tStartTime=Date.now();
 },{passive:true});
-cvs.addEventListener('touchend',()=>dragging=false);
+cvs.addEventListener('touchmove', e=>{
+  if(!dragging || e.touches.length!==1) return;
+  const cx=e.touches[0].clientX, cy=e.touches[0].clientY;
+  const dx=cx-prevMX, dy=cy-prevMY;
+  tTheta-=dx*.007; tPhi=clamp(tPhi-dy*.007,.06,Math.PI*.88);
+  prevMX=tLastX=cx; prevMY=tLastY=cy;
+},{passive:true});
+cvs.addEventListener('touchend', e=>{
+  dragging=false;
+  if(e.touches.length===0 && !tMulti){
+    const d=Math.hypot(tLastX-tStartX, tLastY-tStartY);
+    if(d<8 && Date.now()-tStartTime<350) doClick({ clientX:tLastX, clientY:tLastY });
+  }
+});
 
 const ray=new THREE.Raycaster(), mp=new THREE.Vector2();
 function doClick(e){
@@ -745,7 +766,13 @@ function doClick(e){
   mp.x=((e.clientX-r.left)/r.width)*2-1;
   mp.y=-((e.clientY-r.top)/r.height)*2+1;
   ray.setFromCamera(mp, camera);
-  const hits=ray.intersectObjects(clickable,false);
+  const hits=ray.intersectObjects(clickable,false).filter(h=>{
+    if(!h.object.visible) return false;
+    if(ovarySliced && h.object.material && Array.isArray(h.object.material.clippingPlanes) && h.object.material.clippingPlanes.length){
+      return h.object.material.clippingPlanes.every(pl=>pl.distanceToPoint(h.point)>=0);
+    }
+    return true;
+  });
   if(hits.length){
     const key=hits[0].object.userData.partKey;
     if(key&&PARTS[key]){
@@ -758,12 +785,22 @@ function doClick(e){
 // ── PANEL CONTROLS ────────────────────────────
 window.tog = function(key, btn){
   const on=btn.classList.toggle('on');
-  layers[key].forEach(m=>{ m.visible=on; });
   if(on) hiddenLayers.delete(key); else hiddenLayers.add(key);
+  const ex = window._flowerExtras;
+  layers[key].forEach(m=>{
+    if(key==='carpel' && on && (ovaryCapMeshes.includes(m) || (ex && ex.cutOnlyMeshes.includes(m)))){
+      m.visible = ovarySliced;
+    } else {
+      m.visible = on;
+    }
+  });
+  if(key==='carpel' && ex && ex.pollenTube){
+    ex.pollenTube.visible = on && postFert >= 10 && postFert < 65;
+  }
 };
 window.setSpd  = v=>{ autoSpd=v*0.00012; };
 window.setView = function(v, btn){
-  document.querySelectorAll('.vbtn').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('#viewRow .vbtn').forEach(b=>b.classList.remove('on'));
   btn.classList.add('on'); viewMode=v;
 };
 let ovarySliced = false;
@@ -776,7 +813,9 @@ window.setPollType = function(type, btn) {
   document.getElementById('pollWindBtn').classList.toggle('on', type === 'wind');
   const isWind = type === 'wind';
   layers.petal.forEach(m => {
-    m.scale.set(isWind ? 0.35 : 1, isWind ? 0.5 : 1, isWind ? 0.35 : 1);
+    const sx = isWind ? 0.35 : 1, sy = isWind ? 0.5 : 1, sz = isWind ? 0.35 : 1;
+    m.scale.set(sx, sy, sz);
+    m.userData._bs = new THREE.Vector3(sx, sy, sz);
     m.material.color.setHex(isWind ? 0x8da070 : 0xe892b4);
     m.material.emissive.setHex(isWind ? 0x26331a : 0x6b1d3e);
     m.material.emissiveIntensity = isWind ? 0.06 : 0.15;
@@ -784,7 +823,13 @@ window.setPollType = function(type, btn) {
   });
   layers.stamen.forEach(m => {
     if (m.userData.partKey === 'filament') m.scale.set(1, isWind ? 1.55 : 1, 1);
-    if (m.userData.partKey === 'anther') m.userData.basePos.y = isWind ? 3.1 : 2.0;
+    if (m.userData.partKey === 'anther' && m.userData.filRef) {
+      const fil = m.userData.filRef;
+      const tip = new THREE.Vector3(0, m.userData.baseFH * (isWind ? 1.55 : 1), 0)
+        .applyEuler(fil.rotation)
+        .add(fil.userData.basePos);
+      m.userData.basePos.copy(tip);
+    }
   });
   layers.carpel.forEach(m => {
     if (m.userData.partKey === 'stigma') m.scale.set(isWind ? 2.1 : 1, isWind ? 1.25 : 1, isWind ? 2.1 : 1);
@@ -795,32 +840,52 @@ window.setPollType = function(type, btn) {
     : '花瓣大片鮮豔並具花蜜與香氣；花藥與黏性柱頭通常藏於花內，吸引昆蟲攜帶較大且帶刺的花粉。';
 };
 
+function syncCarpelTranslucency() {
+  const ex = window._flowerExtras;
+  const semi = postFert >= 10 && postFert < 65 && !ovarySliced;
+  [ex.styleMesh, ex.ovaryMesh, ex.ovaryInner].forEach(m => {
+    if (!m) return;
+    const targetOp = semi ? 0.45 : 1;
+    if (m.material.transparent !== semi || m.material.opacity !== targetOp) {
+      m.material.transparent = semi;
+      m.material.opacity = targetOp;
+      m.material.needsUpdate = true;
+    }
+  });
+}
+
 window.setPostFert = function(val) {
   postFert = val;
   const ex = window._flowerExtras;
   const lbl = document.getElementById('tl-stage');
+  const carpelOn = !hiddenLayers.has('carpel');
   if (val < 10) {
     lbl.textContent = '花期狀態';
     ex.pollenTube.visible = false;
   } else if (val < 45) {
     lbl.textContent = '授粉 → 花粉管生長';
-    ex.pollenTube.visible = true;
-    const g = (val - 10) / 35;
-    ex.pollenTube.scale.set(1, Math.max(0.15, g), 1);
-    ex.pollenTube.position.y = 3.45 * (1 - Math.max(0.15, g)) * 0.45;
+    ex.pollenTube.visible = carpelOn;
+    const g = Math.max(0.08, (val - 10) / 35);
+    ex.pollenTube.scale.set(1, g, 1);
+    ex.pollenTube.position.set(0, 3.45, 0);
+    if (!ovarySliced) {
+      document.getElementById('ititle').textContent = '花粉管生長中';
+      document.getElementById('idesc').textContent = '花粉粒於柱頭萌發，花粉管沿花柱向下延伸至子房。建議開啟「子房縱切面」觀察穿過珠孔的過程。';
+    }
   } else if (val < 65) {
     lbl.textContent = '雙重受精（進入珠孔）';
-    ex.pollenTube.visible = true;
+    ex.pollenTube.visible = carpelOn;
     ex.pollenTube.scale.set(1, 1, 1);
-    ex.pollenTube.position.y = 0;
+    ex.pollenTube.position.set(0, 3.45, 0);
     document.getElementById('ititle').textContent = '雙重受精 Double Fertilization';
-    document.getElementById('idesc').textContent = '花粉管穿過珠孔進入胚囊：一個精核與卵細胞融合形成合子(2n→胚)；另一精核與中央細胞融合形成胚乳核(3n→胚乳)。';
+    document.getElementById('idesc').textContent = '花粉管穿過珠孔進入胚囊：一個精核與卵細胞融合形成合子(2n→胚)；另一精核與兩個極核 (polar nuclei) 融合形成胚乳核(3n→胚乳)。' + (ovarySliced ? '' : '（建議點選「子房縱切面」檢視珠孔）');
   } else {
     lbl.textContent = '果實與種子發育';
     ex.pollenTube.visible = false;
     document.getElementById('ititle').textContent = '受精後發育（胚珠→種子；子房→果實）';
     document.getElementById('idesc').textContent = '花瓣、雄蕊與柱頭凋謝脫落；子房壁膨大發育成果實，胚珠發育為種子，珠被成為種皮。';
   }
+  syncCarpelTranslucency();
   const wither = Math.max(0, (val - 55) / 45);
   layers.petal.forEach(m => {
     m.visible = !hiddenLayers.has('petal') && wither < 0.85;
@@ -828,8 +893,23 @@ window.setPostFert = function(val) {
   });
   layers.stamen.forEach(m => { m.visible = !hiddenLayers.has('stamen') && wither < 0.8; });
   const fruitScale = 1 + Math.max(0, (val - 60) / 40) * 0.72;
+  const seedScale = 1 + Math.max(0, (val - 60) / 40) * 0.55;
   ex.ovaryMesh.scale.set(fruitScale, fruitScale, fruitScale);
-  ex.ovuleMeshes.forEach(ov => { const s = 1 + Math.max(0, (val - 60) / 40) * 0.55; ov.scale.set(s, s, s); });
+  ex.ovaryInner.scale.set(fruitScale, fruitScale, fruitScale);
+  ovaryCapMeshes.forEach(c => c.scale.set(fruitScale, fruitScale, fruitScale));
+  ex.placenta.scale.set(fruitScale, fruitScale, fruitScale);
+  ex.ovuleMeta.forEach(({ ov, integ, mp, fun, baseOy, baseOz, side }) => {
+    const newY = 0.75 + (baseOy - 0.75) * fruitScale;
+    const newZ = baseOz * fruitScale;
+    ov.scale.set(seedScale, seedScale, seedScale);
+    ov.userData.basePos.set(0, newY, newZ);
+    integ.scale.set(seedScale, seedScale, seedScale);
+    integ.userData.basePos.set(0, newY, newZ);
+    mp.scale.set(seedScale, seedScale, seedScale);
+    mp.userData.basePos.set(0.02 * seedScale, newY, newZ + side * 0.14 * seedScale);
+    fun.scale.set(1, fruitScale, 1);
+    fun.userData.basePos.set(0, newY, newZ / 2);
+  });
 };
 
 window.toggleCut = function(){
@@ -839,6 +919,7 @@ window.toggleCut = function(){
   btn.textContent = ovarySliced ? '🔗 還原子房' : '🔪 子房縱切面';
 
   const plane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
+  const showCut = ovarySliced && !hiddenLayers.has('carpel');
 
   if(ovarySliced){
     renderer.localClippingEnabled = true;
@@ -848,9 +929,9 @@ window.toggleCut = function(){
         m.material.needsUpdate = true;
       }
     });
-    // 正確顯示子房縱切面蓋面及胚珠內部構造（珠被與珠孔）
-    ovaryCapMeshes.forEach(m=>{ m.visible = true; });
-    window._flowerExtras.cutOnlyMeshes.forEach(m=>{ m.visible = true; });
+    // 正確顯示子房縱切面蓋面及胚珠內部構造（僅在心皮圖層顯示時）
+    ovaryCapMeshes.forEach(m=>{ m.visible = showCut; });
+    window._flowerExtras.cutOnlyMeshes.forEach(m=>{ m.visible = showCut; });
     document.getElementById('ititle').textContent = '子房縱切面（含珠被與珠孔）';
     document.getElementById('idesc').textContent  = '子房沿縱軸切開，可見子房壁截面、胎座、胚珠、綠色珠被 (integuments) 及黃色珠孔 (micropyle)。';
   } else {
@@ -864,6 +945,7 @@ window.toggleCut = function(){
     window._flowerExtras.cutOnlyMeshes.forEach(m=>{ m.visible = false; });
     renderer.localClippingEnabled = false;
   }
+  syncCarpelTranslucency();
 };
 
 window.toggleExplode = function(){
@@ -936,20 +1018,32 @@ function drawLabels(){
     const tw=lctx.measureText(label).width;
     const ph=19, pw=tw+14, rr=8, GAP=10;
     let lcx=dsx+ux*(pw/2+GAP), lcy=dsy+uy*(ph/2+GAP);
-    // 視窗邊界限制
-    lcx = Math.max(pw/2 + 8, Math.min(W - pw/2 - 260, lcx));
+    // 視窗邊界限制（僅桌面版保留右側 260px 面板空間）
+    const rightMargin = W > 640 ? 260 : 12;
+    lcx = Math.max(pw/2 + 8, Math.min(W - pw/2 - rightMargin, lcx));
     lcy = Math.max(topPad + ph/2, Math.min(H - 110 - ph/2, lcy));
     items.push({ key, dsx, dsy, lcx, lcy, pw, ph, rr, color, label, tw });
   });
 
-  // 簡易垂直防重疊推開
+  // 對稱垂直防重疊推開（上下均分偏移，避免全部向下擠壓）
+  const minY = topPad, maxY = H - 110;
   items.sort((a,b) => a.lcy - b.lcy);
-  items.forEach(it => {
-    for (let tries = 0; tries < 6; tries++) {
-      const hit = placed.find(p => Math.abs(p.lcx - it.lcx) < (p.pw + it.pw)/2 + 4 && Math.abs(p.lcy - it.lcy) < (p.ph + it.ph)/2 + 4);
-      if (!hit) break;
-      it.lcy = Math.min(H - 110 - it.ph/2, hit.lcy + (hit.ph + it.ph)/2 + 5);
+  for (let pass = 0; pass < 6; pass++) {
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const a = items[i], b = items[j];
+        if (Math.abs(a.lcx - b.lcx) < (a.pw + b.pw) / 2 + 4) {
+          const minSep = (a.ph + b.ph) / 2 + 5;
+          const overlap = minSep - (b.lcy - a.lcy);
+          if (overlap > 0) {
+            a.lcy = Math.max(minY + a.ph / 2, a.lcy - overlap / 2);
+            b.lcy = Math.min(maxY - b.ph / 2, b.lcy + overlap / 2);
+          }
+        }
+      }
     }
+  }
+  items.forEach(it => {
     placed.push(it);
     const bx = it.lcx - it.pw/2, by = it.lcy - it.ph/2;
     lctx.beginPath(); lctx.moveTo(it.dsx, it.dsy); lctx.lineTo(it.lcx, it.lcy);
@@ -995,7 +1089,7 @@ function animate(){
   camera.lookAt(flowerGroup.position);
 
   flowerGroup.children.forEach(m=>{
-    if(!m.userData.basePos) return;
+    if(!m.userData.basePos || m.userData.isPollenTube) return;
     const base=m.userData.basePos;
     if(exploded){
       const dir=explodeMap.get(m.uuid)||new THREE.Vector3(0,1,0);

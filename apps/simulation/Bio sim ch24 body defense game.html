@@ -692,6 +692,15 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
   .battle-status{grid-template-columns:repeat(3,1fr)}
   .sequence-card{grid-column:span 3}
 }
+@media (max-width:768px){
+  html,body{height:auto;overflow:auto}
+  .app{height:auto;min-height:100vh}
+  .topbar,.level-strip{flex-wrap:wrap}
+  .hud{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .workspace{grid-template-columns:1fr;overflow:visible}
+  .battle-panel{min-height:480px}
+  .command-panel{min-height:460px}
+}
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
@@ -2101,9 +2110,15 @@ let armedAction = null;
 let toastTimer = null;
 let soundOn = true;
 let currentTab = "command";
-let save = {codex:{}, best:{}, maxLevel:0};
+let pendingKills = 0;
+let save = {codex:{}, best:{}, maxLevel:0, memoryB:{}, memoryT:{}};
 
 /* ---------- 存檔 ---------- */
+function syncMemorySave(){
+  save.memoryB = Object.assign({}, game.memoryB);
+  save.memoryT = Object.assign({}, game.memoryT);
+  writeSave();
+}
 function loadSave(){
   try{
     const raw = localStorage.getItem("immune_defence_v2");
@@ -2112,6 +2127,10 @@ function loadSave(){
       save.codex = data.codex || {};
       save.best = data.best || {};
       save.maxLevel = data.maxLevel || 0;
+      save.memoryB = data.memoryB || {};
+      save.memoryT = data.memoryT || {};
+      game.memoryB = Object.assign({}, save.memoryB);
+      game.memoryT = Object.assign({}, save.memoryT);
     }
   }catch(e){}
 }
@@ -2320,6 +2339,10 @@ function startLevel(index){
   if(unlocked("bcell"))  addEntity("bcell","immune");
   if(unlocked("helper")) addEntity("helperT","immune",{inactive:true});
   if(unlocked("killer")) addEntity("killerT","immune",{inactive:true});
+  if(index === 4 && !game.memoryB[L.antigen]){
+    game.memoryB[L.antigen] = true;
+    syncMemorySave();
+  }
   if(game.memoryB[L.antigen] || game.memoryT[L.antigen]) addEntity("memory","immune");
 
   unlockCodex("skin"); unlockCodex(L.pathogen);
@@ -2428,6 +2451,7 @@ function validTargets(id){
   const a = ACT[id];
   if(!a.target) return [];
   return game.entities.filter(e=>{
+    if(id === "bcell") return e.kind === "apc" || (e.zone === "tissue" && a.target.kinds.indexOf(e.kind) >= 0);
     if(a.target.zone && e.zone !== a.target.zone) return false;
     return a.target.kinds.indexOf(e.kind) >= 0;
   }).map(e=>e.id);
@@ -2578,9 +2602,12 @@ function execute(id,target){
       if(extra){ victims.push(extra); addLog("炎性反應招募的吞噬細胞額外吞噬了1個病原體。","good"); }
     }
     game.stats.phago = (game.stats.phago||0) + victims.length;
+    pendingKills++;
     setTimeout(()=>{
+      pendingKills = Math.max(0, pendingKills-1);
       victims.forEach(v=>{ if(getEntity(v.id)) killEntity(v,"#7df0b2","吞噬"); });
       sfx.kill();
+      checkComplete();
       render();
     },380);
 
@@ -2645,6 +2672,7 @@ function execute(id,target){
     game.plasma += add;
     if(game.helperActive){
       game.memoryB[antigen()] = true;
+      syncMemorySave();
       if(ofKind("memory").length === 0) addEntity("memory","immune");
       unlockCodex("memory");
     }
@@ -2685,9 +2713,11 @@ function execute(id,target){
       fxIcon({x:pos.x,y:pos.y-90},pos,"ic-antibody",320,40);
       setTimeout(()=>{ fxIcon(pos,pos,"ic-lysis",420,70); },300);
     }
+    pendingKills++;
     setTimeout(()=>{
+      pendingKills = Math.max(0, pendingKills-1);
       if(getEntity(target.id)) killEntity(target,"#c9ffd8","溶菌");
-      sfx.kill(); render();
+      sfx.kill(); checkComplete(); render();
     },420);
     unlockCodex("antibody");
     addLog("抗體與細菌抗原結合形成抗原抗體複合物，吸引血液內某些蛋白質把細菌溶解（溶菌）。","good");
@@ -2722,9 +2752,11 @@ function execute(id,target){
       const n = el(t.id);
       if(n) fxIcon({x:centerOf(n).x-70,y:centerOf(n).y-40},centerOf(n),"ic-antitoxin",340,42);
     });
+    pendingKills++;
     setTimeout(()=>{
+      pendingKills = Math.max(0, pendingKills-1);
       list.forEach(t=>{ if(getEntity(t.id)) killEntity(t,"#ffad62","中和"); });
-      sfx.kill(); render();
+      sfx.kill(); checkComplete(); render();
     },360);
     unlockCodex("antitoxin");
     addLog("抗毒素與"+list.length+"份毒素結合，把毒素中和，使毒素失去毒性。","good");
@@ -2754,6 +2786,7 @@ function execute(id,target){
     if(!k) k = addEntity("killerT","immune");
     k.inactive = false;
     game.memoryT[antigen()] = true;
+    syncMemorySave();
     if(ofKind("memory").length === 0) addEntity("memory","immune");
     unlockCodex("killer"); unlockCodex("memory");
     const victims = [target];
@@ -2766,9 +2799,11 @@ function execute(id,target){
       const to = el(v.id);
       if(from && to) fxIcon(centerOf(from),centerOf(to),"ic-killer",420,52);
     });
+    pendingKills++;
     setTimeout(()=>{
+      pendingKills = Math.max(0, pendingKills-1);
       victims.forEach(v=>{ if(getEntity(v.id)) killEntity(v,"#ff9ed7","刺破細胞膜"); });
-      sfx.kill(); render();
+      sfx.kill(); checkComplete(); render();
     },420);
     addLog("殺手T細胞與受感染細胞結合，刺破它的細胞膜，殺死"+victims.length+"個受感染細胞，並形成記憶T細胞。","good");
     addScore(50*victims.length);
@@ -2808,6 +2843,7 @@ function execute(id,target){
    Q. 結束回合
 ========================================================= */
 function endTurn(){
+  if(pendingKills > 0){ showToast("行動結算中，請稍候再結束回合。"); return; }
   if(game.completed){ showToast("本關已完成，請進入下一關。"); return; }
   if(game.failed){ showToast("身體防線已失守，請重試本關。"); return; }
 
@@ -2903,6 +2939,7 @@ function endTurn(){
     if(game.vaccineLatentTurns === 0){
       game.memoryB[antigen()] = true;
       game.memoryT[antigen()] = true;
+      syncMemorySave();
       addEntity("plasma","immune"); game.plasma += 1;
       game.antibodies += 3;
       if(ofKind("memory").length === 0) addEntity("memory","immune");
@@ -3024,7 +3061,7 @@ function failLevel(){
   sfx.wrong();
 }
 function retryLevel(){
-  game.health = Math.max(70,game.health);
+  game.health = 100;
   startLevel(game.levelIndex);
 }
 function nextLevel(){
@@ -3172,16 +3209,8 @@ function drawGraph(){
   g.fillText("回合",w-30,h-pad+14);
 
   
-  curve(3, maxAb*0.55, "rgba(25,118,210,.9)", [5,4]);   // 初次反應
-  curve(1, maxAb*1.05, "rgba(46,125,50,.9)",  [5,4]);   // 再次反應
-  
-  g.strokeStyle = "#c2185b"; g.lineWidth = 2.5;
-  
-  g.fillStyle = "#c2185b";
-  
-  g.fillStyle = "#4a5a70"; g.font = "10px 'IBM Plex Mono',Monaco,monospace";
-
-  /* 參考曲線：初次反應 */
+  /* 參考曲線：初次反應／再次反應（正規化至峰值 = peak，peak@x=4.4） */
+  const PEAK_NORM = Math.pow(4.4, 2) * Math.exp(-2);
   function curve(delay,peak,color,dash){
     g.setLineDash(dash||[]);
     g.strokeStyle = color; g.lineWidth = 2;
@@ -3190,7 +3219,7 @@ function drawGraph(){
       let v = 0;
       if(t > delay){
         const x = t-delay;
-        v = peak * Math.pow(x,2) * Math.exp(-x/2.2) / 5;
+        v = peak * Math.pow(x,2) * Math.exp(-x/2.2) / PEAK_NORM;
       }
       const yy = Y(clamp(v,0,maxAb));
       if(t===0) g.moveTo(X(t),yy); else g.lineTo(X(t),yy);
@@ -3199,24 +3228,24 @@ function drawGraph(){
     g.setLineDash([]);
   }
   curve(3, maxAb*0.55, "rgba(25,118,210,.9)", [5,4]);   // 初次反應
-  curve(1, maxAb*1.05, "rgba(46,125,50,.9)",  [5,4]);   // 再次反應
+  curve(1, maxAb*0.95, "rgba(46,125,50,.9)",  [5,4]);   // 再次反應
   /* 實際數據 */
-  g.strokeStyle = "#ff9ed7"; g.lineWidth = 2.5;
+  g.strokeStyle = "#c2185b"; g.lineWidth = 2.5;
   g.beginPath();
   game.abHistory.forEach((v,i)=>{
     const x = X(i), y = Y(clamp(v,0,maxAb));
     if(i===0) g.moveTo(x,y); else g.lineTo(x,y);
   });
   g.stroke();
-  g.fillStyle = "#ff9ed7";
+  g.fillStyle = "#c2185b";
   game.abHistory.forEach((v,i)=>{
     g.beginPath(); g.arc(X(i),Y(clamp(v,0,maxAb)),3.2,0,Math.PI*2); g.fill();
   });
 
   /* 標記 */
-  g.fillStyle = "rgba(230,245,250,.75)"; g.font = "9px sans-serif";
-  g.fillText("潛伏期短 → 再次反應", X(1.4), Y(maxAb*0.95));
-  g.fillText("潛伏期長 → 初次反應", X(3.4), Y(maxAb*0.42));
+  g.fillStyle = "#334155"; g.font = "bold 10px sans-serif";
+  g.fillText("潛伏期短 → 再次反應", X(1.4), Math.max(14, Y(maxAb*0.95)-6));
+  g.fillText("潛伏期長 → 初次反應", X(3.4), Math.max(24, Y(maxAb*0.55)-6));
 }
 
 /* =========================================================
@@ -3442,7 +3471,7 @@ document.addEventListener("pointermove", e=>{
     const a = ACT[drag.id];
     if(!a || !a.target){ drag = null; return; }
     const r = requirement(drag.id);
-    if(!r.ok || game.energy < a.cost){ showToast(r.ok?"能量不足":r.reason); drag = null; return; }
+    if(!r.ok || game.energy < actionCost(drag.id)){ showToast(r.ok?"能量不足":r.reason); drag = null; return; }
     drag.moved = true;
     armedAction = drag.id;
     render();
@@ -3510,6 +3539,7 @@ function restartGame(){
   game.score = 0;
   game.memoryB = {};
   game.memoryT = {};
+  syncMemorySave();
   startLevel(0);
 }
 

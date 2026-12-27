@@ -130,3 +130,77 @@ test('critical scientific and Vite regression guards pass', () => {
     assert.doesNotMatch(src, /if\s*\(\s*state\.day\s*===\s*max\(\)\s*\)\s*pause\(\)/, `${rel} must not auto-pause at cycle end`);
   }
 });
+
+test('v133 critical scientific and UI regression guards pass', () => {
+  // E1 Ch2: capillaries sit in dermis (真皮淺層), never epidermis (表皮)
+  const thermo = read('bio sim E1 Ch2 Thermoregulation .html');
+  assert.doesNotMatch(thermo, /表皮微血管/, 'Capillaries must not be placed in the avascular epidermis');
+
+  // Ch25 Mendel: heterozygotes must sort uppercase before lowercase (Rr / Yy, never rR / yY)
+  const mendel = read('bio sim ch25 mendels law chromosome mendel.html');
+  assert.doesNotMatch(mendel, /\.sort\(\)\.reverse\(\)\.join\(/, 'Allele sorting must not reverse uppercase/lowercase');
+
+  // Ch26 DNAtoPeptideWith3D: HELIX_DEMO_TEMPLATE must translate >= 14 residues before STOP
+  const dna3d = read('Bio sim ch26 DNAtoPeptideWith3D.html');
+  const tplMatch = dna3d.match(/const HELIX_DEMO_TEMPLATE\s*=\s*['"]([ACGT]+)['"]/);
+  assert.ok(tplMatch, 'HELIX_DEMO_TEMPLATE not found');
+  const mrna = tplMatch[1].replace(/[ACGT]/g, (b) => ({ A: 'U', T: 'A', C: 'G', G: 'C' })[b]);
+  const aug = mrna.indexOf('AUG');
+  assert.ok(aug >= 0, 'HELIX_DEMO_TEMPLATE must contain AUG');
+  let residues = 0;
+  for (let i = aug; i + 2 < mrna.length; i += 3) {
+    const codon = mrna.slice(i, i + 3);
+    if (codon === 'UAA' || codon === 'UAG' || codon === 'UGA') break;
+    residues++;
+  }
+  assert.ok(residues >= 14, `HELIX_DEMO_TEMPLATE should translate >= 14 residues, got ${residues}`);
+
+  // Ch3 potato strip: underground tuber parenchyma has starch grains, not chloroplasts
+  const potato = read('bio sim ch3 osmosis dialysis potato strip.html');
+  assert.doesNotMatch(potato, /葉綠體/, 'Potato tuber cells must not contain chloroplasts');
+
+  // Ch6 VR: .portal-hotspot already centers via translate(-50%,-50%), no -30px offset
+  const vr = read('Bio sim Ch.6 digestive system VR/vr-viewer.js');
+  assert.doesNotMatch(vr, /screenPos\.(?:x|y)\s*-\s*30\b/, 'VR hotspot position must not subtract 30px');
+
+  // Ch11 ChromosomeToDNA: left-handed nucleosome wrap (+Math.sin) + right-handed B-DNA (-Math.sin)
+  const chrom = read('Bio sim Ch.11 ChromosomeToDNA/script.js');
+  assert.match(chrom, /\+\s*Math\.sin/, 'Nucleosome DNA wrap must be left-handed (+Math.sin)');
+  assert.match(chrom, /-\s*.*Math\.sin/, 'B-DNA double helix must stay right-handed (-Math.sin)');
+
+  // Ch29 Evolution: polygenic p(A) sums all 16 alleles & layout has responsive lg: breakpoints
+  const evo = read('bio sim ch29 Evolution.html');
+  assert.match(evo, /\/\s*\(\s*16\s*\*/, 'Polygenic p(A) must divide by 16 * N');
+  assert.match(evo, /lg:grid-cols-4/, 'Evolution layout must be responsive on mobile/tablet');
+
+  // Cell Atlas 3D: HKDSE terminology outside bundled Three.js r147
+  const atlas = read('cell-atlas-3d.html');
+  const atlasApp = atlas.replace(/<script>\/\*!?\s*three[\s\S]*?<\/script>/i, '').replace(/const THREE[\s\S]{100000,}?<\/script>/i, '');
+  assert.doesNotMatch(atlasApp, /(?<!細)胞器/, 'Use HKDSE term 細胞器 instead of 胞器');
+  assert.doesNotMatch(atlasApp, /葉綠餅/, 'Use HKDSE term 基粒 instead of 葉綠餅');
+  assert.doesNotMatch(atlasApp, /過氧化體/, 'Use HKDSE term 過氧化物酶體 instead of 過氧化體');
+
+  // E4 recombinant DNA: exact SVG pointer mapping via getScreenCTM
+  const e4 = read('bio sim E4 recombinant DNA.html');
+  assert.match(e4, /getScreenCTM/, 'E4 drag handler must use getScreenCTM()');
+
+  // E1 Ch3: C0-continuous periodic Wiggers curves (no aortic +15 mmHg jump or wrap seam)
+  const cardio = read('bio sim E1 Ch3 Cardiac output and respiratory regulation.html');
+  const wStart = cardio.indexOf('const gauss =');
+  const wEnd = cardio.indexOf('function phaseFromU');
+  assert.ok(wStart > 0 && wEnd > wStart, 'wiggers() block not found in E1 Ch3');
+  const wiggers = new Function(`const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));\nconst lerp = (a, b, t) => a + (b - a) * t;\n${cardio.slice(wStart, wEnd)}; return wiggers;`)();
+  let maxDao = 0, maxDlvp = 0;
+  let prev = wiggers(0);
+  for (let i = 1; i <= 1000; i++) {
+    const cur = wiggers(i / 1000);
+    maxDao = Math.max(maxDao, Math.abs(cur.ao - prev.ao));
+    maxDlvp = Math.max(maxDlvp, Math.abs(cur.lvp - prev.lvp));
+    prev = cur;
+  }
+  const seam = wiggers(0);
+  assert.ok(maxDao < 2, `Aortic curve discontinuity: maxDao=${maxDao}`);
+  assert.ok(maxDlvp < 3, `LVP curve discontinuity: maxDlvp=${maxDlvp}`);
+  assert.ok(Math.abs(prev.ao - seam.ao) < 0.2, `Aortic wrap seam mismatch: ${prev.ao} vs ${seam.ao}`);
+  assert.ok(Math.abs(prev.lvp - seam.lvp) < 0.2, `LVP wrap seam mismatch: ${prev.lvp} vs ${seam.lvp}`);
+});
