@@ -5,32 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>細胞膜運輸模擬 — HinHin Biology</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap');
 
 :root {
-  --bg-deep:       #f4f6f9;
-  --bg-panel:      #ffffff;
-  --bg-card:       #f0f2f5;
-  --bg-hover:      #e8ecf2;
-  --border:        #d4dbe6;
-  --border-bright: #b0bdd0;
-  --accent-cyan:   #1976d2;
-  --accent-teal:   #00897b;
-  --accent-amber:  #e65100;
-  --accent-rose:   #c62828;
-  --accent-violet: #5e35b1;
-  --accent-green:  #2e7d32;
-  --accent-water:  #0277bd;
-  --accent-ion:    #7b1fa2;
-  --text-primary:  #1a2332;
-  --text-secondary:#4a5a70;
-  --text-dim:      #506379;
+  --bg-deep:       #efede3;
+  --bg-panel:      #f5f3ea;
+  --bg-card:       #e6e4da;
+  --bg-hover:      #dedcd0;
+  --border:        #bab9b0;
+  --border-bright: #555750;
+  --accent-cyan:   #2b5c78;
+  --accent-teal:   #356e4d;
+  --accent-amber:  #9a6b16;
+  --accent-rose:   #b5453a;
+  --accent-violet: #20211e;
+  --accent-green:  #356e4d;
+  --accent-water:  #2b5c78;
+  --accent-ion:    #b5453a;
+  --text-primary:  #20211e;
+  --text-secondary:#555750;
+  --text-dim:      #555750;
+  --font-sans:     'Public Sans', 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif;
+  --font-mono:     ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html.dark {
+  --bg-deep:       #1c1d1a;
+  --bg-panel:      #20211e;
+  --bg-card:       #32332e;
+  --bg-hover:      #373832;
+  --border:        #696a63;
+  --border-bright: #a6a59c;
+  --accent-cyan:   #7fb2cf;
+  --accent-teal:   #7ec49a;
+  --accent-amber:  #deb35b;
+  --accent-rose:   #e07a6f;
+  --accent-violet: #f5f3ea;
+  --accent-green:  #7ec49a;
+  --accent-water:  #7fb2cf;
+  --accent-ion:    #e07a6f;
+  --text-primary:  #f5f3ea;
+  --text-secondary:#cecdc5;
+  --text-dim:      #cecdc5;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: 'IBM Plex Sans', sans-serif;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   background: var(--bg-deep);
   color: var(--text-primary);
   height: 100vh;
@@ -47,49 +70,51 @@ header {
   padding: 0 20px;
   height: 52px;
   background: var(--bg-panel);
-  border-bottom: 2px solid var(--border);
+  border-bottom: 1px solid var(--border);
   flex-shrink: 0;
   gap: 16px;
 }
 .logo {
-  font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
-  color: var(--accent-cyan); text-transform: uppercase;
-  white-space: nowrap; font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+  color: var(--text-primary); text-transform: uppercase;
+  white-space: nowrap; font-family: var(--font-mono);
 }
-.logo span { color: var(--text-secondary); font-weight: 400; }
+.logo span { color: var(--text-secondary); font-weight: 500; margin-left: 6px; }
 
 .tabs {
   display: flex; gap: 2px;
-  background: var(--bg-deep); border-radius: 8px;
-  padding: 3px; flex: 1; max-width: 720px;
+  background: var(--bg-deep); border: 1px solid var(--border); border-radius: 0;
+  padding: 2px; flex: 1; max-width: 720px;
 }
 .tab-btn {
   flex: 1; padding: 6px 8px;
-  background: transparent; border: none; border-radius: 6px;
-  color: var(--text-secondary); font-family: 'IBM Plex Sans', sans-serif;
-  font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
-  cursor: pointer; transition: background 0.18s, color 0.18s; white-space: nowrap;
+  background: transparent; border: 1px solid transparent; border-radius: 0;
+  color: var(--text-secondary); font-family: var(--font-sans);
+  font-size: 12px; font-weight: 600; letter-spacing: 0.03em;
+  cursor: pointer; transition: background 0.14s, color 0.14s, border-color 0.14s; white-space: nowrap;
 }
-.tab-btn:hover { background: var(--bg-card); color: var(--text-primary); }
+.tab-btn:hover { background: var(--bg-card); color: var(--text-primary); border-color: var(--border); }
 .tab-btn.active {
-  background: var(--accent-cyan); color: #ffffff;
+  background: var(--text-primary); color: var(--bg-panel);
+  border-color: var(--text-primary);
   box-shadow: none;
 }
 .header-right { display:flex; align-items:center; gap:8px; }
 .status-badge {
-  font-family: 'IBM Plex Mono', monospace; font-size: 12px;
-  color: var(--accent-teal); background: rgba(0,137,123,0.08);
-  border: 1px solid rgba(0,137,123,0.25);
-  border-radius: 4px; padding: 4px 10px; white-space: nowrap;
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+  color: var(--accent-teal); background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 0; padding: 4px 10px; white-space: nowrap;
 }
 .vector-toggle {
-  font-family: 'IBM Plex Mono', monospace; font-size: 12px;
-  color: var(--text-secondary); background: var(--bg-card);
-  border: 1px solid var(--border-bright);
-  border-radius: 4px; padding: 4px 9px; cursor: pointer;
-  transition: all 0.15s; white-space: nowrap;
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+  color: var(--text-primary); background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 0; padding: 4px 9px; cursor: pointer;
+  transition: all 0.14s; white-space: nowrap;
 }
-.vector-toggle.active { color: var(--accent-amber); border-color: rgba(230,81,0,0.4); background: rgba(230,81,0,0.06); }
+.vector-toggle:hover { background: var(--bg-card); border-color: var(--text-primary); }
+.vector-toggle.active { color: var(--bg-panel); border-color: var(--text-primary); background: var(--text-primary); }
 
 .workspace { display: flex; flex: 1; overflow: hidden; }
 
@@ -102,116 +127,115 @@ header {
 }
 .sidebar-section { padding: 13px 14px; border-bottom: 1px solid var(--border); }
 .section-label {
-  font-size: 12px; font-weight: 600; letter-spacing: 0.15em;
+  font-size: 11.5px; font-weight: 700; letter-spacing: 0.12em;
   color: var(--text-dim); text-transform: uppercase;
-  margin-bottom: 12px; font-family: 'IBM Plex Mono', monospace;
+  margin-bottom: 10px; font-family: var(--font-mono);
 }
-.control-row { margin-bottom: 13px; }
+.control-row { margin-bottom: 12px; }
 .control-row:last-child { margin-bottom: 0; }
 .control-header {
   display: flex; justify-content: space-between;
   align-items: baseline; margin-bottom: 5px;
 }
 .control-name { font-size: 12px; font-weight: 500; color: var(--text-primary); }
-.control-value { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--accent-cyan); }
+.control-value { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 700; color: var(--text-primary); }
 
 input[type=range] {
-  -webkit-appearance: none; appearance: none; width: 100%; height: 3px;
-  border-radius: 2px; background: var(--border); outline: none; cursor: pointer;
+  -webkit-appearance: none; appearance: none; width: 100%; height: 2px;
+  border-radius: 0; background: var(--border); outline: none; cursor: pointer;
 }
 input[type=range]::-webkit-slider-thumb {
-  -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
-  background: var(--accent-cyan); box-shadow: 0 1px 3px rgba(25,118,210,0.35);
-  transition: transform 0.12s;
+  -webkit-appearance: none; width: 12px; height: 14px; border-radius: 0;
+  background: var(--text-primary); border: 1px solid var(--bg-panel); box-shadow: none;
 }
-input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.3); }
 input[type=range]::-moz-range-thumb {
-  width: 13px; height: 13px; border-radius: 50%;
-  background: var(--accent-cyan); border: none;
+  width: 12px; height: 14px; border-radius: 0;
+  background: var(--text-primary); border: 1px solid var(--bg-panel);
 }
 
 .toggle-group { display: flex; gap: 4px; }
 .toggle-btn {
-  flex: 1; padding: 6px 4px; border-radius: 5px;
-  border: 1px solid var(--border-bright);
-  background: var(--bg-card); color: var(--text-secondary);
-  font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; font-weight: 500;
-  cursor: pointer; transition: all 0.15s; letter-spacing: 0.03em; text-align: center;
+  flex: 1; padding: 6px 4px; border-radius: 0;
+  border: 1px solid var(--border);
+  background: var(--bg-panel); color: var(--text-primary);
+  font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all 0.14s; letter-spacing: 0.02em; text-align: center;
 }
-.toggle-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.toggle-btn:hover { background: var(--bg-card); border-color: var(--text-primary); }
 .toggle-btn.active {
-  background: rgba(25,118,210,0.1); color: var(--accent-cyan);
-  border-color: rgba(25,118,210,0.4);
+  background: var(--text-primary); color: var(--bg-panel);
+  border-color: var(--text-primary);
 }
 .toggle-btn.active-amber {
-  background: rgba(230,81,0,0.08); color: var(--accent-amber);
-  border-color: rgba(230,81,0,0.35);
+  background: var(--accent-amber); color: var(--bg-panel);
+  border-color: var(--accent-amber);
 }
 .toggle-btn.active-rose {
-  background: rgba(198,40,40,0.08); color: var(--accent-rose);
-  border-color: rgba(198,40,40,0.35);
+  background: var(--accent-rose); color: var(--bg-panel);
+  border-color: var(--accent-rose);
 }
 .toggle-btn.danger {
-  border-color: rgba(198,40,40,0.4); color: var(--accent-rose);
+  border-color: var(--accent-rose); color: var(--accent-rose);
 }
-.toggle-btn.danger.active-rose { background:rgba(198,40,40,0.1); }
+.toggle-btn.danger.active-rose { background: var(--accent-rose); color: var(--bg-panel); }
 
 .particle-type-header {
   display: flex; align-items: center; gap: 7px;
   margin-bottom: 9px; margin-top: 4px;
 }
-.type-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-.type-label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
+.type-dot { width: 9px; height: 9px; border-radius: 0; border: 1px solid var(--text-primary); flex-shrink: 0; box-shadow: none !important; }
+.type-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; }
 
 .sim-controls { display: flex; gap: 5px; }
 .btn {
-  flex: 1; padding: 8px 0; border: 1px solid var(--border-bright);
-  border-radius: 6px; background: var(--bg-card); color: var(--text-primary);
-  font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; font-weight: 600;
-  cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  flex: 1; padding: 8px 0; border: 1px solid var(--border);
+  border-radius: 0; background: var(--bg-panel); color: var(--text-primary);
+  font-family: var(--font-sans); font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: background 0.14s, color 0.14s, border-color 0.14s;
   letter-spacing: 0.04em;
 }
-.btn:hover { background: var(--bg-hover); border-color: var(--accent-cyan); }
+.btn:hover { background: var(--text-primary); color: var(--bg-panel); border-color: var(--text-primary); }
 .btn-play  { border-color: var(--accent-teal); color: var(--accent-teal); }
-.btn-play:hover  { background: rgba(0,137,123,0.08); }
+.btn-play:hover  { background: var(--accent-teal); color: var(--bg-panel); border-color: var(--accent-teal); }
 .btn-pause { border-color: var(--accent-amber); color: var(--accent-amber); }
-.btn-pause:hover { background: rgba(230,81,0,0.07); }
+.btn-pause:hover { background: var(--accent-amber); color: var(--bg-panel); border-color: var(--accent-amber); }
 .btn-reset { border-color: var(--accent-rose); color: var(--accent-rose); }
-.btn-reset:hover { background: rgba(198,40,40,0.07); }
+.btn-reset:hover { background: var(--accent-rose); color: var(--bg-panel); border-color: var(--accent-rose); }
 
 .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 .stat-card {
   background: var(--bg-deep); border: 1px solid var(--border);
-  border-radius: 6px; padding: 7px 9px;
+  border-radius: 0; padding: 7px 9px;
 }
 .stat-label {
-  font-size: 12px; letter-spacing: 0.1em; color: var(--text-dim);
-  text-transform: uppercase; font-family: 'IBM Plex Mono', monospace; margin-bottom: 2px;
+  font-size: 11.5px; letter-spacing: 0.08em; color: var(--text-dim);
+  text-transform: uppercase; font-family: var(--font-mono); margin-bottom: 2px;
 }
 .stat-value {
-  font-family: 'IBM Plex Mono', monospace; font-size: 13px;
-  font-weight: 600; color: var(--accent-cyan);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 13px;
+  font-weight: 700; color: var(--accent-cyan);
 }
 .stat-value.amber { color: var(--accent-amber); }
 .stat-value.teal  { color: var(--accent-teal); }
 .stat-value.rose  { color: var(--accent-rose); }
 .stat-value.green { color: var(--accent-green); }
-.stat-value.violet{ color: var(--accent-violet); }
+.stat-value.violet{ color: var(--text-primary); }
 
 .net-dir-row {
   display:flex; align-items:center; gap:6px; margin-top:8px;
   padding: 6px 8px; background: var(--bg-deep); border: 1px solid var(--border);
-  border-radius:6px;
+  border-radius: 0;
 }
-.net-dir-label { font-size:12px; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:0.1em; }
-.net-dir-val { font-size:12px; font-weight:600; font-family:'IBM Plex Mono',monospace; margin-left:auto; }
+.net-dir-label { font-size:11.5px; color:var(--text-dim); font-family:var(--font-mono); text-transform:uppercase; letter-spacing:0.06em; }
+.net-dir-val { font-size:12px; font-weight:700; font-family:var(--font-mono); font-variant-numeric: tabular-nums; margin-left:auto; }
 
 .module-info { padding: 12px 14px; border-bottom: 1px solid var(--border); }
 .module-tag {
-  display: inline-block; font-size: 12px; font-weight: 600;
-  letter-spacing: 0.1em; text-transform: uppercase;
-  font-family: 'IBM Plex Mono', monospace; padding: 3px 7px;
-  border-radius: 3px; margin-bottom: 7px; border: 1px solid transparent;
+  display: inline-block; font-size: 11.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  font-family: var(--font-mono); padding: 3px 8px;
+  border-radius: 0; margin-bottom: 7px; border: 1px solid var(--text-primary);
+  background: var(--bg-card); color: var(--text-primary);
 }
 .module-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
 
@@ -219,51 +243,48 @@ input[type=range]::-moz-range-thumb {
 .module-panel.visible { display: block; }
 
 .main-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
-.canvas-wrapper { flex: 3; position: relative; overflow: hidden; border-bottom: 1px solid var(--border); min-height: 0; }
+.canvas-wrapper { flex: 3; position: relative; overflow: hidden; border-bottom: 1px solid var(--border); min-height: 0; background: var(--bg-deep); }
 #simCanvas { display: block; width: 100%; height: 100%; }
 .canvas-labels {
   position: absolute; inset: 0; pointer-events: none; display: flex;
 }
 .side-label { flex: 1; display: flex; align-items: flex-start; padding: 10px 14px; }
 .side-label span {
-  font-size: 12px; font-weight: 600; letter-spacing: 0.12em;
-  text-transform: uppercase; font-family: 'IBM Plex Mono', monospace; opacity: 0.62;
-  text-shadow: 0 1px 2px rgba(255,255,255,0.65);
+  font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; font-family: var(--font-mono);
+  padding: 2px 6px; border: 1px solid var(--border);
+  background: var(--bg-panel); color: var(--text-primary);
+  text-shadow: none; opacity: 0.92;
 }
-html.dark .side-label span { text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
-.side-label.left span  { color: var(--accent-cyan); }
-.side-label.right span { color: var(--accent-teal); }
+.side-label.left span  { border-left: 3px solid var(--accent-cyan); }
+.side-label.right span { border-left: 3px solid var(--accent-teal); }
 
 .eq-overlay {
   position:absolute; inset:0; pointer-events:none;
   display:flex; align-items:center; justify-content:center; opacity:0;
-  transition: opacity 0.5s;
+  transition: opacity 0.3s;
 }
 .eq-overlay.show { opacity:1; }
 .eq-text {
-  font-family:'IBM Plex Mono',monospace; font-size:16px; font-weight:600;
-  color: var(--accent-cyan); letter-spacing: 0.1em; text-transform:uppercase; padding:10px 22px;
-  border: 1px solid rgba(25,118,210,0.4); border-radius:8px;
-  background: rgba(255,255,255,0.92);
-  box-shadow: 0 2px 12px rgba(25,118,210,0.15);
-  animation: eqPulse 2s ease-in-out infinite;
-}
-@keyframes eqPulse {
-  0%,100%{opacity:0.85; transform:scale(1);}
-  50%{opacity:1; transform:scale(1.01);}
+  font-family:var(--font-mono); font-size:15px; font-weight:700;
+  color: var(--bg-panel); letter-spacing: 0.08em; padding:10px 20px;
+  border: 1px solid var(--text-primary); border-radius: 0;
+  background: var(--text-primary);
+  box-shadow: none;
 }
 
 .lysis-overlay {
   position:absolute; inset:0; pointer-events:none;
   display:flex; flex-direction:column; align-items:center; justify-content:center; opacity:0;
-  transition: opacity 0.3s; background: rgba(198,40,40,0.04);
+  transition: opacity 0.25s; background: rgba(181,69,58,0.12);
 }
 .lysis-overlay.show { opacity:1; }
 .lysis-text {
-  font-family:'IBM Plex Mono',monospace; font-size:20px; font-weight:700;
-  color: var(--accent-rose); letter-spacing:0.1em; margin-bottom:6px;
+  font-family:var(--font-mono); font-size:20px; font-weight:700;
+  color: var(--accent-rose); background: var(--bg-panel); border: 1px solid var(--accent-rose);
+  padding: 6px 14px; letter-spacing:0.1em; margin-bottom:6px;
 }
-.lysis-sub { font-size:12px; color:rgba(198,40,40,0.7); font-family:'IBM Plex Mono',monospace; }
+.lysis-sub { font-size:12px; color: var(--accent-rose); background: var(--bg-panel); padding: 2px 8px; border: 1px solid var(--border); font-family:var(--font-mono); }
 
 .chart-wrapper {
   flex: 0 0 184px;
@@ -279,18 +300,14 @@ html.dark .side-label span { text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
   background: var(--bg-panel);
 }
 #rateCompareWrap svg { width: 100%; height: 100%; }
-html.dark .eq-text { background: rgba(16,29,38,0.94); border-color: rgba(94,234,212,0.45); color: #7ee3db; }
-html.dark .tab-btn.active { background: #1976d2; color: #fff; }
-html.dark .status-badge { background: rgba(45,212,191,0.14); border-color: rgba(94,234,212,0.35); color: #5eead4; }
-html.dark .module-tag { color: #e2f2ff !important; border-color: rgba(148, 210, 255, 0.45) !important; background: rgba(56, 189, 248, 0.16) !important; }
 .wp-box {
-  margin-top: 8px; padding: 8px; border-radius: 6px;
-  border: 1px solid var(--border-bright); background: var(--bg-card);
-  font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 1.55;
+  margin-top: 8px; padding: 8px; border-radius: 0;
+  border: 1px solid var(--border); border-left: 2px solid var(--accent-water);
+  background: var(--bg-deep);
+  font-family: var(--font-mono); font-size: 11.5px; line-height: 1.55;
   color: var(--text-primary);
 }
 .wp-box strong { color: var(--accent-water); }
-html.dark .wp-box strong { color: #7dd3fc; }
 @media (max-width: 820px) {
   .chart-wrapper { flex: 0 0 auto; flex-direction: column; }
   .chart-main { height: 150px; }
@@ -349,7 +366,7 @@ html.dark .wp-box strong { color: #7dd3fc; }
       <div class="sidebar-section">
         <div class="section-label">α型 — 小分子</div>
         <div class="particle-type-header">
-          <div class="type-dot" style="background:#1976d2; box-shadow:0 1px 3px rgba(25,118,210,0.4)"></div>
+          <div class="type-dot" style="background:var(--accent-cyan);"></div>
           <span class="type-label" style="color:var(--accent-cyan)">α 粒子</span>
         </div>
         <div class="control-row">
@@ -370,7 +387,7 @@ html.dark .wp-box strong { color: #7dd3fc; }
       <div class="sidebar-section">
         <div class="section-label">β型 — 大分子</div>
         <div class="particle-type-header">
-          <div class="type-dot" style="background:#c62828; box-shadow:0 1px 3px rgba(198,40,40,0.4)"></div>
+          <div class="type-dot" style="background:var(--accent-rose);"></div>
           <span class="type-label" style="color:var(--accent-rose)">β 粒子</span>
         </div>
         <div class="control-row">
@@ -466,7 +483,7 @@ html.dark .wp-box strong { color: #7dd3fc; }
       <div class="sidebar-section">
         <div class="section-label">水分子</div>
         <div class="particle-type-header">
-          <div class="type-dot" style="background:#29b6f6; box-shadow:0 0 6px #29b6f688"></div>
+          <div class="type-dot" style="background:var(--accent-water);"></div>
           <span class="type-label" style="color:var(--accent-water)">H₂O（自由水）</span>
         </div>
         <div class="control-row">
@@ -487,7 +504,7 @@ html.dark .wp-box strong { color: #7dd3fc; }
       <div class="sidebar-section">
         <div class="section-label">溶質（A側）</div>
         <div class="particle-type-header">
-          <div class="type-dot" style="background:#ffab40; box-shadow:0 0 6px #ffab4088"></div>
+          <div class="type-dot" style="background:var(--accent-amber);"></div>
           <span class="type-label" style="color:var(--accent-amber)">溶質分子</span>
         </div>
         <div class="control-row">
@@ -508,7 +525,7 @@ html.dark .wp-box strong { color: #7dd3fc; }
       <div class="sidebar-section">
         <div class="section-label">溶質（B側）</div>
         <div class="particle-type-header">
-          <div class="type-dot" style="background:#ffab40; box-shadow:0 0 6px #ffab4088"></div>
+          <div class="type-dot" style="background:var(--accent-amber);"></div>
           <span class="type-label" style="color:var(--accent-amber)">溶質分子</span>
         </div>
         <div class="control-row">
@@ -593,7 +610,7 @@ html.dark .wp-box strong { color: #7dd3fc; }
       <div class="sidebar-section">
         <div class="section-label">離子設置（Na⁺/K⁺-ATP 酶）</div>
         <div class="particle-type-header">
-          <div class="type-dot" style="background:#7b1fa2; box-shadow:0 1px 3px rgba(123,31,162,0.4)"></div>
+          <div class="type-dot" style="background:var(--accent-ion);"></div>
           <span class="type-label" style="color:var(--accent-ion)">Na⁺ 離子（泵出 B→A）</span>
         </div>
         <div class="control-row">
@@ -621,7 +638,7 @@ html.dark .wp-box strong { color: #7dd3fc; }
       <div class="sidebar-section">
         <div class="section-label">ATP 能量</div>
         <div class="particle-type-header">
-          <div class="type-dot" style="background:#2e7d32; box-shadow:0 1px 3px rgba(46,125,50,0.4)"></div>
+          <div class="type-dot" style="background:var(--accent-green);"></div>
           <span class="type-label" style="color:var(--accent-green)">ATP 分子</span>
         </div>
         <div class="control-row">
@@ -651,13 +668,17 @@ html.dark .wp-box strong { color: #7dd3fc; }
       </div>
       <div class="sidebar-section">
         <div class="section-label">運輸資訊（化學計量）</div>
-        <svg viewBox="0 0 212 58" style="width:100%;height:auto;margin-bottom:6px;background:var(--bg-card);border:1px solid var(--border);border-radius:6px" xmlns="http://www.w3.org/2000/svg" aria-label="鈉鉀泵化學計量圖">
-          <rect x="96" y="4" width="20" height="50" rx="5" fill="#5e35b1" opacity="0.22" stroke="#7c3aed" stroke-width="1.2"/>
-          <text x="106" y="33" font-size="9" font-weight="700" fill="#7c3aed" text-anchor="middle">泵</text>
-          <text x="48" y="21" font-size="10" font-weight="700" fill="#9333ea" text-anchor="middle">← 3 Na⁺ 胞外</text>
-          <text x="48" y="37" font-size="9" fill="#0d9488" text-anchor="middle">2 K⁺ 胞內 →</text>
-          <text x="164" y="24" font-size="9.5" font-weight="700" fill="#16a34a" text-anchor="middle">ATP → ADP+Pᵢ</text>
-          <text x="164" y="40" font-size="8.5" fill="#64748b" text-anchor="middle">（細胞質側水解）</text>
+        <svg viewBox="0 0 212 58" style="width:100%;height:auto;margin-bottom:6px;background:var(--bg-deep);border:1px solid var(--border);border-radius:0" xmlns="http://www.w3.org/2000/svg" aria-label="鈉鉀泵化學計量圖">
+          <rect x="96" y="4" width="20" height="50" fill="var(--bg-card)" stroke="var(--text-primary)" stroke-width="1.2"/>
+          <line x1="96" y1="14" x2="116" y2="4" stroke="var(--border)" stroke-width="0.9"/>
+          <line x1="96" y1="28" x2="116" y2="18" stroke="var(--border)" stroke-width="0.9"/>
+          <line x1="96" y1="42" x2="116" y2="32" stroke="var(--border)" stroke-width="0.9"/>
+          <line x1="96" y1="54" x2="116" y2="44" stroke="var(--border)" stroke-width="0.9"/>
+          <text x="106" y="33" font-size="9" font-weight="700" fill="var(--text-primary)" text-anchor="middle">泵</text>
+          <text x="48" y="21" font-size="10" font-weight="700" fill="var(--accent-rose)" text-anchor="middle">← 3 Na⁺ 胞外</text>
+          <text x="48" y="37" font-size="9" font-weight="600" fill="var(--accent-cyan)" text-anchor="middle">2 K⁺ 胞內 →</text>
+          <text x="164" y="24" font-size="9.5" font-weight="700" fill="var(--accent-green)" text-anchor="middle">ATP → ADP+Pᵢ</text>
+          <text x="164" y="40" font-size="8.5" fill="var(--text-secondary)" text-anchor="middle">（細胞質側水解）</text>
         </svg>
         <div style="font-size:12px;color:var(--text-secondary);line-height:1.6">
           載體蛋白在<strong>細胞質（B側，低 [Na⁺]）</strong>結合 Na⁺，並於細胞質側水解 ATP 釋能，逆濃度梯度將 Na⁺ 泵往<strong>細胞外（A側，高 [Na⁺]）</strong>；同時把 K⁺ 由 A 側泵入 B 側（3Na⁺ : 2K⁺ : 1 ATP）。
@@ -682,7 +703,7 @@ html.dark .wp-box strong { color: #7dd3fc; }
       <div class="sidebar-section">
         <div class="section-label">協助擴散受質</div>
         <div class="particle-type-header">
-          <div class="type-dot" style="background:#00897b; box-shadow:0 1px 3px rgba(0,137,123,0.4)"></div>
+          <div class="type-dot" style="background:var(--accent-teal);"></div>
           <span class="type-label" style="color:var(--accent-teal)">受質（葡萄糖）</span>
         </div>
         <div class="control-row">
@@ -696,7 +717,7 @@ html.dark .wp-box strong { color: #7dd3fc; }
       <div class="sidebar-section">
         <div class="section-label">主動運輸離子</div>
         <div class="particle-type-header">
-          <div class="type-dot" style="background:#7b1fa2; box-shadow:0 1px 3px rgba(123,31,162,0.4)"></div>
+          <div class="type-dot" style="background:var(--accent-ion);"></div>
           <span class="type-label" style="color:var(--accent-ion)">Na⁺ 離子</span>
         </div>
         <div class="control-row">
@@ -717,7 +738,7 @@ html.dark .wp-box strong { color: #7dd3fc; }
       <div class="sidebar-section">
         <div class="section-label">滲透作用</div>
         <div class="particle-type-header">
-          <div class="type-dot" style="background:#29b6f6; box-shadow:0 1px 3px rgba(2,119,189,0.4)"></div>
+          <div class="type-dot" style="background:var(--accent-water);"></div>
           <span class="type-label" style="color:var(--accent-water)">H₂O 水分子</span>
         </div>
         <div class="control-row">
@@ -975,15 +996,54 @@ function mbVelocity(temp, radius) {
   return { vx: mag*Math.cos(2*Math.PI*u2), vy: mag*Math.sin(2*Math.PI*u2) };
 }
 
-const C_ALPHA  = ['#1565c0','#1976d2','#0d47a1','#1e88e5'];
-const C_BETA   = ['#b71c1c','#c62828','#d32f2f','#e53935'];
-const C_SUBSTR = ['#00695c','#00897b','#00796b','#26a69a'];
-const C_WATER  = ['#0277bd','#0288d1','#01579b','#039be5'];
-const C_SOLUTE = ['#e65100','#ef6c00','#bf360c','#f57c00'];
-const C_ION    = ['#6a1b9a','#7b1fa2','#4a148c','#8e24aa'];
-const C_KION   = ['#00796b','#00897b','#00695c','#26a69a'];
-const C_ATP    = ['#1b5e20','#2e7d32','#388e3c','#43a047'];
-const C_ADP    = ['#e65100','#f57c00','#ef6c00','#ff8f00'];
+const C_ALPHA  = ['#2b5c78','#2b5c78','#2b5c78','#2b5c78'];
+const C_BETA   = ['#555750','#555750','#555750','#555750'];
+const C_SUBSTR = ['#356e4d','#356e4d','#356e4d','#356e4d'];
+const C_WATER  = ['#2b5c78','#2b5c78','#2b5c78','#2b5c78'];
+const C_SOLUTE = ['#9a6b16','#9a6b16','#9a6b16','#9a6b16'];
+const C_ION    = ['#b5453a','#b5453a','#b5453a','#b5453a'];
+const C_KION   = ['#2b5c78','#2b5c78','#2b5c78','#2b5c78'];
+const C_ATP    = ['#356e4d','#356e4d','#356e4d','#356e4d'];
+const C_ADP    = ['#9a6b16','#9a6b16','#9a6b16','#9a6b16'];
+
+function einkPalette(dark) {
+  return {
+    paper: dark ? '#20211e' : '#f5f3ea',
+    stage: dark ? '#1c1d1a' : '#f5f3ea',
+    panel: dark ? '#32332e' : '#e6e4da',
+    ink:   dark ? '#f5f3ea' : '#20211e',
+    muted: dark ? '#cecdc5' : '#555750',
+    rule:  dark ? '#696a63' : '#bab9b0',
+    w1:    dark ? '#2a2b26' : '#ece9de',
+    w2:    dark ? '#373832' : '#dedcd0',
+    w3:    dark ? '#4e4f47' : '#cbc8ba',
+    blue:  dark ? '#7fb2cf' : '#2b5c78',
+    red:   dark ? '#e07a6f' : '#b5453a',
+    green: dark ? '#7ec49a' : '#356e4d',
+    ochre: dark ? '#deb35b' : '#9a6b16'
+  };
+}
+function ptypeColor(ptype, P) {
+  return {
+    alpha: P.blue, beta: P.ink, substrate: P.green,
+    water: P.blue, solute: P.ochre, ion: P.red,
+    kion: P.blue, atp: P.green, adp: P.ochre
+  }[ptype] || P.ink;
+}
+let _hatchCache = new Map();
+function getHatchPattern(c, bgHex, lineHex) {
+  const key = bgHex + '|' + lineHex;
+  if (_hatchCache.has(key)) return _hatchCache.get(key);
+  const pc = document.createElement('canvas');
+  pc.width = 6; pc.height = 6;
+  const g = pc.getContext('2d');
+  g.fillStyle = bgHex; g.fillRect(0, 0, 6, 6);
+  g.strokeStyle = lineHex; g.lineWidth = 0.85;
+  g.beginPath(); g.moveTo(0, 6); g.lineTo(6, 0); g.moveTo(-3, 3); g.lineTo(3, -3); g.moveTo(3, 9); g.lineTo(9, 3); g.stroke();
+  const pat = c.createPattern(pc, 'repeat');
+  _hatchCache.set(key, pat);
+  return pat;
+}
 
 // ── 預解析所有顏色為 {r,g,b}，避免每幀重複 parseInt ──────────────────────
 const _hexCache = new Map();
@@ -1612,21 +1672,23 @@ function triggerLysis() {
   if (animFrame) { cancelAnimationFrame(animFrame); animFrame=null; }
   document.getElementById('statusBadge').textContent='💥 細胞溶解';
   const mx=MX(), w=W(), h=H();
+  const dark = document.documentElement.classList.contains('dark');
   for (let i=0;i<60;i++) {
     const p=new Particle(mx+HALF_MEM+Math.random()*(w*0.5-HALF_MEM),
       Math.random()*h, 3+Math.random()*4, 800, 'beta');
-    p.color=`hsl(${Math.random()*40+340},90%,${50+Math.random()*20}%)`;
+    p.color = i % 2 === 0 ? (dark ? '#e07a6f' : '#b5453a') : (dark ? '#cecdc5' : '#555750');
     p.life=120+Math.random()*80;
     lysisDebris.push(p);
   }
   drawFrame(); drawChart();
 }
 
-// ── 靜態背景快取（格子線只在 resize 或主題切換時重繪）──────────────────
+// ── 靜態背景快取（E-Ink 銅版底稿只在 resize 或主題切換時重繪）──────────────────
 let _bgCanvas = null, _bgW = 0, _bgH = 0, _bgDark = null;
 function drawBackground() {
   const w=W(), h=H(), mx=MX();
   const dark = document.documentElement.classList.contains('dark');
+  const P = einkPalette(dark);
   const d = dpr();
   if (!_bgCanvas || _bgW!==w || _bgH!==h || _bgDark!==dark) {
     _bgCanvas = document.createElement('canvas');
@@ -1634,90 +1696,70 @@ function drawBackground() {
     _bgCanvas.height = Math.round(h * d);
     const bc = _bgCanvas.getContext('2d');
     bc.setTransform(d, 0, 0, d, 0, 0);
-    const gA = bc.createLinearGradient(0, 0, mx - HALF_MEM, 0);
-    gA.addColorStop(0, dark ? 'rgba(14,42,64,0.34)' : 'rgba(25,118,210,0.055)');
-    gA.addColorStop(1, dark ? 'rgba(14,42,64,0.10)' : 'rgba(25,118,210,0.015)');
-    bc.fillStyle = gA; bc.fillRect(0, 0, mx - HALF_MEM, h);
-    const gB = bc.createLinearGradient(mx + HALF_MEM, 0, w, 0);
-    gB.addColorStop(0, dark ? 'rgba(12,52,52,0.12)' : 'rgba(0,137,123,0.018)');
-    gB.addColorStop(1, dark ? 'rgba(12,52,52,0.36)' : 'rgba(0,137,123,0.062)');
-    bc.fillStyle = gB; bc.fillRect(mx + HALF_MEM, 0, w - mx - HALF_MEM, h);
-    bc.strokeStyle = dark ? 'rgba(180,210,224,0.055)' : 'rgba(26,54,93,0.032)'; bc.lineWidth=1;
+    // Archival paper / charcoal biophysics plate ground with subtle side wash
+    bc.fillStyle = P.stage;
+    bc.fillRect(0, 0, w, h);
+    bc.fillStyle = P.w1;
+    bc.fillRect(mx + HALF_MEM, 0, w - mx - HALF_MEM, h);
+    // Fine engraving coordinate rulings
+    bc.strokeStyle = dark ? '#2a2b26' : '#dedcd0';
+    bc.lineWidth = 0.75;
     bc.beginPath();
     for (let x=0;x<w;x+=40){ bc.moveTo(x,0); bc.lineTo(x,h); }
     for (let y=0;y<h;y+=40){ bc.moveTo(0,y); bc.lineTo(w,y); }
     bc.stroke();
+    // Subtle stipple border marks on left/right edges
+    bc.strokeStyle = P.rule;
+    bc.lineWidth = 1;
+    bc.strokeRect(0.5, 0.5, w - 1, h - 1);
     _bgW=w; _bgH=h; _bgDark=dark;
   }
   ctx.drawImage(_bgCanvas, 0, 0, w, h);
 }
 
-// ── Biophysics-illustration phospholipid bilayer & 3D membrane protein helpers ──
-function drawBilayerSegment(mx, y0, y1, tintHex) {
+// ── E-Ink engraving phospholipid bilayer & hatched membrane protein lobes ──
+function drawBilayerSegment(mx, y0, y1) {
   const segH = y1 - y0;
   if (segH < 3) return;
   const dark = document.documentElement.classList.contains('dark');
-  const tc = parseHex(tintHex || '#1976d2');
-  const leftHeadX = mx - HALF_MEM + 3.1;
-  const rightHeadX = mx + HALF_MEM - 3.1;
-  const headR = 3.15;
+  const P = einkPalette(dark);
+  const leftHeadX = mx - HALF_MEM + 3.2;
+  const rightHeadX = mx + HALF_MEM - 3.2;
+  const headR = 3.0;
 
-  // Translucent hydrophobic core slab
-  const core = ctx.createLinearGradient(mx - HALF_MEM, 0, mx + HALF_MEM, 0);
-  core.addColorStop(0, dark ? 'rgba(245,180,90,0.09)' : 'rgba(245,196,105,0.20)');
-  core.addColorStop(0.5, dark ? 'rgba(148,120,66,0.22)' : 'rgba(232,190,115,0.34)');
-  core.addColorStop(1, dark ? 'rgba(245,180,90,0.09)' : 'rgba(245,196,105,0.20)');
-  ctx.fillStyle = core;
+  // Archival hydrophobic core strip with subtle diagonal cross-hatch
+  ctx.fillStyle = getHatchPattern(ctx, P.w1, dark ? '#373832' : '#cbc8ba');
   ctx.fillRect(mx - HALF_MEM + 2, y0, MEM_THICK - 4, segH);
 
-  // Subtle ambient halo flanking the membrane
-  const aura = ctx.createLinearGradient(mx - HALF_MEM - 10, 0, mx + HALF_MEM + 10, 0);
-  aura.addColorStop(0, `rgba(${tc.r},${tc.g},${tc.b},0)`);
-  aura.addColorStop(0.5, `rgba(${tc.r},${tc.g},${tc.b},${dark ? 0.16 : 0.10})`);
-  aura.addColorStop(1, `rgba(${tc.r},${tc.g},${tc.b},0)`);
-  ctx.fillStyle = aura;
-  ctx.fillRect(mx - HALF_MEM - 10, y0, MEM_THICK + 20, segH);
-
-  const step = 7.8;
-  const tailCol = dark ? 'rgba(245,208,125,0.52)' : 'rgba(168,118,46,0.50)';
-  ctx.strokeStyle = tailCol;
-  ctx.lineWidth = 1.05;
-  ctx.lineCap = 'round';
+  // Crisp ink sinusoidal fatty-acid tails
+  const step = 8.0;
+  ctx.strokeStyle = P.muted;
+  ctx.lineWidth = 0.95;
+  ctx.lineCap = 'butt';
   ctx.beginPath();
-  const phase = frameCount * 0.025;
+  const phase = frameCount * 0.022;
   for (let y = y0 + 4.2; y <= y1 - 3.8; y += step) {
-    const wave = Math.sin(y * 0.17 + phase) * 1.1;
-    // Left leaflet: two sinuous fatty-acid tails pointing inward
-    ctx.moveTo(leftHeadX + 1.8, y - 1.25);
-    ctx.quadraticCurveTo(mx - 2.6, y - 1.25 + wave, mx - 0.8, y - 0.7);
-    ctx.moveTo(leftHeadX + 1.8, y + 1.25);
-    ctx.quadraticCurveTo(mx - 2.9, y + 1.75 - wave * 0.7, mx - 0.9, y + 1.1);
-    // Right leaflet: mirrored tails
-    ctx.moveTo(rightHeadX - 1.8, y - 1.25);
-    ctx.quadraticCurveTo(mx + 2.6, y - 1.25 - wave, mx + 0.8, y - 0.7);
-    ctx.moveTo(rightHeadX - 1.8, y + 1.25);
-    ctx.quadraticCurveTo(mx + 2.9, y + 1.75 + wave * 0.7, mx + 0.9, y + 1.1);
+    const wave = Math.sin(y * 0.17 + phase) * 0.9;
+    ctx.moveTo(leftHeadX + 2.2, y - 1.2);
+    ctx.quadraticCurveTo(mx - 2.6, y - 1.2 + wave, mx - 0.8, y - 0.7);
+    ctx.moveTo(leftHeadX + 2.2, y + 1.2);
+    ctx.quadraticCurveTo(mx - 2.8, y + 1.6 - wave * 0.7, mx - 0.9, y + 1.1);
+    ctx.moveTo(rightHeadX - 2.2, y - 1.2);
+    ctx.quadraticCurveTo(mx + 2.6, y - 1.2 - wave, mx + 0.8, y - 0.7);
+    ctx.moveTo(rightHeadX - 2.2, y + 1.2);
+    ctx.quadraticCurveTo(mx + 2.8, y + 1.6 + wave * 0.7, mx + 0.9, y + 1.1);
   }
   ctx.stroke();
 
-  // Radial-shaded hydrophilic phosphate heads with specular gleam
-  const rimCol = dark ? 'rgba(255,235,200,0.42)' : `rgba(${Math.max(0,tc.r-30)},${Math.max(0,tc.g-30)},${Math.max(0,tc.b-30)},0.48)`;
+  // Crisp engraved hydrophilic phosphate heads
+  ctx.fillStyle = P.w3;
+  ctx.strokeStyle = P.ink;
+  ctx.lineWidth = 0.9;
   for (let y = y0 + 4.2; y <= y1 - 3.8; y += step) {
     for (let side = 0; side < 2; side++) {
       const hx = side === 0 ? leftHeadX : rightHeadX;
-      const g = ctx.createRadialGradient(hx - 1.0, y - 1.1, 0.35, hx, y, headR);
-      if (dark) {
-        g.addColorStop(0, '#fff7e6');
-        g.addColorStop(0.45, '#f0b865');
-        g.addColorStop(1, '#8c5618');
-      } else {
-        g.addColorStop(0, '#ffffff');
-        g.addColorStop(0.42, `rgba(${Math.min(255,tc.r+95)},${Math.min(255,tc.g+95)},${Math.min(255,tc.b+95)},0.96)`);
-        g.addColorStop(1, `rgba(${Math.max(0,tc.r-10)},${Math.max(0,tc.g-10)},${Math.max(0,tc.b-10)},0.92)`);
-      }
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(hx, y, headR, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = rimCol; ctx.lineWidth = 0.55; ctx.stroke();
+      ctx.beginPath(); ctx.arc(hx, y, headR, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
     }
   }
 }
@@ -1732,46 +1774,40 @@ function drawBilayerWithGaps(gaps, h, tintHex) {
   if (y < h) drawBilayerSegment(MX(), y, h, tintHex);
 }
 
-function drawProteinLobe(x, y, w, h, colorHex, r) {
-  const c = parseHex(colorHex);
+function drawProteinLobe(x, y, w, h, colorHex, lineHex) {
   const dark = document.documentElement.classList.contains('dark');
-  const g = ctx.createLinearGradient(x, y, x + w, y + h);
-  g.addColorStop(0, `rgba(${Math.min(255,c.r+72)},${Math.min(255,c.g+72)},${Math.min(255,c.b+72)},0.96)`);
-  g.addColorStop(0.32, `rgba(${Math.min(255,c.r+28)},${Math.min(255,c.g+28)},${Math.min(255,c.b+28)},0.95)`);
-  g.addColorStop(0.76, `rgba(${c.r},${c.g},${c.b},0.94)`);
-  g.addColorStop(1, `rgba(${Math.max(0,c.r-48)},${Math.max(0,c.g-48)},${Math.max(0,c.b-48)},0.96)`);
-  ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
-  ctx.fillStyle = g; ctx.fill();
-  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.28)' : 'rgba(15,23,42,0.26)';
-  ctx.lineWidth = 0.85; ctx.stroke();
-  // Specular alpha-helix ridge gleam
-  ctx.fillStyle = 'rgba(255,255,255,0.34)';
-  ctx.beginPath();
-  ctx.ellipse(x + w * 0.34, y + h * 0.32, Math.max(1, w * 0.14), Math.max(1.2, h * 0.24), -0.15, 0, Math.PI * 2);
-  ctx.fill();
+  const P = einkPalette(dark);
+  const bg = P.w2;
+  const stroke = lineHex || P.ink;
+  ctx.fillStyle = getHatchPattern(ctx, bg, colorHex || P.rule);
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(x, y, w, h);
 }
 
 function drawSculptedChannel(cx, y0, y1, colorHex, label) {
   const ph = y1 - y0, rw = HALF_MEM + 5, lobeH = Math.max(5, ph * 0.30);
   const dark = document.documentElement.classList.contains('dark');
-  const c = parseHex(colorHex);
+  const P = einkPalette(dark);
+  const col = colorHex || P.green;
   ctx.save();
-  // Aqueous lumen glow
-  const lumen = ctx.createLinearGradient(cx - rw, 0, cx + rw, 0);
-  lumen.addColorStop(0, `rgba(${c.r},${c.g},${c.b},0.02)`);
-  lumen.addColorStop(0.5, `rgba(${c.r},${c.g},${c.b},${dark ? 0.34 : 0.20})`);
-  lumen.addColorStop(1, `rgba(${c.r},${c.g},${c.b},0.02)`);
-  ctx.fillStyle = lumen;
+  ctx.fillStyle = P.stage;
   ctx.fillRect(cx - rw, y0 + lobeH * 0.4, rw * 2, ph - lobeH * 0.8);
-  ctx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.18)';
-  ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
-  drawProteinLobe(cx - rw, y0 - 1.5, rw * 2, lobeH, colorHex, 4.5);
-  drawProteinLobe(cx - rw, y1 - lobeH + 1.5, rw * 2, lobeH, colorHex, 4.5);
+  ctx.strokeStyle = col;
+  ctx.setLineDash([2, 2]);
+  ctx.lineWidth = 0.85;
+  ctx.beginPath();
+  ctx.moveTo(cx - rw, (y0 + y1) / 2);
+  ctx.lineTo(cx + rw, (y0 + y1) / 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  drawProteinLobe(cx - rw, y0 - 1.5, rw * 2, lobeH, col, P.ink);
+  drawProteinLobe(cx - rw, y1 - lobeH + 1.5, rw * 2, lobeH, col, P.ink);
   ctx.restore();
   if (label) {
-    ctx.fillStyle = dark ? `rgba(${Math.min(255,c.r+95)},${Math.min(255,c.g+95)},${Math.min(255,c.b+95)},0.95)` : colorHex;
-    ctx.font = "600 7.5px 'IBM Plex Mono',monospace"; ctx.textAlign = 'center';
+    ctx.fillStyle = P.ink;
+    ctx.font = "700 8px ui-monospace, monospace"; ctx.textAlign = 'center';
     ctx.fillText(label, cx, y0 - 4);
   }
 }
@@ -1779,42 +1815,36 @@ function drawSculptedChannel(cx, y0, y1, colorHex, label) {
 function drawSculptedCarrier(cx, y0, y1, colorHex, label, busy) {
   const ph = y1 - y0, cy = (y0 + y1) * 0.5, rw = HALF_MEM + 6;
   const dark = document.documentElement.classList.contains('dark');
-  const c = parseHex(colorHex);
+  const P = einkPalette(dark);
+  const col = colorHex || P.ochre;
   ctx.save();
-  ctx.shadowColor = busy ? 'rgba(230,81,0,0.35)' : (dark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.18)');
-  ctx.shadowBlur = busy ? 9 : 4;
-  // Twin hinged jaws showing alternating-access conformation
   const tilt = busy ? -0.22 : 0.22;
   for (const s of [-1, 1]) {
     ctx.save();
     ctx.translate(cx, cy + s * (ph * 0.28));
     ctx.rotate(s * tilt);
-    drawProteinLobe(-rw, -ph * 0.16, rw * 2, ph * 0.32, colorHex, 5.5);
+    drawProteinLobe(-rw, -ph * 0.16, rw * 2, ph * 0.32, col, P.ink);
     ctx.restore();
   }
   ctx.restore();
-  ctx.fillStyle = dark ? `rgba(${Math.min(255,c.r+105)},${Math.min(255,c.g+105)},${Math.min(255,c.b+105)},0.95)` : colorHex;
-  ctx.font = "600 7.5px 'IBM Plex Mono',monospace"; ctx.textAlign = 'center';
+  ctx.fillStyle = busy ? col : P.ink;
+  ctx.font = "700 8px ui-monospace, monospace"; ctx.textAlign = 'center';
   ctx.fillText(label, cx, y0 - 4);
 }
 
 function drawSculptedAquaporin(cx, y0, y1) {
   const ph = y1 - y0, rw = HALF_MEM + 3.5, lobeH = Math.max(3.6, ph * 0.32);
   const dark = document.documentElement.classList.contains('dark');
-  const waterGlow = ctx.createLinearGradient(cx - rw - 4, 0, cx + rw + 4, 0);
-  waterGlow.addColorStop(0, 'rgba(2,136,209,0)');
-  waterGlow.addColorStop(0.5, dark ? 'rgba(56,189,248,0.34)' : 'rgba(2,136,209,0.22)');
-  waterGlow.addColorStop(1, 'rgba(2,136,209,0)');
-  ctx.fillStyle = waterGlow;
-  ctx.fillRect(cx - rw - 4, y0, (rw + 4) * 2, ph);
-  drawProteinLobe(cx - rw, y0 - 1.2, rw * 2, lobeH, '#0288d1', 3);
-  drawProteinLobe(cx - rw, y1 - lobeH + 1.2, rw * 2, lobeH, '#0288d1', 3);
-  // Subtle hourglass constriction sparkle
-  ctx.strokeStyle = dark ? 'rgba(186,230,253,0.45)' : 'rgba(255,255,255,0.65)';
-  ctx.lineWidth = 0.8;
+  const P = einkPalette(dark);
+  ctx.fillStyle = P.stage;
+  ctx.fillRect(cx - rw, y0, rw * 2, ph);
+  drawProteinLobe(cx - rw, y0 - 1.2, rw * 2, lobeH, P.blue, P.ink);
+  drawProteinLobe(cx - rw, y1 - lobeH + 1.2, rw * 2, lobeH, P.blue, P.ink);
+  ctx.strokeStyle = P.blue;
+  ctx.lineWidth = 0.9;
   ctx.beginPath();
-  ctx.moveTo(cx - 2, (y0 + y1) * 0.5 - 1);
-  ctx.lineTo(cx + 2, (y0 + y1) * 0.5 - 1);
+  ctx.moveTo(cx - 3, (y0 + y1) * 0.5);
+  ctx.lineTo(cx + 3, (y0 + y1) * 0.5);
   ctx.stroke();
 }
 
@@ -1823,128 +1853,116 @@ function drawSculptedPump(pump, labelOverride) {
   const isbound = pump.state === 'bound' || pump.state === 'ready';
   const flashing = pump.flashing > 0;
   const dark = document.documentElement.classList.contains('dark');
-  const color = flashing ? '#2e7d32' : isbound ? '#8e24aa' : '#5e35b1';
+  const P = einkPalette(dark);
+  const hatchCol = flashing ? P.green : isbound ? P.red : P.ink;
 
-  // Glowing ATP → ADP + Pᵢ hydrolysis burst aura on the cytoplasmic (B) side
-  if (flashing || pump.state === 'ready') {
-    const burst = flashing ? (pump.flashing / 10) : 0.35;
+  // Crisp ink ATP → ADP + Pᵢ burst lines on cytoplasmic (B) side
+  if (flashing) {
+    const burst = pump.flashing / 10;
     const bx = cx + rw + 6, by = cy + 3;
-    const auraR = 16 + (1 - burst) * 18;
-    const ag = ctx.createRadialGradient(bx, by, 1, bx, by, auraR);
-    ag.addColorStop(0, `rgba(134,239,172,${(0.75 * burst).toFixed(2)})`);
-    ag.addColorStop(0.45, `rgba(250,204,21,${(0.40 * burst).toFixed(2)})`);
-    ag.addColorStop(1, 'rgba(34,197,94,0)');
-    ctx.fillStyle = ag;
-    ctx.beginPath(); ctx.arc(bx, by, auraR, 0, Math.PI * 2); ctx.fill();
-    if (flashing) {
-      ctx.save();
-      ctx.strokeStyle = `rgba(250,204,21,${(0.72 * burst).toFixed(2)})`;
-      ctx.lineWidth = 1.2;
-      for (let i = 0; i < 6; i++) {
-        const ang = (i * Math.PI) / 3 + frameCount * 0.08;
-        ctx.beginPath();
-        ctx.moveTo(bx + Math.cos(ang) * 5, by + Math.sin(ang) * 5);
-        ctx.lineTo(bx + Math.cos(ang) * (10 + (1 - burst) * 8), by + Math.sin(ang) * (10 + (1 - burst) * 8));
-        ctx.stroke();
-      }
-      ctx.fillStyle = dark ? '#86efac' : '#15803d';
-      ctx.font = "bold 7px 'IBM Plex Mono',monospace"; ctx.textAlign = 'left';
-      ctx.fillText('ATP→ADP+Pᵢ', bx + 5, by - 4);
-      ctx.restore();
+    ctx.save();
+    ctx.strokeStyle = P.ochre;
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i < 6; i++) {
+      const ang = (i * Math.PI) / 3 + frameCount * 0.08;
+      ctx.beginPath();
+      ctx.moveTo(bx + Math.cos(ang) * 4, by + Math.sin(ang) * 4);
+      ctx.lineTo(bx + Math.cos(ang) * (9 + (1 - burst) * 6), by + Math.sin(ang) * (9 + (1 - burst) * 6));
+      ctx.stroke();
     }
+    ctx.fillStyle = P.green;
+    ctx.font = "700 7.5px ui-monospace, monospace"; ctx.textAlign = 'left';
+    ctx.fillText('ATP→ADP+Pᵢ', bx + 5, by - 4);
+    ctx.restore();
   }
 
   ctx.save();
-  ctx.shadowColor = flashing ? 'rgba(46,125,50,0.45)' : isbound ? 'rgba(142,36,170,0.36)' : 'rgba(15,23,42,0.22)';
-  ctx.shadowBlur = flashing ? 12 : isbound ? 8 : 4;
-  // E1 (open to B cytoplasm) vs E2 (open to A extracellular) subtle jaw angle
   const tilt = pump.state === 'ready' ? 0.18 : -0.16;
   for (const s of [-1, 1]) {
     ctx.save();
     ctx.translate(cx, cy + s * (ph * 0.25));
     ctx.rotate(s * tilt);
-    drawProteinLobe(-rw, -ph * 0.18, rw * 2, ph * 0.36, color, 5.5);
+    drawProteinLobe(-rw, -ph * 0.18, rw * 2, ph * 0.36, hatchCol, P.ink);
     ctx.restore();
   }
-  // Cytoplasmic (B-side) ATP-binding pocket notch
-  ctx.fillStyle = flashing ? '#fde047' : (dark ? 'rgba(134,239,172,0.45)' : 'rgba(46,125,50,0.30)');
-  ctx.beginPath();
-  ctx.arc(cx + rw - 1.5, cy + 3, 2.8, 0, Math.PI * 2);
-  ctx.fill();
+  // Cytoplasmic ATP-binding pocket square
+  ctx.fillStyle = flashing ? P.ochre : P.paper;
+  ctx.strokeStyle = P.ink;
+  ctx.lineWidth = 0.9;
+  ctx.fillRect(cx + rw - 4, cy + 0.5, 5, 5);
+  ctx.strokeRect(cx + rw - 4, cy + 0.5, 5, 5);
   ctx.restore();
 
   const lbl = labelOverride || (pump.state === 'open' ? (atState.naKMode ? 'Na⁺/K⁺泵' : 'Na⁺泵') : pump.state === 'bound' ? (atState.naKMode ? '3Na⁺←' : 'Na⁺←') : 'ATP→ADP');
-  ctx.fillStyle = dark ? (flashing ? '#86efac' : '#d8b4fe') : color;
-  ctx.font = "600 7.5px 'IBM Plex Mono',monospace"; ctx.textAlign = 'center';
+  ctx.fillStyle = flashing ? P.green : P.ink;
+  ctx.font = "700 8px ui-monospace, monospace"; ctx.textAlign = 'center';
   ctx.fillText(lbl, cx, pump.y0 - 4);
 }
 
 function drawOsmosisMembrane(pores) {
   const w=W(), h=H(), mx=MX();
-  drawBilayerWithGaps(pores, h, '#0277bd');
+  const P = einkPalette(document.documentElement.classList.contains('dark'));
+  drawBilayerWithGaps(pores, h);
   for (const pore of pores) {
     drawSculptedAquaporin(mx, pore.y0, pore.y1);
-    ctx.fillStyle = document.documentElement.classList.contains('dark') ? 'rgba(125,211,252,0.9)' : 'rgba(1,87,155,0.85)';
-    ctx.font="600 7px 'IBM Plex Mono',monospace"; ctx.textAlign='center';
+    ctx.fillStyle = P.blue;
+    ctx.font="700 7.5px ui-monospace, monospace"; ctx.textAlign='center';
     ctx.fillText('水通道',mx,pore.y0-2.5);
   }
   if (osState.cellType==='plant') {
     const turgor=Math.max(0,(volumeB-1.0)*3.0);
     const barH=Math.min(h*0.8, turgor*60);
     const barY=(h-barH)/2;
-    const tg=ctx.createLinearGradient(mx+HALF_MEM+2,0,mx+HALF_MEM+10,0);
-    tg.addColorStop(0,`rgba(94,53,177,${Math.min(0.55,turgor*0.38)})`);
-    tg.addColorStop(1,'rgba(94,53,177,0)');
-    ctx.fillStyle=tg; ctx.fillRect(mx+HALF_MEM+2,barY,9,barH);
+    ctx.fillStyle = getHatchPattern(ctx, P.stage, P.ink);
+    ctx.fillRect(mx+HALF_MEM+2, barY, 7, barH);
+    ctx.strokeStyle = P.ink; ctx.lineWidth = 1;
+    ctx.strokeRect(mx+HALF_MEM+2, barY, 7, barH);
   }
   if (volumeB>1.01) {
     const excess=(volumeB-1.0);
-    ctx.strokeStyle=`rgba(2,119,189,${Math.min(0.55,excess*2)})`;
-    ctx.lineWidth=1.5; ctx.setLineDash([3,5]);
+    ctx.strokeStyle = P.blue;
+    ctx.lineWidth=1.2; ctx.setLineDash([4,4]);
     const lineY=h*(0.15+excess*0.2);
     ctx.beginPath(); ctx.moveTo(mx+HALF_MEM+2,lineY); ctx.lineTo(w-2,lineY); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle=`rgba(2,119,189,${Math.min(0.8,excess*2)})`;
-    ctx.font="700 9px 'IBM Plex Mono',monospace"; ctx.textAlign='right';
+    ctx.fillStyle = P.blue;
+    ctx.font="700 9px ui-monospace, monospace"; ctx.textAlign='right';
     ctx.fillText(`▲ 體積 +${(excess*100).toFixed(0)}%`,w-8,lineY-3);
   }
 }
 
 function drawActiveMembrane(pumps) {
-  drawBilayerWithGaps(pumps, H(), '#5e35b1');
+  drawBilayerWithGaps(pumps, H());
   for (const pump of pumps) drawSculptedPump(pump);
 }
 
 function drawCombinedMembrane(proteins, aquaporins) {
   const mx = MX(), h = H();
+  const P = einkPalette(document.documentElement.classList.contains('dark'));
   const allGaps = [...proteins.map(p=>({y0:p.y0,y1:p.y1})), ...aquaporins];
-  drawBilayerWithGaps(allGaps, h, '#1976d2');
+  drawBilayerWithGaps(allGaps, h);
   for (const site of proteins.filter(s=>s.role==='fd')) {
-    drawSculptedChannel(mx, site.y0, site.y1, '#00897b', '通道');
+    drawSculptedChannel(mx, site.y0, site.y1, P.green, '通道');
   }
   for (const pump of proteins.filter(s=>s.role==='pump')) {
     drawSculptedPump(pump, pump.state==='open' ? '泵' : 'ATP→');
   }
   for (const pore of aquaporins) {
     drawSculptedAquaporin(mx, pore.y0, pore.y1);
-    ctx.fillStyle = document.documentElement.classList.contains('dark') ? 'rgba(125,211,252,0.9)' : 'rgba(2,119,189,0.85)';
-    ctx.font="600 7px 'IBM Plex Mono',monospace"; ctx.textAlign='center';
+    ctx.fillStyle = P.blue;
+    ctx.font="700 7.5px ui-monospace, monospace"; ctx.textAlign='center';
     ctx.fillText('AQP',mx,pore.y0-2.5);
   }
 }
 
 function drawSimpleMembrane(pores) {
   const mx = MX(), h = H();
-  drawBilayerWithGaps(pores, h, '#1976d2');
-  const dark = document.documentElement.classList.contains('dark');
+  const P = einkPalette(document.documentElement.classList.contains('dark'));
+  drawBilayerWithGaps(pores, h);
   for (const pore of pores) {
-    const ph=pore.y1-pore.y0;
-    const pg=ctx.createLinearGradient(mx-HALF_MEM-6,0,mx+HALF_MEM+6,0);
-    pg.addColorStop(0,'rgba(25,118,210,0)');
-    pg.addColorStop(0.5, dark ? 'rgba(56,189,248,0.22)' : 'rgba(25,118,210,0.14)');
-    pg.addColorStop(1,'rgba(25,118,210,0)');
-    ctx.fillStyle=pg; ctx.fillRect(mx-HALF_MEM-6,pore.y0,MEM_THICK+12,ph);
-    ctx.strokeStyle = dark ? 'rgba(125,211,252,0.58)' : 'rgba(25,118,210,0.55)';
+    ctx.fillStyle = P.stage;
+    ctx.fillRect(mx - HALF_MEM, pore.y0, MEM_THICK, pore.y1 - pore.y0);
+    ctx.strokeStyle = P.ink;
     ctx.lineWidth=1.1;
     ctx.beginPath();
     ctx.moveTo(mx-HALF_MEM,pore.y0);ctx.lineTo(mx+HALF_MEM,pore.y0);
@@ -1955,10 +1973,11 @@ function drawSimpleMembrane(pores) {
 
 function drawFacilitatedMembrane(sites) {
   const mx = MX(), h = H();
-  drawBilayerWithGaps(sites, h, '#00897b');
+  const P = einkPalette(document.documentElement.classList.contains('dark'));
+  drawBilayerWithGaps(sites, h);
   for (const site of sites) {
     const busy = site.state==='busy', isCarrier = site.type==='carrier';
-    const color = isCarrier ? (busy ? '#e65100' : '#5e35b1') : '#00897b';
+    const color = isCarrier ? (busy ? P.red : P.ochre) : P.green;
     const label = isCarrier ? (busy ? '忙碌' : '空閒') : '通道';
     if (isCarrier) drawSculptedCarrier(mx, site.y0, site.y1, color, label, busy);
     else drawSculptedChannel(mx, site.y0, site.y1, color, label);
@@ -1972,70 +1991,119 @@ function drawParticle(p) {
     if (alpha<=0) return;
   }
 
-  const {cr,cg,cb} = p;
+  const dark = document.documentElement.classList.contains('dark');
+  const P = einkPalette(dark);
+  const col = ptypeColor(p.ptype, P);
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
 
   if (p.bound) {
-    const pulse=0.55+0.35*Math.sin(frameCount*0.2);
-    const gl=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*2.2);
-    gl.addColorStop(0,`rgba(${cr},${cg},${cb},${(0.32*pulse).toFixed(2)})`);
-    gl.addColorStop(1,`rgba(${cr},${cg},${cb},0)`);
-    ctx.fillStyle=gl;
-    ctx.beginPath(); ctx.arc(p.x,p.y,p.r*2.2,0,Math.PI*2); ctx.fill();
-  }
-
-  if (p.ptype==='atp') {
-    const glow = 0.65 + 0.35 * Math.sin(frameCount * 0.14 + p.id);
-    const ag = ctx.createRadialGradient(p.x, p.y, p.r * 0.4, p.x, p.y, p.r * 2.1);
-    ag.addColorStop(0, `rgba(134,239,172,${(0.45 * glow).toFixed(2)})`);
-    ag.addColorStop(1, 'rgba(34,197,94,0)');
-    ctx.fillStyle = ag;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.1, 0, Math.PI * 2); ctx.fill();
-  }
-
-  if (p.ptype==='solute' && p.hydrationR) {
-    const zg = ctx.createRadialGradient(p.x,p.y, p.r, p.x,p.y, p.hydrationR);
-    zg.addColorStop(0, 'rgba(255,171,64,0.14)');
-    zg.addColorStop(1, 'rgba(255,171,64,0.00)');
-    ctx.fillStyle = zg;
-    ctx.beginPath(); ctx.arc(p.x,p.y,p.hydrationR,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(p.x,p.y,p.hydrationR,0,Math.PI*2);
-    ctx.strokeStyle='rgba(255,171,64,0.28)'; ctx.lineWidth=1; ctx.setLineDash([2.5,3.5]); ctx.stroke();
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 2]);
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 3.2, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
   }
 
-  // Soft ambient halo
-  const halo = ctx.createRadialGradient(p.x, p.y, p.r * 0.7, p.x, p.y, p.r * 1.55);
-  halo.addColorStop(0, `rgba(${cr},${cg},${cb},${(0.24*alpha).toFixed(2)})`);
-  halo.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
-  ctx.fillStyle = halo;
-  ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.55, 0, Math.PI * 2); ctx.fill();
-
-  // Glossy 3D radial-shaded particle sphere
-  const sphere = ctx.createRadialGradient(p.x - p.r * 0.34, p.y - p.r * 0.34, p.r * 0.08, p.x, p.y, p.r);
-  const hiR = Math.min(255, cr + 108), hiG = Math.min(255, cg + 108), hiB = Math.min(255, cb + 108);
-  const loR = Math.max(0, cr - 38), loG = Math.max(0, cg - 38), loB = Math.max(0, cb - 38);
-  sphere.addColorStop(0, `rgba(${hiR},${hiG},${hiB},${(0.98*alpha).toFixed(2)})`);
-  sphere.addColorStop(0.45, `rgba(${cr},${cg},${cb},${(0.94*alpha).toFixed(2)})`);
-  sphere.addColorStop(1, `rgba(${loR},${loG},${loB},${(0.96*alpha).toFixed(2)})`);
-  ctx.fillStyle = sphere;
-  ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-
-  // Subtle rim stroke + specular highlight glint
-  ctx.strokeStyle = `rgba(${loR},${loG},${loB},${(0.55*alpha).toFixed(2)})`;
-  ctx.lineWidth = 0.7; ctx.stroke();
-  if (p.r >= 2.8) {
-    ctx.fillStyle = `rgba(255,255,255,${(0.72*alpha).toFixed(2)})`;
-    ctx.beginPath();
-    ctx.arc(p.x - p.r * 0.30, p.y - p.r * 0.32, Math.max(0.7, p.r * 0.22), 0, Math.PI * 2);
-    ctx.fill();
+  if (p.ptype==='solute' && p.hydrationR) {
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.hydrationR,0,Math.PI*2);
+    ctx.strokeStyle = P.ochre; ctx.lineWidth=0.9; ctx.setLineDash([2.5,3.5]); ctx.stroke();
+    ctx.setLineDash([]);
   }
-  if ((p.ptype === 'ion' || p.ptype === 'kion') && p.r >= 4.2) {
-    ctx.strokeStyle = `rgba(255,255,255,${(0.75*alpha).toFixed(2)})`;
-    ctx.lineWidth = 0.9;
+
+  // Distinct E-Ink geometric silhouettes per molecule type (zero neon glow)
+  const r = p.r;
+  ctx.lineWidth = 1.05;
+  ctx.strokeStyle = P.ink;
+  ctx.fillStyle = col;
+
+  if (p.ptype === 'alpha') {
+    // Small solid prussian circle
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+  } else if (p.ptype === 'beta') {
+    // Large monochrome square with inner cross-tick
+    ctx.fillStyle = P.w3;
+    ctx.fillRect(p.x - r * 0.85, p.y - r * 0.85, r * 1.7, r * 1.7);
+    ctx.strokeRect(p.x - r * 0.85, p.y - r * 0.85, r * 1.7, r * 1.7);
     ctx.beginPath();
-    ctx.moveTo(p.x - 1.6, p.y + 0.4); ctx.lineTo(p.x + 1.6, p.y + 0.4);
-    ctx.moveTo(p.x, p.y - 1.2); ctx.lineTo(p.x, p.y + 2.0);
+    ctx.moveTo(p.x - r * 0.55, p.y - r * 0.55); ctx.lineTo(p.x + r * 0.55, p.y + r * 0.55);
+    ctx.moveTo(p.x + r * 0.55, p.y - r * 0.55); ctx.lineTo(p.x - r * 0.55, p.y + r * 0.55);
     ctx.stroke();
+  } else if (p.ptype === 'substrate') {
+    // Olive diamond
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y - r * 1.15);
+    ctx.lineTo(p.x + r * 1.05, p.y);
+    ctx.lineTo(p.x, p.y + r * 1.15);
+    ctx.lineTo(p.x - r * 1.05, p.y);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  } else if (p.ptype === 'water') {
+    // Open pale circle with prussian ring
+    ctx.fillStyle = P.paper;
+    ctx.strokeStyle = P.blue;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+  } else if (p.ptype === 'solute') {
+    // Stippled ochre hexagon
+    ctx.beginPath();
+    for (let k = 0; k < 6; k++) {
+      const a = (Math.PI / 3) * k - Math.PI / 6;
+      const px = p.x + Math.cos(a) * r, py = p.y + Math.sin(a) * r;
+      k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = P.paper;
+    ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1.1, r * 0.22), 0, Math.PI * 2); ctx.fill();
+  } else if (p.ptype === 'ion') {
+    // Na⁺: terracotta triangle with '+'
+    ctx.fillStyle = P.red;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    if (r >= 4) {
+      ctx.strokeStyle = P.paper; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(p.x - 2, p.y); ctx.lineTo(p.x + 2, p.y);
+      ctx.moveTo(p.x, p.y - 2); ctx.lineTo(p.x, p.y + 2);
+      ctx.stroke();
+    }
+  } else if (p.ptype === 'kion') {
+    // K⁺: prussian square with '+'
+    ctx.fillStyle = P.blue;
+    ctx.fillRect(p.x - r * 0.88, p.y - r * 0.88, r * 1.76, r * 1.76);
+    ctx.strokeRect(p.x - r * 0.88, p.y - r * 0.88, r * 1.76, r * 1.76);
+    if (r >= 3.8) {
+      ctx.strokeStyle = P.paper; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(p.x - 1.8, p.y); ctx.lineTo(p.x + 1.8, p.y);
+      ctx.moveTo(p.x, p.y - 1.8); ctx.lineTo(p.x, p.y + 1.8);
+      ctx.stroke();
+    }
+  } else if (p.ptype === 'atp') {
+    // ATP: olive upward triangle
+    ctx.fillStyle = P.green;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y - r * 1.2);
+    ctx.lineTo(p.x + r * 1.15, p.y + r * 0.9);
+    ctx.lineTo(p.x - r * 1.15, p.y + r * 0.9);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  } else {
+    // ADP: open ochre triangle
+    ctx.fillStyle = P.paper;
+    ctx.strokeStyle = P.ochre;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y + r * 1.1);
+    ctx.lineTo(p.x + r * 1.05, p.y - r * 0.85);
+    ctx.lineTo(p.x - r * 1.05, p.y - r * 0.85);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
   }
 
   if (showVectors && !p.bound && p.ptype!=='adp') {
@@ -2043,27 +2111,27 @@ function drawParticle(p) {
     if (spd>0.05) {
       const len=Math.min(spd*8, 24);
       const ex=p.x+p.vx/spd*len, ey=p.y+p.vy/spd*len;
-      ctx.save();
-      ctx.strokeStyle=`rgba(${cr},${cg},${cb},0.48)`;
-      ctx.lineWidth=1.1;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(ex,ey);
       const angle=Math.atan2(ey-p.y, ex-p.x);
-      const ahLen=5;
+      const ahLen=4.5;
       ctx.moveTo(ex,ey);
-      ctx.lineTo(ex-ahLen*Math.cos(angle-0.4), ey-ahLen*Math.sin(angle-0.4));
+      ctx.lineTo(ex-ahLen*Math.cos(angle-0.45), ey-ahLen*Math.sin(angle-0.45));
       ctx.moveTo(ex,ey);
-      ctx.lineTo(ex-ahLen*Math.cos(angle+0.4), ey-ahLen*Math.sin(angle+0.4));
+      ctx.lineTo(ex-ahLen*Math.cos(angle+0.45), ey-ahLen*Math.sin(angle+0.45));
       ctx.stroke();
-      ctx.restore();
     }
   }
+  ctx.restore();
 }
 
 function drawFrame() {
   const w=W(), h=H();
   const dark = document.documentElement.classList.contains('dark');
+  const P = einkPalette(dark);
   ctx.clearRect(0,0,w,h);
-  ctx.fillStyle = dark ? '#0e1922' : '#f4f6f9'; ctx.fillRect(0,0,w,h);
+  ctx.fillStyle = P.stage; ctx.fillRect(0,0,w,h);
   drawBackground();
   const isSD=currentModule==='simple', isFD=currentModule==='facilitated';
   const isOS=currentModule==='osmosis', isAT=currentModule==='active';
@@ -2071,7 +2139,7 @@ function drawFrame() {
   const noMem=isSD && sdState.membrane==='none';
 
   if (noMem) {
-    ctx.strokeStyle='rgba(0,0,0,0.12)'; ctx.lineWidth=1; ctx.setLineDash([6,6]);
+    ctx.strokeStyle = P.rule; ctx.lineWidth=1; ctx.setLineDash([5,5]);
     ctx.beginPath(); ctx.moveTo(MX(),0); ctx.lineTo(MX(),h); ctx.stroke(); ctx.setLineDash([]);
   } else if (isSD) {
     drawSimpleMembrane(buildSimplePores(sdState.pore,h));
@@ -2086,49 +2154,36 @@ function drawFrame() {
       const mx2=MX(), arrowY=h*0.08, arrowLen=Math.min(w*0.18, 80);
       const ax1 = dir===1 ? mx2-arrowLen-10 : mx2+10;
       const ax2 = dir===1 ? mx2-10 : mx2+arrowLen+10;
-      const dark = document.documentElement.classList.contains('dark');
-      const arrowRgb = dark ? '125,211,252' : '2,119,189';
-      const inkCol = dark ? '#7dd3fc' : 'rgba(1,87,155,0.85)';
-      const gradA = ctx.createLinearGradient(ax1,0,ax2,0);
-      gradA.addColorStop(0,`rgba(${arrowRgb},0.0)`);
-      gradA.addColorStop(1,`rgba(${arrowRgb},${dark ? '0.78' : '0.55'})`);
       ctx.save();
-      ctx.strokeStyle = gradA;
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.setLineDash([8,4]);
+      ctx.strokeStyle = P.blue;
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([6,3]);
       ctx.beginPath(); ctx.moveTo(ax1,arrowY); ctx.lineTo(ax2,arrowY); ctx.stroke();
       ctx.setLineDash([]);
-      // arrowhead
-      ctx.fillStyle = dark ? '#7dd3fc' : 'rgba(2,119,189,0.75)';
+      ctx.fillStyle = P.blue;
       ctx.beginPath();
-      const ah=10, aw=7;
+      const ah=9, aw=5.5;
       if (dir===1) {
         ctx.moveTo(ax2,arrowY); ctx.lineTo(ax2-ah,arrowY-aw); ctx.lineTo(ax2-ah,arrowY+aw);
       } else {
         ctx.moveTo(ax1,arrowY); ctx.lineTo(ax1+ah,arrowY-aw); ctx.lineTo(ax1+ah,arrowY+aw);
       }
       ctx.closePath(); ctx.fill();
-      // label
-      ctx.fillStyle = inkCol;
-      ctx.font="bold 9px 'IBM Plex Mono',monospace"; ctx.textAlign='center';
-      const labelX = dir===1 ? (ax1+ax2)/2 : (ax1+ax2)/2;
-      ctx.fillText(dir===1?'水淨流向 B →':'← 水淨流向 A', labelX, arrowY-12);
-      // osmolality mini-bar
-      const barW=60, barH=6, barX=mx2-barW/2, barY2=arrowY+16;
-      ctx.fillStyle = dark ? 'rgba(30,58,74,0.85)' : 'rgba(200,220,235,0.6)'; ctx.fillRect(barX,barY2,barW,barH);
+      ctx.font="700 9px ui-monospace, monospace"; ctx.textAlign='center';
+      ctx.fillText(dir===1?'水淨流向 B →':'← 水淨流向 A', (ax1+ax2)/2, arrowY-10);
+      const barW=60, barH=6, barX=mx2-barW/2, barY2=arrowY+14;
+      ctx.fillStyle = P.w2; ctx.fillRect(barX,barY2,barW,barH);
       const fracA=osmoA/(osmoA+osmoB+0.001);
-      ctx.fillStyle = dark ? 'rgba(56,189,248,0.65)' : 'rgba(2,119,189,0.45)'; ctx.fillRect(barX,barY2,barW*fracA,barH);
-      ctx.strokeStyle = `rgba(${arrowRgb},${dark ? '0.55' : '0.3'})`; ctx.lineWidth=1; ctx.strokeRect(barX,barY2,barW,barH);
-      ctx.fillStyle = inkCol; ctx.font="8px 'IBM Plex Mono',monospace";
-      ctx.textAlign='right'; ctx.fillText((osmoA*100).toFixed(0)+'%', barX-3, barY2+barH-1);
-      ctx.textAlign='left';  ctx.fillText((osmoB*100).toFixed(0)+'%', barX+barW+3, barY2+barH-1);
+      ctx.fillStyle = P.blue; ctx.fillRect(barX,barY2,barW*fracA,barH);
+      ctx.strokeStyle = P.ink; ctx.lineWidth=1; ctx.strokeRect(barX,barY2,barW,barH);
+      ctx.fillStyle = P.ink; ctx.font="700 8px ui-monospace, monospace";
+      ctx.textAlign='right'; ctx.fillText((osmoA*100).toFixed(0)+'%', barX-3, barY2+barH);
+      ctx.textAlign='left';  ctx.fillText((osmoB*100).toFixed(0)+'%', barX+barW+3, barY2+barH);
       ctx.restore();
     } else if (osmoA>0.005||osmoB>0.005) {
-      // equilibrium label
       ctx.save();
-      ctx.fillStyle='rgba(0,137,123,0.7)';
-      ctx.font="bold 9px 'IBM Plex Mono',monospace"; ctx.textAlign='center';
+      ctx.fillStyle = P.green;
+      ctx.font="700 9px ui-monospace, monospace"; ctx.textAlign='center';
       ctx.fillText('≈ 滲透平衡', MX(), h*0.07);
       ctx.restore();
     }
@@ -2142,8 +2197,11 @@ function drawFrame() {
     if (p.life<=0) continue;
     p.x+=p.vx; p.y+=p.vy; p.vy+=0.05; p.life--;
     const a=p.life/200;
-    ctx.fillStyle=hexRgba(p.color,a);
-    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x-p.r/2, p.y-p.r/2, p.r, p.r);
+    ctx.restore();
   }
 
   for (const p of [...particles,...atpParticles,...adpParticles]) drawParticle(p);
@@ -2208,84 +2266,71 @@ for(const p of particles){
 function drawChart() {
   const cw=CW(), ch=CH();
   const dark = document.documentElement.classList.contains('dark');
+  const P = einkPalette(dark);
   chartCtx.clearRect(0,0,cw,ch);
-  chartCtx.fillStyle = dark ? '#112029' : '#f8fafc'; chartCtx.fillRect(0,0,cw,ch);
+  chartCtx.fillStyle = P.stage; chartCtx.fillRect(0,0,cw,ch);
   const PAD={top:22,right:20,bottom:38,left:50};
   const pw=cw-PAD.left-PAD.right, ph=ch-PAD.top-PAD.bottom;
   if (pw<20||ph<10) return;
 
-  let xLabel,yLabel,lineColor,theoryColor;
+  let xLabel,yLabel,lineColor;
   let xMin,xMax,yMin,yMax,showTheory=false;
 
   if (currentModule==='simple') {
     xLabel='時間';
-  yLabel='粒子數';
-
-  lineColor='#1976d2';
-
+    yLabel='粒子數';
+    lineColor = P.blue;
     xMin = 0;
-
-    xMax = Math.max(
-        50,
-        graphData.time.length
-    );
-
+    xMax = Math.max(50, graphData.time.length);
     yMin = 0;
-
-    yMax = Math.max(
-        sdState.alphaCount,
-        sdState.betaCount,
-        10
-    );
-
+    yMax = Math.max(sdState.alphaCount, sdState.betaCount, 10);
     showTheory = false;
   } else if (currentModule==='facilitated') {
     xLabel='受質數量（A側）'; yLabel='運輸速率';
-    lineColor=fdState.proteinType==='carrier'?'#e65100':'#00897b';
-    theoryColor=fdState.proteinType==='carrier'?'rgba(230,81,0,0.15)':'rgba(0,137,123,0.15)';
+    lineColor = fdState.proteinType==='carrier' ? P.ochre : P.green;
     xMin=0; xMax=160; yMin=0; yMax=RATE_WINDOW*1.1; showTheory=true;
   } else if (currentModule==='osmosis') {
     xLabel='時間（幀 × 20）'; yLabel='B側水分子數';
-    lineColor='#0277bd'; theoryColor='rgba(2,119,189,0.15)';
+    lineColor = P.blue;
     xMin=0; xMax=Math.max(50,graphData.xs.length);
     yMin=0; yMax=Math.max(10,osState.waterCount);
     showTheory=false;
   } else if (currentModule==='active') {
     xLabel='A側（細胞外）Na⁺ 數'; yLabel='ATP水解量';
-    lineColor='#7b1fa2'; theoryColor='rgba(123,31,162,0.15)';
+    lineColor = P.red;
     xMin=0; xMax=Math.max(10,atState.ionCount);
     yMin=0; yMax=Math.max(10,atpUsedTotal||10);
     showTheory=false;
   } else if (currentModule==='combined') {
     xLabel='時間'; yLabel='A側（細胞外）Na⁺數';
-    lineColor='#7b1fa2';
+    lineColor = P.red;
     xMin=0; xMax=Math.max(50,graphData.xs.length);
     yMin=0; yMax=Math.max(10,cbState.atCount);
     showTheory=false;
   } else {
-    chartCtx.fillStyle='rgba(0,0,0,0.3)'; chartCtx.font="11px 'IBM Plex Mono',monospace";
+    chartCtx.fillStyle = P.muted; chartCtx.font="11px ui-monospace, monospace";
     chartCtx.textAlign='center'; chartCtx.fillText('圖表不適用',cw/2,ch/2); return;
   }
 
   function tX(v){return PAD.left+(v-xMin)/(xMax-xMin)*pw;}
   function tY(v){return PAD.top+ph-(v-yMin)/(yMax-yMin)*ph;}
 
-  chartCtx.strokeStyle = dark ? 'rgba(180,210,224,0.14)' : 'rgba(0,0,0,0.07)'; chartCtx.lineWidth=1;
+  chartCtx.strokeStyle = P.w2; chartCtx.lineWidth=1;
   const xTicks=5,yTicks=4;
   for (let i=0;i<=xTicks;i++){const x=PAD.left+i*pw/xTicks;chartCtx.beginPath();chartCtx.moveTo(x,PAD.top);chartCtx.lineTo(x,PAD.top+ph);chartCtx.stroke();}
   for (let i=0;i<=yTicks;i++){const y=PAD.top+i*ph/yTicks;chartCtx.beginPath();chartCtx.moveTo(PAD.left,y);chartCtx.lineTo(PAD.left+pw,y);chartCtx.stroke();}
 
-  chartCtx.strokeStyle = dark ? 'rgba(180,210,224,0.4)' : 'rgba(0,0,0,0.25)'; chartCtx.lineWidth=1.5;
+  chartCtx.strokeStyle = P.ink; chartCtx.lineWidth=1.2;
   chartCtx.beginPath();
   chartCtx.moveTo(PAD.left,PAD.top); chartCtx.lineTo(PAD.left,PAD.top+ph);
   chartCtx.lineTo(PAD.left+pw,PAD.top+ph); chartCtx.stroke();
 
-  chartCtx.fillStyle = dark ? '#c6d6db' : 'rgba(60,80,110,0.85)'; chartCtx.font="9px 'IBM Plex Mono',monospace";
+  chartCtx.fillStyle = P.muted; chartCtx.font="9px ui-monospace, monospace";
   chartCtx.textAlign='center';
   for (let i=0;i<=xTicks;i++){chartCtx.fillText((xMin+i*(xMax-xMin)/xTicks).toFixed(0),PAD.left+i*pw/xTicks,PAD.top+ph+12);}
   chartCtx.textAlign='right';
   for (let i=0;i<=yTicks;i++){chartCtx.fillText((yMin+i*(yMax-yMin)/yTicks).toFixed(0),PAD.left-5,PAD.top+ph-i*ph/yTicks+3);}
-  chartCtx.fillStyle = dark ? '#b6c8ce' : 'rgba(60,80,110,0.65)'; chartCtx.font="8px 'IBM Plex Mono',monospace";
+  chartCtx.fillStyle = P.ink; chartCtx.font="600 8.5px ui-monospace, monospace";
   chartCtx.textAlign='center'; chartCtx.fillText(xLabel,PAD.left+pw/2,ch-4);
   chartCtx.save(); chartCtx.translate(10,PAD.top+ph/2); chartCtx.rotate(-Math.PI/2);
   chartCtx.fillText(yLabel,0,0); chartCtx.restore();
@@ -2297,72 +2342,39 @@ function drawChart() {
     active:'主動運輸：ATP 水解泵出 Na⁺',
     combined:'主動運輸泵出積累（A側Na⁺）'
   };
-  chartCtx.fillStyle=lineColor; chartCtx.globalAlpha=0.7;
-  chartCtx.font="8px 'IBM Plex Mono',monospace"; chartCtx.textAlign='right';
+  chartCtx.fillStyle = lineColor;
+  chartCtx.font="700 8.5px ui-monospace, monospace"; chartCtx.textAlign='right';
   chartCtx.fillText(modLabelMap[currentModule]||'',PAD.left+pw-2,PAD.top-6);
-  chartCtx.globalAlpha=1;
 
-
-
-if(currentModule === 'simple'){
-
-    function drawSeries(data,color){
-
-        if(data.length < 2) return;
-
-        chartCtx.beginPath();
-
-        for(let i=0;i<data.length;i++){
-
-            const x=tX(i);
-            const y=tY(data[i]);
-
-            if(i===0)
-                chartCtx.moveTo(x,y);
-            else
-                chartCtx.lineTo(x,y);
-        }
-
-        chartCtx.strokeStyle=color;
-        chartCtx.lineWidth=2;
-        chartCtx.stroke();
+  if(currentModule === 'simple'){
+    function drawSeries(data, color, dash){
+      if(data.length < 2) return;
+      chartCtx.save();
+      chartCtx.beginPath();
+      if (dash) chartCtx.setLineDash(dash);
+      for(let i=0;i<data.length;i++){
+        const x=tX(i), y=tY(data[i]);
+        i===0 ? chartCtx.moveTo(x,y) : chartCtx.lineTo(x,y);
+      }
+      chartCtx.strokeStyle=color;
+      chartCtx.lineWidth=1.8;
+      chartCtx.stroke();
+      chartCtx.restore();
     }
-
     if(showAlphaGraph){
-
-        drawSeries(
-            graphData.alphaA,
-            '#1565c0'
-        );
-
-        drawSeries(
-            graphData.alphaB,
-            '#00897b'
-        );
+      drawSeries(graphData.alphaA, P.blue, null);
+      drawSeries(graphData.alphaB, P.green, [4, 2]);
     }
-
     if(showBetaGraph){
-
-        drawSeries(
-            graphData.betaA,
-            '#c62828'
-        );
-
-        drawSeries(
-            graphData.betaB,
-            '#e65100'
-        );
+      drawSeries(graphData.betaA, P.red, null);
+      drawSeries(graphData.betaB, P.ochre, [4, 2]);
     }
-
     return;
   }
   if (graphData.xs.length<2) return;
 
-  // ── 繪製 xs/ys 折線（協助擴散、滲透、主動運輸）────────────────────────
   const xs=graphData.xs, ys=graphData.ys;
-
   if (showTheory && currentModule==='facilitated') {
-    // 理論曲線（通道蛋白：線性；載體蛋白：米氏 Michaelis-Menten）
     const Vmax=RATE_WINDOW*0.9, Km=40;
     chartCtx.beginPath();
     for (let i=0;i<=pw;i++) {
@@ -2371,37 +2383,24 @@ if(currentModule === 'simple'){
       const px2=tX(xv), py2=tY(yv);
       if (i===0) chartCtx.moveTo(px2,py2); else chartCtx.lineTo(px2,py2);
     }
-    chartCtx.strokeStyle=theoryColor.replace('0.15','0.5');
-    chartCtx.lineWidth=1.5; chartCtx.setLineDash([4,4]); chartCtx.stroke();
+    chartCtx.strokeStyle = P.muted;
+    chartCtx.lineWidth=1.2; chartCtx.setLineDash([4,4]); chartCtx.stroke();
     chartCtx.setLineDash([]);
   }
 
-  // 主折線 + 柔光面積填充
-  const lc = parseHex(lineColor);
   chartCtx.beginPath();
   for (let i=0;i<xs.length;i++) {
     const px2=tX(xs[i]), py2=tY(ys[i]);
     if (i===0) chartCtx.moveTo(px2,py2); else chartCtx.lineTo(px2,py2);
   }
-  chartCtx.strokeStyle=lineColor; chartCtx.lineWidth=2.2;
-  chartCtx.lineJoin='round'; chartCtx.lineCap='round'; chartCtx.stroke();
-  chartCtx.lineTo(tX(xs[xs.length-1]), PAD.top+ph);
-  chartCtx.lineTo(tX(xs[0]), PAD.top+ph);
-  chartCtx.closePath();
-  const areaG = chartCtx.createLinearGradient(0, PAD.top, 0, PAD.top+ph);
-  areaG.addColorStop(0, `rgba(${lc.r},${lc.g},${lc.b},${dark ? 0.28 : 0.18})`);
-  areaG.addColorStop(1, `rgba(${lc.r},${lc.g},${lc.b},0.01)`);
-  chartCtx.fillStyle = areaG; chartCtx.fill();
+  chartCtx.strokeStyle=lineColor; chartCtx.lineWidth=2;
+  chartCtx.lineJoin='round'; chartCtx.stroke();
 
-  // 最新資料點高亮 + 外環
-  if (xs.length>0) {
-    const lx=tX(xs[xs.length-1]), ly=tY(ys[ys.length-1]);
-    chartCtx.beginPath(); chartCtx.arc(lx,ly,6.5,0,Math.PI*2);
-    chartCtx.fillStyle=`rgba(${lc.r},${lc.g},${lc.b},0.22)`; chartCtx.fill();
-    chartCtx.beginPath(); chartCtx.arc(lx,ly,3.6,0,Math.PI*2);
-    chartCtx.fillStyle=lineColor; chartCtx.fill();
-    chartCtx.strokeStyle=dark ? '#0f1c24' : '#ffffff'; chartCtx.lineWidth=1.2; chartCtx.stroke();
-  }
+  const lx=tX(xs[xs.length-1]), ly=tY(ys[ys.length-1]);
+  chartCtx.fillStyle=lineColor;
+  chartCtx.fillRect(lx-3, ly-3, 6, 6);
+  chartCtx.strokeStyle=P.paper; chartCtx.lineWidth=1;
+  chartCtx.strokeRect(lx-3, ly-3, 6, 6);
 }
 
 function updateStats() {
@@ -2601,14 +2600,15 @@ function pauseLoop() {
 }
 
 const MODULE_META = {
-  simple:      { label:'簡單擴散',      bg:'rgba(25,118,210,0.08)',    tc:'#1565c0',  bc:'rgba(25,118,210,0.3)',    left:'細胞外',right:'細胞質',
+  simple:      { label:'簡單擴散', accent:'var(--accent-cyan)',  left:'細胞外',right:'細胞質',
                  desc:'小分子沿濃度梯度的被動運輸。兩種粒子（α、β）展示孔道的尺寸排除效應。' },
-  facilitated: { label:'協助擴散', bg:'rgba(0,137,123,0.08)',    tc:'#00695c',  bc:'rgba(0,137,123,0.3)',    left:'細胞外',right:'細胞質',
+  facilitated: { label:'協助擴散', accent:'var(--accent-teal)',  left:'細胞外',right:'細胞質',
                  desc:'通道蛋白允許即時通過；載體蛋白展示米氏飽和動力學。' },
-osmosis:     { label:'滲透作用',               bg:'rgba(2,119,189,0.08)',   tc:'#01579b',             bc:'rgba(2,119,189,0.3)',   left:'A 側',right:'B 側',                 desc:'水分子透過水通道蛋白依滲透壓移動。溶質形成水化殼；結合水無法穿越。植物膨壓與動物溶解對比。' },
-  active:      { label:'主動運輸',      bg:'rgba(123,31,162,0.08)',   tc:'#4a148c',   bc:'rgba(123,31,162,0.3)',   left:'細胞外（高[Na⁺] / 低[K⁺]）',right:'細胞質（低[Na⁺] / 高[K⁺]）',
+  osmosis:     { label:'滲透作用', accent:'var(--accent-water)', left:'A 側',right:'B 側',
+                 desc:'水分子透過水通道蛋白依滲透壓移動。溶質形成水化殼；結合水無法穿越。植物膨壓與動物溶解對比。' },
+  active:      { label:'主動運輸', accent:'var(--accent-rose)',  left:'細胞外（高[Na⁺] / 低[K⁺]）',right:'細胞質（低[Na⁺] / 高[K⁺]）',
                  desc:'Na⁺/K⁺-ATP酶於細胞質（B側）水解 ATP，逆濃度梯度將 3Na⁺ 泵出至細胞外（A側），並將 2K⁺ 泵入細胞質（B側）。' },
-  combined:    { label:'綜合模式',      bg:'rgba(25,118,210,0.08)',   tc:'#0d47a1',   bc:'rgba(25,118,210,0.3)',   left:'細胞外',right:'細胞質',
+  combined:    { label:'綜合模式', accent:'var(--text-primary)', left:'細胞外',right:'細胞質',
                  desc:'協助擴散（通道蛋白）、主動運輸（Na⁺/K⁺-ATP酶）及滲透作用同時進行，模擬真實細胞膜的多元運輸機制。' },
 };
 
@@ -2617,7 +2617,7 @@ function switchModule(mod) {
   const m=MODULE_META[mod];
   const tag=document.getElementById('moduleTag');
   tag.textContent=m.label;
-  tag.style.cssText=`background:${m.bg};color:${m.tc};border:1px solid ${m.bc}`;
+  tag.style.cssText=`border-left:3px solid ${m.accent}`;
   document.getElementById('moduleDesc').textContent=m.desc;
   document.getElementById('labelLeft').textContent=m.left||'細胞外';
   document.getElementById('labelRight').textContent=m.right||'細胞質';
@@ -2639,16 +2639,12 @@ function drawRateCompare() {
   const svg = document.getElementById('rateCompareSvg');
   if (!svg) return;
   const dark = document.documentElement.classList.contains('dark');
-  const ink = dark ? '#d2e2e8' : '#1e293b';
-  const mut = dark ? '#9bb2bd' : '#64748b';
-  const grid = dark ? '#263c48' : '#e2e8f0';
-  const linCol = dark ? '#60a5fa' : '#1976d2';
-  const satCol = dark ? '#fb923c' : '#e65100';
+  const P = einkPalette(dark);
+  const ink = P.ink, mut = P.muted, grid = P.w2;
+  const linCol = P.blue, satCol = P.ochre;
   const x0 = 34, y0 = 132, w = 224, h = 98;
-  // Simple diffusion: linear; Facilitated diffusion: hyperbolic saturation (scales with carrier count)
   const vmaxFrac = Math.min(0.95, 0.35 + (fdState.proteins / 12) * 0.6);
-  const km = 32;
-  const steps = 60;
+  const km = 32, steps = 60;
   let linD = [], satD = [];
   for (let i = 0; i <= steps; i++) {
     const dc = (i / steps) * 150;
@@ -2660,42 +2656,28 @@ function drawRateCompare() {
   }
   const linPath = linD.join(' ');
   const satPath = satD.join(' ');
-  const linArea = `${linPath} L${(x0 + w).toFixed(1)},${y0} L${x0},${y0} Z`;
-  const satArea = `${satPath} L${(x0 + w).toFixed(1)},${y0} L${x0},${y0} Z`;
   const curDC = Math.min(150, currentModule === 'facilitated' ? fdState.count : sdState.alphaCount);
   const curX = x0 + (curDC / 150) * w;
   const curYSat = y0 - (vmaxFrac * curDC / (km + curDC)) * h;
   const yVmax = y0 - vmaxFrac * h;
   svg.innerHTML =
-    `<defs>
-       <linearGradient id="rcLinFill" x1="0" y1="0" x2="0" y2="1">
-         <stop offset="0%" stop-color="${linCol}" stop-opacity="${dark ? 0.24 : 0.16}"/>
-         <stop offset="100%" stop-color="${linCol}" stop-opacity="0.01"/>
-       </linearGradient>
-       <linearGradient id="rcSatFill" x1="0" y1="0" x2="0" y2="1">
-         <stop offset="0%" stop-color="${satCol}" stop-opacity="${dark ? 0.26 : 0.18}"/>
-         <stop offset="100%" stop-color="${satCol}" stop-opacity="0.01"/>
-       </linearGradient>
-     </defs>
-     <text x="144" y="13" font-size="10.2" font-weight="700" fill="${ink}" text-anchor="middle">運輸速率 vs 濃度差 ΔC</text>
+    `<rect x="0" y="0" width="274" height="162" fill="${P.stage}"/>
+     <text x="144" y="13" font-size="10" font-weight="700" fill="${ink}" text-anchor="middle">運輸速率 vs 濃度差 ΔC</text>
      <line x1="${x0}" y1="${y0-h/2}" x2="${x0+w}" y2="${y0-h/2}" stroke="${grid}" stroke-width="0.8"/>
-     <line x1="${x0}" y1="${y0-h*0.25}" x2="${x0+w}" y2="${y0-h*0.25}" stroke="${grid}" stroke-width="0.55" stroke-dasharray="2 3"/>
-     <line x1="${x0}" y1="${y0-h*0.75}" x2="${x0+w}" y2="${y0-h*0.75}" stroke="${grid}" stroke-width="0.55" stroke-dasharray="2 3"/>
-     <path d="${linArea}" fill="url(#rcLinFill)"/>
-     <path d="${satArea}" fill="url(#rcSatFill)"/>
-     <line x1="${x0}" y1="${yVmax.toFixed(1)}" x2="${x0+w}" y2="${yVmax.toFixed(1)}" stroke="${satCol}" stroke-width="0.95" stroke-dasharray="3 3" opacity="0.8"/>
-     <text x="${x0+w-2}" y="${(yVmax-3).toFixed(1)}" font-size="8.2" font-weight="600" fill="${satCol}" text-anchor="end">Vmax（載體飽和）</text>
-     <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-h-4}" stroke="${mut}" stroke-width="1.2"/>
-     <line x1="${x0}" y1="${y0}" x2="${x0+w+4}" y2="${y0}" stroke="${mut}" stroke-width="1.2"/>
-     <path d="${linPath}" fill="none" stroke="${linCol}" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round" stroke-linejoin="round"/>
-     <path d="${satPath}" fill="none" stroke="${satCol}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-     <line x1="${curX.toFixed(1)}" y1="${y0}" x2="${curX.toFixed(1)}" y2="${curYSat.toFixed(1)}" stroke="${satCol}" stroke-width="0.8" stroke-dasharray="2 2" opacity="0.55"/>
-     <circle cx="${curX.toFixed(1)}" cy="${curYSat.toFixed(1)}" r="6.8" fill="${satCol}" opacity="0.22"/>
-     <circle cx="${curX.toFixed(1)}" cy="${curYSat.toFixed(1)}" r="3.8" fill="${satCol}" stroke="${dark ? '#0f1c24' : '#ffffff'}" stroke-width="1.3"/>
-     <text x="${x0+w/2}" y="148" font-size="8.8" fill="${mut}" text-anchor="middle">濃度差 ΔC</text>
-     <text x="11" y="${y0-h/2}" font-size="8.8" fill="${mut}" text-anchor="middle" transform="rotate(-90 11 ${y0-h/2})">速率</text>
-     <text x="${x0+4}" y="25" font-size="8.1" font-weight="600" fill="${linCol}">-- 簡單擴散（線性）</text>
-     <text x="${x0+106}" y="25" font-size="8.1" font-weight="600" fill="${satCol}">— 促進擴散（飽和）</text>`;
+     <line x1="${x0}" y1="${y0-h*0.25}" x2="${x0+w}" y2="${y0-h*0.25}" stroke="${grid}" stroke-width="0.6" stroke-dasharray="2 3"/>
+     <line x1="${x0}" y1="${y0-h*0.75}" x2="${x0+w}" y2="${y0-h*0.75}" stroke="${grid}" stroke-width="0.6" stroke-dasharray="2 3"/>
+     <line x1="${x0}" y1="${yVmax.toFixed(1)}" x2="${x0+w}" y2="${yVmax.toFixed(1)}" stroke="${satCol}" stroke-width="0.95" stroke-dasharray="3 3"/>
+     <text x="${x0+w-2}" y="${(yVmax-3).toFixed(1)}" font-size="8" font-weight="700" fill="${satCol}" text-anchor="end">Vmax（載體飽和）</text>
+     <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-h-4}" stroke="${ink}" stroke-width="1.2"/>
+     <line x1="${x0}" y1="${y0}" x2="${x0+w+4}" y2="${y0}" stroke="${ink}" stroke-width="1.2"/>
+     <path d="${linPath}" fill="none" stroke="${linCol}" stroke-width="1.8" stroke-dasharray="5 3"/>
+     <path d="${satPath}" fill="none" stroke="${satCol}" stroke-width="2.1"/>
+     <line x1="${curX.toFixed(1)}" y1="${y0}" x2="${curX.toFixed(1)}" y2="${curYSat.toFixed(1)}" stroke="${mut}" stroke-width="0.8" stroke-dasharray="2 2"/>
+     <rect x="${(curX-3.5).toFixed(1)}" y="${(curYSat-3.5).toFixed(1)}" width="7" height="7" fill="${satCol}" stroke="${ink}" stroke-width="1"/>
+     <text x="${x0+w/2}" y="148" font-size="8.6" fill="${mut}" text-anchor="middle">濃度差 ΔC</text>
+     <text x="11" y="${y0-h/2}" font-size="8.6" fill="${mut}" text-anchor="middle" transform="rotate(-90 11 ${y0-h/2})">速率</text>
+     <text x="${x0+4}" y="25" font-size="8" font-weight="700" fill="${linCol}">-- 簡單擴散（線性）</text>
+     <text x="${x0+106}" y="25" font-size="8" font-weight="700" fill="${satCol}">— 促進擴散（飽和）</text>`;
 }
 
 function wireSD(id,stateKey,display,suffix,respawn,rescaleTemp) {

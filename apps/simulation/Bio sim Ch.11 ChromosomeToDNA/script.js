@@ -29,51 +29,80 @@ const zoomThresholds = {
 };
 let isTransitioning = false; // 防止過渡動畫期間觸發新的過渡
 
+// --- E-Ink Engraving 3-step toon gradient + theme-synced outlines ---
+const toonData = new Uint8Array([148,148,148,255, 212,212,212,255, 255,255,255,255]);
+const toonGrad = new THREE.DataTexture(toonData, 3, 1, THREE.RGBAFormat);
+toonGrad.minFilter = toonGrad.magFilter = THREE.NearestFilter;
+toonGrad.generateMipmaps = false;
+toonGrad.needsUpdate = true;
+
+const isDarkTheme = () => document.documentElement.classList.contains('dark');
+const getInkHex = () => isDarkTheme() ? 0xf5f3ea : 0x20211e;
+const outlineMats = [];
+const inkSwapMats = [];
+const textSprites = [];
+
+function makeOutlineMat() {
+    const mat = new THREE.MeshBasicMaterial({ color: getInkHex(), side: THREE.BackSide });
+    outlineMats.push(mat);
+    return mat;
+}
+function addHull(parent, geo, mat, sx = 1.05, sy = sx, sz = sx) {
+    const hull = new THREE.Mesh(geo, mat);
+    hull.scale.set(sx, sy, sz);
+    hull.userData.isOutline = true;
+    parent.add(hull);
+    return hull;
+}
+function toonMat(color) {
+    return new THREE.MeshToonMaterial({ color, gradientMap: toonGrad });
+}
+function syncTheme() {
+    const dark = isDarkTheme();
+    const bgHex = dark ? 0x20211e : 0xf5f3ea;
+    const inkHex = dark ? 0xf5f3ea : 0x20211e;
+    if (scene) {
+        scene.background = new THREE.Color(bgHex);
+        if (scene.fog) scene.fog.color.setHex(bgHex);
+    }
+    outlineMats.forEach(m => m.color.setHex(inkHex));
+    inkSwapMats.forEach(m => m.color.setHex(inkHex));
+    textSprites.forEach(sp => drawTextSpriteCanvas(sp.userData.canvas, sp.userData.text, sp.userData.accent));
+}
+
 // --- 初始化 ---
 function init() {
     container = document.getElementById('container');
     infoLevelText = document.getElementById('level-text');
     loadingElement = document.getElementById('loading');
 
-    // 場景（深藍黑分子攝影棚背景 + 輕微深度霧化）
+    // 場景（E-Ink 紙張／炭黑紙背景 + 輕微同色霧化）
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b1222);
-    scene.fog = new THREE.FogExp2(0x0b1222, 0.0065);
+    const bgHex = isDarkTheme() ? 0x20211e : 0xf5f3ea;
+    scene.background = new THREE.Color(bgHex);
+    scene.fog = new THREE.FogExp2(bgHex, 0.0055);
 
     // 相機（依 #container 實際尺寸計算，避免頂欄 38px 裁切）
     const sz = getContainerSize();
     camera = new THREE.PerspectiveCamera(75, sz.w / sz.h, 0.1, 1000);
     camera.position.z = 50; // 初始相機距離
 
-    // 渲染器（Retina DPR + ACESFilmic 色調映射 + sRGB 色彩空間安全相容）
+    // 渲染器（Retina DPR + NoToneMapping 保持精確 E-Ink 印刷色階）
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(sz.w, sz.h);
-    if ('ACESFilmicToneMapping' in THREE) {
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.12;
-    }
-    if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) {
-        renderer.outputColorSpace = THREE.SRGBColorSpace;
-    } else if ('outputEncoding' in renderer && THREE.sRGBEncoding) {
-        renderer.outputEncoding = THREE.sRGBEncoding;
-    }
+    renderer.toneMapping = THREE.NoToneMapping;
     container.appendChild(renderer.domElement);
 
-    // 三點分子攝影棚光源（柔和半球補光 + 暖白主光 + 冷青輪廓光）
-    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.68);
-    scene.add(hemiLight);
+    // 中性平行光＋環境光（移除霓虹冷色輪廓光）
+    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
 
-    const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.35);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 0.65);
     keyLight.position.set(14, 22, 18);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.95);
-    rimLight.position.set(-16, 10, -18);
-    scene.add(rimLight);
-
-    const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.35);
-    fillLight.position.set(-10, -14, 12);
+    const fillLight = new THREE.DirectionalLight(0xffffff, 0.25);
+    fillLight.position.set(-14, -10, -14);
     scene.add(fillLight);
 
     // 控制器
@@ -89,6 +118,8 @@ function init() {
     createChromosome();
     createNucleosomes();
     createDNA();
+    syncTheme();
+    new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
     // 初始隱藏非染色體層級
     dnaStructure.nucleosomes.group.visible = false;
@@ -111,47 +142,48 @@ function init() {
     animate();
 }
 
-// --- 創建高解析文字精靈標籤 (5' / 3' 等) ---
-function createTextSprite(text, color) {
-    const c = document.createElement('canvas');
-    c.width = 320; c.height = 128;
+// --- 創建高解析銳角紙本精靈標籤 (5' / 3' / 着絲點 / 端粒) ---
+function drawTextSpriteCanvas(c, text, accent) {
+    const dark = isDarkTheme();
     const g = c.getContext('2d');
-    g.font = 'bold 72px "Noto Sans TC", sans-serif';
+    g.clearRect(0, 0, c.width, c.height);
+    g.fillStyle = dark ? '#20211e' : '#f5f3ea';
+    g.fillRect(10, 12, c.width - 20, c.height - 24);
+    g.lineWidth = 6;
+    g.strokeStyle = accent || (dark ? '#f5f3ea' : '#20211e');
+    g.strokeRect(10, 12, c.width - 20, c.height - 24);
+    g.font = 'bold 64px "Public Sans", "Noto Sans TC", sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.shadowColor = 'rgba(2, 6, 23, 0.85)';
-    g.shadowBlur = 10;
-    g.fillStyle = color;
-    g.fillText(text, 160, 64);
+    g.fillStyle = dark ? '#f5f3ea' : '#20211e';
+    g.fillText(text, c.width / 2, c.height / 2 + 2);
+    if (c._tex) c._tex.needsUpdate = true;
+}
+
+function createTextSprite(text, accent) {
+    const c = document.createElement('canvas');
+    c.width = 320; c.height = 128;
     const tex = new THREE.CanvasTexture(c);
-    if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
-    else if ('encoding' in tex && THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+    c._tex = tex;
+    drawTextSpriteCanvas(c, text, accent);
     const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
     const sp = new THREE.Sprite(mat);
     sp.scale.set(0.75, 0.30, 1);
+    sp.userData = { canvas: c, text, accent };
+    textSprites.push(sp);
     return sp;
 }
 
 // --- 創建中期染色體 (兩條姊妹染色單體 + 着絲點 + 端粒) ---
 function createChromosome() {
     dnaStructure.chromosome.group = new THREE.Group();
+    const outlineMat = makeOutlineMat();
 
-    const chromatidMatA = new THREE.MeshPhysicalMaterial({
-        color: 0x3b82f6, emissive: 0x172554, emissiveIntensity: 0.24,
-        roughness: 0.3, metalness: 0.14, clearcoat: 0.38, clearcoatRoughness: 0.24
-    });
-    const chromatidMatB = new THREE.MeshPhysicalMaterial({
-        color: 0x60a5fa, emissive: 0x1e3a8a, emissiveIntensity: 0.24,
-        roughness: 0.3, metalness: 0.14, clearcoat: 0.38, clearcoatRoughness: 0.24
-    });
-    const centromereMat = new THREE.MeshPhysicalMaterial({
-        color: 0xa78bfa, emissive: 0x5b21b6, emissiveIntensity: 0.34,
-        roughness: 0.24, metalness: 0.28, clearcoat: 0.55, clearcoatRoughness: 0.18
-    });
-    const telomereMat = new THREE.MeshPhysicalMaterial({
-        color: 0xfb7185, emissive: 0x9f1239, emissiveIntensity: 0.34,
-        roughness: 0.26, metalness: 0.18, clearcoat: 0.48, clearcoatRoughness: 0.2
-    });
+    const chromatidMatA = toonMat(0xd8d5c8);
+    const chromatidMatB = toonMat(0xcbc8ba);
+    const centromereMat = toonMat(0x2b5c78);
+    const telomereMat = toonMat(0xb5453a);
+    const telCapGeo = new THREE.SphereGeometry(1.82, 24, 24);
 
     const height = dnaStructure.chromosome.length; // 50
     const halfH = height * 0.42;
@@ -167,12 +199,14 @@ function createChromosome() {
             pts.push(new THREE.Vector3(x, y, z));
         }
         const curve = new THREE.CatmullRomCurve3(pts);
-        const tubeGeo = new THREE.TubeGeometry(curve, 72, 1.65, 20, false);
-        dnaStructure.chromosome.group.add(new THREE.Mesh(tubeGeo, mat));
+        const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 72, 1.65, 20, false), mat);
+        tube.add(Object.assign(new THREE.Mesh(new THREE.TubeGeometry(curve, 72, 1.75, 20, false), outlineMat), { userData: { isOutline: true } }));
+        dnaStructure.chromosome.group.add(tube);
 
         [pts[0], pts[pts.length - 1]].forEach(tip => {
-            const cap = new THREE.Mesh(new THREE.SphereGeometry(1.82, 24, 24), telomereMat);
+            const cap = new THREE.Mesh(telCapGeo, telomereMat);
             cap.position.copy(tip);
+            addHull(cap, telCapGeo, outlineMat, 1.055);
             dnaStructure.chromosome.group.add(cap);
         });
         return curve;
@@ -185,14 +219,15 @@ function createChromosome() {
     const cenGeo = new THREE.TorusGeometry(2.0, 0.72, 20, 40);
     const cenMesh = new THREE.Mesh(cenGeo, centromereMat);
     cenMesh.rotation.y = Math.PI / 2;
+    cenMesh.add(Object.assign(new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.80, 20, 40), outlineMat), { userData: { isOutline: true } }));
     dnaStructure.chromosome.group.add(cenMesh);
 
-    const lblCen = createTextSprite('着絲點', '#ddd6fe');
+    const lblCen = createTextSprite('着絲點', '#2b5c78');
     lblCen.scale.set(9.5, 3.8, 1);
     lblCen.position.set(0, -1.5, 4.2);
     dnaStructure.chromosome.group.add(lblCen);
 
-    const lblTel = createTextSprite('端粒', '#fecdd3');
+    const lblTel = createTextSprite('端粒', '#b5453a');
     lblTel.scale.set(8.0, 3.2, 1);
     lblTel.position.set(9.2, halfH, 2.0);
     dnaStructure.chromosome.group.add(lblTel);
@@ -205,25 +240,11 @@ function createNucleosomes() {
     dnaStructure.nucleosomes.group = new THREE.Group();
     dnaStructure.nucleosomes.positions = [];
     dnaStructure.nucleosomes.items = [];
+    const outlineMat = makeOutlineMat();
 
-    const histoneSpecs = [
-        { color: 0xfacc15, emissive: 0x713f12 },
-        { color: 0xf59e0b, emissive: 0x78350f },
-        { color: 0x34d399, emissive: 0x064e3b },
-        { color: 0x10b981, emissive: 0x065f46 }
-    ]; // H2A, H2B, H3, H4 各兩份
-    const histoneMats = histoneSpecs.map(s => new THREE.MeshPhysicalMaterial({
-        color: s.color, emissive: s.emissive, emissiveIntensity: 0.16,
-        roughness: 0.32, metalness: 0.12, clearcoat: 0.32, clearcoatRoughness: 0.25
-    }));
-    const h1Mat = new THREE.MeshPhysicalMaterial({
-        color: 0xa78bfa, emissive: 0x4c1d95, emissiveIntensity: 0.24,
-        roughness: 0.28, metalness: 0.22, clearcoat: 0.45, clearcoatRoughness: 0.2
-    });
-    const dnaMaterial = new THREE.MeshPhysicalMaterial({
-        color: 0xf43f5e, emissive: 0x881337, emissiveIntensity: 0.24,
-        roughness: 0.3, metalness: 0.16, clearcoat: 0.4, clearcoatRoughness: 0.22
-    });
+    const histoneMats = [0xe6e4da, 0xd8d5c8, 0x9c9b92, 0xcbc8ba].map(toonMat); // H2A, H2B, H3, H4 各兩份
+    const h1Mat = toonMat(0x2b5c78);
+    const dnaMaterial = toonMat(0xb5453a);
     const subunitGeo = new THREE.SphereGeometry(0.46, 18, 16);
     const h1Geo = new THREE.CylinderGeometry(0.24, 0.24, 1.05, 14);
 
@@ -247,6 +268,7 @@ function createNucleosomes() {
                 const ang = (k / 4) * Math.PI * 2 + layer * (Math.PI / 4);
                 const sub = new THREE.Mesh(subunitGeo, histoneMats[k]);
                 sub.position.set(Math.cos(ang) * 0.48, yOff, Math.sin(ang) * 0.48);
+                addHull(sub, subunitGeo, outlineMat, 1.06);
                 nucleosome.add(sub);
             }
         }
@@ -254,6 +276,7 @@ function createNucleosomes() {
         const h1 = new THREE.Mesh(h1Geo, h1Mat);
         h1.position.set(Math.cos(dyadAngle) * 1.12, 0, Math.sin(dyadAngle) * 1.12);
         h1.rotation.y = -dyadAngle;
+        addHull(h1, h1Geo, outlineMat, 1.12, 1.03, 1.12);
         nucleosome.add(h1);
 
         const wrappingPoints = 18;
@@ -283,32 +306,24 @@ function createNucleosomes() {
     }
 
     const dnaCurve = new THREE.CatmullRomCurve3(dnaPoints);
-    const dnaGeometry = new THREE.TubeGeometry(dnaCurve, 420, 0.14, 12, false);
-    dnaStructure.nucleosomes.group.add(new THREE.Mesh(dnaGeometry, dnaMaterial));
+    const dnaTube = new THREE.Mesh(new THREE.TubeGeometry(dnaCurve, 420, 0.14, 12, false), dnaMaterial);
+    dnaTube.add(Object.assign(new THREE.Mesh(new THREE.TubeGeometry(dnaCurve, 420, 0.168, 12, false), outlineMat), { userData: { isOutline: true } }));
+    dnaStructure.nucleosomes.group.add(dnaTube);
     scene.add(dnaStructure.nucleosomes.group);
 }
 
 // --- 創建右手 B-DNA 雙股螺旋（具大溝/小溝、A–T/G–C 配色與 5'/3' 標籤） ---
 function createDNA() {
     dnaStructure.dna.group = new THREE.Group();
+    const outlineMat = makeOutlineMat();
 
-    const strandMaterial1 = new THREE.MeshPhysicalMaterial({
-        color: 0xf43f5e, emissive: 0x881337, emissiveIntensity: 0.24,
-        roughness: 0.28, metalness: 0.18, clearcoat: 0.48, clearcoatRoughness: 0.18
-    });
-    const strandMaterial2 = new THREE.MeshPhysicalMaterial({
-        color: 0x3b82f6, emissive: 0x1e3a8a, emissiveIntensity: 0.24,
-        roughness: 0.28, metalness: 0.18, clearcoat: 0.48, clearcoatRoughness: 0.18
-    });
+    const strandMaterial1 = toonMat(0xb5453a);
+    const strandMaterial2 = toonMat(0x2b5c78);
 
-    const BASE_COLORS = { A: 0xef4444, T: 0xf59e0b, G: 0x22c55e, C: 0x38bdf8 };
-    const BASE_EMISSIVE = { A: 0x7f1d1d, T: 0x78350f, G: 0x14532d, C: 0x0c4a6e };
+    const BASE_COLORS = { A: 0xb5453a, T: 0x9a6b16, G: 0x356e4d, C: 0x2b5c78 };
     const baseMaterials = {};
     Object.keys(BASE_COLORS).forEach(b => {
-        baseMaterials[b] = new THREE.MeshStandardMaterial({
-            color: BASE_COLORS[b], emissive: BASE_EMISSIVE[b], emissiveIntensity: 0.22,
-            roughness: 0.32, metalness: 0.14
-        });
+        baseMaterials[b] = toonMat(BASE_COLORS[b]);
     });
     const COMP = { A: 'T', T: 'A', G: 'C', C: 'G' };
     const HBONDS = { A: 2, T: 2, G: 3, C: 3 };
@@ -355,14 +370,15 @@ function createDNA() {
 
     const curve1 = new THREE.CatmullRomCurve3(points1);
     const curve2 = new THREE.CatmullRomCurve3(points2);
-    dnaStructure.dna.group.add(new THREE.Mesh(new THREE.TubeGeometry(curve1, totalSteps, tubeRadius, 14, false), strandMaterial1));
-    dnaStructure.dna.group.add(new THREE.Mesh(new THREE.TubeGeometry(curve2, totalSteps, tubeRadius, 14, false), strandMaterial2));
+    const s1 = new THREE.Mesh(new THREE.TubeGeometry(curve1, totalSteps, tubeRadius, 14, false), strandMaterial1);
+    s1.add(Object.assign(new THREE.Mesh(new THREE.TubeGeometry(curve1, totalSteps, tubeRadius * 1.18, 14, false), outlineMat), { userData: { isOutline: true } }));
+    const s2 = new THREE.Mesh(new THREE.TubeGeometry(curve2, totalSteps, tubeRadius, 14, false), strandMaterial2);
+    s2.add(Object.assign(new THREE.Mesh(new THREE.TubeGeometry(curve2, totalSteps, tubeRadius * 1.18, 14, false), outlineMat), { userData: { isOutline: true } }));
+    dnaStructure.dna.group.add(s1, s2);
 
-    const hBondMat = new THREE.MeshStandardMaterial({
-        color: 0xf0fdfa, emissive: 0x5eead4, emissiveIntensity: 0.85,
-        roughness: 0.2, metalness: 0.05
-    });
-    const hBeadGeo = new THREE.SphereGeometry(0.024, 10, 10);
+    const hBondMat = new THREE.MeshBasicMaterial({ color: getInkHex() });
+    inkSwapMats.push(hBondMat);
+    const hBeadGeo = new THREE.SphereGeometry(0.022, 10, 10);
 
     basePositions.forEach(pos => {
         const b1 = pos.b1;
@@ -372,20 +388,17 @@ function createDNA() {
         const dir = vec.clone().normalize();
         const halfLen = totalLen * 0.42;
 
-        const m1 = new THREE.Mesh(
-            new THREE.CylinderGeometry(baseRadius, baseRadius, halfLen, 12),
-            baseMaterials[b1]
-        );
+        const baseGeo = new THREE.CylinderGeometry(baseRadius, baseRadius, halfLen, 12);
+        const m1 = new THREE.Mesh(baseGeo, baseMaterials[b1]);
         m1.position.copy(pos.p1).addScaledVector(dir, halfLen * 0.5);
         m1.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+        addHull(m1, baseGeo, outlineMat, 1.24, 1.0, 1.24);
         dnaStructure.dna.group.add(m1);
 
-        const m2 = new THREE.Mesh(
-            new THREE.CylinderGeometry(baseRadius, baseRadius, halfLen, 12),
-            baseMaterials[b2]
-        );
+        const m2 = new THREE.Mesh(baseGeo, baseMaterials[b2]);
         m2.position.copy(pos.p2).addScaledVector(dir, -halfLen * 0.5);
         m2.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+        addHull(m2, baseGeo, outlineMat, 1.24, 1.0, 1.24);
         dnaStructure.dna.group.add(m2);
 
         // 氫鍵：A–T 兩條，G–C 三條（與鹼基對共平面排列）
@@ -400,13 +413,13 @@ function createDNA() {
         }
     });
 
-    const l5a = createTextSprite("5'", '#fda4af');
+    const l5a = createTextSprite("5'", '#b5453a');
     l5a.position.copy(points1[points1.length - 1]).add(new THREE.Vector3(0.32, 0.35, 0));
-    const l3a = createTextSprite("3'", '#fda4af');
+    const l3a = createTextSprite("3'", '#b5453a');
     l3a.position.copy(points1[0]).add(new THREE.Vector3(0.32, -0.35, 0));
-    const l3b = createTextSprite("3'", '#93c5fd');
+    const l3b = createTextSprite("3'", '#2b5c78');
     l3b.position.copy(points2[points2.length - 1]).add(new THREE.Vector3(-0.32, 0.35, 0));
-    const l5b = createTextSprite("5'", '#93c5fd');
+    const l5b = createTextSprite("5'", '#2b5c78');
     l5b.position.copy(points2[0]).add(new THREE.Vector3(-0.32, -0.35, 0));
     dnaStructure.dna.group.add(l5a, l3a, l3b, l5b);
 

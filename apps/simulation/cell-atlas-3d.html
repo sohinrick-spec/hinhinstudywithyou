@@ -9,106 +9,107 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;800&display=swap">
 <style>
-/* Layout: full-bleed WebGL specimen stage; index rail on the left, specimen card on the right; phones get a chip strip + bottom sheet */
+/* High-Purity E-Ink Engraving & Botanical Plate — full-bleed WebGL specimen stage */
 :root{
-  --bg-0:#060b15;
-  --bg-1:#13223a;
-  --panel:rgba(11,19,34,.84);
-  --panel-solid:#0e1729;
-  --line:rgba(150,182,228,.18);
-  --text:#e8eef8;
-  --muted:#9fb1ca;
-  --accent:#ffbf5a;
-  --display:"Noto Serif TC","Songti TC","PMingLiU",serif;
-  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
-  color-scheme:dark;
+  --bg-0:#f5f3ea;
+  --bg-1:#efede3;
+  --panel:#e6e4da;
+  --panel-solid:#f5f3ea;
+  --line:#bab9b0;
+  --text:#20211e;
+  --muted:#555750;
+  --accent:#20211e;
+  --display:"Public Sans","Noto Sans TC","PingFang HK",system-ui,sans-serif;
+  --body:"Public Sans","Noto Sans TC","PingFang HK",system-ui,sans-serif;
+  --mono:ui-monospace,"IBM Plex Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
 }
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;overflow:hidden;color:var(--text);font-family:var(--body);background-color:var(--bg-0);
-  background-image:radial-gradient(120% 90% at 58% 42%,var(--bg-1) 0%,var(--bg-0) 72%)}
+body{margin:0;overflow:hidden;color:var(--text);font-family:var(--body);background-color:var(--bg-0)}
 #app{position:relative;height:100%;overflow:hidden}
 #stage{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
 button{font:inherit;color:inherit}
-button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 
 .bar{position:absolute;top:12px;left:16px;right:16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;pointer-events:none;z-index:5}
 .bar>*{pointer-events:auto}
-.brand h1{margin:0;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.04em;text-wrap:balance}
-.brand p{margin:2px 0 0;font-size:12px;color:var(--muted);letter-spacing:.08em}
-.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
-.seg button{border:0;background:transparent;padding:6px 12px;border-radius:7px;cursor:pointer;font-size:13px;color:var(--muted)}
+.brand h1{margin:0;font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:.02em;text-wrap:balance}
+.brand p{margin:2px 0 0;font-size:12px;color:var(--muted);letter-spacing:.04em}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:0;padding:0}
+.seg button{border:0;border-right:1px solid var(--line);background:transparent;padding:6px 12px;border-radius:0;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text)}
+.seg button:last-child{border-right:0}
 .seg button.on{background:var(--text);color:var(--bg-0);font-weight:700}
-.tog,.plain{border:1px solid var(--line);background:var(--panel);padding:7px 11px;border-radius:9px;cursor:pointer;font-size:13px;color:var(--muted)}
-.tog[aria-pressed="true"]{color:var(--text);border-color:rgba(255,191,90,.55)}
-.tog[aria-pressed="true"]::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:6px;vertical-align:2px}
-.plain:hover,.tog:hover{color:var(--text)}
+.tog,.plain{border:1px solid var(--line);background:var(--panel);padding:6px 11px;border-radius:0;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text)}
+.tog[aria-pressed="true"]{background:var(--text);color:var(--bg-0);border-color:var(--text)}
+.plain:hover,.tog:hover{border-color:var(--text)}
 
-#index{position:absolute;left:16px;top:var(--chipTop,84px);bottom:46px;width:252px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 8px;z-index:4;backdrop-filter:blur(8px)}
-#index h3{margin:12px 8px 4px;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.14em}
+#index{position:absolute;left:16px;top:var(--chipTop,84px);bottom:46px;width:252px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:0;padding:10px 8px;z-index:4}
+#index h3{margin:12px 8px 4px;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.1em;border-bottom:1px solid var(--line);padding-bottom:2px}
 #index h3:first-child{margin-top:2px}
-.item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:transparent;padding:6px 8px;border-radius:8px;cursor:pointer}
-.item:hover{background:rgba(255,255,255,.06)}
-.item.on{background:rgba(255,191,90,.14);box-shadow:inset 0 0 0 1px rgba(255,191,90,.45)}
-.sw{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.08)}
+.item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:1px solid transparent;background:transparent;padding:5px 8px;border-radius:0;cursor:pointer;color:var(--text)}
+.item:hover{border-color:var(--line);background:var(--bg-1)}
+.item.on{background:var(--text);color:var(--bg-0);border-color:var(--text)}
+.item.on .en{color:var(--bg-1)}
+.sw{width:10px;height:10px;border-radius:0;flex:none;border:1px solid var(--text)}
+.item.on .sw{border-color:var(--bg-0)}
 .item .itxt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
-.item .nm{font-size:14px;min-width:0;overflow-wrap:anywhere}
-.item .en{font-family:var(--mono);font-size:11px;color:var(--muted);overflow-wrap:anywhere}
-#pathwayBar{position:absolute;left:calc(268px + (100% - 268px - 376px) / 2);bottom:38px;transform:translateX(-50%);z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:min(calc(100% - 268px - 376px - 24px),820px);padding:8px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.item .nm{font-size:13.5px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.item .en{font-family:var(--mono);font-size:10.5px;color:var(--muted);overflow-wrap:anywhere}
+#pathwayBar{position:absolute;left:calc(268px + (100% - 268px - 376px) / 2);bottom:38px;transform:translateX(-50%);z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:min(calc(100% - 268px - 376px - 24px),820px);padding:8px 10px;border-radius:0;background:var(--panel);border:1px solid var(--line)}
 #pathwayBar[hidden]{display:none!important}
 .pw-steps{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-.pw-step{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:4px 9px;font-size:12px;cursor:pointer;white-space:nowrap}
-.pw-step.on{background:var(--accent);color:#0b1322;border-color:var(--accent);font-weight:700}
-html:not(.dark) .pw-step.on{color:#fff}
-.pw-arrow{color:var(--muted);font-size:11px}
+.pw-step{border:1px solid var(--line);background:var(--bg-0);color:var(--text);border-radius:0;padding:4px 9px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pw-step.on{background:var(--text);color:var(--bg-0);border-color:var(--text);font-weight:700}
+.pw-arrow{color:var(--muted);font-size:11px;font-family:var(--mono)}
 .pw-note{width:100%;font-size:12px;color:var(--text);padding-top:2px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pw-nav{display:flex;gap:4px;flex-shrink:0}
-.pw-nav button{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:6px;padding:2px 8px;font-size:12px;cursor:pointer}
+.pw-nav button{border:1px solid var(--line);background:var(--bg-0);color:var(--text);border-radius:0;padding:2px 8px;font-size:12px;font-family:var(--mono);cursor:pointer}
 
-#card{position:absolute;right:16px;top:84px;width:360px;max-height:calc(100% - 130px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px 16px;z-index:4;backdrop-filter:blur(8px)}
-#card .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--muted);display:flex;align-items:center;gap:8px}
-#card h2{margin:6px 0 0;font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:.03em;line-height:1.25;text-wrap:balance}
-#card .en2{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:2px}
-#card .lead{font-size:15px;line-height:1.7;margin:12px 0 8px;font-weight:500}
-#card ul{margin:0;padding-left:18px;display:grid;gap:7px}
-#card li{font-size:14px;line-height:1.7;color:#d2dceb}
-#card .pres{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted)}
-.chip b{color:var(--text);font-weight:500;margin-left:4px}
-.chip.no b{color:#ff9d8a}
-#card .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-#card .src{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.6}
-#card a{color:#9fd0ff}
-.scale{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin:12px 0 4px;font-size:13px}
-.scale .bar2{height:6px;border-radius:3px}
-.scale .num{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-table.cmp{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+#card{position:absolute;right:16px;top:84px;width:360px;max-height:calc(100% - 130px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:0;padding:16px 18px 14px;z-index:4}
+#card .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--muted);display:flex;align-items:center;gap:8px;font-weight:700}
+#card h2{margin:6px 0 0;font-family:var(--display);font-weight:800;font-size:25px;letter-spacing:.02em;line-height:1.25;text-wrap:balance}
+#card .en2{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:2px}
+#card .lead{font-size:14.5px;line-height:1.65;margin:11px 0 8px;font-weight:600}
+#card ul{margin:0;padding-left:18px;display:grid;gap:6px}
+#card li{font-size:13.5px;line-height:1.65;color:var(--text)}
+#card .pres{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:0;padding:3px 9px;background:var(--bg-0);color:var(--muted)}
+.chip b{color:var(--text);font-weight:700;margin-left:4px}
+.chip.no b{color:#b5453a}
+#card .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+#card .src{margin-top:12px;padding-top:9px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);line-height:1.6}
+#card a{color:#2b5c78}
+.scale{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin:10px 0 4px;font-size:12.5px}
+.scale .bar2{height:6px;border-radius:0;border:1px solid var(--text)}
+.scale .num{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+table.cmp{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
 table.cmp th,table.cmp td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
-table.cmp th{font-weight:500;color:var(--muted);font-size:12px}
-table.cmp td.y{color:#a7f0b7}
-table.cmp td.n{color:#ff9d8a}
-.sub{font-size:13px;font-weight:700;margin:16px 0 4px;letter-spacing:.06em}
+table.cmp th{font-weight:700;color:var(--muted);font-size:11.5px;font-family:var(--mono)}
+table.cmp td.y{color:#356e4d;font-weight:700}
+table.cmp td.n{color:#b5453a;font-weight:700}
+.sub{font-size:12.5px;font-weight:700;margin:14px 0 4px;letter-spacing:.05em}
 #cardToggle{display:none}
 
 #labels{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
-.lbl{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;font-size:12px;padding:3px 9px 3px 7px;border-radius:999px;background:rgba(8,14,26,.72);border:1px solid var(--c);display:flex;align-items:center;gap:6px;color:var(--text);will-change:transform}
-.lbl::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
-.lbl.hot{background:rgba(8,14,26,.92);box-shadow:0 0 0 3px rgba(255,191,90,.25)}
-#tip{position:absolute;z-index:6;pointer-events:none;background:var(--panel-solid);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12.5px;white-space:nowrap}
-#tip small{font-family:var(--mono);color:var(--muted);margin-left:6px}
-.hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);margin:0;font-size:12px;color:var(--muted);letter-spacing:.06em;z-index:2;white-space:nowrap}
-#loading{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:var(--muted);letter-spacing:.1em;z-index:8;background:var(--bg-0)}
+.lbl{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;font-family:var(--mono);font-size:11px;font-weight:700;padding:3px 8px 3px 6px;border-radius:0;background:var(--bg-0);border:1px solid var(--text);display:flex;align-items:center;gap:6px;color:var(--text);will-change:transform}
+.lbl::before{content:"";width:7px;height:7px;border-radius:0;background:var(--c);border:1px solid var(--text)}
+.lbl.hot{background:var(--text);color:var(--bg-0)}
+.lbl.hot::before{border-color:var(--bg-0)}
+#tip{position:absolute;z-index:6;pointer-events:none;background:var(--text);color:var(--bg-0);border:1px solid var(--text);border-radius:0;padding:5px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+#tip small{font-family:var(--mono);color:var(--bg-1);margin-left:6px}
+.hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);margin:0;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.04em;z-index:2;white-space:nowrap}
+#loading{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-size:14px;color:var(--text);letter-spacing:.1em;z-index:8;background:var(--bg-0)}
 
 @media (max-width:1199px){
-  #index{left:0;right:0;bottom:auto;width:auto;top:var(--chipTop,74px);border:0;background:transparent;backdrop-filter:none;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:2px 16px 6px;border-radius:0;scrollbar-width:none}
+  #index{left:0;right:0;bottom:auto;width:auto;top:var(--chipTop,74px);border:0;background:transparent;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:2px 16px 6px;border-radius:0;scrollbar-width:none}
   #index::-webkit-scrollbar{display:none}
   #index h3{display:none}
-  .item{width:auto;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 11px 5px 9px}
-  .item:hover{background:var(--panel-solid)}
+  .item{width:auto;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:0;padding:5px 11px 5px 9px}
+  .item:hover{background:var(--bg-1)}
   .item .en{display:none}
-  .item .nm{font-size:13px;white-space:nowrap}
+  .item .nm{font-size:12.5px;white-space:nowrap}
   #card{top:calc(var(--chipTop,74px) + 48px);width:330px;max-height:calc(100% - var(--chipTop,74px) - 96px)}
   #pathwayBar{left:calc((100% - 346px) / 2);max-width:calc(100% - 346px - 24px)}
 }
@@ -121,10 +122,10 @@ table.cmp td.n{color:#ff9d8a}
   #pathwayBar{left:12px;right:12px;transform:none;max-width:none;bottom:calc(20px + var(--cardH,0px))}
   #card.min{max-height:none}
   #card.min .body{display:none}
-  #card h2{font-size:22px}
+  #card h2{font-size:21px}
   #cardToggle{display:block;position:absolute;right:10px;top:10px}
   .hint{display:none}
-  .lbl{font-size:12px}
+  .lbl{font-size:11px}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
@@ -132,42 +133,19 @@ table.cmp td.n{color:#ff9d8a}
 <script defer src="../../src/ui-theme.js"></script>
 <link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 <style>
-html:not(.dark) {
-  color-scheme:light;
-  --bg-0:#f3f7f8; --bg-1:#d5e6ee; --panel:rgba(255,255,255,.80);
-  --panel-solid:#fff; --line:rgba(19,65,78,.16); --text:#142d35; --muted:#435e68; --accent:#965400;
+html.dark {
+  color-scheme:dark;
+  --bg-0:#20211e; --bg-1:#1a1b18; --panel:#32332e; --panel-solid:#20211e;
+  --line:#696a63; --text:#f5f3ea; --muted:#cecdc5; --accent:#f5f3ea;
 }
-html:not(.dark) .lbl {
-  background:rgba(255,255,255,.88); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-  box-shadow:0 4px 12px rgba(15,45,58,.12);
+html.dark .chip.no b, html.dark table.cmp td.n { color:#e07a6f }
+html.dark table.cmp td.y { color:#7ec49a }
+html.dark #card a { color:#7fb2cf }
+html.dark .seg button.on, html.dark .tog[aria-pressed="true"], html.dark .pw-step.on, html.dark .item.on, html.dark .lbl.hot {
+  background:#f5f3ea; color:#20211e; border-color:#f5f3ea;
 }
-html:not(.dark) .lbl.hot { background:rgba(255,244,218,.96) }
-html:not(.dark) #card li { color:#274353 }
-html:not(.dark) #card a { color:#165c97 }
-html:not(.dark) :is(.chip.no b,table.cmp td.n) { color:#a63831 }
-html:not(.dark) table.cmp td.y { color:#14653b }
-html:not(.dark) .item:hover { background:rgba(15,118,110,.08) }
-html:not(.dark) :is(#index,#card,#pathwayBar,.seg,.tog,.plain,#tip) {
-  backdrop-filter:blur(16px) saturate(1.35); -webkit-backdrop-filter:blur(16px) saturate(1.35);
-  box-shadow:0 12px 32px rgba(15,45,58,.11),0 2px 6px rgba(15,45,58,.05),inset 0 1px 0 rgba(255,255,255,.78);
-}
-html.dark { --panel:rgba(10,18,32,.78); --line:rgba(148,192,232,.22); --text:#eef4fc; --muted:#b8c8dd; --accent:#ffbf5a }
-html.dark #card li { color:#e2ebf6 }
-html.dark .seg button.on { background:#eef4fc; color:#060b15 }
-html.dark :is(#index,#card,#pathwayBar,.seg,.tog,.plain,#tip) {
-  backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4);
-  box-shadow:0 14px 36px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08);
-}
-html.dark .lbl {
-  background:rgba(8,15,28,.82); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-  box-shadow:0 4px 14px rgba(0,0,0,.38);
-}
-:is(.item,.pw-step,.pw-nav button,.seg button,.tog,.plain) {
-  transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .14s ease;
-}
-#pathwayBar { padding:9px 12px; gap:7px; border-radius:14px }
-.pw-step:hover:not(.on) { border-color:var(--accent); color:var(--text) }
-.pw-nav button:hover { border-color:var(--accent); color:var(--accent) }
+.pw-step:hover:not(.on) { border-color:var(--text) }
+.pw-nav button:hover { border-color:var(--text) }
 #stage { max-inline-size:none }
 .bar { padding-inline-end:0 }
 html.has-hinhin-sim-bar .bar { padding-inline-end:0 }
@@ -2491,107 +2469,107 @@ const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: r
 const SRC = '<a href="https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells" target="_blank" rel="noopener">OpenStax Biology 2e 4.3</a>、<a href="https://openstax.org/books/biology-2e/pages/4-4-the-endomembrane-system-and-proteins" target="_blank" rel="noopener">4.4</a>、<a href="https://openstax.org/books/biology-2e/pages/4-5-the-cytoskeleton" target="_blank" rel="noopener">4.5</a>';
 
 const DATA = {
-  membrane:{n:"細胞膜",en:"Plasma membrane",c:"#f4a6b8",g:"邊界與基質",a:"有",p:"有",
+  membrane:{n:"細胞膜",en:"Plasma membrane",c:"#b5453a",g:"邊界與基質",a:"有",p:"有",
     lead:"細胞的邊界，決定什麼能進、什麼能出。",
     pts:["由磷脂雙層構成。打開剖面，可以看到切口上兩層排列整齊的磷脂：黃色的頭朝向兩側的水，淡色的尾藏在中間。",
       "膜上嵌著各種蛋白質（模型中的膠囊與環狀通道），有些外側還接著醣鏈；膜中也含有膽固醇。",
       "有機分子、離子、水與氧氣經由細胞膜進入細胞；二氧化碳、氨等廢物也從這裡離開。"]},
-  cytoplasm:{n:"細胞質",en:"Cytoplasm",c:"#9cc6ff",g:"邊界與基質",a:"有",p:"有",
+  cytoplasm:{n:"細胞質",en:"Cytoplasm",c:"#9c9b92",g:"邊界與基質",a:"有",p:"有",
     lead:"細胞膜與核膜之間的整個區域，細胞器都懸浮在其中。",
     pts:["由膠狀的細胞質液、細胞骨架與各種細胞器組成。",
       "模型中漂浮的細小光點代表細胞質液裡的分子（示意）。"]},
-  wall:{n:"細胞壁",en:"Cell wall",c:"#9ccc7c",g:"邊界與基質",a:"沒有",p:"有",
+  wall:{n:"細胞壁",en:"Cell wall",c:"#356e4d",g:"邊界與基質",a:"沒有",p:"有",
     lead:"細胞膜外堅硬的外殼，保護、支撐細胞並維持形狀。",
     pts:["植物細胞壁的主要成分是纖維素，一種由葡萄糖連成的多醣。",
       "細菌、真菌和部分原生生物也有細胞壁，但成分不同，例如細菌的細胞壁主要是肽聚糖。",
       "模型外層表面的細紋代表纖維素纖維（示意）；剖面上的綠色厚帶就是細胞壁的厚度。"]},
-  nucleus:{n:"細胞核",en:"Nucleus",c:"#9c86f5",g:"細胞核",a:"有",p:"有",
+  nucleus:{n:"細胞核",en:"Nucleus",c:"#2b5c78",g:"細胞核",a:"有",p:"有",
     lead:"細胞的控制中心：保存 DNA，指揮核糖體與蛋白質的合成。",
     pts:["外圍是核膜，由內、外兩層膜組成，每一層都是磷脂雙層。剖面上可以看到兩條平行的膜。",
       "核膜的外膜和內質網的膜相連，模型中藍色的內質網膜片就緊貼在細胞核外。",
       "核膜裡面是半固態的核質，含有染色質和核仁。"]},
-  pore:{n:"核孔",en:"Nuclear pore",c:"#e4dcff",g:"細胞核",a:"有",p:"有",
+  pore:{n:"核孔",en:"Nuclear pore",c:"#d8d5c8",g:"細胞核",a:"有",p:"有",
     lead:"核膜上的通道，控制離子、分子與 RNA 在核質和細胞質之間進出。",
     pts:["核膜表面一圈圈的環狀結構，每一個都是核孔。",
       "核仁組裝好的核糖體次單元，就是穿過核孔送到細胞質。"]},
-  nucleolus:{n:"核仁",en:"Nucleolus",c:"#c23c74",g:"細胞核",a:"有",p:"有",
+  nucleolus:{n:"核仁",en:"Nucleolus",c:"#b5453a",g:"細胞核",a:"有",p:"有",
     lead:"細胞核內顏色較深的區域，負責組裝核糖體次單元。",
     pts:["核仁是染色質聚集的區域，rRNA 在這裡和蛋白質結合，組成核糖體的大、小次單元。",
       "次單元經由核孔離開細胞核，到細胞質中才組合成完整的核糖體。模型把核仁和核糖體都用莓紅色系，方便連起來記。"]},
-  chromatin:{n:"染色質",en:"Chromatin",c:"#f0a0dc",g:"細胞核",a:"有",p:"有",
+  chromatin:{n:"染色質",en:"Chromatin",c:"#4a4b45",g:"細胞核",a:"有",p:"有",
     lead:"由 DNA 和蛋白質組成，平時鬆散地分布在核質中。",
     pts:["細胞準備分裂時，染色質會濃縮成看得清楚的染色體。",
       "真核細胞的染色體是線狀的。人類體細胞有 46 條染色體，果蠅有 8 條。",
       "模型中纏繞的粉紅細絲是染色質，貼近核膜的深色團塊表示較緊密的染色質（示意）。"]},
-  ribosome:{n:"核糖體",en:"Ribosome",c:"#e0558a",g:"蛋白質生產與運輸",a:"有",p:"有",
+  ribosome:{n:"核糖體",en:"Ribosome",c:"#4a4b45",g:"蛋白質生產與運輸",a:"有",p:"有",
     lead:"合成蛋白質的地方。",
     pts:["由 RNA 與蛋白質組成，分成大、小兩個次單元（模型中每顆核糖體都是一大一小兩顆球）。",
       "有的游離在細胞質中，有的好幾顆串在一起（多核糖體），有的附著在粗面內質網或核膜外膜朝向細胞質的一側（不會附著在細胞膜上）。",
       "粗面內質網表面的顆粒感，就是附著在上面的核糖體。"]},
-  roughER:{n:"粗面內質網",en:"Rough ER",c:"#4f9be8",g:"蛋白質生產與運輸",a:"有",p:"有",also:["ribosome"],
+  roughER:{n:"粗面內質網",en:"Rough ER",c:"#2b5c78",g:"蛋白質生產與運輸",a:"有",p:"有",also:["ribosome"],
     lead:"表面布滿核糖體，負責摺疊、修飾剛合成的蛋白質。",
     pts:["內質網是一套互相連通的膜囊與管道，內部空間稱為內腔，膜和核膜相連。",
       "核糖體合成的蛋白質進入內腔後被修飾，之後送進膜裡或分泌到細胞外。",
       "粗面內質網也會合成磷脂。大量分泌蛋白質的細胞（例如肝細胞）粗面內質網特別多。"]},
-  smoothER:{n:"光面內質網",en:"Smooth ER",c:"#6fd6c4",g:"蛋白質生產與運輸",a:"有",p:"有",
+  smoothER:{n:"光面內質網",en:"Smooth ER",c:"#cbc8ba",g:"蛋白質生產與運輸",a:"有",p:"有",
     lead:"表面幾乎沒有核糖體，負責合成脂質、解毒和儲存鈣離子。",
     pts:["合成醣類、脂質和類固醇激素。",
       "分解藥物與毒物，進行解毒。",
       "儲存鈣離子。肌肉細胞裡的光面內質網稱為肌質網，儲存肌肉收縮需要的鈣離子。"]},
-  golgi:{n:"高爾基體",en:"Golgi apparatus",c:"#f6b24a",g:"蛋白質生產與運輸",a:"有",p:"有",also:["vesicle"],
+  golgi:{n:"高爾基體",en:"Golgi apparatus",c:"#9a6b16",g:"蛋白質生產與運輸",a:"有",p:"有",also:["vesicle"],
     lead:"細胞的物流中心：分類、標記、包裝並運送蛋白質與脂質。",
     pts:["由一疊扁平的膜囊組成。",
       "靠近內質網的一面稱為順面，接收運輸囊泡；另一面稱為反面，送出包裝好的分泌囊泡。模型中顏色由淺黃（順面）漸變到橘（反面）。",
       "加工方式包括接上短的醣鏈、加上磷酸基當作標籤。植物細胞的高爾基體還會合成一部分細胞壁的多醣。"]},
-  vesicle:{n:"囊泡",en:"Vesicle",c:"#ffcf70",g:"蛋白質生產與運輸",a:"有",p:"有",
+  vesicle:{n:"囊泡",en:"Vesicle",c:"#9a6b16",g:"蛋白質生產與運輸",a:"有",p:"有",
     lead:"在細胞器之間運送物質的小膜囊。",
     pts:["囊泡的膜可以和其他膜融合，把內容物送進細胞器，或釋放到細胞外。",
       "模型中移動的金色小球正在演示運輸路線：內質網 → 高爾基體順面，高爾基體反面 → 細胞膜。"]},
-  mito:{n:"線粒體",en:"Mitochondrion",c:"#ff8a5c",g:"能量轉換",a:"有",p:"有",
+  mito:{n:"線粒體",en:"Mitochondrion",c:"#b5453a",g:"能量轉換",a:"有",p:"有",
     lead:"進行細胞呼吸，製造細胞能使用的 ATP。",
     pts:["有內、外兩層膜。內膜向內摺疊形成皺褶（嵴），內膜包圍的空間稱為基質。",
       "細胞呼吸消耗氧氣、產生二氧化碳，ATP 主要在內膜上合成。",
       "線粒體有自己的 DNA 和核糖體，模型中的深色小環代表線粒體 DNA。",
       "需要大量能量的肌肉細胞，線粒體特別多。"]},
-  chloro:{n:"葉綠體",en:"Chloroplast",c:"#3fae55",g:"能量轉換",a:"沒有",p:"有",
+  chloro:{n:"葉綠體",en:"Chloroplast",c:"#356e4d",g:"能量轉換",a:"沒有",p:"有",
     lead:"進行光合作用，把光能轉成儲存在醣類裡的化學能。",
     pts:["有內、外兩層膜。內膜裡有許多扁平的膜囊，稱為類囊體，一疊一疊堆成基粒。",
       "類囊體膜上有葉綠素，進行光反應；包圍類囊體的液體稱為基質，醣類在這裡合成。",
       "和線粒體一樣，葉綠體也有自己的 DNA 和核糖體。",
       "模型中的葉綠體會繞著中央液泡緩慢移動，示意植物細胞的細胞質流動。"]},
-  vacuole:{n:"中央液泡",en:"Central vacuole",c:"#8fd3ff",g:"分解與儲存",a:"無大型中央液泡",p:"有",
+  vacuole:{n:"中央液泡",en:"Central vacuole",c:"#2b5c78",g:"分解與儲存",a:"無大型中央液泡",p:"有",
     lead:"成熟植物細胞裡最大的構造，占了細胞大部分的體積。",
     pts:["充滿細胞液，調節細胞內的水分與水勢，並提供膨壓支撐細胞。",
       "缺水時中央液泡縮小，植物就會萎凋。",
       "液泡內的酵素也能分解大分子，在植物細胞中承擔類似溶酶體的工作。",
       "註：動物細胞也可有細小而暫時的液泡（如食物泡），但不會有成熟植物細胞那樣的大型中央液泡。"]},
-  lysosome:{n:"溶酶體",en:"Lysosome",c:"#3ccf9c",g:"分解與儲存",a:"有",p:"通常沒有",
+  lysosome:{n:"溶酶體",en:"Lysosome",c:"#356e4d",g:"分解與儲存",a:"有",p:"通常沒有",
     lead:"動物細胞的回收處理站，分解大分子和老舊細胞器。",
     pts:["內含水解酶，可分解蛋白質、多醣、脂質、核酸，甚至衰老的細胞器。",
       "這些酵素要在比細胞質更酸的環境才能作用，所以溶酶體內部比較酸。",
       "巨噬細胞吞入細菌後，就由溶酶體把它摧毀。",
       "植物細胞通常沒有獨立的溶酶體，分解工作由液泡負責。"]},
-  peroxisome:{n:"過氧化物酶體",en:"Peroxisome",c:"#b7e35a",g:"分解與儲存",a:"有",p:"有",
+  peroxisome:{n:"過氧化物酶體",en:"Peroxisome",c:"#9a6b16",g:"分解與儲存",a:"有",p:"有",
     lead:"單層膜的小圓細胞器，負責氧化分解與解毒。",
     pts:["進行氧化反應，分解脂肪酸和胺基酸，也能分解毒物；肝細胞的過氧化物酶體會協助分解酒精。",
       "反應會產生過氧化氫（H₂O₂），再由酵素分解成水和氧氣。"]},
-  microtubule:{n:"微管",en:"Microtubule",c:"#9be37a",g:"細胞骨架與分裂",a:"有",p:"有",
+  microtubule:{n:"微管",en:"Microtubule",c:"#356e4d",g:"細胞骨架與分裂",a:"有",p:"有",
     lead:"細胞骨架中最粗的纖維，是一根根中空的管子。",
     pts:["直徑約 25 nm，管壁由 α 和 β 微管蛋白組成的二聚體聚合而成。",
       "能抵抗壓縮、維持細胞形狀，也是囊泡移動的軌道。",
       "細胞分裂時負責把複製好的染色體拉開；纖毛、鞭毛（9＋2 排列）和中心粒也是由微管構成。"]},
-  actin:{n:"微絲",en:"Microfilament (actin)",c:"#ff5d73",g:"細胞骨架與分裂",a:"有",p:"有",
+  actin:{n:"微絲",en:"Microfilament (actin)",c:"#b5453a",g:"細胞骨架與分裂",a:"有",p:"有",
     lead:"細胞骨架中最細的纖維，又稱肌動蛋白絲。",
     pts:["直徑約 7 nm，由兩股球狀的肌動蛋白交纏而成。",
       "能快速組裝和拆解，讓細胞改變形狀、移動。",
       "和肌凝蛋白一起作用，帶動肌肉收縮和細胞質流動。",
       "模型中緊貼細胞膜內側的紅色短纖維，就是微絲交織成的網。"]},
-  ifil:{n:"中間纖維",en:"Intermediate filament",c:"#6ea8ff",g:"細胞骨架與分裂",a:"有",p:"—",
+  ifil:{n:"中間纖維",en:"Intermediate filament",c:"#2b5c78",g:"細胞骨架與分裂",a:"有",p:"—",
     lead:"粗細介於微絲和微管之間，像細胞內的鋼索。",
     pts:["直徑約 10 nm（8–10 nm），由好幾股纖維狀蛋白交纏而成，角蛋白就是一例。",
       "不參與運動，主要承受拉力、維持細胞形狀，並把細胞核和其他細胞器固定在位置上。",
       "模型中從細胞核延伸到細胞膜的藍色波浪細絲就是中間纖維。"]},
-  centrosome:{n:"中心體",en:"Centrosome",c:"#fff08a",g:"細胞骨架與分裂",a:"有",p:"沒有",
+  centrosome:{n:"中心體",en:"Centrosome",c:"#9a6b16",g:"細胞骨架與分裂",a:"有",p:"沒有",
     lead:"動物細胞的微管組織中心，位在細胞核附近。",
     pts:["由兩個互相垂直的中心粒組成，每個中心粒是 9 組三聯微管排成的圓筒。",
       "細胞分裂前中心體會複製，可能協助把複製好的染色體拉開，但它的確切角色仍不清楚。",
@@ -2616,9 +2594,37 @@ function xform(g,pos,quat,sc){
   g.applyMatrix4(new T.Matrix4().compose(pos||new V(), quat||new Q(), s)); return g;
 }
 const qFrom = (d, from) => new Q().setFromUnitVectors(from||UP, d.clone().normalize());
-function std(c,o){return new T.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:0},o||{}));}
-function phys(c,o){return new T.MeshPhysicalMaterial(Object.assign({color:c,roughness:.3,metalness:0,clearcoat:.7,clearcoatRoughness:.35},o||{}));}
-function glass(c,op,o){return phys(c,Object.assign({transparent:true,opacity:op,depthWrite:false,side:T.DoubleSide},o||{}));}
+/* High-Purity E-Ink 3-step toon gradient + theme-synced ink outline pool */
+const toonData = new Uint8Array([148,148,148,255, 212,212,212,255, 255,255,255,255]);
+const toonGrad = new T.DataTexture(toonData, 3, 1, T.RGBAFormat);
+toonGrad.minFilter = toonGrad.magFilter = T.NearestFilter;
+toonGrad.generateMipmaps = false;
+toonGrad.needsUpdate = true;
+const isDarkTheme = () => document.documentElement.classList.contains("dark");
+const inkHex = () => isDarkTheme() ? 0xf5f3ea : 0x20211e;
+const outlineMats = [], cytoPointMats = [];
+function makeLineOutlineMat(o){
+  const m = new T.LineBasicMaterial(Object.assign({color:inkHex()},o||{}));
+  outlineMats.push(m); return m;
+}
+function makeHullOutlineMat(o){
+  const m = new T.MeshBasicMaterial(Object.assign({color:inkHex(),side:T.BackSide},o||{}));
+  outlineMats.push(m); return m;
+}
+function mkMat(c,o){
+  const opts = o || {};
+  const p = {color:c, gradientMap:toonGrad};
+  if(opts.side!==undefined) p.side=opts.side;
+  if(opts.transparent!==undefined) p.transparent=opts.transparent;
+  if(opts.opacity!==undefined) p.opacity=opts.opacity;
+  if(opts.depthWrite!==undefined) p.depthWrite=opts.depthWrite;
+  if(opts.emissive!==undefined) p.emissive=opts.emissive;
+  if(opts.flatShading!==undefined) p.flatShading=opts.flatShading;
+  return new T.MeshToonMaterial(p);
+}
+function std(c,o){return mkMat(c,o);}
+function phys(c,o){return mkMat(c,o);}
+function glass(c,op,o){return mkMat(c,Object.assign({transparent:true,opacity:op,depthWrite:false,side:T.DoubleSide},o||{}));}
 function fib(i,n){const y=1-2*(i+.5)/n, r=Math.sqrt(1-y*y), th=i*2.399963229728653;return new V(Math.cos(th)*r,y,Math.sin(th)*r);}
 function makeShell(shape,off,w,h){
   const g=new T.SphereGeometry(1,w||160,h||110), a=g.attributes.position, v=new V();
@@ -2647,23 +2653,32 @@ function rimRibbon(shape,rIn,rOut){
 
 /* ------------------------------------------------------------------ renderer */
 const app=document.getElementById("app"), canvas=document.getElementById("stage");
-const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
+const renderer=new T.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.toneMapping=T.NoToneMapping;
 renderer.localClippingEnabled=true;
-renderer.setClearColor(0x000000,0);
 const scene=new T.Scene();
-scene.fog=new T.Fog(0x0a1424,40,110);
-function syncFogColor(){scene.fog.color.setHex(document.documentElement.classList.contains("dark")?0x0a1424:0xd5e6ee);}
-syncFogColor();
-new MutationObserver(syncFogColor).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+const initBg=isDarkTheme()?0x20211e:0xf5f3ea;
+scene.background=new T.Color(initBg);
+scene.fog=new T.Fog(initBg,42,115);
+renderer.setClearColor(initBg,1);
+function syncTheme(){
+  const dark=isDarkTheme(), bg=dark?0x20211e:0xf5f3ea, ink=dark?0xf5f3ea:0x20211e;
+  scene.background.setHex(bg);
+  scene.fog.color.setHex(bg);
+  renderer.setClearColor(bg,1);
+  outlineMats.forEach(m=>m.color.setHex(ink));
+  cytoPointMats.forEach(m=>m.color.setHex(dark?0xcecdc5:0x555750));
+}
+syncTheme();
+new MutationObserver(syncTheme).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
 const camera=new T.PerspectiveCamera(40,1,.1,400);
 const controls=new T.OrbitControls(camera,canvas);
 controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=1.6;controls.maxDistance=90;
 controls.autoRotate=!reduceMotion;controls.autoRotateSpeed=.35;controls.enablePan=true;
-scene.add(new T.HemisphereLight(0xd6e6ff,0x2b1a35,.85));
-const keyL=new T.DirectionalLight(0xfff0dd,1.05);keyL.position.set(16,26,18);scene.add(keyL);
-const rimL=new T.DirectionalLight(0x86b9ff,.65);rimL.position.set(-22,-6,-16);scene.add(rimL);
-const coreL=new T.PointLight(0xffd2b4,.55,40);scene.add(coreL);
+scene.add(new T.AmbientLight(0xffffff,.74));
+const keyL=new T.DirectionalLight(0xffffff,.62);keyL.position.set(16,26,18);scene.add(keyL);
+const fillL=new T.DirectionalLight(0xffffff,.24);fillL.position.set(-18,-10,-16);scene.add(fillL);
 
 const cellPlanes=[new T.Plane(new V(-1,0,0),0),new T.Plane(new V(0,0,-1),0)];
 
@@ -2709,21 +2724,23 @@ function buildCell(type){
 
   /* ---- plasma membrane: two leaflets + proteins + cut-face lipids */
   const memG=new T.Group();
-  add("membrane",new T.Mesh(makeShell(shape,0,190,130),clip(glass(hex("membrane"),.25,{roughness:.25,clearcoat:1}),cellPlanes)),memG);
-  const memIn=new T.Mesh(makeShell(shape,-.3,150,100),clip(glass(0xe07f9b,.16),cellPlanes));memIn.userData.nopick=true;
+  const memGeo=makeShell(shape,0,190,130);
+  add("membrane",new T.Mesh(memGeo,clip(glass(hex("membrane"),.24),cellPlanes)),memG);
+  add("membrane",new T.LineSegments(new T.EdgesGeometry(memGeo,16),clip(makeLineOutlineMat({transparent:true,opacity:.2}),cellPlanes)),memG,true);
+  const memIn=new T.Mesh(makeShell(shape,-.3,150,100),clip(glass(0xd8d5c8,.16),cellPlanes));memIn.userData.nopick=true;
   add("membrane",memIn,memG);
   root.add(memG);
   {
     const nP=plant?240:320, prot=new T.InstancedMesh(new T.CapsuleGeometry(.15,.36,4,10),clip(std(0xffffff,{roughness:.45}),cellPlanes),nP);
-    const pal=[0xf6c28b,0x9ad0f5,0xc9a7ff,0xff9fb2,0x8fe3c8].map(c=>new T.Color(c));
-    const nC2=plant?70:90, chan=new T.InstancedMesh(new T.TorusGeometry(.13,.07,8,18),clip(std(0x5fd1c6,{roughness:.4}),cellPlanes),nC2);
+    const pal=[0xd8d5c8,0x2b5c78,0x9a6b16,0xb5453a,0x356e4d].map(c=>new T.Color(c));
+    const nC2=plant?70:90, chan=new T.InstancedMesh(new T.TorusGeometry(.13,.07,8,18),clip(std(0x356e4d),cellPlanes),nC2);
     const sug=[];
     for(let i=0;i<nP;i++){const d=randDir(),r=shape(d)-.15;
       m4.compose(d.clone().multiplyScalar(r),qFrom(d).multiply(new Q().setFromAxisAngle(UP,rr(0,TAU))),new V(1,rr(.8,1.35),1));
       prot.setMatrixAt(i,m4);prot.setColorAt(i,pal[i%5]);
       if(i%3===0){const t=new V().crossVectors(d,randDir()).normalize();for(let j=0;j<3;j++)sug.push(d.clone().multiplyScalar(r+.32+j*.12).add(t.clone().multiplyScalar(rr(-.06,.06)+j*.04)));}}
     for(let i=0;i<nC2;i++){const d=randDir(),r=shape(d)-.15;m4.compose(d.clone().multiplyScalar(r),qFrom(d,ZA),new V(1,1,2.3));chan.setMatrixAt(i,m4);}
-    const sg=new T.InstancedMesh(new T.SphereGeometry(.06,8,6),clip(std(0xffe9a3,{roughness:.5}),cellPlanes),sug.length);
+    const sg=new T.InstancedMesh(new T.SphereGeometry(.06,8,6),clip(std(0x9a6b16),cellPlanes),sug.length);
     sug.forEach((p,i)=>{m4.makeTranslation(p.x,p.y,p.z);sg.setMatrixAt(i,m4);});
     add("membrane",prot,memG);add("membrane",chan,memG);add("membrane",sg,memG,true);
     // lipid bilayer on the cut faces
@@ -2733,9 +2750,9 @@ function buildCell(type){
         [[r-.045,-1],[r-.255,1]].forEach(([hr,s])=>{heads.push(d.clone().multiplyScalar(hr).add(sh));
           [-.017,.017].forEach(o=>tails.push([d.clone().multiplyScalar(hr+s*.08).add(sh).add(tg.clone().multiplyScalar(o)),d]));});
         t+=.072/r;}});
-    const hm=new T.InstancedMesh(new T.SphereGeometry(.042,8,6),std(0xffd27a,{roughness:.4,emissive:0x3a2600}),heads.length);
+    const hm=new T.InstancedMesh(new T.SphereGeometry(.042,8,6),std(0x9a6b16),heads.length);
     heads.forEach((p,i)=>{m4.makeTranslation(p.x,p.y,p.z);hm.setMatrixAt(i,m4);});
-    const tm=new T.InstancedMesh(new T.CylinderGeometry(.011,.011,.1,4),std(0xfff3d6),tails.length);
+    const tm=new T.InstancedMesh(new T.CylinderGeometry(.011,.011,.1,4),std(0x4a4b45),tails.length);
     tails.forEach(([p,d],i)=>{m4.compose(p,qFrom(d),new V(1,1,1));tm.setMatrixAt(i,m4);});
     const lip=new T.Group();lip.add(hm,tm);tm.userData.nopick=true;add("membrane",lip,memG);cell.rims.push(lip);
   }
@@ -2743,19 +2760,23 @@ function buildCell(type){
 
   /* ---- plant: cell wall + central vacuole */
   if(plant){
-    const wallMat=clip(std(hex("wall"),{roughness:.85,transparent:true,opacity:.45,depthWrite:false,side:T.DoubleSide}),cellPlanes);
-    add("wall",new T.Mesh(makeShell(shape,1.0,170,120),wallMat));
-    const wIn=new T.Mesh(makeShell(shape,.32,150,100),clip(std(0x86b866,{roughness:.9,transparent:true,opacity:.25,depthWrite:false,side:T.DoubleSide}),cellPlanes));wIn.userData.nopick=true;add("wall",wIn);
-    const rib=new T.Mesh(rimRibbon(shape,.32,1.0),std(0xb9dc90,{roughness:.9,side:T.DoubleSide}));add("wall",rib);cell.rims.push(rib);
+    const wallGeo=makeShell(shape,1.0,170,120);
+    const wallMat=clip(std(0x356e4d,{transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide}),cellPlanes);
+    add("wall",new T.Mesh(wallGeo,wallMat));
+    add("wall",new T.LineSegments(new T.EdgesGeometry(wallGeo,16),clip(makeLineOutlineMat({transparent:true,opacity:.32}),cellPlanes)),null,true);
+    const wIn=new T.Mesh(makeShell(shape,.32,150,100),clip(std(0x9c9b92,{transparent:true,opacity:.22,depthWrite:false,side:T.DoubleSide}),cellPlanes));wIn.userData.nopick=true;add("wall",wIn);
+    const rib=new T.Mesh(rimRibbon(shape,.32,1.0),std(0xd8d5c8,{side:T.DoubleSide}));add("wall",rib);cell.rims.push(rib);
     const lp=[];for(let k=0;k<48;k++){const n=randDir(),u=new V().crossVectors(n,randDir()).normalize(),w=new V().crossVectors(n,u);
       let prev=null;for(let s=0;s<=110;s++){const a=s/110*TAU,d=u.clone().multiplyScalar(Math.cos(a)).add(w.clone().multiplyScalar(Math.sin(a))),p=d.multiplyScalar(shape(d)+1.02);if(prev)lp.push(prev.x,prev.y,prev.z,p.x,p.y,p.z);prev=p;}}
     const lg=new T.BufferGeometry();lg.setAttribute("position",new T.Float32BufferAttribute(lp,3));
-    add("wall",new T.LineSegments(lg,clip(new T.LineBasicMaterial({color:0xe6f5c8,transparent:true,opacity:.3}),cellPlanes)),null,true);
+    add("wall",new T.LineSegments(lg,clip(makeLineOutlineMat({transparent:true,opacity:.24}),cellPlanes)),null,true);
     focus("wall",new V(0,.7,.7).normalize().multiplyScalar(shape(new V(0,.7,.7).normalize())+.65),7);
 
     const vg=new T.Group();vg.position.copy(vacC);
-    add("vacuole",new T.Mesh(makeShell(vacShape,0,140,100),clip(glass(hex("vacuole"),.2,{roughness:.15,clearcoat:1}),cellPlanes)),vg);
-    const vr=new T.Mesh(rimRibbon(vacShape,-.1,0),std(0xbfe8ff,{side:T.DoubleSide,transparent:true,opacity:.85}));add("vacuole",vr,vg);cell.rims.push(vr);
+    const vacGeo=makeShell(vacShape,0,140,100);
+    add("vacuole",new T.Mesh(vacGeo,clip(glass(0x2b5c78,.2),cellPlanes)),vg);
+    add("vacuole",new T.LineSegments(new T.EdgesGeometry(vacGeo,16),clip(makeLineOutlineMat({transparent:true,opacity:.22}),cellPlanes)),vg,true);
+    const vr=new T.Mesh(rimRibbon(vacShape,-.1,0),std(0xcbc8ba,{side:T.DoubleSide,transparent:true,opacity:.85}));add("vacuole",vr,vg);cell.rims.push(vr);
     root.add(vg);
     const vd=new V(-.3,.75,.6).normalize();focus("vacuole",vacC.clone().add(vd.clone().multiplyScalar(vacShape(vd))),22);
   }
@@ -2767,18 +2788,20 @@ function buildCell(type){
   occ.push({c:nC.clone(),r:erOuter});
   const nPlanes=[new T.Plane(new V(-1,0,0),nC.x),new T.Plane(new V(0,0,-1),nC.z)];
   const nucG=new T.Group();nucG.position.copy(nC);root.add(nucG);
-  add("nucleus",new T.Mesh(makeShell(nShape,0,120,80),clip(phys(hex("nucleus"),{transparent:true,opacity:.9,side:T.DoubleSide,roughness:.4}),nPlanes)),nucG);
-  const nIn=new T.Mesh(makeShell(nShape,-.17,100,70),clip(phys(0x7a63e0,{side:T.DoubleSide,roughness:.5}),nPlanes));nIn.userData.nopick=true;add("nucleus",nIn,nucG);
-  {const rm=std(0xcbbcff,{side:T.DoubleSide,roughness:.5});const g=new T.Group();
+  const nucGeo=makeShell(nShape,0,120,80);
+  add("nucleus",new T.Mesh(nucGeo,clip(phys(0x2b5c78,{transparent:true,opacity:.9,side:T.DoubleSide}),nPlanes)),nucG);
+  add("nucleus",new T.LineSegments(new T.EdgesGeometry(nucGeo,16),clip(makeLineOutlineMat({transparent:true,opacity:.32}),nPlanes)),nucG,true);
+  const nIn=new T.Mesh(makeShell(nShape,-.17,100,70),clip(phys(0x4a4b45,{side:T.DoubleSide}),nPlanes));nIn.userData.nopick=true;add("nucleus",nIn,nucG);
+  {const rm=std(0xd8d5c8,{side:T.DoubleSide});const g=new T.Group();
     g.add(new T.Mesh(rimRibbon(nShape,-.05,0),rm),new T.Mesh(rimRibbon(nShape,-.17,-.12),rm));add("nucleus",g,nucG);cell.rims.push(g);}
-  {const n=plant?60:120,pore=new T.InstancedMesh(new T.TorusGeometry(.17,.055,8,20),clip(std(hex("pore"),{roughness:.35,emissive:0x2a1f55}),nPlanes),n);
+  {const n=plant?60:120,pore=new T.InstancedMesh(new T.TorusGeometry(.17,.055,8,20),clip(std(hex("pore")),nPlanes),n);
     for(let i=0;i<n;i++){const d=fib(i,n);m4.compose(d.clone().multiplyScalar(nShape(d)-.085),qFrom(d,ZA),new V(1,1,1.6));pore.setMatrixAt(i,m4);}
     add("pore",pore,nucG);}
   const nlPos=new V(.28,.1,.3).multiplyScalar(nR), nlR=nR*.3;
   {const g=new T.SphereGeometry(nlR,48,32),a=g.attributes.position,v=new V();
     for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i);const k=1+.08*Math.sin(v.x*9/nR)*Math.sin(v.y*11/nR+1)*Math.sin(v.z*8/nR+2);a.setXYZ(i,v.x*k,v.y*k,v.z*k);}
     g.computeVertexNormals();const nl=new T.Mesh(g,std(hex("nucleolus"),{roughness:.75}));nl.position.copy(nlPos);add("nucleolus",nl,nucG);
-    const bn=60,bm=new T.InstancedMesh(new T.SphereGeometry(nlR*.1,8,6),std(0x8f2a5a,{roughness:.8}),bn);
+    const bn=60,bm=new T.InstancedMesh(new T.SphereGeometry(nlR*.1,8,6),std(0x20211e),bn);
     for(let i=0;i<bn;i++){const d=fib(i,bn);const p=d.multiplyScalar(nlR*1.02).add(nlPos);m4.makeTranslation(p.x,p.y,p.z);bm.setMatrixAt(i,m4);}
     add("nucleolus",bm,nucG);}
   {const geos=[],step=nR*.11;
@@ -2787,7 +2810,7 @@ function buildCell(type){
         if(np.length()>nR*.8||np.distanceTo(nlPos)<nlR+.15){dir.negate();continue;}p=np;pts.push(p.clone());}
       if(pts.length>4)geos.push(new T.TubeGeometry(new T.CatmullRomCurve3(pts),pts.length*6,nR*.02,6,false));}
     add("chromatin",new T.Mesh(merge(geos),std(hex("chromatin"),{roughness:.6})),nucG);
-    const hn=plant?40:70,hb=new T.InstancedMesh(new T.SphereGeometry(1,10,8),std(0xb46ad0,{roughness:.7}),hn);
+    const hn=plant?40:70,hb=new T.InstancedMesh(new T.SphereGeometry(1,10,8),std(0x9c9b92),hn);
     for(let i=0;i<hn;i++){const d=randDir(),p=d.clone().multiplyScalar(nShape(d)-.32*nR/3.2),s=rr(.1,.2)*nR/3.2;m4.compose(p,new Q(),new V(s,s*.8,s));hb.setMatrixAt(i,m4);}
     add("chromatin",hb,nucG);}
   focus("nucleus",nC,nR*3.6);
@@ -2838,10 +2861,12 @@ function buildCell(type){
     else{gPos=new V(4.3,1.7,-3.6);gAxis=gPos.clone().sub(nC).normalize();}
     occ.push({c:gPos.clone().add(gAxis.clone().multiplyScalar(.9*sc)),r:2.6*sc});
     const g=new T.Group(),n=6,gap=.3;
-    const cols=[0xf7d873,0xf6c45c,0xf4b04b,0xf29c40,0xef8a37,0xeb7731];
+    const gHullMat=makeHullOutlineMat();
+    const cols=[0xe6e4da,0xd8d5c8,0xcbc8ba,0xdeb35b,0x9a6b16,0xb5453a];
     for(let i=0;i<n;i++){const a=2.3-i*.1,b=1.45-i*.05;const geo=new T.SphereGeometry(1,56,14),at=geo.attributes.position,v=new V();
       for(let j=0;j<at.count;j++){v.fromBufferAttribute(at,j);const x=v.x*a,z=v.z*b;at.setXYZ(j,x,v.y*.12+.55*(x/a)**2+.25*(z/b)**2+i*gap,z);}
-      geo.computeVertexNormals();add("golgi",new T.Mesh(geo,std(cols[i],{roughness:.42})),g);}
+      geo.computeVertexNormals();const dm=new T.Mesh(geo,std(cols[i]));add("golgi",dm,g);
+      const hull=new T.Mesh(geo,gHullMat);hull.scale.set(1.025,1.08,1.025);hull.userData.nopick=true;add("golgi",hull,g,true);}
     const vg=[];for(let k=0;k<26;k++){const i=Math.floor(rand()*n),a=2.3-i*.1,b=1.45-i*.05,an=rr(0,TAU),x=Math.cos(an)*(a+.18),z=Math.sin(an)*(b+.14);
       vg.push(xform(new T.SphereGeometry(rr(.1,.18),10,8),new V(x,.55+.25+i*gap+rr(-.12,.12),z)));}
     add("golgi",new T.Mesh(merge(vg),std(hex("vesicle"),{roughness:.4})),g);
@@ -2850,7 +2875,7 @@ function buildCell(type){
     focus("golgi",gPos.clone().add(gAxis.clone().multiplyScalar(.9*sc)),plant?5:6.5);}
 
   /* ---- vesicle traffic (animated) */
-  {const nv=plant?9:18,vm=phys(hex("vesicle"),{emissive:0x5a3500,roughness:.3}),vgeo=new T.SphereGeometry(.15,14,10),list=[];
+  {const nv=plant?9:18,vm=phys(hex("vesicle")),vgeo=new T.SphereGeometry(.15,14,10),list=[];
     const newPath=v=>{
       if(rand()<.5){const d=gPos.clone().sub(nC).normalize().add(randDir().multiplyScalar(.35)).normalize();
         v.a=nC.clone().add(d.multiplyScalar(erOuter-.1));v.b=gPos.clone().sub(gAxis.clone().multiplyScalar(.25)).add(randDir().multiplyScalar(.5));}
@@ -2867,12 +2892,12 @@ function buildCell(type){
   if(!plant){cP=new V(1.9,-3.0,2.6);occ.push({c:cP.clone(),r:1.3});
     const centriole=()=>{const gs=[];for(let k=0;k<9;k++){const a=k*TAU/9,rad=new V(Math.cos(a),0,Math.sin(a)),tg=new V(-Math.sin(a),0,Math.cos(a)),bl=rad.clone().multiplyScalar(Math.cos(.9)).add(tg.multiplyScalar(Math.sin(.9)));
       for(let j=0;j<3;j++)gs.push(xform(new T.CylinderGeometry(.034,.034,.85,8),rad.clone().multiplyScalar(.27).add(bl.clone().multiplyScalar((j-1)*.068))));}return merge(gs);};
-    const cm=std(hex("centrosome"),{roughness:.35,emissive:0x2e2a00});const g=new T.Group();
+    const cm=std(hex("centrosome"));const g=new T.Group();
     const c1=new T.Mesh(centriole(),cm);const c2=new T.Mesh(centriole(),cm);c2.rotation.x=PI/2;c2.position.set(0,.62,.05);
     g.add(c1,c2);
     const pp=[];for(let i=0;i<420;i++){const d=randDir(),r=Math.pow(rand(),.6)*1.15;pp.push(d.x*r,d.y*r+.3,d.z*r);}
     const pg=new T.BufferGeometry();pg.setAttribute("position",new T.Float32BufferAttribute(pp,3));
-    const pcm=new T.Points(pg,new T.PointsMaterial({color:0xfff2a0,size:.05,transparent:true,opacity:.55,depthWrite:false}));g.add(pcm);
+    const pcm=new T.Points(pg,new T.PointsMaterial({color:0x9a6b16,size:.05,transparent:true,opacity:.45,depthWrite:false}));g.add(pcm);
     g.scale.setScalar(1.35);g.position.copy(cP);g.rotation.set(.4,.3,.2);add("centrosome",g);
     focus("centrosome",cP,3.6);}
 
@@ -2885,7 +2910,7 @@ function buildCell(type){
     else{for(let k=0;k<30;k++){const d=randDir(),u=new V().crossVectors(d,randDir()).normalize(),pts=[];
         for(let s=0;s<=22;s++){const a=s*.07,q=d.clone().multiplyScalar(Math.cos(a)).add(u.clone().multiplyScalar(Math.sin(a)));pts.push(q.multiplyScalar(shape(q)-.5));}
         const c=new T.CatmullRomCurve3(pts);mts.push(c);geos.push(new T.TubeGeometry(c,44,.045,6,false));}}
-    add("microtubule",new T.Mesh(merge(geos),clip(std(hex("microtubule"),{roughness:.4,emissive:0x0d2a05}),cellPlanes)));
+    add("microtubule",new T.Mesh(merge(geos),clip(std(hex("microtubule")),cellPlanes)));
     const best=mts.reduce((b,c)=>{const p=c.getPoint(.55);const s=p.x*-.2+p.y*.4+p.z*.9;return s>b.s?{s,p}:b;},{s:-1e9,p:mts[0].getPoint(.5)});
     focus("microtubule",best.p,plant?5:6);}
 
@@ -2910,11 +2935,14 @@ function buildCell(type){
     focus("ifil",mid,5);}
 
   /* ---- mitochondria */
-  {const mo=glass(hex("mito"),.34,{clearcoat:1}),mi=glass(0xff6a45,.22),mc=std(0xffd2b0,{roughness:.5}),md=std(0x7a2414,{roughness:.6});
+  {const mo=glass(0xb5453a,.34),mi=glass(0xe07a6f,.22),mc=std(0xf0ede2),md=std(0x4a4b45);
+    const mEdgeMat=makeLineOutlineMat({transparent:true,opacity:.32});
     const n=plant?8:12,list=[];
     for(let i=0;i<n;i++){const len=plant?rr(1.1,1.5):rr(1.6,2.5),rad=plant?rr(.34,.4):rr(.42,.52);const p=sample(len/2+rad);if(!p)continue;
       const g=new T.Group();
-      g.add(new T.Mesh(new T.CapsuleGeometry(rad,len,8,24),mo));
+      const capGeo=new T.CapsuleGeometry(rad,len,8,24);
+      g.add(new T.Mesh(capGeo,mo));
+      const mEd=new T.LineSegments(new T.EdgesGeometry(capGeo,22),mEdgeMat);mEd.userData.nopick=true;g.add(mEd);
       const inn=new T.Mesh(new T.CapsuleGeometry(rad*.86,len*.97,8,24),mi);inn.userData.nopick=true;g.add(inn);
       const cg=[],nc=Math.max(5,Math.round(len/.19));
       for(let j=0;j<nc;j++){const y=-len/2+(j+.5)*len/nc,an=rr(-.4,.4)+(j%2?0:PI),cr=rad*.64;
@@ -2930,7 +2958,7 @@ function buildCell(type){
     focus("mito",best.g.position.clone(),plant?3:4.2);}
 
   /* ---- lysosomes (animal) */
-  if(!plant){const lm=glass(hex("lysosome"),.5,{roughness:.25}),li=std(0x1f7f5e,{roughness:.7}),lf=std(0x2aa77d,{flatShading:true});let first=null;
+  if(!plant){const lm=glass(hex("lysosome"),.5),li=std(0x20211e),lf=std(0x356e4d,{flatShading:true});let first=null;
     for(let i=0;i<9;i++){const r=rr(.4,.62),p=sample(r);if(!p)continue;const g=new T.Group();
       g.add(new T.Mesh(new T.SphereGeometry(r,28,20),lm));
       const gs=[];for(let j=0;j<9;j++)gs.push(xform(new T.SphereGeometry(r*rr(.1,.2),8,6),randDir().multiplyScalar(r*rr(0,.6))));
@@ -2940,17 +2968,19 @@ function buildCell(type){
     focus("lysosome",first,2.6);}
 
   /* ---- peroxisomes */
-  {const pm=glass(hex("peroxisome"),.45,{roughness:.25}),pc=std(0x6f9a2a,{roughness:.4});let first=null;
+  {const pm=glass(hex("peroxisome"),.45),pc=std(0x4a4b45);let first=null;
     for(let i=0;i<(plant?6:8);i++){const r=rr(.3,.42),p=sample(r);if(!p)continue;const g=new T.Group();
       g.add(new T.Mesh(new T.SphereGeometry(r,24,18),pm));const core=new T.Mesh(new T.BoxGeometry(r*.75,r*.75,r*.75),pc);core.rotation.set(rr(0,3),rr(0,3),0);g.add(core);
       g.position.copy(p);add("peroxisome",g);if(!first||p.z+p.x>first.z+first.x)first=p;}
     focus("peroxisome",first,2.2);}
 
   /* ---- chloroplasts (plant), streaming around the vacuole */
-  if(plant){const co=glass(0x63c66b,.34,{clearcoat:1}),ci=glass(0x9be59f,.18),cg=std(0x2c8f3f,{roughness:.5}),list=[];
+  if(plant){const co=glass(0x356e4d,.34),ci=glass(0x7ec49a,.18),cg=std(0x356e4d),list=[];
+    const cEdgeMat=makeLineOutlineMat({transparent:true,opacity:.34});
     const sph=new T.SphereGeometry(1,40,24);
+    const sphEdges=new T.EdgesGeometry(sph,20);
     for(let i=0;i<16;i++){const g=new T.Group();
-      const o=new T.Mesh(sph,co);o.scale.set(1.3,.5,.82);g.add(o);const inn=new T.Mesh(sph,ci);inn.scale.set(1.2,.43,.74);inn.userData.nopick=true;g.add(inn);
+      const o=new T.Mesh(sph,co);o.scale.set(1.3,.5,.82);g.add(o);const oe=new T.LineSegments(sphEdges,cEdgeMat);oe.scale.copy(o.scale);oe.userData.nopick=true;g.add(oe);const inn=new T.Mesh(sph,ci);inn.scale.set(1.2,.43,.74);inn.userData.nopick=true;g.add(inn);
       const gs=[],cs=[];let tries=0;
       while(cs.length<7&&tries++<200){const x=rr(-.85,.85),z=rr(-.45,.45);if((x/1.05)**2+(z/.6)**2>1)continue;if(cs.some(c=>Math.hypot(c.x-x,c.z-z)<.4))continue;cs.push({x,z});}
       cs.forEach(c=>{const k=4+Math.floor(rand()*4);for(let j=0;j<k;j++)gs.push(xform(new T.CylinderGeometry(.17,.17,.032,18),new V(c.x,(j-(k-1)/2)*.05,c.z)));});
@@ -2981,7 +3011,9 @@ function buildCell(type){
   {const pp=[];const n=plant?2200:2800;
     for(let i=0;i<n;){const p=boxRegion();if(plant)p.x*=1.12;if(inside(p,.4)&&outsideVac(p,.15)&&p.distanceTo(nC)>nR+.1){pp.push(p.x,p.y,p.z);i++;}}
     const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pp,3));
-    const pts=new T.Points(g,new T.PointsMaterial({color:hex("cytoplasm"),size:.07,transparent:true,opacity:.5,depthWrite:false}));
+    const cyMat=new T.PointsMaterial({color:isDarkTheme()?0xcecdc5:0x555750,size:.06,transparent:true,opacity:.45,depthWrite:false});
+    cytoPointMats.push(cyMat);
+    const pts=new T.Points(g,cyMat);
     add("cytoplasm",pts,null,true);
     cell.anim.push(t=>{pts.rotation.y=Math.sin(t*.08)*.03;pts.rotation.x=Math.cos(t*.06)*.02;});
     focus("cytoplasm",plant?new V(4,5.2,3):new V(4.2,-2.6,4.4),plant?9:10);}

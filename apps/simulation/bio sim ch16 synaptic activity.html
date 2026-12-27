@@ -4,43 +4,47 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>神經脈衝突觸傳遞模擬器 — HinHin Biology</title>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-main: #f4f6f9;
-            --bg-card: #ffffff;
-            --bg-inset: #eef2f7;
-            --border-color: #d4dbe6;
-            --text-main: #1a2332;
-            --text-muted: #4a5a70;
-            --text-dim: #506379;
-            --accent-blue: #1976d2;
-            --accent-green: #2e7d32;
-            --accent-yellow: #d97706;
-            --accent-red: #c62828;
-            --accent-purple: #6d28d9;
-            --accent-orange: #ea580c;
+            --bg-main: #f5f3ea;
+            --bg-stage: #efede3;
+            --bg-card: #f5f3ea;
+            --bg-inset: #e6e4da;
+            --border-color: #bab9b0;
+            --text-main: #20211e;
+            --text-muted: #555750;
+            --text-dim: #555750;
+            --accent-blue: #2b5c78;
+            --accent-green: #356e4d;
+            --accent-yellow: #9a6b16;
+            --accent-red: #b5453a;
+            --accent-purple: #2b5c78;
+            --accent-orange: #9a6b16;
         }
         html.dark {
-            --bg-main: #0c151c;
-            --bg-card: #14232c;
-            --bg-inset: #1a2c36;
-            --border-color: #2b414b;
-            --text-main: #edf6f7;
-            --text-muted: #c6d6db;
-            --text-dim: #9eb6be;
-            --accent-blue: #38bdf8;
-            --accent-green: #4ade80;
-            --accent-yellow: #fbbf24;
-            --accent-red: #f87171;
-            --accent-purple: #a78bfa;
-            --accent-orange: #fb923c;
+            --bg-main: #20211e;
+            --bg-stage: #1c1d1a;
+            --bg-card: #20211e;
+            --bg-inset: #32332e;
+            --border-color: #696a63;
+            --text-main: #f5f3ea;
+            --text-muted: #cecdc5;
+            --text-dim: #cecdc5;
+            --accent-blue: #7fb2cf;
+            --accent-green: #7ec49a;
+            --accent-yellow: #deb35b;
+            --accent-red: #e07a6f;
+            --accent-purple: #7fb2cf;
+            --accent-orange: #deb35b;
         }
 
         * { box-sizing: border-box; }
         body {
             background-color: var(--bg-main);
             color: var(--text-main);
-            font-family: 'Noto Sans TC', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+            font-family: 'Public Sans', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+            font-variant-numeric: tabular-nums;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -53,7 +57,7 @@
             width: 100%;
             max-width: 1260px;
             margin-bottom: 12px;
-            border-bottom: 2px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
             padding-bottom: 8px;
             display: flex;
             justify-content: space-between;
@@ -66,6 +70,7 @@
             margin: 0 0 3px 0;
             font-size: 20px;
             font-weight: 700;
+            letter-spacing: 0.01em;
         }
         p.desc {
             font-size: 12.5px;
@@ -91,25 +96,29 @@
 
         #canvas-container {
             background-color: var(--bg-card);
-            border-radius: 10px;
+            border-radius: 0;
             border: 1px solid var(--border-color);
-            padding: 5px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+            padding: 4px;
+            box-shadow: none;
         }
         canvas#simCanvas {
             display: block;
             width: 100%;
             height: auto;
-            border-radius: 7px;
-            background-color: #070d18;
+            border-radius: 0;
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-color);
+        }
+        html.dark canvas#simCanvas {
+            background-color: #1c1d1a;
         }
 
         .scope-card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            border-radius: 10px;
+            border-radius: 0;
             padding: 9px 11px;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+            box-shadow: none;
         }
         .scope-head {
             display: flex;
@@ -126,26 +135,31 @@
             display: block;
             width: 100%;
             height: 112px;
-            border-radius: 6px;
-            background: #060d18;
-            border: 1px solid #1e3248;
-            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.55);
+            border-radius: 0;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            box-shadow: none;
+        }
+        html.dark canvas#scopeCanvas {
+            background: #1c1d1a;
         }
 
         .sidebar {
             background-color: var(--bg-card);
             border: 1px solid var(--border-color);
-            border-radius: 10px;
+            border-radius: 0;
             padding: 13px;
             display: flex;
             flex-direction: column;
             gap: 11px;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+            box-shadow: none;
         }
 
         .panel-title {
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
             color: var(--text-main);
             border-bottom: 1px solid var(--border-color);
             padding-bottom: 4px;
@@ -160,25 +174,25 @@
         .preset-btn {
             padding: 6px 8px;
             font-size: 11.5px;
-            font-weight: 700;
-            border-radius: 4px;
+            font-weight: 600;
+            border-radius: 0;
             border: 1px solid var(--border-color);
             background: var(--bg-inset);
             color: var(--text-main);
             cursor: pointer;
             text-align: center;
+            transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
         }
-        .preset-btn:hover { border-color: var(--accent-blue); }
+        .preset-btn:hover { border-color: var(--text-main); background: var(--bg-main); }
         .preset-btn.active {
-            background: var(--accent-blue);
-            border-color: var(--accent-blue);
-            color: #0b1620;
+            background: var(--text-main);
+            border-color: var(--text-main);
+            color: var(--bg-main);
         }
-        html:not(.dark) .preset-btn.active { color: #ffffff; }
 
         .settings-panel {
-            background-color: var(--bg-inset);
-            border-radius: 4px;
+            background-color: var(--bg-stage);
+            border-radius: 0;
             padding: 9px;
             border: 1px solid var(--border-color);
             display: flex;
@@ -197,7 +211,7 @@
         .setting-label input[type="checkbox"] {
             width: 15px;
             height: 15px;
-            accent-color: var(--accent-blue);
+            accent-color: var(--text-main);
             cursor: pointer;
         }
 
@@ -219,7 +233,8 @@
         .legend-color {
             width: 11px;
             height: 11px;
-            border-radius: 2px;
+            border-radius: 0;
+            border: 1px solid var(--text-main);
             flex-shrink: 0;
         }
 
@@ -233,19 +248,21 @@
         }
         button.action {
             font-family: inherit;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--text-main);
             padding: 9px 14px;
             font-size: 13px;
             font-weight: 700;
-            border-radius: 5px;
+            border-radius: 0;
             cursor: pointer;
-            transition: filter 0.15s ease;
+            transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
         }
-        button.action:hover:not(:disabled) { filter: brightness(0.96); }
-        button.action:disabled { opacity: 0.45; cursor: not-allowed; }
-        #startBtn { flex: 1; min-width: 170px; background: #1d4ed8; color: #ffffff; border-color: #1e40af; }
-        #summationBtn { background: #6d28d9; color: #ffffff; border-color: #5b21b6; }
-        #reverseBtn { background: #0f766e; color: #ffffff; border-color: #115e59; }
+        button.action:hover:not(:disabled) { opacity: 0.88; }
+        button.action:disabled { opacity: 0.4; cursor: not-allowed; }
+        #startBtn { flex: 1; min-width: 170px; background: var(--text-main); color: var(--bg-main); border-color: var(--text-main); }
+        #summationBtn { background: var(--accent-blue); color: var(--bg-main); border-color: var(--accent-blue); }
+        html:not(.dark) #summationBtn { color: #f5f3ea; }
+        #reverseBtn { background: var(--accent-green); color: var(--bg-main); border-color: var(--accent-green); }
+        html:not(.dark) #reverseBtn { color: #f5f3ea; }
         #pauseBtn { background: var(--bg-card); color: var(--accent-yellow); border-color: var(--accent-yellow); }
         #resetBtn { background: var(--bg-card); color: var(--accent-red); border-color: var(--accent-red); }
 
@@ -255,9 +272,9 @@
             margin-top: 10px;
             padding: 11px 14px;
             background-color: var(--bg-card);
-            border-radius: 5px;
+            border-radius: 0;
             border: 1px solid var(--border-color);
-            border-left: 4px solid var(--accent-blue);
+            border-left: 3px solid var(--text-main);
             font-size: 13px;
             line-height: 1.55;
             color: var(--text-main);
@@ -288,7 +305,7 @@
             <div class="scope-card">
                 <div class="scope-head">
                     <span>突觸後膜電位示波器 (Membrane Potential, mV)</span>
-                    <span id="mvReadout" style="font-family:monospace; color:var(--accent-green);">Vm = -70.0 mV（靜息電位）</span>
+                    <span id="mvReadout" style="font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace; font-variant-numeric:tabular-nums; color:var(--accent-green);">Vm = -70.0 mV（靜息電位）</span>
                 </div>
                 <canvas id="scopeCanvas" width="920" height="112"></canvas>
             </div>
@@ -333,12 +350,12 @@
 
             <p class="panel-title">科學圖例</p>
             <ul class="legend-list">
-                <li class="legend-item"><span class="legend-color" style="background:#f97316;"></span>線粒體 (ATP 供胞吐與再合成)</li>
-                <li class="legend-item"><span class="legend-color" style="background:#22d3ee;"></span>電壓門控 Ca²⁺ 通道 / Ca²⁺ 內流</li>
-                <li class="legend-item"><span class="legend-color" style="background:#ef4444;border-radius:50%;"></span>乙醯膽鹼 (ACh) 神經遞質</li>
-                <li class="legend-item"><span class="legend-color" style="background:#fb923c;"></span>乙醯膽鹼酯酶 (AChE, 常駐間隙)</li>
-                <li class="legend-item"><span class="legend-color" style="background:#7c3aed;"></span>受體＋配體門控 Na⁺ 通道</li>
-                <li class="legend-item"><span class="legend-color" style="background:#06b6d4;"></span>膽鹼 (Choline) 再攝取泵</li>
+                <li class="legend-item"><span class="legend-color" style="background:var(--accent-yellow);"></span>線粒體 (ATP 供胞吐與再合成)</li>
+                <li class="legend-item"><span class="legend-color" style="background:var(--accent-blue);"></span>電壓門控 Ca²⁺ 通道 / Ca²⁺ 內流</li>
+                <li class="legend-item"><span class="legend-color" style="background:var(--accent-red);border-radius:50%;"></span>乙醯膽鹼 (ACh) 神經遞質</li>
+                <li class="legend-item"><span class="legend-color" style="background:var(--accent-yellow);"></span>乙醯膽鹼酯酶 (AChE, 常駐間隙)</li>
+                <li class="legend-item"><span class="legend-color" style="background:var(--text-main);"></span>受體＋配體門控 Na⁺ 通道</li>
+                <li class="legend-item"><span class="legend-color" style="background:var(--accent-green);"></span>膽鹼 (Choline) 再攝取泵</li>
             </ul>
         </aside>
     </div>
@@ -495,41 +512,78 @@
             savedStatusBorder = statusText.style.borderLeftColor;
         }
 
-        function drawMitochondrion(m, idx) {
+        function getPlatePalette() {
+            const dark = document.documentElement.classList.contains('dark');
+            return dark ? {
+                paper: '#1c1d1a',
+                washPre: '#2a2b26',
+                washPost: '#252622',
+                washCleft: '#232420',
+                washSoft: '#373832',
+                ink: '#f5f3ea',
+                muted: '#cecdc5',
+                rule: '#4e4f47',
+                grid: '#2e2f2a',
+                red: '#e07a6f',
+                blue: '#7fb2cf',
+                olive: '#7ec49a',
+                ochre: '#deb35b',
+                panelFill: 'rgba(28, 29, 26, 0.94)',
+                traceArea: 'rgba(245, 243, 234, 0.08)'
+            } : {
+                paper: '#f5f3ea',
+                washPre: '#ece9de',
+                washPost: '#e6e4da',
+                washCleft: '#efede3',
+                washSoft: '#dedcd0',
+                ink: '#20211e',
+                muted: '#555750',
+                rule: '#bab9b0',
+                grid: '#dedcd0',
+                red: '#b5453a',
+                blue: '#2b5c78',
+                olive: '#356e4d',
+                ochre: '#9a6b16',
+                panelFill: 'rgba(245, 243, 234, 0.94)',
+                traceArea: 'rgba(32, 33, 30, 0.07)'
+            };
+        }
+
+        function drawMitochondrion(m, idx, P) {
             ctx.save();
             ctx.translate(m.x, m.y);
             ctx.rotate(m.a);
-            const pulse = 0.85 + 0.15 * Math.sin(animTime * 0.003 + idx * 1.9);
-            // Soft ATP bioluminescent aura
-            const aura = ctx.createRadialGradient(0, 0, 8, 0, 0, 38 * pulse);
-            aura.addColorStop(0, 'rgba(251, 146, 60, 0.30)');
-            aura.addColorStop(0.55, 'rgba(249, 115, 22, 0.12)');
-            aura.addColorStop(1, 'rgba(249, 115, 22, 0)');
-            ctx.fillStyle = aura;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 38 * pulse, 24 * pulse, 0, 0, Math.PI * 2);
-            ctx.fill();
+            const pulse = 0.9 + 0.1 * Math.sin(animTime * 0.003 + idx * 1.9);
 
-            // Outer mitochondrial membrane (3D shaded)
-            const bodyGrad = ctx.createRadialGradient(-7, -5, 2, 0, 0, 29);
-            bodyGrad.addColorStop(0, '#fb923c');
-            bodyGrad.addColorStop(0.55, '#c2410c');
-            bodyGrad.addColorStop(1, '#7c2d12');
-            ctx.fillStyle = bodyGrad;
-            ctx.strokeStyle = '#fdba74';
+            // Engraving plate dashed ATP ring when active
+            if (state >= 2 && state <= 7) {
+                ctx.beginPath();
+                ctx.setLineDash([2, 3]);
+                ctx.ellipse(0, 0, 32 * pulse, 18 * pulse, 0, 0, Math.PI * 2);
+                ctx.strokeStyle = P.ochre;
+                ctx.lineWidth = 0.9;
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Outer mitochondrial membrane (flat wash + crisp ink contour)
+            ctx.fillStyle = P.washSoft;
+            ctx.strokeStyle = P.ink;
             ctx.lineWidth = 1.6;
             ctx.beginPath();
             ctx.ellipse(0, 0, 27, 13, 0, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
 
-            // Inner matrix cavity
-            ctx.fillStyle = 'rgba(124, 45, 18, 0.55)';
+            // Inner ochre-tinted matrix band
+            ctx.fillStyle = P.ochre;
+            ctx.globalAlpha = 0.22;
             ctx.beginPath();
             ctx.ellipse(0, 0, 23, 9.4, 0, 0, Math.PI * 2);
             ctx.fill();
+            ctx.globalAlpha = 1;
 
-            // Sculpted serpentine cristae folds
+            // Engraved serpentine cristae folds
             ctx.beginPath();
             ctx.moveTo(-20, 0);
             ctx.bezierCurveTo(-18, -8, -13, -8, -11, 0);
@@ -537,60 +591,64 @@
             ctx.bezierCurveTo(0, -8, 5, -8, 7, 0);
             ctx.bezierCurveTo(9, 8, 14, 8, 16, 0);
             ctx.bezierCurveTo(17, -5, 19, -5, 20, 0);
-            ctx.strokeStyle = '#ffedd5';
-            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = P.ink;
+            ctx.lineWidth = 1.3;
             ctx.lineCap = 'round';
             ctx.stroke();
-
-            // Glossy membrane highlight
-            ctx.beginPath();
-            ctx.ellipse(-6, -6, 13, 2.6, -0.1, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-            ctx.fill();
             ctx.restore();
         }
 
-        function drawLabel(text, x, y, lx, ly, align = 'left') {
+        function drawLabel(text, x, y, lx, ly, align = 'left', P) {
+            P = P || getPlatePalette();
             ctx.save();
             if (lx !== undefined) {
                 ctx.beginPath();
                 ctx.moveTo(x, y + 4);
                 ctx.lineTo(lx, ly);
-                ctx.strokeStyle = 'rgba(148,163,184,0.42)';
-                ctx.lineWidth = 1;
+                ctx.strokeStyle = P.muted;
+                ctx.lineWidth = 0.9;
                 ctx.stroke();
-                ctx.fillStyle = 'rgba(148,163,184,0.65)';
+                ctx.fillStyle = P.ink;
                 ctx.beginPath();
                 ctx.arc(lx, ly, 2, 0, Math.PI * 2);
                 ctx.fill();
             }
-            ctx.fillStyle = '#dce8f5';
-            ctx.font = '600 12px "Noto Sans TC", sans-serif';
+            ctx.fillStyle = P.ink;
+            ctx.font = '600 12px "Public Sans", "Noto Sans TC", sans-serif';
             ctx.textAlign = align;
             ctx.fillText(text, x, y);
             ctx.restore();
         }
 
         function drawStaticStructure() {
+            const P = getPlatePalette();
             ctx.clearRect(0, 0, SIM_W, SIM_H);
 
-            // Deep microscopy extracellular backdrop with subtle cleft illumination
-            const bgGrad = ctx.createRadialGradient(485, 250, 30, 485, 250, 520);
-            bgGrad.addColorStop(0, '#0f2035');
-            bgGrad.addColorStop(0.42, '#0a1424');
-            bgGrad.addColorStop(1, '#060b14');
-            ctx.fillStyle = bgGrad;
+            // Archival engraving plate paper backdrop
+            ctx.fillStyle = P.paper;
             ctx.fillRect(0, 0, SIM_W, SIM_H);
 
-            // Faint synaptic cleft aqueous glow column
-            const cleftGlow = ctx.createLinearGradient(CLEFT_LEFT - 12, 0, CLEFT_RIGHT + 12, 0);
-            cleftGlow.addColorStop(0, 'rgba(56, 189, 248, 0.03)');
-            cleftGlow.addColorStop(0.5, 'rgba(56, 189, 248, 0.08)');
-            cleftGlow.addColorStop(1, 'rgba(139, 92, 246, 0.04)');
-            ctx.fillStyle = cleftGlow;
-            ctx.fillRect(CLEFT_LEFT - 10, 62, (CLEFT_RIGHT - CLEFT_LEFT) + 20, 380);
+            // Subtle plate border registration gridlines
+            ctx.strokeStyle = P.grid;
+            ctx.lineWidth = 0.8;
+            for (let gx = 40; gx < SIM_W; gx += 40) {
+                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, SIM_H); ctx.stroke();
+            }
+            for (let gy = 40; gy < SIM_H; gy += 40) {
+                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(SIM_W, gy); ctx.stroke();
+            }
 
-            // Presynaptic synaptic knob with multi-stop radial depth + double phospholipid rim
+            // Synaptic cleft vertical stippled band
+            ctx.fillStyle = P.washCleft;
+            ctx.fillRect(CLEFT_LEFT - 8, 62, (CLEFT_RIGHT - CLEFT_LEFT) + 16, 376);
+            ctx.fillStyle = P.rule;
+            for (let sy = 76; sy < 428; sy += 16) {
+                for (let sx = CLEFT_LEFT; sx < CLEFT_RIGHT; sx += 14) {
+                    ctx.fillRect(sx + ((sy % 32 === 0) ? 4 : 0), sy, 1.2, 1.2);
+                }
+            }
+
+            // Presynaptic synaptic knob — crisp double-line ink engraving membrane
             ctx.save();
             ctx.beginPath();
             ctx.moveTo(0, 140);
@@ -599,25 +657,17 @@
             ctx.bezierCurveTo(448, 250, 448, 250, 420, 412);
             ctx.bezierCurveTo(340, 448, 240, 364, 130, 364);
             ctx.lineTo(0, 364);
-            const gradPre = ctx.createRadialGradient(340, 238, 28, 255, 252, 340);
-            gradPre.addColorStop(0, '#2563eb');
-            gradPre.addColorStop(0.42, '#1d4088');
-            gradPre.addColorStop(0.76, '#15294e');
-            gradPre.addColorStop(1, '#0d192e');
-            ctx.fillStyle = gradPre;
+            ctx.fillStyle = P.washPre;
             ctx.fill();
-            ctx.shadowColor = 'rgba(56, 189, 248, 0.35)';
-            ctx.shadowBlur = 14;
-            ctx.lineWidth = 4.5;
-            ctx.strokeStyle = '#1e40af';
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = P.ink;
             ctx.stroke();
-            ctx.shadowBlur = 0;
             ctx.lineWidth = 2;
-            ctx.strokeStyle = '#60a5fa';
+            ctx.strokeStyle = P.paper;
             ctx.stroke();
             ctx.restore();
 
-            // Postsynaptic dendrite membrane with multi-stop radial depth + bilayer contour
+            // Postsynaptic dendrite membrane — crisp double-line ink engraving membrane
             ctx.save();
             ctx.beginPath();
             ctx.moveTo(920, 74);
@@ -625,282 +675,213 @@
             ctx.bezierCurveTo(568, 74, 528, 102, 528, 252);
             ctx.bezierCurveTo(528, 402, 568, 430, 680, 430);
             ctx.lineTo(920, 430);
-            const gradPost = ctx.createRadialGradient(570, 252, 24, 690, 252, 360);
-            gradPost.addColorStop(0, '#2a56b8');
-            gradPost.addColorStop(0.38, '#1b356b');
-            gradPost.addColorStop(0.75, '#13223e');
-            gradPost.addColorStop(1, '#0b1424');
-            ctx.fillStyle = gradPost;
+            ctx.fillStyle = P.washPost;
             ctx.fill();
-            ctx.shadowColor = 'rgba(129, 140, 248, 0.32)';
-            ctx.shadowBlur = 14;
-            ctx.lineWidth = 4.5;
-            ctx.strokeStyle = '#312e81';
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = P.ink;
             ctx.stroke();
-            ctx.shadowBlur = 0;
             ctx.lineWidth = 2;
-            ctx.strokeStyle = '#818cf8';
+            ctx.strokeStyle = P.paper;
             ctx.stroke();
             ctx.restore();
 
+            // Subtle anatomical cross-hatch lines along lower axon margin
+            ctx.save();
+            ctx.strokeStyle = P.rule;
+            ctx.lineWidth = 0.8;
+            for (let hx = 14; hx < 120; hx += 12) {
+                ctx.beginPath(); ctx.moveTo(hx, 352); ctx.lineTo(hx + 6, 360); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(hx, 144); ctx.lineTo(hx + 6, 152); ctx.stroke();
+            }
+            ctx.restore();
+
             // Mitochondria + ATP label in synaptic knob
-            mitochondria.forEach((m, idx) => drawMitochondrion(m, idx));
-            ctx.fillStyle = '#fde68a';
-            ctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
+            mitochondria.forEach((m, idx) => drawMitochondrion(m, idx, P));
+            ctx.fillStyle = P.ink;
+            ctx.font = 'bold 11.5px "Public Sans", "Noto Sans TC", sans-serif';
             ctx.fillText('線粒體 → ATP', 142, 160);
-            ctx.font = '10.5px "Noto Sans TC", sans-serif';
-            ctx.fillStyle = '#fed7aa';
+            ctx.font = '10.5px "Public Sans", "Noto Sans TC", sans-serif';
+            ctx.fillStyle = P.muted;
             ctx.fillText('(供胞吐、再合成、主動運輸)', 135, 344);
 
-            // Sculpted glowing voltage-gated Ca2+ channels on presynaptic membrane
+            // Geometric voltage-gated Ca2+ channels on presynaptic membrane
             const caActive = caIons.length > 0 || state === 2;
             [154, 348].forEach(cy => {
                 ctx.save();
-                if (caActive) {
-                    ctx.shadowBlur = 14;
-                    ctx.shadowColor = '#22d3ee';
-                }
-                const chGrad = ctx.createLinearGradient(422, cy - 11, 442, cy + 11);
-                chGrad.addColorStop(0, '#67e8f9');
-                chGrad.addColorStop(0.5, '#0891b2');
-                chGrad.addColorStop(1, '#164e63');
-                ctx.fillStyle = chGrad;
-                ctx.strokeStyle = caActive ? '#a5f3fc' : '#22d3ee';
-                ctx.lineWidth = 1.6;
-                // Paired transmembrane protein subunits with central pore
-                ctx.beginPath();
-                ctx.roundRect(423, cy - 11, 18, 8.2, 3.5);
-                ctx.roundRect(423, cy + 2.8, 18, 8.2, 3.5);
-                ctx.fill();
-                ctx.stroke();
-                // Hydrophilic central pore luminance
-                ctx.fillStyle = caActive ? 'rgba(165, 243, 252, 0.85)' : 'rgba(34, 211, 238, 0.25)';
-                ctx.fillRect(424, cy - 2.6, 16, 5.2);
-                ctx.shadowBlur = 0;
-                ctx.fillStyle = '#ecfeff';
-                ctx.font = 'bold 8.5px monospace';
+                ctx.fillStyle = caActive ? P.blue : P.paper;
+                ctx.strokeStyle = P.ink;
+                ctx.lineWidth = 1.5;
+                // Paired rectangular geometric transmembrane blocks
+                ctx.fillRect(423, cy - 11, 18, 8);
+                ctx.strokeRect(423, cy - 11, 18, 8);
+                ctx.fillRect(423, cy + 3, 18, 8);
+                ctx.strokeRect(423, cy + 3, 18, 8);
+                // Central pore band
+                ctx.fillStyle = caActive ? P.blue : P.washSoft;
+                ctx.fillRect(424, cy - 3, 16, 6);
+                ctx.fillStyle = caActive ? P.paper : P.ink;
+                ctx.font = 'bold 8.5px ui-monospace, monospace';
                 ctx.textAlign = 'center';
-                ctx.fillText('Ca²⁺', 432, cy + 2.8);
+                ctx.fillText('Ca', 432, cy + 2.5);
                 ctx.restore();
             });
             ctx.textAlign = 'left';
 
-            // Sculpted Choline reuptake pumps
+            // Crisp geometric Choline reuptake pumps (CHT1)
             const reupActive = cholineParticles.some(c => c.isCholine) && cbReuptake.checked && !cbReuptakeInhibitor.checked;
             reuptakePumps.forEach(p => {
                 ctx.save();
-                if (reupActive) {
-                    ctx.shadowBlur = 14;
-                    ctx.shadowColor = '#06b6d4';
-                }
-                const pGrad = ctx.createRadialGradient(p.x - 3, p.y - 3, 1.5, p.x, p.y, 11);
-                if (cbReuptakeInhibitor.checked) {
-                    pGrad.addColorStop(0, '#64748b');
-                    pGrad.addColorStop(1, '#334155');
-                } else {
-                    pGrad.addColorStop(0, '#a5f3fc');
-                    pGrad.addColorStop(0.55, '#06b6d4');
-                    pGrad.addColorStop(1, '#155e75');
-                }
-                ctx.fillStyle = pGrad;
-                ctx.strokeStyle = cbReuptakeInhibitor.checked ? '#ef4444' : '#67e8f9';
+                ctx.fillStyle = cbReuptakeInhibitor.checked ? P.washSoft : (reupActive ? P.olive : P.paper);
+                ctx.strokeStyle = cbReuptakeInhibitor.checked ? P.red : P.ink;
                 ctx.lineWidth = 1.8;
                 ctx.beginPath();
-                ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
+                ctx.rect(p.x - 9.5, p.y - 9.5, 19, 19);
                 ctx.fill();
                 ctx.stroke();
-                ctx.shadowBlur = 0;
                 if (cbReuptakeInhibitor.checked) {
                     ctx.beginPath();
                     ctx.moveTo(p.x - 5, p.y - 5); ctx.lineTo(p.x + 5, p.y + 5);
                     ctx.moveTo(p.x + 5, p.y - 5); ctx.lineTo(p.x - 5, p.y + 5);
-                    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.2; ctx.stroke();
+                    ctx.strokeStyle = P.red; ctx.lineWidth = 2; ctx.stroke();
                 } else {
-                    // Subtle inward transport chevron
                     ctx.beginPath();
-                    ctx.moveTo(p.x + 3, p.y - 3.5);
+                    ctx.moveTo(p.x + 3.5, p.y - 4);
                     ctx.lineTo(p.x - 2.5, p.y);
-                    ctx.lineTo(p.x + 3, p.y + 3.5);
-                    ctx.strokeStyle = '#ecfeff';
+                    ctx.lineTo(p.x + 3.5, p.y + 4);
+                    ctx.strokeStyle = reupActive ? P.paper : P.ink;
                     ctx.lineWidth = 1.6;
-                    ctx.lineCap = 'round';
-                    ctx.lineJoin = 'round';
                     ctx.stroke();
                 }
                 ctx.restore();
             });
 
-            // Sculpted Postsynaptic ACh receptors coupled to ligand-gated Na+ channels
+            // Geometric Postsynaptic ACh receptors coupled to ligand-gated Na+ channels
             receptors.forEach(r => {
                 ctx.save();
                 const isBlocked = cbReceptorInhibitor.checked;
                 const isOpen = r.bound && !isBlocked;
-                const recGrad = ctx.createLinearGradient(r.x - 8, r.y - 12, r.x + 17, r.y + 12);
-                if (isBlocked) {
-                    recGrad.addColorStop(0, '#64748b');
-                    recGrad.addColorStop(1, '#334155');
-                    ctx.strokeStyle = '#94a3b8';
-                } else if (isOpen) {
-                    ctx.shadowBlur = 16 + r.glow;
-                    ctx.shadowColor = '#c084fc';
-                    recGrad.addColorStop(0, '#e9d5ff');
-                    recGrad.addColorStop(0.5, '#a855f7');
-                    recGrad.addColorStop(1, '#6b21a8');
-                    ctx.strokeStyle = '#f3e8ff';
-                } else {
-                    recGrad.addColorStop(0, '#a78bfa');
-                    recGrad.addColorStop(0.5, '#7c3aed');
-                    recGrad.addColorStop(1, '#4c1d95');
-                    ctx.strokeStyle = '#c4b5fd';
-                }
-                ctx.fillStyle = recGrad;
+                ctx.fillStyle = isBlocked ? P.washSoft : (isOpen ? P.ink : P.paper);
+                ctx.strokeStyle = P.ink;
                 ctx.lineWidth = 1.6;
-                // Upper & lower sculpted receptor-channel dimer lobes with concave ACh pocket
-                const poreHalf = isOpen ? 3.2 : 0.8;
+                const poreHalf = isOpen ? 3.5 : 0.8;
                 ctx.beginPath();
                 ctx.arc(r.x, r.y, 11.5, Math.PI * 0.62, Math.PI * 1.38, true);
                 ctx.lineTo(r.x + 16, r.y - 11.5);
-                ctx.quadraticCurveTo(r.x + 19, r.y - 6, r.x + 16, r.y - poreHalf);
+                ctx.lineTo(r.x + 16, r.y - poreHalf);
                 ctx.lineTo(r.x + 1, r.y - poreHalf);
                 ctx.lineTo(r.x + 1, r.y + poreHalf);
                 ctx.lineTo(r.x + 16, r.y + poreHalf);
-                ctx.quadraticCurveTo(r.x + 19, r.y + 6, r.x + 16, r.y + 11.5);
+                ctx.lineTo(r.x + 16, r.y + 11.5);
                 ctx.closePath();
                 ctx.fill();
                 ctx.stroke();
 
-                // Glowing Na+ permeation pore when open
+                // Na+ permeation pore band when open
                 if (isOpen) {
-                    const poreGrad = ctx.createLinearGradient(r.x, r.y, r.x + 17, r.y);
-                    poreGrad.addColorStop(0, '#fef08a');
-                    poreGrad.addColorStop(1, '#f59e0b');
-                    ctx.fillStyle = poreGrad;
-                    ctx.fillRect(r.x + 1, r.y - 2.4, 16, 4.8);
+                    ctx.fillStyle = P.ochre;
+                    ctx.fillRect(r.x + 1, r.y - 2.6, 15, 5.2);
                 }
-                // Competitive antagonist (Curare) plug when blocked
+                // Competitive antagonist (Curare) geometric square plug when blocked
                 if (isBlocked) {
-                    ctx.shadowBlur = 0;
-                    ctx.fillStyle = 'rgba(239, 68, 68, 0.85)';
-                    ctx.strokeStyle = '#fecaca';
+                    ctx.fillStyle = P.red;
+                    ctx.strokeStyle = P.ink;
                     ctx.lineWidth = 1.2;
+                    ctx.fillRect(r.x - 9.5, r.y - 4.8, 9.6, 9.6);
+                    ctx.strokeRect(r.x - 9.5, r.y - 4.8, 9.6, 9.6);
                     ctx.beginPath();
-                    ctx.arc(r.x - 4.5, r.y, 5.2, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.stroke();
-                    ctx.beginPath();
-                    ctx.moveTo(r.x - 7, r.y - 2.5); ctx.lineTo(r.x - 2, r.y + 2.5);
-                    ctx.moveTo(r.x - 2, r.y - 2.5); ctx.lineTo(r.x - 7, r.y + 2.5);
-                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
+                    ctx.moveTo(r.x - 7, r.y - 2.3); ctx.lineTo(r.x - 2.3, r.y + 2.3);
+                    ctx.moveTo(r.x - 2.3, r.y - 2.3); ctx.lineTo(r.x - 7, r.y + 2.3);
+                    ctx.strokeStyle = P.paper; ctx.lineWidth = 1.3; ctx.stroke();
                 }
                 ctx.restore();
             });
 
-            // Labels
-            drawLabel('突觸小體 (突觸前神經元)', 18, 30);
+            // Engraving plate labels
+            drawLabel('突觸小體 (突觸前神經元)', 18, 30, undefined, undefined, 'left', P);
             if (vesicleCharge < 0.7) {
                 ctx.save();
-                ctx.fillStyle = '#fca5a5';
-                ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+                ctx.fillStyle = P.red;
+                ctx.font = 'bold 11px "Public Sans", "Noto Sans TC", sans-serif';
                 ctx.fillText(`⚠ 膽鹼回收受阻：小泡再合成下降 (${Math.round(vesicleCharge * 100)}%)`, 28, 396);
                 ctx.restore();
             }
-            drawLabel(cbReuptakeInhibitor.checked ? 'CHT1 膽鹼回收泵 (被抑制)' : 'CHT1 膽鹼回收泵', 278, 42, 422, 114);
-            drawLabel('電壓門控 Ca²⁺ 通道', 310, 68, 426, 148);
-            drawLabel(cbReceptorInhibitor.checked ? 'ACh 受體＋Na⁺ 通道 (被箭毒阻斷)' : 'ACh 受體＋配體門控 Na⁺ 通道', 562, 34, 538, 142);
-            drawLabel('突觸間隙 (AChE 常駐)', 484, 454, 484, 390, 'center');
-            drawLabel('突觸後神經元（無突觸小泡，不可逆傳）', 640, 454);
+            drawLabel(cbReuptakeInhibitor.checked ? 'CHT1 膽鹼回收泵 (被抑制)' : 'CHT1 膽鹼回收泵', 278, 42, 422, 114, 'left', P);
+            drawLabel('電壓門控 Ca²⁺ 通道', 310, 68, 426, 148, 'left', P);
+            drawLabel(cbReceptorInhibitor.checked ? 'ACh 受體＋Na⁺ 通道 (被箭毒阻斷)' : 'ACh 受體＋配體門控 Na⁺ 通道', 562, 34, 538, 142, 'left', P);
+            drawLabel('突觸間隙 (AChE 常駐)', 484, 454, 484, 390, 'center', P);
+            drawLabel('突觸後神經元（無突觸小泡，不可逆傳）', 640, 454, undefined, undefined, 'left', P);
         }
 
         function drawDynamicEntities() {
-            // Glossy translucent synaptic vesicles smoothly docking & fusing
+            const P = getPlatePalette();
+            // Stippled ink synaptic vesicles smoothly docking & fusing
             vesicles.forEach((v, idx) => {
                 ctx.save();
                 const nearMembrane = !v.fused && state === 2 && idx < 3 && progress > 0.55;
                 if (!v.fused) {
-                    if (nearMembrane) {
-                        const dockGlow = (progress - 0.55) / 0.45;
-                        ctx.shadowBlur = 16 * dockGlow;
-                        ctx.shadowColor = '#34d399';
-                    }
-                    const vGrad = ctx.createRadialGradient(v.x - 6, v.y - 6, 2, v.x, v.y, 20);
-                    vGrad.addColorStop(0, 'rgba(167, 243, 208, 0.36)');
-                    vGrad.addColorStop(0.55, 'rgba(16, 185, 129, 0.18)');
-                    vGrad.addColorStop(1, 'rgba(6, 78, 59, 0.42)');
                     ctx.beginPath();
                     ctx.arc(v.x, v.y, 19.5, 0, Math.PI * 2);
-                    ctx.fillStyle = vGrad;
+                    ctx.fillStyle = P.paper;
                     ctx.fill();
-                    ctx.strokeStyle = vesicleCharge < 0.65 ? '#f87171' : (nearMembrane ? '#6ee7b7' : '#34d399');
-                    ctx.lineWidth = 2;
+                    // Stippled inner ring shading
+                    ctx.strokeStyle = P.rule;
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([2, 3]);
+                    ctx.beginPath();
+                    ctx.arc(v.x, v.y, 15.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Outer ink vesicle membrane
+                    ctx.beginPath();
+                    ctx.arc(v.x, v.y, 19.5, 0, Math.PI * 2);
+                    ctx.strokeStyle = vesicleCharge < 0.65 ? P.red : P.ink;
+                    ctx.lineWidth = nearMembrane ? 2.6 : 1.7;
                     if (vesicleCharge < 0.65) ctx.setLineDash([4, 3]);
                     ctx.stroke();
                     ctx.setLineDash([]);
-                    ctx.shadowBlur = 0;
 
-                    // Glossy 3D ACh payload inside vesicle (depletes when choline reuptake is blocked)
+                    // Terracotta ACh neurotransmitter dots inside vesicle
                     const payload = [[-6,-5],[5,6],[6,-4],[-5,6],[0,-1],[-1,-8],[2,2]];
                     const nDots = Math.max(1, Math.round(payload.length * vesicleCharge));
                     payload.slice(0, nDots).forEach(pt => {
                         const px = v.x + pt[0], py = v.y + pt[1];
-                        const ng = ctx.createRadialGradient(px - 1, py - 1, 0.5, px, py, 3.2);
-                        ng.addColorStop(0, '#fca5a5');
-                        ng.addColorStop(0.5, '#ef4444');
-                        ng.addColorStop(1, '#991b1b');
-                        ctx.fillStyle = ng;
+                        ctx.fillStyle = P.red;
+                        ctx.strokeStyle = P.ink;
+                        ctx.lineWidth = 0.7;
                         ctx.beginPath();
-                        ctx.arc(px, py, 3, 0, Math.PI * 2);
+                        ctx.arc(px, py, 2.9, 0, Math.PI * 2);
                         ctx.fill();
+                        ctx.stroke();
                     });
-
-                    // Specular glass crescent on vesicle
-                    ctx.beginPath();
-                    ctx.arc(v.x, v.y, 15.5, Math.PI * 1.1, Math.PI * 1.48);
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-                    ctx.lineWidth = 2.2;
-                    ctx.lineCap = 'round';
-                    ctx.stroke();
                 } else {
-                    // Exocytosis fusion pore glow + omega cup
-                    const poreGlow = ctx.createRadialGradient(v.x + 14, v.y, 2, v.x + 14, v.y, 24);
-                    poreGlow.addColorStop(0, 'rgba(110, 231, 183, 0.52)');
-                    poreGlow.addColorStop(0.6, 'rgba(52, 211, 153, 0.16)');
-                    poreGlow.addColorStop(1, 'rgba(16, 185, 129, 0)');
-                    ctx.fillStyle = poreGlow;
-                    ctx.beginPath();
-                    ctx.arc(v.x + 14, v.y, 24, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.shadowBlur = 10;
-                    ctx.shadowColor = '#34d399';
+                    // Exocytosis omega cup fusion pore engraving
                     ctx.beginPath();
                     ctx.arc(v.x, v.y, 19, Math.PI * 0.6, Math.PI * 1.4, true);
-                    ctx.strokeStyle = '#6ee7b7';
-                    ctx.lineWidth = 2.6;
-                    ctx.lineCap = 'round';
+                    ctx.strokeStyle = P.ink;
+                    ctx.lineWidth = 2.2;
                     ctx.stroke();
+                    ctx.beginPath();
+                    ctx.setLineDash([2, 2]);
+                    ctx.arc(v.x + 12, v.y, 12, -Math.PI * 0.45, Math.PI * 0.45);
+                    ctx.strokeStyle = P.muted;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    ctx.setLineDash([]);
                 }
                 ctx.restore();
             });
 
-            // Sculpted AChE enzymes (continuously resident in cleft!)
+            // Geometric AChE enzymes (continuously resident in cleft!)
             enzymes.forEach(ez => {
                 if (!cbDegradation.checked) return;
                 ctx.save();
                 ctx.translate(ez.x, ez.y);
                 const inh = cbDegradationInhibitor.checked;
-                const eGrad = ctx.createRadialGradient(-2, -2, 1, 0, 0, 9);
-                if (inh) {
-                    eGrad.addColorStop(0, '#64748b');
-                    eGrad.addColorStop(1, '#334155');
-                } else {
-                    eGrad.addColorStop(0, '#fed7aa');
-                    eGrad.addColorStop(0.45, '#f97316');
-                    eGrad.addColorStop(1, '#9a3412');
-                }
-                ctx.fillStyle = eGrad;
-                ctx.strokeStyle = inh ? '#94a3b8' : '#ffedd5';
-                ctx.lineWidth = 1.25;
-                // Catalytic-cleft Pac-Man enzyme silhouette
+                ctx.fillStyle = inh ? P.washSoft : P.ochre;
+                ctx.strokeStyle = P.ink;
+                ctx.lineWidth = 1.3;
+                // Crisp geometric catalytic-cleft enzyme disc
                 ctx.beginPath();
                 ctx.moveTo(0, 0);
                 ctx.arc(0, 0, 7.6, 0.42, Math.PI * 2 - 0.42);
@@ -908,169 +889,142 @@
                 ctx.fill();
                 ctx.stroke();
                 if (inh) {
-                    ctx.fillStyle = '#ef4444';
+                    ctx.fillStyle = P.red;
+                    ctx.strokeStyle = P.ink;
+                    ctx.lineWidth = 0.9;
                     ctx.beginPath();
                     ctx.arc(4, 0, 3.2, 0, Math.PI * 2);
                     ctx.fill();
+                    ctx.stroke();
                 }
                 ctx.restore();
             });
 
-            // Subtle hydrolysis sparkles when AChE cleaves ACh
+            // Crisp engraved hydrolysis starburst crosshairs when AChE cleaves ACh
             hydrolysisSparkles.forEach(sp => {
                 ctx.save();
                 ctx.globalAlpha = sp.alpha;
-                const sg = ctx.createRadialGradient(sp.x, sp.y, 0.5, sp.x, sp.y, sp.r);
-                sg.addColorStop(0, '#ffffff');
-                sg.addColorStop(0.38, '#fde047');
-                sg.addColorStop(0.75, 'rgba(56, 189, 248, 0.45)');
-                sg.addColorStop(1, 'rgba(56, 189, 248, 0)');
-                ctx.fillStyle = sg;
-                ctx.beginPath();
-                ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
-                ctx.fill();
-                // 4-point crisp glint cross
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.strokeStyle = P.ink;
                 ctx.lineWidth = 1.1;
-                const arm = sp.r * 0.72;
+                const arm = sp.r * 0.85;
                 ctx.beginPath();
                 ctx.moveTo(sp.x - arm, sp.y); ctx.lineTo(sp.x + arm, sp.y);
                 ctx.moveTo(sp.x, sp.y - arm); ctx.lineTo(sp.x, sp.y + arm);
+                ctx.moveTo(sp.x - arm * 0.55, sp.y - arm * 0.55); ctx.lineTo(sp.x + arm * 0.55, sp.y + arm * 0.55);
+                ctx.moveTo(sp.x + arm * 0.55, sp.y - arm * 0.55); ctx.lineTo(sp.x - arm * 0.55, sp.y + arm * 0.55);
                 ctx.stroke();
                 ctx.restore();
             });
 
-            // Glossy Ca2+ influx ions
+            // Ca2+ influx ions (crisp prussian discs with ink edge)
             caIons.forEach(ion => {
                 ctx.save();
                 ctx.globalAlpha = ion.alpha;
-                ctx.shadowBlur = 10;
-                ctx.shadowColor = '#22d3ee';
-                const cg = ctx.createRadialGradient(ion.x - 1.5, ion.y - 1.5, 0.8, ion.x, ion.y, 5.2);
-                cg.addColorStop(0, '#ecfeff');
-                cg.addColorStop(0.55, '#22d3ee');
-                cg.addColorStop(1, '#0e7490');
-                ctx.fillStyle = cg;
+                ctx.fillStyle = P.blue;
+                ctx.strokeStyle = P.ink;
+                ctx.lineWidth = 1;
                 ctx.beginPath();
-                ctx.arc(ion.x, ion.y, 5, 0, Math.PI * 2);
+                ctx.arc(ion.x, ion.y, 5.2, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.shadowBlur = 0;
-                ctx.fillStyle = '#083344';
-                ctx.font = 'bold 6.8px monospace';
+                ctx.stroke();
+                ctx.fillStyle = P.paper;
+                ctx.font = 'bold 6.8px ui-monospace, monospace';
                 ctx.textAlign = 'center';
                 ctx.fillText('Ca', ion.x, ion.y + 2.4);
                 ctx.restore();
             });
 
-            // Glossy Na+ influx ions
+            // Na+ influx ions (crisp ochre diamonds/discs with ink edge)
             naIons.forEach(ion => {
                 ctx.save();
                 ctx.globalAlpha = ion.alpha;
-                ctx.shadowBlur = 10;
-                ctx.shadowColor = '#facc15';
-                const ng = ctx.createRadialGradient(ion.x - 1.5, ion.y - 1.5, 0.8, ion.x, ion.y, 5.2);
-                ng.addColorStop(0, '#fefce8');
-                ng.addColorStop(0.55, '#facc15');
-                ng.addColorStop(1, '#ca8a04');
-                ctx.fillStyle = ng;
+                ctx.fillStyle = P.ochre;
+                ctx.strokeStyle = P.ink;
+                ctx.lineWidth = 1;
                 ctx.beginPath();
-                ctx.arc(ion.x, ion.y, 5, 0, Math.PI * 2);
+                ctx.arc(ion.x, ion.y, 5.2, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.shadowBlur = 0;
-                ctx.fillStyle = '#422006';
-                ctx.font = 'bold 6.8px monospace';
+                ctx.stroke();
+                ctx.fillStyle = P.paper;
+                ctx.font = 'bold 6.8px ui-monospace, monospace';
                 ctx.textAlign = 'center';
                 ctx.fillText('Na', ion.x, ion.y + 2.4);
                 ctx.restore();
             });
 
-            // Glossy ACh neurotransmitters
+            // ACh neurotransmitters (crisp terracotta spheres with ink contour)
             neurotransmitters.forEach(nt => {
                 if (!nt.active) return;
                 ctx.save();
                 ctx.globalAlpha = nt.alpha;
-                ctx.shadowBlur = 7;
-                ctx.shadowColor = '#f87171';
-                const ag = ctx.createRadialGradient(nt.x - 1.4, nt.y - 1.4, 0.6, nt.x, nt.y, 4.4);
-                ag.addColorStop(0, '#fecaca');
-                ag.addColorStop(0.45, '#ef4444');
-                ag.addColorStop(1, '#991b1b');
-                ctx.fillStyle = ag;
+                ctx.fillStyle = P.red;
+                ctx.strokeStyle = P.ink;
+                ctx.lineWidth = 0.9;
                 ctx.beginPath();
-                ctx.arc(nt.x, nt.y, 4.2, 0, Math.PI * 2);
+                ctx.arc(nt.x, nt.y, 4.1, 0, Math.PI * 2);
                 ctx.fill();
+                ctx.stroke();
                 ctx.restore();
             });
 
-            // Choline / acetate breakdown products
+            // Choline (olive circle) / acetate (ochre square) breakdown products
             cholineParticles.forEach(cp => {
                 ctx.save();
                 ctx.globalAlpha = cp.alpha;
-                ctx.shadowBlur = cp.isCholine ? 8 : 4;
-                ctx.shadowColor = cp.isCholine ? '#22d3ee' : '#f59e0b';
-                const cpg = ctx.createRadialGradient(cp.x - 1, cp.y - 1, 0.5, cp.x, cp.y, cp.size + 0.6);
+                ctx.strokeStyle = P.ink;
+                ctx.lineWidth = 0.9;
                 if (cp.isCholine) {
-                    cpg.addColorStop(0, '#cffafe');
-                    cpg.addColorStop(0.55, '#06b6d4');
-                    cpg.addColorStop(1, '#155e75');
+                    ctx.fillStyle = P.olive;
+                    ctx.beginPath();
+                    ctx.arc(cp.x, cp.y, cp.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
                 } else {
-                    cpg.addColorStop(0, '#fef3c7');
-                    cpg.addColorStop(0.55, '#f59e0b');
-                    cpg.addColorStop(1, '#92400e');
+                    ctx.fillStyle = P.paper;
+                    ctx.fillRect(cp.x - cp.size, cp.y - cp.size, cp.size * 2, cp.size * 2);
+                    ctx.strokeRect(cp.x - cp.size, cp.y - cp.size, cp.size * 2, cp.size * 2);
                 }
-                ctx.fillStyle = cpg;
-                ctx.beginPath();
-                ctx.arc(cp.x, cp.y, cp.size, 0, Math.PI * 2);
-                ctx.fill();
                 ctx.restore();
             });
         }
 
         function drawWave(mode, curP) {
+            const P = getPlatePalette();
             ctx.save();
-            ctx.lineWidth = 3;
-            ctx.shadowBlur = 22;
-            const drawPulseDot = (x, y, col, glow) => {
-                const halo = ctx.createRadialGradient(x, y, 2, x, y, 18);
-                halo.addColorStop(0, '#ffffff');
-                halo.addColorStop(0.32, col);
-                halo.addColorStop(1, 'rgba(0,0,0,0)');
-                ctx.fillStyle = halo;
-                ctx.beginPath(); ctx.arc(x, y, 18, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = col; ctx.shadowColor = glow;
-                ctx.beginPath(); ctx.arc(x, y, 6.5, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.stroke();
+            const drawPulseDot = (x, y, col) => {
+                ctx.strokeStyle = col;
+                ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.stroke();
+                ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2);
+                ctx.fillStyle = col; ctx.fill();
+                ctx.strokeStyle = P.paper; ctx.lineWidth = 1.5; ctx.stroke();
             };
             if (mode === 'pre') {
                 const x = curP * 420;
                 const y = x > 130 ? 140 - ((x - 130) / 290) * 40 : 140;
-                drawPulseDot(x, y, '#fbbf24', '#f59e0b');
-                drawPulseDot(x, 504 - y, '#fbbf24', '#f59e0b');
+                drawPulseDot(x, y, P.ochre);
+                drawPulseDot(x, 504 - y, P.ochre);
             } else if (mode === 'post') {
                 const x = 532 + curP * 380;
-                drawPulseDot(x, 102, '#a78bfa', '#8b5cf6');
-                drawPulseDot(x, 402, '#a78bfa', '#8b5cf6');
-                ctx.shadowBlur = 10; ctx.shadowColor = '#8b5cf6';
-                ctx.fillStyle = '#ddd6fe'; ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+                drawPulseDot(x, 102, P.ink);
+                drawPulseDot(x, 402, P.ink);
+                ctx.fillStyle = P.ink; ctx.font = 'bold 12.5px "Public Sans", "Noto Sans TC", sans-serif';
                 ctx.fillText('⚡ 動作電位 (+30 mV)', Math.min(760, x - 40), 66);
             } else if (mode === 'reverse') {
-                // Reverse stimulation travels left toward postsynaptic membrane and STOPS!
                 const x = 900 - Math.min(1, curP * 1.4) * 355;
-                drawPulseDot(x, 102, '#2dd4bf', '#14b8a6');
-                drawPulseDot(x, 402, '#2dd4bf', '#14b8a6');
+                drawPulseDot(x, 102, P.blue);
+                drawPulseDot(x, 402, P.blue);
                 if (curP > 0.65) {
                     const msg = '✕ 無法逆向跨越突觸！（突觸後膜無突觸小泡）';
-                    ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+                    ctx.font = 'bold 13px "Public Sans", "Noto Sans TC", sans-serif';
                     ctx.textAlign = 'center';
                     const tw = ctx.measureText(msg).width;
-                    ctx.shadowBlur = 0;
-                    ctx.fillStyle = 'rgba(6, 13, 24, 0.88)';
-                    ctx.strokeStyle = 'rgba(248, 113, 113, 0.65)';
-                    ctx.lineWidth = 1.4;
-                    ctx.beginPath();
-                    ctx.roundRect(520 - tw / 2 - 12, 232, tw + 24, 28, 14);
-                    ctx.fill();
-                    ctx.stroke();
-                    ctx.fillStyle = '#fca5a5';
+                    ctx.fillStyle = P.panelFill;
+                    ctx.strokeStyle = P.red;
+                    ctx.lineWidth = 1.5;
+                    ctx.fillRect(520 - tw / 2 - 12, 232, tw + 24, 28);
+                    ctx.strokeRect(520 - tw / 2 - 12, 232, tw + 24, 28);
+                    ctx.fillStyle = P.red;
                     ctx.fillText(msg, 520, 251);
                 }
             }
@@ -1105,20 +1059,17 @@
             vmHistory.push(vm);
             vmHistory.shift();
 
+            const P = getPlatePalette();
             const w = scopeW, h = SCOPE_H;
             sCtx.clearRect(0, 0, w, h);
 
-            // Dark-clinical phosphor monitor backdrop
-            const bg = sCtx.createLinearGradient(0, 0, 0, h);
-            bg.addColorStop(0, '#060e1a');
-            bg.addColorStop(0.5, '#091525');
-            bg.addColorStop(1, '#050b15');
-            sCtx.fillStyle = bg;
+            // Archival paper / charcoal oscilloscope backdrop
+            sCtx.fillStyle = P.paper;
             sCtx.fillRect(0, 0, w, h);
 
-            // Subtle precision graticule gridlines
-            sCtx.strokeStyle = 'rgba(56, 189, 248, 0.075)';
-            sCtx.lineWidth = 1;
+            // Crisp engraved graticule gridlines
+            sCtx.strokeStyle = P.grid;
+            sCtx.lineWidth = 0.85;
             for (let gx = 46; gx < w; gx += 46) {
                 sCtx.beginPath(); sCtx.moveTo(gx, 0); sCtx.lineTo(gx, h); sCtx.stroke();
             }
@@ -1127,33 +1078,29 @@
             }
 
             const yOf = mv => h - 14 - ((mv + 90) / 135) * (h - 24);
-            // Reference lines: +30, -55 threshold, -70 rest
+            // Dashed reference lines: +30, -55 threshold, -70 rest
             [
-                { v: 30, col: 'rgba(248,113,113,0.52)', txt: '#fca5a5', lbl: '+30 mV (動作電位峰值)' },
-                { v: -55, col: 'rgba(250,204,21,0.58)', txt: '#fde047', lbl: '-55 mV (閾值)' },
-                { v: -70, col: 'rgba(148,163,184,0.42)', txt: '#94a3b8', lbl: '-70 mV (靜息電位)' }
+                { v: 30, col: P.red, txt: P.red, lbl: '+30 mV (動作電位峰值)' },
+                { v: -55, col: P.ochre, txt: P.ochre, lbl: '-55 mV (閾值)' },
+                { v: -70, col: P.muted, txt: P.muted, lbl: '-70 mV (靜息電位)' }
             ].forEach(ref => {
                 const y = yOf(ref.v);
                 sCtx.save();
                 sCtx.setLineDash([4, 4]);
                 sCtx.strokeStyle = ref.col;
-                sCtx.lineWidth = 1;
+                sCtx.lineWidth = ref.v === -55 ? 1.25 : 1;
                 sCtx.beginPath(); sCtx.moveTo(0, y); sCtx.lineTo(w, y); sCtx.stroke();
                 sCtx.restore();
                 sCtx.fillStyle = ref.txt;
-                sCtx.font = '600 10px "IBM Plex Mono", monospace';
+                sCtx.font = '600 10px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace';
                 sCtx.fillText(ref.lbl, 8, y - 3.5);
             });
 
-            const traceCol = apPhase > 0 ? '#c084fc' : (vm > -68 ? '#fde047' : '#4ade80');
-            const glowCol = apPhase > 0 ? 'rgba(192,132,252,0.75)' : (vm > -68 ? 'rgba(250,204,21,0.68)' : 'rgba(74,222,128,0.65)');
+            const traceCol = apPhase > 0 ? P.red : (vm > -68 ? P.ochre : P.ink);
             const yRest = yOf(-70);
 
-            // Soft phosphor area fill under trace
+            // Subtle wash fill under trace
             sCtx.save();
-            const areaGrad = sCtx.createLinearGradient(0, 8, 0, h - 8);
-            areaGrad.addColorStop(0, apPhase > 0 ? 'rgba(168,85,247,0.34)' : 'rgba(74,222,128,0.22)');
-            areaGrad.addColorStop(1, 'rgba(15,23,42,0)');
             sCtx.beginPath();
             for (let i = 0; i < vmHistory.length; i++) {
                 const x = (i / (vmHistory.length - 1)) * (w - 8);
@@ -1163,11 +1110,11 @@
             sCtx.lineTo(w - 8, yRest);
             sCtx.lineTo(0, yRest);
             sCtx.closePath();
-            sCtx.fillStyle = areaGrad;
+            sCtx.fillStyle = P.traceArea;
             sCtx.fill();
             sCtx.restore();
 
-            // Glowing phosphor trace (outer bloom + crisp core)
+            // Crisp ink oscillograph trace
             sCtx.save();
             sCtx.beginPath();
             for (let i = 0; i < vmHistory.length; i++) {
@@ -1175,19 +1122,20 @@
                 const y = yOf(vmHistory[i]);
                 if (i === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
             }
-            sCtx.shadowBlur = 10;
-            sCtx.shadowColor = glowCol;
             sCtx.strokeStyle = traceCol;
-            sCtx.lineWidth = 2.4;
+            sCtx.lineWidth = 2.2;
             sCtx.lineJoin = 'round';
             sCtx.stroke();
 
-            // Crisp bright leading phosphor beam dot
+            // Crisp solid leading pen dot
             const lastX = w - 8, lastY = yOf(vmHistory[vmHistory.length - 1]);
-            sCtx.fillStyle = '#ffffff';
+            sCtx.fillStyle = traceCol;
+            sCtx.strokeStyle = P.paper;
+            sCtx.lineWidth = 1.2;
             sCtx.beginPath();
-            sCtx.arc(lastX, lastY, 3.2, 0, Math.PI * 2);
+            sCtx.arc(lastX, lastY, 3.4, 0, Math.PI * 2);
             sCtx.fill();
+            sCtx.stroke();
             sCtx.restore();
 
             const tag = apPhase > 0 ? '動作電位去極化／復極化！' : (vm > -68 ? 'EPSP 去極化中' : '靜息電位');
@@ -1478,6 +1426,11 @@
         });
 
         initData();
+        new MutationObserver(() => {
+            drawStaticStructure();
+            drawDynamicEntities();
+            updateOscilloscope(0);
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
         animationId = requestAnimationFrame(stepSimulation);
     </script>
 </body>

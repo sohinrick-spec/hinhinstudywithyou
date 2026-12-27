@@ -27,23 +27,34 @@ class CapsidProteinManager {
         );
     }
 
+    createToonGrad() {
+        const toonData = new Uint8Array([148,148,148,255, 212,212,212,255, 255,255,255,255]);
+        const toonGrad = new THREE.DataTexture(toonData, 3, 1, THREE.RGBAFormat);
+        toonGrad.minFilter = toonGrad.magFilter = THREE.NearestFilter;
+        toonGrad.generateMipmaps = false;
+        toonGrad.needsUpdate = true;
+        return toonGrad;
+    }
+
     createProteinMaterial() {
-        return new THREE.MeshPhongMaterial({ 
+        if (!this._toonGrad) this._toonGrad = this.createToonGrad();
+        return new THREE.MeshToonMaterial({
             color: this.config.proteinColor,
-            shininess: this.config.proteinShininess,
-            specular: this.config.proteinSpecular,
+            gradientMap: this._toonGrad,
             side: THREE.FrontSide,
             clipShadows: true
         });
     }
 
     createCapsidMaterial() {
-        return new THREE.MeshPhongMaterial({ 
+        if (!this._toonGrad) this._toonGrad = this.createToonGrad();
+        return new THREE.MeshToonMaterial({
             color: this.config.capsidColor,
+            gradientMap: this._toonGrad,
             transparent: true,
             opacity: this.config.capsidOpacity,
             wireframe: false,
-            side: THREE.FrontSide,
+            side: THREE.DoubleSide,
             clipShadows: true,
             clipIntersection: false
         });

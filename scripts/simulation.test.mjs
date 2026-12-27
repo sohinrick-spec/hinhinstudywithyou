@@ -204,3 +204,28 @@ test('v133 critical scientific and UI regression guards pass', () => {
   assert.ok(Math.abs(prev.ao - seam.ao) < 0.2, `Aortic wrap seam mismatch: ${prev.ao} vs ${seam.ao}`);
   assert.ok(Math.abs(prev.lvp - seam.lvp) < 0.2, `LVP wrap seam mismatch: ${prev.lvp} vs ${seam.lvp}`);
 });
+
+test('E-Ink engraving theme tokens and 3D MeshToonMaterial consistency pass', () => {
+  for (const rel of ['sim-shell.css', 'readability.css']) {
+    const css = read(rel);
+    assert.match(css, /#f5f3ea/i, `${rel} must define E-Ink paper #f5f3ea`);
+    assert.match(css, /#20211e/i, `${rel} must define E-Ink charcoal #20211e`);
+    assert.doesNotMatch(css, /#0c151c|#14232c/i, `${rel} must not contain legacy cool-cyan dark tokens`);
+  }
+  assert.match(read('sim-shell.css'), /border-radius:\s*0\b/, 'sim-shell.css must enforce sharp 0px E-Ink geometry');
+
+  const threeSims = [
+    ['Bio sim Ch.11 ChromosomeToDNA/script.js'],
+    ['Bio sim Ch.28 3Dvirus/js/Scene.js', 'Bio sim Ch.28 3Dvirus/js/VirusManager.js'],
+    ['Bio sim ch26 DNAtoPeptideWith3D.html'],
+    ['bio sim ch3 membrane fluid mosaic model.html'],
+    ['bio sim ch12 flower simulation.html'],
+    ['cell-atlas-3d.html']
+  ];
+  for (const files of threeSims) {
+    const bundle = files.map(read).join('\n');
+    assert.match(bundle, /MeshToonMaterial/, `${files[0]} must use flat cel-shaded MeshToonMaterial`);
+    assert.match(bundle, /0xf5f3ea/i, `${files[0]} must define E-Ink light paper stage 0xf5f3ea`);
+    assert.match(bundle, /0x20211e/i, `${files[0]} must define E-Ink dark charcoal stage 0x20211e`);
+  }
+});

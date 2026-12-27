@@ -26,15 +26,7 @@ export class Scene {
         const { renderer } = this.sceneElements;
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(window.innerWidth, window.innerHeight);
-        if ('ACESFilmicToneMapping' in THREE) {
-            renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.12;
-        }
-        if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) {
-            renderer.outputColorSpace = THREE.SRGBColorSpace;
-        } else if ('outputEncoding' in renderer && THREE.sRGBEncoding) {
-            renderer.outputEncoding = THREE.sRGBEncoding;
-        }
+        renderer.toneMapping = THREE.NoToneMapping;
         renderer.localClippingEnabled = true;
 
         new MutationObserver(() => this.syncTheme()).observe(document.documentElement, {
@@ -46,14 +38,23 @@ export class Scene {
     syncTheme() {
         const { scene, renderer } = this.sceneElements;
         const dark = document.documentElement.classList.contains('dark');
-        const bgHex = dark ? 0x0a131f : 0xe9f1f4;
+        const bgHex = dark ? 0x20211e : 0xf5f3ea;
         renderer.setClearColor(bgHex, 1);
         scene.background = new THREE.Color(bgHex);
-        if (this.lights?.hemisphere) {
-            this.lights.hemisphere.color.setHex(dark ? 0xdbeafe : 0xf0f9ff);
-            this.lights.hemisphere.groundColor.setHex(dark ? 0x0f172a : 0x94a3b8);
-            this.lights.hemisphere.intensity = dark ? 0.68 : 0.88;
+        if (!scene.fog) scene.fog = new THREE.Fog(bgHex, 9, 24);
+        else scene.fog.color.setHex(bgHex);
+        if (this.outlineMaterials) {
+            const inkHex = dark ? 0xf5f3ea : 0x20211e;
+            this.outlineMaterials.forEach(m => m.color.setHex(inkHex));
         }
+    }
+
+    registerOutlineMaterial(mat) {
+        if (!this.outlineMaterials) this.outlineMaterials = [];
+        this.outlineMaterials.push(mat);
+        const dark = document.documentElement.classList.contains('dark');
+        mat.color.setHex(dark ? 0xf5f3ea : 0x20211e);
+        return mat;
     }
 
     setupControls() {
@@ -73,15 +74,13 @@ export class Scene {
     setupLighting() {
         const { scene } = this.sceneElements;
         const lights = {
-            hemisphere: new THREE.HemisphereLight(0xf0f9ff, 0x1e293b, 0.78),
-            key: new THREE.DirectionalLight(0xfffbeb, 1.38),
-            rim: new THREE.DirectionalLight(0x38bdf8, 0.95),
-            fill: new THREE.DirectionalLight(0xbae6fd, 0.42)
+            ambient: new THREE.AmbientLight(0xffffff, 0.72),
+            key: new THREE.DirectionalLight(0xffffff, 0.65),
+            fill: new THREE.DirectionalLight(0xffffff, 0.25)
         };
 
         lights.key.position.set(6, 8, 7);
-        lights.rim.position.set(-7, 4, -6);
-        lights.fill.position.set(-4, -6, 5);
+        lights.fill.position.set(-5, -6, -5);
 
         Object.values(lights).forEach(light => scene.add(light));
         this.lights = lights;

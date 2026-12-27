@@ -6,76 +6,77 @@
 <title>體溫調節 · HinHin 生物學</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f7f5;color:#193933;font:15px/1.6 system-ui,"PingFang HK","Noto Sans TC",sans-serif;--soft:color-mix(in srgb,var(--c) 10%,white);--accent:var(--c)}
+:root,body{--paper:#f5f3ea;--stage:#efede3;--panel:#e6e4da;--ink:#20211e;--muted:#555750;--rule:#bab9b0;--c:#20211e;--soft:#e6e4da;--accent:#20211e;--acc-red:#b5453a;--acc-blue:#2b5c78;--acc-green:#356e4d;--acc-ochre:#9a6b16;--font-sans:"Public Sans","Noto Sans TC","PingFang HK","PingFang TC",system-ui,sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--font-sans)}
 main{width:min(1180px,94%);margin:auto;padding-bottom:32px}
 header,.row,.tabs,nav,.choices{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 header,.row,nav{justify-content:space-between}
-header{border-bottom:1px solid #dce6df;padding:16px 0}
+header{border-bottom:1px solid var(--rule);padding:16px 0}
 a{text-decoration:none;color:inherit}
 header a{font-weight:700}
 header a:first-child{font-size:18px}
-small,.sub{font-size:13px;color:#526d68}
+small,.sub{font-size:13px;color:var(--muted)}
 nav{margin:20px 0 18px}
 h1,h2,h3,p{margin:0}
-h1{font-size:clamp(24px,3vw,34px);line-height:1.3;margin-bottom:4px}
-h2{font-size:18px}
-h3{font-size:14px;color:#345650;margin-top:10px}
-b,output{color:var(--c);font-weight:700}
-button,select,.link{border-radius:10px;background:white;color:#284942;border:1px solid #d4e2dc;padding:8px 13px;line-height:1.45;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s ease}
-button:hover,.link:hover,button.active{background:var(--soft);border-color:var(--c);color:var(--c)}
-button:active{transform:scale(.98)}
-button.primary,.primary{color:white;background:var(--c);border-color:var(--c)}
-button.primary:hover{filter:brightness(.94);color:white;background:var(--c)}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.25;margin-bottom:4px;letter-spacing:-.02em}
+h2{font-size:17px;letter-spacing:-.01em}
+h3{font-size:13.5px;color:var(--muted);margin-top:10px}
+b,output{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+output{font-family:var(--font-mono)}
+button,select,.link{border-radius:0;background:var(--paper);color:var(--ink);border:1px solid var(--rule);padding:8px 13px;line-height:1.45;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+button:hover,.link:hover{background:var(--panel);border-color:var(--ink);color:var(--ink)}
+button.active,button.primary,.primary{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+button.active:hover,button.primary:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 button:disabled{opacity:.48;cursor:default}
-.tag{background:var(--soft);color:var(--c);border-radius:24px;padding:5px 12px;font-size:13px;font-weight:700}
+.tag{background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:0;padding:5px 12px;font-size:13px;font-weight:700}
 .grid{display:grid;grid-template-columns:minmax(0,1.98fr) minmax(308px,1fr);gap:18px;align-items:start}
-section,aside,article,details{background:white;border-radius:19px;border:1px solid #dce6df;overflow:hidden;box-shadow:0 6px 24px #14372f08}
+section,aside,article,details{background:var(--paper);border-radius:0;border:1px solid var(--rule);overflow:hidden;box-shadow:none}
 aside,article,details{padding:20px}
 aside>*+*,article>*+*,details p{margin-top:14px}
 .tabs{padding:12px 16px;gap:7px}
 .tabs button{flex:1 1 auto;padding:8px 10px;font-size:13.5px;white-space:nowrap}
-.stage{position:relative;background:linear-gradient(160deg,#fbf9f6,#f4ece4);border-block:1px solid #e4ddd6;overflow:hidden;line-height:0}
+.stage{position:relative;background:var(--stage);border-block:1px solid var(--rule);overflow:hidden;line-height:0}
 .stage canvas{display:block;width:100%;height:auto;aspect-ratio:840/480;touch-action:pan-y}
 .stage.zoom{overflow:auto;max-height:76vh}
 .stage.zoom canvas{width:1120px;max-width:none}
 .view{display:flex;gap:14px;justify-content:flex-end;align-items:center;padding:8px 16px 2px}
-.view button{border:0;background:transparent;color:var(--c);padding:3px 6px;font-size:13px}
-.view button:hover{background:var(--soft)}
+.view button{border:0;background:transparent;color:var(--ink);padding:3px 6px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.view button:hover{background:var(--panel)}
 /* Playback Dock */
-.playback-dock{padding:10px 16px 14px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #e6efec}
+.playback-dock{padding:10px 16px 14px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--rule)}
 .dock-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dock-row button{padding:7px 11px;font-size:13.5px}
-.speed-group{display:inline-flex;border-radius:10px;overflow:hidden;border:1px solid #d4e2dc;background:#f4f8f7}
-.speed-group button{border:0;border-radius:0;padding:7px 10px;font-size:13px;background:transparent;color:#365852}
-.speed-group button+button{border-left:1px solid #d4e2dc}
-.speed-group button.active{background:var(--c);color:white}
-.phase-pill{margin-left:auto;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap}
+.speed-group{display:inline-flex;border-radius:0;overflow:hidden;border:1px solid var(--rule);background:var(--paper)}
+.speed-group button{border:0;border-radius:0;padding:7px 10px;font-size:13px;font-family:var(--font-mono);background:transparent;color:var(--ink)}
+.speed-group button+button{border-left:1px solid var(--rule)}
+.speed-group button.active{background:var(--ink);color:var(--paper)}
+.phase-pill{margin-left:auto;font-size:12.5px;font-family:var(--font-mono);font-weight:700;padding:4px 10px;border-radius:0;background:var(--panel);border:1px solid var(--rule);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .scrubber-wrap{display:flex;flex-direction:column;gap:5px}
-.scrubber-wrap input[type=range]{width:100%;margin:0;height:22px;cursor:pointer;accent-color:var(--c);background:transparent}
+.scrubber-wrap input[type=range]{width:100%;margin:0;height:22px;cursor:pointer;accent-color:var(--ink);background:transparent}
 .milestones{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
-.milestones button{border:0;background:transparent;padding:3px 7px;border-radius:7px;font-size:12px;font-weight:600;color:#51706b;white-space:nowrap}
-.milestones button:hover{background:var(--soft);color:var(--c)}
-.milestones button.active{background:var(--soft);color:var(--c);font-weight:700}
+.milestones button{border:1px solid transparent;background:transparent;padding:3px 7px;border-radius:0;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.milestones button:hover{background:var(--panel);border-color:var(--rule);color:var(--ink)}
+.milestones button.active{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
 /* Stats & Controls */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 16px 14px}
-.stats div{background:#f4f8f7;border-radius:12px;padding:9px 11px;border:1px solid #e5efec}
-.stats b{font-size:18px;display:block;line-height:1.35;font-variant-numeric:tabular-nums}
-#extra{padding:0 16px 14px;font-size:13px;color:#4a6a65}
+.stats div{background:var(--panel);border-radius:0;padding:9px 11px;border:1px solid var(--rule)}
+.stats b{font-size:17px;font-family:var(--font-mono);display:block;line-height:1.35;font-variant-numeric:tabular-nums}
+#extra{padding:0 16px 14px;font-size:13px;color:var(--muted)}
 #extra:empty{display:none}
 .ctrl-body{display:flex;flex-direction:column;gap:11px}
 .ctrl-body h3{margin:2px 0 -4px}
-.auto-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:13px;border:1px solid color-mix(in srgb,var(--c) 30%,#d4e2dc);background:var(--soft);cursor:pointer;font-weight:700;font-size:13.5px;color:#4a2611}
+.auto-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:0;border:1px solid var(--rule);background:var(--panel);cursor:pointer;font-weight:700;font-size:13.5px;color:var(--ink)}
 .auto-card span{line-height:1.35}
-.auto-card small{display:block;font-weight:500;font-size:12px;color:#6f4a33;margin-top:2px}
-.auto-card input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;margin:0;accent-color:var(--c);cursor:pointer}
+.auto-card small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:2px}
+.auto-card input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;margin:0;accent-color:var(--ink);cursor:pointer}
 .choices{gap:6px}
 .choices>*{flex:1 1 0;padding:7px 5px;font-size:13px;text-align:center}
 label.slider-label{display:block;font-weight:600;font-size:13.5px}
-label.slider-label input[type=range]{width:100%;margin:5px 0 0;cursor:pointer;accent-color:var(--c);background:transparent}
-.hint{background:var(--soft);border-radius:13px;padding:13px;font-size:13.5px;line-height:1.58}
+label.slider-label input[type=range]{width:100%;margin:5px 0 0;cursor:pointer;accent-color:var(--ink);background:transparent}
+.hint{background:var(--panel);border:1px solid var(--rule);border-left:3px solid var(--ink);border-radius:0;padding:13px;font-size:13.5px;line-height:1.58;color:var(--ink)}
 .bottom{margin:16px 0;grid-template-columns:1.4fr 1fr;align-items:stretch}
 .path{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.path span{background:var(--soft);padding:5px 10px;border-radius:8px;font-weight:600;font-size:13.5px}
+.path span{background:var(--panel);border:1px solid var(--rule);padding:5px 10px;border-radius:0;font-weight:600;font-size:13.5px}
 summary{cursor:pointer;font-weight:700}
 details{margin-top:14px}
 .foot{margin-top:18px}
@@ -98,29 +99,26 @@ details{margin-top:14px}
 <link rel="stylesheet" href="readability.css">
 <script defer src="sim-shell.js"></script>
 <style>
-html.dark body{--soft:color-mix(in srgb,var(--c) 26%,#14232c);--accent:#f8a978}
-html.dark :is(section,aside,article,details,button,.link){background:#14232c;color:#edf6f7;border-color:#2e4854}
-html.dark .stats div{background:#192c37;border-color:#2e4854;color:#edf6f7}
-html.dark :is(button.active,button:hover,.hint,.tag,.path span,.phase-pill,.auto-card){background:var(--soft);border-color:color-mix(in srgb,var(--accent) 45%,#2e4854)}
-html.dark :is(b,output,.tag,button.active,.view button,button:hover,.phase-pill){color:var(--accent)}
-html.dark :is(small,.sub,#extra,.milestones button){color:#b5ccd4!important}
-html.dark .milestones button.active{color:var(--accent)!important;background:var(--soft)}
-html.dark h3{color:#c9dde3}
-html.dark .auto-card{color:#f9ece4}
-html.dark .auto-card small{color:#d2c0b6!important}
-html.dark .stage{background:linear-gradient(160deg,#121a21,#1b242c);border-color:#2b4552}
-html.dark .playback-dock,html.dark header{border-color:#2b4552}
-html.dark .speed-group{background:#10202a;border-color:#2e4854}
-html.dark .speed-group button{background:transparent;color:#c2d7de;border-color:#2e4854}
-html.dark .speed-group button.active{background:var(--c);color:white}
-html.dark button.primary{background:var(--c);border-color:var(--c);color:white}
-html.dark button.primary:hover{background:#c5652c;color:white}
-html.dark .view button{background:transparent;border-color:transparent}
+html.dark,html.dark body{--paper:#20211e;--stage:#1c1d1a;--panel:#32332e;--ink:#f5f3ea;--muted:#cecdc5;--rule:#696a63;--c:#f5f3ea;--soft:#32332e;--accent:#f5f3ea;--acc-red:#e07a6f;--acc-blue:#7fb2cf;--acc-green:#7ec49a;--acc-ochre:#deb35b}
+html.dark :is(section,aside,article,details,button,.link){background:var(--paper);color:var(--ink);border-color:var(--rule)}
+html.dark .stats div,html.dark .hint,html.dark .tag,html.dark .path span,html.dark .phase-pill,html.dark .auto-card{background:var(--panel);border-color:var(--rule);color:var(--ink)}
+html.dark .hint{border-left-color:var(--ink)}
+html.dark :is(button:hover,.link:hover){background:var(--panel);border-color:var(--ink);color:var(--ink)}
+html.dark :is(button.active,button.primary,.speed-group button.active,.milestones button.active){background:var(--ink);color:var(--paper);border-color:var(--ink)}
+html.dark :is(b,output){color:var(--ink)}
+html.dark :is(small,.sub,#extra,.milestones button,.auto-card small,h3){color:var(--muted)!important}
+html.dark .milestones button.active{color:var(--paper)!important;background:var(--ink)}
+html.dark .stage{background:var(--stage);border-color:var(--rule)}
+html.dark .playback-dock,html.dark header{border-color:var(--rule)}
+html.dark .speed-group{background:var(--paper);border-color:var(--rule)}
+html.dark .speed-group button{background:transparent;color:var(--ink);border-color:var(--rule)}
+html.dark .view button{background:transparent;border-color:transparent;color:var(--ink)}
+html.dark .view button:hover{background:var(--panel)}
 html.dark input[type=range]{background:transparent!important;border-color:transparent!important}
-html.dark details a{color:var(--accent)!important}
+html.dark details a{color:var(--ink)!important}
 </style>
 </head>
-<body style="--c:#ac5523">
+<body>
 <main>
   <header>
     <a href="index.html">🌿 HinHin 生物學　<small>/　模擬器　/　E1 調節與控制</small></a>
@@ -249,8 +247,8 @@ html.dark details a{color:var(--accent)!important}
   <details>
     <summary>模型假設與延伸閱讀</summary>
     <p>正常下丘腦調定點約為 37.0°C；發燒時致熱原將調定點上調（例如 39.0°C），身體在 37°C 時亦會啟動產熱與保溫機制（寒顫與小動脈收縮）。注意 HKDSE 重點：真皮淺層微血管壁不含平滑肌，不能主動收縮或舒張，血流量變化由真皮<strong>小動脈</strong>平滑肌調節。數值僅作生物學教學示範。</p>
-    <a style="color:#ac5523;text-decoration:underline" href="https://openstax.org/books/anatomy-and-physiology-2e/pages/24-6-energy-and-heat-balance">OpenStax · 體溫調節 ↗</a>　
-    <a style="color:#ac5523;text-decoration:underline" href="https://pressbooks-dev.oer.hawaii.edu/anatomyandphysiology/chapter/accessory-structures-of-the-skin/">解剖圖參考 · University of Hawaiʻi ↗</a>
+    <a style="color:var(--ink);text-decoration:underline" href="https://openstax.org/books/anatomy-and-physiology-2e/pages/24-6-energy-and-heat-balance">OpenStax · 體溫調節 ↗</a>　
+    <a style="color:var(--ink);text-decoration:underline" href="https://pressbooks-dev.oer.hawaii.edu/anatomyandphysiology/chapter/accessory-structures-of-the-skin/">解剖圖參考 · University of Hawaiʻi ↗</a>
   </details>
 
   <div class="row foot">
@@ -339,20 +337,37 @@ html.dark details a{color:var(--accent)!important}
     trail = Array.from({ length: TRAIL_LEN }, () => ({ core: state.core, sp: state.setPoint }));
   }
 
-  function roundRect(x, y, w, h, r) {
+  const FONT_SANS = '"Public Sans","Noto Sans TC","PingFang HK","PingFang TC",system-ui,sans-serif';
+  const FONT_MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+  function plateColors() {
+    return isDark
+      ? {
+          paper: '#1c1d1a', stage: '#20211e', panel: '#2a2b26', wash: '#373832', mid: '#4e4f47',
+          ink: '#f5f3ea', muted: '#cecdc5', rule: '#696a63',
+          red: '#e07a6f', blue: '#7fb2cf', green: '#7ec49a', ochre: '#deb35b',
+          airCold: '#252c31', airHot: '#2d2623', airNorm: '#1c1d1a',
+          epi: '#373832', epiEdge: '#696a63', derm: '#2a2b26', fat: '#32332e', mus: '#3a2b29'
+        }
+      : {
+          paper: '#f5f3ea', stage: '#efede3', panel: '#ece9de', wash: '#dedcd0', mid: '#cbc8ba',
+          ink: '#20211e', muted: '#555750', rule: '#bab9b0',
+          red: '#b5453a', blue: '#2b5c78', green: '#356e4d', ochre: '#9a6b16',
+          airCold: '#e5eaec', airHot: '#f0e7dc', airNorm: '#f5f3ea',
+          epi: '#dedcd0', epiEdge: '#7a7a70', derm: '#ece9de', fat: '#e6e1cf', mus: '#d8cdc9'
+        };
+  }
+
+  function roundRect(x, y, w, h) {
     ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
+    ctx.rect(x, y, w, h);
     ctx.closePath();
   }
 
   function drawCallout(px, py, lx, ly, text, accent) {
     if (!state.showLabels) return;
+    const P = plateColors();
     ctx.save();
-    ctx.font = '600 12px system-ui,"PingFang HK","Noto Sans TC",sans-serif';
+    ctx.font = `700 12px ${FONT_SANS}`;
     const tw = ctx.measureText(text).width;
     const bw = tw + 15, bh = 22;
     const bx = clamp(lx - bw / 2, 8, W - bw - 8);
@@ -361,52 +376,54 @@ html.dark details a{color:var(--accent)!important}
     ctx.beginPath();
     ctx.moveTo(px, py);
     ctx.lineTo(bx + bw / 2, by + bh / 2);
-    ctx.strokeStyle = isDark ? 'rgba(15,26,33,0.88)' : 'rgba(255,255,255,0.92)';
-    ctx.lineWidth = 3.4;
+    ctx.strokeStyle = P.paper;
+    ctx.lineWidth = 3.2;
     ctx.stroke();
-    ctx.strokeStyle = accent;
-    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 1.1;
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+    ctx.arc(px, py, 3.0, 0, Math.PI * 2);
     ctx.fillStyle = accent;
     ctx.fill();
-    ctx.strokeStyle = isDark ? '#0f1c24' : '#ffffff';
-    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = P.paper;
+    ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    roundRect(bx, by, bw, bh, 7);
-    ctx.fillStyle = isDark ? 'rgba(18,34,44,0.94)' : 'rgba(255,255,255,0.95)';
-    ctx.fill();
-    ctx.strokeStyle = isDark ? 'rgba(148,195,204,0.34)' : 'rgba(105,65,40,0.22)';
+    ctx.fillStyle = P.paper;
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = P.ink;
     ctx.lineWidth = 1;
-    ctx.stroke();
+    ctx.strokeRect(bx, by, bw, bh);
+    ctx.fillStyle = accent;
+    ctx.fillRect(bx, by, 3, bh);
 
     ctx.fillStyle = accent;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, bx + bw / 2, by + bh / 2 + 0.5);
+    ctx.fillText(text, bx + bw / 2 + 1, by + bh / 2 + 0.5);
     ctx.restore();
   }
 
   function drawRBC(x, y, angle, r = 5.5) {
+    const P = plateColors();
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
     ctx.beginPath();
     ctx.ellipse(0, 0, r, r * 0.62, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#e11d48';
+    ctx.fillStyle = P.red;
     ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(0, 0, r * 0.45, r * 0.25, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#fda4af';
-    ctx.fill();
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
     ctx.restore();
   }
 
-  // --- Tab 1: High-Craft 60fps Skin Cross-Section ---
+  // --- Tab 1: E-Ink Botanical/Anatomical Plate Skin Cross-Section ---
   function renderSkin(M) {
+    const P = plateColors();
     const t = state.clock;
     const hot = state.visHot;
     const cold = state.visCold;
@@ -415,23 +432,21 @@ html.dark details a{color:var(--accent)!important}
     const hum = state.visHumidity;
     const shiv = clamp((cold - 0.28) / 0.72, 0, 1);
 
-    // 1. Ambient sky/air backdrop tinted by ambient temperature
-    const airGrad = ctx.createLinearGradient(0, 0, 0, 145);
-    if (isDark) {
-      airGrad.addColorStop(0, cold > 0.2 ? '#0c2130' : hot > 0.2 ? '#2b1812' : '#121e28');
-      airGrad.addColorStop(1, '#14242f');
-    } else {
-      airGrad.addColorStop(0, cold > 0.2 ? '#e0f2fe' : hot > 0.2 ? '#ffedd5' : '#f1f5f9');
-      airGrad.addColorStop(1, '#faf7f2');
-    }
-    ctx.fillStyle = airGrad;
+    // 1. Archival plate background + subtle ambient air wash
+    ctx.fillStyle = P.paper;
     ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = cold > 0.2 ? P.airCold : hot > 0.2 ? P.airHot : P.airNorm;
+    ctx.fillRect(0, 0, W, 132);
+    ctx.strokeStyle = P.rule;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(4, 4, W - 8, H - 8);
 
     // Subtle wind streaks in air when wind > 0
     if (state.wind > 0) {
       ctx.save();
-      ctx.strokeStyle = isDark ? 'rgba(148,210,235,0.22)' : 'rgba(56,140,180,0.22)';
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = P.blue;
+      ctx.globalAlpha = 0.32;
+      ctx.lineWidth = 1.4;
       for (let i = 0; i < 6; i++) {
         const wx = ((t * (55 + state.wind * 18) + i * 150) % (W + 140)) - 70;
         const wy = 24 + (i % 3) * 26;
@@ -443,28 +458,30 @@ html.dark details a{color:var(--accent)!important}
       ctx.restore();
     }
 
-    // Main 3D skin block geometry
+    // Main skin block geometry
     const X0 = 152, X1 = 682, Y_TOP = 132, Y_EPI = 172, Y_FAT = 328, Y_MUS = 398, Y_BOT = 446;
 
-    // 2. Insulating trapped air layer above epidermis when hair erects in cold!
+    // 2. Insulating trapped air layer above epidermis when hair erects in cold
     if (cold > 0.12) {
       ctx.save();
       const airH = 12 + cold * 34;
-      const insGrad = ctx.createLinearGradient(0, Y_TOP - airH, 0, Y_TOP);
-      insGrad.addColorStop(0, `rgba(125, 211, 252, 0)`);
-      insGrad.addColorStop(1, `rgba(125, 211, 252, ${cold * (isDark ? 0.26 : 0.34)})`);
-      ctx.fillStyle = insGrad;
+      ctx.fillStyle = isDark ? `rgba(127,178,207,${cold * 0.22})` : `rgba(43,92,120,${cold * 0.16})`;
       ctx.fillRect(X0 + 8, Y_TOP - airH, X1 - X0 - 16, airH);
+      ctx.strokeStyle = P.blue;
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1;
+      ctx.strokeRect(X0 + 8, Y_TOP - airH, X1 - X0 - 16, airH);
+      ctx.setLineDash([]);
       if (state.showLabels && cold > 0.32) {
-        ctx.fillStyle = isDark ? '#bae6fd' : '#0369a1';
-        ctx.font = '700 11.5px system-ui,"PingFang HK",sans-serif';
+        ctx.fillStyle = P.blue;
+        ctx.font = `700 11.5px ${FONT_SANS}`;
         ctx.textAlign = 'center';
         ctx.fillText('滯留靜止空氣層（減慢熱傳導散失）', 298, Y_TOP - airH + 13);
       }
       ctx.restore();
     }
 
-    // 3. Radiation heat waves: upward heat-loss only when core > ambient; subtle amber inward gain when ambient > core
+    // 3. Radiation heat waves: upward heat-loss only when core > ambient; subtle ochre inward gain when ambient > core
     if (state.core > state.temp) {
       const radStrength = clamp(0.15 + hot * 0.85, 0, 1) * clamp((state.core - state.temp) / 24, 0.15, 1.1);
       if (radStrength > 0.18) {
@@ -474,9 +491,9 @@ html.dark details a{color:var(--accent)!important}
           const phase = (t * (0.7 + hot * 0.6) + i / waveCount) % 1;
           const wx = 205 + i * 74;
           const wy = Y_TOP - 8 - phase * 58;
-          ctx.globalAlpha = Math.sin(phase * Math.PI) * 0.72;
-          ctx.strokeStyle = isDark ? '#fb923c' : '#ea580c';
-          ctx.lineWidth = 2.2;
+          ctx.globalAlpha = Math.sin(phase * Math.PI) * 0.82;
+          ctx.strokeStyle = P.red;
+          ctx.lineWidth = 1.9;
           ctx.beginPath();
           ctx.moveTo(wx, wy + 18);
           ctx.bezierCurveTo(wx - 7, wy + 12, wx + 7, wy + 6, wx, wy);
@@ -497,9 +514,9 @@ html.dark details a{color:var(--accent)!important}
         const phase = (t * 0.55 + i / waveCount) % 1;
         const wx = 225 + i * 95;
         const wy = Y_TOP - 66 + phase * 56;
-        ctx.globalAlpha = Math.sin(phase * Math.PI) * (0.35 + gainStrength * 0.25);
-        ctx.strokeStyle = isDark ? '#fbbf24' : '#d97706';
-        ctx.lineWidth = 1.9;
+        ctx.globalAlpha = Math.sin(phase * Math.PI) * (0.45 + gainStrength * 0.35);
+        ctx.strokeStyle = P.ochre;
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(wx, wy - 16);
         ctx.bezierCurveTo(wx - 6, wy - 10, wx + 6, wy - 5, wx, wy);
@@ -513,19 +530,18 @@ html.dark details a{color:var(--accent)!important}
       ctx.restore();
     }
 
-    // 4. Layered Tissue Block (Dermis, Epidermis, Subcutaneous Fat, Deep Skeletal Muscle)
-    // Dermis
-    const dermGrad = ctx.createLinearGradient(0, Y_EPI, 0, Y_FAT);
-    const flushMix = clamp(hot * 0.35, 0, 0.35);
-    dermGrad.addColorStop(0, flushMix > 0.12 ? '#ffd1c2' : '#ffdfc8');
-    dermGrad.addColorStop(1, flushMix > 0.12 ? '#f3b29e' : '#efc0a1');
-    ctx.fillStyle = dermGrad;
+    // 4. Layered Monochrome Engraved Tissue Block (Dermis, Epidermis, Subcutaneous Fat, Deep Skeletal Muscle)
+    ctx.fillStyle = P.derm;
     ctx.fillRect(X0, Y_EPI, X1 - X0, Y_FAT - Y_EPI);
+    if (hot > 0.14) {
+      ctx.fillStyle = isDark ? `rgba(224,122,111,${hot * 0.12})` : `rgba(181,69,58,${hot * 0.08})`;
+      ctx.fillRect(X0, Y_EPI, X1 - X0, Y_FAT - Y_EPI);
+    }
 
-    // Subtle dermis collagen fibres
+    // Subtle dermis collagen fibres (engraved pen strokes)
     ctx.save();
-    ctx.strokeStyle = 'rgba(176, 102, 82, 0.16)';
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = isDark ? 'rgba(206,205,197,0.16)' : 'rgba(32,33,30,0.14)';
+    ctx.lineWidth = 1;
     for (let i = 0; i < 42; i++) {
       const fx = X0 + 18 + (i * 53) % (X1 - X0 - 44);
       const fy = Y_EPI + 16 + (i * 37) % (Y_FAT - Y_EPI - 28);
@@ -536,11 +552,7 @@ html.dark details a{color:var(--accent)!important}
     }
     ctx.restore();
 
-    // Epidermis (undulating basal boundary + stratum corneum surface)
-    const epiGrad = ctx.createLinearGradient(0, Y_TOP, 0, Y_EPI);
-    epiGrad.addColorStop(0, '#eab08c');
-    epiGrad.addColorStop(0.35, '#f4c5a3');
-    epiGrad.addColorStop(1, '#d78470');
+    // Epidermis (undulating basal boundary + stratum corneum hatching)
     ctx.beginPath();
     ctx.moveTo(X0, Y_TOP);
     ctx.lineTo(X1, Y_TOP);
@@ -549,17 +561,25 @@ html.dark details a{color:var(--accent)!important}
       ctx.quadraticCurveTo(x - 12, Y_EPI + (x % 48 === 0 ? -9 : 7), Math.max(X0, x - 24), Y_EPI);
     }
     ctx.closePath();
-    ctx.fillStyle = epiGrad;
+    ctx.fillStyle = P.epi;
     ctx.fill();
-    ctx.strokeStyle = '#b46252';
-    ctx.lineWidth = 1.6;
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = isDark ? 'rgba(245,243,234,0.12)' : 'rgba(32,33,30,0.10)';
+    ctx.lineWidth = 1;
+    for (let x = X0 - 40; x < X1 + 40; x += 8) {
+      ctx.beginPath();
+      ctx.moveTo(x, Y_TOP);
+      ctx.lineTo(x + 28, Y_EPI + 12);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Subcutaneous fat lobules
-    const fatGrad = ctx.createLinearGradient(0, Y_FAT, 0, Y_MUS);
-    fatGrad.addColorStop(0, '#fde68a');
-    fatGrad.addColorStop(1, '#eab308');
-    ctx.fillStyle = fatGrad;
+    // Subcutaneous fat lobules (monochrome stipple/outline)
+    ctx.fillStyle = P.fat;
     ctx.fillRect(X0, Y_FAT, X1 - X0, Y_MUS - Y_FAT);
     for (let row = 0; row < 3; row++) {
       for (let col = 0; col < 19; col++) {
@@ -567,36 +587,35 @@ html.dark details a{color:var(--accent)!important}
         if (lx > X1 - 12) continue;
         const ly = Y_FAT + 13 + row * 21 + Math.sin(col * 2.1 + row) * 2.5;
         ctx.beginPath();
-        ctx.ellipse(lx, ly, 12.5, 9.5, (col % 3 - 1) * 0.25, 0, Math.PI * 2);
-        ctx.fillStyle = '#fef08a';
+        ctx.ellipse(lx, ly, 12.2, 9.2, (col % 3 - 1) * 0.25, 0, Math.PI * 2);
+        ctx.fillStyle = P.paper;
         ctx.fill();
-        ctx.strokeStyle = '#d97706';
-        ctx.lineWidth = 0.85;
+        ctx.strokeStyle = P.rule;
+        ctx.lineWidth = 1;
         ctx.stroke();
       }
     }
 
-    // Deep Skeletal Muscle Layer (VISIBLY SHIVERS when cold or fever chill!)
+    // Deep Skeletal Muscle Layer (VISIBLY SHIVERS when cold or fever chill)
     const shivDx = shiv > 0.05 ? Math.sin(t * 46) * shiv * 3.8 : 0;
     const shivDy = shiv > 0.05 ? Math.cos(t * 54) * shiv * 1.4 : 0;
     ctx.save();
     ctx.translate(shivDx, shivDy);
-    const musGrad = ctx.createLinearGradient(0, Y_MUS, 0, Y_BOT);
-    musGrad.addColorStop(0, '#b9414e');
-    musGrad.addColorStop(1, '#822332');
-    roundRect(X0, Y_MUS, X1 - X0, Y_BOT - Y_MUS, 6);
-    ctx.fillStyle = musGrad;
-    ctx.fill();
+    ctx.fillStyle = P.mus;
+    ctx.fillRect(X0, Y_MUS, X1 - X0, Y_BOT - Y_MUS);
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(X0, Y_MUS, X1 - X0, Y_BOT - Y_MUS);
     // Striated muscle fibre lines
-    ctx.strokeStyle = 'rgba(255,214,208,0.28)';
-    ctx.lineWidth = 1.4;
-    for (let y = Y_MUS + 9; y < Y_BOT - 4; y += 9) {
+    ctx.strokeStyle = isDark ? 'rgba(224,122,111,0.28)' : 'rgba(181,69,58,0.28)';
+    ctx.lineWidth = 1.2;
+    for (let y = Y_MUS + 8; y < Y_BOT - 4; y += 8) {
       ctx.beginPath();
-      ctx.moveTo(X0 + 12, y);
-      ctx.lineTo(X1 - 12, y);
+      ctx.moveTo(X0 + 10, y);
+      ctx.lineTo(X1 - 10, y);
       ctx.stroke();
     }
-    // Golden ATP/metabolic heat sparks during shivering!
+    // Metabolic heat sparks during shivering
     if (shiv > 0.08) {
       for (let i = 0; i < 12; i++) {
         const sp = (t * 2.4 + i * 0.27) % 1;
@@ -605,34 +624,30 @@ html.dark details a{color:var(--accent)!important}
         ctx.globalAlpha = Math.sin(sp * Math.PI) * shiv;
         ctx.beginPath();
         ctx.arc(sx, sy, 2.8, 0, Math.PI * 2);
-        ctx.fillStyle = '#fde047';
+        ctx.fillStyle = P.ochre;
         ctx.fill();
       }
       ctx.globalAlpha = 1;
-      ctx.fillStyle = '#fef08a';
-      ctx.font = '700 12px system-ui,"PingFang HK",sans-serif';
+      ctx.fillStyle = P.red;
+      ctx.font = `700 12px ${FONT_SANS}`;
       ctx.textAlign = 'center';
       ctx.fillText('⚡ 骨骼肌快速不自主顫抖 → 呼吸作用產熱 ↑', (X0 + X1) / 2, Y_MUS + 26);
     } else {
-      ctx.fillStyle = 'rgba(255,235,230,0.78)';
-      ctx.font = '600 11.5px system-ui,"PingFang HK",sans-serif';
+      ctx.fillStyle = P.ink;
+      ctx.font = `600 11.5px ${FONT_SANS}`;
       ctx.textAlign = 'center';
       ctx.fillText('深層骨骼肌層（正常張力）', (X0 + X1) / 2, Y_MUS + 26);
     }
     ctx.restore();
 
     // Block border
-    ctx.strokeStyle = isDark ? 'rgba(148,195,204,0.34)' : 'rgba(130,85,60,0.35)';
+    ctx.strokeStyle = P.ink;
     ctx.lineWidth = 1.8;
     ctx.strokeRect(X0, Y_TOP, X1 - X0, Y_BOT - Y_TOP);
 
-    // 5. Superficial Skin Capillary Loops — STRICTLY CONSTANT WALL THICKNESS & POSITION!
+    // 5. Superficial Dermis Capillary Loops — CONSTANT WALL THICKNESS & POSITION
     const capXs = [212, 276, 396, 464, 620];
-    // Color & flow speed driven strictly by arteriole dilation/constriction
-    const capR = Math.round(lerp(178, 228, clamp((sig + 1) / 2)));
-    const capG = Math.round(lerp(132, 46, clamp((sig + 1) / 2)));
-    const capB = Math.round(lerp(142, 68, clamp((sig + 1) / 2)));
-    const capCol = `rgb(${capR},${capG},${capB})`;
+    const capCol = hot > 0.15 ? P.red : cold > 0.2 ? P.blue : P.muted;
     const capSpeed = lerp(0.14, 0.92, clamp((sig + 1) / 2));
 
     capXs.forEach((cx, idx) => {
@@ -642,16 +657,13 @@ html.dark details a{color:var(--accent)!important}
       ctx.moveTo(cx - 12, 304);
       ctx.bezierCurveTo(cx - 24, 244, cx - 18, 184, cx, 178);
       ctx.bezierCurveTo(cx + 18, 184, cx + 22, 244, cx + 12, 318);
-      // Outer constant-width capillary wall (5.6px ALWAYS!)
-      ctx.strokeStyle = '#6f3e47';
+      ctx.strokeStyle = P.ink;
       ctx.lineWidth = 5.6;
       ctx.stroke();
-      // Inner constant-width lumen (3.4px ALWAYS!)
       ctx.strokeStyle = capCol;
       ctx.lineWidth = 3.4;
       ctx.stroke();
 
-      // Animated blood flow micro-dots inside capillary (more & faster when arterioles dilate!)
       const nDots = hot > 0.15 ? 4 : cold > 0.2 ? 1 : 2;
       for (let k = 0; k < nDots; k++) {
         const u = (t * capSpeed + idx * 0.19 + k / nDots) % 1;
@@ -666,15 +678,15 @@ html.dark details a{color:var(--accent)!important}
           py = lerp(178, 318, f);
         }
         ctx.beginPath();
-        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = hot > 0.15 ? '#ffe4e6' : '#f8d4da';
+        ctx.arc(px, py, 2.0, 0, Math.PI * 2);
+        ctx.fillStyle = P.paper;
         ctx.fill();
       }
       ctx.restore();
     });
 
-    // 6. Dermal Venule (constant-ish) & Arteriole (SMOOTHLY DILATES / CONSTRICTS!)
-    const artW = 10 + sig * 5.2; // 4.8px (constricted) .. 15.2px (dilated)
+    // 6. Dermal Venule & Arteriole (smoothly dilates/constricts)
+    const artW = 10 + sig * 5.2;
     const drawVessel = (yOff, outer, mid, inner, w) => {
       ctx.save();
       ctx.lineCap = 'round';
@@ -686,13 +698,12 @@ html.dark details a{color:var(--accent)!important}
       };
       pathFn(); ctx.strokeStyle = outer; ctx.lineWidth = w + 3; ctx.stroke();
       pathFn(); ctx.strokeStyle = mid; ctx.lineWidth = w; ctx.stroke();
-      pathFn(); ctx.strokeStyle = inner; ctx.lineWidth = w * 0.45; ctx.stroke();
+      pathFn(); ctx.strokeStyle = inner; ctx.lineWidth = Math.max(1.5, w * 0.45); ctx.stroke();
       ctx.restore();
     };
-    drawVessel(316, '#1e4273', '#2e74bd', '#7cc4fa', 12);
-    drawVessel(298, '#7c172c', '#cc2a45', '#ff9494', artW);
+    drawVessel(316, P.ink, P.blue, isDark ? '#253138' : '#d8e3e9', 12);
+    drawVessel(298, P.ink, P.red, isDark ? '#3a2b29' : '#e8d7d3', artW);
 
-    // RBCs streaming through arteriole (speed scales with dilation)
     const rbcSpeed = lerp(0.16, 0.72, clamp((sig + 1) / 2));
     for (let i = 0; i < 8; i++) {
       const u = (t * rbcSpeed + i / 8) % 1;
@@ -701,43 +712,42 @@ html.dark details a{color:var(--accent)!important}
       drawRBC(rx, ry, 0, clamp(artW * 0.34, 2.6, 5.2));
     }
 
-    // 7. Hair Follicle + Sebaceous Gland + Erector Pili Muscle + Hair Shaft (smooth angle!)
-    const hairAngle = lerp(-0.88, -0.08, cold); // lies flat in heat/normal -> stands upright in cold!
+    // 7. Hair Follicle + Sebaceous Gland + Erector Pili Muscle + Hair Shaft
+    const hairAngle = lerp(-0.88, -0.08, cold);
     ctx.save();
-    // Follicle pocket in dermis
     ctx.beginPath();
     ctx.moveTo(318, Y_TOP + 2);
     ctx.quadraticCurveTo(324, 210, 312, 266);
     ctx.quadraticCurveTo(304, 286, 326, 288);
     ctx.quadraticCurveTo(344, 286, 338, 258);
     ctx.quadraticCurveTo(336, 206, 332, Y_TOP + 2);
-    ctx.fillStyle = '#cf7f6c';
+    ctx.fillStyle = P.wash;
     ctx.fill();
-    ctx.strokeStyle = '#99483b';
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 1.4;
     ctx.stroke();
 
     // Sebaceous gland lobules
     for (let i = 0; i < 4; i++) {
       ctx.beginPath();
       ctx.ellipse(302 - (i % 2) * 10, 198 + Math.floor(i / 2) * 14, 9, 7, 0.3, 0, Math.PI * 2);
-      ctx.fillStyle = '#fde68a';
+      ctx.fillStyle = P.paper;
       ctx.fill();
-      ctx.strokeStyle = '#c27b29';
-      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = P.ochre;
+      ctx.lineWidth = 1.2;
       ctx.stroke();
     }
 
-    // Erector pili muscle (thickens & reddens as it contracts in cold!)
+    // Erector pili muscle (thickens & turns terracotta as it contracts in cold)
     ctx.beginPath();
     ctx.moveTo(334, 254);
     ctx.quadraticCurveTo(364 - cold * 12, 216, 404 - cold * 22, Y_EPI + 4);
-    ctx.strokeStyle = cold > 0.15 ? '#dc2626' : '#c9716d';
+    ctx.strokeStyle = cold > 0.15 ? P.red : P.mid;
     ctx.lineWidth = 6 + cold * 5;
     ctx.lineCap = 'round';
     ctx.stroke();
-    ctx.strokeStyle = '#fca5a5';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 1.1;
     ctx.stroke();
 
     // Subterranean hair root stays anchored inside follicle pocket
@@ -747,13 +757,10 @@ html.dark details a{color:var(--accent)!important}
     ctx.lineTo(328.5, Y_TOP + 4);
     ctx.quadraticCurveTo(329, 206, 329, 274);
     ctx.closePath();
-    ctx.fillStyle = '#3f271e';
+    ctx.fillStyle = P.ink;
     ctx.fill();
-    ctx.strokeStyle = '#92624a';
-    ctx.lineWidth = 1.1;
-    ctx.stroke();
 
-    // Only the external hair shaft rotates above epidermis surface
+    // External hair shaft rotates above epidermis surface
     ctx.save();
     ctx.translate(325, Y_TOP + 4);
     ctx.rotate(hairAngle);
@@ -762,46 +769,39 @@ html.dark details a{color:var(--accent)!important}
     ctx.quadraticCurveTo(-2, -45, 0, -86);
     ctx.quadraticCurveTo(3, -45, 3.5, 0);
     ctx.closePath();
-    ctx.fillStyle = '#3f271e';
+    ctx.fillStyle = P.ink;
     ctx.fill();
-    ctx.strokeStyle = '#92624a';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
     ctx.restore();
     ctx.restore();
 
-    // 8. Coiled Sweat Gland + Duct + Pore + Evaporation Vapour vs Pooling Sweat Drops!
+    // 8. Coiled Sweat Gland + Duct + Pore
     ctx.save();
-    // Duct going straight/wavy down from pore at x=546
-    ctx.strokeStyle = '#0e5a7a';
-    ctx.lineWidth = 9;
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 8.6;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(546, Y_TOP);
     ctx.bezierCurveTo(536, 165, 556, 195, 544, 232);
     ctx.stroke();
-    ctx.strokeStyle = '#67d5f0';
-    ctx.lineWidth = 5;
+    ctx.strokeStyle = P.blue;
+    ctx.lineWidth = 4.6;
     ctx.stroke();
 
-    // Coiled secretory gland knot in deep dermis
     for (let i = 0; i < 5; i++) {
       ctx.beginPath();
       ctx.ellipse(544 + Math.cos(i * 1.4) * 14, 260 + Math.sin(i * 1.4) * 12, 16, 9, i * 0.7, 0, Math.PI * 2);
-      ctx.strokeStyle = '#0e5a7a';
-      ctx.lineWidth = 7.5;
+      ctx.strokeStyle = P.ink;
+      ctx.lineWidth = 7;
       ctx.stroke();
-      ctx.strokeStyle = '#56ccf2';
-      ctx.lineWidth = 4.2;
+      ctx.strokeStyle = P.blue;
+      ctx.lineWidth = 4;
       ctx.stroke();
     }
-    // Sweat pore opening
     ctx.beginPath();
     ctx.ellipse(546, Y_TOP, 7, 2.6, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#0c4a6e';
+    ctx.fillStyle = P.ink;
     ctx.fill();
 
-    // Animated sweat droplets moving up duct & onto skin when hot > 0.04
     if (hot > 0.04) {
       const nUp = Math.max(2, Math.round(hot * 6));
       for (let i = 0; i < nUp; i++) {
@@ -809,11 +809,10 @@ html.dark details a{color:var(--accent)!important}
         const dy = lerp(262, Y_TOP + 2, u);
         const dx = 546 + Math.sin(u * Math.PI * 4) * 4;
         ctx.beginPath();
-        ctx.arc(dx, dy, 2.8, 0, Math.PI * 2);
-        ctx.fillStyle = '#e0f7ff';
+        ctx.arc(dx, dy, 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = P.paper;
         ctx.fill();
       }
-      // Surface sweat beads (larger & pooling in HUMID heat!)
       const beadCount = 2 + Math.round(hot * 5);
       const beadScale = 0.75 + (hum / 100) * 0.85;
       for (let i = 0; i < beadCount; i++) {
@@ -822,25 +821,20 @@ html.dark details a{color:var(--accent)!important}
         const by = Y_TOP - 2 - (hum > 70 ? 0 : Math.abs(Math.sin(t * 2 + i)) * 2);
         ctx.beginPath();
         ctx.arc(bx, by, 3.8 * beadScale, 0, Math.PI * 2);
-        ctx.fillStyle = '#38bdf8';
+        ctx.fillStyle = P.blue;
         ctx.fill();
-        ctx.strokeStyle = '#0284c7';
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = P.ink;
+        ctx.lineWidth = 0.9;
         ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(bx - 1.2, by - 1.2, 1.2 * beadScale, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
       }
-      // Evaporation vapour waves (abundant in DRY heat, tiny in HUMID heat!)
       const vapCount = Math.round(evap * 10);
       for (let i = 0; i < vapCount; i++) {
         const u = (t * (0.55 + evap * 0.5) + i / Math.max(1, vapCount)) % 1;
         const vx = 506 + (i * 15) % 86;
         const vy = Y_TOP - 10 - u * 72;
-        ctx.globalAlpha = Math.sin(u * Math.PI) * 0.88;
-        ctx.strokeStyle = isDark ? '#5eead4' : '#0284c7';
-        ctx.lineWidth = 2.1;
+        ctx.globalAlpha = Math.sin(u * Math.PI) * 0.86;
+        ctx.strokeStyle = P.blue;
+        ctx.lineWidth = 1.9;
         ctx.beginPath();
         ctx.moveTo(vx, vy + 18);
         ctx.bezierCurveTo(vx - 6, vy + 12, vx + 6, vy + 6, vx, vy);
@@ -849,92 +843,88 @@ html.dark details a{color:var(--accent)!important}
       ctx.globalAlpha = 1;
       if (state.showLabels) {
         const evapMsg = hum > 75 ? '高濕度：汗液難以蒸發（積聚成珠）' : '汗液蒸發帶走大量潛熱 ↑';
-        drawCallout(546, Y_TOP - 26, 616, 44, evapMsg, hum > 75 ? (isDark ? '#fbbf24' : '#b45309') : (isDark ? '#38bdf8' : '#0369a1'));
+        drawCallout(546, Y_TOP - 26, 616, 44, evapMsg, hum > 75 ? P.ochre : P.blue);
       }
     }
     ctx.restore();
 
-    // 9. Bottom-left Zoomed Arteriole Cross-Section Inset (smoothly dilates/constricts!)
+    // 9. Bottom-left Zoomed Arteriole Cross-Section Inset (sharp 0px engraved plate)
     ctx.save();
     const ix = 76, iy = 382;
-    roundRect(14, 314, 124, 152, 14);
-    ctx.fillStyle = isDark ? 'rgba(18,34,44,0.92)' : 'rgba(255,255,255,0.94)';
-    ctx.fill();
-    ctx.strokeStyle = isDark ? 'rgba(148,195,204,0.34)' : 'rgba(172,85,35,0.28)';
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
+    ctx.fillStyle = P.paper;
+    ctx.fillRect(14, 314, 124, 152);
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(14, 314, 124, 152);
 
-    // Smooth muscle ring (outer radius fixed 38, inner lumen radius varies!)
-    const lumR = 16 + sig * 9.5; // 6.5px .. 25.5px
+    const lumR = 16 + sig * 9.5;
     ctx.beginPath();
     ctx.arc(ix, iy, 36, 0, Math.PI * 2);
-    ctx.fillStyle = '#e8958a';
+    ctx.fillStyle = P.wash;
     ctx.fill();
-    ctx.strokeStyle = '#a3353e';
-    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 1.8;
     ctx.stroke();
 
     ctx.beginPath();
     ctx.arc(ix, iy, lumR, 0, Math.PI * 2);
-    ctx.fillStyle = '#9f1239';
+    ctx.fillStyle = P.red;
     ctx.fill();
-    ctx.strokeStyle = '#ffd7c2';
-    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = P.paper;
+    ctx.lineWidth = 1.6;
     ctx.stroke();
 
-    // Pulsing RBCs inside lumen inset
     const nIn = hot > 0.1 ? 5 : cold > 0.15 ? 1 : 3;
     for (let i = 0; i < nIn; i++) {
       const a = t * (1.2 + hot * 2.2) + (i * Math.PI * 2) / nIn;
       const dist = nIn === 1 ? 0 : lumR * 0.48;
-      drawRBC(ix + Math.cos(a) * dist, iy + Math.sin(a) * dist, a, Math.min(5.5, lumR * 0.42));
+      drawRBC(ix + Math.cos(a) * dist, iy + Math.sin(a) * dist, a, Math.min(5.2, lumR * 0.42));
     }
 
-    ctx.fillStyle = isDark ? '#f8a978' : '#ac5523';
-    ctx.font = '700 11.5px system-ui,"PingFang HK",sans-serif';
+    ctx.fillStyle = P.ink;
+    ctx.font = `700 11.5px ${FONT_SANS}`;
     ctx.textAlign = 'center';
     ctx.fillText('小動脈橫切面', ix, 333);
-    ctx.fillStyle = isDark ? '#edf6f7' : '#23423d';
+    ctx.fillStyle = P.muted;
     ctx.fillText(hot > 0.06 ? '平滑肌放鬆 → 舒張' : cold > 0.06 ? '平滑肌收縮 → 收窄' : '管徑正常', ix, 444);
     ctx.restore();
 
-    // 10. Non-Overlapping Leader Callouts
-    drawCallout(276, 178, 224, 34, '真皮淺層微血管網（管徑不變）', isDark ? '#fda4af' : '#be123c');
-    drawCallout(378, 200, 424, 52, cold > 0.15 ? '豎毛肌收縮（毛髮豎起）' : '豎毛肌放鬆', isDark ? '#fda4af' : '#be123c');
-    drawCallout(302, 202, 74, 194, '皮脂腺', isDark ? '#fcd34d' : '#a16207');
-    drawCallout(320, 268, 74, 252, '毛囊', isDark ? '#f8a978' : '#9a3412');
-    drawCallout(668, 150, 762, 146, '表皮', isDark ? '#f8a978' : '#9a3412');
-    drawCallout(668, 230, 762, 224, '真皮', isDark ? '#f8a978' : '#9a3412');
-    drawCallout(562, 264, 762, 286, '盤曲汗腺', isDark ? '#38bdf8' : '#0369a1');
-    drawCallout(668, 360, 762, 356, '皮下脂肪', isDark ? '#fcd34d' : '#a16207');
-    drawCallout(620, 298, 762, 416, '真皮小動脈', isDark ? '#fda4af' : '#be123c');
+    // 10. Non-Overlapping Leader Callouts (superficial dermal capillaries only)
+    drawCallout(276, 178, 224, 34, '真皮淺層微血管網（管徑不變）', P.red);
+    drawCallout(378, 200, 424, 52, cold > 0.15 ? '豎毛肌收縮（毛髮豎起）' : '豎毛肌放鬆', P.red);
+    drawCallout(302, 202, 74, 194, '皮脂腺', P.ochre);
+    drawCallout(320, 268, 74, 252, '毛囊', P.ink);
+    drawCallout(668, 150, 762, 146, '表皮', P.ink);
+    drawCallout(668, 230, 762, 224, '真皮', P.ink);
+    drawCallout(562, 264, 762, 286, '盤曲汗腺', P.blue);
+    drawCallout(668, 360, 762, 356, '皮下脂肪', P.ochre);
+    drawCallout(620, 298, 762, 416, '真皮小動脈', P.red);
   }
 
-  // --- Tab 2: Smooth 60fps Core Temperature Negative Feedback Curve + Effector Bars ---
+  // --- Tab 2: E-Ink Core Temperature Negative Feedback Curve + Effector Bars ---
   function renderCurve(M) {
-    const bg = ctx.createLinearGradient(0, 0, W, H);
-    if (isDark) { bg.addColorStop(0, '#0f1c24'); bg.addColorStop(1, '#142632'); }
-    else { bg.addColorStop(0, '#fbfcfa'); bg.addColorStop(1, '#f0f6f4'); }
-    ctx.fillStyle = bg;
+    const P = plateColors();
+    ctx.fillStyle = P.paper;
     ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = P.rule;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(4, 4, W - 8, H - 8);
 
     const gx0 = 78, gx1 = 796, gy0 = 42, gy1 = 312;
-    const Y = v => lerp(gy1, gy0, clamp((v - 34) / 7, 0, 1)); // 34°C .. 41°C
+    const Y = v => lerp(gy1, gy0, clamp((v - 34) / 7, 0, 1));
 
-    // Plot box
-    roundRect(gx0, gy0, gx1 - gx0, gy1 - gy0, 10);
-    ctx.fillStyle = isDark ? 'rgba(14,27,36,0.9)' : '#ffffff';
-    ctx.fill();
-    ctx.strokeStyle = isDark ? '#2a4552' : '#d5e2de';
+    ctx.fillStyle = P.stage;
+    ctx.fillRect(gx0, gy0, gx1 - gx0, gy1 - gy0);
+    ctx.strokeStyle = P.ink;
     ctx.lineWidth = 1.2;
-    ctx.stroke();
+    ctx.strokeRect(gx0, gy0, gx1 - gx0, gy1 - gy0);
 
-    // Normal comfort zone (36.5 - 37.5°C)
-    ctx.fillStyle = isDark ? 'rgba(16, 185, 129, 0.14)' : 'rgba(16, 185, 129, 0.14)';
+    // Normal comfort zone (36.5 - 37.5°C) with fine olive hatch
+    ctx.fillStyle = isDark ? 'rgba(126,196,154,0.12)' : 'rgba(53,110,77,0.10)';
     ctx.fillRect(gx0 + 1, Y(37.5), gx1 - gx0 - 2, Y(36.5) - Y(37.5));
 
     // Horizontal gridlines
-    ctx.font = '600 12px system-ui,"PingFang HK",sans-serif';
+    ctx.font = `600 11.5px ${FONT_MONO}`;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     for (let deg = 34; deg <= 41; deg++) {
@@ -942,88 +932,87 @@ html.dark details a{color:var(--accent)!important}
       ctx.beginPath();
       ctx.moveTo(gx0, y);
       ctx.lineTo(gx1, y);
-      ctx.strokeStyle = deg === 37
-        ? (isDark ? 'rgba(52,211,153,0.45)' : 'rgba(5,150,105,0.4)')
-        : (isDark ? 'rgba(148,195,204,0.12)' : 'rgba(148,163,184,0.22)');
-      ctx.lineWidth = deg === 37 ? 1.5 : 1;
+      ctx.strokeStyle = deg === 37 ? P.green : P.rule;
+      ctx.lineWidth = deg === 37 ? 1.4 : 0.7;
       ctx.stroke();
-      ctx.fillStyle = isDark ? '#a8c4ce' : '#4a6560';
+      ctx.fillStyle = P.muted;
       ctx.fillText(deg + '°C', gx0 - 10, y);
     }
 
-    // Set-point dashed history line
+    // Set-point dashed line (distinguishable in pure greyscale)
     ctx.beginPath();
     trail.forEach((pt, i) => {
       const x = lerp(gx0 + 6, gx1 - 12, i / (TRAIL_LEN - 1));
       const y = Y(pt.sp);
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
-    ctx.strokeStyle = '#ef4444';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 1.9;
+    ctx.setLineDash([7, 4]);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Core temperature continuous curve
+    // Core temperature solid curve
     ctx.beginPath();
     trail.forEach((pt, i) => {
       const x = lerp(gx0 + 6, gx1 - 12, i / (TRAIL_LEN - 1));
       const y = Y(pt.core);
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
-    ctx.strokeStyle = isDark ? '#fb923c' : '#ac5523';
-    ctx.lineWidth = 3.6;
+    ctx.strokeStyle = P.red;
+    ctx.lineWidth = 3.2;
     ctx.lineJoin = 'round';
     ctx.stroke();
 
-    // Live head dot & numeric tags
     const headX = gx1 - 12, headY = Y(state.core), spY = Y(state.setPoint);
     ctx.beginPath();
-    ctx.arc(headX, headY, 6.5, 0, Math.PI * 2);
-    ctx.fillStyle = isDark ? '#fb923c' : '#ac5523';
+    ctx.arc(headX, headY, 5.8, 0, Math.PI * 2);
+    ctx.fillStyle = P.red;
     ctx.fill();
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = P.paper;
+    ctx.lineWidth = 1.8;
     ctx.stroke();
 
     ctx.textAlign = 'left';
-    ctx.fillStyle = isDark ? '#fca5a5' : '#b91c1c';
-    ctx.font = '700 12.5px system-ui,"PingFang HK",sans-serif';
-    ctx.fillText(`下丘腦調定點 ${state.setPoint.toFixed(1)}°C`, gx0 + 14, spY - 12);
+    ctx.fillStyle = P.ink;
+    ctx.font = `700 12px ${FONT_SANS}`;
+    ctx.fillText(`--- 下丘腦調定點 ${state.setPoint.toFixed(1)}°C`, gx0 + 14, spY - 12);
 
-    ctx.fillStyle = isDark ? '#fed7aa' : '#9a3412';
-    ctx.fillText(`核心體溫 ${state.core.toFixed(2)}°C`, gx0 + 14, 24);
+    ctx.fillStyle = P.red;
+    ctx.fillText(`— 核心體溫 ${state.core.toFixed(2)}°C`, gx0 + 14, 24);
 
-    // 4-channel live Effector Intensity Strip below chart
+    // 4-channel live Effector Intensity Strip (sharp 0px engraved gauges)
     const bars = [
-      { label: '皮膚小動脈舒張', val: state.visHot, col: '#f97316' },
-      { label: '汗液蒸發散熱', val: clamp(state.visEvap * 1.1, 0, 1), col: '#0284c7' },
-      { label: '皮膚小動脈收縮', val: state.visCold, col: '#6366f1' },
-      { label: '骨骼肌顫抖產熱', val: clamp((state.visCold - 0.28) / 0.72, 0, 1), col: '#ef4444' }
+      { label: '皮膚小動脈舒張', val: state.visHot, col: P.red },
+      { label: '汗液蒸發散熱', val: clamp(state.visEvap * 1.1, 0, 1), col: P.blue },
+      { label: '皮膚小動脈收縮', val: state.visCold, col: P.ink },
+      { label: '骨骼肌顫抖產熱', val: clamp((state.visCold - 0.28) / 0.72, 0, 1), col: P.ochre }
     ];
-    ctx.fillStyle = isDark ? '#cde2e8' : '#2d4d48';
-    ctx.font = '700 13px system-ui,"PingFang HK",sans-serif';
+    ctx.fillStyle = P.ink;
+    ctx.font = `700 13px ${FONT_SANS}`;
     ctx.textAlign = 'left';
     ctx.fillText('即時效應器活動強度（負反饋輸出）', gx0, 344);
 
     bars.forEach((b, i) => {
       const col = i % 2, row = Math.floor(i / 2);
       const bx = gx0 + col * 370, by = 362 + row * 50, bw = 344;
-      ctx.fillStyle = isDark ? '#d9ebf0' : '#2b4a45';
-      ctx.font = '600 12.5px system-ui,"PingFang HK",sans-serif';
+      ctx.fillStyle = P.ink;
+      ctx.font = `600 12.5px ${FONT_SANS}`;
       ctx.textAlign = 'left';
       ctx.fillText(b.label, bx, by + 10);
       ctx.textAlign = 'right';
+      ctx.font = `700 12.5px ${FONT_MONO}`;
       ctx.fillStyle = b.col;
       ctx.fillText(Math.round(b.val * 100) + '%', bx + bw, by + 10);
 
-      roundRect(bx, by + 20, bw, 11, 6);
-      ctx.fillStyle = isDark ? '#1c3340' : '#dde8e5';
-      ctx.fill();
+      ctx.fillStyle = P.stage;
+      ctx.fillRect(bx, by + 20, bw, 11);
+      ctx.strokeStyle = P.rule;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx, by + 20, bw, 11);
       if (b.val > 0.01) {
-        roundRect(bx, by + 20, Math.max(10, bw * b.val), 11, 6);
         ctx.fillStyle = b.col;
-        ctx.fill();
+        ctx.fillRect(bx, by + 20, Math.max(8, bw * b.val), 11);
       }
     });
   }

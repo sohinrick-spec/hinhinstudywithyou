@@ -6,77 +6,78 @@
 <title>水分調節與 ADH · HinHin 生物學</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f7f5;color:#193933;font:15px/1.6 system-ui,"PingFang HK","Noto Sans TC",sans-serif;--soft:color-mix(in srgb,var(--c) 10%,white);--accent:var(--c)}
+:root,body{--paper:#f5f3ea;--stage:#efede3;--panel:#e6e4da;--ink:#20211e;--muted:#555750;--rule:#bab9b0;--c:#20211e;--soft:#e6e4da;--accent:#20211e;--acc-red:#b5453a;--acc-blue:#2b5c78;--acc-green:#356e4d;--acc-ochre:#9a6b16;--font-sans:"Public Sans","Noto Sans TC","PingFang HK","PingFang TC",system-ui,sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--font-sans)}
 main{width:min(1180px,94%);margin:auto;padding-bottom:32px}
 header,.row,.tabs,nav,.choices{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 header,.row,nav{justify-content:space-between}
-header{border-bottom:1px solid #dce6df;padding:16px 0}
+header{border-bottom:1px solid var(--rule);padding:16px 0}
 a{text-decoration:none;color:inherit}
 header a{font-weight:700}
 header a:first-child{font-size:18px}
-small,.sub{font-size:13px;color:#526d68}
+small,.sub{font-size:13px;color:var(--muted)}
 nav{margin:20px 0 18px}
 h1,h2,h3,p{margin:0}
-h1{font-size:clamp(24px,3vw,34px);line-height:1.3;margin-bottom:4px}
-h2{font-size:18px}
-h3{font-size:14px;color:#345650;margin-top:12px}
-b,output{color:var(--c);font-weight:700}
-button,select,.link{border-radius:10px;background:white;color:#284942;border:1px solid #d4e2dc;padding:8px 13px;line-height:1.45;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s ease}
-button:hover,.link:hover,button.active{background:var(--soft);border-color:var(--c);color:var(--c)}
-button:active{transform:scale(.98)}
-button.primary,.primary{color:white;background:var(--c);border-color:var(--c)}
-button.primary:hover{filter:brightness(.94);color:white;background:var(--c)}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.25;margin-bottom:4px;letter-spacing:-.02em}
+h2{font-size:17px;letter-spacing:-.01em}
+h3{font-size:13.5px;color:var(--muted);margin-top:12px}
+b,output{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+output{font-family:var(--font-mono)}
+button,select,.link{border-radius:0;background:var(--paper);color:var(--ink);border:1px solid var(--rule);padding:8px 13px;line-height:1.45;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+button:hover,.link:hover{background:var(--panel);border-color:var(--ink);color:var(--ink)}
+button.active,button.primary,.primary{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+button.active:hover,button.primary:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 button:disabled{opacity:.48;cursor:default}
-.tag{background:var(--soft);color:var(--c);border-radius:24px;padding:5px 12px;font-size:13px;font-weight:700}
+.tag{background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:0;padding:5px 12px;font-size:13px;font-weight:700}
 .grid{display:grid;grid-template-columns:minmax(0,1.98fr) minmax(308px,1fr);gap:18px;align-items:start}
-section,aside,article,details{background:white;border-radius:19px;border:1px solid #dce6df;overflow:hidden;box-shadow:0 6px 24px #14372f08}
+section,aside,article,details{background:var(--paper);border-radius:0;border:1px solid var(--rule);overflow:hidden;box-shadow:none}
 aside,article,details{padding:20px}
 aside>*+*,article>*+*,details p{margin-top:14px}
 .tabs{padding:12px 16px;gap:7px}
 .tabs button{flex:1 1 auto;padding:8px 10px;font-size:13.5px;white-space:nowrap}
-.stage{position:relative;background:linear-gradient(160deg,#f6fafc,#eaf3f7);border-block:1px solid #dce7e4;overflow:hidden;line-height:0}
+.stage{position:relative;background:var(--stage);border-block:1px solid var(--rule);overflow:hidden;line-height:0}
 .stage canvas{display:block;width:100%;height:auto;aspect-ratio:840/480;touch-action:pan-y}
 .stage.scrub-cursor canvas{cursor:ew-resize;touch-action:none}
 .stage.zoom{overflow:auto;max-height:76vh}
 .stage.zoom canvas{width:1120px;max-width:none}
 .view{display:flex;gap:14px;justify-content:flex-end;align-items:center;padding:8px 16px 2px}
-.view button{border:0;background:transparent;color:var(--c);padding:3px 6px;font-size:13px}
-.view button:hover{background:var(--soft)}
+.view button{border:0;background:transparent;color:var(--ink);padding:3px 6px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.view button:hover{background:var(--panel)}
 /* Playback Dock */
-.playback-dock{padding:10px 16px 14px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #e6efec}
+.playback-dock{padding:10px 16px 14px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--rule)}
 .dock-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dock-row button{padding:7px 11px;font-size:13.5px}
-.speed-group{display:inline-flex;border-radius:10px;overflow:hidden;border:1px solid #d4e2dc;background:#f4f8f7}
-.speed-group button{border:0;border-radius:0;padding:7px 10px;font-size:13px;background:transparent;color:#365852}
-.speed-group button+button{border-left:1px solid #d4e2dc}
-.speed-group button.active{background:var(--c);color:white}
-.phase-pill{margin-left:auto;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap}
+.speed-group{display:inline-flex;border-radius:0;overflow:hidden;border:1px solid var(--rule);background:var(--paper)}
+.speed-group button{border:0;border-radius:0;padding:7px 10px;font-size:13px;font-family:var(--font-mono);background:transparent;color:var(--ink)}
+.speed-group button+button{border-left:1px solid var(--rule)}
+.speed-group button.active{background:var(--ink);color:var(--paper)}
+.phase-pill{margin-left:auto;font-size:12.5px;font-family:var(--font-mono);font-weight:700;padding:4px 10px;border-radius:0;background:var(--panel);border:1px solid var(--rule);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .scrubber-wrap{display:flex;flex-direction:column;gap:5px}
-.scrubber-wrap input[type=range]{width:100%;margin:0;height:22px;cursor:pointer;accent-color:var(--c);background:transparent}
+.scrubber-wrap input[type=range]{width:100%;margin:0;height:22px;cursor:pointer;accent-color:var(--ink);background:transparent}
 .milestones{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
-.milestones button{border:0;background:transparent;padding:2px 6px;border-radius:7px;font-size:12px;font-weight:600;color:#51706b;white-space:nowrap}
-.milestones button:hover{background:var(--soft);color:var(--c)}
-.milestones button.active{background:var(--soft);color:var(--c);font-weight:700}
+.milestones button{border:1px solid transparent;background:transparent;padding:2px 6px;border-radius:0;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.milestones button:hover{background:var(--panel);border-color:var(--rule);color:var(--ink)}
+.milestones button.active{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
 /* Stats & Controls */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 16px 14px}
-.stats div{background:#f4f8f7;border-radius:12px;padding:9px 11px;border:1px solid #e5efec}
-.stats b{font-size:18px;display:block;line-height:1.35;font-variant-numeric:tabular-nums}
-#extra{padding:0 16px 14px;font-size:13px;color:#4a6a65}
+.stats div{background:var(--panel);border-radius:0;padding:9px 11px;border:1px solid var(--rule)}
+.stats b{font-size:16.5px;font-family:var(--font-mono);display:block;line-height:1.35;font-variant-numeric:tabular-nums}
+#extra{padding:0 16px 14px;font-size:13px;color:var(--muted);font-family:var(--font-mono)}
 #extra:empty{display:none}
 .ctrl-body{display:flex;flex-direction:column;gap:12px}
 .ctrl-body h3{margin:2px 0 -4px}
-.auto-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:13px;border:1px solid color-mix(in srgb,var(--c) 28%,#d4e2dc);background:var(--soft);cursor:pointer;font-weight:700;font-size:13.5px;color:#173d47}
+.auto-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:0;border:1px solid var(--rule);background:var(--panel);cursor:pointer;font-weight:700;font-size:13.5px;color:var(--ink)}
 .auto-card span{line-height:1.35}
-.auto-card small{display:block;font-weight:500;font-size:12px;color:#476a72;margin-top:2px}
-.auto-card input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;margin:0;accent-color:var(--c);cursor:pointer}
+.auto-card small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:2px}
+.auto-card input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;margin:0;accent-color:var(--ink);cursor:pointer}
 .choices{gap:6px}
 .choices>*{flex:1 1 0;padding:7px 6px;font-size:13.5px;text-align:center}
 label.slider-label{display:block;font-weight:600;font-size:14px}
-label.slider-label input[type=range]{width:100%;margin:6px 0 0;cursor:pointer;accent-color:var(--c);background:transparent}
-.hint{background:var(--soft);border-radius:13px;padding:13px;font-size:13.5px;line-height:1.58}
+label.slider-label input[type=range]{width:100%;margin:6px 0 0;cursor:pointer;accent-color:var(--ink);background:transparent}
+.hint{background:var(--panel);border:1px solid var(--rule);border-left:3px solid var(--ink);border-radius:0;padding:13px;font-size:13.5px;line-height:1.58;color:var(--ink)}
 .bottom{margin:16px 0;grid-template-columns:1.4fr 1fr;align-items:stretch}
 .path{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.path span{background:var(--soft);padding:5px 10px;border-radius:8px;font-weight:600;font-size:13.5px}
+.path span{background:var(--panel);border:1px solid var(--rule);padding:5px 10px;border-radius:0;font-weight:600;font-size:13.5px}
 summary{cursor:pointer;font-weight:700}
 details{margin-top:14px}
 .foot{margin-top:18px}
@@ -101,29 +102,26 @@ details{margin-top:14px}
 <link rel="stylesheet" href="readability.css">
 <script defer src="sim-shell.js"></script>
 <style>
-html.dark body{--soft:color-mix(in srgb,var(--c) 24%,#14232c);--accent:#67ccf5}
-html.dark :is(section,aside,article,details,button,.link){background:#14232c;color:#edf6f7;border-color:#2e4854}
-html.dark .stats div{background:#192c37;border-color:#2e4854;color:#edf6f7}
-html.dark :is(button.active,button:hover,.hint,.tag,.path span,.phase-pill,.auto-card){background:var(--soft);border-color:color-mix(in srgb,var(--accent) 45%,#2e4854)}
-html.dark :is(b,output,.tag,button.active,.view button,button:hover,.phase-pill){color:var(--accent)}
-html.dark :is(small,.sub,#extra,.milestones button){color:#b5ccd4!important}
-html.dark .milestones button.active{color:var(--accent)!important;background:var(--soft)}
-html.dark h3{color:#c9dde3}
-html.dark .auto-card{color:#e8f5f8}
-html.dark .auto-card small{color:#b0cbd4!important}
-html.dark .stage{background:linear-gradient(160deg,#0c1923,#102230);border-color:#2b4552}
-html.dark .playback-dock,html.dark header{border-color:#2b4552}
-html.dark .speed-group{background:#10202a;border-color:#2e4854}
-html.dark .speed-group button{background:transparent;color:#c2d7de;border-color:#2e4854}
-html.dark .speed-group button.active{background:var(--c);color:white}
-html.dark button.primary{background:var(--c);border-color:var(--c);color:white}
-html.dark button.primary:hover{background:#1884be;color:white}
-html.dark .view button{background:transparent;border-color:transparent}
+html.dark,html.dark body{--paper:#20211e;--stage:#1c1d1a;--panel:#32332e;--ink:#f5f3ea;--muted:#cecdc5;--rule:#696a63;--c:#f5f3ea;--soft:#32332e;--accent:#f5f3ea;--acc-red:#e07a6f;--acc-blue:#7fb2cf;--acc-green:#7ec49a;--acc-ochre:#deb35b}
+html.dark :is(section,aside,article,details,button,.link){background:var(--paper);color:var(--ink);border-color:var(--rule)}
+html.dark .stats div,html.dark .hint,html.dark .tag,html.dark .path span,html.dark .phase-pill,html.dark .auto-card{background:var(--panel);border-color:var(--rule);color:var(--ink)}
+html.dark .hint{border-left-color:var(--ink)}
+html.dark :is(button:hover,.link:hover){background:var(--panel);border-color:var(--ink);color:var(--ink)}
+html.dark :is(button.active,button.primary,.speed-group button.active,.milestones button.active){background:var(--ink);color:var(--paper);border-color:var(--ink)}
+html.dark :is(b,output){color:var(--ink)}
+html.dark :is(small,.sub,#extra,.milestones button,.auto-card small,h3){color:var(--muted)!important}
+html.dark .milestones button.active{color:var(--paper)!important;background:var(--ink)}
+html.dark .stage{background:var(--stage);border-color:var(--rule)}
+html.dark .playback-dock,html.dark header{border-color:var(--rule)}
+html.dark .speed-group{background:var(--paper);border-color:var(--rule)}
+html.dark .speed-group button{background:transparent;color:var(--ink);border-color:var(--rule)}
+html.dark .view button{background:transparent;border-color:transparent;color:var(--ink)}
+html.dark .view button:hover{background:var(--panel)}
 html.dark input[type=range]{background:transparent!important;border-color:transparent!important}
-html.dark details a{color:var(--accent)!important}
+html.dark details a{color:var(--ink)!important}
 </style>
 </head>
-<body style="--c:#116fa2">
+<body>
 <main>
   <header>
     <a href="index.html">🌿 HinHin 生物學　<small>/　模擬器　/　E1 調節與控制</small></a>
@@ -229,7 +227,8 @@ const mixRGB = (c1, c2, t, alpha = 1) => {
 const W = 840, H = 480;
 const canvas = $('simCanvas');
 const ctx = canvas.getContext('2d');
-const FONT_STACK = 'system-ui, "PingFang HK", "Noto Sans TC", sans-serif';
+const FONT_STACK = '"Public Sans", "Noto Sans TC", "PingFang HK", "PingFang TC", system-ui, sans-serif';
+const FONT_MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 const TAB_NAMES = [
   '集尿管與水通道',
@@ -473,81 +472,83 @@ const SYS_URETER_R = buildPath([
   [560, 164], [534, 198], [514, 250], [488, 304], [458, 344]
 ]);
 
-// --- Theme Palette ---
+// --- Theme Palette (Canonical E-Ink Archival / Charcoal Plate) ---
 function getTheme(dark) {
   if (!dark) {
     return {
       dark: false,
-      bgTop: '#f6fafc', bgBot: '#ebf4f8',
-      dot: 'rgba(28, 92, 114, 0.085)',
-      ink: '#14333c', inkSoft: '#456670', inkMuted: '#638088',
-      pillBg: 'rgba(255, 255, 255, 0.94)',
-      pillBorder: 'rgba(18, 86, 114, 0.18)',
-      pillShadow: 'rgba(16, 52, 66, 0.11)',
-      halo: 'rgba(255, 255, 255, 0.9)',
-      frameBorder: '#c8dce2',
-      blue: '#1174b0', blueBright: '#2da9ef', blueSoft: '#dff3fd',
-      purple: '#7b3db8', purpleGlow: '#b876ff', purpleSoft: '#f2e8fc',
-      red: '#c63b4d', redLight: '#f37a82', redDeep: '#8c1e34',
-      vein: '#2963a8', veinLight: '#68b4ec', veinDeep: '#1b4378',
-      gold: '#b26814', amber: '#d68918',
-      cellOuter: '#c77a52', cellTop: '#ffefe3', cellMid: '#fbd6be', cellBot: '#f0b898',
-      cellInnerLine: 'rgba(180, 102, 62, 0.25)',
-      nucleusOuter: '#8d4899', nucleusHi: '#e7b5ef', nucleusCore: '#602e70',
-      mitoOuter: '#b8533e', mitoFill: '#f4a489', mitoCristae: '#8f392a',
-      interTop: '#fff4e0', interBot: '#f1cc93',
-      capTop: '#fde4e3', capBot: '#f6b9b8', capWall: '#d6686e', capNucleus: '#a14357',
-      cortexBg: '#fff1e2',
-      medullaBands: ['#f7ebe2', '#efe0e1', '#e5d6e1', '#d9cde2'],
-      scaleRail: ['#9ad7f5', '#52b1e3', '#2385c4', '#105793'],
-      chartBg: 'rgba(255, 255, 255, 0.90)',
-      chartGrid: 'rgba(24, 80, 96, 0.11)',
-      chartBorder: 'rgba(24, 80, 96, 0.16)',
-      urineDilute: [244, 241, 174],
-      urineConc: [204, 122, 18],
-      lumenDilute: [223, 245, 253],
-      lumenConc: [242, 198, 102],
-      kidneyShellTop: '#d75c62', kidneyShellBot: '#8b2439',
-      kidneyCortex: '#f7c1a5', kidneyPyramid: '#cf645c', kidneyPelvis: '#f4cf7a',
-      bladderWall: '#e2887d', bladderRim: '#a3464b',
-      dockBarBg: 'rgba(255,255,255,0.88)'
+      paper: '#f5f3ea', stage: '#efede3', panel: '#ece9de', wash: '#dedcd0', mid: '#cbc8ba',
+      bgTop: '#f5f3ea', bgBot: '#f5f3ea',
+      dot: 'rgba(32, 33, 30, 0.08)',
+      ink: '#20211e', inkSoft: '#555750', inkMuted: '#7a7a70',
+      pillBg: '#f5f3ea',
+      pillBorder: '#20211e',
+      pillShadow: 'transparent',
+      halo: '#f5f3ea',
+      frameBorder: '#bab9b0',
+      blue: '#2b5c78', blueBright: '#2b5c78', blueSoft: '#e4ebef',
+      purple: '#9a6b16', purpleGlow: '#9a6b16', purpleSoft: '#efe8d8',
+      red: '#b5453a', redLight: '#ead7d3', redDeep: '#20211e',
+      vein: '#2b5c78', veinLight: '#d8e3e9', veinDeep: '#20211e',
+      gold: '#9a6b16', amber: '#9a6b16', green: '#356e4d',
+      cellOuter: '#20211e', cellTop: '#ece9de', cellMid: '#ece9de', cellBot: '#dedcd0',
+      cellInnerLine: '#bab9b0',
+      nucleusOuter: '#555750', nucleusHi: '#dedcd0', nucleusCore: '#20211e',
+      mitoOuter: '#b5453a', mitoFill: '#ead7d3', mitoCristae: '#20211e',
+      interTop: '#ece9de', interBot: '#dedcd0',
+      capTop: '#f0e7e5', capBot: '#e8d7d3', capWall: '#7a7a70', capNucleus: '#20211e',
+      cortexBg: '#f5f3ea',
+      medullaBands: ['#efede3', '#e6e4da', '#dedcd0', '#cbc8ba'],
+      scaleRail: ['#cbc8ba', '#7a7a70', '#555750', '#20211e'],
+      chartBg: '#efede3',
+      chartGrid: '#bab9b0',
+      chartBorder: '#20211e',
+      urineDilute: [236, 233, 222],
+      urineConc: [154, 107, 22],
+      lumenDilute: [239, 237, 227],
+      lumenConc: [212, 196, 160],
+      kidneyShellTop: '#cbc8ba', kidneyShellBot: '#b5453a',
+      kidneyCortex: '#ece9de', kidneyPyramid: '#d8cdc9', kidneyPelvis: '#e4dac2',
+      bladderWall: '#dedcd0', bladderRim: '#20211e',
+      dockBarBg: '#f5f3ea'
     };
   }
   return {
     dark: true,
-    bgTop: '#0c1822', bgBot: '#102230',
-    dot: 'rgba(130, 198, 220, 0.075)',
-    ink: '#e7f4f7', inkSoft: '#b2cdd6', inkMuted: '#88aab4',
-    pillBg: 'rgba(14, 30, 42, 0.93)',
-    pillBorder: 'rgba(120, 194, 218, 0.30)',
-    pillShadow: 'rgba(0, 0, 0, 0.45)',
-    halo: 'rgba(12, 24, 34, 0.88)',
-    frameBorder: '#2a4654',
-    blue: '#4bc1ff', blueBright: '#7ce2ff', blueSoft: 'rgba(56, 189, 248, 0.18)',
-    purple: '#c48aff', purpleGlow: '#e0b0ff', purpleSoft: 'rgba(192, 132, 252, 0.18)',
-    red: '#f46a79', redLight: '#ff9ea8', redDeep: '#8c2235',
-    vein: '#4c94e8', veinLight: '#8ac6ff', veinDeep: '#244d85',
-    gold: '#f4b856', amber: '#f59e0b',
-    cellOuter: '#a06042', cellTop: '#4c3027', cellMid: '#3d251e', cellBot: '#2e1b16',
-    cellInnerLine: 'rgba(235, 165, 128, 0.20)',
-    nucleusOuter: '#a86ac2', nucleusHi: '#7e4896', nucleusCore: '#381948',
-    mitoOuter: '#cf725b', mitoFill: '#6e3429', mitoCristae: '#eda08a',
-    interTop: '#232620', interBot: '#2d2817',
-    capTop: '#361721', capBot: '#4c1b2b', capWall: '#a64857', capNucleus: '#d87e8f',
-    cortexBg: '#192631',
-    medullaBands: ['#152534', '#13273c', '#112845', '#0f2a4f'],
-    scaleRail: ['#38bdf8', '#2296d6', '#146fb0', '#0c4a82'],
-    chartBg: 'rgba(16, 33, 45, 0.90)',
-    chartGrid: 'rgba(148, 200, 218, 0.12)',
-    chartBorder: 'rgba(148, 200, 218, 0.24)',
-    urineDilute: [196, 198, 124],
-    urineConc: [224, 138, 24],
-    lumenDilute: [22, 62, 82],
-    lumenConc: [108, 76, 22],
-    kidneyShellTop: '#c24d58', kidneyShellBot: '#6e1b2c',
-    kidneyCortex: '#7a4b3f', kidneyPyramid: '#a84846', kidneyPelvis: '#b88b3a',
-    bladderWall: '#914645', bladderRim: '#c96f6e',
-    dockBarBg: 'rgba(16, 33, 45, 0.88)'
+    paper: '#1c1d1a', stage: '#20211e', panel: '#2a2b26', wash: '#373832', mid: '#4e4f47',
+    bgTop: '#1c1d1a', bgBot: '#1c1d1a',
+    dot: 'rgba(206, 205, 197, 0.08)',
+    ink: '#f5f3ea', inkSoft: '#cecdc5', inkMuted: '#a6a59c',
+    pillBg: '#20211e',
+    pillBorder: '#f5f3ea',
+    pillShadow: 'transparent',
+    halo: '#1c1d1a',
+    frameBorder: '#696a63',
+    blue: '#7fb2cf', blueBright: '#7fb2cf', blueSoft: 'rgba(127,178,207,0.16)',
+    purple: '#deb35b', purpleGlow: '#deb35b', purpleSoft: 'rgba(222,179,91,0.16)',
+    red: '#e07a6f', redLight: '#3a2b29', redDeep: '#f5f3ea',
+    vein: '#7fb2cf', veinLight: '#253138', veinDeep: '#f5f3ea',
+    gold: '#deb35b', amber: '#deb35b', green: '#7ec49a',
+    cellOuter: '#f5f3ea', cellTop: '#2a2b26', cellMid: '#2a2b26', cellBot: '#373832',
+    cellInnerLine: '#4e4f47',
+    nucleusOuter: '#a6a59c', nucleusHi: '#373832', nucleusCore: '#f5f3ea',
+    mitoOuter: '#e07a6f', mitoFill: '#3a2b29', mitoCristae: '#f5f3ea',
+    interTop: '#2a2b26', interBot: '#373832',
+    capTop: '#2d2423', capBot: '#3a2b29', capWall: '#a6a59c', capNucleus: '#f5f3ea',
+    cortexBg: '#1c1d1a',
+    medullaBands: ['#20211e', '#2a2b26', '#373832', '#4e4f47'],
+    scaleRail: ['#4e4f47', '#696a63', '#a6a59c', '#f5f3ea'],
+    chartBg: '#20211e',
+    chartGrid: '#696a63',
+    chartBorder: '#f5f3ea',
+    urineDilute: [55, 56, 50],
+    urineConc: [222, 179, 91],
+    lumenDilute: [39, 43, 45],
+    lumenConc: [86, 72, 42],
+    kidneyShellTop: '#4e4f47', kidneyShellBot: '#e07a6f',
+    kidneyCortex: '#32332e', kidneyPyramid: '#463331', kidneyPelvis: '#4d432e',
+    bladderWall: '#373832', bladderRim: '#f5f3ea',
+    dockBarBg: '#20211e'
   };
 }
 
@@ -616,119 +617,84 @@ function getPhysiology() {
   };
 }
 
-// --- Shared Medical-Illustration Drawing Primitives ---
-function roundRectPath(x, y, w, h, r) {
-  const rad = Math.min(r, w * 0.5, h * 0.5);
+// --- Shared Engraving Plate Drawing Primitives ---
+function roundRectPath(x, y, w, h) {
   ctx.beginPath();
-  ctx.moveTo(x + rad, y);
-  ctx.arcTo(x + w, y, x + w, y + h, rad);
-  ctx.arcTo(x + w, y + h, x, y + h, rad);
-  ctx.arcTo(x, y + h, x, y, rad);
-  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.rect(x, y, w, h);
   ctx.closePath();
 }
 
 function drawBackdrop(t) {
-  const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, t.bgTop);
-  g.addColorStop(1, t.bgBot);
-  ctx.fillStyle = g;
+  ctx.fillStyle = t.paper;
   ctx.fillRect(0, 0, W, H);
-  // Subtle medical atlas micro-dot grid
   ctx.fillStyle = t.dot;
-  for (let y = 14; y < H; y += 22) {
-    for (let x = 14; x < W; x += 22) {
-      ctx.beginPath();
-      ctx.arc(x, y, 1.05, 0, Math.PI * 2);
-      ctx.fill();
+  for (let y = 16; y < H; y += 22) {
+    for (let x = 16; x < W; x += 22) {
+      ctx.fillRect(x, y, 1.2, 1.2);
     }
   }
+  ctx.strokeStyle = t.frameBorder;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(4, 4, W - 8, H - 8);
 }
 
 function drawWaterMolecule(x, y, r, alpha = 1) {
+  const dark = state.isDark;
   ctx.save();
   ctx.globalAlpha = alpha;
-  const g = ctx.createRadialGradient(x - r * 0.34, y - r * 0.34, r * 0.1, x, y, r);
-  g.addColorStop(0, '#ffffff');
-  g.addColorStop(0.38, '#6ce0ff');
-  g.addColorStop(0.85, '#1285cc');
-  g.addColorStop(1, '#095794');
-  ctx.fillStyle = g;
+  ctx.fillStyle = dark ? '#7fb2cf' : '#2b5c78';
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-  ctx.lineWidth = 0.7;
+  ctx.strokeStyle = dark ? '#1c1d1a' : '#f5f3ea';
+  ctx.lineWidth = 0.8;
   ctx.stroke();
   ctx.restore();
 }
 
 function drawADHMolecule(x, y, r, pulse = 0, alpha = 1) {
+  const dark = state.isDark;
   ctx.save();
   ctx.globalAlpha = alpha;
-  // Soft violet aura
-  const auraR = r * (2.2 + 0.3 * Math.sin(pulse));
-  const aura = ctx.createRadialGradient(x, y, r * 0.2, x, y, auraR);
-  aura.addColorStop(0, 'rgba(196, 122, 255, 0.75)');
-  aura.addColorStop(0.55, 'rgba(148, 72, 224, 0.26)');
-  aura.addColorStop(1, 'rgba(148, 72, 224, 0)');
-  ctx.fillStyle = aura;
-  ctx.beginPath();
-  ctx.arc(x, y, auraR, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Sculpted diamond-trefoil peptide core
   ctx.translate(x, y);
-  ctx.rotate(0.4 + Math.sin(pulse * 0.6) * 0.15);
-  const core = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r * 1.15);
-  core.addColorStop(0, '#fff4ff');
-  core.addColorStop(0.45, '#d58cff');
-  core.addColorStop(1, '#6f2ca8');
-  ctx.fillStyle = core;
+  ctx.rotate(0.4 + Math.sin(pulse * 0.6) * 0.12);
+  ctx.strokeStyle = dark ? '#deb35b' : '#9a6b16';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([2, 2]);
   ctx.beginPath();
-  ctx.moveTo(0, -r * 1.12);
-  ctx.quadraticCurveTo(r * 0.55, -r * 0.55, r * 1.12, 0);
-  ctx.quadraticCurveTo(r * 0.55, r * 0.55, 0, r * 1.12);
-  ctx.quadraticCurveTo(-r * 0.55, r * 0.55, -r * 1.12, 0);
-  ctx.quadraticCurveTo(-r * 0.55, -r * 0.55, 0, -r * 1.12);
+  ctx.arc(0, 0, r * 1.55, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = dark ? '#deb35b' : '#9a6b16';
+  ctx.beginPath();
+  ctx.moveTo(0, -r * 1.15);
+  ctx.lineTo(r * 1.1, 0);
+  ctx.lineTo(0, r * 1.15);
+  ctx.lineTo(-r * 1.1, 0);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-  ctx.lineWidth = 0.85;
+  ctx.strokeStyle = dark ? '#1c1d1a' : '#f5f3ea';
+  ctx.lineWidth = 0.9;
   ctx.stroke();
   ctx.restore();
 }
 
 function drawBiconcaveRBC(x, y, rx, ry, angle, venous = false) {
+  const dark = state.isDark;
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
-  const outer = ctx.createRadialGradient(-rx * 0.2, -ry * 0.25, rx * 0.1, 0, 0, rx);
-  if (venous) {
-    outer.addColorStop(0, '#8d5b86');
-    outer.addColorStop(0.65, '#6a2d5a');
-    outer.addColorStop(1, '#44193c');
-  } else {
-    outer.addColorStop(0, '#ff8d8a');
-    outer.addColorStop(0.62, '#d83848');
-    outer.addColorStop(1, '#8e1b2d');
-  }
-  ctx.fillStyle = outer;
+  ctx.fillStyle = venous ? (dark ? '#7fb2cf' : '#2b5c78') : (dark ? '#e07a6f' : '#b5453a');
   ctx.beginPath();
   ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
   ctx.fill();
-
-  // Inner biconcave dimple shadow
-  ctx.fillStyle = venous ? 'rgba(42, 12, 36, 0.52)' : 'rgba(130, 18, 34, 0.45)';
+  ctx.strokeStyle = dark ? '#f5f3ea' : '#20211e';
+  ctx.lineWidth = 0.9;
+  ctx.stroke();
+  ctx.strokeStyle = dark ? '#1c1d1a' : '#f5f3ea';
+  ctx.lineWidth = 0.9;
   ctx.beginPath();
-  ctx.ellipse(0, 0, rx * 0.50, ry * 0.46, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Specular rim arc
-  ctx.strokeStyle = venous ? 'rgba(218, 178, 224, 0.35)' : 'rgba(255, 222, 218, 0.48)';
-  ctx.lineWidth = 1.25;
-  ctx.beginPath();
-  ctx.ellipse(-rx * 0.08, -ry * 0.1, rx * 0.72, ry * 0.62, 0, -Math.PI * 0.85, -Math.PI * 0.15);
+  ctx.ellipse(0, 0, rx * 0.48, ry * 0.44, 0, 0, Math.PI * 2);
   ctx.stroke();
   ctx.restore();
 }
@@ -737,10 +703,7 @@ function drawMitochondrion(x, y, rx, ry, angle, t) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
-  const g = ctx.createLinearGradient(0, -ry, 0, ry);
-  g.addColorStop(0, t.mitoFill);
-  g.addColorStop(1, t.mitoOuter);
-  ctx.fillStyle = g;
+  ctx.fillStyle = t.mitoFill;
   ctx.strokeStyle = t.mitoOuter;
   ctx.lineWidth = 1.4;
   ctx.beginPath();
@@ -748,9 +711,8 @@ function drawMitochondrion(x, y, rx, ry, angle, t) {
   ctx.fill();
   ctx.stroke();
 
-  // Internal folded cristae
   ctx.strokeStyle = t.mitoCristae;
-  ctx.lineWidth = 1.15;
+  ctx.lineWidth = 1.05;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.beginPath();
@@ -767,28 +729,17 @@ function drawMitochondrion(x, y, rx, ry, angle, t) {
 
 function drawNucleus(x, y, rx, ry, t) {
   ctx.save();
-  const g = ctx.createRadialGradient(x - rx * 0.25, y - ry * 0.25, rx * 0.12, x, y, rx * 1.05);
-  g.addColorStop(0, t.nucleusHi);
-  g.addColorStop(0.65, t.nucleusOuter);
-  g.addColorStop(1, t.nucleusCore);
-  ctx.fillStyle = g;
+  ctx.fillStyle = t.nucleusHi;
   ctx.beginPath();
   ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = t.nucleusCore;
-  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = t.ink;
+  ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // Nucleolus
   ctx.fillStyle = t.nucleusCore;
   ctx.beginPath();
-  ctx.arc(x + rx * 0.22, y - ry * 0.14, rx * 0.28, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Specular highlight
-  ctx.fillStyle = 'rgba(255,255,255,0.22)';
-  ctx.beginPath();
-  ctx.ellipse(x - rx * 0.28, y - ry * 0.28, rx * 0.26, ry * 0.16, -0.5, 0, Math.PI * 2);
+  ctx.arc(x + rx * 0.22, y - ry * 0.14, rx * 0.26, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -796,29 +747,28 @@ function drawNucleus(x, y, rx, ry, t) {
 function drawPill(x, y, text, color, t, fontSize = 12.5, align = 'center') {
   ctx.save();
   ctx.font = `700 ${fontSize}px ${FONT_STACK}`;
-  const padX = 10;
+  const padX = 9;
   const tw = ctx.measureText(text).width;
   const pw = tw + padX * 2;
-  const ph = fontSize + 11;
+  const ph = fontSize + 10;
   let px = align === 'left' ? x : align === 'right' ? x - pw : x - pw * 0.5;
   px = clamp(px, 8, W - pw - 8);
   const py = clamp(y - ph * 0.5, 6, H - ph - 6);
 
-  ctx.shadowColor = t.pillShadow;
-  ctx.shadowBlur = 8;
-  ctx.shadowOffsetY = 2;
-  roundRectPath(px, py, pw, ph, ph * 0.5);
   ctx.fillStyle = t.pillBg;
-  ctx.fill();
-  ctx.shadowColor = 'transparent';
-  ctx.lineWidth = 1.25;
-  ctx.strokeStyle = color ? color : t.pillBorder;
-  ctx.stroke();
+  ctx.fillRect(px, py, pw, ph);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = t.ink;
+  ctx.strokeRect(px, py, pw, ph);
+  if (color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(px, py, 3, ph);
+  }
 
   ctx.fillStyle = color || t.ink;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, px + pw * 0.5, py + ph * 0.5 + 0.5);
+  ctx.fillText(text, px + pw * 0.5 + 1, py + ph * 0.5 + 0.5);
   ctx.restore();
   return { x: px, y: py, w: pw, h: ph };
 }
@@ -834,7 +784,6 @@ function drawLeaderPin(ax, ay, lx, ly, text, color, t, fontSize = 12) {
   const py = clamp(ly - ph * 0.5, 6, H - ph - 6);
   const cx = px + pw * 0.5;
   const cy = py + ph * 0.5;
-  // Connect cleanly from nearest pill edge (top/bottom when roughly aligned vertically, else left/right)
   const vertical = Math.abs(ax - cx) < pw * 0.42;
   const edgeX = vertical ? cx : (ax < cx ? px + 2 : px + pw - 2);
   const edgeY = vertical ? (ay > cy ? py + ph - 2 : py + 2) : cy;
@@ -845,19 +794,18 @@ function drawLeaderPin(ax, ay, lx, ly, text, color, t, fontSize = 12) {
   ctx.moveTo(ax, ay);
   ctx.lineTo(edgeX, edgeY);
   ctx.strokeStyle = t.halo;
-  ctx.lineWidth = 3.8;
+  ctx.lineWidth = 3.2;
   ctx.stroke();
-  ctx.strokeStyle = color || t.inkSoft;
-  ctx.lineWidth = 1.45;
+  ctx.strokeStyle = t.ink;
+  ctx.lineWidth = 1.1;
   ctx.stroke();
 
-  // Anchor dot
   ctx.beginPath();
-  ctx.arc(ax, ay, 3.6, 0, Math.PI * 2);
+  ctx.arc(ax, ay, 3.2, 0, Math.PI * 2);
   ctx.fillStyle = color || t.ink;
   ctx.fill();
   ctx.strokeStyle = t.halo;
-  ctx.lineWidth = 1.6;
+  ctx.lineWidth = 1.4;
   ctx.stroke();
   ctx.restore();
 
@@ -880,17 +828,8 @@ function drawTubePath(pts, outerCol, midCol, innerCol, width) {
 
   strokeSmoothPath(pts);
   ctx.strokeStyle = innerCol;
-  ctx.lineWidth = width * 0.55;
+  ctx.lineWidth = Math.max(2, width * 0.55);
   ctx.stroke();
-
-  // Glossy specular ridge
-  ctx.save();
-  ctx.translate(-1, -1.5);
-  strokeSmoothPath(pts);
-  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-  ctx.lineWidth = Math.max(1.2, width * 0.16);
-  ctx.stroke();
-  ctx.restore();
   ctx.restore();
 }
 
@@ -909,15 +848,12 @@ function drawCollectingDuct(t, phys) {
   const intX = 466, intW = 160;        // 466..626
   const capX = 632, capW = 180;        // 632..812
 
-  // Outer tissue chamber shadow frame
-  ctx.save();
-  ctx.shadowColor = t.pillShadow;
-  ctx.shadowBlur = 16;
-  ctx.shadowOffsetY = 4;
-  roundRectPath(24, topY - 2, 792, zoneH + 4, 18);
-  ctx.fillStyle = t.dark ? '#11212c' : '#ffffff';
-  ctx.fill();
-  ctx.restore();
+  // Outer tissue chamber engraving frame
+  ctx.fillStyle = t.paper;
+  ctx.fillRect(24, topY - 2, 792, zoneH + 4);
+  ctx.strokeStyle = t.ink;
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(24, topY - 2, 792, zoneH + 4);
 
   // --- ZONE 1: COLLECTING DUCT LUMEN ---
   ctx.save();
@@ -1256,16 +1192,16 @@ function drawCollectingDuct(t, phys) {
       ctx.arc(dockX, cy, 22, 0, Math.PI * 2);
       ctx.fill();
 
-      // Upper & lower protein barrel walls
-      roundRectPath(x0, cy - ch * 0.5, cw, 5.2, 2.5);
-      ctx.fillStyle = t.dark ? '#28a6dc' : '#0f659c';
-      ctx.fill();
-      roundRectPath(x0, cy + ch * 0.5 - 5.2, cw, 5.2, 2.5);
-      ctx.fill();
-      // Luminous central water pore
-      roundRectPath(x0 - 1, cy - 2.8, cw + 2, 5.6, 2.5);
-      ctx.fillStyle = '#dffaff';
-      ctx.fill();
+      // Upper & lower protein barrel walls (engraved plate)
+      ctx.fillStyle = t.blue;
+      ctx.fillRect(x0, cy - ch * 0.5, cw, 5.2);
+      ctx.fillRect(x0, cy + ch * 0.5 - 5.2, cw, 5.2);
+      ctx.strokeStyle = t.ink;
+      ctx.lineWidth = 0.9;
+      ctx.strokeRect(x0, cy - ch * 0.5, cw, ch);
+      // Central water pore
+      ctx.fillStyle = t.paper;
+      ctx.fillRect(x0 - 1, cy - 2.6, cw + 2, 5.2);
       ctx.restore();
     }
   }
@@ -1352,7 +1288,7 @@ function drawCollectingDuct(t, phys) {
   // Mini urine graduated beaker icon
   const bkX = 44, bkY = barY + 11, bkW = 34, bkH = 48;
   roundRectPath(bkX, bkY, bkW, bkH, 6);
-  ctx.fillStyle = t.dark ? '#172936' : '#eef5f7';
+  ctx.fillStyle = t.stage;
   ctx.fill();
   const fillH = Math.max(8, bkH * (0.18 + vol * 0.76));
   ctx.save();
@@ -1393,7 +1329,7 @@ function drawCollectingDuct(t, phys) {
   // Horizontal urine volume meter
   const mX = 90, mY = barY + 49, mW = 264, mH = 10;
   roundRectPath(mX, mY, mW, mH, 5);
-  ctx.fillStyle = t.dark ? '#1b3140' : '#e4eef1';
+  ctx.fillStyle = t.dark ? '#2a2b26' : '#e6e4da';
   ctx.fill();
   const barFillW = Math.max(12, mW * (0.08 + vol * 0.92));
   roundRectPath(mX, mY, barFillW, mH, 5);
@@ -1412,10 +1348,10 @@ function drawCollectingDuct(t, phys) {
   ctx.stroke();
 
   const legendItems = [
-    ['水分子 H₂O', '#2aa4eb'],
-    ['ADH 激素', '#b66ef7'],
-    ['水通道蛋白', '#1588bd'],
-    ['紅血球', '#d83b4c'],
+    ['水分子 H₂O', t.blue],
+    ['ADH 激素', t.purple],
+    ['水通道蛋白', t.ink],
+    ['紅血球', t.red],
     ['線粒體', t.mitoOuter]
   ];
   ctx.font = `600 11.5px ${FONT_STACK}`;
@@ -1531,18 +1467,12 @@ function drawNephron(t, phys) {
   }
 
   // --- PERITUBULAR CAPILLARY / VASA RECTA (red arterial -> blue venous gradient) ---
-  const vasaOuter = ctx.createLinearGradient(172, 0, 646, 0);
-  vasaOuter.addColorStop(0, t.redDeep);
-  vasaOuter.addColorStop(0.45, '#6b3e6e');
-  vasaOuter.addColorStop(1, t.veinDeep);
+  const vasaOuter = t.ink;
   const vasaMid = ctx.createLinearGradient(172, 0, 646, 0);
   vasaMid.addColorStop(0, t.red);
-  vasaMid.addColorStop(0.45, '#8c5ca6');
+  vasaMid.addColorStop(0.5, t.mid);
   vasaMid.addColorStop(1, t.vein);
-  const vasaInner = ctx.createLinearGradient(172, 0, 646, 0);
-  vasaInner.addColorStop(0, t.redLight);
-  vasaInner.addColorStop(0.45, '#c4a0d8');
-  vasaInner.addColorStop(1, t.dark ? '#6bb2f2' : '#7ec2f4');
+  const vasaInner = t.stage;
   drawTubePath(
     NEPHRON_VASA.pts,
     vasaOuter,
@@ -1559,13 +1489,13 @@ function drawNephron(t, phys) {
   }
 
   // --- NEPHRON TUBULE (PCT -> Loop of Henle -> DCT) ---
-  const tubOuter = t.dark ? '#a66d2e' : '#b26b26';
-  const tubMid = t.dark ? '#cf923e' : '#eab154';
-  const tubInner = t.dark ? '#e6ba6b' : '#fce39e';
+  const tubOuter = t.ink;
+  const tubMid = t.mid;
+  const tubInner = t.paper;
   drawTubePath(NEPHRON_TUBULE.pts, tubOuter, tubMid, tubInner, 19);
 
   // Highlight thicker ascending limb wall of Loop of Henle (active salt transport)
-  drawTubePath([[410, 340], [410, 186]], '#9e4c28', '#d9763c', '#f5b378', 22);
+  drawTubePath([[410, 340], [410, 186]], t.ink, t.amber, t.paper, 22);
 
   // Active Na+/Cl- transport pulses out of ascending limb into medulla
   for (const ion of PARTICLES.nephronNaCl) {
@@ -1781,17 +1711,13 @@ function drawKidneyBean(cx, cy, flipX, cutaway, t, conc) {
     ctx.closePath();
   };
 
-  ctx.shadowColor = t.pillShadow;
-  ctx.shadowBlur = 14;
-  ctx.shadowOffsetY = 5;
   beanPath();
   const shellG = ctx.createLinearGradient(-40, -85, 80, 90);
   shellG.addColorStop(0, t.kidneyShellTop);
   shellG.addColorStop(1, t.kidneyShellBot);
   ctx.fillStyle = shellG;
   ctx.fill();
-  ctx.shadowColor = 'transparent';
-  ctx.strokeStyle = t.redDeep;
+  ctx.strokeStyle = t.ink;
   ctx.lineWidth = 2.2;
   ctx.stroke();
 
@@ -1982,13 +1908,9 @@ function drawUrinarySystem(t, phys) {
 
   // Outer muscular bladder wall
   ctx.save();
-  ctx.shadowColor = t.pillShadow;
-  ctx.shadowBlur = 12;
-  ctx.shadowOffsetY = 4;
   bladderPath();
   ctx.fillStyle = t.bladderWall;
   ctx.fill();
-  ctx.shadowColor = 'transparent';
   ctx.strokeStyle = t.bladderRim;
   ctx.lineWidth = 2.4;
   ctx.stroke();
@@ -2003,7 +1925,7 @@ function drawUrinarySystem(t, phys) {
     ctx.closePath();
   };
   innerPath();
-  ctx.fillStyle = t.dark ? '#172632' : '#fff8ec';
+  ctx.fillStyle = t.stage;
   ctx.fill();
 
   // Clipped live urine fluid fill reflecting current urine output smoothly!
@@ -2120,9 +2042,9 @@ function drawTimeSeries(t) {
   }
 
   const bands = [
-    { top: 52, h: 110, lo: 276, hi: 306, base: 290, fn: sc.osm, col: t.red, title: '血漿滲透壓', unit: 'mOsm/L', fmt: (v) => v.toFixed(1) },
-    { top: 182, h: 110, lo: 0, hi: 10, base: 3.2, fn: sc.adh, col: t.purple, title: 'ADH 濃度', unit: 'pg/mL', fmt: (v) => v.toFixed(1) },
-    { top: 312, h: 110, lo: 0, hi: 12, base: 1.0, fn: sc.ufr, col: t.blue, title: '尿流率', unit: 'mL/min', fmt: (v) => v.toFixed(1) }
+    { top: 52, h: 110, lo: 276, hi: 306, base: 290, fn: sc.osm, col: t.red, dash: [], lw: 2.6, title: '血漿滲透壓', unit: 'mOsm/L', fmt: (v) => v.toFixed(1) },
+    { top: 182, h: 110, lo: 0, hi: 10, base: 3.2, fn: sc.adh, col: t.purple, dash: [7, 4], lw: 2.6, title: 'ADH 濃度', unit: 'pg/mL', fmt: (v) => v.toFixed(1) },
+    { top: 312, h: 110, lo: 0, hi: 12, base: 1.0, fn: sc.ufr, col: t.blue, dash: [10, 3, 2, 3], lw: 2.4, title: '尿流率', unit: 'mL/min', fmt: (v) => v.toFixed(1) }
   ];
 
   // Draw 3 crisp plot boxes
@@ -2213,7 +2135,7 @@ function drawTimeSeries(t) {
     ctx.fillText(String(b.hi), pL - 8, b.top + 11);
     ctx.fillText(String(b.lo), pL - 8, b.top + b.h - 11);
 
-    // Full preview curve (softer ahead of cursor)
+    // Full preview curve (softer ahead of cursor, distinct dash pattern for greyscale)
     ctx.save();
     ctx.beginPath();
     for (let i = 0; i <= steps; i++) {
@@ -2221,16 +2143,17 @@ function drawTimeSeries(t) {
       if (i === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     }
+    ctx.setLineDash(b.dash);
     ctx.strokeStyle = b.col;
-    ctx.globalAlpha = 0.34;
-    ctx.lineWidth = 2.4;
+    ctx.globalAlpha = 0.42;
+    ctx.lineWidth = Math.max(1.8, b.lw - 0.6);
     ctx.stroke();
     ctx.restore();
 
-    // Progressive area fill + bold curve up to current cursor ct
+    // Progressive area fill + bold active dashed/solid curve up to current cursor ct
     const endIdx = Math.max(0, Math.floor(ct));
     ctx.save();
-    roundRectPath(pL + 1, b.top + 1, pW - 2, b.h - 2, 10);
+    roundRectPath(pL + 1, b.top + 1, pW - 2, b.h - 2);
     ctx.clip();
 
     ctx.beginPath();
@@ -2241,11 +2164,8 @@ function drawTimeSeries(t) {
     ctx.lineTo(xOf(ct), yOf(b.fn(ct)));
     ctx.lineTo(xOf(ct), b.top + b.h);
     ctx.closePath();
-    const fillG = ctx.createLinearGradient(0, b.top, 0, b.top + b.h);
-    fillG.addColorStop(0, b.col);
-    fillG.addColorStop(1, 'transparent');
-    ctx.globalAlpha = t.dark ? 0.28 : 0.17;
-    ctx.fillStyle = fillG;
+    ctx.globalAlpha = t.dark ? 0.14 : 0.10;
+    ctx.fillStyle = b.col;
     ctx.fill();
 
     // Bold active stroke up to cursor
@@ -2257,8 +2177,9 @@ function drawTimeSeries(t) {
       else ctx.lineTo(px, py);
     }
     ctx.lineTo(xOf(ct), yOf(b.fn(ct)));
+    ctx.setLineDash(b.dash);
     ctx.strokeStyle = b.col;
-    ctx.lineWidth = 3.2;
+    ctx.lineWidth = b.lw + 0.4;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.stroke();

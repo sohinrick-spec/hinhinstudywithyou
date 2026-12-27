@@ -6,92 +6,96 @@
 <title>超濾與選擇性重吸收 · HinHin 生物學</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f7f5;color:#193933;font:15px/1.6 system-ui,"PingFang HK","Noto Sans TC",sans-serif;--soft:color-mix(in srgb,var(--c) 10%,white);--accent:var(--c)}
+:root,body{--paper:#f5f3ea;--stage:#efede3;--panel:#e6e4da;--ink:#20211e;--muted:#555750;--rule:#bab9b0;--c:#20211e;--soft:#e6e4da;--accent:#20211e;--acc-red:#b5453a;--acc-blue:#2b5c78;--acc-green:#356e4d;--acc-ochre:#9a6b16;--font-sans:"Public Sans","Noto Sans TC","PingFang HK","PingFang TC",system-ui,sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--font-sans)}
 main{width:min(1180px,94%);margin:auto;padding-bottom:32px}
 header,.row,.tabs,nav,.choices{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 header,.row,nav{justify-content:space-between}
-header{border-bottom:1px solid #dce6df;padding:16px 0}
+header{border-bottom:1px solid var(--rule);padding:16px 0}
 a{text-decoration:none;color:inherit}
 header a{font-weight:700}
 header a:first-child{font-size:18px}
-small,.sub{font-size:13px;color:#526d68}
+small,.sub{font-size:13px;color:var(--muted)}
 nav{margin:20px 0 18px}
 h1,h2,h3,p{margin:0}
-h1{font-size:clamp(24px,3vw,34px);line-height:1.3;margin-bottom:4px}
-h2{font-size:18px}
-h3{font-size:14px;color:#345650;margin-top:12px}
-b,output{color:var(--c);font-weight:700}
-button,select,.link{border-radius:10px;background:white;color:#284942;border:1px solid #d4e2dc;padding:8px 13px;line-height:1.45;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s ease}
-button:hover,.link:hover,button.active{background:var(--soft);border-color:var(--c);color:var(--c)}
-button:active{transform:scale(.98)}
-button.primary,.primary{color:white;background:var(--c);border-color:var(--c)}
-button.primary:hover{filter:brightness(.94);color:white;background:var(--c)}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.25;margin-bottom:4px;letter-spacing:-.02em}
+h2{font-size:17px;letter-spacing:-.01em}
+h3{font-size:13.5px;color:var(--muted);margin-top:12px}
+b,output{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+output{font-family:var(--font-mono)}
+button,select,.link{border-radius:0;background:var(--paper);color:var(--ink);border:1px solid var(--rule);padding:8px 13px;line-height:1.45;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+button:hover,.link:hover{background:var(--panel);border-color:var(--ink);color:var(--ink)}
+button.active,button.primary,.primary{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+button.active:hover,button.primary:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 button:disabled{opacity:.48;cursor:default}
-.tag{background:var(--soft);color:var(--c);border-radius:24px;padding:5px 12px;font-size:13px;font-weight:700}
+.tag{background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:0;padding:5px 12px;font-size:13px;font-weight:700}
 .grid{display:grid;grid-template-columns:minmax(0,1.98fr) minmax(308px,1fr);gap:18px;align-items:start}
-section,aside,article,details{background:white;border-radius:19px;border:1px solid #dce6df;overflow:hidden;box-shadow:0 6px 24px #14372f08}
+section,aside,article,details{background:var(--paper);border-radius:0;border:1px solid var(--rule);overflow:hidden;box-shadow:none}
 aside,article,details,.pad{padding:20px}
 aside>*+*,article>*+*,details p{margin-top:14px}
 .tabs{padding:12px 16px;gap:7px}
 .tabs button{flex:1 1 auto;padding:8px 10px;font-size:13.5px;white-space:nowrap}
-.stage{position:relative;background:linear-gradient(160deg,#f6faf9,#eaf4f1);border-block:1px solid #dce7e4;overflow:hidden;line-height:0}
-.stage.table-mode{line-height:1.55;overflow:auto}
+.stage{position:relative;background:var(--stage);border-block:1px solid var(--rule);overflow:hidden;line-height:0}
+.stage.table-mode{line-height:1.55;overflow:auto;background:var(--paper)}
 .stage canvas{display:block;width:100%;height:auto;aspect-ratio:840/480;touch-action:pan-y}
 .stage.zoom{overflow:auto;max-height:76vh}
 .stage.zoom canvas{width:1120px;max-width:none}
 .view{display:flex;gap:14px;justify-content:flex-end;align-items:center;padding:8px 16px 2px}
-.view button{border:0;background:transparent;color:var(--c);padding:3px 6px;font-size:13px}
-.view button:hover{background:var(--soft)}
+.view button{border:0;background:transparent;color:var(--ink);padding:3px 6px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.view button:hover{background:var(--panel)}
 /* Playback Dock */
-.playback-dock{padding:10px 16px 14px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #e6efec}
+.playback-dock{padding:10px 16px 14px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--rule)}
 .dock-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dock-row button{padding:7px 11px;font-size:13.5px}
-.speed-group{display:inline-flex;border-radius:10px;overflow:hidden;border:1px solid #d4e2dc;background:#f4f8f7}
-.speed-group button{border:0;border-radius:0;padding:7px 10px;font-size:13px;background:transparent;color:#365852}
-.speed-group button+button{border-left:1px solid #d4e2dc}
-.speed-group button.active{background:var(--c);color:white}
-.phase-pill{margin-left:auto;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap}
+.speed-group{display:inline-flex;border-radius:0;overflow:hidden;border:1px solid var(--rule);background:var(--paper)}
+.speed-group button{border:0;border-radius:0;padding:7px 10px;font-size:13px;font-family:var(--font-mono);background:transparent;color:var(--ink)}
+.speed-group button+button{border-left:1px solid var(--rule)}
+.speed-group button.active{background:var(--ink);color:var(--paper)}
+.phase-pill{margin-left:auto;font-size:12.5px;font-family:var(--font-mono);font-weight:700;padding:4px 10px;border-radius:0;background:var(--panel);border:1px solid var(--rule);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .scrubber-wrap{display:flex;flex-direction:column;gap:5px}
-.scrubber-wrap input[type=range]{width:100%;margin:0;height:22px;cursor:pointer;accent-color:var(--c);background:transparent}
+.scrubber-wrap input[type=range]{width:100%;margin:0;height:22px;cursor:pointer;accent-color:var(--ink);background:transparent}
 .milestones{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
-.milestones button{border:0;background:transparent;padding:3px 8px;border-radius:7px;font-size:12px;font-weight:600;color:#51706b;white-space:nowrap}
-.milestones button:hover{background:var(--soft);color:var(--c)}
-.milestones button.active{background:var(--soft);color:var(--c);font-weight:700}
+.milestones button{border:1px solid transparent;background:transparent;padding:3px 8px;border-radius:0;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.milestones button:hover{background:var(--panel);border-color:var(--rule);color:var(--ink)}
+.milestones button.active{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
 /* Stats & Controls */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 16px 14px}
-.stats div{background:#f4f8f7;border-radius:12px;padding:9px 11px;border:1px solid #e5efec}
-.stats b{font-size:18px;display:block;line-height:1.35;font-variant-numeric:tabular-nums}
-#extra{padding:0 16px 14px;font-size:13px;color:#4a6a65}
+.stats div{background:var(--panel);border-radius:0;padding:9px 11px;border:1px solid var(--rule)}
+.stats b{font-size:17px;font-family:var(--font-mono);display:block;line-height:1.35;font-variant-numeric:tabular-nums}
+#extra{padding:0 16px 14px;font-size:13px;color:var(--muted)}
 #extra:empty{display:none}
-.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;align-items:center}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;align-items:center;color:var(--ink)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:0;border:1px solid var(--ink);margin-right:5px;vertical-align:-1px}
 .ctrl-body{display:flex;flex-direction:column;gap:12px}
 .ctrl-body h3{margin:2px 0 -4px}
 .choices{gap:6px}
 .choices>*{flex:1 1 0;padding:7px 6px;font-size:13.5px;text-align:center}
 label.slider-label{display:block;font-weight:600;font-size:14px}
-label.slider-label input[type=range]{width:100%;margin:6px 0 0;cursor:pointer;accent-color:var(--c);background:transparent}
-.check-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;border:1px solid #d4e2dc;background:#f7fbfa;cursor:pointer;font-weight:600;font-size:13.5px}
-.check-card input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--c);cursor:pointer;flex:0 0 auto}
-.hint{background:var(--soft);border-radius:13px;padding:13px;font-size:13.5px;line-height:1.58}
+label.slider-label input[type=range]{width:100%;margin:6px 0 0;cursor:pointer;accent-color:var(--ink);background:transparent}
+.check-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:0;border:1px solid var(--rule);background:var(--panel);cursor:pointer;font-weight:600;font-size:13.5px;color:var(--ink)}
+.check-card input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--ink);cursor:pointer;flex:0 0 auto}
+.hint{background:var(--panel);border:1px solid var(--rule);border-left:3px solid var(--ink);border-radius:0;padding:13px;font-size:13.5px;line-height:1.58;color:var(--ink)}
 .bottom{margin:16px 0;grid-template-columns:1.4fr 1fr;align-items:stretch}
 .path{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.path span{background:var(--soft);padding:5px 10px;border-radius:8px;font-weight:600;font-size:13.5px}
+.path span{background:var(--panel);border:1px solid var(--rule);padding:5px 10px;border-radius:0;font-weight:600;font-size:13.5px;font-family:var(--font-mono)}
 summary{cursor:pointer;font-weight:700}
 details{margin-top:14px}
 .foot{margin-top:18px}
 /* Table View */
 .tbl-wrap{padding:18px;overflow-x:auto}
-table.seg-tbl{width:100%;border-collapse:collapse;font-size:13.5px;text-align:center;min-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #d5e4df}
-table.seg-tbl th{background:#e4f3ef;color:#11423b;font-weight:700;padding:10px 8px;border-bottom:1px solid #c5ddd6}
-table.seg-tbl td{padding:9px 8px;border-bottom:1px solid #e7f0ed;font-variant-numeric:tabular-nums;color:#1d3e38}
-table.seg-tbl tr.active td{background:#daf1ea;font-weight:700}
-table.seg-tbl tbody tr:hover td{background:#f0f9f6;cursor:pointer}
+table.seg-tbl{width:100%;border-collapse:collapse;font-size:13.5px;text-align:center;min-width:560px;background:var(--paper);border-radius:0;border:1px solid var(--ink)}
+table.seg-tbl th{background:var(--panel);color:var(--ink);font-weight:700;padding:10px 8px;border-bottom:1px solid var(--ink);border-right:1px solid var(--rule)}
+table.seg-tbl th:last-child,table.seg-tbl td:last-child{border-right:0}
+table.seg-tbl td{padding:9px 8px;border-bottom:1px solid var(--rule);border-right:1px solid var(--rule);font-family:var(--font-mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+table.seg-tbl td:first-child{font-family:var(--font-sans)}
+table.seg-tbl tr.active td{background:var(--panel);font-weight:700;box-shadow:inset 0 1px 0 var(--ink),inset 0 -1px 0 var(--ink)}
+table.seg-tbl tbody tr:hover td{background:var(--stage);cursor:pointer}
 .bar-cell{display:flex;align-items:center;gap:6px;justify-content:center}
-.mini-bar{width:54px;height:7px;border-radius:99px;background:#ddeae6;overflow:hidden;flex:0 0 auto}
-.mini-bar i{display:block;height:100%;border-radius:99px}
-.urea-note{margin-top:14px;padding:12px 14px;border-radius:12px;background:#fff8eb;border:1px solid #f0d7a8;color:#5c3d0c;font-size:13.5px;line-height:1.6}
-.urea-note b{color:#9a5804}
+.mini-bar{width:54px;height:7px;border-radius:0;background:var(--stage);border:1px solid var(--rule);overflow:hidden;flex:0 0 auto}
+.mini-bar i{display:block;height:100%;border-radius:0}
+.urea-note{margin-top:14px;padding:12px 14px;border-radius:0;background:var(--panel);border:1px solid var(--rule);border-left:3px solid var(--acc-ochre);color:var(--ink);font-size:13.5px;line-height:1.6}
+.urea-note b{color:var(--acc-ochre)}
+.urea-note code{font-family:var(--font-mono);font-size:12.5px}
 @media(max-width:940px){
   .grid{grid-template-columns:minmax(0,1fr)}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -111,36 +115,36 @@ table.seg-tbl tbody tr:hover td{background:#f0f9f6;cursor:pointer}
 <link rel="stylesheet" href="readability.css">
 <script defer src="sim-shell.js"></script>
 <style>
-html.dark body{--soft:color-mix(in srgb,var(--c) 24%,#14232c);--accent:#5eead4}
-html.dark :is(section,aside,article,details,button,.link){background:#14232c;color:#edf6f7;border-color:#2e4854}
-html.dark .stats div{background:#192c37;border-color:#2e4854;color:#edf6f7}
-html.dark :is(button.active,button:hover,.hint,.tag,.path span,.phase-pill){background:var(--soft);border-color:color-mix(in srgb,var(--accent) 45%,#2e4854)}
-html.dark :is(b,output,.tag,button.active,.view button,button:hover,.phase-pill){color:var(--accent)}
-html.dark :is(small,.sub,#extra,.milestones button){color:#b5ccd4!important}
-html.dark .milestones button.active{color:var(--accent)!important;background:var(--soft)}
-html.dark h3{color:#c9dde3}
-html.dark .check-card{background:#192c37;border-color:#2e4854;color:#edf6f7}
-html.dark .stage{background:linear-gradient(160deg,#0c1921,#11242e);border-color:#2b4552}
-html.dark .playback-dock,html.dark header{border-color:#2b4552}
-html.dark .speed-group{background:#10202a;border-color:#2e4854}
-html.dark .speed-group button{background:transparent;color:#c2d7de;border-color:#2e4854}
-html.dark .speed-group button.active{background:var(--c);color:white}
-html.dark button.primary{background:var(--c);border-color:var(--c);color:white}
-html.dark button.primary:hover{background:#0b958b;color:white}
-html.dark .view button{background:transparent;border-color:transparent}
+html.dark,html.dark body{--paper:#20211e;--stage:#1c1d1a;--panel:#32332e;--ink:#f5f3ea;--muted:#cecdc5;--rule:#696a63;--c:#f5f3ea;--soft:#32332e;--accent:#f5f3ea;--acc-red:#e07a6f;--acc-blue:#7fb2cf;--acc-green:#7ec49a;--acc-ochre:#deb35b}
+html.dark :is(section,aside,article,details,button,.link){background:var(--paper);color:var(--ink);border-color:var(--rule)}
+html.dark .stats div,html.dark .check-card,html.dark .hint,html.dark .tag,html.dark .path span,html.dark .phase-pill,html.dark .urea-note{background:var(--panel);border-color:var(--rule);color:var(--ink)}
+html.dark .hint{border-left-color:var(--ink)}
+html.dark .urea-note{border-left-color:var(--acc-ochre)}
+html.dark .urea-note b{color:var(--acc-ochre)}
+html.dark :is(button:hover,.link:hover){background:var(--panel);border-color:var(--ink);color:var(--ink)}
+html.dark :is(button.active,button.primary,.speed-group button.active,.milestones button.active){background:var(--ink);color:var(--paper);border-color:var(--ink)}
+html.dark :is(b,output){color:var(--ink)}
+html.dark :is(small,.sub,#extra,.milestones button,h3){color:var(--muted)!important}
+html.dark .milestones button.active{color:var(--paper)!important;background:var(--ink)}
+html.dark .stage{background:var(--stage);border-color:var(--rule)}
+html.dark .stage.table-mode{background:var(--paper)}
+html.dark .playback-dock,html.dark header{border-color:var(--rule)}
+html.dark .speed-group{background:var(--paper);border-color:var(--rule)}
+html.dark .speed-group button{background:transparent;color:var(--ink);border-color:var(--rule)}
+html.dark .view button{background:transparent;border-color:transparent;color:var(--ink)}
+html.dark .view button:hover{background:var(--panel)}
 html.dark input[type=range]{background:transparent!important;border-color:transparent!important}
-html.dark table.seg-tbl{background:#14242d;border-color:#2f4c58}
-html.dark table.seg-tbl th{background:#1b3540;color:#8ef0df;border-color:#2f4c58}
-html.dark table.seg-tbl td{color:#e6f3f5;border-color:#263f4a}
-html.dark table.seg-tbl tr.active td{background:#173e3c;color:#ffffff}
-html.dark table.seg-tbl tbody tr:hover td{background:#1a323c}
-html.dark .mini-bar{background:#243d48}
-html.dark .urea-note{background:#2b2313;border-color:#6b5222;color:#f3dfc0}
-html.dark .urea-note b{color:#fbbf24}
-html.dark details a{color:var(--accent)!important}
+html.dark table.seg-tbl{background:var(--paper);border-color:var(--ink)}
+html.dark table.seg-tbl th{background:var(--panel);color:var(--ink);border-color:var(--rule);border-bottom-color:var(--ink)}
+html.dark table.seg-tbl td{color:var(--ink);border-color:var(--rule)}
+html.dark table.seg-tbl tr.active td{background:var(--panel);color:var(--ink)}
+html.dark table.seg-tbl tbody tr:hover td{background:var(--stage)}
+html.dark .mini-bar{background:var(--stage);border-color:var(--rule)}
+html.dark .legend i{border-color:var(--ink)}
+html.dark details a{color:var(--ink)!important}
 </style>
 </head>
-<body style="--c:#097e76">
+<body>
 <main>
   <header>
     <a href="index.html">🌿 HinHin 生物學　<small>/　模擬器　/　E1 調節與控制</small></a>
@@ -250,8 +254,8 @@ html.dark details a{color:var(--accent)!important}
   <details>
     <summary>模型假設與延伸閱讀</summary>
     <p>相對單位不代表真實臨床血漿濃度。正常情況下約 99% 水分、98% 鹽類、50% 尿素及 100% 葡萄糖（未超上限時）會經腎小管重吸收返回圍管微血管；模型簡化了腎小管分泌及少量低分子量蛋白質重吸收，僅作 HKDSE 生物學教學示範，不作個人醫療判斷。</p>
-    <a style="color:#097e76;text-decoration:underline" href="https://openstax.org/books/anatomy-and-physiology/pages/25-6-tubular-reabsorption">OpenStax · 超濾與選擇性重吸收 ↗</a>　
-    <a style="color:#097e76;text-decoration:underline" href="https://pressbooks-dev.oer.hawaii.edu/janetwanglee/chapter/the-kidneys-and-osmoregulatory-organs/">解剖圖參考 · University of Hawaiʻi ↗</a>
+    <a style="color:var(--ink);text-decoration:underline" href="https://openstax.org/books/anatomy-and-physiology/pages/25-6-tubular-reabsorption">OpenStax · 超濾與選擇性重吸收 ↗</a>　
+    <a style="color:var(--ink);text-decoration:underline" href="https://pressbooks-dev.oer.hawaii.edu/janetwanglee/chapter/the-kidneys-and-osmoregulatory-organs/">解剖圖參考 · University of Hawaiʻi ↗</a>
   </details>
 
   <div class="row foot">
@@ -268,8 +272,10 @@ html.dark details a{color:var(--accent)!important}
 
   const W = 840, H = 480;
   const NAMES = ['水', '鹽類', '尿素', '蛋白質', '葡萄糖'];
-  const COLS_LIGHT = ['#0369a1', '#7c3aed', '#b45309', '#dc2626', '#047857'];
-  const COLS_DARK  = ['#38bdf8', '#c084fc', '#fbbf24', '#f87171', '#34d399'];
+  const COLS_LIGHT = ['#2b5c78', '#20211e', '#9a6b16', '#b5453a', '#356e4d'];
+  const COLS_DARK  = ['#7fb2cf', '#f5f3ea', '#deb35b', '#e07a6f', '#7ec49a'];
+  const FONT_SANS = '"Public Sans","Noto Sans TC","PingFang HK","PingFang TC",system-ui,sans-serif';
+  const FONT_MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
   const STAGES = ['① 超濾', '② 選擇性重吸收', '③ 尿液濃縮與排出'];
 
   const state = {
@@ -394,58 +400,70 @@ html.dark details a{color:var(--accent)!important}
     return p < 0.33 ? 0 : p < 0.72 ? 1 : 2;
   }
 
-  // --- Drawing helpers ---
-  function roundRect(x, y, w, h, r) {
+  // --- Drawing helpers (E-Ink engraving plate) ---
+  function roundRect(x, y, w, h) {
     ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
+    ctx.rect(x, y, w, h);
     ctx.closePath();
+  }
+
+  function plateColors() {
+    return isDark
+      ? {
+          paper: '#1c1d1a', stage: '#20211e', panel: '#2a2b26', wash: '#373832', mid: '#4e4f47',
+          ink: '#f5f3ea', muted: '#cecdc5', rule: '#696a63',
+          red: '#e07a6f', blue: '#7fb2cf', green: '#7ec49a', ochre: '#deb35b'
+        }
+      : {
+          paper: '#f5f3ea', stage: '#efede3', panel: '#ece9de', wash: '#dedcd0', mid: '#cbc8ba',
+          ink: '#20211e', muted: '#555750', rule: '#bab9b0',
+          red: '#b5453a', blue: '#2b5c78', green: '#356e4d', ochre: '#9a6b16'
+        };
   }
 
   function drawCallout(px, py, lx, ly, text, accent) {
     if (!state.showLabels) return;
+    const P = plateColors();
     ctx.save();
-    ctx.font = '600 12.5px system-ui,"PingFang HK","Noto Sans TC",sans-serif';
+    ctx.font = `700 12px ${FONT_SANS}`;
     const tw = ctx.measureText(text).width;
-    const bw = tw + 16, bh = 23;
+    const bw = tw + 16, bh = 22;
     const bx = clamp(lx - bw / 2, 8, W - bw - 8);
     const by = clamp(ly - bh / 2, 8, H - bh - 8);
 
-    // Leader line
+    // Leader line with paper knockout
     ctx.beginPath();
     ctx.moveTo(px, py);
     ctx.lineTo(bx + bw / 2, by + bh / 2);
-    ctx.strokeStyle = isDark ? 'rgba(15,28,36,0.85)' : 'rgba(255,255,255,0.92)';
-    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = P.paper;
+    ctx.lineWidth = 3.2;
     ctx.stroke();
-    ctx.strokeStyle = accent;
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 1.1;
     ctx.stroke();
 
     // Anchor dot
     ctx.beginPath();
-    ctx.arc(px, py, 3.3, 0, Math.PI * 2);
+    ctx.arc(px, py, 3.1, 0, Math.PI * 2);
     ctx.fillStyle = accent;
     ctx.fill();
-    ctx.strokeStyle = isDark ? '#0f1c24' : '#ffffff';
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = P.paper;
+    ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    // Pill box
-    roundRect(bx, by, bw, bh, 8);
-    ctx.fillStyle = isDark ? 'rgba(18,35,45,0.94)' : 'rgba(255,255,255,0.95)';
-    ctx.fill();
-    ctx.strokeStyle = isDark ? 'rgba(148,195,204,0.34)' : 'rgba(15,82,76,0.22)';
+    // Sharp 0px engraved plate label box
+    ctx.fillStyle = P.paper;
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = P.ink;
     ctx.lineWidth = 1;
-    ctx.stroke();
+    ctx.strokeRect(bx, by, bw, bh);
+    ctx.fillStyle = accent;
+    ctx.fillRect(bx, by, 3, bh);
 
     ctx.fillStyle = accent;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, bx + bw / 2, by + bh / 2 + 0.5);
+    ctx.fillText(text, bx + bw / 2 + 1, by + bh / 2 + 0.5);
     ctx.restore();
   }
 
@@ -455,7 +473,7 @@ html.dark details a{color:var(--accent)!important}
     ctx.lineJoin = 'round';
     strokeSmooth(pts);
     ctx.strokeStyle = outerCol;
-    ctx.lineWidth = width + 4;
+    ctx.lineWidth = width + 3.2;
     ctx.stroke();
 
     strokeSmooth(pts);
@@ -465,45 +483,58 @@ html.dark details a{color:var(--accent)!important}
 
     strokeSmooth(pts);
     ctx.strokeStyle = innerCol;
-    ctx.lineWidth = width * 0.56;
-    ctx.stroke();
-
-    // Specular highlight
-    ctx.translate(0, -width * 0.14);
-    strokeSmooth(pts);
-    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-    ctx.lineWidth = Math.max(1.5, width * 0.14);
+    ctx.lineWidth = Math.max(2, width * 0.56);
     ctx.stroke();
     ctx.restore();
   }
 
   function drawMolecule(x, y, sub, isFocused, scale = 1, alpha = 1) {
+    const P = plateColors();
     const cols = isDark ? COLS_DARK : COLS_LIGHT;
-    const baseR = sub === 3 ? 7.8 : isFocused ? 5.9 : 4.2;
+    const col = cols[sub];
+    const baseR = sub === 3 ? 7.6 : isFocused ? 5.8 : 4.2;
     const r = baseR * scale;
     ctx.save();
     ctx.globalAlpha = alpha;
     if (isFocused) {
       ctx.beginPath();
-      ctx.arc(x, y, r + 4.2, 0, Math.PI * 2);
-      ctx.fillStyle = cols[sub] + '38';
-      ctx.fill();
+      ctx.arc(x, y, r + 4.0, 0, Math.PI * 2);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([2.5, 2.5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
-    const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
-    g.addColorStop(0, '#ffffff');
-    g.addColorStop(0.35, cols[sub]);
-    g.addColorStop(1, cols[sub]);
     ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = g;
+    if (sub === 0) {
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+    } else if (sub === 1) {
+      ctx.moveTo(x, y - r * 1.15);
+      ctx.lineTo(x + r * 1.05, y);
+      ctx.lineTo(x, y + r * 1.15);
+      ctx.lineTo(x - r * 1.05, y);
+      ctx.closePath();
+    } else if (sub === 2) {
+      ctx.rect(x - r * 0.88, y - r * 0.88, r * 1.76, r * 1.76);
+    } else if (sub === 3) {
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+    } else {
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3 - Math.PI / 6;
+        const hx = x + Math.cos(a) * r * 1.08;
+        const hy = y + Math.sin(a) * r * 1.08;
+        if (i === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+      }
+      ctx.closePath();
+    }
+    ctx.fillStyle = col;
     ctx.fill();
-    ctx.strokeStyle = isDark ? '#0b1820' : '#ffffff';
-    ctx.lineWidth = isFocused ? 1.7 : 1.1;
+    ctx.strokeStyle = P.paper;
+    ctx.lineWidth = isFocused ? 1.5 : 1.0;
     ctx.stroke();
-    // Large protein marker "P"
     if (sub === 3 && r >= 6) {
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 8.5px system-ui,sans-serif';
+      ctx.fillStyle = P.paper;
+      ctx.font = `700 8.5px ${FONT_MONO}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('P', x, y + 0.5);
@@ -512,20 +543,22 @@ html.dark details a{color:var(--accent)!important}
   }
 
   function drawRBC(x, y, angle) {
+    const P = plateColors();
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
     ctx.beginPath();
-    ctx.ellipse(0, 0, 7.5, 4.6, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#d9384a';
+    ctx.ellipse(0, 0, 7.2, 4.4, 0, 0, Math.PI * 2);
+    ctx.fillStyle = P.red;
     ctx.fill();
-    ctx.strokeStyle = '#921a2d';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 0.9;
     ctx.stroke();
     ctx.beginPath();
-    ctx.ellipse(0, 0, 3.6, 1.9, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#f88b87';
-    ctx.fill();
+    ctx.ellipse(0, 0, 3.2, 1.6, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = P.paper;
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -539,93 +572,89 @@ html.dark details a{color:var(--accent)!important}
 
     const B = computeBudgets();
     const stIdx = stageIndexFromProgress(state.progress);
-    const cols = isDark ? COLS_DARK : COLS_LIGHT;
+    const P = plateColors();
     const t = state.clock;
 
-    // 1. Background (medical-lab gradient + subtle cortex/medulla zone band)
-    const bg = ctx.createLinearGradient(0, 0, W, H);
-    if (isDark) {
-      bg.addColorStop(0, '#0d1b24');
-      bg.addColorStop(1, '#122631');
-    } else {
-      bg.addColorStop(0, '#f7fbfa');
-      bg.addColorStop(1, '#eaf4f1');
-    }
-    ctx.fillStyle = bg;
+    // 1. Archival E-Ink plate background + cortex/medulla tonal wash & hatch
+    ctx.fillStyle = P.paper;
     ctx.fillRect(0, 0, W, H);
-
-    // Cortex vs Medulla background tint
-    ctx.fillStyle = isDark ? 'rgba(245, 185, 88, 0.05)' : 'rgba(245, 198, 130, 0.14)';
+    ctx.fillStyle = P.panel;
     ctx.fillRect(0, 290, W, H - 290);
-    ctx.strokeStyle = isDark ? 'rgba(148,193,204,0.16)' : 'rgba(180,140,95,0.28)';
-    ctx.setLineDash([6, 5]);
-    ctx.lineWidth = 1.2;
+    ctx.save();
     ctx.beginPath();
-    ctx.moveTo(16, 290);
-    ctx.lineTo(W - 16, 290);
+    ctx.rect(0, 290, W, H - 290);
+    ctx.clip();
+    ctx.strokeStyle = isDark ? 'rgba(206,205,197,0.08)' : 'rgba(32,33,30,0.065)';
+    ctx.lineWidth = 1;
+    for (let x = -H; x < W + H; x += 14) {
+      ctx.beginPath();
+      ctx.moveTo(x, 290);
+      ctx.lineTo(x + (H - 290), H);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = P.rule;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(4, 4, W - 8, H - 8);
+
+    ctx.strokeStyle = P.ink;
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(14, 290);
+    ctx.lineTo(W - 14, 290);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.fillStyle = isDark ? 'rgba(182,208,216,0.52)' : 'rgba(116,92,62,0.58)';
-    ctx.font = '700 11.5px system-ui,"PingFang HK",sans-serif';
+    ctx.fillStyle = P.muted;
+    ctx.font = `700 11.5px ${FONT_SANS}`;
     ctx.textAlign = 'left';
     ctx.fillText('皮質區（超濾與近曲小管重吸收）', 18, 282);
     ctx.fillText('髓質區（亨利氏環與集尿管濃縮）', 18, 306);
 
-    // 2. Top stage progress ribbon (3 clean teaching zone pills)
+    // 2. Top stage progress ribbon (sharp 0px inverted active plate)
     for (let i = 0; i < 3; i++) {
       const rx = 24 + i * 268, ry = 14, rw = 252, rh = 30;
       const active = i === stIdx;
-      roundRect(rx, ry, rw, rh, 10);
-      ctx.fillStyle = active
-        ? '#097e76'
-        : (isDark ? 'rgba(24,44,54,0.86)' : 'rgba(255,255,255,0.9)');
-      ctx.fill();
-      ctx.strokeStyle = active
-        ? '#14b8a6'
-        : (isDark ? 'rgba(120,170,182,0.28)' : 'rgba(9,126,118,0.22)');
-      ctx.lineWidth = active ? 1.8 : 1;
-      ctx.stroke();
-      ctx.fillStyle = active ? '#ffffff' : (isDark ? '#b9d4dc' : '#2b554f');
-      ctx.font = '700 13px system-ui,"PingFang HK",sans-serif';
+      ctx.fillStyle = active ? P.ink : P.paper;
+      ctx.fillRect(rx, ry, rw, rh);
+      ctx.strokeStyle = active ? P.ink : P.rule;
+      ctx.lineWidth = active ? 1.5 : 1;
+      ctx.strokeRect(rx, ry, rw, rh);
+      ctx.fillStyle = active ? P.paper : P.ink;
+      ctx.font = `700 13px ${FONT_SANS}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(STAGES[i], rx + rw / 2, ry + rh / 2 + 0.5);
     }
 
-    // Active spotlight aura over current anatomical zone
+    // Active zone dashed engraving frame
     const spotZones = [
-      { x: 158, y: 206, rx: 112, ry: 92 }, // Ultrafiltration
-      { x: 408, y: 230, rx: 175, ry: 132 }, // Selective reabsorption
-      { x: 710, y: 310, rx: 95, ry: 126 }   // Excretion
+      { x: 46, y: 114, w: 224, h: 184 },
+      { x: 252, y: 98, w: 332, h: 298 },
+      { x: 648, y: 196, w: 158, h: 272 }
     ];
     const sz = spotZones[stIdx];
-    const aura = ctx.createRadialGradient(sz.x, sz.y, 12, sz.x, sz.y, Math.max(sz.rx, sz.ry));
-    aura.addColorStop(0, isDark ? 'rgba(45,212,191,0.13)' : 'rgba(9,126,118,0.11)');
-    aura.addColorStop(1, 'rgba(9,126,118,0)');
-    ctx.fillStyle = aura;
-    ctx.beginPath();
-    ctx.ellipse(sz.x, sz.y, sz.rx, sz.ry, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 3. Peritubular capillary network (red arterial -> blue venous gradient)
-    const effOuter = ctx.createLinearGradient(164, 140, 700, 260);
-    effOuter.addColorStop(0, '#7c172c');
-    effOuter.addColorStop(0.35, '#6b3e72');
-    effOuter.addColorStop(1, '#1f497d');
-    const effMid = ctx.createLinearGradient(164, 140, 700, 260);
-    effMid.addColorStop(0, '#cf2f4b');
-    effMid.addColorStop(0.35, '#8c5ca6');
-    effMid.addColorStop(1, '#3379c2');
-    const effInner = ctx.createLinearGradient(164, 140, 700, 260);
-    effInner.addColorStop(0, '#ff8e8e');
-    effInner.addColorStop(0.35, '#c4a0d8');
-    effInner.addColorStop(1, '#7bc4f7');
-    drawTube(PATH_EFFERENT_BLOOD.pts, effOuter, effMid, effInner, 16);
-    // Subtle capillary side branches wrapping near PCT
     ctx.save();
-    ctx.strokeStyle = isDark ? 'rgba(96,178,240,0.28)' : 'rgba(51,121,194,0.24)';
-    ctx.lineWidth = 6;
+    ctx.strokeStyle = P.rule;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 4]);
+    ctx.strokeRect(sz.x, sz.y, sz.w, sz.h);
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // 3. Peritubular capillary network
+    const effOuter = P.ink;
+    const effMid = ctx.createLinearGradient(164, 140, 700, 260);
+    effMid.addColorStop(0, P.red);
+    effMid.addColorStop(0.5, P.mid);
+    effMid.addColorStop(1, P.blue);
+    const effInner = isDark ? '#3a3b35' : '#ece9de';
+    drawTube(PATH_EFFERENT_BLOOD.pts, effOuter, effMid, effInner, 16);
+    ctx.save();
+    ctx.strokeStyle = P.blue;
+    ctx.lineWidth = 4;
     ctx.lineCap = 'round';
     for (let i = 0; i < 4; i++) {
       const bx = 292 + i * 52;
@@ -636,48 +665,40 @@ html.dark details a{color:var(--accent)!important}
     }
     ctx.restore();
 
-    // 4. Nephron tubule (Bowman's capsule -> PCT -> Loop of Henle -> DCT -> Collecting Duct)
-    drawTube(PATH_FILTRATE.pts.slice(2), '#9a5a26', '#dfa144', '#ffe5a8', 34);
-    // Highlight collecting duct slightly wider vertically at end
-    drawTube([[744, 214], [744, 398]], '#9a5a26', '#d89639', '#fde1a0', 38);
+    // 4. Nephron tubule
+    drawTube(PATH_FILTRATE.pts.slice(2), P.ink, P.mid, P.stage, 34);
+    drawTube([[744, 214], [744, 398]], P.ink, P.mid, P.stage, 38);
 
-    // 5. Bowman's Capsule + Glomerulus (with WIDE afferent vs NARROW efferent arteriole!)
+    // 5. Bowman's Capsule + Glomerulus
     ctx.save();
-    // Outer Bowman's capsule wall
-    const bowG = ctx.createRadialGradient(142, 198, 12, 158, 212, 82);
-    bowG.addColorStop(0, '#fff7de');
-    bowG.addColorStop(0.75, '#f8d29d');
-    bowG.addColorStop(1, '#c97e48');
     ctx.beginPath();
     ctx.arc(158, 212, 76, 0, Math.PI * 2);
-    ctx.fillStyle = bowG;
+    ctx.fillStyle = P.wash;
     ctx.fill();
-    ctx.strokeStyle = '#a35d2d';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-
-    // Inner Bowman's space (capsular cavity)
-    ctx.beginPath();
-    ctx.arc(161, 214, 62, 0, Math.PI * 2);
-    ctx.fillStyle = isDark ? '#3a2f22' : '#fff4d4';
-    ctx.fill();
-    ctx.strokeStyle = '#e0a960';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // WIDE Afferent Arteriole (28px lumen) vs NARROW Efferent Arteriole (13px lumen)
-    drawTube(PATH_AFFERENT.pts, '#881b32', '#cf2f4b', '#ff8e8e', 26);
-    drawTube([[160, 184], [184, 148], [224, 118]], '#881b32', '#cf2f4b', '#ff8e8e', 13);
-
-    // High hydrostatic pressure pulse rings inside glomerulus
-    const pulse = (t * 0.9) % 1;
-    ctx.beginPath();
-    ctx.arc(154, 198, 18 + pulse * 26, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(220, 38, 38, ${(1 - pulse) * 0.45})`;
+    ctx.strokeStyle = P.ink;
     ctx.lineWidth = 2.4;
     ctx.stroke();
 
-    // Sculpted Glomerulus capillary tuft
+    ctx.beginPath();
+    ctx.arc(161, 214, 62, 0, Math.PI * 2);
+    ctx.fillStyle = P.paper;
+    ctx.fill();
+    ctx.strokeStyle = P.rule;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    drawTube(PATH_AFFERENT.pts, P.ink, P.red, isDark ? '#3a2b29' : '#e8d7d3', 26);
+    drawTube([[160, 184], [184, 148], [224, 118]], P.ink, P.red, isDark ? '#3a2b29' : '#e8d7d3', 13);
+
+    const pulse = (t * 0.9) % 1;
+    ctx.beginPath();
+    ctx.arc(154, 198, 18 + pulse * 24, 0, Math.PI * 2);
+    ctx.strokeStyle = P.red;
+    ctx.globalAlpha = (1 - pulse) * 0.5;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
     for (let i = 0; i < 6; i++) {
       ctx.save();
       ctx.translate(152, 198);
@@ -686,24 +707,23 @@ html.dark details a{color:var(--accent)!important}
       ctx.moveTo(-24, 6);
       ctx.bezierCurveTo(-44, -22, 6, -42, 24, -12);
       ctx.bezierCurveTo(36, 12, -10, 32, -24, 6);
-      ctx.strokeStyle = '#911f37';
-      ctx.lineWidth = 10;
+      ctx.strokeStyle = P.ink;
+      ctx.lineWidth = 9.5;
       ctx.stroke();
-      ctx.strokeStyle = '#e5435b';
-      ctx.lineWidth = 7;
+      ctx.strokeStyle = P.red;
+      ctx.lineWidth = 6.2;
       ctx.stroke();
-      ctx.strokeStyle = '#ffa2a2';
-      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = isDark ? '#3a2b29' : '#e8d7d3';
+      ctx.lineWidth = 2.0;
       ctx.stroke();
       ctx.restore();
     }
 
-    // Filtration Barrier (podocyte slits arc along lower-right of glomerulus)
     ctx.beginPath();
     ctx.arc(155, 200, 44, 0.15, 2.35);
-    ctx.strokeStyle = state.damage ? '#ef4444' : (isDark ? '#fbbf24' : '#9c6631');
-    ctx.lineWidth = 4.2;
-    ctx.setLineDash(state.damage ? [6, 14] : [5, 4]);
+    ctx.strokeStyle = state.damage ? P.red : P.ink;
+    ctx.lineWidth = 4;
+    ctx.setLineDash(state.damage ? [6, 13] : [4, 4]);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
@@ -713,53 +733,42 @@ html.dark details a{color:var(--accent)!important}
     const activeCarriers = Math.round(clamp(satRatio, 0, 1) * SGLT_SITES.length);
     SGLT_SITES.forEach((site, idx) => {
       const pumping = idx < activeCarriers;
-      const pulsePhase = Math.sin(t * 5.2 + idx * 1.1) * 0.5 + 0.5;
       ctx.save();
-      // Transport channel bridge toward peritubular capillary
       ctx.beginPath();
       ctx.moveTo(site.x, site.y - 4);
       ctx.lineTo(site.bx, site.by + 8);
-      ctx.strokeStyle = B.saturated
-        ? `rgba(245, 158, 11, ${0.28 + pulsePhase * 0.3})`
-        : (pumping ? `rgba(16, 185, 129, ${0.25 + pulsePhase * 0.25})` : 'rgba(148,163,184,0.18)');
-      ctx.lineWidth = 4;
-      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = B.saturated ? P.ochre : (pumping ? P.green : P.rule);
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([4, 3]);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Protein pump body embedded in PCT apical wall
-      roundRect(site.x - 9, site.y - 11, 18, 15, 5);
-      ctx.fillStyle = B.saturated ? '#f59e0b' : (pumping ? '#059669' : '#64748b');
-      ctx.fill();
-      ctx.strokeStyle = isDark ? '#0f1c24' : '#ffffff';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      // Pore slot
-      ctx.fillStyle = '#d1fae5';
+      ctx.fillStyle = B.saturated ? P.ochre : (pumping ? P.green : P.mid);
+      ctx.fillRect(site.x - 9, site.y - 11, 18, 15);
+      ctx.strokeStyle = P.ink;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(site.x - 9, site.y - 11, 18, 15);
+      ctx.fillStyle = P.paper;
       ctx.fillRect(site.x - 2, site.y - 9, 4, 11);
       ctx.restore();
     });
 
-    // SGLT saturation alert badge right above PCT
     if (B.saturated) {
-      const pulseA = 0.78 + 0.22 * Math.sin(t * 5);
       ctx.save();
-      ctx.globalAlpha = pulseA;
-      roundRect(298, 146, 148, 24, 9);
-      ctx.fillStyle = isDark ? '#542d07' : '#fef3c7';
-      ctx.fill();
-      ctx.strokeStyle = '#f59e0b';
+      ctx.fillStyle = P.paper;
+      ctx.fillRect(298, 146, 148, 24);
+      ctx.strokeStyle = P.ochre;
       ctx.lineWidth = 1.6;
-      ctx.stroke();
-      ctx.fillStyle = isDark ? '#fde68a' : '#92400e';
-      ctx.font = '700 12px system-ui,"PingFang HK",sans-serif';
+      ctx.strokeRect(298, 146, 148, 24);
+      ctx.fillStyle = P.ochre;
+      ctx.font = `700 12px ${FONT_SANS}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('⚠ SGLT 載體 100% 飽和！', 372, 158.5);
+      ctx.fillText('⚠ SGLT 載體 100% 飽和', 372, 158.5);
       ctx.restore();
     }
 
-    // 7. Flowing RBCs in afferent & peritubular capillaries
+    // 7. Flowing RBCs
     for (let i = 0; i < 4; i++) {
       const u = (t * 0.42 + i / 4) % 1;
       const pt = samplePath(PATH_AFFERENT, u);
@@ -771,35 +780,39 @@ html.dark details a{color:var(--accent)!important}
       drawRBC(pt.x, pt.y, pt.angle);
     }
 
-    // 8. Bottom-right Urine Collection Beaker (shows glycosuria / proteinuria badges)
+    // 8. Urine Collection Beaker (sharp engraved vessel)
     ctx.save();
     const bkX = 706, bkY = 394, bkW = 76, bkH = 66;
     const fillH = 34;
-    // Urine fluid color reflects concentration + glucose/protein
-    const uGrad = ctx.createLinearGradient(bkX, bkY + bkH - fillH, bkX, bkY + bkH);
-    uGrad.addColorStop(0, B.excreted[4] > 0 ? '#fde047' : '#f7d154');
-    uGrad.addColorStop(1, '#d99b1e');
-    roundRect(bkX + 4, bkY + bkH - fillH, bkW - 8, fillH - 3, 6);
-    ctx.fillStyle = uGrad;
-    ctx.fill();
-    // Meniscus ripple
+    ctx.fillStyle = P.paper;
+    ctx.fillRect(bkX + 2, bkY, bkW - 4, bkH - 2);
+    ctx.fillStyle = isDark ? 'rgba(222,179,91,0.38)' : 'rgba(154,107,22,0.24)';
+    ctx.fillRect(bkX + 3, bkY + bkH - fillH, bkW - 6, fillH - 2);
+    ctx.strokeStyle = P.ochre;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.ellipse(bkX + bkW / 2, bkY + bkH - fillH, bkW / 2 - 5, 4, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,255,255,0.45)';
-    ctx.fill();
-    // Glass outline
+    ctx.moveTo(bkX + 3, bkY + bkH - fillH);
+    ctx.lineTo(bkX + bkW - 3, bkY + bkH - fillH);
+    ctx.stroke();
+    ctx.strokeStyle = P.muted;
+    ctx.lineWidth = 1;
+    for (let g = 1; g <= 3; g++) {
+      const gy = bkY + bkH - g * 14;
+      ctx.beginPath();
+      ctx.moveTo(bkX + bkW - 10, gy);
+      ctx.lineTo(bkX + bkW - 2, gy);
+      ctx.stroke();
+    }
     ctx.beginPath();
     ctx.moveTo(bkX, bkY);
-    ctx.lineTo(bkX, bkY + bkH - 8);
-    ctx.quadraticCurveTo(bkX, bkY + bkH, bkX + 8, bkY + bkH);
-    ctx.lineTo(bkX + bkW - 8, bkY + bkH);
-    ctx.quadraticCurveTo(bkX + bkW, bkY + bkH, bkX + bkW, bkY + bkH - 8);
+    ctx.lineTo(bkX, bkY + bkH);
+    ctx.lineTo(bkX + bkW, bkY + bkH);
     ctx.lineTo(bkX + bkW, bkY);
-    ctx.strokeStyle = isDark ? '#7fb4c4' : '#467478';
-    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = isDark ? '#e6f5f7' : '#1f4540';
-    ctx.font = '700 12px system-ui,"PingFang HK",sans-serif';
+    ctx.fillStyle = P.ink;
+    ctx.font = `700 12px ${FONT_SANS}`;
     ctx.textAlign = 'center';
     ctx.fillText('尿液', bkX + bkW / 2, bkY + bkH - 13);
     ctx.restore();
@@ -878,16 +891,16 @@ html.dark details a{color:var(--accent)!important}
       drawSubstanceMotion(state.focus, state.progress, 2, 3, 0.96, true);
     }
 
-    // 10. Clean Non-Overlapping Leader Callouts
-    drawCallout(74, 176, 86, 98, '入球小動脈（較粗）', isDark ? '#fda4af' : '#b91c1c');
-    drawCallout(196, 134, 240, 74, '出球小動脈（較細）', isDark ? '#fda4af' : '#b91c1c');
-    drawCallout(145, 200, 76, 250, '腎小球（高靜水壓）', isDark ? '#fca5a5' : '#be123c');
-    drawCallout(126, 272, 102, 344, '鮑曼氏囊', isDark ? '#fcd34d' : '#9a5804');
-    drawCallout(170, 240, 214, 384, state.damage ? '過濾屏障受損！' : '過濾屏障正常', state.damage ? '#ef4444' : (isDark ? '#5eead4' : '#097e76'));
-    drawCallout(366, 208, 372, 74, '近曲小管 (PCT) ＋ SGLT 載體', isDark ? '#5eead4' : '#047857');
-    drawCallout(552, 120, 566, 74, '圍管微血管', isDark ? '#7dd3fc' : '#0369a1');
-    drawCallout(528, 392, 476, 444, '亨利氏環（重吸收水分與鹽類）', isDark ? '#fcd34d' : '#9a5804');
-    drawCallout(744, 286, 764, 176, '集尿管（尿素濃縮）', isDark ? '#fcd34d' : '#9a5804');
+    // 10. Clean Non-Overlapping Leader Callouts (E-Ink plate ink + minimal accents)
+    drawCallout(74, 176, 86, 98, '入球小動脈（較粗）', P.red);
+    drawCallout(196, 134, 240, 74, '出球小動脈（較細）', P.red);
+    drawCallout(145, 200, 76, 250, '腎小球（高靜水壓）', P.red);
+    drawCallout(126, 272, 102, 344, '鮑曼氏囊', P.ochre);
+    drawCallout(170, 240, 214, 384, state.damage ? '過濾屏障受損！' : '過濾屏障正常', state.damage ? P.red : P.green);
+    drawCallout(366, 208, 372, 74, '近曲小管 (PCT) ＋ SGLT 載體', P.green);
+    drawCallout(552, 120, 566, 74, '圍管微血管', P.blue);
+    drawCallout(528, 392, 476, 444, '亨利氏環（重吸收水分與鹽類）', P.ochre);
+    drawCallout(744, 286, 764, 176, '集尿管（尿素濃縮）', P.ochre);
   }
 
   // --- UI & Table Synchronization (no innerHTML wipe on every rAF tick!) ---
@@ -1011,7 +1024,7 @@ html.dark details a{color:var(--accent)!important}
                   <td>${fmtNum(r.pct[2])}</td>
                   <td><b>${fmtNum(r.pct[3])}</b></td>
                   <td><div class="bar-cell"><span class="mini-bar"><i style="width:${rp}%;background:${cols[i]}"></i></span><span>${rp}%</span></div></td>
-                  <td style="font-weight:700;color:${i === 2 ? (isDark ? '#fbbf24' : '#b45309') : cols[i]}">${ratioText}</td>
+                  <td style="font-weight:700;color:${i === 2 ? (isDark ? '#deb35b' : '#9a6b16') : cols[i]}">${ratioText}</td>
                 </tr>`;
               }).join('')}
             </tbody>

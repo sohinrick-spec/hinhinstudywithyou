@@ -6,33 +6,49 @@
     <title>植物次級生長與年輪教育模擬器 — HinHin Biology</title>
     <style>
         :root {
-            /* 1. Precision Lab Color Palette */
-            --primary-bg: #f4f6f9;         /* Light ice-blue/gray global background */
-            --panel-bg: #ffffff;           /* Pure White main panels */
-            --text-main: #1a2332;          /* Deep Navy primary text */
-            --text-sub: #4a5a70;           /* Slate Blue secondary text */
-            --text-muted: #506379;         /* Gray dim labels */
+            --paper: #f5f3ea;
+            --stage: #efede3;
+            --panel-soft: #e6e4da;
+            --primary-bg: #f5f3ea;
+            --panel-bg: #f5f3ea;
+            --text-main: #20211e;
+            --text-sub: #555750;
+            --text-muted: #555750;
+            --border-color: #bab9b0;
 
-            /* Semantic Accents */
-            --accent-cyan: #1976d2;        /* Primary active state */
-            --accent-green: #2e7d32;       /* Success / active playback */
-            --accent-green-hover: #1b5e20;
-            --accent-amber: #e65100;       /* Warning / alert / alert borders */
-            --accent-amber-bg: #fffcf5;    /* Light warning container tint */
+            --accent-blue: #2b5c78;
+            --accent-green: #356e4d;
+            --accent-ochre: #9a6b16;
+            --accent-red: #b5453a;
 
-            --border-color: #d4dbe6;       /* Crisp thin border */
+            --font-ui: 'Public Sans', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
 
-            /* 2. Typography Definitions */
-            --font-ui: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "微軟正黑體", sans-serif;
-            --font-mono: 'IBM Plex Mono', Monaco, Consolas, monospace;
+        html.dark {
+            --paper: #20211e;
+            --stage: #1c1d1a;
+            --panel-soft: #32332e;
+            --primary-bg: #20211e;
+            --panel-bg: #20211e;
+            --text-main: #f5f3ea;
+            --text-sub: #cecdc5;
+            --text-muted: #cecdc5;
+            --border-color: #696a63;
+
+            --accent-blue: #7fb2cf;
+            --accent-green: #7ec49a;
+            --accent-ochre: #deb35b;
+            --accent-red: #e07a6f;
         }
 
         body {
             font-family: var(--font-ui);
+            font-variant-numeric: tabular-nums;
             background-color: var(--primary-bg);
             color: var(--text-main);
             margin: 0;
-            padding: 24px;
+            padding: 20px;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -40,12 +56,10 @@
             box-sizing: border-box;
         }
 
-        /* 3. Outer Frame & Layout Partitioning */
         .container {
             background-color: var(--panel-bg);
             border: 1px solid var(--border-color);
-            border-radius: 10px;
-            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+            border-radius: 0;
             display: flex;
             flex-direction: row;
             overflow: hidden;
@@ -53,10 +67,9 @@
             width: 100%;
         }
 
-        /* Left Canvas Section (Instrument Viewport) */
         .canvas-section {
-            padding: 20px;
-            background: radial-gradient(circle at 46% 48%, #ffffff 0%, #f1f5f8 100%);
+            padding: 18px;
+            background: var(--stage);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -65,37 +78,34 @@
 
         canvas {
             background-color: transparent;
+            border: 1px solid var(--border-color);
         }
 
-        /* Right Control Section (Instrument Console Panel) */
         .control-section {
-            padding: 32px;
+            padding: 24px 26px;
             flex: 1;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 16px;
+            background: var(--panel-bg);
         }
 
-        /* Typography & Headings */
         h1 {
             font-size: 18px;
             font-weight: 700;
-            letter-spacing: 0.5px;
-            margin: 0 0 4px 0;
-            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin: 0;
             color: var(--text-main);
         }
 
         h3 {
-            font-size: 12px;
-            font-weight: 600;
+            font-size: 11.5px;
+            font-weight: 700;
             color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin: 0 0 10px 0;
+            letter-spacing: 0.06em;
+            margin: 0 0 8px 0;
         }
 
-        /* 4. Segmented Control / Stage Buttons */
         .stage-btns {
             display: flex;
             gap: 6px;
@@ -104,47 +114,43 @@
         }
 
         .stage-btns button {
-            background-color: #f8fafc;
-            color: var(--text-sub);
+            background-color: var(--stage);
+            color: var(--text-main);
             border: 1px solid var(--border-color);
-            padding: 6px 14px;
-            border-radius: 4px; /* Micro-radius */
+            padding: 6px 12px;
+            border-radius: 0;
             cursor: pointer;
             font-family: var(--font-ui);
             font-size: 13px;
-            font-weight: 500;
-            transition: all 0.15s ease;
+            font-weight: 600;
+            transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
         }
 
         .stage-btns button:hover {
-            background-color: #f1f5f9;
-            color: var(--text-main);
-            border-color: #b4c2d4;
+            border-color: var(--text-main);
         }
 
         .stage-btns button.active {
-            background-color: var(--accent-cyan);
-            color: #ffffff;
-            border-color: var(--accent-cyan);
+            background-color: var(--text-main);
+            color: var(--paper);
+            border-color: var(--text-main);
         }
 
-        /* 5. Precision Telemetry Panel (Dynamic Metrics) */
         .info-panel {
-            background-color: var(--accent-amber-bg);
+            background-color: var(--stage);
             border: 1px solid var(--border-color);
-            border-left: 4px solid var(--accent-amber);
-            padding: 16px;
-            border-radius: 4px;
+            border-left: 3px solid var(--accent-ochre);
+            padding: 14px;
+            border-radius: 0;
             margin-bottom: 0;
         }
 
         .info-panel h3 {
-            margin: 0 0 8px 0;
-            font-family: var(--font-mono); /* Technical status requires Monospace */
-            font-size: 14px;
+            margin: 0 0 6px 0;
+            font-family: var(--font-mono);
+            font-size: 13.5px;
             font-weight: 700;
             color: var(--text-main);
-            text-transform: none;
             letter-spacing: 0;
         }
 
@@ -155,38 +161,37 @@
             color: var(--text-sub);
         }
 
-        /* 6. Execution & Input Controls Block */
         .controls {
             display: flex;
             align-items: center;
-            gap: 20px;
+            gap: 14px;
             margin-bottom: 0;
-            background: #f8fafc;
+            background: var(--stage);
             border: 1px solid var(--border-color);
-            padding: 16px;
-            border-radius: 4px;
+            padding: 12px 14px;
+            border-radius: 0;
         }
 
         .play-btn {
             background-color: var(--accent-green);
-            color: #ffffff;
-            border: none;
-            padding: 8px 20px;
-            border-radius: 4px;
+            color: #f5f3ea;
+            border: 1px solid var(--accent-green);
+            padding: 7px 18px;
+            border-radius: 0;
             font-family: var(--font-ui);
-            font-size: 14px;
+            font-size: 13.5px;
             cursor: pointer;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            transition: background-color 0.15s ease;
+            font-weight: 700;
             white-space: nowrap;
         }
+        html.dark .play-btn { color: #20211e; }
 
         .play-btn:hover {
-            background-color: var(--accent-green-hover);
+            background-color: var(--text-main);
+            border-color: var(--text-main);
+            color: var(--paper);
         }
 
-        /* Ultra-thin Minimalist Range Slider */
         input[type="range"] {
             flex: 1;
             -webkit-appearance: none;
@@ -195,126 +200,97 @@
             cursor: pointer;
         }
 
-        input[type="range"]:focus {
-            outline: none;
-        }
+        input[type="range"]:focus { outline: none; }
 
-        /* Track Styling */
         input[type="range"]::-webkit-slider-runnable-track {
-            background: #e2e8f0;
-            height: 3px;
-            border-radius: 2px;
+            background: var(--border-color);
+            height: 2px;
+            border-radius: 0;
         }
 
         input[type="range"]::-moz-range-track {
-            background: #e2e8f0;
-            height: 3px;
-            border-radius: 2px;
+            background: var(--border-color);
+            height: 2px;
+            border-radius: 0;
         }
 
-        /* Thumb Styling (Scales cleanly on hover) */
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            margin-top: -5px; /* Centers thumb on 3px track */
-            background-color: var(--accent-cyan);
-            height: 13px;
-            width: 13px;
-            border-radius: 50%;
-            border: 2px solid #ffffff;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-            transition: transform 0.1s ease;
+            margin-top: -6px;
+            background-color: var(--text-main);
+            height: 14px;
+            width: 10px;
+            border-radius: 0;
+            border: 1px solid var(--paper);
         }
 
         input[type="range"]::-moz-range-thumb {
-            background-color: var(--accent-cyan);
-            height: 9px;
-            width: 9px;
-            border-radius: 50%;
-            border: 2px solid #ffffff;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-            transition: transform 0.1s ease;
+            background-color: var(--text-main);
+            height: 12px;
+            width: 8px;
+            border-radius: 0;
+            border: 1px solid var(--paper);
         }
 
-        input[type="range"]:hover::-webkit-slider-thumb {
-            transform: scale(1.2);
-        }
-
-        input[type="range"]:hover::-moz-range-thumb {
-            transform: scale(1.2);
-        }
-
-        /* 7. Structured Data Grid Legend */
         .legend {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 12px;
+            gap: 10px;
             margin-top: auto;
             border-top: 1px dashed var(--border-color);
-            padding-top: 16px;
+            padding-top: 14px;
         }
 
         .legend-item {
             display: flex;
             align-items: center;
-            font-size: 13px;
-            color: var(--text-sub);
+            font-size: 12.5px;
+            color: var(--text-main);
             font-weight: 500;
         }
 
         .color-box {
-            width: 12px;
-            height: 12px;
-            border-radius: 2px; /* Precision block */
-            margin-right: 10px;
-            border: 1px solid rgba(0, 0, 0, 0.15);
+            width: 14px;
+            height: 14px;
+            border-radius: 0;
+            margin-right: 9px;
+            border: 1px solid var(--text-main);
             flex-shrink: 0;
         }
 
-        /* Structure Mapping References */
-        .c-bark { background: linear-gradient(135deg, #7c583c 0%, #463020 100%); }
-        .c-cor { background: linear-gradient(135deg, #bed7ad 0%, #7fa36d 100%); }
-        .c-pp { background: linear-gradient(135deg, #86aac9 0%, #4d7091 100%); }
-        .c-sp { background: linear-gradient(135deg, #c1d2e2 0%, #8fa8bf 100%); }
-        .c-cam { background: linear-gradient(135deg, #fef08a 0%, #d4a638 100%); box-shadow: 0 0 6px rgba(217, 185, 88, 0.55); }
-        .c-px { background: linear-gradient(135deg, #b86361 0%, #783333 100%); }
-        .c-sx-s { background: linear-gradient(135deg, #f3e4cf 0%, #d8bc9d 100%); }
-        .c-sx-a { background: linear-gradient(135deg, #a76c52 0%, #683b28 100%); }
+        .c-bark { background: repeating-linear-gradient(-45deg, #555750 0 2px, #cbc8ba 2px 4px); }
+        .c-cor { background: radial-gradient(#555750 1px, transparent 1px), #ece9de; background-size: 4px 4px; }
+        .c-pp { background: repeating-linear-gradient(0deg, #7a7a70 0 2px, #dedcd0 2px 4px); }
+        .c-sp { background: #e6e4da; }
+        .c-cam { background: #9a6b16; }
+        .c-px { background: #b5453a; }
+        .c-sx-s { background: repeating-radial-gradient(circle at 0 0, #f5f3ea 0 3px, #bab9b0 3px 4px); }
+        .c-sx-a { background: repeating-radial-gradient(circle at 0 0, #cbc8ba 0 1px, #555750 1px 2px); }
+        html.dark .c-bark { background: repeating-linear-gradient(-45deg, #cecdc5 0 2px, #373832 2px 4px); }
+        html.dark .c-cor { background: radial-gradient(#cecdc5 1px, transparent 1px), #2a2b26; background-size: 4px 4px; }
+        html.dark .c-pp { background: repeating-linear-gradient(0deg, #a6a59c 0 2px, #373832 2px 4px); }
+        html.dark .c-sp { background: #32332e; }
+        html.dark .c-cam { background: #deb35b; }
+        html.dark .c-px { background: #e07a6f; }
+        html.dark .c-sx-s { background: repeating-radial-gradient(circle at 0 0, #20211e 0 3px, #696a63 3px 4px); }
+        html.dark .c-sx-a { background: repeating-radial-gradient(circle at 0 0, #4e4f47 0 1px, #a6a59c 1px 2px); }
 
         .tab-bar { display:flex; gap:6px; border-bottom:1px solid var(--border-color); padding-bottom:10px; }
         .tab-btn {
-            padding:7px 14px; border-radius:4px; border:1px solid var(--border-color);
-            background:#f8fafc; color:var(--text-sub); font-size:13px; font-weight:600; cursor:pointer;
+            padding:7px 14px; border-radius:0; border:1px solid var(--border-color);
+            background:var(--stage); color:var(--text-main); font-size:13px; font-weight:600; cursor:pointer;
         }
-        .tab-btn.active { background:var(--accent-cyan); color:#fff; border-color:var(--accent-cyan); }
+        .tab-btn.active { background:var(--text-main); color:var(--paper); border-color:var(--text-main); }
         .climate-grid {
             display:grid; grid-template-columns:1fr 1fr; gap:8px;
-            background:#f8fafc; border:1px solid var(--border-color); border-radius:4px; padding:10px 12px; font-size:12px;
+            background:var(--stage); border:1px solid var(--border-color); border-radius:0; padding:10px 12px; font-size:12px;
         }
         .clim-row { display:flex; flex-direction:column; gap:2px; }
-        .clim-row label { display:flex; justify-content:space-between; color:var(--text-sub); font-weight:600; }
+        .clim-row label { display:flex; justify-content:space-between; color:var(--text-main); font-weight:600; font-family:var(--font-mono); }
         .hidden-tab { display:none !important; }
         .auxin-btns { display:flex; gap:6px; flex-wrap:wrap; }
 
-        /* Dark mode fixes (ui-theme.css overrides variables in html.dark) */
-        html.dark {
-            --primary-bg: #0c151c;
-            --panel-bg: #14232c;
-            --text-main: #edf6f7;
-            --text-sub: #c6d6db;
-            --text-muted: #9eb9c2;
-            --accent-amber-bg: #262118;
-            --border-color: #2b414b;
-        }
-        html.dark .container { box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(56, 189, 248, 0.06); }
-        html.dark .canvas-section { background: radial-gradient(circle at 46% 48%, #152834 0%, #0b161e 100%); border-color: #2b414b; }
-        html.dark .controls, html.dark .climate-grid { background: #1a2c36; border-color: #2b414b; }
-        html.dark .stage-btns button, html.dark .tab-btn { background: #1a2c36; color: #c6d6db; border-color: #2b414b; }
-        html.dark .stage-btns button.active, html.dark .tab-btn.active { background: #1976d2; color: #fff; border-color: #3898ec; }
-        html.dark .info-panel h3 { color: #fde68a; }
-        html.dark .info-panel p { color: #e2e8f0; }
-        html.dark input[type="range"]::-webkit-slider-runnable-track { background: #2c4350; }
-        html.dark input[type="range"]::-moz-range-track { background: #2c4350; }
         @media (max-width: 960px) {
             .container { flex-direction: column; }
             .canvas-section { border-right: none; border-bottom: 1px solid var(--border-color); }
@@ -394,7 +370,7 @@
                 <h3 id="rootInfoTitle">初生根尖四大生長區</h3>
                 <p id="rootInfoDesc">由尖端向上依次為：① <strong>根冠</strong>（保護分生區免受土壤磨損）、② <strong>分生區</strong>（細胞旺盛有絲分裂）、③ <strong>伸長區</strong>（液泡吸水令細胞大幅延長，推動根向下生長）、④ <strong>成熟區（根毛區）</strong>（細胞分化出根毛與木質部／韌皮部，吸收水分及礦物質）。</p>
             </div>
-            <div class="info-panel" style="border-left-color:var(--accent-cyan);">
+            <div class="info-panel" style="border-left-color:var(--accent-blue);">
                 <h3>生長素雙重效應 (HKDSE 核心)</h3>
                 <p>莖對生長素敏感度較低：背光側／下側高濃度會<strong>促進</strong>細胞伸長（向光／負向地彎曲）。<br>根對生長素敏感度高：下側高濃度反而<strong>抑制</strong>細胞伸長（正向地彎曲）。</p>
             </div>
@@ -490,28 +466,32 @@
     };
 
     const isDarkTheme = () => document.documentElement.classList.contains('dark');
-    const getLabelColor = () => isDarkTheme() ? '#e8f3f7' : '#1e293b';
+    const getInkPal = () => isDarkTheme() ? {
+        plate: '#1c1d1a', paper: '#20211e', panel: '#32332e',
+        wash1: '#2a2b26', wash2: '#373832', wash3: '#4e4f47', wash4: '#a6a59c',
+        ink: '#f5f3ea', muted: '#cecdc5', rule: '#696a63',
+        red: '#e07a6f', blue: '#7fb2cf', green: '#7ec49a', ochre: '#deb35b',
+        redWash: 'rgba(224, 122, 111, 0.22)'
+    } : {
+        plate: '#f5f3ea', paper: '#f5f3ea', panel: '#e6e4da',
+        wash1: '#ece9de', wash2: '#dedcd0', wash3: '#cbc8ba', wash4: '#7a7a70',
+        ink: '#20211e', muted: '#555750', rule: '#bab9b0',
+        red: '#b5453a', blue: '#2b5c78', green: '#356e4d', ochre: '#9a6b16',
+        redWash: 'rgba(181, 69, 58, 0.20)'
+    };
+    const getLabelColor = () => getInkPal().ink;
 
     function drawAtlasBackdrop(c) {
-        const dark = isDarkTheme();
-        const bg = c.createRadialGradient(cx, cy, 36, cx, cy, 430);
-        if (dark) {
-            bg.addColorStop(0, '#142733');
-            bg.addColorStop(0.62, '#0d1b24');
-            bg.addColorStop(1, '#081118');
-        } else {
-            bg.addColorStop(0, '#ffffff');
-            bg.addColorStop(0.68, '#f6f8fa');
-            bg.addColorStop(1, '#eaeff4');
-        }
-        c.fillStyle = bg;
+        const pal = getInkPal();
+        c.fillStyle = pal.plate;
         c.fillRect(0, 0, width, height);
 
-        // 極淡植物切片載玻片準星
+        // 極淡植物切片銅版準星
         c.save();
-        c.strokeStyle = dark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(100, 116, 139, 0.08)';
-        c.lineWidth = 1;
-        c.setLineDash([4, 7]);
+        c.strokeStyle = pal.rule;
+        c.globalAlpha = 0.55;
+        c.lineWidth = 0.9;
+        c.setLineDash([4, 6]);
         c.beginPath();
         c.moveTo(cx - 245, cy); c.lineTo(cx + 245, cy);
         c.moveTo(cx, cy - 235); c.lineTo(cx, cy + 235);
@@ -519,9 +499,9 @@
         c.restore();
     }
 
-    // 繪製引導線與帶微透底襯的清晰標籤（elbowDist 動態跟隨周皮外徑並留邊界）
+    // 繪製引導線與直角底襯標籤（elbowDist 動態跟隨周皮外徑並留邊界）
     function drawLabel(text, targetR, angle, align, outerR = 140) {
-        const dark = isDarkTheme();
+        const pal = getInkPal();
         const targetX = cx + Math.cos(angle) * targetR;
         const targetY = cy + Math.sin(angle) * targetR;
         const elbowDist = align === 'left'
@@ -529,32 +509,36 @@
             : Math.min(outerR + 12, 518 - cx);
         const elbowX = cx + (align === 'left' ? -elbowDist : elbowDist);
         const elbowY = targetY;
-        const lblCol = getLabelColor();
 
         ctx.save();
-        ctx.strokeStyle = dark ? 'rgba(226, 238, 242, 0.72)' : 'rgba(38, 50, 63, 0.68)';
-        ctx.lineWidth = 1.15;
+        ctx.strokeStyle = pal.ink;
+        ctx.globalAlpha = 0.85;
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(targetX, targetY);
         ctx.lineTo(elbowX, elbowY);
         const textX = align === 'left' ? elbowX - 7 : elbowX + 7;
         ctx.lineTo(textX, elbowY);
         ctx.stroke();
+        ctx.globalAlpha = 1;
 
         // 錨點雙環
-        ctx.fillStyle = dark ? 'rgba(15, 28, 36, 0.9)' : '#ffffff';
-        ctx.beginPath(); ctx.arc(targetX, targetY, 4.2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = lblCol;
-        ctx.beginPath(); ctx.arc(targetX, targetY, 2.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.plate;
+        ctx.beginPath(); ctx.arc(targetX, targetY, 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.ink;
+        ctx.beginPath(); ctx.arc(targetX, targetY, 2, 0, Math.PI * 2); ctx.fill();
 
-        ctx.font = "600 12.5px 'Noto Sans TC', '微軟正黑體', sans-serif";
+        ctx.font = "600 12px 'Noto Sans TC', 'PingFang TC', sans-serif";
         ctx.textAlign = align === 'left' ? "right" : "left";
         ctx.textBaseline = "middle";
         const tw = ctx.measureText(text).width;
         const pillX = align === 'left' ? textX - tw - 7 : textX - 2;
-        ctx.fillStyle = dark ? 'rgba(11, 22, 30, 0.78)' : 'rgba(255, 255, 255, 0.84)';
-        ctx.beginPath(); ctx.roundRect(pillX, elbowY - 9.5, tw + 9, 19, 4); ctx.fill();
-        ctx.fillStyle = lblCol;
+        ctx.fillStyle = pal.plate;
+        ctx.strokeStyle = pal.rule;
+        ctx.lineWidth = 0.8;
+        ctx.fillRect(pillX, elbowY - 9, tw + 9, 18);
+        ctx.strokeRect(pillX, elbowY - 9, tw + 9, 18);
+        ctx.fillStyle = pal.ink;
         ctx.fillText(text, textX + (align === 'left' ? -2 : 2), elbowY);
         ctx.restore();
     }
@@ -597,130 +581,118 @@
     }
 
     function drawVesselInset() {
-        const isDark = isDarkTheme();
+        const pal = getInkPal();
         const ix = 524, iy = 22, iw = 158, ih = 212;
         ctx.save();
-        // 卡片柔和投影與外框
-        ctx.shadowColor = isDark ? 'rgba(0, 0, 0, 0.45)' : 'rgba(15, 23, 42, 0.1)';
-        ctx.shadowBlur = 14;
-        ctx.shadowOffsetY = 4;
-        ctx.fillStyle = isDark ? '#12222c' : '#ffffff';
-        ctx.strokeStyle = isDark ? '#324d5c' : '#cbd5e1';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.roundRect(ix, iy, iw, ih, 10); ctx.fill();
-        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-        ctx.stroke();
+        ctx.fillStyle = pal.plate;
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(ix, iy, iw, ih);
+        ctx.strokeRect(ix, iy, iw, ih);
 
         // 頂部標題帶
-        ctx.fillStyle = isDark ? 'rgba(56, 189, 248, 0.12)' : '#f1f5f9';
-        ctx.beginPath(); ctx.roundRect(ix + 1, iy + 1, iw - 2, 30, [9, 9, 0, 0]); ctx.fill();
-        ctx.fillStyle = isDark ? '#edf6f7' : '#0f172a';
+        ctx.fillStyle = pal.panel;
+        ctx.fillRect(ix + 1, iy + 1, iw - 2, 28);
+        ctx.strokeStyle = pal.rule;
+        ctx.beginPath(); ctx.moveTo(ix, iy + 29); ctx.lineTo(ix + iw, iy + 29); ctx.stroke();
+        ctx.fillStyle = pal.ink;
         ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('早材 vs 晚材 導管放大', ix + iw / 2, iy + 16);
+        ctx.fillText('早材 vs 晚材 導管放大', ix + iw / 2, iy + 15);
 
-        const drawShadedVessel = (vx, vy, r, wallT, wallOuter, wallInner, lumenLight, lumenDark) => {
-            // 木質化厚次生壁
-            const wg = ctx.createRadialGradient(vx - r * 0.28, vy - r * 0.28, r * 0.4, vx, vy, r + wallT);
-            wg.addColorStop(0, wallInner);
-            wg.addColorStop(1, wallOuter);
-            ctx.fillStyle = wg;
-            ctx.beginPath(); ctx.arc(vx, vy, r + wallT, 0, Math.PI * 2); ctx.fill();
-            // 中空管腔（具高光對比）
-            const lg = ctx.createRadialGradient(vx - r * 0.3, vy - r * 0.3, r * 0.08, vx, vy, r);
-            lg.addColorStop(0, lumenLight);
-            lg.addColorStop(0.7, lumenDark);
-            lg.addColorStop(1, wallOuter);
-            ctx.fillStyle = lg;
-            ctx.beginPath(); ctx.arc(vx, vy, r, 0, Math.PI * 2); ctx.fill();
-            // 鏡面月牙反光
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-            ctx.lineWidth = Math.max(0.8, r * 0.1);
-            ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.arc(vx, vy, r * 0.68, Math.PI * 1.08, Math.PI * 1.56); ctx.stroke();
+        const drawEngravedVessel = (vx, vy, r, wallT) => {
+            ctx.fillStyle = pal.wash3;
+            ctx.strokeStyle = pal.ink;
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.arc(vx, vy, r + wallT, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = pal.plate;
+            ctx.beginPath(); ctx.arc(vx, vy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            // 細微點刻壁面
+            if (wallT >= 3) {
+                ctx.strokeStyle = pal.muted;
+                ctx.lineWidth = 0.7;
+                ctx.setLineDash([2, 2]);
+                ctx.beginPath(); ctx.arc(vx, vy, r + wallT * 0.55, 0, Math.PI * 2); ctx.stroke();
+                ctx.setLineDash([]);
+            }
         };
 
-        // 早材（春材）：大管徑、薄木質化細胞壁
+        // 早材（春材）：大管徑、薄壁、疏線
         ctx.save();
-        ctx.beginPath(); ctx.roundRect(ix + 12, iy + 39, iw - 24, 76, 7);
-        const spGrad = ctx.createLinearGradient(ix + 12, iy + 39, ix + iw - 12, iy + 115);
-        spGrad.addColorStop(0, '#f3e5d2'); spGrad.addColorStop(1, '#dfc4a6');
-        ctx.fillStyle = spGrad; ctx.fill();
-        ctx.strokeStyle = '#c4a482'; ctx.lineWidth = 1; ctx.stroke();
-        ctx.clip();
-        // 背景薄壁細胞網紋
-        ctx.strokeStyle = 'rgba(139, 94, 58, 0.18)'; ctx.lineWidth = 0.8;
+        ctx.fillStyle = pal.wash1;
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = 0.9;
+        ctx.fillRect(ix + 12, iy + 39, iw - 24, 76);
+        ctx.strokeRect(ix + 12, iy + 39, iw - 24, 76);
+        ctx.beginPath(); ctx.rect(ix + 12, iy + 39, iw - 24, 76); ctx.clip();
+        ctx.strokeStyle = pal.rule; ctx.lineWidth = 0.75;
         for (let gx = ix + 18; gx < ix + iw - 12; gx += 12) {
             ctx.beginPath(); ctx.moveTo(gx, iy + 39); ctx.lineTo(gx, iy + 115); ctx.stroke();
         }
-        [[43, 69, 13.5], [79, 63, 15.5], [116, 71, 13]].forEach(([vx, vy, r]) => {
-            drawShadedVessel(ix + vx, iy + vy, r, 2.2, '#7d5236', '#c29770', '#ffffff', '#efe5d8');
+        [[43, 68, 12.5], [79, 63, 14.5], [116, 70, 12]].forEach(([vx, vy, r]) => {
+            drawEngravedVessel(ix + vx, iy + vy, r, 2);
         });
         ctx.restore();
-        ctx.fillStyle = '#4e311d';
+        ctx.fillStyle = pal.ink;
         ctx.font = 'bold 10.5px "Noto Sans TC", sans-serif';
         ctx.fillText('早材：大導管・壁較薄', ix + iw / 2, iy + 104);
 
-        // 晚材（秋材）：小管徑、厚木質化次生壁
+        // 晚材（秋材）：小管徑、厚壁、密斜線
         ctx.save();
-        ctx.beginPath(); ctx.roundRect(ix + 12, iy + 124, iw - 24, 76, 7);
-        const auGrad = ctx.createLinearGradient(ix + 12, iy + 124, ix + iw - 12, iy + 200);
-        auGrad.addColorStop(0, '#9c644b'); auGrad.addColorStop(1, '#683b28');
-        ctx.fillStyle = auGrad; ctx.fill();
-        ctx.strokeStyle = '#4d2819'; ctx.lineWidth = 1; ctx.stroke();
-        ctx.clip();
-        ctx.strokeStyle = 'rgba(42, 18, 10, 0.25)'; ctx.lineWidth = 1.1;
-        for (let gx = ix + 18; gx < ix + iw - 12; gx += 9) {
+        ctx.fillStyle = pal.wash2;
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = 0.9;
+        ctx.fillRect(ix + 12, iy + 124, iw - 24, 76);
+        ctx.strokeRect(ix + 12, iy + 124, iw - 24, 76);
+        ctx.beginPath(); ctx.rect(ix + 12, iy + 124, iw - 24, 76); ctx.clip();
+        ctx.strokeStyle = pal.muted; ctx.globalAlpha = 0.45; ctx.lineWidth = 0.85;
+        for (let gx = ix + 16; gx < ix + iw - 12; gx += 6) {
             ctx.beginPath(); ctx.moveTo(gx, iy + 124); ctx.lineTo(gx, iy + 200); ctx.stroke();
         }
+        ctx.globalAlpha = 1;
         for (let rIdx = 0; rIdx < 2; rIdx++) {
             for (let cIdx = 0; cIdx < 5; cIdx++) {
-                drawShadedVessel(ix + 31 + cIdx * 24, iy + 145 + rIdx * 22, 4.6, 3.8, '#33170d', '#7c4730', '#fbf6ef', '#d9c5b2');
+                drawEngravedVessel(ix + 31 + cIdx * 24, iy + 145 + rIdx * 22, 4, 3.6);
             }
         }
         ctx.restore();
-        ctx.fillStyle = '#fef3e7';
+        ctx.fillStyle = pal.ink;
         ctx.font = 'bold 10.5px "Noto Sans TC", sans-serif';
         ctx.fillText('晚材：小導管・壁較厚', ix + iw / 2, iy + 189);
         ctx.restore();
     }
 
     function drawSimulation(t) {
-        const dark = isDarkTheme();
+        const pal = getInkPal();
         ctx.clearRect(0, 0, width, height);
         drawAtlasBackdrop(ctx);
 
         const currentCambiumRadius = radiusAtTime(t);
         const phloemThickness = 8 + (t * 4);
         const primPhloemR = currentCambiumRadius + phloemThickness;
-        // 皮層隨次級生長加粗而略微變薄受壓
         const cortexThick = 14 * (1 - Math.min(0.55, t * 0.18));
         const cortexOuterR = primPhloemR + cortexThick;
         const peridermThick = t > 0.3 ? 3.2 + (t - 0.3) * 2.8 : 3.2;
         const peridermOuterR = cortexOuterR + peridermThick;
 
-        // 1. 表皮 (t=0) 過渡至周皮／木栓層（t>0.3，外樹皮）
+        // 1. 表皮 (t=0) 過渡至周皮／木栓層（木刻龜裂外樹皮）
         ctx.save();
-        ctx.shadowColor = dark ? 'rgba(0, 0, 0, 0.55)' : 'rgba(30, 20, 12, 0.22)';
-        ctx.shadowBlur = 20;
-        ctx.shadowOffsetY = 6;
         if (t <= 0.6) {
-            // 綠色初生表皮（隨周皮形成漸淡）
             const epAlpha = t <= 0.25 ? 1 : Math.max(0, 1 - (t - 0.25) / 0.35);
             ctx.globalAlpha = epAlpha;
-            ctx.fillStyle = '#4d8a45';
-            ctx.beginPath(); ctx.arc(cx, cy, cortexOuterR + 3.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = pal.green;
+            ctx.strokeStyle = pal.ink;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(cx, cy, cortexOuterR + 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.globalAlpha = 1;
         }
         if (t > 0.2) {
             const pAlpha = Math.min(1, (t - 0.2) / 0.45);
             ctx.globalAlpha = pAlpha;
-            const barkGrad = ctx.createRadialGradient(cx - peridermOuterR * 0.22, cy - peridermOuterR * 0.22, cortexOuterR * 0.85, cx, cy, peridermOuterR + 4);
-            barkGrad.addColorStop(0, '#7c593e');
-            barkGrad.addColorStop(0.55, '#5d402b');
-            barkGrad.addColorStop(1, '#392517');
-            ctx.fillStyle = barkGrad;
+            ctx.fillStyle = pal.wash3;
+            ctx.strokeStyle = pal.ink;
+            ctx.lineWidth = 1.4;
             ctx.beginPath();
             const segs = 120;
             for (let s = 0; s <= segs; s++) {
@@ -732,18 +704,17 @@
             }
             ctx.closePath();
             ctx.fill();
+            ctx.stroke();
             ctx.globalAlpha = 1;
         }
-        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-
-        // 樹皮縱向龜裂紋理與木栓層同心微紋
         if (t > 0.2) {
             const fAlpha = Math.min(1, (t - 0.2) / 0.8);
-            ctx.strokeStyle = `rgba(38, 22, 12, ${0.72 * fAlpha})`;
-            ctx.lineWidth = 1.6;
-            for (let k = 0; k < 24; k++) {
-                const a = (k / 24) * Math.PI * 2 + (detRand(k + 3) - 0.5) * 0.08;
-                const inner = cortexOuterR + 1 + detRand(k + 40) * 2.5;
+            ctx.strokeStyle = pal.ink;
+            ctx.globalAlpha = 0.72 * fAlpha;
+            ctx.lineWidth = 1.3;
+            for (let k = 0; k < 28; k++) {
+                const a = (k / 28) * Math.PI * 2 + (detRand(k + 3) - 0.5) * 0.08;
+                const inner = cortexOuterR + 0.8 + detRand(k + 40) * 2;
                 ctx.beginPath();
                 ctx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
                 const midR = (inner + peridermOuterR) * 0.5;
@@ -752,64 +723,63 @@
                 ctx.lineTo(cx + Math.cos(a) * (peridermOuterR + 1), cy + Math.sin(a) * (peridermOuterR + 1));
                 ctx.stroke();
             }
-            ctx.strokeStyle = `rgba(182, 141, 106, ${0.22 * fAlpha})`;
-            ctx.lineWidth = 0.8;
+            ctx.lineWidth = 0.75;
+            ctx.setLineDash([4, 3]);
             ctx.beginPath(); ctx.arc(cx, cy, (cortexOuterR + peridermOuterR) / 2, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.globalAlpha = 1;
         }
         ctx.restore();
 
-        // 2. 皮層 (Cortex) — 葉綠素薄壁組織多階漸層 + 微細細胞點紋
-        const corGrad = ctx.createRadialGradient(cx, cy, primPhloemR, cx, cy, cortexOuterR);
-        corGrad.addColorStop(0, '#c2dab0');
-        corGrad.addColorStop(0.55, '#9fc18b');
-        corGrad.addColorStop(1, '#799c66');
-        ctx.fillStyle = corGrad;
-        ctx.beginPath(); ctx.arc(cx, cy, cortexOuterR, 0, Math.PI * 2); ctx.fill();
+        // 2. 皮層 (Cortex) — 點刻薄壁組織
+        ctx.fillStyle = pal.wash1;
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(cx, cy, cortexOuterR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.save();
         ctx.beginPath(); ctx.arc(cx, cy, cortexOuterR - 1, 0, Math.PI * 2); ctx.clip();
-        ctx.fillStyle = 'rgba(56, 86, 44, 0.14)';
-        for (let i = 0; i < 64; i++) {
-            const a = (i / 64) * Math.PI * 2;
-            const cr = primPhloemR + 3 + detRand(i + 12) * Math.max(2, cortexOuterR - primPhloemR - 5);
-            ctx.beginPath(); ctx.arc(cx + Math.cos(a) * cr, cy + Math.sin(a) * cr, 1.35, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.muted;
+        ctx.globalAlpha = 0.48;
+        for (let i = 0; i < 88; i++) {
+            const a = (i / 88) * Math.PI * 2 + detRand(i + 9) * 0.08;
+            const cr = primPhloemR + 2.2 + detRand(i + 12) * Math.max(2, cortexOuterR - primPhloemR - 4);
+            ctx.beginPath(); ctx.arc(cx + Math.cos(a) * cr, cy + Math.sin(a) * cr, 1.05, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
 
-        // 3. 次生韌皮部 — 多階藍灰漸層與篩管弧紋
-        const spGrad = ctx.createRadialGradient(cx, cy, currentCambiumRadius, cx, cy, primPhloemR);
-        spGrad.addColorStop(0, '#bccfe0');
-        spGrad.addColorStop(0.6, '#9cb5cc');
-        spGrad.addColorStop(1, '#7f9cb8');
-        ctx.fillStyle = spGrad;
-        ctx.beginPath(); ctx.arc(cx, cy, primPhloemR, 0, Math.PI * 2); ctx.fill();
+        // 3. 次生韌皮部 — 細虛線篩管環紋
+        ctx.fillStyle = pal.panel;
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.arc(cx, cy, primPhloemR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         if (t > 0.3) {
-            ctx.strokeStyle = 'rgba(52, 78, 104, 0.16)';
+            ctx.save();
+            ctx.strokeStyle = pal.muted;
+            ctx.setLineDash([3, 3]);
             ctx.lineWidth = 0.8;
             const midSp = (currentCambiumRadius + primPhloemR) / 2;
             ctx.beginPath(); ctx.arc(cx, cy, midSp, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
         }
 
-        // 4. 初生韌皮部（隨外推逐漸壓扁成扁平弧狀帽蓋，具立體陰影）
+        // 4. 初生韌皮部（壓扁弧狀帽蓋）
         const flatten = Math.min(1, t / 2.2);
         for (let i = 0; i < BUNDLE_COUNT; i++) {
             const angle = (i / BUNDLE_COUNT) * Math.PI * 2;
             const halfSpan = 0.145 + flatten * 0.045;
             const thick = 8.2 - flatten * 4.5;
-            const ppGrad = ctx.createRadialGradient(cx, cy, primPhloemR, cx, cy, primPhloemR + thick);
-            ppGrad.addColorStop(0, '#7ea2c2');
-            ppGrad.addColorStop(1, '#486b8a');
-            ctx.fillStyle = ppGrad;
+            ctx.fillStyle = pal.wash3;
+            ctx.strokeStyle = pal.ink;
+            ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.arc(cx, cy, primPhloemR + thick, angle - halfSpan, angle + halfSpan);
             ctx.arc(cx, cy, primPhloemR, angle + halfSpan, angle - halfSpan, true);
             ctx.closePath();
             ctx.fill();
-            ctx.strokeStyle = 'rgba(38, 60, 82, 0.38)';
-            ctx.lineWidth = 0.8;
             ctx.stroke();
         }
 
-        // 5. 次生木質部（多階徑向漸層年輪：心材偏深暖、邊材偏淺、早材多孔 vs 晚材緻密）
+        // 5. 次生木質部（木刻同心年輪：早材疏距＋大空心導管 vs 晚材密排同心刻線＋小厚壁孔）
         let rPrev = BASE_CAMBIUM_RADIUS;
         for (let y = 0; y < 3; y++) {
             const frac = Math.max(0, Math.min(1, t - y));
@@ -817,50 +787,73 @@
             const wYear = yearWidth(y);
             const rFullOuter = rPrev + wYear;
             const rCurrOuter = rPrev + frac * wYear;
-            // 心材與邊材的細微色溫對比（內圈較老偏暖褐，外圈邊材較清亮）
-            const age = Math.max(0, Math.min(1, (t - (y + 0.5)) / 2.4));
-            const springCol = age > 0.45 ? '#d9bfa1' : '#f0e0ca';
-            const midSpring = age > 0.45 ? '#c49d78' : '#dfc3a3';
-            const summerCol = age > 0.45 ? '#9c6244' : '#ae7252';
-            const lateCol   = age > 0.45 ? '#613320' : '#78432d';
 
-            const rg = ctx.createRadialGradient(cx, cy, Math.max(1, rPrev), cx, cy, rFullOuter);
-            rg.addColorStop(0.0, springCol);
-            rg.addColorStop(0.52, midSpring);
-            rg.addColorStop(0.76, summerCol);
-            rg.addColorStop(1.0, lateCol);
-
-            ctx.fillStyle = rg;
+            // 整體年輪淡色底襯
+            ctx.fillStyle = y === 0 ? pal.wash1 : pal.plate;
             ctx.beginPath();
             ctx.arc(cx, cy, rCurrOuter, 0, Math.PI * 2);
             ctx.arc(cx, cy, rPrev, 0, Math.PI * 2, true);
             ctx.closePath();
             ctx.fill();
 
-            // 顯微導管孔紋理（早材孔大且清晰，晚材孔小而密）
+            // 晚材深色木刻帶（外 32%）
+            const lateStart = rPrev + wYear * 0.62;
+            if (rCurrOuter > lateStart) {
+                ctx.fillStyle = pal.wash3;
+                ctx.beginPath();
+                ctx.arc(cx, cy, rCurrOuter, 0, Math.PI * 2);
+                ctx.arc(cx, cy, lateStart, 0, Math.PI * 2, true);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // 木刻同心年輪線（早材寬距、晚材密集）
             ctx.save();
             ctx.beginPath();
             ctx.arc(cx, cy, rCurrOuter, 0, Math.PI * 2);
             ctx.arc(cx, cy, rPrev, 0, Math.PI * 2, true);
             ctx.clip();
-            const poreCount = Math.round(32 + y * 14);
+
+            ctx.strokeStyle = pal.ink;
+            [0.22, 0.44].forEach(pf => {
+                const pr = rPrev + pf * wYear;
+                ctx.globalAlpha = 0.24;
+                ctx.lineWidth = 0.7;
+                ctx.beginPath(); ctx.arc(cx, cy, pr, 0, Math.PI * 2); ctx.stroke();
+            });
+            [0.64, 0.74, 0.83, 0.91, 0.97].forEach(pf => {
+                const pr = rPrev + pf * wYear;
+                ctx.globalAlpha = 0.42;
+                ctx.lineWidth = 0.85;
+                ctx.beginPath(); ctx.arc(cx, cy, pr, 0, Math.PI * 2); ctx.stroke();
+            });
+
+            // 導管孔（早材大空心圓、晚材微小實點）
+            const poreCount = Math.round(30 + y * 12);
             for (let pIdx = 0; pIdx < poreCount; pIdx++) {
                 const pa = (pIdx / poreCount) * Math.PI * 2 + detRand(y * 100 + pIdx) * 0.14;
                 const posF = 0.12 + detRand(y * 200 + pIdx) * 0.78;
                 const pr = rPrev + posF * wYear;
-                if (pr > rCurrOuter - 0.5) continue;
-                const isEarly = posF < 0.58;
-                ctx.fillStyle = isEarly ? 'rgba(255, 250, 240, 0.42)' : 'rgba(245, 232, 218, 0.24)';
-                ctx.beginPath();
-                ctx.arc(cx + Math.cos(pa) * pr, cy + Math.sin(pa) * pr, isEarly ? 1.55 : 0.75, 0, Math.PI * 2);
-                ctx.fill();
+                if (pr > rCurrOuter - 0.6) continue;
+                const px = cx + Math.cos(pa) * pr, py = cy + Math.sin(pa) * pr;
+                if (posF < 0.6) {
+                    ctx.globalAlpha = 0.75;
+                    ctx.fillStyle = pal.plate;
+                    ctx.strokeStyle = pal.ink;
+                    ctx.lineWidth = 0.7;
+                    ctx.beginPath(); ctx.arc(px, py, 1.85, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                } else {
+                    ctx.globalAlpha = 0.6;
+                    ctx.fillStyle = pal.ink;
+                    ctx.beginPath(); ctx.arc(px, py, 0.75, 0, Math.PI * 2); ctx.fill();
+                }
             }
             ctx.restore();
 
-            // 年輪休眠交界細線
+            // 年輪休眠交界墨線
             if (frac >= 0.96) {
-                ctx.strokeStyle = 'rgba(66, 32, 18, 0.55)';
-                ctx.lineWidth = 1.1;
+                ctx.strokeStyle = pal.ink;
+                ctx.lineWidth = 1.4;
                 ctx.beginPath(); ctx.arc(cx, cy, rFullOuter, 0, Math.PI * 2); ctx.stroke();
             }
             rPrev = rFullOuter;
@@ -875,8 +868,9 @@
             const rStart = isPrimary ? PITH_RADIUS + 1 : BASE_CAMBIUM_RADIUS + (t > 1 ? yearWidth(0) * 0.35 : 0);
             const rEnd = currentCambiumRadius + phloemThickness * (isPrimary ? 0.85 : 0.45);
             if (rEnd <= rStart) continue;
-            ctx.strokeStyle = isPrimary ? 'rgba(252, 246, 234, 0.46)' : 'rgba(252, 246, 234, 0.28)';
-            ctx.lineWidth = isPrimary ? 1.6 : 0.9;
+            ctx.strokeStyle = pal.ink;
+            ctx.globalAlpha = isPrimary ? 0.58 : 0.34;
+            ctx.lineWidth = isPrimary ? 1.25 : 0.75;
             ctx.beginPath();
             ctx.moveTo(cx + Math.cos(ra) * rStart, cy + Math.sin(ra) * rStart);
             ctx.lineTo(cx + Math.cos(ra) * rEnd, cy + Math.sin(ra) * rEnd);
@@ -885,11 +879,10 @@
         ctx.restore();
 
         // 6. 髓心與初生木質部
-        const pithGrad = ctx.createRadialGradient(cx - 5, cy - 5, 2, cx, cy, PITH_RADIUS + 4);
-        pithGrad.addColorStop(0, '#fffdf9');
-        pithGrad.addColorStop(1, '#e8dfd1');
-        ctx.fillStyle = pithGrad;
-        ctx.beginPath(); ctx.arc(cx, cy, PITH_RADIUS + 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.plate;
+        ctx.strokeStyle = pal.rule;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.arc(cx, cy, PITH_RADIUS + 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
         for (let i = 0; i < BUNDLE_COUNT; i++) {
             const angle = (i / BUNDLE_COUNT) * Math.PI * 2;
@@ -899,34 +892,31 @@
             ctx.save();
             ctx.translate(px, py);
             ctx.rotate(angle + Math.PI / 2);
-            const xg = ctx.createLinearGradient(0, -10, 0, 12);
-            xg.addColorStop(0, '#b55b59');
-            xg.addColorStop(1, '#752d2c');
-            ctx.fillStyle = xg;
+            ctx.fillStyle = pal.red;
+            ctx.strokeStyle = pal.ink;
+            ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(0, -10);
             ctx.bezierCurveTo(7.5, -10, 9.5, 7, 0, 13);
             ctx.bezierCurveTo(-9.5, 7, -7.5, -10, 0, -10);
             ctx.fill();
-            // 初生木質部微小導管點
-            ctx.fillStyle = 'rgba(255, 244, 236, 0.58)';
-            [[-2.5, -1.5, 1.5], [2.5, -1.5, 1.5], [0, 3.2, 1.25]].forEach(([vx, vy, vr]) => {
+            ctx.stroke();
+            ctx.fillStyle = pal.plate;
+            [[-2.5, -1.5, 1.3], [2.5, -1.5, 1.3], [0, 3.2, 1.1]].forEach(([vx, vy, vr]) => {
                 ctx.beginPath(); ctx.arc(vx, vy, vr, 0, Math.PI * 2); ctx.fill();
             });
             ctx.restore();
         }
 
-        // 7. 發光維管束形成層環 (Vascular cambium)
+        // 7. 維管束形成層環 (Vascular cambium — 赭黃雙線環)
         ctx.save();
-        ctx.strokeStyle = 'rgba(250, 204, 21, 0.34)';
-        ctx.lineWidth = 8.5;
+        ctx.strokeStyle = pal.ochre;
+        ctx.lineWidth = 3.2;
         ctx.beginPath(); ctx.arc(cx, cy, currentCambiumRadius, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = COLOR_CAMBIUM;
-        ctx.lineWidth = 3.6;
-        ctx.beginPath(); ctx.arc(cx, cy, currentCambiumRadius, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = '#fef9c3';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.arc(cx, cy, currentCambiumRadius, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(cx, cy, currentCambiumRadius + 1.8, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, currentCambiumRadius - 1.8, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
 
         // 8. 動態文字標註
@@ -948,20 +938,16 @@
         drawVesselInset();
     }
 
-    // --- 第二分頁：初生根尖生長區與生長素向性互動圖 ---
+    // --- 第二分頁：初生根尖生長區與生長素向性互動圖（E-Ink 銅版） ---
     function drawRootTab() {
-        const isDark = isDarkTheme();
-        rctx.clearRect(0, 0, width, height);
-        // 精緻圖版背景
-        const bg = rctx.createLinearGradient(0, 0, 0, height);
-        if (isDark) { bg.addColorStop(0, '#122430'); bg.addColorStop(1, '#0a151d'); }
-        else { bg.addColorStop(0, '#fcfefd'); bg.addColorStop(1, '#f0f5f7'); }
-        rctx.fillStyle = bg; rctx.fillRect(0, 0, width, height);
+        const pal = getInkPal();
+        rctx.fillStyle = pal.plate;
+        rctx.fillRect(0, 0, width, height);
 
-        const ink = isDark ? '#e8f4f5' : '#0f172a';
-        const sub = isDark ? '#a9c0c8' : '#475569';
+        const ink = pal.ink;
+        const sub = pal.muted;
 
-        // 左半部：初生根尖縱切四大區（含細胞結構與立體光影）
+        // 左半部：初生根尖縱切四大區
         const rx = 180;
         rctx.save();
         rctx.fillStyle = ink;
@@ -970,42 +956,39 @@
         rctx.fillText('初生根尖四大生長區', rx, 32);
 
         const zones = [
-            { y: 58,  h: 138, cTop: '#fef3c7', cBot: '#fcd34d', title: '④ 成熟區（根毛區）', note: '細胞分化，形成根毛及維管束' },
-            { y: 196, h: 114, cTop: '#dcfce7', cBot: '#86efac', title: '③ 伸長區',           note: '液泡吸水，細胞大幅拉長' },
-            { y: 310, h: 78,  cTop: '#dbeafe', cBot: '#93c5fd', title: '② 分生區',           note: '細胞旺盛進行有絲分裂' },
-            { y: 388, h: 60,  cTop: '#fed7aa', cBot: '#f59e0b', title: '① 根冠',             note: '保護分生區免受磨損' }
+            { y: 58,  h: 138, fill: pal.plate, title: '④ 成熟區（根毛區）', note: '細胞分化，形成根毛及維管束' },
+            { y: 196, h: 114, fill: pal.wash1, title: '③ 伸長區',           note: '液泡吸水，細胞大幅拉長' },
+            { y: 310, h: 78,  fill: pal.wash2, title: '② 分生區',           note: '細胞旺盛進行有絲分裂' },
+            { y: 388, h: 60,  fill: pal.wash3, title: '① 根冠',             note: '保護分生區免受磨損' }
         ];
 
-        // 根尖淡土壤微粒（僅根冠周圍）
-        for (let s = 0; s < 14; s++) {
+        // 根尖點刻土壤微粒
+        for (let s = 0; s < 18; s++) {
             const sx = rx + (detRand(s + 11) - 0.5) * 145;
-            const sy = 380 + detRand(s + 37) * 90;
-            rctx.fillStyle = isDark ? 'rgba(180, 130, 80, 0.2)' : 'rgba(146, 98, 57, 0.16)';
-            rctx.beginPath(); rctx.arc(sx, sy, 2 + (s % 3) * 1.4, 0, Math.PI * 2); rctx.fill();
+            const sy = 382 + detRand(s + 37) * 88;
+            rctx.fillStyle = pal.muted;
+            rctx.globalAlpha = 0.35;
+            rctx.beginPath(); rctx.arc(sx, sy, 1.5 + (s % 3) * 1.1, 0, Math.PI * 2); rctx.fill();
         }
+        rctx.globalAlpha = 1;
 
-        // 根毛（從成熟區表皮平滑延伸而出）
+        // 根毛（墨線輪廓延伸）
         [84, 112, 140, 168].forEach((hy, idx) => {
             const drawHair = (dir) => {
                 const startX = rx + dir * 51;
                 const endX = rx + dir * (84 + (idx % 2) * 8);
-                const hg = rctx.createLinearGradient(startX, hy, endX, hy + 8);
-                hg.addColorStop(0, isDark ? '#fde68a' : '#d97706');
-                hg.addColorStop(1, 'rgba(251, 191, 36, 0.35)');
-                rctx.strokeStyle = hg;
-                rctx.lineWidth = 5.5; rctx.lineCap = 'round';
+                rctx.strokeStyle = ink;
+                rctx.lineWidth = 4.5; rctx.lineCap = 'round';
                 rctx.beginPath(); rctx.moveTo(startX, hy); rctx.quadraticCurveTo((startX + endX) / 2, hy - 2, endX, hy + 8); rctx.stroke();
-                rctx.strokeStyle = 'rgba(255, 255, 255, 0.5)'; rctx.lineWidth = 1.6;
+                rctx.strokeStyle = pal.wash1; rctx.lineWidth = 2.2;
                 rctx.stroke();
             };
             drawHair(-1);
             drawHair(1);
         });
 
-        // 根尖輪廓 clip + 立體圓柱明暗
+        // 根尖輪廓 clip + 四大區細胞結構
         rctx.save();
-        rctx.shadowColor = isDark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.12)';
-        rctx.shadowBlur = 16;
         rctx.beginPath();
         rctx.moveTo(rx - 52, 58);
         rctx.lineTo(rx - 52, 345);
@@ -1013,79 +996,67 @@
         rctx.quadraticCurveTo(rx + 52, 448, rx + 52, 345);
         rctx.lineTo(rx + 52, 58);
         rctx.closePath();
-        rctx.fillStyle = isDark ? '#1e293b' : '#ffffff';
+        rctx.fillStyle = pal.plate;
         rctx.fill();
-        rctx.shadowBlur = 0;
         rctx.save();
         rctx.clip();
 
         zones.forEach(z => {
-            const zg = rctx.createLinearGradient(rx, z.y, rx, z.y + z.h);
-            zg.addColorStop(0, z.cTop); zg.addColorStop(1, z.cBot);
-            rctx.fillStyle = zg;
+            rctx.fillStyle = z.fill;
             rctx.fillRect(rx - 60, z.y, 120, z.h);
-            rctx.strokeStyle = 'rgba(15, 23, 42, 0.22)';
+            rctx.strokeStyle = pal.rule;
+            rctx.lineWidth = 1;
             rctx.setLineDash([4, 3]);
             rctx.beginPath(); rctx.moveTo(rx - 60, z.y); rctx.lineTo(rx + 60, z.y); rctx.stroke();
             rctx.setLineDash([]);
         });
 
-        // 細胞組織示意繪製：
-        // ④ 成熟區：中央維管柱（木質部＋韌皮部）＋外圍皮層大細胞
-        rctx.strokeStyle = 'rgba(120, 74, 24, 0.22)'; rctx.lineWidth = 1;
+        // ④ 成熟區：維管柱（木質部赤陶＋韌皮部普魯士藍）＋點刻皮層細胞
+        rctx.strokeStyle = pal.rule; rctx.lineWidth = 0.85;
         for (let cy0 = 62; cy0 < 194; cy0 += 28) {
             rctx.strokeRect(rx - 48, cy0, 20, 26); rctx.strokeRect(rx + 28, cy0, 20, 26);
             rctx.strokeRect(rx - 28, cy0, 14, 26); rctx.strokeRect(rx + 14, cy0, 14, 26);
         }
-        const vg = rctx.createLinearGradient(rx - 10, 0, rx + 10, 0);
-        vg.addColorStop(0, '#b95b59'); vg.addColorStop(0.5, '#7f2d2c'); vg.addColorStop(1, '#b95b59');
-        rctx.fillStyle = vg; rctx.fillRect(rx - 9, 58, 18, 152);
-        rctx.fillStyle = '#5a82a4';
-        rctx.fillRect(rx - 13, 58, 4, 152); rctx.fillRect(rx + 9, 58, 4, 152);
+        rctx.fillStyle = pal.red; rctx.fillRect(rx - 8, 58, 16, 152);
+        rctx.fillStyle = pal.blue;
+        rctx.fillRect(rx - 13, 58, 5, 152); rctx.fillRect(rx + 8, 58, 5, 152);
+        rctx.strokeStyle = ink; rctx.lineWidth = 0.8;
+        rctx.strokeRect(rx - 13, 58, 26, 152);
 
         // ③ 伸長區：縱向拉長細胞與大液泡
         for (let row = 0; row < 3; row++) {
             const ry = 200 + row * 36;
             for (let col = 0; col < 5; col++) {
                 const cx0 = rx - 48 + col * 19.5;
-                rctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
-                rctx.beginPath(); rctx.roundRect(cx0 + 2.5, ry + 3, 13, 28, 4); rctx.fill();
-                rctx.strokeStyle = 'rgba(21, 128, 61, 0.28)'; rctx.lineWidth = 0.9;
+                rctx.fillStyle = pal.plate;
+                rctx.fillRect(cx0 + 3, ry + 4, 12.5, 26);
+                rctx.strokeStyle = pal.green; rctx.lineWidth = 0.85;
                 rctx.strokeRect(cx0, ry, 18.5, 34);
             }
         }
 
-        // ② 分生區：密集小型方形分裂細胞＋鮮明細胞核
+        // ② 分生區：密集方形分裂細胞＋墨點細胞核
         for (let row = 0; row < 5; row++) {
             const ry = 313 + row * 14.5;
             for (let col = 0; col < 7; col++) {
                 const cx0 = rx - 49 + col * 14;
-                rctx.strokeStyle = 'rgba(29, 78, 216, 0.26)'; rctx.lineWidth = 0.75;
+                rctx.strokeStyle = pal.muted; rctx.lineWidth = 0.7;
                 rctx.strokeRect(cx0, ry, 13.5, 13.5);
-                rctx.fillStyle = 'rgba(30, 64, 175, 0.55)';
-                rctx.beginPath(); rctx.arc(cx0 + 6.7, ry + 6.7, 2.3, 0, Math.PI * 2); rctx.fill();
+                rctx.fillStyle = ink;
+                rctx.beginPath(); rctx.arc(cx0 + 6.7, ry + 6.7, 2, 0, Math.PI * 2); rctx.fill();
             }
         }
 
-        // ① 根冠：弧狀層疊保護細胞
-        rctx.strokeStyle = 'rgba(146, 64, 14, 0.34)'; rctx.lineWidth = 1;
+        // ① 根冠：弧狀層疊保護線紋
+        rctx.strokeStyle = ink; rctx.globalAlpha = 0.45; rctx.lineWidth = 0.9;
         [402, 418, 434].forEach(ry => {
             rctx.beginPath(); rctx.ellipse(rx, ry - 4, 46 - (ry - 400) * 0.6, 10, 0, 0, Math.PI); rctx.stroke();
         });
-
-        // 圓柱立體側向光影覆層
-        const cyl = rctx.createLinearGradient(rx - 52, 0, rx + 52, 0);
-        cyl.addColorStop(0, 'rgba(15, 23, 42, 0.22)');
-        cyl.addColorStop(0.26, 'rgba(255, 255, 255, 0.28)');
-        cyl.addColorStop(0.65, 'rgba(255, 255, 255, 0)');
-        cyl.addColorStop(1, 'rgba(15, 23, 42, 0.26)');
-        rctx.fillStyle = cyl;
-        rctx.fillRect(rx - 54, 58, 108, 392);
+        rctx.globalAlpha = 1;
         rctx.restore();
 
-        rctx.shadowBlur = 0;
-        rctx.strokeStyle = isDark ? '#94a3b8' : '#334155';
-        rctx.lineWidth = 2;
+        rctx.strokeStyle = ink;
+        rctx.lineWidth = 1.8;
         rctx.stroke();
         rctx.restore();
 
@@ -1093,9 +1064,9 @@
         zones.forEach(z => {
             const my = z.y + z.h / 2;
             rctx.strokeStyle = sub;
-            rctx.lineWidth = 1.1;
+            rctx.lineWidth = 1;
             rctx.beginPath(); rctx.moveTo(rx + 52, my); rctx.lineTo(rx + 78, my); rctx.stroke();
-            rctx.fillStyle = sub; rctx.beginPath(); rctx.arc(rx + 52, my, 2.5, 0, Math.PI * 2); rctx.fill();
+            rctx.fillStyle = ink; rctx.beginPath(); rctx.arc(rx + 52, my, 2.3, 0, Math.PI * 2); rctx.fill();
             rctx.textAlign = 'left';
             rctx.fillStyle = ink;
             rctx.font = 'bold 12px "Noto Sans TC", sans-serif';
@@ -1106,134 +1077,126 @@
         });
         // 成熟區左側：木質部與韌皮部標註
         [
-            { lx: rx - 6, ly: 98, ty: 98, txt: '木質部', col: '#9c3a39' },
-            { lx: rx - 11, ly: 128, ty: 128, txt: '韌皮部', col: isDark ? '#7dd3fc' : '#2c5b84' }
+            { lx: rx - 6, ly: 98, ty: 98, txt: '木質部', col: pal.red },
+            { lx: rx - 11, ly: 128, ty: 128, txt: '韌皮部', col: pal.blue }
         ].forEach(it => {
             rctx.strokeStyle = it.col; rctx.lineWidth = 1.1;
             rctx.beginPath(); rctx.moveTo(it.lx, it.ly); rctx.lineTo(74, it.ty); rctx.stroke();
             rctx.fillStyle = it.col; rctx.beginPath(); rctx.arc(it.lx, it.ly, 2.2, 0, Math.PI * 2); rctx.fill();
             rctx.font = 'bold 11px "Noto Sans TC", sans-serif';
             rctx.textAlign = 'right'; rctx.textBaseline = 'middle';
-            rctx.fillStyle = isDark ? 'rgba(13,27,36,0.85)' : 'rgba(255,255,255,0.9)';
-            rctx.beginPath(); rctx.roundRect(26, it.ty - 9, 44, 18, 4); rctx.fill();
+            rctx.fillStyle = pal.plate;
+            rctx.strokeStyle = it.col;
+            rctx.lineWidth = 0.8;
+            rctx.fillRect(26, it.ty - 9, 44, 18);
+            rctx.strokeRect(26, it.ty - 9, 44, 18);
             rctx.fillStyle = it.col;
             rctx.fillText(it.txt, 66, it.ty);
         });
-        rctx.restore();
 
-        // 右半部：生長素向光性／向地性互動圖（附發光濃度漸層熱圖）
+        // 右半部：生長素向光性／向地性互動圖（低飽和赤陶點染，零霓虹）
         rctx.save();
-        rctx.shadowColor = isDark ? 'rgba(0,0,0,0.4)' : 'rgba(15,23,42,0.08)';
-        rctx.shadowBlur = 16;
-        rctx.fillStyle = isDark ? '#142632' : '#ffffff';
-        rctx.strokeStyle = isDark ? '#304b59' : '#cbd5e1';
-        rctx.lineWidth = 1.4;
-        rctx.beginPath(); rctx.roundRect(444, 44, 240, 428, 12); rctx.fill();
-        rctx.shadowBlur = 0; rctx.stroke();
+        rctx.fillStyle = pal.plate;
+        rctx.strokeStyle = ink;
+        rctx.lineWidth = 1.2;
+        rctx.fillRect(444, 44, 240, 428);
+        rctx.strokeRect(444, 44, 240, 428);
 
-        // 卡片頂部標頭
-        rctx.fillStyle = isDark ? 'rgba(56, 189, 248, 0.1)' : '#f1f5f9';
-        rctx.beginPath(); rctx.roundRect(445, 45, 238, 44, [11, 11, 0, 0]); rctx.fill();
+        rctx.fillStyle = pal.panel;
+        rctx.fillRect(445, 45, 238, 42);
+        rctx.strokeStyle = pal.rule;
+        rctx.beginPath(); rctx.moveTo(444, 87); rctx.lineTo(684, 87); rctx.stroke();
         rctx.fillStyle = ink;
         rctx.font = 'bold 13.5px "Noto Sans TC", sans-serif';
         rctx.textAlign = 'center';
         const modeTitle = auxinMode === 'photo' ? '單側光 → 莖向光彎曲' : (auxinMode === 'geo' ? '橫放重力 → 莖向上／根向下' : '均勻分佈 → 直立生長');
-        rctx.fillText(modeTitle, 564, 71);
+        rctx.fillText(modeTitle, 564, 67);
 
-        const drawAuxinDot = (ax, ay, r = 3.8) => {
-            const ag = rctx.createRadialGradient(ax, ay, 0.4, ax, ay, r * 2.5);
-            ag.addColorStop(0, 'rgba(255, 228, 230, 0.96)');
-            ag.addColorStop(0.32, 'rgba(244, 63, 94, 0.92)');
-            ag.addColorStop(0.7, 'rgba(244, 63, 94, 0.25)');
-            ag.addColorStop(1, 'rgba(244, 63, 94, 0)');
-            rctx.fillStyle = ag;
-            rctx.beginPath(); rctx.arc(ax, ay, r * 2.5, 0, Math.PI * 2); rctx.fill();
+        const drawAuxinDot = (ax, ay, r = 3.2) => {
+            rctx.fillStyle = pal.red;
+            rctx.strokeStyle = pal.plate;
+            rctx.lineWidth = 0.9;
+            rctx.beginPath(); rctx.arc(ax, ay, r, 0, Math.PI * 2); rctx.fill(); rctx.stroke();
         };
 
-        const drawShootStroke = (x0, y0, cpx, cpy, x1, y1, widthPx, colorA, colorB) => {
+        const drawShootStroke = (x0, y0, cpx, cpy, x1, y1, widthPx, colorA) => {
             rctx.save();
             rctx.lineCap = 'round';
-            rctx.strokeStyle = colorB; rctx.lineWidth = widthPx + 2;
+            rctx.strokeStyle = ink; rctx.lineWidth = widthPx + 2.6;
             rctx.beginPath(); rctx.moveTo(x0, y0); rctx.quadraticCurveTo(cpx, cpy, x1, y1); rctx.stroke();
             rctx.strokeStyle = colorA; rctx.lineWidth = widthPx;
-            rctx.stroke();
-            rctx.strokeStyle = 'rgba(255, 255, 255, 0.28)'; rctx.lineWidth = Math.max(2, widthPx * 0.22);
             rctx.stroke();
             rctx.restore();
         };
 
         if (auxinMode === 'photo') {
-            // 單側光錐與箭頭
-            const cone = rctx.createLinearGradient(452, 195, 580, 195);
-            cone.addColorStop(0, 'rgba(251, 191, 36, 0.34)');
-            cone.addColorStop(1, 'rgba(251, 191, 36, 0)');
-            rctx.fillStyle = cone;
+            rctx.fillStyle = isDarkTheme() ? 'rgba(222, 179, 91, 0.14)' : 'rgba(154, 107, 22, 0.10)';
             rctx.beginPath(); rctx.moveTo(450, 128); rctx.lineTo(575, 145); rctx.lineTo(575, 275); rctx.lineTo(450, 260); rctx.closePath(); rctx.fill();
 
-            rctx.fillStyle = isDark ? '#f59e0b' : '#b45309'; rctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
+            rctx.fillStyle = pal.ochre; rctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
             rctx.fillText('☀ 單側光', 488, 134);
-            rctx.strokeStyle = isDark ? '#f59e0b' : '#b45309'; rctx.lineWidth = 2; rctx.lineCap = 'round';
+            rctx.strokeStyle = pal.ochre; rctx.lineWidth = 1.6;
             [164, 196, 228].forEach(y => {
                 rctx.beginPath(); rctx.moveTo(462, y); rctx.lineTo(516, y); rctx.stroke();
                 rctx.beginPath(); rctx.moveTo(510, y - 4); rctx.lineTo(518, y); rctx.lineTo(510, y + 4); rctx.stroke();
             });
 
-            // 彎向光源的幼苗莖 + 背光側生長素光暈熱圖
-            drawShootStroke(576, 336, 578, 222, 536, 146, 21, '#22c55e', '#14532d');
-            rctx.save();
-            const hGlow = rctx.createRadialGradient(572, 232, 6, 576, 232, 58);
-            hGlow.addColorStop(0, 'rgba(244, 63, 94, 0.42)');
-            hGlow.addColorStop(1, 'rgba(244, 63, 94, 0)');
-            rctx.fillStyle = hGlow; rctx.beginPath(); rctx.arc(574, 232, 58, 0, Math.PI * 2); rctx.fill();
-            rctx.restore();
-            for (let i = 0; i < 6; i++) drawAuxinDot(584 - i * 4.5, 294 - i * 24, 3.6);
+            drawShootStroke(576, 336, 578, 222, 536, 146, 19, pal.green);
+            rctx.fillStyle = pal.redWash;
+            rctx.strokeStyle = pal.red;
+            rctx.setLineDash([3, 2]);
+            rctx.lineWidth = 1;
+            rctx.beginPath(); rctx.ellipse(578, 232, 24, 58, -0.06, 0, Math.PI * 2); rctx.fill(); rctx.stroke();
+            rctx.setLineDash([]);
+            for (let i = 0; i < 6; i++) drawAuxinDot(584 - i * 4.5, 294 - i * 24, 3.2);
             rctx.fillStyle = ink; rctx.font = '11.5px "Noto Sans TC", sans-serif';
-            rctx.fillText('生長素移向背光側 (紅光暈)', 564, 378);
+            rctx.fillText('生長素移向背光側 (赤陶標區)', 564, 378);
             rctx.fillText('背光側細胞伸長較快 → 向光彎曲', 564, 398);
         } else if (auxinMode === 'geo') {
-            rctx.fillStyle = isDark ? '#38bdf8' : '#0369a1'; rctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            rctx.fillStyle = pal.blue; rctx.font = 'bold 12px "Noto Sans TC", sans-serif';
             rctx.fillText('⬇ 重力方向', 564, 114);
-            rctx.strokeStyle = 'rgba(56, 189, 248, 0.25)'; rctx.lineWidth = 1.2; rctx.setLineDash([4, 4]);
+            rctx.strokeStyle = pal.rule; rctx.lineWidth = 1; rctx.setLineDash([4, 4]);
             [495, 564, 633].forEach(gx => { rctx.beginPath(); rctx.moveTo(gx, 126); rctx.lineTo(gx, 326); rctx.stroke(); });
             rctx.setLineDash([]);
 
-            // 莖向上（負向地性）與根向下（正向地性）
-            drawShootStroke(564, 246, 616, 244, 636, 168, 17, '#22c55e', '#14532d');
-            drawShootStroke(564, 246, 514, 250, 492, 322, 13, '#f59e0b', '#92400e');
+            drawShootStroke(564, 246, 616, 244, 636, 168, 16, pal.green);
+            drawShootStroke(564, 246, 514, 250, 492, 322, 12, pal.ochre);
 
-            // 下側高濃度生長素熱圖光暈
-            const lowerGlow = rctx.createRadialGradient(566, 266, 6, 566, 266, 66);
-            lowerGlow.addColorStop(0, 'rgba(244, 63, 94, 0.44)');
-            lowerGlow.addColorStop(1, 'rgba(244, 63, 94, 0)');
-            rctx.fillStyle = lowerGlow; rctx.beginPath(); rctx.arc(566, 266, 66, 0, Math.PI * 2); rctx.fill();
+            rctx.fillStyle = pal.redWash;
+            rctx.strokeStyle = pal.red;
+            rctx.setLineDash([3, 2]);
+            rctx.lineWidth = 1;
+            rctx.beginPath(); rctx.ellipse(566, 268, 66, 24, 0, 0, Math.PI * 2); rctx.fill(); rctx.stroke();
+            rctx.setLineDash([]);
 
-            [[596,254],[614,240],[532,262],[512,282]].forEach(([x, y]) => drawAuxinDot(x, y, 3.6));
+            [[596,254],[614,240],[532,262],[512,282]].forEach(([x, y]) => drawAuxinDot(x, y, 3.2));
             rctx.fillStyle = ink; rctx.font = '11.5px "Noto Sans TC", sans-serif';
-            rctx.fillText('生長素聚積下側 (紅光暈)', 564, 362);
+            rctx.fillText('生長素聚積下側 (赤陶標區)', 564, 362);
             rctx.fillText('莖：促進下側伸長 → 向上彎', 564, 382);
             rctx.fillText('根：抑制下側伸長 → 向下彎', 564, 402);
         } else {
-            drawShootStroke(564, 330, 564, 238, 564, 146, 22, '#22c55e', '#14532d');
-            const evenGlow = rctx.createRadialGradient(564, 238, 8, 564, 238, 62);
-            evenGlow.addColorStop(0, 'rgba(244, 63, 94, 0.25)');
-            evenGlow.addColorStop(1, 'rgba(244, 63, 94, 0)');
-            rctx.fillStyle = evenGlow; rctx.beginPath(); rctx.arc(564, 238, 62, 0, Math.PI * 2); rctx.fill();
-            [[555,188],[573,188],[555,235],[573,235],[555,282],[573,282]].forEach(([x, y]) => drawAuxinDot(x, y, 3.4));
+            drawShootStroke(564, 330, 564, 238, 564, 146, 20, pal.green);
+            rctx.fillStyle = pal.redWash;
+            rctx.beginPath(); rctx.rect(546, 174, 36, 124); rctx.fill();
+            [[555,188],[573,188],[555,235],[573,235],[555,282],[573,282]].forEach(([x, y]) => drawAuxinDot(x, y, 3));
             rctx.fillStyle = ink; rctx.font = '11.5px "Noto Sans TC", sans-serif';
             rctx.fillText('兩側生長素濃度均勻', 564, 378);
             rctx.fillText('細胞伸長速度相同 → 直立生長', 564, 398);
         }
 
-        // 簡潔生長素濃度圖例條
+        // 生長素濃度圖例條（直角）
         const barX = 488, barY = 434, barW = 152, barH = 8;
         const lg = rctx.createLinearGradient(barX, 0, barX + barW, 0);
-        lg.addColorStop(0, isDark ? 'rgba(244, 63, 94, 0.12)' : 'rgba(244, 63, 94, 0.1)');
-        lg.addColorStop(1, 'rgba(244, 63, 94, 0.92)');
+        lg.addColorStop(0, pal.wash1);
+        lg.addColorStop(1, pal.red);
         rctx.fillStyle = lg;
-        rctx.beginPath(); rctx.roundRect(barX, barY, barW, barH, 4); rctx.fill();
+        rctx.fillRect(barX, barY, barW, barH);
+        rctx.strokeStyle = ink;
+        rctx.lineWidth = 0.8;
+        rctx.strokeRect(barX, barY, barW, barH);
         rctx.fillStyle = sub; rctx.font = '10.5px "Noto Sans TC", sans-serif';
-        rctx.textAlign = 'left'; rctx.fillText('低濃度', barX, barY + 18);
-        rctx.textAlign = 'right'; rctx.fillText('高 生長素濃度', barX + barW, barY + 18);
+        rctx.textAlign = 'left'; rctx.fillText('低濃度', barX, barY + 19);
+        rctx.textAlign = 'right'; rctx.fillText('高 生長素濃度', barX + barW, barY + 19);
         rctx.restore();
     }
 
@@ -1271,7 +1234,8 @@
             isPlaying = false;
             lastLoopTs = null;
             playBtn.innerText = "重播動畫";
-            playBtn.style.backgroundColor = "#e67e22";
+            playBtn.style.backgroundColor = "var(--accent-ochre)";
+            playBtn.style.borderColor = "var(--accent-ochre)";
         }
         timeSlider.value = time;
         updateStatusText(time);
@@ -1283,6 +1247,7 @@
         if (time >= 3 && !isPlaying) {
             time = 0;
             playBtn.style.backgroundColor = "var(--accent-green)";
+            playBtn.style.borderColor = "var(--accent-green)";
         }
         isPlaying = !isPlaying;
         playBtn.innerText = isPlaying ? "暫停" : "播放動畫";
@@ -1297,6 +1262,7 @@
         if (time < 3 && !isPlaying) {
             playBtn.innerText = "播放動畫";
             playBtn.style.backgroundColor = "var(--accent-green)";
+            playBtn.style.borderColor = "var(--accent-green)";
         }
     });
 

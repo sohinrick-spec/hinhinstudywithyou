@@ -132,10 +132,17 @@
                 const d = DIGESTIVE_HUD[hudState.sceneKey] || DIGESTIVE_HUD.mouth;
                 titleEl.textContent = `🍽️ 消化生理 HUD · ${d.label} (pH ≈ ${d.ph})`;
                 const pct = ((d.ph / 14) * 100).toFixed(1);
-                const phColor = d.ph < 4 ? '#ef4444' : d.ph < 6.5 ? '#f59e0b' : d.ph <= 7.5 ? '#22c55e' : '#3b82f6';
+                const isDark = document.documentElement.classList.contains('dark');
+                const phColor = d.ph < 4
+                    ? (isDark ? '#e07a6f' : '#b5453a')
+                    : d.ph < 6.5
+                        ? (isDark ? '#deb35b' : '#9a6b16')
+                        : d.ph <= 7.5
+                            ? (isDark ? '#7ec49a' : '#356e4d')
+                            : (isDark ? '#7fb2cf' : '#2b5c78');
                 bodyEl.innerHTML =
                     `<div class="hud-kv"><span>目前環境 pH</span><strong style="color:${phColor}">pH ${d.ph.toFixed(1)}</strong></div>` +
-                    `<div class="ph-bar" style="--ph-color:${phColor}"><div class="ph-marker" style="left:${pct}%;border-color:${phColor}"></div></div>` +
+                    `<div class="ph-bar"><div class="ph-marker" style="left:${pct}%;border-color:${phColor}"></div></div>` +
                     `<div class="ph-scale"><span>0 強酸</span><span>7 中性</span><span>14 強鹼</span></div>` +
                     `<div class="hud-ctrl"><label><span>食團追蹤：</span><span>${{starch:'澱粉',protein:'蛋白質',lipid:'脂質'}[hudState.bolus]}</span></label>` +
                     `<div class="hud-chips">` +
@@ -327,6 +334,10 @@
             const themeId = urlParams.get('theme') || 'digestive-system';
 
             loadTheme(themeId);
+
+            new MutationObserver(() => window.updateVRHud()).observe(document.documentElement, {
+                attributes: true, attributeFilter: ['class']
+            });
         });
     </script>
 </body>

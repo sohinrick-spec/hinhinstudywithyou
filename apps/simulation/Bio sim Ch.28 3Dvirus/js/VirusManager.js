@@ -69,18 +69,43 @@ export class VirusManager {
         this.scene.animate(() => this.update());
     }
 
+    createToonGrad() {
+        const toonData = new Uint8Array([148,148,148,255, 212,212,212,255, 255,255,255,255]);
+        const toonGrad = new THREE.DataTexture(toonData, 3, 1, THREE.RGBAFormat);
+        toonGrad.minFilter = toonGrad.magFilter = THREE.NearestFilter;
+        toonGrad.generateMipmaps = false;
+        toonGrad.needsUpdate = true;
+        return toonGrad;
+    }
+
+    makeEdgeLines(geo, threshold, extra = {}) {
+        const mat = this.scene.registerOutlineMaterial(new THREE.LineBasicMaterial({
+            color: 0x20211e,
+            clippingPlanes: [this.clippingManager.getPlane()],
+            ...extra
+        }));
+        const lines = new THREE.LineSegments(new THREE.EdgesGeometry(geo, threshold), mat);
+        lines.userData.isOutline = true;
+        return { lines, mat };
+    }
+
+    addHull(mesh, mat, sx = 1.05, sy = sx, sz = sx) {
+        const hull = new THREE.Mesh(mesh.geometry, mat);
+        hull.scale.set(sx, sy, sz);
+        hull.userData.isOutline = true;
+        mesh.add(hull);
+        return hull;
+    }
+
     enhanceEnvelopedMaterials() {
+        const toonGrad = this.createToonGrad();
         const slider = document.getElementById('opacitySlider');
         const initOpacity = slider ? parseFloat(slider.value) : 0.85;
+        const inkHex = document.documentElement.classList.contains('dark') ? 0xf5f3ea : 0x20211e;
 
-        const envelopeMat = new THREE.MeshPhysicalMaterial({
-            color: 0xeab308,
-            emissive: 0x422006,
-            emissiveIntensity: 0.14,
-            roughness: 0.24,
-            metalness: 0.04,
-            clearcoat: 0.72,
-            clearcoatRoughness: 0.16,
+        const envelopeMat = new THREE.MeshToonMaterial({
+            color: 0xd8d5c8,
+            gradientMap: toonGrad,
             transparent: true,
             opacity: initOpacity,
             depthWrite: initOpacity >= 0.98,
@@ -88,62 +113,65 @@ export class VirusManager {
             clipShadows: true,
             clipIntersection: false
         });
+        this.envelopeEdgeMat = null;
         this.envelopeStructure.traverse(child => {
-            if (child.isMesh) {
+            if (child.isMesh && !child.userData.isOutline) {
                 child.material?.dispose?.();
                 child.material = envelopeMat;
+                // DoubleSide clipped shell: use EdgesGeometry instead of BackSide hull so interior never turns black
+                const { lines, mat } = this.makeEdgeLines(child.geometry, 14, {
+                    transparent: true,
+                    opacity: Math.max(0.08, initOpacity * 0.38)
+                });
+                this.envelopeEdgeMat = mat;
+                child.add(lines);
             }
         });
 
-        const spikeStalkMat = new THREE.MeshPhysicalMaterial({
-            color: 0xea580c,
-            emissive: 0x7c2d12,
-            emissiveIntensity: 0.18,
-            roughness: 0.34,
-            metalness: 0.1,
-            clearcoat: 0.45,
-            clearcoatRoughness: 0.22,
+        const spikeStalkMat = new THREE.MeshToonMaterial({
+            color: 0x9a6b16,
+            gradientMap: toonGrad,
             transparent: initOpacity < 0.99,
             opacity: initOpacity
         });
-        const spikeHeadMat = new THREE.MeshPhysicalMaterial({
-            color: 0xf97316,
-            emissive: 0x9a3412,
-            emissiveIntensity: 0.24,
-            roughness: 0.24,
-            metalness: 0.14,
-            clearcoat: 0.68,
-            clearcoatRoughness: 0.15,
+        const spikeHeadMat = new THREE.MeshToonMaterial({
+            color: 0xb5453a,
+            gradientMap: toonGrad,
             transparent: initOpacity < 0.99,
             opacity: initOpacity
         });
+        this.spikeOutlineMat = this.scene.registerOutlineMaterial(new THREE.MeshBasicMaterial({
+            color: inkHex,
+            side: THREE.BackSide,
+            transparent: initOpacity < 0.99,
+            opacity: initOpacity,
+            clippingPlanes: [this.clippingManager.getPlane()]
+        }));
         const disposedSpikeMats = new Set();
+        const spikeTargets = [];
         this.spikeProteins.traverse(child => {
-            if (!child.isMesh) return;
+            if (!child.isMesh || child.userData.isOutline) return;
             if (child.material && !disposedSpikeMats.has(child.material)) {
                 disposedSpikeMats.add(child.material);
                 child.material.dispose?.();
             }
-            child.material = child.geometry?.type === 'CylinderGeometry' ? spikeStalkMat : spikeHeadMat;
+            const isStalk = child.geometry?.type === 'CylinderGeometry';
+            child.material = isStalk ? spikeStalkMat : spikeHeadMat;
+            spikeTargets.push({ child, isStalk });
+        });
+        spikeTargets.forEach(({ child, isStalk }) => {
+            this.addHull(child, this.spikeOutlineMat, isStalk ? 1.16 : 1.07, isStalk ? 1.02 : 1.07, isStalk ? 1.16 : 1.07);
         });
 
-        const capsomereMat = new THREE.MeshPhysicalMaterial({
-            color: 0x34d399,
-            emissive: 0x065f46,
-            emissiveIntensity: 0.16,
-            roughness: 0.28,
-            metalness: 0.16,
-            clearcoat: 0.45,
-            clearcoatRoughness: 0.22,
+        const capsomereMat = new THREE.MeshToonMaterial({
+            color: 0x356e4d,
+            gradientMap: toonGrad,
             side: THREE.FrontSide,
             clipShadows: true
         });
-        const capsidShellMat = new THREE.MeshPhysicalMaterial({
-            color: 0x64748b,
-            emissive: 0x1e293b,
-            emissiveIntensity: 0.12,
-            roughness: 0.34,
-            metalness: 0.18,
+        const capsidShellMat = new THREE.MeshToonMaterial({
+            color: 0xcbc8ba,
+            gradientMap: toonGrad,
             flatShading: true,
             transparent: true,
             opacity: 0.28,
@@ -152,38 +180,38 @@ export class VirusManager {
             clipShadows: true
         });
         this.capsidStructure.traverse(child => {
-            if (!child.isMesh) return;
+            if (!child.isMesh || child.userData.isOutline) return;
             child.material?.dispose?.();
             child.material = child.isInstancedMesh ? capsomereMat : capsidShellMat;
+            if (!child.isInstancedMesh) {
+                const { lines } = this.makeEdgeLines(child.geometry, 1, { transparent: true, opacity: 0.6 });
+                child.add(lines);
+            }
         });
 
         if (this.geneticMaterial?.isMesh) {
             this.geneticMaterial.material?.dispose?.();
-            this.geneticMaterial.material = new THREE.MeshPhysicalMaterial({
-                color: 0xf43f5e,
-                emissive: 0x881337,
-                emissiveIntensity: 0.3,
-                roughness: 0.26,
-                metalness: 0.12,
-                clearcoat: 0.52,
-                clearcoatRoughness: 0.18,
+            this.geneticMaterial.material = new THREE.MeshToonMaterial({
+                color: 0xb5453a,
+                gradientMap: toonGrad,
                 side: THREE.DoubleSide
             });
+            const { lines } = this.makeEdgeLines(this.geneticMaterial.geometry, 28, { transparent: true, opacity: 0.65 });
+            this.geneticMaterial.add(lines);
         }
     }
 
     buildIcosahedralVirus() {
+        const toonGrad = this.createToonGrad();
         const group = new THREE.Group();
+        const solidOutline = this.scene.registerOutlineMaterial(new THREE.MeshBasicMaterial({
+            color: 0x20211e, side: THREE.BackSide, clippingPlanes: [this.clippingManager.getPlane()]
+        }));
         const geo = new THREE.IcosahedronGeometry(1.15, 0);
-        const mat = new THREE.MeshPhysicalMaterial({
-            color: 0x38bdf8,
-            emissive: 0x0c4a6e,
-            emissiveIntensity: 0.18,
+        const mat = new THREE.MeshToonMaterial({
+            color: 0x2b5c78,
+            gradientMap: toonGrad,
             flatShading: true,
-            roughness: 0.28,
-            metalness: 0.16,
-            clearcoat: 0.48,
-            clearcoatRoughness: 0.2,
             transparent: true,
             opacity: 0.93,
             side: THREE.DoubleSide
@@ -192,43 +220,26 @@ export class VirusManager {
         group.add(capsid);
 
         // Coiled dsDNA inside icosahedral capsid so clipped cross-section is never hollow
-        const icoDnaMat = new THREE.MeshPhysicalMaterial({
-            color: 0xf43f5e,
-            emissive: 0x9f1239,
-            emissiveIntensity: 0.4,
-            roughness: 0.24,
-            metalness: 0.12,
-            clearcoat: 0.52
+        const icoDnaMat = new THREE.MeshToonMaterial({
+            color: 0xb5453a,
+            gradientMap: toonGrad
         });
-        group.add(new THREE.Mesh(new THREE.TorusKnotGeometry(0.42, 0.065, 80, 12), icoDnaMat));
+        const icoDna = new THREE.Mesh(new THREE.TorusKnotGeometry(0.42, 0.065, 80, 12), icoDnaMat);
+        icoDna.add(Object.assign(new THREE.Mesh(new THREE.TorusKnotGeometry(0.42, 0.078, 80, 12), solidOutline), { userData: { isOutline: true } }));
+        group.add(icoDna);
 
-        const edgeMat = new THREE.LineBasicMaterial({
-            color: 0xbae6fd,
-            transparent: true,
-            opacity: 0.48,
-            clippingPlanes: [this.clippingManager.getPlane()]
-        });
-        group.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat));
+        group.add(this.makeEdgeLines(geo, 1).lines);
 
         // Vertex penton bases & fiber spikes on naked icosahedral capsid
         const pos = geo.attributes.position;
         const seen = new Set();
-        const pentonMat = new THREE.MeshPhysicalMaterial({
-            color: 0x0284c7,
-            emissive: 0x082f49,
-            emissiveIntensity: 0.18,
-            roughness: 0.28,
-            metalness: 0.24,
-            clearcoat: 0.52
+        const pentonMat = new THREE.MeshToonMaterial({
+            color: 0x9c9b92,
+            gradientMap: toonGrad
         });
-        const fMat = new THREE.MeshPhysicalMaterial({
-            color: 0xf59e0b,
-            emissive: 0x78350f,
-            emissiveIntensity: 0.22,
-            roughness: 0.24,
-            metalness: 0.22,
-            clearcoat: 0.62,
-            clearcoatRoughness: 0.16
+        const fMat = new THREE.MeshToonMaterial({
+            color: 0x9a6b16,
+            gradientMap: toonGrad
         });
         const pentonGeo = new THREE.SphereGeometry(0.11, 14, 12);
         const stalkGeo = new THREE.CylinderGeometry(0.026, 0.034, 0.55, 10);
@@ -241,11 +252,14 @@ export class VirusManager {
             const dir = v.clone().normalize();
             const penton = new THREE.Mesh(pentonGeo, pentonMat);
             penton.position.copy(dir.clone().multiplyScalar(1.13));
+            this.addHull(penton, solidOutline, 1.1);
             const stalk = new THREE.Mesh(stalkGeo, fMat);
             stalk.position.copy(dir.clone().multiplyScalar(1.15 + 0.275));
             stalk.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+            this.addHull(stalk, solidOutline, 1.25, 1.0, 1.25);
             const knob = new THREE.Mesh(knobGeo, fMat);
             knob.position.copy(dir.clone().multiplyScalar(1.15 + 0.58));
+            this.addHull(knob, solidOutline, 1.1);
             group.add(penton, stalk, knob);
         }
         group.visible = false;
@@ -253,76 +267,53 @@ export class VirusManager {
     }
 
     buildBacteriophage() {
+        const toonGrad = this.createToonGrad();
         const group = new THREE.Group();
-        const headMat = new THREE.MeshPhysicalMaterial({
-            color: 0x10b981,
-            emissive: 0x064e3b,
-            emissiveIntensity: 0.2,
+        const solidOutline = this.scene.registerOutlineMaterial(new THREE.MeshBasicMaterial({
+            color: 0x20211e, side: THREE.BackSide, clippingPlanes: [this.clippingManager.getPlane()]
+        }));
+        const headMat = new THREE.MeshToonMaterial({
+            color: 0x356e4d,
+            gradientMap: toonGrad,
             flatShading: true,
-            roughness: 0.26,
-            metalness: 0.18,
-            clearcoat: 0.52,
-            clearcoatRoughness: 0.18,
             transparent: true,
-            opacity: 0.86,
+            opacity: 0.88,
             side: THREE.DoubleSide
         });
-        const dnaMat = new THREE.MeshPhysicalMaterial({
-            color: 0xf43f5e,
-            emissive: 0x9f1239,
-            emissiveIntensity: 0.42,
-            roughness: 0.24,
-            metalness: 0.12,
-            clearcoat: 0.55
+        const dnaMat = new THREE.MeshToonMaterial({
+            color: 0xb5453a,
+            gradientMap: toonGrad
         });
-        const sheathMat = new THREE.MeshPhysicalMaterial({
-            color: 0x0ea5e9,
-            emissive: 0x0c4a6e,
-            emissiveIntensity: 0.16,
-            roughness: 0.24,
-            metalness: 0.46,
-            clearcoat: 0.56,
-            clearcoatRoughness: 0.18
+        const sheathMat = new THREE.MeshToonMaterial({
+            color: 0xd8d5c8,
+            gradientMap: toonGrad
         });
-        const baseMat = new THREE.MeshPhysicalMaterial({
-            color: 0x059669,
-            emissive: 0x064e3b,
-            emissiveIntensity: 0.16,
-            roughness: 0.26,
-            metalness: 0.42,
-            clearcoat: 0.48
+        const baseMat = new THREE.MeshToonMaterial({
+            color: 0x4a4b45,
+            gradientMap: toonGrad
         });
-        const fiberMat = new THREE.MeshPhysicalMaterial({
-            color: 0x38bdf8,
-            emissive: 0x075985,
-            emissiveIntensity: 0.14,
-            roughness: 0.28,
-            metalness: 0.38,
-            clearcoat: 0.42
+        const fiberMat = new THREE.MeshToonMaterial({
+            color: 0x2b5c78,
+            gradientMap: toonGrad
         });
 
         const headGeo = new THREE.IcosahedronGeometry(0.75, 0);
         const head = new THREE.Mesh(headGeo, headMat);
         head.scale.set(0.9, 1.15, 0.9);
         head.position.set(0, 1.15, 0);
-        const headEdges = new THREE.LineSegments(
-            new THREE.EdgesGeometry(headGeo),
-            new THREE.LineBasicMaterial({
-                color: 0xa7f3d0,
-                transparent: true,
-                opacity: 0.48,
-                clippingPlanes: [this.clippingManager.getPlane()]
-            })
-        );
+        const headEdges = this.makeEdgeLines(headGeo, 1).lines;
         headEdges.scale.copy(head.scale);
         headEdges.position.copy(head.position);
 
         const dna = new THREE.Mesh(new THREE.TorusKnotGeometry(0.3, 0.052, 64, 12), dnaMat);
         dna.position.set(0, 1.15, 0);
+        dna.add(Object.assign(new THREE.Mesh(new THREE.TorusKnotGeometry(0.3, 0.064, 64, 12), solidOutline), { userData: { isOutline: true } }));
         const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.13, 18), baseMat);
         collar.position.set(0, 0.28, 0);
+        this.addHull(collar, solidOutline, 1.07);
         const sheath = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 1.2, 20), sheathMat);
         sheath.position.set(0, -0.36, 0);
+        this.addHull(sheath, solidOutline, 1.08, 1.01, 1.08);
         const ringGeo = new THREE.TorusGeometry(0.17, 0.022, 10, 24);
         for (let r = 0; r < 6; r++) {
             const ring = new THREE.Mesh(ringGeo, fiberMat);
@@ -332,6 +323,7 @@ export class VirusManager {
         }
         const base = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.37, 0.13, 6), baseMat);
         base.position.set(0, -0.98, 0);
+        base.add(this.makeEdgeLines(base.geometry, 20).lines);
         group.add(head, headEdges, dna, collar, sheath, base);
 
         const upperGeo = new THREE.CylinderGeometry(0.026, 0.026, 1, 10);
@@ -345,6 +337,7 @@ export class VirusManager {
             seg.scale.set(1, dir.length(), 1);
             seg.position.copy(p1).addScaledVector(dir, 0.5);
             seg.quaternion.setFromUnitVectors(upAxis, dir.normalize());
+            this.addHull(seg, solidOutline, 1.25, 1.0, 1.25);
             group.add(seg);
         };
         for (let i = 0; i < 6; i++) {
@@ -356,10 +349,12 @@ export class VirusManager {
             addLegSegment(socket, knee, upperGeo);
             const joint = new THREE.Mesh(jointGeo, sheathMat);
             joint.position.copy(knee);
+            this.addHull(joint, solidOutline, 1.15);
             addLegSegment(knee, foot, lowerGeo);
             const pin = new THREE.Mesh(pinGeo, baseMat);
             pin.rotation.x = Math.PI;
             pin.position.set(c * 0.26, -1.1, s * 0.26);
+            this.addHull(pin, solidOutline, 1.12);
             group.add(joint, pin);
         }
         group.visible = false;
@@ -499,12 +494,15 @@ export class VirusManager {
         this.envelopeManager.setOpacity(opacity);
         this.spikeManager.setOpacity(opacity);
         this.envelopeStructure?.traverse(child => {
-            if (child.isMesh && child.material) {
+            if (child.isMesh && !child.userData.isOutline && child.material) {
                 child.material.depthWrite = opacity >= 0.98;
             }
         });
+        if (this.envelopeEdgeMat) {
+            this.envelopeEdgeMat.opacity = Math.max(0.08, opacity * 0.38);
+        }
         this.spikeProteins?.traverse(child => {
-            if (child.isMesh && child.material) {
+            if (child.isMesh && !child.userData.isOutline && child.material) {
                 const nextTransparent = opacity < 0.99;
                 if (child.material.transparent !== nextTransparent) {
                     child.material.transparent = nextTransparent;
@@ -513,5 +511,13 @@ export class VirusManager {
                 child.material.opacity = opacity;
             }
         });
+        if (this.spikeOutlineMat) {
+            const nextTransparent = opacity < 0.99;
+            if (this.spikeOutlineMat.transparent !== nextTransparent) {
+                this.spikeOutlineMat.transparent = nextTransparent;
+                this.spikeOutlineMat.needsUpdate = true;
+            }
+            this.spikeOutlineMat.opacity = opacity;
+        }
     }
 }

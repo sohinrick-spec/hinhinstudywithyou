@@ -6,33 +6,57 @@
 <meta name="color-scheme" content="light dark">
 <title>顯微鏡模擬器 v2 - HinHin Biology</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* ===================== RESET & VARIABLES (色系完全沿用) ===================== */
+/* ===================== RESET & VARIABLES (High-Purity E-Ink) ===================== */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
-  --app-bg:    #f4f6f9;
-  --panel-bg:  #ffffff;
-  --inset-bg:  #f0f3f7;
-  --primary:   #1a2332;
-  --secondary: #4a5a70;
-  --muted:     #506379;
-  --border:    #d4dbe6;
-  --cyan:      #1976d2;
-  --danger:    #c62828;
-  --green:     #2e7d32;
-  --amber:     #e65100;
-  --violet:    #5e35b1;
-  --r:  5px;
-  --rb: 4px;
+  --app-bg:    #efede3;
+  --panel-bg:  #f5f3ea;
+  --inset-bg:  #e6e4da;
+  --primary:   #20211e;
+  --secondary: #555750;
+  --muted:     #555750;
+  --border:    #bab9b0;
+  --cyan:      #2b5c78;
+  --danger:    #b5453a;
+  --green:     #356e4d;
+  --amber:     #9a6b16;
+  --violet:    #20211e;
+  --wash-1:    #ece9de;
+  --wash-2:    #dedcd0;
+  --wash-3:    #cbc8ba;
+  --font-sans: 'Public Sans', 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --r:  0px;
+  --rb: 0px;
   --ep: 316px;
+}
+
+html.dark {
+  --app-bg:    #1c1d1a;
+  --panel-bg:  #20211e;
+  --inset-bg:  #32332e;
+  --primary:   #f5f3ea;
+  --secondary: #cecdc5;
+  --muted:     #cecdc5;
+  --border:    #696a63;
+  --cyan:      #7fb2cf;
+  --danger:    #e07a6f;
+  --green:     #7ec49a;
+  --amber:     #deb35b;
+  --violet:    #f5f3ea;
+  --wash-1:    #2a2b26;
+  --wash-2:    #373832;
+  --wash-3:    #4e4f47;
 }
 
 html { height: 100%; }
 body {
   height: 100%; overflow: hidden;
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   background: var(--app-bg);
   color: var(--primary);
   font-size: 14px;
@@ -43,33 +67,30 @@ body {
   height: 52px;
   display: flex; align-items: center; gap: 10px;
   padding: 0 18px;
-  background: linear-gradient(180deg, #ffffff 0%, #f3f6fa 100%);
+  background: var(--panel-bg);
   border-bottom: 1px solid var(--border);
-  box-shadow: 0 1px 4px rgba(26,35,50,.06);
+  box-shadow: none;
   flex-shrink: 0;
 }
-html.dark #hdr {
-  background: linear-gradient(180deg, #1b2d38 0%, #14232c 100%);
-  box-shadow: 0 1px 6px rgba(0,0,0,.35);
-}
-#hdr .h-icon { font-size: 1.35rem; line-height: 1; }
-#hdr .h-title { font-size: 0.98rem; font-weight: 600; line-height: 1.25; color: var(--primary); }
+#hdr .h-icon { font-size: 1.25rem; line-height: 1; }
+#hdr .h-title { font-size: 0.98rem; font-weight: 700; line-height: 1.25; color: var(--primary); letter-spacing: -0.01em; }
 #hdr .h-sub   { font-size: 0.75rem; color: var(--muted); }
 #hdr .h-tools { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 #hdr .h-badge {
-  padding: 3px 12px;
-  background: var(--cyan); color: #fff;
-  font-family: 'IBM Plex Mono', monospace;
+  padding: 3px 11px;
+  background: var(--primary); color: var(--panel-bg);
+  font-family: var(--font-mono);
   font-size: 0.75rem; font-weight: 700;
-  border-radius: var(--rb); letter-spacing: 0.07em;
+  border: 1px solid var(--primary);
+  border-radius: 0; letter-spacing: 0.07em;
 }
 .icon-btn {
   border: 1px solid var(--border); background: var(--panel-bg);
-  color: var(--secondary); border-radius: var(--rb);
-  font-size: 0.75rem; font-family: 'IBM Plex Mono', monospace;
-  padding: 4px 9px; cursor: pointer; transition: .12s;
+  color: var(--primary); border-radius: 0;
+  font-size: 0.75rem; font-family: var(--font-mono); font-weight: 600;
+  padding: 4px 9px; cursor: pointer; transition: background .12s, color .12s, border-color .12s;
 }
-.icon-btn:hover { border-color: var(--cyan); color: var(--cyan); background: var(--inset-bg); }
+.icon-btn:hover { border-color: var(--primary); color: var(--panel-bg); background: var(--primary); }
 
 /* ========================== BODY GRID ========================== */
 #body {
@@ -89,40 +110,37 @@ html.dark #hdr {
 #cp { background: var(--app-bg); align-items: center; }
 #rp { background: var(--panel-bg); border-left: 1px solid var(--border); }
 
-::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: var(--app-bg); }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 0; }
 
 /* ======================== SECTION LABEL ======================== */
 .slbl {
-  font-size: 0.75rem; font-weight: 700;
+  font-size: 0.72rem; font-weight: 700;
   text-transform: uppercase; letter-spacing: 0.1em;
   color: var(--muted);
   margin-bottom: 7px; padding-bottom: 4px;
   border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
 }
 
 /* ========================= STAT BLOCK ========================= */
 .stat {
-  background: linear-gradient(180deg, #f8fafc 0%, var(--inset-bg) 100%);
+  background: var(--inset-bg);
   border: 1px solid var(--border);
-  border-radius: var(--r); padding: 8px 10px; text-align: center;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.75), 0 1px 2px rgba(26,35,50,.04);
-}
-html.dark .stat {
-  background: linear-gradient(180deg, #1e3340 0%, #162630 100%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 1px 3px rgba(0,0,0,.25);
+  border-radius: 0; padding: 8px 10px; text-align: center;
+  box-shadow: none;
 }
 .stat .sl {
-  display: block; font-size: 0.75rem; font-weight: 700;
+  display: block; font-size: 0.72rem; font-weight: 700;
   text-transform: uppercase; letter-spacing: 0.08em;
   color: var(--muted); margin-bottom: 2px;
 }
 .stat .sv {
-  display: block; font-family: 'IBM Plex Mono', monospace;
-  font-size: 1.45rem; font-weight: 700; line-height: 1.1;
+  display: block; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-size: 1.45rem; font-weight: 700; line-height: 1.1; color: var(--primary);
 }
-.stat .su { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--muted); }
+.stat .su { display: block; font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
 .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 .sgrid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
 
@@ -130,173 +148,142 @@ html.dark .stat {
 .btn {
   display: block; width: 100%;
   padding: 7px 10px;
-  border: 1px solid var(--border); border-radius: var(--rb);
-  background: var(--panel-bg); color: var(--secondary);
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.78rem; font-weight: 600;
-  cursor: pointer; text-align: left;
+  border: 1px solid var(--border); border-radius: 0;
+  background: var(--panel-bg); color: var(--primary);
+  font-family: var(--font-mono);
+  font-size: 0.77rem; font-weight: 600;
+  cursor: pointer; text-align: left; box-shadow: none;
   transition: background .1s, border-color .1s, color .1s;
 }
 .btn + .btn { margin-top: 3px; }
-.btn:hover  { background: var(--inset-bg); border-color: var(--cyan); color: var(--cyan); }
-.btn.on     { background: linear-gradient(180deg, #2185e2 0%, #1565c0 100%); border-color: #1565c0; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 1px 4px rgba(21,101,192,.28); }
+.btn:hover  { background: var(--inset-bg); border-color: var(--primary); color: var(--primary); }
+.btn.on     { background: var(--primary); border-color: var(--primary); color: var(--panel-bg); box-shadow: none; }
 #obj-grp .btn {
-  background: linear-gradient(180deg, #fafbfd 0%, #eef2f7 100%);
-  border-left: 3px solid #9aa9bc;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 1px 2px rgba(26,35,50,.05);
+  background: var(--panel-bg);
+  border-left: 3px solid var(--border);
+  box-shadow: none;
 }
-#obj-grp .btn:hover { border-left-color: var(--cyan); }
+#obj-grp .btn:hover { border-color: var(--primary); background: var(--inset-bg); }
 #obj-grp .btn.on {
-  background: linear-gradient(180deg, #2185e2 0%, #1565c0 100%);
-  border-left-color: #f59e0b;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.32), 0 2px 6px rgba(21,101,192,.3);
-}
-html.dark #obj-grp .btn {
-  background: linear-gradient(180deg, #233845 0%, #182832 100%);
-  border-left-color: #4f6b7d;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 1px 3px rgba(0,0,0,.3);
-}
-html.dark #obj-grp .btn.on {
-  background: linear-gradient(180deg, #2185e2 0%, #1565c0 100%);
-  border-left-color: #fbbf24;
+  background: var(--primary);
+  color: var(--panel-bg);
+  border-color: var(--primary);
+  border-left-color: var(--amber);
+  box-shadow: none;
 }
 .btn:focus-visible, .sb:focus-visible, .icon-btn:focus-visible,
-select:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
-.btn .bsub { float: right; font-weight: 400; opacity: .72; font-size: 0.75rem; }
+select:focus-visible, input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.btn .bsub { float: right; font-weight: 400; opacity: .78; font-size: 0.72rem; }
 
 /* =========================== SELECT ========================== */
 select {
   width: 100%; padding: 7px 28px 7px 8px;
-  border: 1px solid var(--border); border-radius: var(--rb);
+  border: 1px solid var(--border); border-radius: 0;
   background: var(--panel-bg); color: var(--primary);
-  font-family: 'IBM Plex Sans', sans-serif; font-size: 0.82rem;
+  font-family: var(--font-sans); font-size: 0.82rem;
   outline: none; cursor: pointer;
   appearance: none; -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a9ab0'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23555750'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 9px center;
 }
-select:focus { border-color: var(--cyan); }
+html.dark select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23cecdc5'/%3E%3C/svg%3E");
+}
+select:focus { border-color: var(--primary); }
 select + select { margin-top: 5px; }
 
 /* =========================== SLIDER ========================== */
 .slw { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
 input[type="range"] {
-  -webkit-appearance: none; appearance: none; flex: 1; height: 3px;
-  background: var(--border); border-radius: 2px; outline: none; cursor: pointer;
+  -webkit-appearance: none; appearance: none; flex: 1; height: 2px;
+  background: var(--border); border-radius: 0; outline: none; cursor: pointer;
 }
 input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
-  background: var(--cyan); border: 2px solid #fff;
-  box-shadow: 0 0 0 1px var(--cyan); transition: transform .12s;
+  -webkit-appearance: none; width: 12px; height: 14px; border-radius: 0;
+  background: var(--primary); border: 1px solid var(--panel-bg);
+  box-shadow: none;
 }
-input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.4); }
 input[type="range"]::-moz-range-thumb {
-  width: 13px; height: 13px; border-radius: 50%;
-  background: var(--cyan); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--cyan);
+  width: 12px; height: 14px; border-radius: 0;
+  background: var(--primary); border: 1px solid var(--panel-bg); box-shadow: none;
 }
 .sval {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   font-size: 0.75rem; font-weight: 700;
-  min-width: 46px; text-align: right; color: var(--cyan);
+  min-width: 46px; text-align: right; color: var(--primary);
 }
-.sname { font-size: 0.75rem; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+.sname { font-size: 0.75rem; color: var(--muted); font-family: var(--font-mono); }
 
 /* ====================== APERTURE BUTTONS ====================== */
 .abr { display: flex; gap: 5px; }
 .abr .btn { flex: 1; text-align: center; color: var(--amber); border-color: var(--amber); }
-.abr .btn:hover { background: var(--amber); color: #fff; border-color: var(--amber); }
+.abr .btn:hover { background: var(--amber); color: var(--panel-bg); border-color: var(--amber); }
 
 .dv { height: 1px; background: var(--border); flex-shrink: 0; }
 
 /* ========================= D-PAD STAGE ======================== */
 .dpad {
   display: grid; grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 38px);
-  gap: 5px; margin: 0 auto; width: fit-content; padding: 8px;
-  border-radius: 12px;
-  background: linear-gradient(145deg, #e7edf4 0%, #cfd9e6 100%);
-  border: 1px solid #b5c3d3;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.75), 0 3px 10px rgba(26,35,50,.10);
-}
-html.dark .dpad {
-  background: linear-gradient(145deg, #223642 0%, #14222b 100%);
-  border-color: #365263;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 4px 12px rgba(0,0,0,.35);
+  gap: 4px; margin: 0 auto; width: fit-content; padding: 7px;
+  border-radius: 0;
+  background: var(--inset-bg);
+  border: 1px solid var(--border);
+  box-shadow: none;
 }
 .sb {
   width: 38px; height: 38px;
-  border: 1px solid #b9c6d6; border-radius: 6px;
-  background: linear-gradient(180deg, #ffffff 0%, #e6ecf3 100%); color: var(--primary);
-  font-size: 0.95rem; cursor: pointer;
+  border: 1px solid var(--primary); border-radius: 0;
+  background: var(--panel-bg); color: var(--primary);
+  font-size: 0.95rem; font-weight: 700; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 3px rgba(26,35,50,.10);
-  transition: background .1s, color .1s, border-color .1s, transform .08s; font-family: inherit;
+  box-shadow: none;
+  transition: background .1s, color .1s, border-color .1s; font-family: var(--font-mono);
 }
-html.dark .sb {
-  border-color: #3d596a;
-  background: linear-gradient(180deg, #294150 0%, #1a2c37 100%);
-  color: #e6f1f5;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 1px 3px rgba(0,0,0,.32);
-}
-.sb:hover { background: var(--cyan); border-color: var(--cyan); color: #fff; transform: translateY(-1px); }
-.sb.ctr { font-size: 0.75rem; font-weight: 700; color: var(--secondary); letter-spacing: 0.02em; }
-.sb.ctr:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+.sb:hover { background: var(--primary); border-color: var(--primary); color: var(--panel-bg); }
+.sb.ctr { font-size: 0.72rem; font-weight: 700; color: var(--secondary); letter-spacing: 0.02em; border-color: var(--border); }
+.sb.ctr:hover { background: var(--danger); border-color: var(--danger); color: var(--panel-bg); }
 .sb.emp { border: none; background: transparent; box-shadow: none; pointer-events: none; }
 
 /* ========================= MACRO VIEW ========================= */
 .mv-card {
-  background: linear-gradient(180deg, #fdfeff 0%, #f1f5f9 100%);
-  border: 1px solid #c3cfde;
-  border-radius: 9px; padding: 11px; width: 100%; max-width: 450px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 4px 14px rgba(26,35,50,.08);
-}
-html.dark .mv-card {
-  background: linear-gradient(180deg, #1b2d38 0%, #13212a 100%);
-  border-color: #355060;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 6px 18px rgba(0,0,0,.32);
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 0; padding: 11px; width: 100%; max-width: 450px;
+  box-shadow: none;
 }
 #macro-canvas {
   display: block; width: 100%; aspect-ratio: 5 / 2;
-  border-radius: 5px; cursor: grab; filter: invert(1);
-  border: 1px solid var(--border); touch-action: none;
-  box-shadow: inset 0 2px 6px rgba(0,0,0,.22);
+  border-radius: 0; cursor: grab; filter: none;
+  border: 1px solid var(--primary); touch-action: none;
+  box-shadow: none;
 }
 #macro-canvas:active { cursor: grabbing; }
 
-/* ======================== EYEPIECE VIEW ======================= */
+/* ======================== EYEPIECE VIEW (Preserved Circular Lens) ======================= */
 .ep-sect { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .ep-ring {
   position: relative; width: var(--ep); height: var(--ep);
   border-radius: 50%; overflow: hidden;
-  border: 6px solid #2b3544;
-  outline: 2px solid #9aa9bc;
-  box-shadow:
-    0 0 0 5px #dce4ee,
-    0 0 0 6px #9aa9bc,
-    0 14px 32px rgba(15,23,42,.26),
-    inset 0 0 18px rgba(0,0,0,.85);
+  border: 7px solid #20211e;
+  outline: 1px solid #bab9b0;
+  outline-offset: 4px;
+  box-shadow: none;
   flex-shrink: 0; background: #000;
 }
 html.dark .ep-ring {
-  border-color: #1f2d38;
-  outline-color: #546e7f;
-  box-shadow:
-    0 0 0 5px #182732,
-    0 0 0 6px #3a5464,
-    0 16px 38px rgba(0,0,0,.62),
-    inset 0 0 20px rgba(0,0,0,.92);
+  border-color: #4e4f47;
+  outline-color: #696a63;
+  box-shadow: none;
 }
 .ep-ring::before {
   content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 3;
-  background:
-    radial-gradient(ellipse 46% 24% at 32% 17%, rgba(255,255,255,.22) 0%, rgba(255,255,255,.06) 55%, rgba(255,255,255,0) 100%),
-    radial-gradient(ellipse 26% 12% at 73% 84%, rgba(190,224,255,.11) 0%, rgba(255,255,255,0) 100%);
+  border: 1px solid rgba(245, 243, 234, 0.28);
+  background: none;
 }
 .ep-ring::after {
-  content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 4;
-  box-shadow:
-    inset 0 0 0 2px rgba(15,23,42,.72),
-    inset 0 2px 5px rgba(255,255,255,.16),
-    inset 0 -3px 10px rgba(0,0,0,.55);
+  content: ''; position: absolute; inset: 6px; border-radius: 50%; pointer-events: none; z-index: 4;
+  border: 1px solid rgba(32, 33, 30, 0.35);
+  box-shadow: none;
 }
 .ep-ring:fullscreen { width: 96vmin; height: 96vmin; }
 #microscope-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
@@ -304,55 +291,55 @@ html.dark .ep-ring {
 .ep-vig {
   position: absolute; inset: 0; border-radius: 50%; z-index: 2;
   background: radial-gradient(circle at 50% 50%,
-    rgba(0,0,0,0) 58%,
-    rgba(10,16,28,.16) 72%,
-    rgba(8,14,26,.48) 84%,
-    rgba(0,0,0,.92) 98%,
-    #000 100%);
+    rgba(0,0,0,0) 64%,
+    rgba(32,33,30,.18) 78%,
+    rgba(32,33,30,.58) 92%,
+    #1c1d1a 100%);
   pointer-events: none;
 }
 .ep-warn {
   position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 5;
-  box-shadow: inset 0 0 26px 6px rgba(198,40,40,.75); opacity: 0; transition: .2s;
+  border: 5px solid var(--danger); opacity: 0; transition: opacity .2s;
+  box-shadow: none;
 }
 .ep-warn.on { opacity: 1; }
 .ep-meta { display: flex; justify-content: space-between; align-items: center; width: var(--ep); padding: 0 3px; }
-.ep-m { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; font-weight: 700; color: var(--cyan); }
-.ep-s { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--muted); }
+.ep-m { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; color: var(--primary); }
+.ep-s { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
 .tbar { display: flex; gap: 4px; width: var(--ep); }
 .tbar .btn { text-align: center; font-size: 0.75rem; padding: 5px 3px; }
 
 /* ======================= FOCUS INDICATOR ====================== */
 .fs-row { display: flex; align-items: center; gap: 6px; }
-.fd { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); animation: blink 1s infinite; flex-shrink: 0; }
+.fd { width: 8px; height: 8px; border-radius: 0; background: var(--amber); animation: blink 1s infinite; flex-shrink: 0; }
 .fd.sharp { background: var(--green); animation: none; }
-@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.18} }
-.ft { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--secondary); }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.22} }
+.ft { font-family: var(--font-mono); font-size: 0.75rem; color: var(--secondary); }
 @media (prefers-reduced-motion: reduce) { .fd { animation: none } }
 
 /* ========================= INFO NOTE ========================== */
 .inote {
-  background: #e8f0fe; border: 1px solid #b3c5ef;
-  border-radius: var(--r); padding: 5px 10px;
-  font-size: 0.75rem; color: #1a3978; margin-top: 6px; line-height: 1.6;
+  background: var(--inset-bg); border: 1px solid var(--border);
+  border-left: 2px solid var(--primary);
+  border-radius: 0; padding: 5px 10px;
+  font-size: 0.75rem; color: var(--secondary); margin-top: 6px; line-height: 1.6;
 }
-html.dark .inote { background: #1a2d44; border-color: #35557a; color: #d6e6ff; }
 .hp-warn {
-  background: #fff3e0; border: 1px solid #f59e0b;
-  border-radius: var(--r); padding: 6px 9px;
-  font-size: 0.75rem; color: #9a3412; margin-top: 6px; line-height: 1.5; font-weight: 600;
+  background: var(--wash-1); border: 1px solid var(--danger);
+  border-left: 3px solid var(--danger);
+  border-radius: 0; padding: 6px 9px;
+  font-size: 0.75rem; color: var(--danger); margin-top: 6px; line-height: 1.5; font-weight: 600;
   display: none;
 }
-html.dark .hp-warn { background: #3b2410; border-color: #d97706; color: #fde68a; }
 .oil-diagram {
   margin-top: 7px; padding: 7px; border: 1px solid var(--border);
-  border-radius: var(--r); background: var(--inset-bg); display: none;
+  border-radius: 0; background: var(--app-bg); display: none;
 }
 .oil-diagram svg { display: block; width: 100%; height: auto; }
 .oil-cap { font-size: 0.72rem; color: var(--secondary); line-height: 1.45; margin-top: 4px; }
 html.has-hinhin-sim-bar #body {
-  height: calc(100vh - 52px - var(--hinhin-bar-h, 38px));
-  height: calc(100dvh - 52px - var(--hinhin-bar-h, 38px));
+  height: calc(100vh - 52px - var(--hinhin-bar-h, 42px));
+  height: calc(100dvh - 52px - var(--hinhin-bar-h, 42px));
 }
 @media (max-width: 980px) {
   html.has-hinhin-sim-bar #body { height: auto; }
@@ -361,65 +348,67 @@ html.has-hinhin-sim-bar #body {
 /* ======================= KEYBOARD HINT ======================= */
 .khint {
   background: var(--inset-bg); border: 1px solid var(--border);
-  border-radius: var(--r); padding: 9px 10px;
+  border-radius: 0; padding: 9px 10px;
   font-size: 0.75rem; color: var(--muted); line-height: 2;
 }
 kbd {
   display: inline-block; background: var(--panel-bg);
-  border: 1px solid var(--border); border-radius: 3px; padding: 1px 5px;
-  font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--primary);
+  border: 1px solid var(--border); border-radius: 0; padding: 1px 5px;
+  font-family: var(--font-mono); font-size: 0.72rem; color: var(--primary);
 }
 
-/* ===================== v2 ADDITIONS (同色系) ==================== */
+/* ===================== v2 ADDITIONS ==================== */
 .kv {
   display: flex; justify-content: space-between; gap: 6px;
-  font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem;
+  font-family: var(--font-mono); font-size: 0.73rem; font-variant-numeric: tabular-nums;
   color: var(--muted); padding: 3px 0; border-bottom: 1px dashed var(--border);
 }
 .kv b { color: var(--secondary); font-weight: 700; }
-.kv.hi b { color: var(--cyan); }
+.kv.hi b { color: var(--primary); }
 .chip {
-  display: inline-block; font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.75rem; font-weight: 700; padding: 1px 7px;
-  border: 1px solid var(--border); border-radius: 999px; color: var(--secondary);
+  display: inline-block; font-family: var(--font-mono);
+  font-size: 0.72rem; font-weight: 700; padding: 1px 7px;
+  border: 1px solid var(--border); border-radius: 0; color: var(--secondary);
+  background: var(--panel-bg);
 }
 .chip.ok   { color: var(--green);  border-color: var(--green); }
 .chip.warn { color: var(--amber);  border-color: var(--amber); }
 .chip.bad  { color: var(--danger); border-color: var(--danger); }
 .tasks { list-style: none; font-size: 0.75rem; line-height: 1.55; }
 .tasks li { display: flex; gap: 5px; color: var(--muted); padding: 2px 0; }
-.tasks li b { font-family: 'IBM Plex Mono', monospace; }
+.tasks li b { font-family: var(--font-mono); }
 .tasks li.done { color: var(--green); text-decoration: line-through; }
-.bar { height: 5px; background: var(--inset-bg); border: 1px solid var(--border); border-radius: 3px; overflow: hidden; margin: 4px 0 7px; }
-.bar i { display: block; height: 100%; width: 0; background: var(--cyan); transition: width .3s; }
+.bar { height: 6px; background: var(--inset-bg); border: 1px solid var(--border); border-radius: 0; overflow: hidden; margin: 4px 0 7px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--primary); transition: width .3s; }
 .ref-wrap { position: relative; }
-#ref-canvas { display: block; width: 100%; aspect-ratio: 200 / 130; background: #fdfcf8; border: 1px solid var(--border); border-radius: 3px; }
+#ref-canvas { display: block; width: 100%; aspect-ratio: 200 / 130; background: #f5f3ea; border: 1px solid var(--primary); border-radius: 0; }
 #ref-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .toast {
   position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(8px);
-  background: #1a2332; color: #fff; padding: 8px 15px; border-radius: var(--r);
-  font-size: 0.75rem; z-index: 90; opacity: 0; transition: .25s; pointer-events: none; max-width: 84vw;
+  background: var(--primary); color: var(--panel-bg); padding: 8px 15px; border-radius: 0;
+  border: 1px solid var(--primary);
+  font-size: 0.75rem; font-weight: 600; z-index: 90; opacity: 0; transition: .2s; pointer-events: none; max-width: 84vw;
 }
-html.dark .toast { background: #1e3545; color: #edf6f7; border: 1px solid #3c5f72; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .modal {
-  position: fixed; inset: 0; background: rgba(26,35,50,.55); z-index: 80;
+  position: fixed; inset: 0; background: rgba(32,33,30,.62); z-index: 80;
   display: none; align-items: center; justify-content: center; padding: 22px;
 }
 .modal.show { display: flex; }
 .modal .card {
-  background: var(--panel-bg); border: 1px solid var(--border); border-radius: var(--r);
+  background: var(--panel-bg); border: 1px solid var(--primary); border-radius: 0;
   width: 100%; max-width: 660px; max-height: 84vh; overflow: auto; padding: 16px 18px;
+  box-shadow: none;
 }
-.modal h3 { font-size: .92rem; margin-bottom: 4px; }
+.modal h3 { font-size: .92rem; margin-bottom: 4px; color: var(--primary); }
 .modal p, .modal li { font-size: 0.75rem; color: var(--secondary); line-height: 1.85; }
 .modal ul { margin: 4px 0 10px 16px; }
-.mhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.mhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
 .mhead .icon-btn { margin-left: auto; }
 .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 9px; }
-.gal figure { border: 1px solid var(--border); border-radius: var(--rb); overflow: hidden; background: var(--inset-bg); }
+.gal figure { border: 1px solid var(--border); border-radius: 0; overflow: hidden; background: var(--inset-bg); }
 .gal img { width: 100%; display: block; }
-.gal figcaption { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--muted); padding: 4px 6px; display: flex; justify-content: space-between; }
+.gal figcaption { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); padding: 4px 6px; display: flex; justify-content: space-between; }
 .gal a { color: var(--cyan); text-decoration: none; font-weight: 700; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
@@ -1288,19 +1277,29 @@ function renderScope(O) {
 
 function renderMacro(O) {
   const { w, h, dpr } = fit(macroCv);
+  const dark = document.documentElement.classList.contains('dark');
   const ctx = macroCv.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = '#f2f2f2'; ctx.fillRect(0, 0, w, h);      // 反轉後 = 深色載物台
+  // Archival E-Ink microscope stage ground
+  ctx.fillStyle = dark ? '#1c1d1a' : '#efede3';
+  ctx.fillRect(0, 0, w, h);
+  // Subtle stage engraving lines
+  ctx.strokeStyle = dark ? '#2a2b26' : '#dedcd0';
+  ctx.lineWidth = 0.75;
+  ctx.beginPath();
+  for (let gx = 0; gx < w; gx += 20) { ctx.moveTo(gx, 0); ctx.lineTo(gx, h); }
+  ctx.stroke();
 
   const k2 = w / 26000;                                     // 顯示約 26 mm 寬
   const v = makeView(ctx, w, h, { k:k2, cx:S.sX, cy:S.sY, rot:false, t:tNow, pal:STAINS[S.stain], macro:true });
-  ctx.fillStyle = '#e6e6e6';                                 // 玻片
+  // Archival light glass slide preserves authentic specimen stain readability in both light & dark modes
+  ctx.fillStyle = dark ? '#dedcd0' : '#f5f3ea';
   ctx.fillRect(-CFG.slide.w/2, -CFG.slide.h/2, CFG.slide.w, CFG.slide.h);
-  ctx.strokeStyle = '#a8a094'; ctx.lineWidth = v.line(0, 1.6);
+  ctx.strokeStyle = '#20211e'; ctx.lineWidth = v.line(0, 1.5);
   ctx.strokeRect(-CFG.slide.w/2, -CFG.slide.h/2, CFG.slide.w, CFG.slide.h);
-  ctx.fillStyle = '#dde1e6';                                 // 蓋玻片
+  ctx.fillStyle = dark ? '#ece9de' : '#ece9de';             // 蓋玻片
   ctx.fillRect(-CFG.cover.w/2, -CFG.cover.h/2, CFG.cover.w, CFG.cover.h);
-  ctx.strokeStyle = 'rgba(150,145,132,.7)'; ctx.lineWidth = v.line(0, 1);
+  ctx.strokeStyle = '#555750'; ctx.lineWidth = v.line(0, 1);
   ctx.strokeRect(-CFG.cover.w/2, -CFG.cover.h/2, CFG.cover.w, CFG.cover.h);
   ctx.save();
   ctx.beginPath(); ctx.rect(-CFG.cover.w/2, -CFG.cover.h/2, CFG.cover.w, CFG.cover.h); ctx.clip();
@@ -1311,22 +1310,25 @@ function renderMacro(O) {
 
   /* 物鏡視野指示：半徑 = 真實視野半徑（高倍時肉眼可見地變小） */
   const rFov = Math.max(2.5, (O.fov/2) * k2), cx = w/2, cy = h/2;
-  ctx.strokeStyle = 'rgba(195,25,25,.72)'; ctx.lineWidth = 1;
+  const retCol = dark ? '#e07a6f' : '#b5453a';
+  ctx.strokeStyle = retCol; ctx.lineWidth = 1;
   ctx.setLineDash([3, 3]); ctx.beginPath();
   ctx.moveTo(cx - rFov - 12, cy); ctx.lineTo(cx + rFov + 12, cy);
   ctx.moveTo(cx, cy - rFov - 12); ctx.lineTo(cx, cy + rFov + 12);
   ctx.stroke(); ctx.setLineDash([]);
   ctx.beginPath(); ctx.arc(cx, cy, rFov, 0, TAU);
-  ctx.strokeStyle = 'rgba(195,25,25,.9)'; ctx.lineWidth = 1.8; ctx.stroke();
-  ctx.fillStyle = 'rgba(195,25,25,.07)'; ctx.fill();
+  ctx.strokeStyle = retCol; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.fillStyle = dark ? 'rgba(224,122,111,0.12)' : 'rgba(181,69,58,0.08)'; ctx.fill();
 }
 
 function renderRef() {
   const sp = SPECIMENS[S.spec];
+  const dark = document.documentElement.classList.contains('dark');
   const { w, h, dpr } = fit(refCv);
   const ctx = refCv.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = '#fdfcf8'; ctx.fillRect(0, 0, w, h);
+  // Keep light archival plate paper behind biological stains so iodine/eosin/blue remain clear
+  ctx.fillStyle = dark ? '#ece9de' : '#f5f3ea'; ctx.fillRect(0, 0, w, h);
   const k = w / sp.refFov;
   const v = makeView(ctx, w, h, { k, cx:0, cy:0, rot:false, t:0, pal:STAINS[sp.stain] });
   sp.draw(ctx, v);
@@ -1345,14 +1347,15 @@ function renderRef() {
     const line = document.createElementNS(NS, 'line');
     line.setAttribute('x1', p.x.toFixed(1)); line.setAttribute('y1', p.y.toFixed(1));
     line.setAttribute('x2', tx.toFixed(1));  line.setAttribute('y2', ty.toFixed(1));
-    line.setAttribute('stroke', '#4a5a70'); line.setAttribute('stroke-width', '0.6');
+    line.setAttribute('stroke', '#20211e'); line.setAttribute('stroke-width', '0.65');
     const dot = document.createElementNS(NS, 'circle');
     dot.setAttribute('cx', p.x.toFixed(1)); dot.setAttribute('cy', p.y.toFixed(1));
-    dot.setAttribute('r', '1.4'); dot.setAttribute('fill', '#1976d2');
+    dot.setAttribute('r', '1.5'); dot.setAttribute('fill', '#2b5c78');
     const txt = document.createElementNS(NS, 'text');
     txt.setAttribute('x', tx.toFixed(1)); txt.setAttribute('y', (ty - 2).toFixed(1));
-    txt.setAttribute('font-size', '7'); txt.setAttribute('fill', '#1a2332');
-    txt.setAttribute('font-family', "'IBM Plex Sans',sans-serif");
+    txt.setAttribute('font-size', '7'); txt.setAttribute('fill', '#20211e');
+    txt.setAttribute('font-weight', '600');
+    txt.setAttribute('font-family', "'Public Sans', 'Noto Sans TC', sans-serif");
     txt.setAttribute('text-anchor', p.x < 100 ? 'start' : 'end');
     txt.textContent = L.t;
     svg.append(line, dot, txt);
@@ -1493,63 +1496,50 @@ function renderOilDiagram(isOilObj, hasOil) {
   box.style.display = isOilObj ? 'block' : 'none';
   if (!isOilObj) return;
   const dark = document.documentElement.classList.contains('dark');
-  const ink = dark ? '#dce8ee' : '#1a2332';
-  const mut = dark ? '#9fb4bf' : '#4a5a70';
-  const rayCol = hasOil ? (dark ? '#4ade80' : '#15803d') : (dark ? '#f87171' : '#dc2626');
+  const paper = dark ? '#1c1d1a' : '#f5f3ea';
+  const ink = dark ? '#f5f3ea' : '#20211e';
+  const mut = dark ? '#cecdc5' : '#555750';
+  const rule = dark ? '#696a63' : '#bab9b0';
+  const barrelFill = dark ? '#32332e' : '#dedcd0';
+  const glassFill = dark ? '#2a2b26' : '#ece9de';
+  const oilCol = dark ? '#deb35b' : '#9a6b16';
+  const oilFill = dark ? 'rgba(222,179,91,0.22)' : 'rgba(154,107,22,0.16)';
+  const rayCol = hasOil ? (dark ? '#7ec49a' : '#356e4d') : (dark ? '#e07a6f' : '#b5453a');
   const svg = $('#oil-svg');
   // Show rays entering objective (straight when n matches oil ≈ 1.51) vs refracting outward in air (n = 1.00)
   const rays = hasOil
-    ? `<polygon points="78,76 142,76 124,33 96,33" fill="url(#odConeOk)" opacity="0.55"/>
-       <path d="M84,76 L98,35 L103,14 M136,76 L122,35 L117,14 M110,76 L110,14" stroke="${rayCol}" stroke-width="1.9" stroke-linecap="round" fill="none" marker-end="url(#odArr)"/>`
-    : `<polygon points="96,76 124,76 130,52 90,52" fill="url(#odConeBad)" opacity="0.45"/>
-       <path d="M96,76 L90,52 L54,28 M124,76 L130,52 L166,28" stroke="${rayCol}" stroke-width="1.9" stroke-linecap="round" fill="none" marker-end="url(#odArr)"/>
-       <path d="M110,76 L110,14" stroke="${rayCol}" stroke-width="1.9" stroke-linecap="round" fill="none" marker-end="url(#odArr)"/>
-       <text x="53" y="21" font-size="8" font-weight="600" fill="${rayCol}" text-anchor="middle">偏折散失</text>
-       <text x="167" y="21" font-size="8" font-weight="600" fill="${rayCol}" text-anchor="middle">偏折散失</text>`;
+    ? `<polygon points="78,76 142,76 124,33 96,33" fill="${rayCol}" opacity="0.12"/>
+       <path d="M84,76 L98,35 L103,14 M136,76 L122,35 L117,14 M110,76 L110,14" stroke="${rayCol}" stroke-width="1.6" fill="none" marker-end="url(#odArr)"/>`
+    : `<polygon points="96,76 124,76 130,52 90,52" fill="${rayCol}" opacity="0.12"/>
+       <path d="M96,76 L90,52 L54,28 M124,76 L130,52 L166,28" stroke="${rayCol}" stroke-width="1.6" fill="none" marker-end="url(#odArr)"/>
+       <path d="M110,76 L110,14" stroke="${rayCol}" stroke-width="1.6" fill="none" marker-end="url(#odArr)"/>
+       <text x="53" y="21" font-size="8" font-weight="700" fill="${rayCol}" text-anchor="middle">偏折散失</text>
+       <text x="167" y="21" font-size="8" font-weight="700" fill="${rayCol}" text-anchor="middle">偏折散失</text>`;
   const gapMarkup = hasOil
-    ? `<path d="M85,32 L135,32 C143,40 148,47 148,54 L72,54 C72,47 77,40 85,32 Z" fill="url(#odOilGrad)" stroke="${dark ? '#f59e0b' : '#d97706'}" stroke-width="0.9"/>
-       <ellipse cx="96" cy="41" rx="8" ry="2.2" transform="rotate(-18 96 41)" fill="#fef3c7" opacity="0.55"/>`
-    : `<rect x="66" y="33" width="88" height="21" rx="2" fill="${dark ? 'rgba(17,29,38,0.85)' : 'rgba(248,250,252,0.9)'}" stroke="${mut}" stroke-width="0.8" stroke-dasharray="3 2"/>`;
+    ? `<path d="M85,32 L135,32 C143,40 148,47 148,54 L72,54 C72,47 77,40 85,32 Z" fill="${oilFill}" stroke="${oilCol}" stroke-width="1"/>`
+    : `<rect x="66" y="33" width="88" height="21" fill="${paper}" stroke="${mut}" stroke-width="0.9" stroke-dasharray="3 2"/>`;
   svg.innerHTML =
     `<defs>
-       <linearGradient id="odMetal" x1="0" y1="0" x2="1" y2="0">
-         <stop offset="0%" stop-color="${dark ? '#253542' : '#7b8a9e'}"/>
-         <stop offset="28%" stop-color="${dark ? '#546b7c' : '#e2e8f0'}"/>
-         <stop offset="55%" stop-color="${dark ? '#334756' : '#aebbc9'}"/>
-         <stop offset="100%" stop-color="${dark ? '#1c2a35' : '#667588'}"/>
-       </linearGradient>
-       <linearGradient id="odGlass" x1="0" y1="0" x2="1" y2="1">
-         <stop offset="0%" stop-color="${dark ? '#39627e' : '#e3f2fd'}"/>
-         <stop offset="55%" stop-color="${dark ? '#264459' : '#bbdefb'}"/>
-         <stop offset="100%" stop-color="${dark ? '#1d3445' : '#90caf9'}"/>
-       </linearGradient>
-       <linearGradient id="odOilGrad" x1="0" y1="0" x2="0" y2="1">
-         <stop offset="0%" stop-color="${dark ? 'rgba(251,191,36,0.58)' : 'rgba(252,211,77,0.62)'}"/>
-         <stop offset="100%" stop-color="${dark ? 'rgba(217,119,6,0.44)' : 'rgba(245,158,11,0.46)'}"/>
-       </linearGradient>
-       <linearGradient id="odConeOk" x1="0" y1="1" x2="0" y2="0">
-         <stop offset="0%" stop-color="${rayCol}" stop-opacity="0.32"/>
-         <stop offset="100%" stop-color="${rayCol}" stop-opacity="0.03"/>
-       </linearGradient>
-       <linearGradient id="odConeBad" x1="0" y1="1" x2="0" y2="0">
-         <stop offset="0%" stop-color="${rayCol}" stop-opacity="0.28"/>
-         <stop offset="100%" stop-color="${rayCol}" stop-opacity="0.02"/>
-       </linearGradient>
+       <pattern id="odHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+         <line x1="0" y1="0" x2="0" y2="5" stroke="${rule}" stroke-width="0.8"/>
+       </pattern>
        <marker id="odArr" viewBox="0 0 6 6" refX="4.5" refY="3" markerWidth="4.5" markerHeight="4.5" orient="auto">
          <path d="M0,0.5 L5.5,3 L0,5.5 z" fill="${rayCol}"/>
        </marker>
      </defs>
-     <rect x="34" y="74" width="152" height="10" rx="2" fill="${dark ? '#1f3342' : '#d8e4ee'}" stroke="${mut}" stroke-width="0.7"/>
-     <rect x="44" y="54" width="132" height="20" rx="2" fill="url(#odGlass)" stroke="${ink}" stroke-width="0.85"/>
-     <line x1="48" y1="56.5" x2="172" y2="56.5" stroke="#ffffff" stroke-width="1" opacity="0.5"/>
+     <rect x="0" y="0" width="220" height="96" fill="${paper}"/>
+     <rect x="34" y="74" width="152" height="9" fill="url(#odHatch)" stroke="${mut}" stroke-width="0.8"/>
+     <rect x="44" y="54" width="132" height="20" fill="${glassFill}" stroke="${ink}" stroke-width="1"/>
+     <line x1="48" y1="57" x2="172" y2="57" stroke="${rule}" stroke-width="0.7" stroke-dasharray="4 3"/>
      ${gapMarkup}
-     <path d="M74,6 L146,6 L133,31 L87,31 Z" fill="url(#odMetal)" stroke="${ink}" stroke-width="0.95"/>
-     <rect x="73" y="10" width="74" height="3.2" rx="1" fill="${dark ? '#d97706' : '#f59e0b'}" opacity="0.72"/>
-     <path d="M90,31 Q110,37 130,31 Z" fill="url(#odGlass)" stroke="${ink}" stroke-width="0.7"/>
-     <ellipse cx="110" cy="79" rx="10" ry="2.2" fill="${dark ? '#38bdf8' : '#0284c7'}" opacity="0.32"/>
-     <text x="110" y="24" font-size="8.6" font-weight="700" fill="${ink}" text-anchor="middle">100× 物鏡</text>
-     <text x="110" y="47" font-size="8.2" font-weight="700" fill="${ink}" text-anchor="middle">${hasOil ? '浸油 n≈1.51' : '空氣 n=1.00'}</text>
-     <text x="110" y="67" font-size="8.2" font-weight="600" fill="${ink}" text-anchor="middle">蓋玻片 n≈1.51</text>
+     <path d="M74,6 L146,6 L133,31 L87,31 Z" fill="${barrelFill}" stroke="${ink}" stroke-width="1.1"/>
+     <path d="M74,6 L146,6 L133,31 L87,31 Z" fill="url(#odHatch)" opacity="0.55"/>
+     <rect x="73" y="10" width="74" height="3" fill="${oilCol}"/>
+     <path d="M90,31 Q110,37 130,31 Z" fill="${glassFill}" stroke="${ink}" stroke-width="0.8"/>
+     <rect x="76" y="15.5" width="68" height="10.5" fill="${paper}" opacity="0.82"/>
+     <text x="110" y="23.5" font-size="8.2" font-weight="700" fill="${ink}" text-anchor="middle">100× 物鏡</text>
+     <text x="110" y="47" font-size="8" font-weight="700" fill="${hasOil ? oilCol : ink}" text-anchor="middle">${hasOil ? '浸油 n≈1.51' : '空氣 n=1.00'}</text>
+     <text x="110" y="67" font-size="8" font-weight="600" fill="${ink}" text-anchor="middle">蓋玻片 n≈1.51</text>
      ${rays}
      <text x="110" y="92" font-size="7.2" fill="${mut}" text-anchor="middle">${hasOil ? '光線無折射散失 · NA 1.25' : '臨界角外光線全反射/偏折 · NA 受限'}</text>`;
   $('#oil-cap').textContent = hasOil
@@ -1825,7 +1815,7 @@ macroCv.addEventListener('wheel', e => {          // 滾輪 = 換物鏡
 
 /* ---- 尺寸變化與深色模式同步 ---- */
 new ResizeObserver(() => { renderRef(); invalidate(); }).observe($('#cp'));
-new MutationObserver(() => invalidate()).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+new MutationObserver(() => { renderRef(); invalidate(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 document.addEventListener('fullscreenchange', invalidate);
 
 /* ============================ INIT ============================ */

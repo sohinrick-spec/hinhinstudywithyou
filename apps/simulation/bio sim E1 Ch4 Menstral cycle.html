@@ -6,82 +6,89 @@
 <title>月經週期與激素調節 · HinHin 生物學</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f7f5;color:#193933;font:15px/1.6 system-ui,"PingFang HK","Noto Sans TC",sans-serif;--soft:color-mix(in srgb,var(--c) 9%,white)}
+:root,body{--paper:#f5f3ea;--stage:#efede3;--panel:#e6e4da;--ink:#20211e;--muted:#555750;--rule:#bab9b0;--c:#20211e;--soft:#e6e4da;--accent:#20211e;--acc-red:#b5453a;--acc-blue:#2b5c78;--acc-green:#356e4d;--acc-ochre:#9a6b16;--font-sans:"Public Sans","Noto Sans TC","PingFang HK","PingFang TC",system-ui,sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--font-sans)}
 main{width:min(1180px,94%);margin:auto;padding-bottom:32px}
 header,.row,.tools,.tabs,nav,.choices{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 header,.row,nav{justify-content:space-between}
-header{border-bottom:1px solid #dce6df;padding:16px 0}
+header{border-bottom:1px solid var(--rule);padding:16px 0}
 a{text-decoration:none;color:inherit}
 header a{font-weight:700}
 header a:first-child{font-size:18px}
-small,.sub{font-size:13px;color:#526d68}
+small,.sub{font-size:13px;color:var(--muted)}
 nav{margin:22px 0}
 h1,h2,h3,p{margin:0}
-h1{font-size:clamp(24px,3vw,34px);line-height:1.3;margin-bottom:5px}
-h2{font-size:18px}
-h3{font-size:15px}
-b,output{color:var(--c);font-weight:700}
-button,select,.link{border-radius:10px;background:white;color:#284942;border:1px solid #d9e4df;padding:8px 13px;line-height:1.5;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
-button:hover,.link:hover,button.active{background:var(--soft);border-color:var(--c);color:var(--c)}
-button.primary,.primary{color:white;background:var(--c);border-color:var(--c)}
-button.primary:hover{filter:brightness(1.06);color:white;background:var(--c)}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.25;margin-bottom:5px;letter-spacing:-.02em}
+h2{font-size:17px;letter-spacing:-.01em}
+h3{font-size:14px;color:var(--muted)}
+b,output{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+output{font-family:var(--font-mono)}
+button,select,.link{border-radius:0;background:var(--paper);color:var(--ink);border:1px solid var(--rule);padding:8px 13px;line-height:1.5;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+button:hover,.link:hover{background:var(--panel);border-color:var(--ink);color:var(--ink)}
+button.active,button.primary,.primary{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+button.active:hover,button.primary:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 button:disabled{opacity:.48;cursor:default}
-.tag{background:var(--soft);color:var(--c);border-radius:24px;padding:5px 12px;font-size:13px;font-weight:bold}
+.tag{background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:0;padding:5px 12px;font-size:13px;font-weight:700}
 .grid{display:grid;grid-template-columns:minmax(0,1.98fr) minmax(308px,1fr);gap:18px;align-items:start}
-section,aside,article,details{background:white;border-radius:19px;border:1px solid #dce6df;overflow:hidden;box-shadow:0 6px 24px #14372f08}
+section,aside,article,details{background:var(--paper);border-radius:0;border:1px solid var(--rule);overflow:hidden;box-shadow:none}
 aside,article,details,.pad{padding:20px}
 aside>*+*,article>*+*,details p{margin-top:14px}
 .tabs{padding:14px 18px;gap:8px}
 .tabs button{flex:1;min-width:140px}
-.stage{background:#faf8fc;border-block:1px solid #e4ece9;overflow:auto;position:relative;line-height:0}
+.stage{background:var(--stage);border-block:1px solid var(--rule);overflow:auto;position:relative;line-height:0}
 .stage canvas{display:block;width:100%;height:auto;aspect-ratio:840/480;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .stage.tab-chart canvas{cursor:ew-resize;touch-action:none}
 .stage.zoom{max-height:76vh}
 .stage.zoom canvas{width:1160px;max-width:none}
 .view{display:flex;gap:14px;justify-content:flex-end;align-items:center;padding:8px 16px 0}
-.view button{border:0;background:transparent;color:var(--c);padding:3px 6px;font-size:13px}
-.view button:hover{background:var(--soft)}
+.view button{border:0;background:transparent;color:var(--ink);padding:3px 6px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.view button:hover{background:var(--panel)}
 .dock{padding:10px 18px 14px;display:flex;flex-direction:column;gap:10px}
 .dock-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.loop-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid #d9e4df;background:#fafcfb;font-size:13.5px;font-weight:600;cursor:pointer;user-select:none;color:#284942;margin:0}
-.loop-pill.on{background:var(--soft);border-color:var(--c);color:var(--c)}
-.loop-pill input{width:16px;height:16px;margin:0;accent-color:var(--c);cursor:pointer}
-.speed-group{display:inline-flex;border:1px solid #d9e4df;border-radius:10px;overflow:hidden;margin-left:auto}
-.speed-group button{border:0;border-radius:0;padding:7px 11px;font-size:13px;background:white;border-right:1px solid #d9e4df}
+.loop-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:0;border:1px solid var(--rule);background:var(--paper);font-size:13.5px;font-weight:600;cursor:pointer;user-select:none;color:var(--ink);margin:0}
+.loop-pill.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.loop-pill input{width:16px;height:16px;margin:0;accent-color:var(--ink);cursor:pointer}
+.speed-group{display:inline-flex;border:1px solid var(--rule);border-radius:0;overflow:hidden;margin-left:auto;background:var(--paper)}
+.speed-group button{border:0;border-radius:0;padding:7px 11px;font-size:13px;font-family:var(--font-mono);background:transparent;color:var(--ink);border-right:1px solid var(--rule)}
 .speed-group button:last-child{border-right:0}
-.speed-group button.active{background:var(--c);color:white}
-.scrubber-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;background:#f6f8f9;border:1px solid #e3ebe8;border-radius:13px;padding:8px 12px}
-.scrubber-day{font-size:14px;font-weight:700;color:var(--c);font-variant-numeric:tabular-nums;min-width:80px;white-space:nowrap}
-.scrubber-phase{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--c);white-space:nowrap}
+.speed-group button.active{background:var(--ink);color:var(--paper)}
+.scrubber-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--rule);border-radius:0;padding:8px 12px}
+.scrubber-day{font-size:14px;font-family:var(--font-mono);font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;min-width:80px;white-space:nowrap}
+.scrubber-phase{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:0;border:1px solid var(--rule);background:var(--paper);color:var(--ink);white-space:nowrap}
 .scrubber-track{display:flex;flex-direction:column;gap:4px;min-width:0}
-.scrubber-track input[type=range]{width:100%;margin:0;accent-color:var(--c);cursor:pointer;height:20px}
-.scrubber-marks{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px;font-size:11px;color:#5d7470;font-variant-numeric:tabular-nums}
-.scrubber-marks button{border:0;background:transparent;padding:1px 4px;font-size:11px;font-weight:600;color:#5d7470;border-radius:5px;line-height:1.3}
-.scrubber-marks button:hover,.scrubber-marks button.near{background:var(--soft);color:var(--c)}
+.scrubber-track input[type=range]{width:100%;margin:0;accent-color:var(--ink);background:transparent;cursor:pointer;height:20px}
+.scrubber-marks{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px;font-size:11px;font-family:var(--font-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.scrubber-marks button{border:1px solid transparent;background:transparent;padding:1px 4px;font-size:11px;font-family:var(--font-mono);font-weight:600;color:var(--muted);border-radius:0;line-height:1.3}
+.scrubber-marks button:hover{background:var(--paper);border-color:var(--rule);color:var(--ink)}
+.scrubber-marks button.near{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 16px 14px}
-.stats div{background:#f5f8f7;border-radius:12px;padding:10px 12px}
-.stats b{font-size:19px;display:block;line-height:1.35;font-variant-numeric:tabular-nums}
+.stats div{background:var(--panel);border:1px solid var(--rule);border-radius:0;padding:10px 12px}
+.stats b{font-size:17px;font-family:var(--font-mono);display:block;line-height:1.35;font-variant-numeric:tabular-nums}
 .choices>*{flex:1;padding:8px 6px}
-input[type=checkbox]{width:17px;height:17px;margin:0 7px 0 0;vertical-align:middle;accent-color:var(--c);cursor:pointer}
+input[type=checkbox]{width:17px;height:17px;margin:0 7px 0 0;vertical-align:middle;accent-color:var(--ink);cursor:pointer}
 label{display:block;font-weight:600}
-.hint{background:var(--soft);border-radius:13px;padding:13px;font-size:14px;line-height:1.55}
+.hint{background:var(--panel);border:1px solid var(--rule);border-left:3px solid var(--ink);border-radius:0;padding:13px;font-size:14px;line-height:1.55;color:var(--ink)}
 .bottom{margin:16px 0;grid-template-columns:1.4fr 1fr;align-items:stretch}
 .path{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.path span{background:var(--soft);padding:5px 10px;border-radius:8px;font-weight:600;font-size:14px}
-.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.path span{background:var(--panel);border:1px solid var(--rule);padding:5px 10px;border-radius:0;font-weight:600;font-size:14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink);align-items:center}
+.legend i{display:inline-block;width:18px;height:0;border-radius:0;margin-right:5px;vertical-align:middle}
 summary{cursor:pointer;font-weight:700}
 details{margin-top:14px}
 .foot{margin-top:18px}
 #extra:empty{display:none}
 .ctrl-stack{display:flex;flex-direction:column;gap:12px}
-.ivf-box{display:flex;flex-direction:column;gap:7px;padding:10px 12px;border-radius:12px;background:#f6f8f9;border:1px solid #e1eae6}
+.ivf-box{display:flex;flex-direction:column;gap:7px;padding:10px 12px;border-radius:0;background:var(--panel);border:1px solid var(--rule)}
 .ivf-box label{font-size:13.5px;display:flex;align-items:center;cursor:pointer}
-.h-card{display:block;width:100%;text-align:left;padding:8px 10px;margin-top:6px;border-radius:11px}
+.h-card{display:block;width:100%;text-align:left;padding:8px 10px;margin-top:6px;border-radius:0;background:var(--paper);border:1px solid var(--rule)}
 .h-card .row{font-size:13.5px}
-.h-card .h-val{font-variant-numeric:tabular-nums;font-weight:700}
-.h-bar-bg{height:6px;background:#e8eef0;border-radius:99px;margin-top:5px;overflow:hidden}
-.h-bar-fill{height:100%;border-radius:99px;width:0;transition:none}
+.h-card .h-val{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-weight:700}
+.h-bar-bg{height:6px;background:var(--stage);border:1px solid var(--rule);border-radius:0;margin-top:5px;overflow:hidden}
+.h-bar-fill{height:100%;border-radius:0;width:0;transition:none}
+.h-card.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.h-card.active .row span,.h-card.active .h-val{color:var(--paper)!important}
+.h-card.active .h-bar-bg{background:var(--muted);border-color:var(--paper)}
+.h-card.active .h-bar-fill{background:var(--paper)!important}
 @media(max-width:940px){
   .grid{grid-template-columns:minmax(0,1fr)}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -102,27 +109,33 @@ details{margin-top:14px}
 <link rel="stylesheet" href="readability.css">
 <script defer src="sim-shell.js"></script>
 <style>
-html.dark body{--soft:color-mix(in srgb,var(--c) 24%,#14232c);--accent:color-mix(in srgb,var(--c) 48%,white)}
-html.dark :is(section,aside,article,details,button,.link,.stats div){background:#14232c;color:#edf6f7;border-color:#354f58}
-html.dark :is(.stats div,button.active,button:hover,.hint,.tag,.path span,.scrubber-phase){background:var(--soft)}
-html.dark :is(b,output,.tag,button.active,.view button,button:hover,.scrubber-day,.scrubber-phase){color:var(--accent)}
-html.dark :is(small,.sub,#extra,.scrubber-marks,.scrubber-marks button){color:#b6cbd2!important}
-html.dark .scrubber-marks button:hover,html.dark .scrubber-marks button.near{background:var(--soft);color:var(--accent)!important}
-html.dark .stage{background:#0e1721;border-color:#2b414c}
-html.dark .loop-pill{background:#182934;border-color:#354f58;color:#d9eaee}
-html.dark .loop-pill.on{background:var(--soft);border-color:var(--accent);color:var(--accent)}
-html.dark .speed-group{border-color:#354f58}
-html.dark .speed-group button{background:#182934;border-color:#354f58;color:#d9eaee}
-html.dark .speed-group button.active{background:var(--c);color:white}
-html.dark .scrubber-row,html.dark .ivf-box{background:#182934;border-color:#2e4650}
-html.dark .h-bar-bg{background:#243844}
-html.dark :is(.legend,header){border-color:#354f58}
-html.dark button.primary{background:var(--c);color:white;border-color:var(--c)}
+html.dark,html.dark body{--paper:#20211e;--stage:#1c1d1a;--panel:#32332e;--ink:#f5f3ea;--muted:#cecdc5;--rule:#696a63;--c:#f5f3ea;--soft:#32332e;--accent:#f5f3ea;--acc-red:#e07a6f;--acc-blue:#7fb2cf;--acc-green:#7ec49a;--acc-ochre:#deb35b}
+html.dark :is(section,aside,article,details,button,.link){background:var(--paper);color:var(--ink);border-color:var(--rule)}
+html.dark :is(.stats div,.hint,.tag,.path span,.scrubber-row,.ivf-box){background:var(--panel);border-color:var(--rule);color:var(--ink)}
+html.dark .hint{border-left-color:var(--ink)}
+html.dark .scrubber-phase{background:var(--paper);border-color:var(--rule);color:var(--ink)}
+html.dark :is(button:hover,.link:hover){background:var(--panel);border-color:var(--ink);color:var(--ink)}
+html.dark :is(button.active,button.primary,.speed-group button.active,.loop-pill.on,.h-card.active){background:var(--ink);color:var(--paper);border-color:var(--ink)}
+html.dark .h-card.active .row span,html.dark .h-card.active .h-val{color:var(--paper)!important}
+html.dark .h-card.active .h-bar-bg{background:var(--muted);border-color:var(--paper)}
+html.dark .h-card.active .h-bar-fill{background:var(--paper)!important}
+html.dark :is(b,output,.scrubber-day){color:var(--ink)}
+html.dark :is(small,.sub,#extra,.scrubber-marks,.scrubber-marks button,h3){color:var(--muted)!important}
+html.dark .scrubber-marks button:hover{background:var(--paper);border-color:var(--rule);color:var(--ink)!important}
+html.dark .scrubber-marks button.near{background:var(--ink);color:var(--paper)!important;border-color:var(--ink)}
+html.dark .stage{background:var(--stage);border-color:var(--rule)}
+html.dark .loop-pill{background:var(--paper);border-color:var(--rule);color:var(--ink)}
+html.dark .speed-group{border-color:var(--rule);background:var(--paper)}
+html.dark .speed-group button{background:transparent;border-color:var(--rule);color:var(--ink)}
+html.dark .h-bar-bg{background:var(--stage);border-color:var(--rule)}
+html.dark :is(.legend,header){border-color:var(--rule)}
+html.dark .view button{background:transparent;border-color:transparent;color:var(--ink)}
+html.dark .view button:hover{background:var(--panel)}
 html.dark input[type=range]{background:transparent!important;border-color:transparent!important}
-html.dark details a{color:var(--accent)!important}
+html.dark details a{color:var(--ink)!important}
 </style>
 </head>
-<body style="--c:#8353a4">
+<body>
 <main>
 <header><a href="index.html">🌿 HinHin 生物學　<small>/　模擬器　/　E1 調節與控制</small></a><a class="tag" href="index.html">返回模擬器</a></header>
 <nav>
@@ -181,7 +194,7 @@ html.dark details a{color:var(--accent)!important}
       <div><small>調控</small><b id="statFeedback">卵泡發育</b></div>
       <div><small id="statFocusName">雌激素</small><b id="statFocusVal">12</b></div>
     </div>
-    <div id="extra" style="padding:0 18px 16px;font-size:13px;color:#496965"></div>
+    <div id="extra" style="padding:0 18px 16px;font-size:13px;color:var(--muted)"></div>
   </section>
 
   <aside>
@@ -234,7 +247,7 @@ html.dark details a{color:var(--accent)!important}
 <details>
   <summary>模型假設與延伸閱讀</summary>
   <p>以 28 天週期示範，實際週期及排卵日因人而異。各激素獨立標準化，不能直接比較絕對濃度。妊娠情境延伸至第 42 天。IVF 只說明激素作用，不代表治療時間表。數據僅供生物學教學，不作個人健康預測。</p>
-  <a style="color:#8353a4;text-decoration:underline" href="https://openstax.org/books/anatomy-and-physiology-2e/pages/27-2-anatomy-and-physiology-of-the-female-reproductive-system">OpenStax · 月經週期與激素調節 ↗</a>　<a style="color:#8353a4;text-decoration:underline" href="https://pressbooks-dev.oer.hawaii.edu/biology/chapter/hormonal-control-of-human-reproduction/">解剖圖參考 · University of Hawaiʻi ↗</a>
+  <a style="color:var(--ink);text-decoration:underline" href="https://openstax.org/books/anatomy-and-physiology-2e/pages/27-2-anatomy-and-physiology-of-the-female-reproductive-system">OpenStax · 月經週期與激素調節 ↗</a>　<a style="color:var(--ink);text-decoration:underline" href="https://pressbooks-dev.oer.hawaii.edu/biology/chapter/hormonal-control-of-human-reproduction/">解剖圖參考 · University of Hawaiʻi ↗</a>
 </details>
 
 <div class="row foot">
@@ -256,6 +269,10 @@ html.dark details a{color:var(--accent)!important}
   const KEY_DAYS_28 = [1, 5, 12, 13.5, 14, 21, 28];
   const KEY_DAYS_42 = [1, 5, 12, 13.5, 14, 21, 28, 35, 42];
   const HORMONE_NAMES = ['FSH', 'LH', '雌激素', '孕酮', 'hCG'];
+  const HORMONE_DASHES = [[9, 4], [], [9, 3, 2, 3], [4, 3], [2, 3]];
+  const HORMONE_CSS_STYLE = ['dashed', 'solid', 'double', 'dashed', 'dotted'];
+  const FONT_SANS = '"Public Sans","Noto Sans TC","PingFang HK","PingFang TC",system-ui,sans-serif';
+  const FONT_MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
   const QUIZ_ANSWER = 1;
   const QUIZ_EXPLAIN = '排卵前持續偏高的雌激素產生正反饋，引起 LH 高峰，促使成熟格拉夫卵泡破裂並排出次級卵母細胞。';
 
@@ -327,85 +344,85 @@ html.dark details a{color:var(--accent)!important}
   function getPalette(dark) {
     if (dark) {
       return {
-        bg0: '#13202c',
-        bg1: '#0c151e',
-        dot: 'rgba(170, 204, 224, 0.08)',
-        card: '#162432',
-        cardSoft: 'rgba(20, 34, 47, 0.86)',
-        border: '#2d4454',
-        ink: '#edf5f8',
-        muted: '#9ab1be',
-        accent: '#c79cf0',
-        pillBg: 'rgba(16, 28, 39, 0.92)',
-        pillBorder: 'rgba(164, 198, 218, 0.28)',
-        lensBg: '#192a38',
-        lensRing: '#3e5c70',
-        grid: 'rgba(168, 200, 218, 0.14)',
-        hormones: ['#5eb5f7', '#ff6987', '#35d6ad', '#c592f8', '#f7b44c'],
+        bg0: '#1c1d1a',
+        bg1: '#1c1d1a',
+        dot: 'rgba(206, 205, 197, 0.08)',
+        card: '#20211e',
+        cardSoft: '#20211e',
+        border: '#696a63',
+        ink: '#f5f3ea',
+        muted: '#cecdc5',
+        accent: '#f5f3ea',
+        pillBg: '#20211e',
+        pillBorder: '#f5f3ea',
+        lensBg: '#20211e',
+        lensRing: '#f5f3ea',
+        grid: '#696a63',
+        hormones: ['#7fb2cf', '#e07a6f', '#7ec49a', '#f5f3ea', '#deb35b'],
         phaseTint: [
-          'rgba(244, 63, 94, 0.12)',
-          'rgba(56, 189, 248, 0.09)',
-          'rgba(251, 191, 36, 0.16)',
-          'rgba(168, 85, 247, 0.11)',
-          'rgba(52, 211, 153, 0.12)'
+          'rgba(224, 122, 111, 0.10)',
+          'rgba(127, 178, 207, 0.08)',
+          'rgba(222, 179, 91, 0.14)',
+          'rgba(245, 243, 234, 0.06)',
+          'rgba(126, 196, 154, 0.10)'
         ],
-        shadow: 'rgba(0, 0, 0, 0.44)',
-        uterusEdge: '#d96b85',
-        myoLight: '#b9536d',
-        myoMid: '#8a354d',
-        myoDeep: '#5d1f33',
-        cavityBg: '#1f1622',
-        endoBase: '#9e2b4b',
-        endoLight: '#e35c7c',
-        endoRich: '#c63558',
-        tubeOuter: '#93304a',
-        tubeMid: '#cf5a73',
-        tubeHi: '#f4a4b2',
-        ovary0: '#e9c3a7',
-        ovary1: '#cf8c7c',
-        ovary2: '#9a5452',
-        ovaryEdge: '#d9988c'
+        shadow: 'transparent',
+        uterusEdge: '#f5f3ea',
+        myoLight: '#373832',
+        myoMid: '#373832',
+        myoDeep: '#2a2b26',
+        cavityBg: '#1c1d1a',
+        endoBase: '#e07a6f',
+        endoLight: '#4a312e',
+        endoRich: '#3a2624',
+        tubeOuter: '#f5f3ea',
+        tubeMid: '#373832',
+        tubeHi: '#2a2b26',
+        ovary0: '#373832',
+        ovary1: '#373832',
+        ovary2: '#2a2b26',
+        ovaryEdge: '#f5f3ea'
       };
     }
     return {
-      bg0: '#fdfcfe',
-      bg1: '#f2edf8',
-      dot: 'rgba(122, 86, 152, 0.085)',
-      card: '#ffffff',
-      cardSoft: 'rgba(255, 255, 255, 0.88)',
-      border: '#dfd4ea',
-      ink: '#222134',
-      muted: '#5d5973',
-      accent: '#8353a4',
-      pillBg: 'rgba(255, 255, 255, 0.94)',
-      pillBorder: 'rgba(131, 83, 164, 0.24)',
-      lensBg: '#fffdfb',
-      lensRing: '#e2d2df',
-      grid: 'rgba(100, 116, 139, 0.17)',
-      hormones: ['#2176b8', '#d63653', '#0e8a6d', '#8249b5', '#c97812'],
+      bg0: '#f5f3ea',
+      bg1: '#f5f3ea',
+      dot: 'rgba(32, 33, 30, 0.08)',
+      card: '#f5f3ea',
+      cardSoft: '#efede3',
+      border: '#bab9b0',
+      ink: '#20211e',
+      muted: '#555750',
+      accent: '#20211e',
+      pillBg: '#f5f3ea',
+      pillBorder: '#20211e',
+      lensBg: '#f5f3ea',
+      lensRing: '#20211e',
+      grid: '#bab9b0',
+      hormones: ['#2b5c78', '#b5453a', '#356e4d', '#20211e', '#9a6b16'],
       phaseTint: [
-        'rgba(244, 63, 94, 0.09)',
-        'rgba(14, 165, 233, 0.07)',
-        'rgba(245, 158, 11, 0.14)',
-        'rgba(139, 92, 246, 0.08)',
-        'rgba(16, 185, 129, 0.10)'
+        'rgba(181, 69, 58, 0.09)',
+        'rgba(43, 92, 120, 0.07)',
+        'rgba(154, 107, 22, 0.12)',
+        'rgba(32, 33, 30, 0.05)',
+        'rgba(53, 110, 77, 0.09)'
       ],
-      shadow: 'rgba(92, 42, 74, 0.14)',
-      uterusEdge: '#9b3552',
-      myoLight: '#f8b9b2',
-      myoMid: '#df787b',
-      myoDeep: '#ad3e5b',
-      cavityBg: '#fff5e6',
-      endoBase: '#9d2547',
-      endoLight: '#f2788b',
-      endoRich: '#cf3457',
-      tubeOuter: '#9e2e49',
-      tubeMid: '#dc6577',
-      tubeHi: '#ffbabf',
-      ovary0: '#ffedd6',
-      ovary1: '#f4b997',
-      ovary2: '#cc6f68',
-      ovaryEdge: '#b5675c'
+      shadow: 'transparent',
+      uterusEdge: '#20211e',
+      myoLight: '#dedcd0',
+      myoMid: '#dedcd0',
+      myoDeep: '#cbc8ba',
+      cavityBg: '#f5f3ea',
+      endoBase: '#b5453a',
+      endoLight: '#ead7d3',
+      endoRich: '#dfc5bf',
+      tubeOuter: '#20211e',
+      tubeMid: '#dedcd0',
+      tubeHi: '#efede3',
+      ovary0: '#ece9de',
+      ovary1: '#dedcd0',
+      ovary2: '#cbc8ba',
+      ovaryEdge: '#20211e'
     };
   }
 
@@ -537,25 +554,20 @@ html.dark details a{color:var(--accent)!important}
     return { phase, feedback, badge, ov, preg };
   }
 
-  // Drawing primitives
-  function rrect(x, y, w, h, r) {
-    const rad = Math.min(r, w / 2, h / 2);
+  // Drawing primitives (sharp 0px E-Ink engraving plate)
+  function rrect(x, y, w, h) {
     ctx.beginPath();
-    ctx.moveTo(x + rad, y);
-    ctx.arcTo(x + w, y, x + w, y + h, rad);
-    ctx.arcTo(x + w, y + h, x, y + h, rad);
-    ctx.arcTo(x, y + h, x, y, rad);
-    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.rect(x, y, w, h);
     ctx.closePath();
   }
 
   function drawPill(x, y, text, color, P, opts = {}) {
     const fontSize = opts.size || 12.5;
-    const padX = opts.padX || 10;
+    const padX = opts.padX || 9;
     const h = opts.h || 24;
     const align = opts.align || 'center';
     ctx.save();
-    ctx.font = `700 ${fontSize}px system-ui,"PingFang HK","Noto Sans TC",sans-serif`;
+    ctx.font = `700 ${fontSize}px ${FONT_SANS}`;
     const tw = ctx.measureText(text).width;
     const w = tw + padX * 2 + (opts.dot ? 12 : 0);
     let rx = x - w / 2;
@@ -563,23 +575,20 @@ html.dark details a{color:var(--accent)!important}
     if (align === 'right') rx = x - w;
     const ry = y - h / 2;
 
-    ctx.shadowColor = P.shadow;
-    ctx.shadowBlur = 8;
-    ctx.shadowOffsetY = 2;
-    rrect(rx, ry, w, h, opts.radius || h / 2);
     ctx.fillStyle = opts.bg || P.pillBg;
-    ctx.fill();
-    ctx.shadowColor = 'transparent';
-    ctx.lineWidth = 1.2;
+    ctx.fillRect(rx, ry, w, h);
+    ctx.lineWidth = 1;
     ctx.strokeStyle = opts.border || P.pillBorder;
-    ctx.stroke();
+    ctx.strokeRect(rx, ry, w, h);
+    if (color && color !== P.ink) {
+      ctx.fillStyle = color;
+      ctx.fillRect(rx, ry, 3, h);
+    }
 
     let tx = rx + padX;
     if (opts.dot) {
-      ctx.beginPath();
-      ctx.arc(rx + padX + 3, y, 4, 0, Math.PI * 2);
-      ctx.fillStyle = color;
-      ctx.fill();
+      ctx.fillStyle = color || P.ink;
+      ctx.fillRect(rx + padX, y - 3.5, 7, 7);
       tx += 12;
     }
     ctx.fillStyle = color || P.ink;
@@ -593,14 +602,13 @@ html.dark details a{color:var(--accent)!important}
   function drawCallout(ax, ay, lx, ly, text, color, P, align = 'left') {
     if (!state.showLabels) return;
     ctx.save();
-    ctx.font = '700 12px system-ui,"PingFang HK","Noto Sans TC",sans-serif';
+    ctx.font = `700 12px ${FONT_SANS}`;
     const tw = ctx.measureText(text).width;
     const pw = tw + 18;
-    const ph = 23;
+    const ph = 22;
     const rx = align === 'left' ? lx : align === 'right' ? lx - pw : lx - pw / 2;
     const withinX = ax >= rx + 6 && ax <= rx + pw - 6;
 
-    // Leader halo + stroke
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -613,53 +621,48 @@ html.dark details a{color:var(--accent)!important}
       ctx.lineTo(elbowX, ly);
       ctx.lineTo(edgeX, ly);
     }
-    ctx.strokeStyle = isDark ? 'rgba(12,21,30,0.88)' : 'rgba(255,255,255,0.92)';
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = P.bg0;
+    ctx.lineWidth = 3.2;
     ctx.stroke();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.45;
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 1.1;
     ctx.stroke();
 
-    // Anchor dot
     ctx.beginPath();
-    ctx.arc(ax, ay, 3.6, 0, Math.PI * 2);
+    ctx.arc(ax, ay, 3.2, 0, Math.PI * 2);
     ctx.fillStyle = color;
     ctx.fill();
-    ctx.lineWidth = 1.6;
-    ctx.strokeStyle = isDark ? '#111d28' : '#ffffff';
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = P.bg0;
     ctx.stroke();
 
-    // Pill
-    rrect(rx, ly - ph / 2, pw, ph, 8);
     ctx.fillStyle = P.pillBg;
-    ctx.fill();
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = color;
-    ctx.globalAlpha = 0.55;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
+    ctx.fillRect(rx, ly - ph / 2, pw, ph);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = P.ink;
+    ctx.strokeRect(rx, ly - ph / 2, pw, ph);
+    ctx.fillStyle = color;
+    ctx.fillRect(rx, ly - ph / 2, 3, ph);
 
     ctx.fillStyle = color;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, rx + pw / 2, ly + 0.5);
+    ctx.fillText(text, rx + pw / 2 + 1, ly + 0.5);
     ctx.restore();
   }
 
   function drawBackdrop(P) {
-    const g = ctx.createRadialGradient(W * 0.48, H * 0.36, 40, W * 0.5, H * 0.5, 560);
-    g.addColorStop(0, P.bg0);
-    g.addColorStop(1, P.bg1);
-    ctx.fillStyle = g;
+    ctx.fillStyle = P.bg0;
     ctx.fillRect(0, 0, W, H);
-
-    // Subtle scientific micro-dot pattern
     ctx.fillStyle = P.dot;
-    for (let y = 14; y < H; y += 22) {
-      for (let x = 14; x < W; x += 22) {
-        ctx.fillRect(x, y, 1.5, 1.5);
+    for (let y = 16; y < H; y += 22) {
+      for (let x = 16; x < W; x += 22) {
+        ctx.fillRect(x, y, 1.2, 1.2);
       }
     }
+    ctx.strokeStyle = P.border;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(4, 4, W - 8, H - 8);
   }
 
   // Evaluate cubic Bezier point
@@ -767,20 +770,12 @@ html.dark details a{color:var(--accent)!important}
     ctx.save();
     ctx.translate(154, 204);
     ctx.rotate(-0.28);
-    ctx.shadowColor = P.shadow;
-    ctx.shadowBlur = 10;
-    ctx.shadowOffsetY = 4;
 
-    const og = ctx.createRadialGradient(-9, -6, 3, 0, 0, 34);
-    og.addColorStop(0, P.ovary0);
-    og.addColorStop(0.62, P.ovary1);
-    og.addColorStop(1, P.ovary2);
     ctx.beginPath();
     ctx.ellipse(0, 0, 30, 18.5, 0, 0, Math.PI * 2);
-    ctx.fillStyle = og;
+    ctx.fillStyle = P.ovary1;
     ctx.fill();
-    ctx.shadowColor = 'transparent';
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 1.6;
     ctx.strokeStyle = P.ovaryEdge;
     ctx.stroke();
 
@@ -832,18 +827,12 @@ html.dark details a{color:var(--accent)!important}
       ctx.closePath();
     };
 
-    ctx.shadowColor = P.shadow;
-    ctx.shadowBlur = 18;
-    ctx.shadowOffsetY = 6;
-    const myoGrad = ctx.createRadialGradient(ux - 18, 124, 16, ux, 200, 170);
-    myoGrad.addColorStop(0, P.myoLight);
-    myoGrad.addColorStop(0.58, P.myoMid);
-    myoGrad.addColorStop(1, P.myoDeep);
+    ctx.save();
+    const myoGrad = P.myoMid;
     drawMyoPath();
     ctx.fillStyle = myoGrad;
     ctx.fill();
-    ctx.shadowColor = 'transparent';
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.0;
     ctx.strokeStyle = P.uterusEdge;
     ctx.stroke();
 
@@ -851,8 +840,8 @@ html.dark details a{color:var(--accent)!important}
     ctx.save();
     drawMyoPath();
     ctx.clip();
-    ctx.strokeStyle = isDark ? 'rgba(255,220,224,0.12)' : 'rgba(255,244,230,0.34)';
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = isDark ? 'rgba(245,243,234,0.10)' : 'rgba(32,33,30,0.09)';
+    ctx.lineWidth = 1;
     for (let i = 0; i < 7; i++) {
       const o = i * 5.2;
       ctx.beginPath();
@@ -1311,17 +1300,13 @@ html.dark details a{color:var(--accent)!important}
     ctx.setLineDash([]);
     ctx.restore();
 
-    // Loupe frame shadow & background disc
+    // Loupe frame & background disc
     ctx.save();
-    ctx.shadowColor = P.shadow;
-    ctx.shadowBlur = 22;
-    ctx.shadowOffsetY = 7;
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.fillStyle = P.lensBg;
     ctx.fill();
-    ctx.shadowColor = 'transparent';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2.2;
     ctx.strokeStyle = P.lensRing;
     ctx.stroke();
 
@@ -1330,11 +1315,7 @@ html.dark details a{color:var(--accent)!important}
     ctx.arc(cx, cy, R - 4, 0, Math.PI * 2);
     ctx.clip();
 
-    // Subtle radial background inside lens
-    const lbg = ctx.createRadialGradient(cx - 24, cy - 28, 12, cx, cy, R);
-    lbg.addColorStop(0, isDark ? '#1e3242' : '#fffaf7');
-    lbg.addColorStop(1, isDark ? '#12202c' : '#f4ece8');
-    ctx.fillStyle = lbg;
+    ctx.fillStyle = isDark ? '#20211e' : '#efede3';
     ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
 
     // Ovarian cross-section parenchyma (rotated rounded almond)
@@ -1348,14 +1329,11 @@ html.dark details a{color:var(--accent)!important}
       ctx.restore();
     };
 
-    const stg = ctx.createRadialGradient(cx - 28, cy - 18, 16, cx, cy + 12, 114);
-    stg.addColorStop(0, P.ovary0);
-    stg.addColorStop(0.62, P.ovary1);
-    stg.addColorStop(1, P.ovary2);
+    // Ovarian cross-section parenchyma (monochrome archival tone)
+    ctx.fillStyle = P.ovary1;
     drawOvaryBody();
-    ctx.fillStyle = stg;
     ctx.fill();
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 1.8;
     ctx.strokeStyle = P.ovaryEdge;
     ctx.stroke();
 
@@ -1750,22 +1728,21 @@ html.dark details a{color:var(--accent)!important}
       }
     }
 
-    // Glossy optical lens rim highlight
+    // Clear flat rim stroke (replaces glossy lens specular arc)
+    ctx.strokeStyle = P.border;
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(cx - 8, cy - 8, R - 10, -2.55, -1.65);
-    ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.68)';
-    ctx.lineWidth = 5;
-    ctx.lineCap = 'round';
+    ctx.arc(cx, cy, R - 5, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.restore(); // end lens clip
 
-    // Outer subtle colored ring on loupe
+    // Outer engraved ring on loupe
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.lineWidth = 2.4;
-    ctx.strokeStyle = isDark ? 'rgba(199, 156, 240, 0.45)' : 'rgba(131, 83, 164, 0.34)';
+    ctx.lineWidth = 2.0;
+    ctx.strokeStyle = P.ink;
     ctx.stroke();
     ctx.restore();
 
@@ -2149,37 +2126,44 @@ html.dark details a{color:var(--accent)!important}
       ctx.fillText(String(tick), PLOT_L - 6, gy);
     }
 
-    // Inline legend strip at top of Tier 2
+    // Inline legend strip at top of Tier 2 (shows exact dash pattern for greyscale readability)
     if (state.showLabels) {
       let lx = PLOT_L + 10;
       const ly = t2Y + 12;
       for (let k = 0; k < 5; k++) {
         const col = P.hormones[k];
         const focused = k === state.focus;
+        ctx.save();
         ctx.beginPath();
-        ctx.arc(lx + 4, ly, focused ? 4.5 : 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = col;
-        ctx.fill();
-        ctx.font = `${focused ? '700' : '600'} 11px system-ui,"PingFang HK","Noto Sans TC",sans-serif`;
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(lx + 18, ly);
+        ctx.setLineDash(HORMONE_DASHES[k]);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = focused ? 3.0 : 2.0;
+        ctx.stroke();
+        ctx.restore();
+        ctx.font = `${focused ? '700' : '600'} 11px ${FONT_SANS}`;
         ctx.fillStyle = focused ? col : P.muted;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(HORMONE_NAMES[k], lx + 12, ly + 0.5);
-        lx += ctx.measureText(HORMONE_NAMES[k]).width + 26;
+        ctx.fillText(HORMONE_NAMES[k], lx + 23, ly + 0.5);
+        lx += ctx.measureText(HORMONE_NAMES[k]).width + 36;
       }
     }
 
-    // Draw smooth anti-aliased curves (non-focused first, focused on top)
+    // Draw smooth E-Ink curves with DISTINCT dash patterns + stroke widths (zero neon glow)
     const order = [0, 1, 2, 3, 4].filter(k => k !== state.focus).concat([state.focus]);
     const stepDay = total / 240;
 
-    rrect(PLOT_L, t2Y, PLOT_W, t2H, 10);
+    rrect(PLOT_L, t2Y, PLOT_W, t2H);
     ctx.clip();
 
     for (const k of order) {
       const col = P.hormones[k];
       const focused = k === state.focus;
+      const dash = HORMONE_DASHES[k];
 
+      ctx.save();
       ctx.beginPath();
       for (let dd = 1; dd <= total + 1.001; dd += stepDay) {
         const px = dayToX(Math.min(dd, total + 1));
@@ -2189,20 +2173,16 @@ html.dark details a{color:var(--accent)!important}
       }
 
       if (focused) {
-        // Soft area fill under focused hormone
+        // Subtle flat archival wash under focused curve
         ctx.save();
         ctx.lineTo(dayToX(total + 1), hBot);
         ctx.lineTo(dayToX(1), hBot);
         ctx.closePath();
-        const ag = ctx.createLinearGradient(0, hTop, 0, hBot);
-        ag.addColorStop(0, col);
-        ag.addColorStop(1, 'transparent');
-        ctx.globalAlpha = isDark ? 0.22 : 0.14;
-        ctx.fillStyle = ag;
+        ctx.globalAlpha = isDark ? 0.14 : 0.10;
+        ctx.fillStyle = col;
         ctx.fill();
         ctx.restore();
 
-        // Redraw line stroke crisp on top
         ctx.beginPath();
         for (let dd = 1; dd <= total + 1.001; dd += stepDay) {
           const px = dayToX(Math.min(dd, total + 1));
@@ -2210,19 +2190,18 @@ html.dark details a{color:var(--accent)!important}
           if (dd === 1) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
-        ctx.shadowColor = col;
-        ctx.shadowBlur = isDark ? 10 : 6;
+        ctx.setLineDash(dash);
         ctx.strokeStyle = col;
-        ctx.lineWidth = 3.2;
+        ctx.lineWidth = 3.1;
         ctx.stroke();
-        ctx.shadowColor = 'transparent';
       } else {
+        ctx.setLineDash(dash);
         ctx.strokeStyle = col;
         ctx.lineWidth = 1.9;
         ctx.globalAlpha = 0.85;
         ctx.stroke();
-        ctx.globalAlpha = 1;
       }
+      ctx.restore();
     }
     ctx.restore();
 
@@ -2389,7 +2368,7 @@ html.dark details a{color:var(--accent)!important}
     ctx.fillStyle = P.accent;
     ctx.fill();
     ctx.lineWidth = 2;
-    ctx.strokeStyle = isDark ? '#0c151e' : '#ffffff';
+    ctx.strokeStyle = isDark ? '#1c1d1a' : '#f5f3ea';
     ctx.stroke();
 
     // Glowing dot on Tier 3 endometrium wave
@@ -2399,7 +2378,7 @@ html.dark details a{color:var(--accent)!important}
     ctx.fillStyle = isDark ? '#fda4af' : '#be123c';
     ctx.fill();
     ctx.lineWidth = 1.8;
-    ctx.strokeStyle = isDark ? '#0c151e' : '#ffffff';
+    ctx.strokeStyle = isDark ? '#1c1d1a' : '#f5f3ea';
     ctx.stroke();
 
     // Glowing dots on all active hormone curves + collision-resolved numeric pills
@@ -2415,7 +2394,7 @@ html.dark details a{color:var(--accent)!important}
       ctx.fillStyle = col;
       ctx.fill();
       ctx.lineWidth = 1.8;
-      ctx.strokeStyle = isDark ? '#0c151e' : '#ffffff';
+      ctx.strokeStyle = isDark ? '#1c1d1a' : '#f5f3ea';
       ctx.stroke();
 
       // Show pill badges for curves with meaningful value or currently focused
@@ -2499,7 +2478,9 @@ html.dark details a{color:var(--accent)!important}
 
   function syncLegend() {
     const P = getPalette(isDark);
-    $('extra').innerHTML = `<div class="legend">${HORMONE_NAMES.map((v, i) => `<span><i style="background:${P.hormones[i]}"></i>${v}</span>`).join('')}</div>`;
+    const dashCss = ['dashed', 'solid', 'dashed', 'dashed', 'dotted'];
+    const labels = ['— — FSH', '━━ LH', '—·— 雌激素', '-- 孕酮', '··· hCG'];
+    $('extra').innerHTML = `<div class="legend">${HORMONE_NAMES.map((v, i) => `<span><i style="border-top:2.5px ${dashCss[i]} ${P.hormones[i]}"></i>${labels[i]}</span>`).join('')}</div>`;
     hCardRefs.forEach((ref, i) => {
       ref.name.style.color = P.hormones[i];
       ref.fill.style.background = P.hormones[i];

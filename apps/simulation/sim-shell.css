@@ -1,22 +1,43 @@
-/* Shared navigation bar, theme switch docking, and Hub light/dark contrast isolation.
+/* Shared E-Ink navigation bar, theme switch docking, and Hub styling.
+   Matches the homepage archival paper (#f5f3ea) / charcoal (#20211e) system strictly.
    Scoped strictly to apps/simulation/ so the main study app is unaffected. */
 :root {
   --hinhin-bar-h: 42px;
-  --sim-bar-bg: rgba(248, 251, 252, 0.96);
-  --sim-bar-ink: #13363d;
-  --sim-bar-muted: #3b5560;
-  --sim-bar-border: rgba(19, 54, 61, 0.14);
-  --sim-accent: #0f766e;
-  --sim-accent-soft: #e6f4f3;
+  --e-ink-paper: #f5f3ea;
+  --e-ink-stage: #efede3;
+  --e-ink-panel: #e6e4da;
+  --e-ink-text: #20211e;
+  --e-ink-muted: #555750;
+  --e-ink-rule: #bab9b0;
+  --e-ink-accent-red: #b5453a;
+  --e-ink-accent-blue: #2b5c78;
+  --e-ink-accent-green: #356e4d;
+  --e-ink-accent-ochre: #9a6b16;
+  --sim-bar-bg: #f5f3ea;
+  --sim-bar-ink: #20211e;
+  --sim-bar-muted: #555750;
+  --sim-bar-border: #bab9b0;
+  --sim-accent: #20211e;
+  --sim-accent-soft: #e6e4da;
 }
 
 html.dark {
-  --sim-bar-bg: rgba(12, 23, 30, 0.96);
-  --sim-bar-ink: #e8f4f5;
-  --sim-bar-muted: #d7eaef;
-  --sim-bar-border: rgba(148, 193, 204, 0.2);
-  --sim-accent: #5eead4;
-  --sim-accent-soft: rgba(45, 212, 191, 0.14);
+  --e-ink-paper: #20211e;
+  --e-ink-stage: #1a1b18;
+  --e-ink-panel: #32332e;
+  --e-ink-text: #f5f3ea;
+  --e-ink-muted: #cecdc5;
+  --e-ink-rule: #696a63;
+  --e-ink-accent-red: #e07a6f;
+  --e-ink-accent-blue: #7fb2cf;
+  --e-ink-accent-green: #7ec49a;
+  --e-ink-accent-ochre: #deb35b;
+  --sim-bar-bg: #20211e;
+  --sim-bar-ink: #f5f3ea;
+  --sim-bar-muted: #cecdc5;
+  --sim-bar-border: #696a63;
+  --sim-accent: #f5f3ea;
+  --sim-accent-soft: #32332e;
 }
 
 /* Push document flow down when fixed top sim bar is active */
@@ -41,7 +62,7 @@ html.has-hinhin-sim-bar .vr-container {
   height: calc(100vh - var(--hinhin-bar-h)) !important;
 }
 
-/* Fixed slim navigation bar */
+/* Fixed slim E-Ink navigation bar */
 #hinhin-sim-bar {
   position: fixed;
   top: 0;
@@ -57,10 +78,11 @@ html.has-hinhin-sim-bar .vr-container {
   background: var(--sim-bar-bg) !important;
   color: var(--sim-bar-ink) !important;
   border-bottom: 1px solid var(--sim-bar-border) !important;
-  backdrop-filter: blur(14px) saturate(1.3);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
-  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  font-family: "Public Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   font-size: 13px;
   line-height: 1;
   box-sizing: border-box;
@@ -73,22 +95,22 @@ html.has-hinhin-sim-bar .vr-container {
   height: 34px;
   min-height: 34px;
   padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--sim-bar-border);
-  background: var(--sim-accent-soft);
-  color: var(--sim-accent);
+  border-radius: 0 !important;
+  border: 1px solid var(--sim-bar-border) !important;
+  background: var(--sim-bar-bg) !important;
+  color: var(--sim-bar-ink) !important;
   font-weight: 700;
   font-size: 12.5px;
   text-decoration: none;
   white-space: nowrap;
-  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  box-shadow: none !important;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 
 #hinhin-sim-bar .hinhin-back-link:hover {
-  transform: translateY(-0.5px);
-  border-color: var(--sim-accent);
-  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.18);
-  filter: brightness(0.98);
+  background: var(--sim-bar-ink) !important;
+  color: var(--sim-bar-bg) !important;
+  border-color: var(--sim-bar-ink) !important;
 }
 
 #hinhin-sim-bar .hinhin-bar-brand {
@@ -96,7 +118,7 @@ html.has-hinhin-sim-bar .vr-container {
   background: transparent !important;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -124,20 +146,24 @@ html:root body:not(:has(.study-app,.flipped-app)):not(.lesson-reflection) .theme
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border-radius: 999px !important;
+  border-radius: 0 !important;
   border: 1px solid var(--sim-bar-border) !important;
-  background: var(--sim-accent-soft) !important;
-  color: var(--sim-accent) !important;
+  background: var(--sim-bar-bg) !important;
+  color: var(--sim-bar-ink) !important;
   font-size: 14px !important;
   line-height: 1 !important;
   cursor: pointer !important;
   box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   flex-shrink: 0 !important;
   z-index: auto !important;
 }
 
 html:root body:not(:has(.study-app,.flipped-app)):not(.lesson-reflection) .theme-switch.sim-theme-docked:hover {
-  filter: brightness(0.94);
+  background: var(--sim-bar-ink) !important;
+  color: var(--sim-bar-bg) !important;
+  border-color: var(--sim-bar-ink) !important;
 }
 
 /* Keep E1 header tidy when theme switch sits beside .tag */
@@ -148,102 +174,84 @@ header .sim-header-actions {
   flex-shrink: 0;
 }
 
-/* Ensure floating theme-switch on Hub doesn't clash with ui-theme.css */
+/* Floating theme-switch on Hub — sharp 0px E-Ink button respecting safe-area insets */
 html:root body.simulation-library .theme-switch {
-  border-radius: 999px !important;
+  border-radius: 0 !important;
   border: 1px solid var(--sim-bar-border) !important;
   background: var(--sim-bar-bg) !important;
   color: var(--sim-bar-ink) !important;
   width: 40px !important;
   height: 40px !important;
+  min-height: 40px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   top: max(14px, env(safe-area-inset-top)) !important;
   right: max(14px, env(safe-area-inset-right)) !important;
 }
 
-/* Neutralize ui-theme.css:1468-1471 flattening rules on simulation Hub for crisp light/dark WCAG AA contrast */
-html:root:not(.dark) body.simulation-library {
-  background:
-    radial-gradient(ellipse 70% 50% at 10% 0%, rgba(15, 118, 110, 0.12) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 45% at 92% 8%, rgba(38, 84, 143, 0.10) 0%, transparent 55%),
-    linear-gradient(180deg, #f3f8f9 0%, #e9f2f4 100%) !important;
-  color: #142a30 !important;
+html:root body.simulation-library .theme-switch:hover {
+  background: var(--sim-bar-ink) !important;
+  color: var(--sim-bar-bg) !important;
+  border-color: var(--sim-bar-ink) !important;
 }
 
+/* Simulation Hub — pure E-Ink archival paper matching the homepage */
+html:root body.simulation-library,
+html:root:not(.dark) body.simulation-library,
 html:root.dark body.simulation-library {
-  background:
-    radial-gradient(ellipse 70% 50% at 12% 0%, rgba(20, 184, 166, 0.16) 0%, transparent 55%),
-    radial-gradient(ellipse 60% 45% at 95% 20%, rgba(56, 189, 248, 0.12) 0%, transparent 50%),
-    linear-gradient(180deg, #0b141b 0%, #0f1c24 100%) !important;
-  color: #ebf5f7 !important;
+  background: var(--e-ink-paper) !important;
+  background-image: none !important;
+  color: var(--e-ink-text) !important;
+  font-family: "Public Sans", "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
 }
 
-html:root:not(.dark) body.simulation-library h1 {
-  background: linear-gradient(90deg, #0f5f63, #0f766e, #1d4ed8) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  color: transparent !important;
-}
-
+html:root body.simulation-library h1,
+html:root:not(.dark) body.simulation-library h1,
 html:root.dark body.simulation-library h1 {
-  background: linear-gradient(90deg, #5eead4, #67e8f9, #93c5fd) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  color: transparent !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: var(--e-ink-text) !important;
+  letter-spacing: -0.025em;
 }
 
-html:root:not(.dark) body.simulation-library .glass-panel {
-  background: rgba(255, 255, 255, 0.90) !important;
-  border: 1px solid rgba(15, 65, 74, 0.13) !important;
-  border-radius: 18px !important;
-  color: #142a30 !important;
-  backdrop-filter: blur(14px) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(1.25) !important;
-  box-shadow: 0 6px 20px -6px rgba(15, 45, 58, 0.09), 0 1px 2px rgba(15, 45, 58, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease !important;
-}
-
+html:root body.simulation-library .glass-panel,
+html:root:not(.dark) body.simulation-library .glass-panel,
 html:root.dark body.simulation-library .glass-panel {
-  background: rgba(18, 33, 43, 0.90) !important;
-  border: 1px solid rgba(148, 193, 204, 0.20) !important;
-  border-radius: 18px !important;
-  color: #ebf5f7 !important;
-  backdrop-filter: blur(14px) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(1.25) !important;
-  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease !important;
+  background: var(--e-ink-paper) !important;
+  border: 1px solid var(--e-ink-rule) !important;
+  border-radius: 0 !important;
+  color: var(--e-ink-text) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
 }
 
-html:root:not(.dark) body.simulation-library .chapter-container > button:hover {
-  border-color: rgba(15, 118, 110, 0.35) !important;
-  box-shadow: 0 8px 22px -6px rgba(15, 118, 110, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+html:root body.simulation-library .chapter-container > button:hover {
+  background: var(--e-ink-panel) !important;
+  border-color: var(--e-ink-text) !important;
+  box-shadow: none !important;
 }
 
-html:root.dark body.simulation-library .chapter-container > button:hover {
-  background: rgba(24, 43, 55, 0.94) !important;
-  border-color: rgba(45, 212, 191, 0.42) !important;
-  box-shadow: 0 10px 26px -8px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(45, 212, 191, 0.16) !important;
+html:root body.simulation-library .chapter-container .menu-item-card {
+  background: var(--e-ink-paper) !important;
+  border: 1px solid var(--e-ink-rule) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
 }
 
-html:root:not(.dark) body.simulation-library .chapter-container .menu-item-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(15, 118, 110, 0.42) !important;
-  box-shadow: 0 12px 26px -8px rgba(15, 118, 110, 0.20), 0 0 0 2px rgba(16, 185, 129, 0.12) !important;
-}
-
-html:root.dark body.simulation-library .chapter-container .menu-item-card {
-  background: #162934 !important;
-  border-color: rgba(148, 193, 204, 0.22) !important;
-}
-
-html:root.dark body.simulation-library .chapter-container .menu-item-card:hover {
-  transform: translateY(-2px);
-  background: #1d3543 !important;
-  border-color: #2dd4bf !important;
-  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(45, 212, 191, 0.42), 0 0 18px -6px rgba(45, 212, 191, 0.35) !important;
+html:root body.simulation-library .chapter-container .menu-item-card:hover {
+  background: var(--e-ink-panel) !important;
+  border-color: var(--e-ink-text) !important;
+  border-inline-start: 3px solid var(--e-ink-text) !important;
+  transform: none !important;
+  box-shadow: none !important;
 }
 
 html:root body.simulation-library .chapter-container > button .chapter-count-pill {
@@ -252,92 +260,96 @@ html:root body.simulation-library .chapter-container > button .chapter-count-pil
   flex-shrink: 0;
   font-size: 0.72rem;
   font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-variant-numeric: tabular-nums;
-  padding: 2px 8px;
-  border-radius: 999px !important;
-  border: 1px solid rgba(15, 118, 110, 0.22);
-  background: #e6f4f3;
-  color: #0f5f59 !important;
+  padding: 2px 7px;
+  border-radius: 0 !important;
+  border: 1px solid var(--e-ink-rule);
+  background: var(--e-ink-panel);
+  color: var(--e-ink-text) !important;
   line-height: 1.3;
   white-space: nowrap;
 }
 
-html:root.dark body.simulation-library .chapter-container > button .chapter-count-pill {
-  border-color: rgba(94, 234, 212, 0.30);
-  background: rgba(45, 212, 191, 0.14);
-  color: #7ee3db !important;
+html:root body.simulation-library .sim-badge-pill,
+html:root body.simulation-library .chapter-container .w-2,
+html:root body.simulation-library .chapter-container .w-9,
+html:root body.simulation-library img.rounded-full {
+  border-radius: 0 !important;
 }
 
-html:root body.simulation-library .sim-badge-pill,
-html:root body.simulation-library .theme-switch,
-html:root body.simulation-library img.rounded-full {
-  border-radius: 999px !important;
+html:root body.simulation-library .chapter-container > button,
+html:root body.simulation-library .chapter-container > button :is(span:not(.chapter-count-pill), div, i),
+html:root body.simulation-library .chapter-container .menu-item-card [class*="text-"] {
+  color: var(--e-ink-text) !important;
+}
+
+html:root body.simulation-library .chapter-container .menu-item-card p {
+  color: var(--e-ink-muted) !important;
 }
 
 html:root body.simulation-library .chapter-container .w-2 {
-  border-radius: 999px !important;
+  background: var(--e-ink-text) !important;
+  width: 6px !important;
+  height: 6px !important;
 }
 
 html:root body.simulation-library .chapter-container .w-9 {
-  border-radius: 12px !important;
+  background: var(--e-ink-panel) !important;
+  color: var(--e-ink-text) !important;
+  border: 1px solid var(--e-ink-rule) !important;
 }
 
-html:root:not(.dark) body.simulation-library .chapter-container > button,
-html:root:not(.dark) body.simulation-library .chapter-container > button :is(span:not(.chapter-count-pill), div, i) {
-  color: #13313a !important;
+html:root body.simulation-library .sim-badge-pill {
+  background: var(--e-ink-panel) !important;
+  color: var(--e-ink-text) !important;
+  border: 1px solid var(--e-ink-rule) !important;
 }
 
-html:root.dark body.simulation-library .chapter-container > button,
-html:root.dark body.simulation-library .chapter-container > button :is(span:not(.chapter-count-pill), div, i) {
-  color: #ecf6f8 !important;
+html:root body.simulation-library a[href="../../index.html"] {
+  border-radius: 0 !important;
+  border: 1px solid var(--e-ink-rule) !important;
+  background: var(--e-ink-paper) !important;
+  color: var(--e-ink-text) !important;
+  box-shadow: none !important;
+  text-decoration: none;
 }
 
-html:root:not(.dark) body.simulation-library .chapter-container .menu-item-card [class*="text-"] {
-  color: #0f4c5c !important;
+html:root body.simulation-library a[href="../../index.html"]:hover {
+  background: var(--e-ink-text) !important;
+  color: var(--e-ink-paper) !important;
+  border-color: var(--e-ink-text) !important;
 }
 
-html:root.dark body.simulation-library .chapter-container .menu-item-card [class*="text-"] {
-  color: #7ee3db !important;
+/* Global sharp E-Ink paper geometry & monochrome control reset across all 35 standalone simulators */
+html:root:not(.dark) body:not(.study-app):not(.flipped-app):not(.simulation-library):not(.lesson-reflection) {
+  background-color: #f5f3ea !important;
+  background-image: none !important;
+  color: #20211e !important;
 }
 
-html:root:not(.dark) body.simulation-library .chapter-container .menu-item-card p {
-  color: #465d6b !important;
+html:root.dark body:not(.study-app):not(.flipped-app):not(.simulation-library):not(.lesson-reflection) {
+  background-color: #20211e !important;
+  background-image: none !important;
+  color: #f5f3ea !important;
 }
 
-html:root.dark body.simulation-library .chapter-container .menu-item-card p {
-  color: #b7ccd4 !important;
+html:root body:not(.study-app):not(.flipped-app):not(.lesson-reflection) {
+  font-family: "Public Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  accent-color: var(--e-ink-text);
 }
 
-html:root:not(.dark) body.simulation-library .chapter-container .w-2 {
-  background: #0f766e !important;
+html:root body:not(.study-app):not(.flipped-app):not(.lesson-reflection)
+  :is(button, select, input, textarea, summary, .card, .panel, .ctrl-card, .chart-card, .stat, .stat-card, .stat-tile, .stat-block, .hud-card, .status-card, .modal-card, .glass-panel, .tool, .tag, .badge, .pill, .scene-selector, .theme-selector-panel, .scene-name, .vr-hud, #hud, #info, #infoCard, #panel, #card, #index, #pathwayBar, #topbar, #control-panel, #sidebar, header, nav, aside, details) {
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
-html:root.dark body.simulation-library .chapter-container .w-2 {
-  background: #2dd4bf !important;
-}
-
-html:root:not(.dark) body.simulation-library .chapter-container .w-9 {
-  background: #e6f4f3 !important;
-  color: #0f766e !important;
-  border-color: rgba(15, 118, 110, 0.24) !important;
-}
-
-html:root.dark body.simulation-library .chapter-container .w-9 {
-  background: rgba(45, 212, 191, 0.16) !important;
-  color: #5eead4 !important;
-  border-color: rgba(94, 234, 212, 0.35) !important;
-}
-
-html:root:not(.dark) body.simulation-library .sim-badge-pill {
-  background: #e6f4f3 !important;
-  color: #0f5f59 !important;
-  border-color: rgba(15, 118, 110, 0.28) !important;
-}
-
-html:root.dark body.simulation-library .sim-badge-pill {
-  background: rgba(45, 212, 191, 0.14) !important;
-  color: #7ee3db !important;
-  border-color: rgba(94, 234, 212, 0.32) !important;
+html:root body:not(.study-app):not(.flipped-app):not(.lesson-reflection)
+  :is(button, select, textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), .card, .panel, .ctrl-card, .chart-card, .stat, .stat-card, .stat-tile, .stat-block, .hud-card, .status-card, .modal-card, .glass-panel, .tool, .tag, .badge, .pill, .scene-selector, .theme-selector-panel, .scene-name, .vr-hud, #hud, #info, #infoCard, #panel, #card, #index, #pathwayBar, #control-panel, details) {
+  border-radius: 0 !important;
 }
 
 @media (max-width: 520px) {

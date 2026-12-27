@@ -6,42 +6,51 @@
   <title>血糖調節挑戰 — HinHin Biology</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    /* ── DESIGN TOKENS ── */
+    /* ── E-INK DESIGN TOKENS ── */
     :root {
-      --bg-app:        #f0f3f8;
-      --bg-panel:      #ffffff;
-      --bg-inset:      #f7f9fc;
-      --bg-screen:     #111622;   /* instrument display surround */
-      --text-primary:  #1a2332;
-      --text-secondary:#4a5a70;
-      --text-muted:    #506379;
-      --border:        #d4dbe6;
-      --border-light:  #e8edf4;
-      --cyan:          #1565c0;
-      --cyan-hover:    #0d47a1;
-      --danger:        #b71c1c;
-      --danger-mid:    #c62828;
-      --success:       #1b5e20;
-      --success-mid:   #2e7d32;
-      --warning:       #bf360c;
-      --warning-mid:   #e65100;
-      --violet:        #4527a0;
-      --radius:        5px;
-      --radius-sm:     4px;
-      --font-ui:       'IBM Plex Sans', system-ui, -apple-system, sans-serif;
-      --font-mono:     'IBM Plex Mono', 'Fira Code', 'Courier New', monospace;
+      --bg-app:        #f5f3ea;
+      --bg-panel:      #f5f3ea;
+      --bg-inset:      #e6e4da;
+      --bg-screen:     #efede3;
+      --text-primary:  #20211e;
+      --text-secondary:#555750;
+      --text-muted:    #555750;
+      --border:        #bab9b0;
+      --border-light:  #dedcd0;
+      --cyan:          #2b5c78;
+      --cyan-hover:    #1f445a;
+      --danger:        #b5453a;
+      --danger-mid:    #b5453a;
+      --success:       #356e4d;
+      --success-mid:   #356e4d;
+      --warning:       #9a6b16;
+      --warning-mid:   #9a6b16;
+      --violet:        #2b5c78;
+      --radius:        0px;
+      --radius-sm:     0px;
+      --font-ui:       'Public Sans', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      --font-mono:     ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
     }
     html.dark {
-      --bg-app:        #0c151c;
-      --bg-panel:      #14232c;
-      --bg-inset:      #1a2c36;
-      --text-primary:  #edf6f7;
-      --text-secondary:#b6cbd2;
-      --text-muted:    #9eb6be;
-      --border:        #2b414b;
-      --border-light:  #20343e;
+      --bg-app:        #20211e;
+      --bg-panel:      #20211e;
+      --bg-inset:      #32332e;
+      --bg-screen:     #1c1d1a;
+      --text-primary:  #f5f3ea;
+      --text-secondary:#cecdc5;
+      --text-muted:    #cecdc5;
+      --border:        #696a63;
+      --border-light:  #373832;
+      --cyan:          #7fb2cf;
+      --cyan-hover:    #7fb2cf;
+      --danger:        #e07a6f;
+      --danger-mid:    #e07a6f;
+      --success:       #7ec49a;
+      --success-mid:   #7ec49a;
+      --warning:       #deb35b;
+      --warning-mid:   #deb35b;
     }
 
     /* ── RESET ── */
@@ -49,6 +58,7 @@
     html, body {
       height: 100%; margin: 0; padding: 0;
       font-family: var(--font-ui);
+      font-variant-numeric: tabular-nums;
       background-color: var(--bg-app);
       color: var(--text-primary);
       overflow: hidden;
@@ -57,7 +67,7 @@
     /* ── LAYOUT ── */
     .container { display: flex; flex-direction: row; height: 100%; width: 100%; }
 
-    /* Chart area = instrument display (dark) */
+    /* Chart area = archival E-Ink clinical plot stage */
     .chart-area {
       flex: 1;
       display: flex; flex-direction: column; justify-content: center; align-items: center;
@@ -68,39 +78,39 @@
 
     .chart-title {
       font-family: var(--font-mono);
-      color: #5a6a85;
-      font-size: 12px; font-weight: 600;
+      color: var(--text-muted);
+      font-size: 12px; font-weight: 700;
       margin-bottom: 12px;
-      letter-spacing: 3px; text-transform: uppercase;
+      letter-spacing: 2.5px; text-transform: uppercase;
     }
 
     .chart-container { width: 100%; max-width: 920px; height: 430px; position: relative; }
 
     canvas#smoothie-chart {
       display: block; width: 100%; height: 100%;
-      background: #0e111a;
-      border-radius: var(--radius);
-      border: 1px solid rgba(255,255,255,0.07);
+      background: var(--bg-app);
+      border-radius: 0;
+      border: 1px solid var(--border);
     }
 
-    /* Danger pulse — border glow on canvas */
+    /* Danger pulse — crisp ink border alert on canvas */
     .danger-flash {
       position: absolute; inset: 0;
-      border-radius: var(--radius);
+      border-radius: 0;
       pointer-events: none;
       outline: 2px solid transparent;
       outline-offset: -2px;
       transition: outline-color 0.12s;
     }
-    .danger-flash.active { outline-color: #b71c1c; }
+    .danger-flash.active { outline-color: var(--danger); }
 
     /* Screen annotation strip below chart */
     .screen-legend {
-      display: flex; gap: 20px; margin-top: 10px;
-      font-family: var(--font-mono); font-size: 12px; color: #3d4e66; letter-spacing: 1.5px;
+      display: flex; gap: 20px; margin-top: 10px; flex-wrap: wrap; justify-content: center;
+      font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); letter-spacing: 1px;
     }
-    .screen-legend span { display: flex; align-items: center; gap: 5px; }
-    .leg-dot { width: 8px; height: 2px; border-radius: 1px; }
+    .screen-legend span { display: flex; align-items: center; gap: 6px; }
+    .leg-dot { width: 12px; height: 2px; border-radius: 0; }
 
     /* ── SIDEBAR ── */
     .sidebar {
@@ -121,7 +131,7 @@
       color: var(--text-primary);
       border-bottom: 1px solid var(--border);
       padding: 13px 16px;
-      letter-spacing: 2.5px; text-transform: uppercase;
+      letter-spacing: 2px; text-transform: uppercase;
       background: var(--bg-inset);
     }
 
@@ -142,15 +152,16 @@
 
     .label {
       font-family: var(--font-ui);
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text-muted);
-      font-size: 12px;
+      font-size: 11.5px;
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 0.08em;
     }
 
     .value {
       font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
       font-weight: 700;
       font-size: 16px;
       color: var(--text-primary);
@@ -160,15 +171,14 @@
     .event-banner {
       display: flex; justify-content: center; align-items: center; text-align: center;
       padding: 10px 14px;
-      color: #ffffff;
+      color: var(--bg-app);
       font-family: var(--font-ui);
-      font-size: 13px; font-weight: 600;
+      font-size: 13px; font-weight: 700;
       letter-spacing: 0.2px;
-      background-color: #4a5a70;
+      background-color: var(--text-secondary);
       line-height: 1.4; min-height: 36px;
       border-bottom: 1px solid var(--border);
-      /* Ensure text reads on any badge bg including light ones */
-      text-shadow: 0 1px 3px rgba(0,0,0,0.65), 0 0 12px rgba(0,0,0,0.4);
+      text-shadow: none;
     }
     @keyframes eventPop {
       0%   { opacity: 0.55; }
@@ -187,6 +197,7 @@
 
     #sugarLevel {
       font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
       font-size: 54px; font-weight: 700;
       color: var(--success-mid);
       transition: color 0.25s;
@@ -196,8 +207,9 @@
     }
 
     .progress-bar-bg {
-      width: 100%; height: 5px;
-      background-color: var(--border);
+      width: 100%; height: 6px;
+      background-color: var(--bg-app);
+      border: 1px solid var(--border);
       border-radius: 0;
       margin-top: 6px; overflow: hidden; position: relative;
     }
@@ -208,18 +220,18 @@
     }
     .target-zone-marker {
       position: absolute; left: 30.77%; width: 30.77%; height: 100%;
-      border-left: 1px solid rgba(46,125,50,0.45);
-      border-right: 1px solid rgba(46,125,50,0.45);
-      background-color: rgba(46,125,50,0.14);
+      border-left: 1px solid var(--success);
+      border-right: 1px solid var(--success);
+      background-color: rgba(53,110,77,0.16);
       top: 0; pointer-events: none;
     }
     .death-marker-lo {
-      position: absolute; left: 19.23%; width: 1px; height: 100%;
-      background: rgba(183,28,28,0.7); top: 0;
+      position: absolute; left: 19.23%; width: 1.5px; height: 100%;
+      background: var(--danger); top: 0;
     }
     .death-marker-hi {
-      position: absolute; left: 88.46%; width: 1px; height: 100%;
-      background: rgba(183,28,28,0.7); top: 0;
+      position: absolute; left: 88.46%; width: 1.5px; height: 100%;
+      background: var(--danger); top: 0;
     }
 
     .bar-labels {
@@ -239,13 +251,14 @@
     }
     .threat-label {
       font-family: var(--font-ui);
-      font-size: 12px; color: var(--text-muted);
-      text-transform: uppercase; letter-spacing: 1px;
+      font-size: 11.5px; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
       min-width: 30px;
     }
     .threat-bar-bg {
-      flex: 1; height: 3px;
-      background: var(--border);
+      flex: 1; height: 4px;
+      background: var(--border-light);
+      border: 1px solid var(--border);
       border-radius: 0; overflow: hidden;
     }
     .threat-bar-fill {
@@ -272,9 +285,11 @@
     button {
       font-family: var(--font-ui);
       font-size: 14px; font-weight: 600;
-      padding: 14px 16px; min-height: 52px;
-      border-radius: var(--radius); border: none; color: #ffffff;
-      cursor: pointer; transition: filter 0.14s, transform 0.12s;
+      padding: 13px 16px; min-height: 50px;
+      border-radius: 0; border: 1px solid var(--text-primary);
+      color: var(--bg-app);
+      background: var(--text-primary);
+      cursor: pointer; transition: background-color 0.14s, color 0.14s, opacity 0.14s;
       box-shadow: none;
       display: flex; justify-content: space-between; align-items: center;
       user-select: none; -webkit-tap-highlight-color: transparent;
@@ -285,35 +300,50 @@
 
     button .key-hint {
       font-family: var(--font-mono);
-      background: rgba(255,255,255,0.2);
-      padding: 3px 9px; border-radius: 3px;
+      background: rgba(245,243,234,0.16);
+      padding: 2px 8px; border-radius: 0;
       font-size: 12px; font-weight: 700;
-      border: 1px solid rgba(255,255,255,0.25);
+      border: 1px solid currentColor;
     }
 
     .btn-cooldown {
-      position: absolute; bottom: 0; left: 0; height: 2px;
-      background: rgba(255,255,255,0.55);
+      position: absolute; bottom: 0; left: 0; height: 3px;
+      background: currentColor;
+      opacity: 0.55;
       border-radius: 0;
       transition: width 0.1s linear; width: 0%;
     }
 
-    .btn-insulin  { background-color: #1565c0; }
-    .btn-insulin:hover:not(:disabled)  { filter: brightness(1.14); }
-    .btn-glucagon { background-color: #d84315; }
-    .btn-glucagon:hover:not(:disabled) { filter: brightness(1.14); }
+    .btn-insulin  { background-color: var(--cyan); border-color: var(--cyan); color: #f5f3ea; }
+    html.dark .btn-insulin { color: #20211e; }
+    .btn-insulin:hover:not(:disabled)  { opacity: 0.88; }
+    .btn-glucagon { background-color: var(--danger); border-color: var(--danger); color: #f5f3ea; }
+    html.dark .btn-glucagon { color: #20211e; }
+    .btn-glucagon:hover:not(:disabled) { opacity: 0.88; }
 
-    button:active:not(:disabled) { transform: scale(0.975); filter: brightness(0.9); }
-    button:disabled { opacity: 0.38; cursor: not-allowed; }
+    button:active:not(:disabled) { opacity: 0.78; }
+    button:disabled { opacity: 0.36; cursor: not-allowed; }
+
+    .btn-link-ink {
+      display: inline-flex; justify-content: center; min-height: 36px; padding: 6px 12px;
+      font-size: 12.5px; font-weight: 600;
+      background: var(--bg-app); color: var(--text-primary); border: 1px solid var(--text-primary);
+      margin-top: 6px;
+    }
+    .btn-link-ink:hover { background: var(--text-primary); color: var(--bg-app); }
 
     .hint-row {
       font-family: var(--font-ui);
       font-size: 12px; color: var(--text-muted);
       text-align: center; margin-top: 10px; margin-bottom: 14px;
-      line-height: 1.65; padding: 0 4px;
+      line-height: 1.65; padding: 10px 4px 0;
       border-top: 1px solid var(--border-light);
-      padding-top: 10px;
     }
+    .hint-row button {
+      margin: 6px auto 0; min-height: 36px; padding: 6px 14px; font-size: 12.5px;
+      background: var(--bg-app); color: var(--text-primary); border: 1px solid var(--text-primary);
+    }
+    .hint-row button:hover { background: var(--text-primary); color: var(--bg-app); }
 
     .score-breakdown {
       font-family: var(--font-mono);
@@ -325,22 +355,22 @@
     /* ── MODALS ── */
     .modal-overlay {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(15,20,30,0.88);
+      background: rgba(32,33,30,0.82);
       display: flex; justify-content: center; align-items: center;
       z-index: 1000; opacity: 0; pointer-events: none;
-      transition: opacity 0.25s ease;
-      backdrop-filter: blur(5px);
+      transition: opacity 0.2s ease;
+      backdrop-filter: none;
     }
     .modal-overlay.active { opacity: 1; pointer-events: auto; }
 
     .modal-content {
       background: var(--bg-panel);
-      padding: 30px 26px;
-      border-radius: 6px;
+      padding: 28px 26px;
+      border-radius: 0;
       text-align: center;
       max-width: 500px; width: 92%;
-      border: 1px solid var(--border);
-      box-shadow: 0 2px 24px rgba(0,0,0,0.18);
+      border: 1px solid var(--text-primary);
+      box-shadow: none;
     }
     .modal-content h2 {
       margin-top: 0; font-size: 20px;
@@ -357,41 +387,44 @@
     .modal-content .accent { color: var(--success-mid); font-weight: 700; }
     .modal-content .danger { color: var(--danger-mid); font-weight: 700; }
 
+    .modal-actions {
+      display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+    }
+
     .btn-start-game {
-      background-color: #1565c0;
-      color: white; padding: 13px 30px;
-      font-size: 14px; border-radius: var(--radius);
-      width: auto; min-height: 48px; margin: 0 auto;
-      font-weight: 700; cursor: pointer; border: none;
+      background-color: var(--text-primary);
+      color: var(--bg-app); padding: 11px 24px;
+      font-size: 14px; border-radius: 0;
+      width: auto; min-height: 44px;
+      font-weight: 700; cursor: pointer; border: 1px solid var(--text-primary);
       justify-content: center;
       touch-action: manipulation;
-      display: flex; align-items: center; gap: 8px;
+      display: inline-flex; align-items: center; gap: 8px;
       letter-spacing: 0.4px;
       font-family: var(--font-ui);
-      transition: filter 0.14s, transform 0.12s;
     }
-    .btn-start-game:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .btn-start-game:hover { background-color: var(--cyan); border-color: var(--cyan); color: #f5f3ea; }
+    html.dark .btn-start-game:hover { color: #20211e; }
 
     .btn-restart {
       background-color: var(--bg-inset);
       color: var(--text-primary);
-      border: 1px solid var(--border);
-      padding: 12px 26px;
-      font-size: 13px; border-radius: var(--radius);
-      width: auto; min-height: 44px; margin: 0 auto;
+      border: 1px solid var(--text-primary);
+      padding: 11px 22px;
+      font-size: 13px; border-radius: 0;
+      width: auto; min-height: 44px;
       cursor: pointer; justify-content: center;
-      display: flex; font-weight: 600;
+      display: inline-flex; font-weight: 600;
       touch-action: manipulation;
       font-family: var(--font-ui);
-      transition: filter 0.14s;
     }
-    .btn-restart:hover { filter: brightness(0.94); }
+    .btn-restart:hover { background-color: var(--text-primary); color: var(--bg-app); }
 
     /* Result card in game-over modal */
     .result-card {
       background: var(--bg-inset);
-      border-radius: var(--radius-sm); padding: 0;
-      margin: 12px 0; border: 1px solid var(--border);
+      border-radius: 0; padding: 0;
+      margin: 12px 0 16px; border: 1px solid var(--border);
     }
     .result-row {
       display: flex; justify-content: space-between; align-items: center;
@@ -439,22 +472,22 @@ body .theme-switch { z-index:2147483601 }
       <div class="danger-flash" id="dangerFlash"></div>
     </div>
     <div class="screen-legend">
-      <span><span class="leg-dot" style="background:#1b5e20"></span>TARGET ZONE 70–110</span>
-      <span><span class="leg-dot" style="background:#b71c1c"></span>GAME LIMITS 55 / 145</span>
-      <span><span class="leg-dot" style="background:#5a6a85"></span>IDEAL 90 遊戲單位</span>
+      <span><span class="leg-dot" style="background:var(--success)"></span>TARGET ZONE 70–110</span>
+      <span><span class="leg-dot" style="background:var(--danger)"></span>GAME LIMITS 55 / 145</span>
+      <span><span class="leg-dot" style="background:var(--text-primary)"></span>IDEAL 90 遊戲單位</span>
     </div>
   </div>
 
   <!-- ── SIDEBAR / CONTROL PANEL ── -->
   <div class="sidebar">
     <div>
-      <div class="brand-title">🩸 血糖調節挑戰</div>
+      <div class="brand-title">血糖調節挑戰</div>
 
       <div class="status-card">
         <!-- Time -->
         <div class="status-item">
           <span class="label">虛擬時間</span>
-          <span class="value" id="timeDisplay" style="font-family:'IBM Plex Mono',monospace;font-size:20px;color:#1565c0;letter-spacing:2px;">00:00</span>
+          <span class="value" id="timeDisplay" style="font-family:var(--font-mono);font-size:20px;color:var(--cyan);letter-spacing:2px;">00:00</span>
         </div>
 
         <!-- Event banner -->
@@ -483,14 +516,14 @@ body .theme-switch { z-index:2147483601 }
           <div class="threat-bar-bg">
             <div class="threat-bar-fill" id="threatBar"></div>
           </div>
-          <span id="threatPct" style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8a9ab0;min-width:52px;text-align:right;">→ 穩定</span>
+          <span id="threatPct" style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);min-width:52px;text-align:right;">→ 穩定</span>
         </div>
 
         <!-- Score -->
         <div class="status-item">
           <span class="label">當前得分</span>
           <span style="display:flex;align-items:center;gap:8px;">
-            <span class="value" id="score" style="color:#e65100;">0</span>
+            <span class="value" id="score" style="color:var(--warning);">0</span>
             <span id="scoreDelta"></span>
           </span>
         </div>
@@ -498,7 +531,7 @@ body .theme-switch { z-index:2147483601 }
         <!-- Days -->
         <div class="status-item" style="border-bottom:none;">
           <span class="label">生存天數</span>
-          <span class="value" id="living" style="color:#1565c0;">0 天</span>
+          <span class="value" id="living" style="color:var(--cyan);">0 天</span>
         </div>
 
         <div class="score-breakdown" id="scoreBreakdown">維持黃金血糖值即可得分</div>
@@ -520,8 +553,8 @@ body .theme-switch { z-index:2147483601 }
         </button>
       </div>
       <div class="hint-row">
-        ⚠ 計分範圍 <b style="color:#b71c1c">55–145 遊戲單位</b>　目標值 <b style="color:#2e7d32">90</b><br>
-        遊戲界線只供計分。 <button onclick="returnToModel()">返回模型</button>
+        ⚠ 計分範圍 <b style="color:var(--danger)">55–145 遊戲單位</b>　目標值 <b style="color:var(--success)">90</b><br>
+        遊戲界線只供計分。 <button onclick="returnToModel()">← 返回模型</button>
       </div>
     </div>
   </div>
@@ -530,26 +563,31 @@ body .theme-switch { z-index:2147483601 }
 <!-- ── START MODAL ── -->
 <div class="modal-overlay active" id="startModal">
   <div class="modal-content">
-    <h2>🩸 血糖調節挑戰<br><small style="font-family:'IBM Plex Sans',sans-serif;font-size:12px;color:#b71c1c;letter-spacing:3px;font-weight:600;">HARD MODE</small></h2>
+    <h2>血糖調節挑戰<br><small style="font-family:var(--font-ui);font-size:11.5px;color:var(--danger);letter-spacing:3px;font-weight:700;">HARD MODE</small></h2>
     <p>
       操控兩種虛構訊號，盡量令指數接近 90。訊號有延遲和冷卻時間。<br>超出 55 至 145 即結束本局。這些只是遊戲規則，並非血糖安全界線或用藥指示。</p>
-    <button onclick="returnToModel()" style="color:#086859;background:white;padding:8px">← 返回負反饋模型</button>
-    <button class="btn-start-game" onclick="pressStart()">⚡ 開始挑戰</button>
+    <div class="modal-actions">
+      <button class="btn-restart" onclick="returnToModel()">← 返回負反饋模型</button>
+      <button class="btn-start-game" onclick="pressStart()">⚡ 開始挑戰</button>
+    </div>
   </div>
 </div>
 
 <!-- ── GAME OVER MODAL ── -->
 <div class="modal-overlay" id="gameOverModal">
   <div class="modal-content">
-    <h2 id="modalTitle" style="color:#b71c1c;">遊戲結束</h2>
-    <p id="modalReason" style="text-align:center;font-size:14px;margin:8px 0 14px;color:#4a5a70;"></p>
+    <h2 id="modalTitle" style="color:var(--danger);">遊戲結束</h2>
+    <p id="modalReason" style="text-align:center;font-size:14px;margin:8px 0 14px;color:var(--text-secondary);"></p>
     <div class="result-card">
-      <div class="result-row"><span>最終得分</span><span class="result-val" id="finalScore" style="color:#e65100;">0</span></div>
-      <div class="result-row"><span>存活天數</span><span class="result-val" id="finalLiving" style="color:#1565c0;">0 天</span></div>
-      <div class="result-row"><span>生存獎勵</span><span class="result-val" id="finalBonus" style="color:#2e7d32;">0</span></div>
-      <div class="result-row"><span>評語</span><span class="result-val" id="finalGrade" style="font-size:12px;color:#4a5a70;max-width:200px;text-align:right;white-space:normal;line-height:1.4;"></span></div>
+      <div class="result-row"><span>最終得分</span><span class="result-val" id="finalScore" style="color:var(--warning);">0</span></div>
+      <div class="result-row"><span>存活天數</span><span class="result-val" id="finalLiving" style="color:var(--cyan);">0 天</span></div>
+      <div class="result-row"><span>生存獎勵</span><span class="result-val" id="finalBonus" style="color:var(--success);">0</span></div>
+      <div class="result-row"><span>評語</span><span class="result-val" id="finalGrade" style="font-size:12px;color:var(--text-secondary);max-width:200px;text-align:right;white-space:normal;line-height:1.4;"></span></div>
     </div>
-    <button style="background:white;color:#086859;padding:8px" onclick="returnToModel()">返回負反饋模型</button><button class="btn-restart" onclick="closeModalAndReset()">🔄 再試一次</button>
+    <div class="modal-actions">
+      <button class="btn-restart" onclick="returnToModel()">← 返回負反饋模型</button>
+      <button class="btn-start-game" onclick="closeModalAndReset()">↺ 再試一次</button>
+    </div>
   </div>
 </div>
 
@@ -582,9 +620,18 @@ class SimpleLiveChart {
   start() { if (this._running) return; this._running = true; this._loop(); }
   _loop()  { if (!this._running) return; this.draw(); requestAnimationFrame(this._loop); }
   draw() {
+    const dark = document.documentElement.classList.contains('dark');
+    const paper = dark ? '#1c1d1a' : '#f5f3ea';
+    const ink = dark ? '#f5f3ea' : '#20211e';
+    const muted = dark ? '#cecdc5' : '#555750';
+    const grid = dark ? '#2e2f2a' : '#dedcd0';
+    const red = dark ? '#e07a6f' : '#b5453a';
+    const ochre = dark ? '#deb35b' : '#9a6b16';
+    const olive = dark ? '#7ec49a' : '#356e4d';
+
     const ctx = this.ctx, w = this.canvas.width, h = this.canvas.height;
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#0e111a'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = paper; ctx.fillRect(0, 0, w, h);
     if (!this.points.length) return;
     const now = this.points[this.points.length - 1].t;
     const tMin = now - this.windowMs;
@@ -592,37 +639,37 @@ class SimpleLiveChart {
     const xOf = t => ((t - tMin) / this.windowMs) * w;
     const yOf = v => { const c = Math.max(vMin, Math.min(vMax, v)); return h - ((c - vMin) / (vMax - vMin)) * h; };
 
-    // Death zones
-    ctx.fillStyle = 'rgba(183,28,28,0.10)';
+    // Out-of-bounds washes
+    ctx.fillStyle = dark ? 'rgba(224,122,111,0.12)' : 'rgba(181,69,58,0.09)';
     ctx.fillRect(0, 0, w, yOf(145));
     ctx.fillRect(0, yOf(55), w, h - yOf(55));
 
     // Warning zones
-    ctx.fillStyle = 'rgba(230,81,0,0.06)';
+    ctx.fillStyle = dark ? 'rgba(222,179,91,0.07)' : 'rgba(154,107,22,0.06)';
     ctx.fillRect(0, yOf(145), w, yOf(110) - yOf(145));
     ctx.fillRect(0, yOf(70), w, yOf(55) - yOf(70));
 
-    // Golden zone
-    ctx.fillStyle = 'rgba(46,125,50,0.10)';
+    // Target zone wash
+    ctx.fillStyle = dark ? 'rgba(126,196,154,0.10)' : 'rgba(53,110,77,0.09)';
     ctx.fillRect(0, yOf(110), w, yOf(70) - yOf(110));
 
-    // Grid
-    ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1 * this.dpr;
+    // Fine engraving gridlines
+    ctx.strokeStyle = grid; ctx.lineWidth = 1 * this.dpr;
     for (let i = 1; i < 6; i++) {
       const y = (h / 6) * i; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
     }
 
-    // Boundary lines
+    // Dashed clinical boundary rules
     ctx.setLineDash([5 * this.dpr, 4 * this.dpr]); ctx.lineWidth = 1.2 * this.dpr;
-    ctx.strokeStyle = 'rgba(183,28,28,0.55)';
+    ctx.strokeStyle = red;
     [55, 145].forEach(v => { ctx.beginPath(); ctx.moveTo(0, yOf(v)); ctx.lineTo(w, yOf(v)); ctx.stroke(); });
-    ctx.strokeStyle = 'rgba(230,81,0,0.28)';
+    ctx.strokeStyle = ochre;
     [70, 110].forEach(v => { ctx.beginPath(); ctx.moveTo(0, yOf(v)); ctx.lineTo(w, yOf(v)); ctx.stroke(); });
-    ctx.strokeStyle = 'rgba(46,125,50,0.32)';
+    ctx.strokeStyle = olive;
     ctx.beginPath(); ctx.moveTo(0, yOf(90)); ctx.lineTo(w, yOf(90)); ctx.stroke();
     ctx.setLineDash([]);
 
-    // Data line
+    // Data line (crisp ink / restrained state accent)
     ctx.beginPath();
     let started = false, firstX = 0;
     for (const p of this.points) {
@@ -631,15 +678,15 @@ class SimpleLiveChart {
       if (!started) { ctx.moveTo(x, y); started = true; firstX = x; } else ctx.lineTo(x, y);
     }
     const last = this.points[this.points.length - 1];
-    const lineColor = last.v > 110 ? '#ef5350' : last.v < 70 ? '#ff7043' : '#66bb6a';
-    ctx.strokeStyle = lineColor; ctx.lineWidth = 2.5 * this.dpr; ctx.lineJoin = 'round'; ctx.stroke();
+    const lineColor = last.v > 110 ? red : last.v < 70 ? ochre : ink;
+    ctx.strokeStyle = lineColor; ctx.lineWidth = 2.4 * this.dpr; ctx.lineJoin = 'round'; ctx.stroke();
     ctx.lineTo(w, h); ctx.lineTo(firstX, h); ctx.closePath();
-    ctx.fillStyle = last.v > 110 ? 'rgba(239,83,80,0.07)' : last.v < 70 ? 'rgba(255,112,67,0.07)' : 'rgba(102,187,106,0.08)';
+    ctx.fillStyle = dark ? 'rgba(245,243,234,0.06)' : 'rgba(32,33,30,0.05)';
     ctx.fill();
 
-    // Labels
-    ctx.fillStyle = '#94a3b8'; ctx.font = `${11 * this.dpr}px 'IBM Plex Mono', monospace`; ctx.textBaseline = 'middle';
-    [vMin, 55, 70, 90, 110, 145, vMax].forEach(v => ctx.fillText(String(v), 5 * this.dpr, yOf(v)));
+    // Axis labels
+    ctx.fillStyle = muted; ctx.font = `600 ${11 * this.dpr}px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace`; ctx.textBaseline = 'middle';
+    [vMin, 55, 70, 90, 110, 145, vMax].forEach(v => ctx.fillText(String(v), 6 * this.dpr, yOf(v)));
   }
 }
 
@@ -709,37 +756,37 @@ function updateCooldownUI(now) {
 // 日程表 (硬核版)
 // ============================================================
 const DAILY_SCHEDULE = [
-  { startH:  0,   endH:  6.5, effect: -0.16, text: "深夜睡眠 🛌",         color: "#313244" },
-  { startH:  6.5, endH:  7.5, effect:  0.20, text: "起床 🌅",             color: "#45475a" },
-  { startH:  7.5, endH:  8.5, effect:  0.80, text: "早餐 🍳",             color: "#94e2d5" },
-  { startH:  8.5, endH:  9.5, effect: -0.30, text: "通勤 🚌",             color: "#6c7086" },
-  { startH:  9.5, endH: 11.5, effect: -0.12, text: "上午工作 💻",         color: "#6c7086" },
-  { startH: 11.5, endH: 13.5, effect:  1.50, text: "大份午餐 🍱🍱",       color: "#e06303" },
-  { startH: 13.5, endH: 14.5, effect:  0.18, text: "餐後走路 🚶",         color: "#89dceb" },
-  { startH: 14.5, endH: 16.0, effect: -0.12, text: "下午工作 📋",         color: "#6c7086" },
-  { startH: 16.0, endH: 17.0, effect:  0.65, text: "高糖飲料 + 零食 🍫🥤", color: "#f9e2af" },
-  { startH: 17.0, endH: 18.0, effect: -0.55, text: "下班健走 🚶‍♂️",        color: "#89b4fa" },
-  { startH: 18.0, endH: 20.0, effect:  1.70, text: "豪華晚餐（大份）🍲🍺", color: "#dc3545" },
-  { startH: 20.0, endH: 21.0, effect: -0.25, text: "飯後散步 🌙",         color: "#89dceb" },
-  { startH: 21.0, endH: 22.0, effect:  0.35, text: "宵夜 + 啤酒 🍺",     color: "#fab387" },
-  { startH: 22.0, endH: 24.0, effect: -0.18, text: "夜間就寢 😴",         color: "#313244" }
+  { startH:  0,   endH:  6.5, effect: -0.16, text: "深夜睡眠 🛌",         color: "#32332e" },
+  { startH:  6.5, endH:  7.5, effect:  0.20, text: "起床 🌅",             color: "#555750" },
+  { startH:  7.5, endH:  8.5, effect:  0.80, text: "早餐 🍳",             color: "#356e4d" },
+  { startH:  8.5, endH:  9.5, effect: -0.30, text: "通勤 🚌",             color: "#696a63" },
+  { startH:  9.5, endH: 11.5, effect: -0.12, text: "上午工作 💻",         color: "#696a63" },
+  { startH: 11.5, endH: 13.5, effect:  1.50, text: "大份午餐 🍱🍱",       color: "#9a6b16" },
+  { startH: 13.5, endH: 14.5, effect:  0.18, text: "餐後走路 🚶",         color: "#2b5c78" },
+  { startH: 14.5, endH: 16.0, effect: -0.12, text: "下午工作 📋",         color: "#696a63" },
+  { startH: 16.0, endH: 17.0, effect:  0.65, text: "高糖飲料 + 零食 🍫🥤", color: "#9a6b16" },
+  { startH: 17.0, endH: 18.0, effect: -0.55, text: "下班健走 🚶‍♂️",        color: "#2b5c78" },
+  { startH: 18.0, endH: 20.0, effect:  1.70, text: "豪華晚餐（大份）🍲🍺", color: "#b5453a" },
+  { startH: 20.0, endH: 21.0, effect: -0.25, text: "飯後散步 🌙",         color: "#2b5c78" },
+  { startH: 21.0, endH: 22.0, effect:  0.35, text: "宵夜 + 啤酒 🍺",     color: "#9a6b16" },
+  { startH: 22.0, endH: 24.0, effect: -0.18, text: "夜間就寢 😴",         color: "#32332e" }
 ];
 
 // ============================================================
 // 隨機事件 (硬核版)
 // ============================================================
 const RANDOM_EVENTS = [
-  { text: "緊急追末班車！🏃💨",   effect: -0.80, color: "#f38ba8", duration:  9000 },
-  { text: "偷吃整袋薯片 🍟",       effect:  0.80, color: "#fab387", duration: 10000 },
-  { text: "老闆叫你狂跑樓梯 🏃",   effect: -0.75, color: "#f38ba8", duration:  9000 },
-  { text: "慶生吃大蛋糕 🎂🎂",     effect:  0.85, color: "#fab387", duration: 11000 },
-  { text: "突然爬山健行 ⛰️",       effect: -0.78, color: "#89b4fa", duration: 10000 },
-  { text: "壓力崩潰瘋狂暴食 😰",   effect:  0.90, color: "#f38ba8", duration: 12000 },
-  { text: "陪朋友長跑 🏃‍♀️",        effect: -0.82, color: "#89b4fa", duration: 11000 },
-  { text: "下午吃手搖飲料 🧋",     effect:  0.75, color: "#f9e2af", duration: 10000 },
-  { text: "忙到忘記吃飯 → 反彈 😵",effect: -0.70, color: "#f38ba8", duration:  8000 },
-  { text: "同事強迫你吃麻辣鍋 🌶️", effect:  1.00, color: "#e06303", duration: 11000 },
-  { text: "加班連續站立走動 🧍",    effect: -0.65, color: "#89b4fa", duration:  9000 },
+  { text: "緊急追末班車！🏃💨",   effect: -0.80, color: "#b5453a", duration:  9000 },
+  { text: "偷吃整袋薯片 🍟",       effect:  0.80, color: "#9a6b16", duration: 10000 },
+  { text: "老闆叫你狂跑樓梯 🏃",   effect: -0.75, color: "#b5453a", duration:  9000 },
+  { text: "慶生吃大蛋糕 🎂🎂",     effect:  0.85, color: "#9a6b16", duration: 11000 },
+  { text: "突然爬山健行 ⛰️",       effect: -0.78, color: "#2b5c78", duration: 10000 },
+  { text: "壓力崩潰瘋狂暴食 😰",   effect:  0.90, color: "#b5453a", duration: 12000 },
+  { text: "陪朋友長跑 🏃‍♀️",        effect: -0.82, color: "#2b5c78", duration: 11000 },
+  { text: "下午吃手搖飲料 🧋",     effect:  0.75, color: "#9a6b16", duration: 10000 },
+  { text: "忙到忘記吃飯 → 反彈 😵",effect: -0.70, color: "#b5453a", duration:  8000 },
+  { text: "同事強迫你吃麻辣鍋 🌶️", effect:  1.00, color: "#b5453a", duration: 11000 },
+  { text: "加班連續站立走動 🧍",    effect: -0.65, color: "#2b5c78", duration:  9000 },
 ];
 
 const RANDOM_WINDOWS = [[7.5, 23.5]];
@@ -759,11 +806,12 @@ function calcScoreDelta(blood) {
 }
 
 function getScoreLabel(blood) {
-  if (blood >= 82 && blood <= 98)   return { text: "完美控制 ★★", color: "#2e7d32" };
-  if (blood >= 70 && blood <= 110)  return { text: "黃金區間 ✓",  color: "#1565c0" };
-  if (blood >= 62 && blood <= 122)  return { text: "輕微偏離 ⚠",  color: "#e65100" };
-  if (blood >= 55 && blood <= 145)  return { text: "危險邊緣 ✕",  color: "#b71c1c" };
-  return { text: "超出範圍",                                          color: "#b71c1c" };
+  const dark = document.documentElement.classList.contains('dark');
+  if (blood >= 82 && blood <= 98)   return { text: "完美控制 ★★", color: dark ? "#7ec49a" : "#356e4d" };
+  if (blood >= 70 && blood <= 110)  return { text: "黃金區間 ✓",  color: dark ? "#7fb2cf" : "#2b5c78" };
+  if (blood >= 62 && blood <= 122)  return { text: "輕微偏離 ⚠",  color: dark ? "#deb35b" : "#9a6b16" };
+  if (blood >= 55 && blood <= 145)  return { text: "危險邊緣 ✕",  color: dark ? "#e07a6f" : "#b5453a" };
+  return { text: "超出範圍",                                          color: dark ? "#e07a6f" : "#b5453a" };
 }
 
 // ============================================================
@@ -903,20 +951,24 @@ function updateUI(hour, daysAlive, situationText, badgeColor, trend) {
   let pct = Math.max(0, Math.min(100, ((bloodLevel - 30) / 130) * 100));
   progressBar.style.width = pct + '%';
 
+  const dark = document.documentElement.classList.contains('dark');
   const lbl = getScoreLabel(bloodLevel);
   const isRed = bloodLevel > 110 || bloodLevel < 70;
   const isDanger = bloodLevel > 130 || bloodLevel < 62;
-  sugarEl.style.color     = isRed ? (isDanger ? '#b71c1c' : '#e65100') : '#2e7d32';
-  progressBar.style.backgroundColor = isRed ? (isDanger ? '#c62828' : '#e65100') : '#2e7d32';
+  const colOk = dark ? '#7ec49a' : '#356e4d';
+  const colWarn = dark ? '#deb35b' : '#9a6b16';
+  const colBad = dark ? '#e07a6f' : '#b5453a';
+  sugarEl.style.color     = isRed ? (isDanger ? colBad : colWarn) : colOk;
+  progressBar.style.backgroundColor = isRed ? (isDanger ? colBad : colWarn) : colOk;
   dangerFlash.classList.toggle('active', isDanger);
 
   const threatPct = Math.min(100, Math.abs(trend) / 8 * 100);
   const threatBar = document.getElementById("threatBar");
   threatBar.style.width = threatPct + '%';
-  threatBar.style.backgroundColor = Math.abs(trend) > 5 ? '#c62828' : Math.abs(trend) > 2.5 ? '#e65100' : '#2e7d32';
+  threatBar.style.backgroundColor = Math.abs(trend) > 5 ? colBad : Math.abs(trend) > 2.5 ? colWarn : colOk;
   const trendArrow = trend > 2 ? '↑↑ 急升' : trend > 0.5 ? '↑ 上升' : trend < -2 ? '↓↓ 急降' : trend < -0.5 ? '↓ 下降' : '→ 穩定';
   document.getElementById("threatPct").textContent = trendArrow;
-  document.getElementById("threatPct").style.color = Math.abs(trend) > 2 ? '#b71c1c' : '#8a9ab0';
+  document.getElementById("threatPct").style.color = Math.abs(trend) > 2 ? colBad : (dark ? '#cecdc5' : '#555750');
 
   document.getElementById("score").innerHTML  = score.toLocaleString();
   document.getElementById("living").innerHTML = daysAlive + ' 天';
@@ -983,32 +1035,35 @@ function closeModalAndReset() {
 bindEvents();
 </script>
 <style>
-#reg{position:fixed;inset:0;z-index:2147483600;overflow:auto;background:radial-gradient(ellipse at 20% 0%,#e6f4f1 0%,#eff6f4 45%,#eaf1f6 100%);color:#163b39;font:15px/1.55 "Noto Sans TC","IBM Plex Sans",system-ui,sans-serif;padding:clamp(12px,3vw,28px);text-align:left}
+#reg{position:fixed;inset:0;z-index:2147483600;overflow:auto;background:#f5f3ea;color:#20211e;font:15px/1.55 "Public Sans","Noto Sans TC",system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:clamp(12px,3vw,28px);text-align:left}
 html.has-hinhin-sim-bar #reg{top:var(--hinhin-bar-h,38px)}
-html.dark #reg{background:radial-gradient(ellipse at 20% 0%,#122530 0%,#0c151c 50%,#091118 100%);color:#edf6f7}
+html.dark #reg{background:#20211e;color:#f5f3ea}
 #reg[hidden]{display:none}
 #reg article{margin:auto;max-width:1100px}
 #reg h1{font-size:clamp(21px,3vw,28px);margin:6px 0 10px;letter-spacing:-0.01em}
-#reg button,#reg select{border:1px solid #9abdb8;background:#fff;color:#0f514c;border-radius:10px;padding:8px 13px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;margin:2px;transition:transform .12s ease,box-shadow .15s ease,border-color .15s ease,filter .15s ease;box-shadow:0 1px 2px rgba(15,23,42,.04)}
-#reg button:hover,#reg select:hover{border-color:#0d9488;transform:translateY(-1px)}
-html.dark #reg button:not(.on):not(.inj),html.dark #reg select{background:#182b36;color:#edf6f7;border-color:#33505e;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-#reg button.on{background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff;border-color:#0f766e;box-shadow:0 3px 10px rgba(13,148,136,.28)}
-#reg button.inj{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border-color:#1e40af;box-shadow:0 3px 10px rgba(37,99,235,.28)}
-#reg button.inj:hover{filter:brightness(1.08)}
+#reg button,#reg select{border:1px solid #20211e;background:#f5f3ea;color:#20211e;border-radius:0;padding:8px 13px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;margin:2px;transition:background-color .14s ease,color .14s ease,border-color .14s ease;box-shadow:none;min-height:40px}
+#reg button:hover,#reg select:hover{background:#20211e;color:#f5f3ea;border-color:#20211e}
+html.dark #reg button:not(.on):not(.inj),html.dark #reg select{background:#32332e;color:#f5f3ea;border-color:#696a63;box-shadow:none}
+html.dark #reg button:not(.on):not(.inj):hover,html.dark #reg select:hover{background:#f5f3ea;color:#20211e;border-color:#f5f3ea}
+#reg button.on{background:#20211e;color:#f5f3ea;border-color:#20211e;box-shadow:none}
+html.dark #reg button.on{background:#f5f3ea;color:#20211e;border-color:#f5f3ea}
+#reg button.inj{background:#2b5c78;color:#f5f3ea;border-color:#2b5c78;box-shadow:none}
+html.dark #reg button.inj{background:#7fb2cf;color:#20211e;border-color:#7fb2cf}
+#reg button.inj:hover{opacity:.88}
 #reg .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}
-#reg .tile,#reg .plot,#reg .org-card{border-radius:14px;background:rgba(255,255,255,.94);border:1px solid #cce0dc;padding:13px 14px;box-shadow:0 4px 16px rgba(15,35,42,.05)}
-html.dark #reg .tile,html.dark #reg .plot,html.dark #reg .org-card{background:linear-gradient(180deg,#162731 0%,#12212a 100%);border-color:#28414d;color:#edf6f7;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+#reg .tile,#reg .plot,#reg .org-card{border-radius:0;background:#f5f3ea;border:1px solid #bab9b0;padding:13px 14px;box-shadow:none}
+html.dark #reg .tile,html.dark #reg .plot,html.dark #reg .org-card{background:#2a2b26;border-color:#696a63;color:#f5f3ea;box-shadow:none}
 #reg .tile{position:relative;overflow:hidden}
-#reg .tile b{font-size:22px;display:block;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:-0.02em;margin-top:2px}
-#reg .tile small{display:block;font-size:11.5px;color:#526b69;margin-top:2px}
-html.dark #reg .tile small{color:#9eb6be}
+#reg .tile b{font-size:22px;display:block;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:-0.02em;margin-top:2px}
+#reg .tile small{display:block;font-size:11.5px;color:#555750;margin-top:2px}
+html.dark #reg .tile small{color:#cecdc5}
 #reg .viz-row{display:grid;grid-template-columns:1.58fr 1fr;gap:12px;align-items:stretch}
 #reg svg{display:block;width:100%;height:auto}
-#reg small{font-size:12.5px;color:#486563}
-html.dark #reg small{color:#9eb6be}
+#reg small{font-size:12.5px;color:#555750}
+html.dark #reg small{color:#cecdc5}
 #reg .strip{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:8px}
-#reg .gluco-warn{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:#fee2e2;border:1px solid #fca5a5;color:#b91c1c;font-weight:700;font-size:12px}
-html.dark #reg .gluco-warn{background:rgba(220,38,38,.2);border-color:rgba(248,113,113,.45);color:#fca5a5}
+#reg .gluco-warn{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:0;background:#ece9de;border:1px solid #b5453a;color:#b5453a;font-weight:700;font-size:12px}
+html.dark #reg .gluco-warn{background:#2a2b26;border-color:#e07a6f;color:#e07a6f}
 #reg .flow-dash{animation:flowDash 1.1s linear infinite}
 @keyframes flowDash{to{stroke-dashoffset:-16}}
 @media(max-width:860px){#reg .viz-row{grid-template-columns:1fr}}
@@ -1049,7 +1104,18 @@ html.dark #reg .gluco-warn{background:rgba(220,38,38,.2);border-color:rgba(248,1
 <script>
 (()=>{
 const el=x=>document.getElementById(x)
-const colors=['#0d9488','#2563eb','#9333ea','#d97706']
+function getRegPalette(){
+  const dark = document.documentElement.classList.contains('dark');
+  return dark ? {
+    paper:'#1c1d1a', card:'#2a2b26', wash:'#373832', ink:'#f5f3ea', muted:'#cecdc5',
+    rule:'#696a63', grid:'#373832', prussian:'#7fb2cf', terracotta:'#e07a6f', olive:'#7ec49a', ochre:'#deb35b',
+    series:['#f5f3ea','#7fb2cf','#e07a6f','#deb35b']
+  } : {
+    paper:'#f5f3ea', card:'#f5f3ea', wash:'#ece9de', ink:'#20211e', muted:'#555750',
+    rule:'#bab9b0', grid:'#dedcd0', prussian:'#2b5c78', terracotta:'#b5453a', olive:'#356e4d', ochre:'#9a6b16',
+    series:['#20211e','#2b5c78','#b5453a','#9a6b16']
+  };
+}
 let state,series,running=false
 
 // Realistic glucose kinetics without fake insulin-independent clamp!
@@ -1106,54 +1172,29 @@ function stepG(s,mode){
 
 function drawOrganDiagram(r, mode){
   const svg = el('organSvgG');
+  const P = getRegPalette();
   const isHigh = r.g > 110, isLow = r.g < 70;
   const insActive = r.i > 16;
   const glucActive = r.a > 24;
   const storing = insActive && r.g >= 95;
   const releasing = glucActive || r.g < 85;
   const renalHit = r.g > 180;
-  const dark = document.documentElement.classList.contains('dark');
-  const ink = dark ? '#edf6f7' : '#0f172a';
-  const mut = dark ? '#9eb6be' : '#475569';
-  const boxBg = dark ? '#112029' : '#f5faf9';
-  const cardBg = dark ? '#182c38' : '#ffffff';
   const betaState = mode === 1 ? 'β細胞受損 (缺胰島素)' : (isHigh ? 'β細胞興奮 → 釋放胰島素' : 'β細胞基礎分泌');
   const alphaState = isLow ? 'α細胞興奮 → 釋放胰高血糖素' : 'α細胞受抑制';
   const liverDir = storing ? '葡萄糖 → 肝糖 (貯存)' : (releasing ? '肝糖 → 葡萄糖 (釋放)' : '合成 ⇌ 分解 平衡');
-  const storeColor = storing ? '#3b82f6' : (dark ? '#38515e' : '#cbd5e1');
-  const relColor = releasing ? '#a855f7' : (dark ? '#38515e' : '#cbd5e1');
-  const vesselFill = isHigh ? (dark ? '#45141a' : '#fee2e2') : isLow ? (dark ? '#43200f' : '#ffedd5') : (dark ? '#0f2f27' : '#dcfce7');
-  const vesselStroke = isHigh ? '#ef4444' : isLow ? '#f97316' : '#10b981';
-  const vesselTxt = isHigh ? (dark ? '#fca5a5' : '#b91c1c') : isLow ? (dark ? '#fdba74' : '#c2410c') : (dark ? '#6ee7b7' : '#15803d');
+  const storeColor = storing ? P.prussian : P.rule;
+  const relColor = releasing ? P.terracotta : P.rule;
+  const vesselFill = P.wash;
+  const vesselStroke = isHigh ? P.terracotta : isLow ? P.ochre : P.olive;
+  const vesselTxt = isHigh ? P.terracotta : isLow ? P.ochre : P.olive;
   const glyPct = Math.max(0, Math.min(100, (r.l / 180) * 100));
-  const betaGlow = mode === 1 ? 0.18 : (insActive ? 1 : 0.62);
-  const alphaGlow = glucActive ? 1 : 0.48;
+  const betaOp = mode === 1 ? 0.25 : (insActive ? 1 : 0.65);
+  const alphaOp = glucActive ? 1 : 0.5;
 
   svg.innerHTML = `
     <defs>
-      <linearGradient id="org-pancreas" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#fde68a"/>
-        <stop offset="52%" stop-color="#f59e0b"/>
-        <stop offset="100%" stop-color="#b45309"/>
-      </linearGradient>
-      <linearGradient id="org-liver" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#e15868"/>
-        <stop offset="48%" stop-color="#a8263b"/>
-        <stop offset="100%" stop-color="#6b1526"/>
-      </linearGradient>
-      <linearGradient id="org-kidney" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="${renalHit?'#f87171':'#94a3b8'}"/>
-        <stop offset="100%" stop-color="${renalHit?'#b91c1c':'#475569'}"/>
-      </linearGradient>
-      <filter id="org-shadow" x="-15%" y="-15%" width="130%" height="140%">
-        <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="${dark?'#000000':'#0f172a'}" flood-opacity="${dark?0.45:0.14}"/>
-      </filter>
-      <filter id="org-dot-glow" x="-60%" y="-60%" width="220%" height="220%">
-        <feGaussianBlur stdDeviation="1.8" result="b"/>
-        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-      </filter>
       <marker id="arr-sense" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-        <path d="M0,1 L9,5 L0,9 Z" fill="#d97706"/>
+        <path d="M0,1 L9,5 L0,9 Z" fill="${P.ochre}"/>
       </marker>
       <marker id="arr-ins" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
         <path d="M0,1 L9,5 L0,9 Z" fill="${storeColor}"/>
@@ -1162,80 +1203,76 @@ function drawOrganDiagram(r, mode){
         <path d="M0,1 L9,5 L0,9 Z" fill="${relColor}"/>
       </marker>
       <marker id="arr-fb" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-        <path d="M0,1 L9,5 L0,9 Z" fill="#0284c7"/>
+        <path d="M0,1 L9,5 L0,9 Z" fill="${P.ink}"/>
       </marker>
     </defs>
 
-    <rect x="0" y="0" width="320" height="275" rx="10" fill="${boxBg}" stroke="${dark?'#263f4c':'#cfe2df'}" stroke-width="1"/>
+    <rect x="0" y="0" width="320" height="275" fill="${P.paper}" stroke="${P.rule}" stroke-width="1"/>
 
-    <!-- Top Blood Glucose Vessel Capsule -->
-    <g filter="url(#org-shadow)">
-      <rect x="52" y="10" width="216" height="46" rx="23" fill="${vesselFill}" stroke="${vesselStroke}" stroke-width="2"/>
-      <rect x="64" y="14" width="192" height="10" rx="5" fill="rgba(255,255,255,${dark?0.06:0.45})"/>
-    </g>
-    <text x="160" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="${ink}">血液葡萄糖濃度</text>
-    <text x="160" y="46" text-anchor="middle" font-size="13.5" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${vesselTxt}">${r.g.toFixed(0)} mg/dL · ${(r.g/18).toFixed(1)} mmol/L</text>
+    <!-- Top Blood Glucose Vessel Plate -->
+    <rect x="52" y="10" width="216" height="46" fill="${vesselFill}" stroke="${vesselStroke}" stroke-width="1.8"/>
+    <text x="160" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="${P.ink}">血液葡萄糖濃度</text>
+    <text x="160" y="46" text-anchor="middle" font-size="13.5" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" fill="${vesselTxt}">${r.g.toFixed(0)} mg/dL · ${(r.g/18).toFixed(1)} mmol/L</text>
 
-    <!-- Left Card: Sculpted Golden Pancreas with Glowing α/β Islets -->
-    <rect x="12" y="88" width="128" height="114" rx="11" fill="${cardBg}" stroke="${dark?'#3d3320':'#f3d59b'}" stroke-width="1.4" filter="url(#org-shadow)"/>
-    <text x="76" y="105" text-anchor="middle" font-size="11.5" font-weight="800" fill="${ink}">胰臟（胰島 α / β）</text>
-    <!-- Golden pancreas silhouette -->
-    <path d="M26,129 C22,120 34,113 48,116 C66,118 92,115 114,111 C124,109 128,115 123,121 C116,128 96,133 74,134 C56,135 44,142 33,138 C28,136 28,132 26,129 Z" fill="url(#org-pancreas)" stroke="#b45309" stroke-width="1"/>
-    <!-- Duct line -->
-    <path d="M35,131 Q74,126 118,116" fill="none" stroke="rgba(255,251,235,0.65)" stroke-width="1.3" stroke-linecap="round"/>
-    <!-- Glowing β-cells (blue) & α-cells (purple) clusters -->
-    <g filter="url(#org-dot-glow)">
-      <circle cx="52" cy="126" r="3.4" fill="${mode===1?'#64748b':'#3b82f6'}" opacity="${betaGlow}" stroke="#eff6ff" stroke-width="${mode===1?0.5:0.8}" stroke-dasharray="${mode===1?'2 1':'none'}"/>
-      <circle cx="62" cy="123" r="3" fill="${mode===1?'#64748b':'#2563eb'}" opacity="${betaGlow}"/>
-      <circle cx="71" cy="128" r="2.8" fill="${mode===1?'#64748b':'#60a5fa'}" opacity="${betaGlow}"/>
-      <circle cx="88" cy="122" r="3.3" fill="#a855f7" opacity="${alphaGlow}" stroke="#faf5ff" stroke-width="0.7"/>
-      <circle cx="98" cy="120" r="2.8" fill="#9333ea" opacity="${alphaGlow}"/>
-    </g>
-    <text x="76" y="152" text-anchor="middle" font-size="10.2" font-weight="700" fill="${mode===1?'#94a3b8':'#2563eb'}">● β細胞：${r.endoIns.toFixed(0)} μU/mL</text>
-    <text x="76" y="165" text-anchor="middle" font-size="9" fill="${mut}">${betaState}</text>
-    <text x="76" y="180" text-anchor="middle" font-size="10.2" font-weight="700" fill="#9333ea">● α細胞：${r.a.toFixed(0)} 相對</text>
-    <text x="76" y="193" text-anchor="middle" font-size="9" fill="${mut}">${alphaState}</text>
+    <!-- Left Card: Ink Pancreas Engraving with α/β Islets -->
+    <rect x="12" y="88" width="128" height="114" fill="${P.card}" stroke="${P.ink}" stroke-width="1"/>
+    <text x="76" y="105" text-anchor="middle" font-size="11.5" font-weight="700" fill="${P.ink}">胰臟（胰島 α / β）</text>
+    <!-- Clean ink pancreas silhouette -->
+    <path d="M26,129 C22,120 34,113 48,116 C66,118 92,115 114,111 C124,109 128,115 123,121 C116,128 96,133 74,134 C56,135 44,142 33,138 C28,136 28,132 26,129 Z" fill="${P.wash}" stroke="${P.ink}" stroke-width="1.3"/>
+    <path d="M35,131 Q74,126 118,116" fill="none" stroke="${P.muted}" stroke-width="1" stroke-dasharray="2 2"/>
+    <!-- β-cells (prussian) & α-cells (terracotta) clusters -->
+    <circle cx="52" cy="126" r="3.2" fill="${mode===1?P.rule:P.prussian}" opacity="${betaOp}" stroke="${P.ink}" stroke-width="0.7"/>
+    <circle cx="62" cy="123" r="2.8" fill="${mode===1?P.rule:P.prussian}" opacity="${betaOp}"/>
+    <circle cx="71" cy="128" r="2.6" fill="${mode===1?P.rule:P.prussian}" opacity="${betaOp}"/>
+    <circle cx="88" cy="122" r="3.1" fill="${P.terracotta}" opacity="${alphaOp}" stroke="${P.ink}" stroke-width="0.7"/>
+    <circle cx="98" cy="120" r="2.6" fill="${P.terracotta}" opacity="${alphaOp}"/>
+    <text x="76" y="152" text-anchor="middle" font-size="10.2" font-weight="700" fill="${mode===1?P.muted:P.prussian}">● β細胞：${r.endoIns.toFixed(0)} μU/mL</text>
+    <text x="76" y="165" text-anchor="middle" font-size="9" fill="${P.muted}">${betaState}</text>
+    <text x="76" y="180" text-anchor="middle" font-size="10.2" font-weight="700" fill="${P.terracotta}">● α細胞：${r.a.toFixed(0)} 相對</text>
+    <text x="76" y="193" text-anchor="middle" font-size="9" fill="${P.muted}">${alphaState}</text>
 
-    <!-- Right Card: Sculpted Shaded Liver Lobes + Glycogen Bar -->
-    <rect x="180" y="88" width="128" height="114" rx="11" fill="${cardBg}" stroke="${dark?'#3d2832':'#e5bfc7'}" stroke-width="1.4" filter="url(#org-shadow)"/>
-    <text x="244" y="105" text-anchor="middle" font-size="11.5" font-weight="800" fill="${ink}">肝臟及肌肉</text>
-    <!-- Two-lobed shaded liver silhouette -->
-    <path d="M202,135 C198,120 212,110 232,112 C243,113 247,118 248,120 C252,114 267,110 278,113 C286,115 289,122 280,126 C268,131 255,134 244,136 C230,139 208,144 202,135 Z" fill="url(#org-liver)" stroke="#7f1d1d" stroke-width="0.9"/>
-    <path d="M214,119 Q228,114 240,119" fill="none" stroke="rgba(255,228,230,0.42)" stroke-width="1.5" stroke-linecap="round"/>
-    <path d="M247,118 L244,133" fill="none" stroke="rgba(255,228,230,0.35)" stroke-width="1"/>
-    <!-- Glycogen storage meter bar -->
-    <text x="244" y="151" text-anchor="middle" font-size="10.2" font-weight="700" fill="${ink}">肝糖貯量：${r.l.toFixed(0)} / 180</text>
-    <rect x="196" y="156" width="96" height="6" rx="3" fill="${dark?'#263b47':'#e2e8f0'}"/>
-    <rect x="196" y="156" width="${(0.96*glyPct).toFixed(1)}" height="6" rx="3" fill="#d97706"/>
-    <text x="244" y="176" text-anchor="middle" font-size="9.5" font-weight="700" fill="${storing?'#2563eb':releasing?'#9333ea':mut}">${liverDir}</text>
-    <text x="244" y="191" text-anchor="middle" font-size="8.8" fill="${mode===2?'#f59e0b':r.run>0?'#0d9488':mut}">${mode===2?'⚠ GLUT4 胰島素阻抗':(r.run>0?'🏃 運動攝糖中 (免胰島素)':'葡萄糖 ⇌ 肝糖')}</text>
+    <!-- Right Card: Ink Liver Lobes Silhouette + Glycogen Bar -->
+    <rect x="180" y="88" width="128" height="114" fill="${P.card}" stroke="${P.ink}" stroke-width="1"/>
+    <text x="244" y="105" text-anchor="middle" font-size="11.5" font-weight="700" fill="${P.ink}">肝臟及肌肉</text>
+    <!-- Clean ink two-lobed liver silhouette -->
+    <path d="M202,135 C198,120 212,110 232,112 C243,113 247,118 248,120 C252,114 267,110 278,113 C286,115 289,122 280,126 C268,131 255,134 244,136 C230,139 208,144 202,135 Z" fill="${P.wash}" stroke="${P.ink}" stroke-width="1.3"/>
+    <path d="M247,118 L244,134" fill="none" stroke="${P.ink}" stroke-width="1" opacity="0.55"/>
+    <path d="M214,121 Q228,117 238,122" fill="none" stroke="${P.muted}" stroke-width="0.9"/>
+    <!-- Glycogen storage meter bar (crisp 0px) -->
+    <text x="244" y="151" text-anchor="middle" font-size="10.2" font-weight="700" fill="${P.ink}">肝糖貯量：${r.l.toFixed(0)} / 180</text>
+    <rect x="196" y="156" width="96" height="6" fill="${P.wash}" stroke="${P.rule}" stroke-width="0.8"/>
+    <rect x="196" y="156" width="${(0.96*glyPct).toFixed(1)}" height="6" fill="${P.ochre}"/>
+    <text x="244" y="176" text-anchor="middle" font-size="9.5" font-weight="700" fill="${storing?P.prussian:releasing?P.terracotta:P.muted}">${liverDir}</text>
+    <text x="244" y="191" text-anchor="middle" font-size="8.8" fill="${mode===2?P.ochre:r.run>0?P.olive:P.muted}">${mode===2?'⚠ GLUT4 胰島素阻抗':(r.run>0?'🏃 運動攝糖中 (免胰島素)':'葡萄糖 ⇌ 肝糖')}</text>
 
-    <!-- Animated/Crisp Endocrine Feedback Flow Arrows -->
-    <path d="M114,56 Q90,68 78,84" stroke="#d97706" stroke-width="2.1" fill="none" stroke-dasharray="4 4" class="flow-dash" marker-end="url(#arr-sense)"/>
-    <text x="72" y="72" text-anchor="middle" font-size="8.5" font-weight="600" fill="#d97706">感應</text>
+    <!-- Crisp Endocrine Feedback Flow Arrows -->
+    <path d="M114,56 Q90,68 78,84" stroke="${P.ochre}" stroke-width="1.8" fill="none" stroke-dasharray="4 4" class="flow-dash" marker-end="url(#arr-sense)"/>
+    <text x="72" y="72" text-anchor="middle" font-size="8.5" font-weight="600" fill="${P.ochre}">感應</text>
 
-    <path d="M140,126 L176,126" stroke="${storeColor}" stroke-width="${storing?2.8:2}" fill="none" stroke-dasharray="${storing?'4 4':'none'}" class="${storing?'flow-dash':''}" marker-end="url(#arr-ins)"/>
-    <text x="160" y="120" text-anchor="middle" font-size="8.2" font-weight="700" fill="${storing?'#2563eb':mut}">胰島素</text>
+    <path d="M140,126 L176,126" stroke="${storeColor}" stroke-width="${storing?2.4:1.6}" fill="none" stroke-dasharray="${storing?'4 4':'none'}" class="${storing?'flow-dash':''}" marker-end="url(#arr-ins)"/>
+    <text x="160" y="120" text-anchor="middle" font-size="8.2" font-weight="700" fill="${storing?P.prussian:P.muted}">胰島素</text>
 
-    <path d="M140,162 L176,162" stroke="${relColor}" stroke-width="${releasing?2.8:2}" fill="none" stroke-dasharray="${releasing?'4 4':'none'}" class="${releasing?'flow-dash':''}" marker-end="url(#arr-glu)"/>
-    <text x="160" y="156" text-anchor="middle" font-size="8.2" font-weight="700" fill="${releasing?'#9333ea':mut}">升糖素</text>
+    <path d="M140,162 L176,162" stroke="${relColor}" stroke-width="${releasing?2.4:1.6}" fill="none" stroke-dasharray="${releasing?'4 4':'none'}" class="${releasing?'flow-dash':''}" marker-end="url(#arr-glu)"/>
+    <text x="160" y="156" text-anchor="middle" font-size="8.2" font-weight="700" fill="${releasing?P.terracotta:P.muted}">升糖素</text>
 
-    <path d="M244,86 Q234,68 208,57" stroke="#0284c7" stroke-width="2.1" fill="none" stroke-dasharray="4 4" class="flow-dash" marker-end="url(#arr-fb)"/>
-    <text x="249" y="72" text-anchor="middle" font-size="8.5" font-weight="600" fill="#0284c7">負反饋</text>
+    <path d="M244,86 Q234,68 208,57" stroke="${P.ink}" stroke-width="1.8" fill="none" stroke-dasharray="4 4" class="flow-dash" marker-end="url(#arr-fb)"/>
+    <text x="249" y="72" text-anchor="middle" font-size="8.5" font-weight="600" fill="${P.ink}">負反饋</text>
 
-    <!-- Bottom Renal Threshold Monitor Card with Kidney Icon -->
-    <rect x="12" y="216" width="296" height="48" rx="10" fill="${renalHit?(dark?'#3e1419':'#fee2e2'):cardBg}" stroke="${renalHit?'#dc2626':(dark?'#2d4a57':'#cbd5e1')}" stroke-width="${renalHit?1.8:1.2}" filter="url(#org-shadow)"/>
+    <!-- Bottom Renal Threshold Monitor Card with Clean Ink Kidney Silhouette -->
+    <rect x="12" y="216" width="296" height="48" fill="${renalHit?P.wash:P.card}" stroke="${renalHit?P.terracotta:P.ink}" stroke-width="${renalHit?1.8:1}"/>
     <g transform="translate(24,225)">
-      <path d="M11,2 C4,2 0,9 1,16 C2,24 8,29 14,27 C17,26 16,21 13,19 C11,17 11,12 14,10 C17,8 17,2 11,2 Z" fill="url(#org-kidney)" stroke="${renalHit?'#fca5a5':'#334155'}" stroke-width="0.9"/>
-      ${renalHit ? `<circle cx="19" cy="14" r="2" fill="#facc15"/><circle cx="24" cy="19" r="1.8" fill="#facc15"/><circle cx="18" cy="24" r="1.6" fill="#fde047"/>` : ''}
+      <path d="M11,2 C4,2 0,9 1,16 C2,24 8,29 14,27 C17,26 16,21 13,19 C11,17 11,12 14,10 C17,8 17,2 11,2 Z" fill="${renalHit?P.terracotta:P.wash}" stroke="${P.ink}" stroke-width="1.2"/>
+      ${renalHit ? `<circle cx="19" cy="14" r="2" fill="${P.ochre}" stroke="${P.ink}" stroke-width="0.6"/><circle cx="24" cy="19" r="1.8" fill="${P.ochre}" stroke="${P.ink}" stroke-width="0.6"/><circle cx="18" cy="24" r="1.6" fill="${P.ochre}" stroke="${P.ink}" stroke-width="0.6"/>` : ''}
     </g>
-    <text x="172" y="236" text-anchor="middle" font-size="11.2" font-weight="800" fill="${renalHit?(dark?'#fca5a5':'#b91c1c'):ink}">腎臟濾過閾值（180 mg/dL）</text>
-    <text x="172" y="253" text-anchor="middle" font-size="10" font-weight="600" fill="${renalHit?(dark?'#fecaca':'#dc2626'):mut}">${renalHit?`⚠ 出現糖尿！正排出 ${r.renal.toFixed(2)} mg/dL/min`:'全部葡萄糖被腎小管重吸收（無糖尿）'}</text>
+    <text x="172" y="236" text-anchor="middle" font-size="11.2" font-weight="700" fill="${renalHit?P.terracotta:P.ink}">腎臟濾過閾值（180 mg/dL）</text>
+    <text x="172" y="253" text-anchor="middle" font-size="10" font-weight="600" fill="${renalHit?P.terracotta:P.muted}">${renalHit?`⚠ 出現糖尿！正排出 ${r.renal.toFixed(2)} mg/dL/min`:'全部葡萄糖被腎小管重吸收（無糖尿）'}</text>
   `;
 }
 
 function render(){
   const r = state, mode = el('caseG').selectedIndex;
+  const P = getRegPalette();
+  const colors = P.series;
   const lower = Math.max(0, r.t - 180);
   const gPeak = Math.max(240, Math.ceil(Math.max(...series.map(p => p.g)) / 40) * 40);
   const hPeak = Math.max(100, Math.ceil(Math.max(...series.map(p => Math.max(p.i, p.a))) / 20) * 20);
@@ -1245,12 +1282,9 @@ function render(){
     { n:'胰島素 (總量)', v:`${r.i.toFixed(1)} μU/mL`, sub:`內源 ${r.endoIns.toFixed(1)} · 外源 ${r.exoIns.toFixed(1)}`, c:colors[1] },
     { n:'胰高血糖素', v:`${r.a.toFixed(1)}`, sub:'相對單位', c:colors[2] },
     { n:'肝糖貯量', v:`${r.l.toFixed(0)}`, sub:'上限 180 單位', c:colors[3] }
-  ].map(x => `<div class="tile" style="border-top:3.5px solid ${x.c}"><span style="font-size:12px;font-weight:600;color:var(--text-secondary,#64748b);display:flex;align-items:center;gap:6px"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${x.c}"></i>${x.n}</span><b style="color:${x.c}">${x.v}</b><small>${x.sub}</small></div>`).join('');
+  ].map(x => `<div class="tile" style="border-top:3px solid ${x.c}"><span style="font-size:12px;font-weight:600;color:${P.muted};display:flex;align-items:center;gap:6px"><i style="display:inline-block;width:7px;height:7px;background:${x.c}"></i>${x.n}</span><b style="color:${x.c}">${x.v}</b><small>${x.sub}</small></div>`).join('');
 
   const dark = document.documentElement.classList.contains('dark');
-  const plotBg = dark ? '#0f1c24' : '#f9fcfb';
-  const txtCol = dark ? '#b6c8ce' : '#334155';
-  const gridCol = dark ? '#203642' : '#e2ece9';
   const padL = 52, padR = 48, padT = 26, padB = 38;
   const W = 700, H = 300;
   const plotW = W - padL - padR, plotH = H - padT - padB;
@@ -1265,86 +1299,65 @@ function render(){
   const aPts = series.map(p => `${x(p.t).toFixed(1)},${yH(p.a).toFixed(1)}`).join(' ');
   const xFirst = x(series[0].t).toFixed(1), xLast = x(r.t).toFixed(1), yBase = (H - padB).toFixed(1);
   const gArea = `${xFirst},${yBase} ${gPts} ${xLast},${yBase}`;
-  const iArea = `${xFirst},${yBase} ${iPts} ${xLast},${yBase}`;
   const y180 = yG(180);
 
   el('traceG').innerHTML = `
     <defs>
-      <linearGradient id="tg-g-area" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="${colors[0]}" stop-opacity="0.28"/>
-        <stop offset="100%" stop-color="${colors[0]}" stop-opacity="0.02"/>
-      </linearGradient>
-      <linearGradient id="tg-i-area" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="${colors[1]}" stop-opacity="0.16"/>
-        <stop offset="100%" stop-color="${colors[1]}" stop-opacity="0.01"/>
-      </linearGradient>
-      <linearGradient id="tg-renal-zone" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#ef4444" stop-opacity="${dark?0.24:0.16}"/>
-        <stop offset="100%" stop-color="#ef4444" stop-opacity="${dark?0.08:0.05}"/>
-      </linearGradient>
       <clipPath id="tg-above-180">
         <rect x="${padL}" y="${padT}" width="${plotW}" height="${Math.max(0,y180-padT)}"/>
       </clipPath>
-      <filter id="tg-glow" x="-40%" y="-40%" width="180%" height="180%">
-        <feGaussianBlur stdDeviation="2.5" result="b"/>
-        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-      </filter>
     </defs>
 
-    <!-- Plot card surface -->
-    <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" rx="4" fill="${plotBg}" stroke="${gridCol}" stroke-width="1"/>
+    <!-- Archival paper plot frame -->
+    <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="${P.paper}" stroke="${P.ink}" stroke-width="1"/>
 
-    <!-- Red renal-threshold warning zone (>180 mg/dL) -->
-    <rect x="${padL}" y="${padT}" width="${plotW}" height="${Math.max(0,y180-padT)}" fill="url(#tg-renal-zone)"/>
-    <text x="${W-padR-8}" y="${padT+14}" text-anchor="end" font-size="10.2" font-weight="700" fill="${dark?'#fca5a5':'#b91c1c'}">▲ 糖尿區 (&gt;180 mg/dL)</text>
+    <!-- Renal-threshold warning zone (>180 mg/dL) -->
+    <rect x="${padL}" y="${padT}" width="${plotW}" height="${Math.max(0,y180-padT)}" fill="${dark?'rgba(224,122,111,0.12)':'rgba(181,69,58,0.08)'}"/>
+    <text x="${W-padR-8}" y="${padT+14}" text-anchor="end" font-size="10.2" font-weight="700" fill="${P.terracotta}">▲ 糖尿區 (&gt;180 mg/dL)</text>
 
-    <!-- Normal blood-glucose comfort band (70-110 mg/dL) -->
-    <rect x="${padL}" y="${yG(110)}" width="${plotW}" height="${yG(70)-yG(110)}" fill="${dark?'rgba(16,185,129,0.16)':'rgba(16,185,129,0.13)'}"/>
-    <text x="${padL+8}" y="${yG(90)+3.5}" text-anchor="start" font-size="9.5" font-weight="600" fill="${dark?'#6ee7b7':'#047857'}" opacity="0.82">正常 70–110</text>
+    <!-- Normal blood-glucose band (70-110 mg/dL) -->
+    <rect x="${padL}" y="${yG(110)}" width="${plotW}" height="${yG(70)-yG(110)}" fill="${dark?'rgba(126,196,154,0.10)':'rgba(53,110,77,0.09)'}"/>
+    <text x="${padL+8}" y="${yG(90)+3.5}" text-anchor="start" font-size="9.5" font-weight="600" fill="${P.olive}">正常 70–110</text>
 
     <!-- Vertical subtle time gridlines -->
-    ${[0,45,90,135,180].map(dt => `<path d="M${x(lower+dt)} ${padT}V${H-padB}" stroke="${gridCol}" stroke-width="0.9"/><text x="${x(lower+dt)}" y="${H-16}" text-anchor="middle" font-size="11" font-family="IBM Plex Mono, monospace" fill="${txtCol}">${lower+dt} 分</text>`).join('')}
+    ${[0,45,90,135,180].map(dt => `<path d="M${x(lower+dt)} ${padT}V${H-padB}" stroke="${P.grid}" stroke-width="0.9"/><text x="${x(lower+dt)}" y="${H-16}" text-anchor="middle" font-size="10.5" font-family="ui-monospace, Menlo, Consolas, monospace" fill="${P.muted}">${lower+dt} 分</text>`).join('')}
 
     <!-- Horizontal gridlines & left Y-axis ticks -->
-    ${gTicks.map(v => `<path d="M${padL} ${yG(v)}H${W-padR}" stroke="${v===180?'#dc2626':gridCol}" stroke-dasharray="${v===180||v===110||v===70?'5 3':'none'}" stroke-width="${v===180?1.6:1}"/>
-      <text x="${padL-7}" y="${yG(v)+4}" text-anchor="end" font-size="10.8" font-family="IBM Plex Mono, monospace" font-weight="${v===180?'700':'500'}" fill="${v===180?(dark?'#f87171':'#dc2626'):txtCol}">${v}</text>`).join('')}
-    <path d="M${padL} ${yG(90)}H${W-padR}" stroke="${colors[0]}" stroke-dasharray="3 4" stroke-width="0.9" opacity="0.45"/>
+    ${gTicks.map(v => `<path d="M${padL} ${yG(v)}H${W-padR}" stroke="${v===180?P.terracotta:P.grid}" stroke-dasharray="${v===180||v===110||v===70?'5 3':'none'}" stroke-width="${v===180?1.4:0.9}"/>
+      <text x="${padL-7}" y="${yG(v)+4}" text-anchor="end" font-size="10.5" font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="${v===180?'700':'500'}" fill="${v===180?P.terracotta:P.muted}">${v}</text>`).join('')}
+    <path d="M${padL} ${yG(90)}H${W-padR}" stroke="${P.ink}" stroke-dasharray="2 4" stroke-width="0.8" opacity="0.45"/>
 
     <!-- Axis titles & right Y-axis ticks -->
     <text x="15" y="${padT+plotH/2}" transform="rotate(-90 15 ${padT+plotH/2})" text-anchor="middle" font-size="11" font-weight="700" fill="${colors[0]}">血糖 (mg/dL)</text>
-    ${hTicks.map(v => `<text x="${W-padR+7}" y="${yH(v)+4}" text-anchor="start" font-size="10.8" font-family="IBM Plex Mono, monospace" fill="${colors[1]}">${v}</text>`).join('')}
+    ${hTicks.map(v => `<text x="${W-padR+7}" y="${yH(v)+4}" text-anchor="start" font-size="10.5" font-family="ui-monospace, Menlo, Consolas, monospace" fill="${colors[1]}">${v}</text>`).join('')}
     <text x="${W-11}" y="${padT+plotH/2}" transform="rotate(90 ${W-11} ${padT+plotH/2})" text-anchor="middle" font-size="11" font-weight="700" fill="${colors[1]}">激素 (μU/mL)</text>
 
-    <!-- Gradient area tints beneath curves -->
-    <polygon points="${iArea}" fill="url(#tg-i-area)"/>
-    <polygon points="${gArea}" fill="url(#tg-g-area)"/>
-    <!-- Extra red warning tint where blood glucose breaches renal threshold -->
-    <polygon points="${gArea}" fill="rgba(220,38,38,0.16)" clip-path="url(#tg-above-180)"/>
+    <!-- Subtle wash area beneath glucose curve + red highlight above 180 -->
+    <polygon points="${gArea}" fill="${dark?'rgba(245,243,234,0.06)':'rgba(32,33,30,0.05)'}"/>
+    <polygon points="${gArea}" fill="${dark?'rgba(224,122,111,0.16)':'rgba(181,69,58,0.14)'}" clip-path="url(#tg-above-180)"/>
 
-    <!-- Smooth crisp series lines -->
-    <polyline fill="none" stroke="${colors[1]}" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="6 3" points="${iPts}"/>
-    <polyline fill="none" stroke="${colors[2]}" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3" points="${aPts}"/>
-    <polyline fill="none" stroke="${r.g>180?'#ef4444':colors[0]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${gPts}"/>
+    <!-- Dual-axis ink curves: solid (glucose) vs dashed (insulin) vs dotted-dashed (glucagon) -->
+    <polyline fill="none" stroke="${colors[1]}" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 3" points="${iPts}"/>
+    <polyline fill="none" stroke="${colors[2]}" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="2 3" points="${aPts}"/>
+    <polyline fill="none" stroke="${r.g>180?P.terracotta:colors[0]}" stroke-width="2.6" stroke-linejoin="round" points="${gPts}"/>
 
-    <!-- Live glowing point markers -->
-    <g filter="url(#tg-glow)">
-      <circle cx="${x(r.t)}" cy="${yG(r.g)}" r="5" fill="${r.g>180?'#ef4444':colors[0]}" stroke="#fff" stroke-width="1.5"/>
-    </g>
-    <circle cx="${x(r.t)}" cy="${yH(r.i)}" r="3.6" fill="${colors[1]}" stroke="#fff" stroke-width="1"/>
-    <circle cx="${x(r.t)}" cy="${yH(r.a)}" r="3.6" fill="${colors[2]}" stroke="#fff" stroke-width="1"/>
+    <!-- Crisp geometric end markers -->
+    <circle cx="${x(r.t)}" cy="${yG(r.g)}" r="4.5" fill="${r.g>180?P.terracotta:colors[0]}" stroke="${P.paper}" stroke-width="1.4"/>
+    <rect x="${x(r.t)-3.2}" y="${yH(r.i)-3.2}" width="6.4" height="6.4" fill="${colors[1]}" stroke="${P.paper}" stroke-width="1"/>
+    <polygon points="${x(r.t)},${yH(r.a)-4} ${x(r.t)+3.8},${yH(r.a)+3} ${x(r.t)-3.8},${yH(r.a)+3}" fill="${colors[2]}" stroke="${P.paper}" stroke-width="0.9"/>
 
-    <!-- Modern legend pills across top -->
-    <rect x="${padL}" y="2" width="96" height="19" rx="9" fill="${dark?'rgba(13,148,136,0.2)':'rgba(13,148,136,0.12)'}"/>
-    <line x1="${padL+8}" y1="11.5" x2="${padL+22}" y2="11.5" stroke="${colors[0]}" stroke-width="2.8" stroke-linecap="round"/>
-    <text x="${padL+27}" y="15" font-size="10.2" font-weight="700" fill="${colors[0]}">血糖 (左軸)</text>
+    <!-- Crisp 0px legend swatches across top -->
+    <rect x="${padL}" y="2" width="100" height="19" fill="${P.wash}" stroke="${P.rule}" stroke-width="0.8"/>
+    <line x1="${padL+7}" y1="11.5" x2="${padL+23}" y2="11.5" stroke="${colors[0]}" stroke-width="2.6"/>
+    <text x="${padL+28}" y="15" font-size="10.2" font-weight="700" fill="${P.ink}">血糖 (實線)</text>
 
-    <rect x="${padL+104}" y="2" width="108" height="19" rx="9" fill="${dark?'rgba(37,99,235,0.2)':'rgba(37,99,235,0.12)'}"/>
-    <line x1="${padL+112}" y1="11.5" x2="${padL+128}" y2="11.5" stroke="${colors[1]}" stroke-width="2.2" stroke-dasharray="4 2"/>
-    <text x="${padL+133}" y="15" font-size="10.2" font-weight="700" fill="${colors[1]}">胰島素 (右軸)</text>
+    <rect x="${padL+108}" y="2" width="114" height="19" fill="${P.wash}" stroke="${P.rule}" stroke-width="0.8"/>
+    <line x1="${padL+115}" y1="11.5" x2="${padL+131}" y2="11.5" stroke="${colors[1]}" stroke-width="2" stroke-dasharray="5 2"/>
+    <text x="${padL+136}" y="15" font-size="10.2" font-weight="700" fill="${colors[1]}">胰島素 (虛線)</text>
 
-    <rect x="${padL+220}" y="2" width="132" height="19" rx="9" fill="${dark?'rgba(147,51,234,0.2)':'rgba(147,51,234,0.12)'}"/>
-    <line x1="${padL+228}" y1="11.5" x2="${padL+244}" y2="11.5" stroke="${colors[2]}" stroke-width="2" stroke-dasharray="2 2"/>
-    <text x="${padL+249}" y="15" font-size="10.2" font-weight="700" fill="${colors[2]}">胰高血糖素 (右軸)</text>
+    <rect x="${padL+230}" y="2" width="138" height="19" fill="${P.wash}" stroke="${P.rule}" stroke-width="0.8"/>
+    <line x1="${padL+237}" y1="11.5" x2="${padL+253}" y2="11.5" stroke="${colors[2]}" stroke-width="1.9" stroke-dasharray="2 3"/>
+    <text x="${padL+258}" y="15" font-size="10.2" font-weight="700" fill="${colors[2]}">胰高血糖素 (點線)</text>
   `;
 
   drawOrganDiagram(r, mode);
@@ -1353,7 +1366,7 @@ function render(){
   el('timeG').textContent = `第 ${r.t} 分鐘` + (r.run ? ` · 運動尚餘 ${r.run} 分鐘` : '') + (r.food > 2 ? ' · 消化吸收中' : '');
   el('statusTagG').innerHTML = r.g > 180 ? '<span class="gluco-warn">⚠ 糖尿 (Glucosuria)</span>'
     : (r.g < 70 ? '<span class="gluco-warn">⚠ 低血糖 (&lt;70 mg/dL)</span>'
-    : (r.g >= 70 && r.g <= 110 ? '<span style="color:#16a34a;font-weight:700">✓ 正常範圍 (70–110)</span>' : ''));
+    : (r.g >= 70 && r.g <= 110 ? `<span style="color:${P.olive};font-weight:700">✓ 正常範圍 (70–110)</span>` : ''));
 
   const explanations = [
     r.g > 110 ? '血糖偏高 → 胰島 β 細胞分泌胰島素，經 GLUT4 促進攝糖及肝糖合成（負反饋下降）。'

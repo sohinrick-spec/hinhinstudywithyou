@@ -6,114 +6,126 @@
 <title>食物測試實驗模擬器</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg-app:#f1f5f9;
-    --bg-panel:#ffffff;
-    --border:#d4dbe6;
-    --text-primary:#1a2332;
-    --text-secondary:#4a5a70;
-    --text-dim:#506379;
-    --cyan:#1976d2;
-    --cyan-dark:#0d47a1;
-    --rose:#c62828;
-    --green:#2e7d32;
-    --amber:#e65100;
-    --violet:#5e35b1;
-    --panel-shadow:0 1px 2px rgba(15,23,42,.05), 0 8px 20px -6px rgba(15,23,42,.07);
+    --bg-app:#f5f3ea;
+    --bg-stage:#efede3;
+    --bg-panel:#f5f3ea;
+    --bg-soft:#e6e4da;
+    --wash-1:#ece9de;
+    --wash-2:#dedcd0;
+    --wash-3:#cbc8ba;
+    --border:#bab9b0;
+    --text-primary:#20211e;
+    --text-secondary:#555750;
+    --text-dim:#555750;
+    --cyan:#2b5c78;
+    --cyan-dark:#1f445a;
+    --rose:#b5453a;
+    --green:#356e4d;
+    --amber:#9a6b16;
+    --violet:#2b5c78;
+    --panel-shadow:none;
   }
   *{box-sizing:border-box;}
   html, body{ height:100%; }
   body{
     background:var(--bg-app);
     color:var(--text-primary);
-    font-family:'IBM Plex Sans','Noto Sans TC',system-ui,sans-serif;
+    font-family:'Public Sans','Noto Sans TC',system-ui,sans-serif;
+    font-variant-numeric:tabular-nums;
     margin:0;
   }
-  .font-mono{font-family:'IBM Plex Mono',monospace;}
-  .font-tc{font-family:'Noto Sans TC','IBM Plex Sans',sans-serif;}
+  .font-mono{font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;}
+  .font-tc{font-family:'Noto Sans TC','Public Sans',system-ui,sans-serif;}
 
   .panel{
     background:var(--bg-panel);
     border:1px solid var(--border);
-    border-radius:10px;
-    box-shadow:var(--panel-shadow);
+    border-radius:0;
+    box-shadow:none;
   }
   .btn{
-    border:1px solid var(--border);
-    border-radius:7px;
+    border:1px solid var(--text-primary);
+    border-radius:0;
     padding:8px 12px;
     font-size:13px;
     font-weight:600;
-    background:#fff;
+    background:var(--bg-app);
     color:var(--text-primary);
-    box-shadow:0 1px 2px rgba(15,23,42,.04);
-    transition:all .16s ease;
+    box-shadow:none;
+    transition:background-color .14s ease, color .14s ease, border-color .14s ease;
     cursor:pointer;
   }
-  .btn:hover:not(:disabled){ border-color:var(--cyan); color:var(--cyan-dark); transform:translateY(-1px); box-shadow:0 3px 8px rgba(25,118,210,.12); }
-  .btn:active:not(:disabled){ transform:translateY(0); }
-  .btn:disabled{ opacity:.42; cursor:not-allowed; box-shadow:none; }
-  .btn-primary{ background:linear-gradient(180deg,#2183e3 0%,#1976d2 100%); border-color:#1565c0; color:#fff; }
-  .btn-primary:hover:not(:disabled){ background:linear-gradient(180deg,#1976d2 0%,#0d47a1 100%); border-color:var(--cyan-dark); color:#fff; }
-  .btn-danger{ background:linear-gradient(180deg,#d32f2f 0%,#c62828 100%); border-color:#b71c1c; color:#fff; }
-  .btn-danger:hover:not(:disabled){ background:#991b1b; border-color:#8e1c1c; color:#fff; box-shadow:0 3px 8px rgba(198,40,40,.22); }
-  .btn-amber{ background:linear-gradient(180deg,#f57c00 0%,#e65100 100%); border-color:#d84315; color:#fff; }
-  .btn-amber:hover:not(:disabled){ background:#bf360c; border-color:#b23a00; color:#fff; box-shadow:0 3px 8px rgba(230,81,0,.22); }
-  .btn-violet{ background:linear-gradient(180deg,#7144cc 0%,#5e35b1 100%); border-color:#512da8; color:#fff; }
-  .btn-violet:hover:not(:disabled){ background:#4527a0; border-color:#3b1f8c; color:#fff; box-shadow:0 3px 8px rgba(94,53,177,.22); }
+  .btn:hover:not(:disabled){ background:var(--text-primary); color:var(--bg-app); border-color:var(--text-primary); }
+  .btn:active:not(:disabled){ opacity:.85; }
+  .btn:disabled{ opacity:.4; cursor:not-allowed; border-color:var(--border); color:var(--text-dim); }
+  .btn-primary{ background:var(--text-primary); border-color:var(--text-primary); color:var(--bg-app); }
+  .btn-primary:hover:not(:disabled){ background:var(--cyan); border-color:var(--cyan); color:#f5f3ea; }
+  .btn-danger{ background:var(--bg-app); border-color:var(--rose); color:var(--rose); }
+  .btn-danger:hover:not(:disabled){ background:var(--rose); border-color:var(--rose); color:#f5f3ea; }
+  .btn-amber{ background:var(--amber); border-color:var(--amber); color:#f5f3ea; }
+  .btn-amber:hover:not(:disabled){ background:var(--text-primary); border-color:var(--text-primary); color:var(--bg-app); }
+  .btn-violet{ background:var(--cyan); border-color:var(--cyan); color:#f5f3ea; }
+  .btn-violet:hover:not(:disabled){ background:var(--text-primary); border-color:var(--text-primary); color:var(--bg-app); }
+  .btn-teal{ background:var(--green); border-color:var(--green); color:#f5f3ea; }
+  .btn-teal:hover:not(:disabled){ background:var(--text-primary); border-color:var(--text-primary); color:var(--bg-app); }
 
   .test-tab{
     border:1px solid var(--border);
-    border-radius:7px;
+    border-radius:0;
     padding:8px 11px;
     cursor:pointer;
-    background:#fff;
-    transition:all .15s ease;
+    background:var(--bg-app);
+    transition:background-color .14s ease, border-color .14s ease, color .14s ease;
   }
-  .test-tab:hover{ border-color:var(--cyan); background:#f8fbff; }
+  .test-tab:hover{ border-color:var(--text-primary); background:var(--wash-1); }
   .test-tab.active{
-    border-color:var(--cyan);
-    background:linear-gradient(90deg,#e6f1fc 0%,#f3f8fe 100%);
-    box-shadow:inset 3.5px 0 0 var(--cyan), 0 2px 6px rgba(25,118,210,.08);
+    border-color:var(--text-primary);
+    background:var(--text-primary);
+    color:var(--bg-app);
+    box-shadow:none;
   }
-  .test-tab.active .test-tab-title{ color:var(--cyan-dark); }
+  .test-tab.active .test-tab-title{ color:var(--bg-app) !important; }
 
   .sample-chip{
     border:1px solid var(--border);
-    border-radius:7px;
+    border-radius:0;
     padding:6px 8px;
     font-size:12px;
     text-align:center;
     cursor:pointer;
-    background:#fff;
-    transition:all .15s ease;
+    background:var(--bg-app);
+    color:var(--text-primary);
+    transition:background-color .14s ease, border-color .14s ease, color .14s ease;
   }
-  .sample-chip:hover{ border-color:var(--cyan); background:#f8fbff; }
+  .sample-chip:hover{ border-color:var(--text-primary); background:var(--wash-1); }
   .sample-chip.active{
-    border-color:var(--violet);
-    background:linear-gradient(180deg,#f4effd 0%,#ebe2fb 100%);
-    color:var(--violet);
-    font-weight:600;
-    box-shadow:0 1px 4px rgba(94,53,177,.14);
+    border-color:var(--text-primary);
+    background:var(--text-primary);
+    color:var(--bg-app);
+    font-weight:700;
+    box-shadow:none;
   }
 
   .stat-box{
     border:1px solid var(--border);
-    border-radius:8px;
+    border-radius:0;
     padding:8px 11px;
-    background:linear-gradient(180deg,#ffffff 0%,#f8fafd 100%);
-    box-shadow:0 1px 2px rgba(15,23,42,.03);
+    background:var(--bg-stage);
+    box-shadow:none;
   }
   .stat-label{
-    font-size:12px;
+    font-size:11.5px;
     letter-spacing:.06em;
     color:var(--text-dim);
     font-weight:600;
+    text-transform:uppercase;
   }
   .stat-value{
-    font-family:'IBM Plex Mono',monospace;
+    font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+    font-variant-numeric:tabular-nums;
     font-weight:700;
     font-size:18px;
     color:var(--text-primary);
@@ -124,29 +136,31 @@
     display:inline-flex;
     align-items:center;
     gap:6px;
-    padding:4px 11px;
-    border-radius:999px;
-    border:1px solid transparent;
-    font-family:'IBM Plex Mono',monospace;
+    padding:3px 10px;
+    border-radius:0;
+    border:1px solid var(--border);
+    font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+    font-variant-numeric:tabular-nums;
     font-weight:700;
     font-size:12px;
     letter-spacing:.04em;
   }
-  .status-idle{ background:#eef2f7; border-color:#d5dde8; color:var(--text-secondary); }
-  .status-progress{ background:#fff3e0; border-color:#ffcc80; color:var(--amber); }
-  .status-positive{ background:#e6f4ea; border-color:#a5d6a7; color:var(--green); }
-  .status-negative{ background:#fdecea; border-color:#ef9a9a; color:var(--rose); }
+  .status-idle{ background:var(--bg-soft); border-color:var(--border); color:var(--text-secondary); }
+  .status-progress{ background:var(--wash-1); border-color:var(--amber); color:var(--amber); }
+  .status-positive{ background:var(--wash-1); border-color:var(--green); color:var(--green); }
+  .status-negative{ background:var(--wash-1); border-color:var(--rose); color:var(--rose); }
 
-  /* Log terminal: white background, bounded height */
+  /* Log terminal: archival paper ledger, bounded height */
   .log-terminal{
-    background:#fafcff;
+    background:var(--bg-stage);
     border:1px solid var(--border);
-    border-radius:8px;
+    border-radius:0;
     padding:10px;
     height:220px;
     max-height:220px;
     overflow-y:auto;
-    font-family:'IBM Plex Mono',monospace;
+    font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+    font-variant-numeric:tabular-nums;
     font-size:12px;
     line-height:1.6;
   }
@@ -157,7 +171,7 @@
     }
   }
   .log-line{ white-space:pre-wrap; word-break:break-word; }
-  .log-sys{ color:var(--cyan-dark); }
+  .log-sys{ color:var(--cyan); }
   .log-ok{ color:var(--green); }
   .log-warn{ color:var(--amber); }
   .log-err{ color:var(--rose); }
@@ -165,19 +179,19 @@
 
   select{
     border:1px solid var(--border);
-    border-radius:6px;
+    border-radius:0;
     padding:6px 8px;
     font-size:13px;
-    background:#fff;
+    background:var(--bg-app);
     color:var(--text-primary);
   }
 
   .bench-card{
-    background:radial-gradient(ellipse at 50% 25%, #ffffff 0%, #f3f7fc 65%, #e8eff8 100%);
+    background:var(--bg-stage);
     border:1px solid var(--border);
-    border-radius:10px;
+    border-radius:0;
     min-height:340px;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -10px 24px rgba(15,23,42,.03);
+    box-shadow:none;
   }
 
   .liquid-transition{ transition: fill 0.9s ease, opacity .6s ease; }
@@ -261,94 +275,98 @@
   }
 
   .progress-track{
-    width:100%; height:7px; border-radius:999px;
-    background:#e3e8f0; overflow:hidden; border:1px solid var(--border);
+    width:100%; height:7px; border-radius:0;
+    background:var(--wash-2); overflow:hidden; border:1px solid var(--border);
   }
   .progress-fill{
-    height:100%; background:linear-gradient(90deg,#f59e0b,#e65100); width:0%;
-    border-radius:999px;
+    height:100%; background:var(--amber); width:0%;
+    border-radius:0;
     transition:width .1s linear;
   }
 
-  /* Dark mode contrast fixes (ui-theme.css overrides --primary/--secondary in html.dark) */
+  /* E-Ink dark charcoal tokens */
   html.dark{
-    --bg-app:#0c151c;
-    --bg-panel:#14232c;
-    --border:#2b414b;
-    --text-primary:#edf6f7;
-    --text-secondary:#c6d6db;
-    --text-dim:#9db4bc;
-    --cyan:#3898ec;
-    --cyan-dark:#1e6fd9;
-    --rose:#e55353;
-    --green:#3aa76d;
-    --amber:#f59e0b;
-    --violet:#c4b5fd;
-    --panel-shadow:0 4px 20px rgba(0,0,0,.32);
+    --bg-app:#20211e;
+    --bg-stage:#1c1d1a;
+    --bg-panel:#20211e;
+    --bg-soft:#32332e;
+    --wash-1:#2a2b26;
+    --wash-2:#373832;
+    --wash-3:#4e4f47;
+    --border:#696a63;
+    --text-primary:#f5f3ea;
+    --text-secondary:#cecdc5;
+    --text-dim:#cecdc5;
+    --cyan:#7fb2cf;
+    --cyan-dark:#7fb2cf;
+    --rose:#e07a6f;
+    --green:#7ec49a;
+    --amber:#deb35b;
+    --violet:#7fb2cf;
+    --panel-shadow:none;
   }
-  html.dark header{ background:#14232c !important; border-color:var(--border) !important; }
+  html.dark header{ background:#32332e !important; border-color:var(--border) !important; }
   html.dark .btn, html.dark .test-tab, html.dark .sample-chip, html.dark select{
-    background:#1a2c36; color:#edf6f7; border-color:#2b414b;
+    background:var(--bg-app); color:var(--text-primary); border-color:var(--border);
   }
   html.dark .btn:hover:not(:disabled), html.dark .test-tab:hover, html.dark .sample-chip:hover{
-    border-color:#5eead4; color:#edf6f7; background:#203642;
+    border-color:var(--text-primary); color:var(--bg-app); background:var(--text-primary);
   }
-  html.dark .btn-primary{ background:linear-gradient(180deg,#2484dd 0%,#1976d2 100%); border-color:#3898ec; color:#fff; }
-  html.dark .btn-primary:hover:not(:disabled){ background:#1565c0; border-color:#58a6ff; color:#fff; }
-  html.dark .btn-danger{ background:linear-gradient(180deg,#d32f2f 0%,#b71c1c 100%); border-color:#e55353; color:#fff; }
-  html.dark .btn-danger:hover:not(:disabled){ background:#991b1b; color:#fff; }
-  html.dark .btn-amber{ background:linear-gradient(180deg,#d9530f 0%,#b43d09 100%); border-color:#f59e0b; color:#fff; }
-  html.dark .btn-amber:hover:not(:disabled){ background:#9a3412; color:#fff; }
-  html.dark .btn-violet{ background:linear-gradient(180deg,#7044c9 0%,#5e35b1 100%); border-color:#8b63e8; color:#fff; }
-  html.dark .btn-violet:hover:not(:disabled){ background:#4a2794; color:#fff; }
-  html.dark .btn-teal{ background:linear-gradient(180deg,#148f85 0%,#0f766e 100%); border-color:#2dd4bf; color:#fff; }
-  html.dark .btn-teal:hover:not(:disabled){ background:#0d5f59; color:#fff; }
-  html.dark .test-tab.active{ background:linear-gradient(90deg,#163850 0%,#1a2f3e 100%); border-color:#3898ec; }
-  html.dark .test-tab.active .test-tab-title{ color:#7dd3fc !important; }
-  html.dark .test-tab-title{ color:#edf6f7 !important; }
-  html.dark .sample-chip.active{ background:linear-gradient(180deg,#2d2050 0%,#241940 100%); border-color:#a78bfa; color:#ddd6fe; }
-  html.dark .stat-box{ background:linear-gradient(180deg,#1b2e39 0%,#15252f 100%); border-color:#2b414b; }
+  html.dark .btn-primary{ background:#f5f3ea; border-color:#f5f3ea; color:#20211e; }
+  html.dark .btn-primary:hover:not(:disabled){ background:#7fb2cf; border-color:#7fb2cf; color:#20211e; }
+  html.dark .btn-danger{ background:var(--bg-app); border-color:#e07a6f; color:#e07a6f; }
+  html.dark .btn-danger:hover:not(:disabled){ background:#e07a6f; border-color:#e07a6f; color:#20211e; }
+  html.dark .btn-amber{ background:#deb35b; border-color:#deb35b; color:#20211e; }
+  html.dark .btn-amber:hover:not(:disabled){ background:#f5f3ea; border-color:#f5f3ea; color:#20211e; }
+  html.dark .btn-violet{ background:#7fb2cf; border-color:#7fb2cf; color:#20211e; }
+  html.dark .btn-violet:hover:not(:disabled){ background:#f5f3ea; border-color:#f5f3ea; color:#20211e; }
+  html.dark .btn-teal{ background:#7ec49a; border-color:#7ec49a; color:#20211e; }
+  html.dark .btn-teal:hover:not(:disabled){ background:#f5f3ea; border-color:#f5f3ea; color:#20211e; }
+  html.dark .test-tab.active{ background:#f5f3ea; border-color:#f5f3ea; color:#20211e; }
+  html.dark .test-tab.active .test-tab-title{ color:#20211e !important; }
+  html.dark .test-tab-title{ color:#f5f3ea !important; }
+  html.dark .test-tab:hover .test-tab-title{ color:#20211e !important; }
+  html.dark .sample-chip.active{ background:#f5f3ea; border-color:#f5f3ea; color:#20211e; }
+  html.dark .stat-box{ background:#2a2b26; border-color:#696a63; }
   html.dark .bench-card{
-    background:radial-gradient(ellipse at 50% 25%, #172b38 0%, #101e28 65%, #0b151d 100%);
-    border-color:#2b414b;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.04), inset 0 -12px 28px rgba(0,0,0,.3);
+    background:#1c1d1a;
+    border-color:#696a63;
+    box-shadow:none;
   }
-  html.dark .log-terminal{ background:#0f1a22; border-color:#2b414b; color:#dce9ed; }
-  html.dark .log-sys{ color:#7dd3fc; }
-  html.dark .log-ok{ color:#6ee7b7; }
-  html.dark .log-warn{ color:#fcd34d; }
-  html.dark .log-err{ color:#fda4af; }
-  html.dark .status-idle{ background:#1f3340; border-color:#334f60; color:#c6d6db; }
-  html.dark .status-progress{ background:#432d09; border-color:#92610c; color:#fcd34d; }
-  html.dark .status-positive{ background:#123828; border-color:#226b4c; color:#6ee7b7; }
-  html.dark .status-negative{ background:#431b1f; border-color:#7f2d36; color:#fda4af; }
-  html.dark .progress-track{ background:#1f3340; border-color:#2b414b; }
-  html.dark .challenge-card{ background:#192b37; border-color:#354e5e; }
-  html.dark .gradient-bar-label{ color:#c6d6db; }
-  html.dark .hydro-step{ background:#1a2c36; border-color:#2b414b; color:#c6d6db; }
-  html.dark .hydro-step.done{ background:#123828; border-color:#34d399; color:#a7f3d0; }
-  html.dark .hydro-step.active{ background:#432d09; border-color:#f59e0b; color:#fde68a; }
+  html.dark .log-terminal{ background:#1c1d1a; border-color:#696a63; color:#f5f3ea; }
+  html.dark .log-sys{ color:#7fb2cf; }
+  html.dark .log-ok{ color:#7ec49a; }
+  html.dark .log-warn{ color:#deb35b; }
+  html.dark .log-err{ color:#e07a6f; }
+  html.dark .status-idle{ background:#32332e; border-color:#696a63; color:#cecdc5; }
+  html.dark .status-progress{ background:#2a2b26; border-color:#deb35b; color:#deb35b; }
+  html.dark .status-positive{ background:#2a2b26; border-color:#7ec49a; color:#7ec49a; }
+  html.dark .status-negative{ background:#2a2b26; border-color:#e07a6f; color:#e07a6f; }
+  html.dark .progress-track{ background:#373832; border-color:#696a63; }
+  html.dark .challenge-card{ background:#2a2b26; border-color:#696a63; }
+  html.dark .gradient-bar-label{ color:#cecdc5; }
+  html.dark .hydro-step{ background:#32332e; border-color:#696a63; color:#cecdc5; }
+  html.dark .hydro-step.done{ background:#2a2b26; border-color:#7ec49a; color:#7ec49a; }
+  html.dark .hydro-step.active{ background:#2a2b26; border-color:#deb35b; color:#deb35b; }
 
-  .btn-teal{ background:linear-gradient(180deg,#148f85 0%,#0f766e 100%); border-color:#0d635c; color:#fff; }
-  .btn-teal:hover:not(:disabled){ background:#0d5f59; border-color:#0b524d; color:#fff; box-shadow:0 3px 8px rgba(15,118,110,.22); }
   .challenge-card{
-    background:linear-gradient(180deg,#faf7ff 0%,#f3edfd 100%); border:1px solid #d7c9f5; border-radius:8px; padding:10px 12px; width:100%; max-width:440px;
-    box-shadow:0 2px 8px rgba(94,53,177,.07);
+    background:var(--bg-app); border:1px solid var(--text-primary); border-radius:0; padding:10px 12px; width:100%; max-width:440px;
+    box-shadow:none;
   }
   .hydro-step{
-    font-size:11.5px; padding:3px 8px; border-radius:999px; border:1px solid var(--border);
-    background:#f4f6f9; color:var(--text-secondary);
+    font-size:11.5px; padding:3px 8px; border-radius:0; border:1px solid var(--border);
+    background:var(--bg-soft); color:var(--text-secondary);
   }
-  .hydro-step.done{ background:#e6f4ea; border-color:#66bb6a; color:#1b5e20; font-weight:600; }
-  .hydro-step.active{ background:#fff3e0; border-color:#f59e0b; color:#b45309; font-weight:600; }
+  .hydro-step.done{ background:var(--wash-1); border-color:var(--green); color:var(--green); font-weight:600; }
+  .hydro-step.active{ background:var(--wash-1); border-color:var(--amber); color:var(--amber); font-weight:600; }
   .swatch-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:5px; width:100%; max-width:350px; }
   .swatch-item{ text-align:center; font-size:11px; line-height:1.25; }
-  .swatch-dot{ height:13px; border-radius:4px; border:1px solid rgba(0,0,0,.16); margin-bottom:2px; box-shadow:inset 0 2px 2px rgba(255,255,255,.35); }
-  .swatch-item.matched .swatch-dot{ outline:2px solid var(--cyan); outline-offset:1.5px; }
+  .swatch-dot{ height:13px; border-radius:0; border:1px solid var(--text-primary); margin-bottom:2px; box-shadow:none; }
+  .swatch-item.matched .swatch-dot{ outline:2px solid var(--text-primary); outline-offset:2px; }
 
   ::-webkit-scrollbar{ width:8px; height:8px; }
-  ::-webkit-scrollbar-thumb{ background:#b9c2d0; border-radius:4px; }
-  ::-webkit-scrollbar-track{ background:#eef1f6; }
+  ::-webkit-scrollbar-thumb{ background:var(--border); border-radius:0; }
+  ::-webkit-scrollbar-track{ background:var(--bg-stage); }
 </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
@@ -357,11 +375,11 @@
 <body class="min-h-screen lg:h-screen lg:overflow-hidden lg:flex lg:flex-col">
 
 <!-- HEADER -->
-<header class="border-b lg:shrink-0" style="background:#ffffff;border-color:var(--border);">
+<header class="border-b lg:shrink-0" style="background:var(--bg-soft);border-color:var(--border);">
   <div class="max-w-[1440px] mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-2">
     <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-[4px] flex items-center justify-center" style="background:var(--cyan);">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <div class="w-9 h-9 flex items-center justify-center" style="background:var(--text-primary);border:1px solid var(--text-primary);border-radius:0;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--bg-app);" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
           <path d="M9 2v6.5L4.5 17a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L15 8.5V2"/>
           <path d="M9 2h6"/>
           <path d="M7 14h10"/>
@@ -391,7 +409,7 @@
       <div class="border-t pt-3" style="border-color:var(--border);">
         <div class="flex items-center justify-between mb-2">
           <p class="stat-label font-tc">樣本選擇</p>
-          <button id="shuffleUnknownBtn" class="text-[11px] font-tc px-1.5 py-0.5 rounded border" style="border-color:var(--violet);color:var(--violet);" title="隨機更換樣本 X / Y 的隱藏成分">🎲 抽換 X/Y</button>
+          <button id="shuffleUnknownBtn" class="text-[11px] font-tc px-2 py-0.5 border" style="border-color:var(--text-primary);color:var(--text-primary);background:var(--bg-app);border-radius:0;" title="隨機更換樣本 X / Y 的隱藏成分">🎲 抽換 X/Y</button>
         </div>
         <div id="sampleGrid" class="grid grid-cols-2 gap-1.5"></div>
       </div>
@@ -609,69 +627,62 @@
 
   function labGlassDefs(uid, liquidColor){
     const dark = isDarkTheme();
-    const liqLight = shadeColor(liquidColor, 0.24);
+    const ink = dark ? '#f5f3ea' : '#20211e';
+    const wash = dark ? '#373832' : '#dedcd0';
+    const washDark = dark ? '#2a2b26' : '#cbc8ba';
+    const liqLight = shadeColor(liquidColor, 0.16);
     const liqMid = liquidColor;
-    const liqDeep = shadeColor(liquidColor, -0.24);
-    const liqMeniscus = shadeColor(liquidColor, 0.44);
-    const glassEdge = dark ? 'rgba(186,230,253,0.42)' : 'rgba(148,184,212,0.45)';
-    const glassSpec = dark ? 'rgba(224,242,254,0.52)' : 'rgba(255,255,255,0.82)';
+    const liqDeep = shadeColor(liquidColor, -0.18);
+    const liqMeniscus = shadeColor(liquidColor, 0.34);
 
     return (
       '<defs>' +
-        '<filter id="'+uid+'_shadow" x="-25%" y="-20%" width="150%" height="150%">' +
-          '<feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="'+(dark?'#000000':'#0f172a')+'" flood-opacity="'+(dark?'0.45':'0.14')+'"/>' +
-        '</filter>' +
+        '<filter id="'+uid+'_shadow" x="-5%" y="-5%" width="110%" height="110%"></filter>' +
+        '<pattern id="'+uid+'_wood" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">' +
+          '<rect width="8" height="8" fill="'+wash+'"/>' +
+          '<line x1="0" y1="0" x2="0" y2="8" stroke="'+ink+'" stroke-width="0.9" opacity="0.32"/>' +
+          '<line x1="4" y1="0" x2="4" y2="8" stroke="'+ink+'" stroke-width="0.5" opacity="0.22"/>' +
+        '</pattern>' +
+        '<pattern id="'+uid+'_woodDark" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)">' +
+          '<rect width="5" height="5" fill="'+washDark+'"/>' +
+          '<line x1="0" y1="0" x2="0" y2="5" stroke="'+ink+'" stroke-width="0.9" opacity="0.45"/>' +
+        '</pattern>' +
         '<linearGradient id="'+uid+'_glass" x1="0" y1="0" x2="1" y2="0">' +
-          '<stop offset="0%" stop-color="'+glassEdge+'"/>' +
-          '<stop offset="16%" stop-color="'+glassSpec+'"/>' +
-          '<stop offset="32%" stop-color="rgba(255,255,255,0.08)"/>' +
-          '<stop offset="72%" stop-color="rgba(186,230,253,0.04)"/>' +
-          '<stop offset="88%" stop-color="'+(dark?'rgba(186,230,253,0.28)':'rgba(255,255,255,0.55)')+'"/>' +
-          '<stop offset="100%" stop-color="'+glassEdge+'"/>' +
+          '<stop offset="0%" stop-color="'+ink+'" stop-opacity="0.06"/>' +
+          '<stop offset="18%" stop-color="'+(dark?'#f5f3ea':'#ffffff')+'" stop-opacity="'+(dark?'0.12':'0.45')+'"/>' +
+          '<stop offset="35%" stop-color="rgba(255,255,255,0)"/>' +
+          '<stop offset="86%" stop-color="rgba(255,255,255,0)"/>' +
+          '<stop offset="100%" stop-color="'+ink+'" stop-opacity="0.08"/>' +
         '</linearGradient>' +
         '<linearGradient id="'+uid+'_shine" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0%" stop-color="rgba(255,255,255,0.78)"/>' +
-          '<stop offset="65%" stop-color="rgba(255,255,255,0.28)"/>' +
-          '<stop offset="100%" stop-color="rgba(255,255,255,0.05)"/>' +
+          '<stop offset="0%" stop-color="'+(dark?'rgba(245,243,234,0.32)':'rgba(255,255,255,0.72)')+'"/>' +
+          '<stop offset="100%" stop-color="rgba(255,255,255,0.08)"/>' +
         '</linearGradient>' +
         '<linearGradient id="'+uid+'_liqH" x1="0" y1="0" x2="1" y2="0">' +
-          '<stop offset="0%" stop-color="'+liqDeep+'" stop-opacity="0.92"/>' +
-          '<stop offset="24%" stop-color="'+liqLight+'" stop-opacity="0.88"/>' +
-          '<stop offset="56%" stop-color="'+liqMid+'" stop-opacity="0.90"/>' +
-          '<stop offset="100%" stop-color="'+liqDeep+'" stop-opacity="0.95"/>' +
+          '<stop offset="0%" stop-color="'+liqDeep+'" stop-opacity="0.94"/>' +
+          '<stop offset="28%" stop-color="'+liqLight+'" stop-opacity="0.90"/>' +
+          '<stop offset="60%" stop-color="'+liqMid+'" stop-opacity="0.92"/>' +
+          '<stop offset="100%" stop-color="'+liqDeep+'" stop-opacity="0.96"/>' +
         '</linearGradient>' +
         '<linearGradient id="'+uid+'_liqV" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0%" stop-color="rgba(255,255,255,0.16)"/>' +
-          '<stop offset="50%" stop-color="rgba(255,255,255,0)"/>' +
-          '<stop offset="100%" stop-color="rgba(15,23,42,0.18)"/>' +
+          '<stop offset="0%" stop-color="rgba(255,255,255,0.12)"/>' +
+          '<stop offset="55%" stop-color="rgba(255,255,255,0)"/>' +
+          '<stop offset="100%" stop-color="rgba(32,33,30,0.14)"/>' +
         '</linearGradient>' +
         '<linearGradient id="'+uid+'_meniscus" x1="0" y1="0" x2="1" y2="0">' +
-          '<stop offset="0%" stop-color="'+liqMid+'" stop-opacity="0.85"/>' +
-          '<stop offset="35%" stop-color="'+liqMeniscus+'" stop-opacity="0.96"/>' +
-          '<stop offset="70%" stop-color="'+liqLight+'" stop-opacity="0.92"/>' +
-          '<stop offset="100%" stop-color="'+liqMid+'" stop-opacity="0.85"/>' +
+          '<stop offset="0%" stop-color="'+liqMid+'" stop-opacity="0.9"/>' +
+          '<stop offset="40%" stop-color="'+liqMeniscus+'" stop-opacity="0.98"/>' +
+          '<stop offset="100%" stop-color="'+liqMid+'" stop-opacity="0.9"/>' +
         '</linearGradient>' +
-        '<radialGradient id="'+uid+'_bulb" cx="35%" cy="28%" r="70%">' +
-          '<stop offset="0%" stop-color="#f7a89c"/>' +
-          '<stop offset="48%" stop-color="#dc6458"/>' +
-          '<stop offset="100%" stop-color="#8b2c23"/>' +
-        '</radialGradient>' +
-        '<linearGradient id="'+uid+'_wood" x1="0" y1="0" x2="1" y2="0">' +
-          '<stop offset="0%" stop-color="#8b623d"/>' +
-          '<stop offset="22%" stop-color="#bc8d5e"/>' +
-          '<stop offset="55%" stop-color="#a6794d"/>' +
-          '<stop offset="85%" stop-color="#be9265"/>' +
-          '<stop offset="100%" stop-color="#7c5634"/>' +
-        '</linearGradient>' +
-        '<linearGradient id="'+uid+'_woodDark" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0%" stop-color="#6b4a2b"/>' +
-          '<stop offset="100%" stop-color="#4e351e"/>' +
+        '<linearGradient id="'+uid+'_bulb" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0%" stop-color="'+(dark?'#4e4f47':'#cbc8ba')+'"/>' +
+          '<stop offset="45%" stop-color="'+(dark?'#a6a59c':'#ece9de')+'"/>' +
+          '<stop offset="100%" stop-color="'+(dark?'#373832':'#bab9b0')+'"/>' +
         '</linearGradient>' +
         '<linearGradient id="'+uid+'_metal" x1="0" y1="0" x2="1" y2="0">' +
-          '<stop offset="0%" stop-color="#526275"/>' +
-          '<stop offset="35%" stop-color="#b8c7d9"/>' +
-          '<stop offset="65%" stop-color="#7f91a6"/>' +
-          '<stop offset="100%" stop-color="#475569"/>' +
+          '<stop offset="0%" stop-color="'+(dark?'#4e4f47':'#bab9b0')+'"/>' +
+          '<stop offset="45%" stop-color="'+(dark?'#696a63':'#ece9de')+'"/>' +
+          '<stop offset="100%" stop-color="'+(dark?'#373832':'#a6a59c')+'"/>' +
         '</linearGradient>' +
       '</defs>'
     );
@@ -680,38 +691,39 @@
   function dropperGraphic(x, y, liquidColor, animating, uid){
     uid = uid || 'drp';
     const dark = isDarkTheme();
-    const glassStroke = dark ? '#8eb3cc' : '#8ea3b8';
-    const tipColor = liquidColor || '#3898ec';
+    const ink = dark ? '#f5f3ea' : '#20211e';
+    const tipColor = liquidColor || '#2b5c78';
     return (
-      '<g transform="translate('+x+','+y+')" filter="url(#'+uid+'_shadow)">' +
+      '<g transform="translate('+x+','+y+')">' +
         '<g class="dropper'+(animating?' squeeze':'')+'">' +
-          // Rubber squeeze bulb with 3D radial shading & specular sheen
-          '<path d="M-8 10 C-9 1 -4 -4 0 -4 C4 -4 9 1 8 10 C7.5 16 5.2 20 5.2 22 L-5.2 22 C-5.2 20 -7.5 16 -8 10 Z" fill="url(#'+uid+'_bulb)" stroke="#7f261e" stroke-width="1"/>' +
-          '<ellipse cx="-2.8" cy="4.5" rx="2.3" ry="5" transform="rotate(-10 -2.8 4.5)" fill="rgba(255,255,255,0.42)"/>' +
-          // Flange collar
-          '<rect x="-6.2" y="21" width="12.4" height="3.6" rx="1.6" fill="#cfd8e3" stroke="'+glassStroke+'" stroke-width="0.9"/>' +
-          // Tapered borosilicate glass pipette stem
-          '<path d="M-3.6 24.6 L3.6 24.6 L3.1 45 L1.4 55 L-1.4 55 L-3.1 45 Z" fill="rgba(232,244,252,0.42)" stroke="'+glassStroke+'" stroke-width="1"/>' +
-          // Trapped reagent liquid column inside stem
-          '<path d="M-2.5 34 L2.5 34 L2.3 45 L1.0 54 L-1.0 54 L-2.3 45 Z" fill="'+tipColor+'" opacity="0.88"/>' +
-          '<ellipse cx="0" cy="34" rx="2.5" ry="0.9" fill="'+shadeColor(tipColor, 0.38)+'"/>' +
-          // Specular glass reflection streak
-          '<line x1="-1.8" y1="26" x2="-1.2" y2="51" stroke="rgba(255,255,255,0.78)" stroke-width="1.1" stroke-linecap="round"/>' +
+          // Ink-engraved rubber bulb
+          '<path d="M-8 10 C-9 1 -4 -4 0 -4 C4 -4 9 1 8 10 C7.5 16 5.2 20 5.2 22 L-5.2 22 C-5.2 20 -7.5 16 -8 10 Z" fill="url(#'+uid+'_bulb)" stroke="'+ink+'" stroke-width="1.3"/>' +
+          '<line x1="-4" y1="3" x2="-4" y2="14" stroke="'+ink+'" stroke-width="0.7" opacity="0.35"/>' +
+          '<line x1="0" y1="1" x2="0" y2="17" stroke="'+ink+'" stroke-width="0.7" opacity="0.28"/>' +
+          // Collar
+          '<rect x="-6.2" y="21" width="12.4" height="3.6" fill="'+(dark?'#373832':'#dedcd0')+'" stroke="'+ink+'" stroke-width="1.1"/>' +
+          // Tapered glass pipette stem
+          '<path d="M-3.6 24.6 L3.6 24.6 L3.1 45 L1.4 55 L-1.4 55 L-3.1 45 Z" fill="'+(dark?'rgba(245,243,234,0.06)':'rgba(245,243,234,0.75)')+'" stroke="'+ink+'" stroke-width="1.2"/>' +
+          // Reagent liquid column inside stem
+          '<path d="M-2.5 34 L2.5 34 L2.3 45 L1.0 54 L-1.0 54 L-2.3 45 Z" fill="'+tipColor+'" opacity="0.9"/>' +
+          '<line x1="-2.5" y1="34" x2="2.5" y2="34" stroke="'+ink+'" stroke-width="0.7"/>' +
+          // Subtle engraving highlight line
+          '<line x1="-1.8" y1="26" x2="-1.4" y2="49" stroke="'+(dark?'rgba(245,243,234,0.45)':'rgba(255,255,255,0.82)')+'" stroke-width="0.9"/>' +
         '</g>' +
         (animating ?
           '<g class="drop-fall">' +
-            '<path d="M0 55 C2.6 59 4.2 61.8 4.2 64 C4.2 66.4 2.3 68.2 0 68.2 C-2.3 68.2 -4.2 66.4 -4.2 64 C-4.2 61.8 -2.6 59 0 55 Z" fill="'+tipColor+'" stroke="'+shadeColor(tipColor, -0.25)+'" stroke-width="0.7"/>' +
-            '<ellipse cx="-1.3" cy="63.2" rx="1.1" ry="1.8" fill="rgba(255,255,255,0.68)"/>' +
+            '<path d="M0 55 C2.6 59 4.2 61.8 4.2 64 C4.2 66.4 2.3 68.2 0 68.2 C-2.3 68.2 -4.2 66.4 -4.2 64 C-4.2 61.8 -2.6 59 0 55 Z" fill="'+tipColor+'" stroke="'+ink+'" stroke-width="0.9"/>' +
           '</g>' : '') +
       '</g>'
     );
   }
 
   function rippleGraphic(cx, cy){
+    const ink = isDarkTheme() ? '#f5f3ea' : '#20211e';
     return (
       '<g>' +
-        '<ellipse class="ripple" cx="'+cx+'" cy="'+cy+'" rx="12" ry="4" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="1.8"/>' +
-        '<ellipse class="ripple" cx="'+cx+'" cy="'+cy+'" rx="7" ry="2.4" fill="none" stroke="rgba(186,230,253,0.9)" stroke-width="1.3" style="animation-delay:0.1s;"/>' +
+        '<ellipse class="ripple" cx="'+cx+'" cy="'+cy+'" rx="12" ry="4" fill="none" stroke="'+ink+'" stroke-width="1.2" opacity="0.75"/>' +
+        '<ellipse class="ripple" cx="'+cx+'" cy="'+cy+'" rx="7" ry="2.4" fill="none" stroke="'+ink+'" stroke-width="0.9" opacity="0.55" style="animation-delay:0.1s;"/>' +
       '</g>'
     );
   }
@@ -720,21 +732,21 @@
     const half = w / 2;
     const xL = cx - half, xR = cx + half;
     const dark = isDarkTheme();
+    const ink = dark ? '#f5f3ea' : '#20211e';
     return (
       '<g>' +
-        // Soft bench cast shadow
-        '<ellipse cx="'+cx+'" cy="'+(baseY+11)+'" rx="'+(half+10)+'" ry="7" fill="'+(dark?'rgba(0,0,0,0.45)':'rgba(15,23,42,0.12)')+'"/>' +
-        // Side pillars
-        '<rect x="'+(xL+8)+'" y="'+(deckY+4)+'" width="9" height="'+(baseY-deckY)+'" rx="2" fill="url(#'+uid+'_wood)" stroke="#6b4a2b" stroke-width="1"/>' +
-        '<rect x="'+(xR-17)+'" y="'+(deckY+4)+'" width="9" height="'+(baseY-deckY)+'" rx="2" fill="url(#'+uid+'_wood)" stroke="#6b4a2b" stroke-width="1"/>' +
-        // Base platform
-        '<rect x="'+xL+'" y="'+baseY+'" width="'+w+'" height="11" rx="3.5" fill="url(#'+uid+'_wood)" stroke="#6b4a2b" stroke-width="1.2"/>' +
-        '<line x1="'+(xL+3)+'" y1="'+(baseY+2)+'" x2="'+(xR-3)+'" y2="'+(baseY+2)+'" stroke="rgba(255,238,214,0.35)" stroke-width="1"/>' +
-        // Recessed tube cradle on base
-        '<ellipse cx="'+cx+'" cy="'+(baseY+3)+'" rx="22" ry="4.5" fill="url(#'+uid+'_woodDark)" opacity="0.65"/>' +
+        // Crisp ink bench baseline rule
+        '<line x1="'+(xL-14)+'" y1="'+(baseY+11)+'" x2="'+(xR+14)+'" y2="'+(baseY+11)+'" stroke="'+ink+'" stroke-width="1" opacity="0.45"/>' +
+        // Side pillars (wood-hatch)
+        '<rect x="'+(xL+8)+'" y="'+(deckY+4)+'" width="9" height="'+(baseY-deckY)+'" fill="url(#'+uid+'_wood)" stroke="'+ink+'" stroke-width="1.2"/>' +
+        '<rect x="'+(xR-17)+'" y="'+(deckY+4)+'" width="9" height="'+(baseY-deckY)+'" fill="url(#'+uid+'_wood)" stroke="'+ink+'" stroke-width="1.2"/>' +
+        // Base platform (wood-hatch)
+        '<rect x="'+xL+'" y="'+baseY+'" width="'+w+'" height="11" fill="url(#'+uid+'_wood)" stroke="'+ink+'" stroke-width="1.3"/>' +
+        // Recessed tube cradle
+        '<ellipse cx="'+cx+'" cy="'+(baseY+3)+'" rx="22" ry="4" fill="url(#'+uid+'_woodDark)" stroke="'+ink+'" stroke-width="0.9"/>' +
         // Upper rack deck (back half behind tube)
-        '<rect x="'+xL+'" y="'+(deckY-5)+'" width="'+w+'" height="10" rx="3" fill="url(#'+uid+'_wood)" stroke="#6b4a2b" stroke-width="1.2"/>' +
-        '<ellipse cx="'+cx+'" cy="'+deckY+'" rx="29" ry="6.5" fill="url(#'+uid+'_woodDark)"/>' +
+        '<rect x="'+xL+'" y="'+(deckY-5)+'" width="'+w+'" height="10" fill="url(#'+uid+'_wood)" stroke="'+ink+'" stroke-width="1.3"/>' +
+        '<ellipse cx="'+cx+'" cy="'+deckY+'" rx="29" ry="6" fill="url(#'+uid+'_woodDark)" stroke="'+ink+'" stroke-width="1"/>' +
       '</g>'
     );
   }
@@ -742,11 +754,11 @@
   function rackFrontGraphic(cx, deckY, w, uid){
     const half = w / 2;
     const xL = cx - half;
+    const ink = isDarkTheme() ? '#f5f3ea' : '#20211e';
     return (
       '<g>' +
         // Front lip of upper deck hugging in front of the test tube
-        '<path d="M '+xL+' '+(deckY+1)+' L '+(cx-28)+' '+(deckY+1)+' Q '+cx+' '+(deckY+10)+' '+(cx+28)+' '+(deckY+1)+' L '+(xL+w)+' '+(deckY+1)+' L '+(xL+w)+' '+(deckY+8)+' Q '+(xL+w)+' '+(deckY+11)+' '+(xL+w-3)+' '+(deckY+11)+' L '+(xL+3)+' '+(deckY+11)+' Q '+xL+' '+(deckY+11)+' '+xL+' '+(deckY+8)+' Z" fill="url(#'+uid+'_wood)" stroke="#6b4a2b" stroke-width="1.1"/>' +
-        '<path d="M '+(xL+4)+' '+(deckY+4)+' L '+(cx-26)+' '+(deckY+4)+' Q '+cx+' '+(deckY+11.5)+' '+(cx+26)+' '+(deckY+4)+' L '+(xL+w-4)+' '+(deckY+4)+'" fill="none" stroke="rgba(255,240,220,0.36)" stroke-width="1"/>' +
+        '<path d="M '+xL+' '+(deckY+1)+' L '+(cx-28)+' '+(deckY+1)+' Q '+cx+' '+(deckY+9)+' '+(cx+28)+' '+(deckY+1)+' L '+(xL+w)+' '+(deckY+1)+' L '+(xL+w)+' '+(deckY+10)+' L '+xL+' '+(deckY+10)+' Z" fill="url(#'+uid+'_wood)" stroke="'+ink+'" stroke-width="1.3" stroke-linejoin="miter"/>' +
       '</g>'
     );
   }
@@ -759,27 +771,24 @@
 
   function tubeGlassOverlay(cx, topY, bottomY, halfW, uid, ticks){
     const dark = isDarkTheme();
-    const rimStroke = dark ? '#8bb6d4' : '#8da5bc';
+    const ink = dark ? '#f5f3ea' : '#20211e';
     const d = tubePathD(cx, topY, bottomY, halfW);
     const shineX = cx - halfW + Math.max(3, halfW * 0.2);
-    const shineW = Math.max(2.6, halfW * 0.22);
+    const shineW = Math.max(2.2, halfW * 0.16);
     const tickHtml = ticks ? ticks.map(function(ty, idx){
       const tw = idx % 2 === 0 ? Math.min(8, halfW * 0.42) : Math.min(5, halfW * 0.26);
-      return '<line x1="'+(cx+halfW-tw-1.5)+'" y1="'+ty+'" x2="'+(cx+halfW-1.5)+'" y2="'+ty+'" stroke="'+(dark?'rgba(186,230,253,0.45)':'rgba(71,85,105,0.35)')+'" stroke-width="0.9"/>';
+      return '<line x1="'+(cx+halfW-tw-1.5)+'" y1="'+ty+'" x2="'+(cx+halfW-1.5)+'" y2="'+ty+'" stroke="'+ink+'" stroke-width="0.9" opacity="0.55"/>';
     }).join('') : '';
     return (
       '<g pointer-events="none">' +
         '<path d="'+d+'" fill="url(#'+uid+'_glass)"/>' +
-        // Left specular highlight band
-        '<rect x="'+shineX.toFixed(1)+'" y="'+(topY+5)+'" width="'+shineW.toFixed(1)+'" height="'+(bottomY-topY-halfW-6).toFixed(1)+'" rx="'+(shineW/2).toFixed(1)+'" fill="url(#'+uid+'_shine)"/>' +
-        // Right subtle edge catchlight
-        '<line x1="'+(cx+halfW-2.5)+'" y1="'+(topY+8)+'" x2="'+(cx+halfW-2.5)+'" y2="'+(bottomY-halfW-2)+'" stroke="rgba(255,255,255,0.4)" stroke-width="1.1" stroke-linecap="round"/>' +
+        // Crisp engraving reflection line
+        '<rect x="'+shineX.toFixed(1)+'" y="'+(topY+5)+'" width="'+shineW.toFixed(1)+'" height="'+(bottomY-topY-halfW-6).toFixed(1)+'" fill="url(#'+uid+'_shine)"/>' +
         tickHtml +
-        // Outer tube glass contour
-        '<path d="'+d+'" fill="none" stroke="'+rimStroke+'" stroke-width="1.6"/>' +
-        // Flared rolled borosilicate rim
-        '<rect x="'+(cx-halfW-3.5)+'" y="'+(topY-3.5)+'" width="'+(halfW*2+7)+'" height="6" rx="3" fill="'+(dark?'rgba(186,230,253,0.22)':'rgba(241,247,252,0.85)')+'" stroke="'+rimStroke+'" stroke-width="1.3"/>' +
-        '<line x1="'+(cx-halfW-1)+'" y1="'+(topY-1.5)+'" x2="'+(cx+halfW+1)+'" y2="'+(topY-1.5)+'" stroke="rgba(255,255,255,0.75)" stroke-width="1.1" stroke-linecap="round"/>' +
+        // Crisp ink outer tube glass contour
+        '<path d="'+d+'" fill="none" stroke="'+ink+'" stroke-width="1.6"/>' +
+        // Flared rolled borosilicate rim (crisp engraving)
+        '<rect x="'+(cx-halfW-3.5)+'" y="'+(topY-3.5)+'" width="'+(halfW*2+7)+'" height="5.5" fill="'+(dark?'#32332e':'#ece9de')+'" stroke="'+ink+'" stroke-width="1.4"/>' +
       '</g>'
     );
   }
@@ -1106,8 +1115,9 @@
     }
     const cx = 115, topY = 112, botY = 258, halfW = 24, liqY = 162;
     const innerD = tubePathD(cx, topY + 2, botY - 2, halfW - 2.2);
-    const padLight = shadeColor(padColor, 0.25);
-    const padDeep = shadeColor(padColor, -0.2);
+    const padLight = shadeColor(padColor, 0.2);
+    const padDeep = shadeColor(padColor, -0.15);
+    const ink = dark ? '#f5f3ea' : '#20211e';
 
     return benchWrap(
       '<div class="flex flex-col items-center gap-3">' +
@@ -1116,9 +1126,9 @@
           '<defs>' +
             '<clipPath id="'+uid+'_clip"><path d="'+innerD+'"/></clipPath>' +
             '<linearGradient id="'+uid+'_strip" x1="0" y1="0" x2="1" y2="0">' +
-              '<stop offset="0%" stop-color="#e5eaf0"/>' +
-              '<stop offset="30%" stop-color="#ffffff"/>' +
-              '<stop offset="100%" stop-color="#d7dfe9"/>' +
+              '<stop offset="0%" stop-color="'+(dark?'#dedcd0':'#ece9de')+'"/>' +
+              '<stop offset="40%" stop-color="'+(dark?'#f5f3ea':'#f5f3ea')+'"/>' +
+              '<stop offset="100%" stop-color="'+(dark?'#cbc8ba':'#dedcd0')+'"/>' +
             '</linearGradient>' +
             '<linearGradient id="'+uid+'_pad" x1="0" y1="0" x2="1" y2="1">' +
               '<stop offset="0%" stop-color="'+padLight+'"/>' +
@@ -1128,22 +1138,21 @@
           '</defs>' +
           rackBackGraphic(cx, 206, 264, 140, uid) +
           // Back tube wall subtle fill
-          '<path d="'+tubePathD(cx, topY, botY, halfW)+'" fill="'+(dark?'rgba(186,230,253,0.06)':'rgba(255,255,255,0.68)')+'" filter="url(#'+uid+'_shadow)"/>' +
-          // Translucent liquid with curved meniscus sheen
+          '<path d="'+tubePathD(cx, topY, botY, halfW)+'" fill="'+(dark?'rgba(245,243,234,0.04)':'rgba(245,243,234,0.72)')+'"/>' +
+          // Translucent liquid with curved meniscus sheen (preserve exact sample color)
           '<g clip-path="url(#'+uid+'_clip)">' +
             '<rect x="'+(cx-halfW)+'" y="'+liqY+'" width="'+(halfW*2)+'" height="'+(botY-liqY)+'" fill="url(#'+uid+'_liqH)"/>' +
             '<rect x="'+(cx-halfW)+'" y="'+liqY+'" width="'+(halfW*2)+'" height="'+(botY-liqY)+'" fill="url(#'+uid+'_liqV)"/>' +
             '<ellipse cx="'+cx+'" cy="'+liqY+'" rx="'+(halfW-2)+'" ry="5.2" fill="url(#'+uid+'_meniscus)"/>' +
-            '<path d="M '+(cx-halfW+3)+' '+liqY+' Q '+cx+' '+(liqY+6.5)+' '+(cx+halfW-3)+' '+liqY+'" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.3"/>' +
+            '<path d="M '+(cx-halfW+3)+' '+liqY+' Q '+cx+' '+(liqY+6.5)+' '+(cx+halfW-3)+' '+liqY+'" fill="none" stroke="'+ink+'" stroke-width="0.9" opacity="0.5"/>' +
           '</g>' +
-          // Test strip dipping into sample
-          '<g class="'+(dipping?'strip-dip':'')+'" filter="url(#'+uid+'_shadow)">' +
-            '<rect x="'+(cx-8)+'" y="8" width="16" height="142" rx="3.5" fill="url(#'+uid+'_strip)" stroke="#b8c4d4" stroke-width="1.3"/>' +
-            '<path d="M '+(cx-8)+' 12 L '+(cx+8)+' 12 L '+(cx+8)+' 24 L '+(cx-8)+' 24 Z" fill="#cbd5e1" opacity="0.55"/>' +
-            '<line x1="'+(cx-4)+'" y1="16" x2="'+(cx+4)+'" y2="16" stroke="#94a3b8" stroke-width="1"/>' +
-            '<line x1="'+(cx-4)+'" y1="20" x2="'+(cx+4)+'" y2="20" stroke="#94a3b8" stroke-width="1"/>' +
-            '<rect x="'+(cx-5.5)+'" y="114" width="11" height="29" rx="2" class="liquid-transition" fill="url(#'+uid+'_pad)" stroke="rgba(15,23,42,0.18)" stroke-width="0.9"/>' +
-            '<rect x="'+(cx-4.2)+'" y="116" width="2.4" height="24" rx="1" fill="rgba(255,255,255,0.32)"/>' +
+          // Test strip dipping into sample (strictly preserve Clinistix/Albustix pad colors!)
+          '<g class="'+(dipping?'strip-dip':'')+'">' +
+            '<rect x="'+(cx-8)+'" y="8" width="16" height="142" fill="url(#'+uid+'_strip)" stroke="'+ink+'" stroke-width="1.2"/>' +
+            '<path d="M '+(cx-8)+' 12 L '+(cx+8)+' 12 L '+(cx+8)+' 24 L '+(cx-8)+' 24 Z" fill="'+(dark?'#a6a59c':'#cbc8ba')+'" opacity="0.55"/>' +
+            '<line x1="'+(cx-4)+'" y1="16" x2="'+(cx+4)+'" y2="16" stroke="'+ink+'" stroke-width="0.9" opacity="0.6"/>' +
+            '<line x1="'+(cx-4)+'" y1="20" x2="'+(cx+4)+'" y2="20" stroke="'+ink+'" stroke-width="0.9" opacity="0.6"/>' +
+            '<rect x="'+(cx-5.5)+'" y="114" width="11" height="29" class="liquid-transition" fill="url(#'+uid+'_pad)" stroke="'+ink+'" stroke-width="1"/>' +
           '</g>' +
           (dipping ? rippleGraphic(cx, liqY) : '') +
           tubeGlassOverlay(cx, topY, botY, halfW, uid, [142, 160, 178, 196, 214]) +
@@ -1286,13 +1295,14 @@
     ) : '';
 
     // Rising vapour wisps from tube & hot water bath
+    const ink = dark ? '#f5f3ea' : '#20211e';
     const vapourWisps = isHotSteam ? (
       '<g>' +
-        '<path class="vapour-wisp" d="M '+(cx-4)+' 80 Q '+(cx-9)+' 68 '+(cx-3)+' 56 T '+(cx-5)+' 38" fill="none" stroke="'+(dark?'rgba(224,242,254,0.58)':'rgba(148,175,200,0.68)')+'" stroke-width="2.4" stroke-linecap="round"/>' +
-        '<path class="vapour-wisp" d="M '+(cx+4)+' 82 Q '+(cx+10)+' 69 '+(cx+3)+' 57 T '+(cx+6)+' 40" fill="none" stroke="'+(dark?'rgba(224,242,254,0.46)':'rgba(148,175,200,0.55)')+'" stroke-width="2" stroke-linecap="round" style="animation-delay:0.65s;"/>' +
+        '<path class="vapour-wisp" d="M '+(cx-4)+' 80 Q '+(cx-9)+' 68 '+(cx-3)+' 56 T '+(cx-5)+' 38" fill="none" stroke="'+ink+'" stroke-width="1.4" opacity="0.45" stroke-dasharray="3 2"/>' +
+        '<path class="vapour-wisp" d="M '+(cx+4)+' 82 Q '+(cx+10)+' 69 '+(cx+3)+' 57 T '+(cx+6)+' 40" fill="none" stroke="'+ink+'" stroke-width="1.2" opacity="0.38" stroke-dasharray="3 2" style="animation-delay:0.65s;"/>' +
         (state.heatBathRunning ?
-          '<path class="vapour-wisp" d="M 116 146 Q 110 134 117 122 T 113 104" fill="none" stroke="'+(dark?'rgba(224,242,254,0.42)':'rgba(148,175,200,0.5)')+'" stroke-width="2.2" stroke-linecap="round" style="animation-delay:0.35s;"/>' +
-          '<path class="vapour-wisp" d="M 178 146 Q 184 134 177 122 T 181 104" fill="none" stroke="'+(dark?'rgba(224,242,254,0.42)':'rgba(148,175,200,0.5)')+'" stroke-width="2.2" stroke-linecap="round" style="animation-delay:1.05s;"/>'
+          '<path class="vapour-wisp" d="M 116 146 Q 110 134 117 122 T 113 104" fill="none" stroke="'+ink+'" stroke-width="1.2" opacity="0.35" stroke-dasharray="3 2" style="animation-delay:0.35s;"/>' +
+          '<path class="vapour-wisp" d="M 178 146 Q 184 134 177 122 T 181 104" fill="none" stroke="'+ink+'" stroke-width="1.2" opacity="0.35" stroke-dasharray="3 2" style="animation-delay:1.05s;"/>'
         : '') +
       '</g>'
     ) : '';
@@ -1302,16 +1312,15 @@
       '<g>' +
         '<ellipse cx="'+cx+'" cy="212" rx="34" ry="12" fill="url(#'+uid+'_heatGlow)"/>' +
         '<g class="flame">' +
-          '<path d="M '+cx+' 224 C '+(cx-11)+' 212 '+(cx-8)+' 198 '+cx+' 188 C '+(cx+8)+' 198 '+(cx+11)+' 212 '+cx+' 224 Z" fill="url(#'+uid+'_flameOut)"/>' +
+          '<path d="M '+cx+' 224 C '+(cx-11)+' 212 '+(cx-8)+' 198 '+cx+' 188 C '+(cx+8)+' 198 '+(cx+11)+' 212 '+cx+' 224 Z" fill="url(#'+uid+'_flameOut)" stroke="'+ink+'" stroke-width="0.9"/>' +
           '<path d="M '+cx+' 224 C '+(cx-5.5)+' 216 '+(cx-4.5)+' 206 '+cx+' 199 C '+(cx+4.5)+' 206 '+(cx+5.5)+' 216 '+cx+' 224 Z" fill="url(#'+uid+'_flameIn)"/>' +
         '</g>' +
       '</g>'
     ) : '';
 
-    const bathWaterColor = (state.heatBathRunning || state.heatBathDone) ? '#a9d7f5' : '#cfe7f8';
+    const bathWaterColor = (state.heatBathRunning || state.heatBathDone) ? '#b8d3e3' : '#cfe3ee';
     const reagentDropper = state.reagentDropAnim ? dropperGraphic(cx, 18, '#1e6fd9', true, uid) : '';
     const reagentRipple = state.reagentDropAnim ? rippleGraphic(cx, tLiqY) : '';
-    const glassRim = dark ? '#8bb6d4' : '#8da5bc';
 
     const concControl = sample.id === 'glucose' ?
       '<div class="flex items-center gap-2 text-[12px] font-tc mt-1">' +
@@ -1367,41 +1376,41 @@
               '</linearGradient>' +
               precipDefs +
             '</defs>' +
-            // Bench surface shadow
-            '<ellipse cx="148" cy="285" rx="92" ry="6" fill="'+(dark?'rgba(0,0,0,0.45)':'rgba(15,23,42,0.1)')+'"/>' +
-            // Retort stand & clamp
-            '<rect x="16" y="276" width="66" height="9" rx="3" fill="url(#'+uid+'_metal)" stroke="#475569" stroke-width="1"/>' +
-            '<rect x="44" y="64" width="6.5" height="214" rx="2" fill="url(#'+uid+'_metal)"/>' +
-            '<rect x="40" y="99" width="14" height="14" rx="2.5" fill="#475569" stroke="#334155" stroke-width="1"/>' +
-            '<rect x="52" y="103" width="80" height="6" rx="2" fill="url(#'+uid+'_metal)"/>' +
-            '<rect x="126" y="99" width="7" height="14" rx="2" fill="#334155"/>' +
-            '<rect x="163" y="99" width="7" height="14" rx="2" fill="#334155"/>' +
+            // Bench baseline engraving rule
+            '<line x1="8" y1="285" x2="278" y2="285" stroke="'+ink+'" stroke-width="1" opacity="0.45"/>' +
+            // Retort stand & clamp (ink-engraved metal)
+            '<rect x="16" y="276" width="66" height="9" fill="url(#'+uid+'_metal)" stroke="'+ink+'" stroke-width="1.2"/>' +
+            '<rect x="44" y="64" width="6.5" height="212" fill="url(#'+uid+'_metal)" stroke="'+ink+'" stroke-width="1.1"/>' +
+            '<rect x="40" y="99" width="14" height="14" fill="'+(dark?'#4e4f47':'#cbc8ba')+'" stroke="'+ink+'" stroke-width="1.2"/>' +
+            '<rect x="52" y="103" width="80" height="6" fill="url(#'+uid+'_metal)" stroke="'+ink+'" stroke-width="1"/>' +
+            '<rect x="126" y="99" width="7" height="14" fill="'+(dark?'#373832':'#a6a59c')+'" stroke="'+ink+'" stroke-width="1"/>' +
+            '<rect x="163" y="99" width="7" height="14" fill="'+(dark?'#373832':'#a6a59c')+'" stroke="'+ink+'" stroke-width="1"/>' +
             // Tripod & wire gauze
-            '<line x1="112" y1="212" x2="96" y2="282" stroke="#64748b" stroke-width="3.4" stroke-linecap="round"/>' +
-            '<line x1="184" y1="212" x2="200" y2="282" stroke="#64748b" stroke-width="3.4" stroke-linecap="round"/>' +
-            '<line x1="'+cx+'" y1="214" x2="'+cx+'" y2="283" stroke="#475569" stroke-width="2.8" stroke-linecap="round"/>' +
-            '<ellipse cx="'+cx+'" cy="212" rx="48" ry="5.5" fill="none" stroke="#7c8ea3" stroke-width="3"/>' +
-            // Wire gauze with ceramic center disc
-            '<rect x="98" y="206" width="100" height="5" rx="1.5" fill="#94a3b8" stroke="#64748b" stroke-width="0.9"/>' +
-            '<ellipse cx="'+cx+'" cy="208.5" rx="22" ry="2.2" fill="#e2e8f0" opacity="0.9"/>' +
+            '<line x1="112" y1="212" x2="96" y2="282" stroke="'+ink+'" stroke-width="2.6"/>' +
+            '<line x1="184" y1="212" x2="200" y2="282" stroke="'+ink+'" stroke-width="2.6"/>' +
+            '<line x1="'+cx+'" y1="214" x2="'+cx+'" y2="283" stroke="'+ink+'" stroke-width="2" opacity="0.65"/>' +
+            '<ellipse cx="'+cx+'" cy="212" rx="48" ry="5.5" fill="none" stroke="'+ink+'" stroke-width="2"/>' +
+            // Wire gauze with hatched ceramic center disc
+            '<rect x="98" y="206" width="100" height="5" fill="'+(dark?'#4e4f47':'#dedcd0')+'" stroke="'+ink+'" stroke-width="1.1"/>' +
+            '<ellipse cx="'+cx+'" cy="208.5" rx="22" ry="2.2" fill="'+(dark?'#696a63':'#f5f3ea')+'" stroke="'+ink+'" stroke-width="0.7" opacity="0.85"/>' +
             // Bunsen burner
             flame +
-            '<rect x="141" y="224" width="14" height="34" rx="1.5" fill="url(#'+uid+'_metal)" stroke="#475569" stroke-width="0.9"/>' +
-            '<rect x="137" y="255" width="22" height="9" rx="2" fill="#526275" stroke="#334155" stroke-width="0.9"/>' +
-            '<circle cx="'+cx+'" cy="259.5" r="2.2" fill="#1e293b"/>' +
-            '<path d="M 124 276 Q 128 264 137 264 L 159 264 Q 168 264 172 276 Z" fill="#334155" stroke="#1e293b" stroke-width="1"/>' +
-            '<rect x="121" y="274" width="54" height="6" rx="2.5" fill="#475569"/>' +
+            '<rect x="141" y="224" width="14" height="34" fill="url(#'+uid+'_metal)" stroke="'+ink+'" stroke-width="1.1"/>' +
+            '<rect x="137" y="255" width="22" height="9" fill="'+(dark?'#4e4f47':'#cbc8ba')+'" stroke="'+ink+'" stroke-width="1.1"/>' +
+            '<circle cx="'+cx+'" cy="259.5" r="2.2" fill="'+ink+'"/>' +
+            '<path d="M 124 276 Q 128 264 137 264 L 159 264 Q 168 264 172 276 Z" fill="'+(dark?'#373832':'#bab9b0')+'" stroke="'+ink+'" stroke-width="1.2"/>' +
+            '<rect x="121" y="274" width="54" height="6" fill="'+(dark?'#4e4f47':'#cbc8ba')+'" stroke="'+ink+'" stroke-width="1.1"/>' +
             // Water-bath glass beaker (back wall)
-            '<path d="M 102 138 L 105 138 L 105 201 Q 105 206 111 206 L 185 206 Q 191 206 191 201 L 191 138 L 194 138" fill="'+(dark?'rgba(186,230,253,0.06)':'rgba(255,255,255,0.58)')+'" stroke="'+glassRim+'" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M 102 138 L 105 138 L 105 201 L 108 206 L 188 206 L 191 201 L 191 138 L 194 138" fill="'+(dark?'rgba(245,243,234,0.04)':'rgba(245,243,234,0.6)')+'" stroke="'+ink+'" stroke-width="1.5" stroke-linejoin="miter"/>' +
             // Beaker water & convection shimmer (behind test tube)
             '<g clip-path="url(#'+uid+'_bClip)">' +
-              '<rect x="105" y="152" width="86" height="54" fill="url(#'+uid+'_bath)"/>' +
-              '<ellipse cx="'+cx+'" cy="152" rx="43" ry="4" fill="'+(dark?'rgba(224,242,254,0.34)':'rgba(255,255,255,0.68)')+'"/>' +
+              '<rect x="105" y="152" width="86" height="54" fill="url(#'+uid+'_bath)" opacity="'+(dark?'0.35':'0.55')+'"/>' +
+              '<line x1="105" y1="152" x2="191" y2="152" stroke="'+ink+'" stroke-width="0.9" opacity="0.5"/>' +
               bathConvection +
             '</g>' +
             // Test tube back wall
-            '<path d="'+tubePathD(cx, tTop, tBot, tHalfW)+'" fill="'+(dark?'rgba(186,230,253,0.08)':'rgba(255,255,255,0.72)')+'"/>' +
-            // Test tube translucent liquid + precipitate + bubbles + convection
+            '<path d="'+tubePathD(cx, tTop, tBot, tHalfW)+'" fill="'+(dark?'rgba(245,243,234,0.06)':'rgba(245,243,234,0.75)')+'"/>' +
+            // Test tube translucent liquid + precipitate + bubbles + convection (strictly preserve Benedict colors!)
             '<g clip-path="url(#'+uid+'_tClip)">' +
               '<rect x="'+(cx-tHalfW)+'" y="'+tLiqY+'" width="'+(tHalfW*2)+'" height="'+(tBot-tLiqY)+'" class="liquid-transition" fill="url(#'+uid+'_liqH)"/>' +
               '<rect x="'+(cx-tHalfW)+'" y="'+tLiqY+'" width="'+(tHalfW*2)+'" height="'+(tBot-tLiqY)+'" fill="url(#'+uid+'_liqV)"/>' +
@@ -1409,19 +1418,18 @@
               tubeConvection +
               tubeBubbles +
               '<ellipse cx="'+cx+'" cy="'+tLiqY+'" rx="'+(tHalfW-2)+'" ry="3.2" fill="url(#'+uid+'_meniscus)"/>' +
-              '<path d="M '+(cx-tHalfW+2.5)+' '+tLiqY+' Q '+cx+' '+(tLiqY+4)+' '+(cx+tHalfW-2.5)+' '+tLiqY+'" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="1.1"/>' +
+              '<path d="M '+(cx-tHalfW+2.5)+' '+tLiqY+' Q '+cx+' '+(tLiqY+4)+' '+(cx+tHalfW-2.5)+' '+tLiqY+'" fill="none" stroke="'+ink+'" stroke-width="0.8" opacity="0.55"/>' +
               fizzFoam +
             '</g>' +
             // Test tube glass specular overlay & clamp front grip
             tubeGlassOverlay(cx, tTop, tBot, tHalfW, uid, [118, 134, 150, 166]) +
-            '<rect x="'+(cx-tHalfW-2)+'" y="103" width="'+(tHalfW*2+4)+'" height="5.5" rx="2" fill="#475569" stroke="#1e293b" stroke-width="0.9"/>' +
-            // Beaker front specular glass overlay & volumetric markings
-            '<rect x="110" y="142" width="7" height="58" rx="3.5" fill="url(#'+uid+'_shine)" opacity="0.8"/>' +
-            '<line x1="186" y1="144" x2="186" y2="200" stroke="rgba(255,255,255,0.45)" stroke-width="1.3" stroke-linecap="round"/>' +
-            '<g stroke="'+(dark?'rgba(186,230,253,0.45)':'rgba(71,85,105,0.38)')+'" stroke-width="1">' +
+            '<rect x="'+(cx-tHalfW-2)+'" y="103" width="'+(tHalfW*2+4)+'" height="5.5" fill="'+(dark?'#4e4f47':'#bab9b0')+'" stroke="'+ink+'" stroke-width="1.1"/>' +
+            // Beaker front glass engraving & volumetric markings
+            '<line x1="112" y1="144" x2="112" y2="200" stroke="'+(dark?'rgba(245,243,234,0.28)':'rgba(255,255,255,0.72)')+'" stroke-width="2.5"/>' +
+            '<g stroke="'+ink+'" stroke-width="1" opacity="0.55">' +
               '<line x1="176" y1="162" x2="184" y2="162"/><line x1="179" y1="174" x2="184" y2="174"/><line x1="176" y1="186" x2="184" y2="186"/>' +
             '</g>' +
-            '<path d="M 101 138 Q 104 134 108 138 L 188 138 Q 192 134 195 138" fill="none" stroke="'+glassRim+'" stroke-width="1.8" stroke-linecap="round"/>' +
+            '<path d="M 101 138 L 105 138 L 191 138 L 195 138" fill="none" stroke="'+ink+'" stroke-width="1.8"/>' +
             vapourWisps +
             reagentDropper +
             reagentRipple +
@@ -1469,23 +1477,18 @@
     } else if (animating) {
       label = '滴加中…';
     }
-    const wellLight = shadeColor(color, 0.28);
-    const wellDeep = shadeColor(color, -0.28);
+    const wellLight = shadeColor(color, 0.24);
+    const wellDeep = shadeColor(color, -0.24);
+    const ink = dark ? '#f5f3ea' : '#20211e';
 
     document.getElementById('benchArea').innerHTML = benchWrap(
       '<div class="flex flex-col items-center gap-3">' +
         '<svg width="256" height="244" viewBox="0 0 256 244">' +
           labGlassDefs(uid, color) +
           '<defs>' +
-            '<linearGradient id="'+uid+'_tile" x1="0" y1="0" x2="0" y2="1">' +
-              '<stop offset="0%" stop-color="#ffffff"/>' +
-              '<stop offset="72%" stop-color="#f2f4f8"/>' +
-              '<stop offset="100%" stop-color="#dde3ec"/>' +
-            '</linearGradient>' +
             '<radialGradient id="'+uid+'_emptyWell" cx="42%" cy="35%" r="68%">' +
-              '<stop offset="0%" stop-color="#dfe5ee"/>' +
-              '<stop offset="70%" stop-color="#eef2f7"/>' +
-              '<stop offset="100%" stop-color="#ffffff"/>' +
+              '<stop offset="0%" stop-color="#dedcd0"/>' +
+              '<stop offset="100%" stop-color="#f5f3ea"/>' +
             '</radialGradient>' +
             '<radialGradient id="'+uid+'_fillWell" cx="38%" cy="32%" r="68%">' +
               '<stop offset="0%" stop-color="'+wellLight+'"/>' +
@@ -1494,19 +1497,18 @@
             '</radialGradient>' +
           '</defs>' +
           dropperGraphic(128, 22, '#8a5a2b', animating, uid) +
-          // Porcelain spotting tile with 3D edge bevel & cast shadow
-          '<g filter="url(#'+uid+'_shadow)">' +
-            '<rect x="28" y="124" width="200" height="94" rx="12" fill="#cbd3df"/>' +
-            '<rect x="28" y="118" width="200" height="92" rx="12" fill="url(#'+uid+'_tile)" stroke="'+(dark?'#9fb2c7':'#c7d0dc')+'" stroke-width="1.6"/>' +
-            '<line x1="40" y1="121" x2="216" y2="121" stroke="rgba(255,255,255,0.9)" stroke-width="1.5" stroke-linecap="round"/>' +
+          // Porcelain spotting tile (white archival plate for true iodine colour reading!)
+          '<g>' +
+            '<rect x="28" y="124" width="200" height="90" fill="'+(dark?'#4e4f47':'#cbc8ba')+'" stroke="'+ink+'" stroke-width="1.2"/>' +
+            '<rect x="28" y="118" width="200" height="90" fill="#faf9f4" stroke="'+ink+'" stroke-width="1.5"/>' +
           '</g>' +
           // Empty reference wells
-          '<ellipse cx="74" cy="164" rx="22" ry="14" fill="url(#'+uid+'_emptyWell)" stroke="#c7d0dc" stroke-width="1.4"/>' +
-          '<ellipse cx="182" cy="164" rx="22" ry="14" fill="url(#'+uid+'_emptyWell)" stroke="#c7d0dc" stroke-width="1.4"/>' +
-          // Active sample well with glossy liquid meniscus highlight
-          '<ellipse cx="128" cy="164" rx="24" ry="15.5" fill="url(#'+uid+'_emptyWell)" stroke="#b8c4d4" stroke-width="1.6"/>' +
+          '<ellipse cx="74" cy="164" rx="22" ry="14" fill="url(#'+uid+'_emptyWell)" stroke="#20211e" stroke-width="1.1"/>' +
+          '<ellipse cx="182" cy="164" rx="22" ry="14" fill="url(#'+uid+'_emptyWell)" stroke="#20211e" stroke-width="1.1"/>' +
+          // Active sample well (strictly preserve iodine blue-black / amber brown!)
+          '<ellipse cx="128" cy="164" rx="24" ry="15.5" fill="url(#'+uid+'_emptyWell)" stroke="#20211e" stroke-width="1.4"/>' +
           '<ellipse cx="128" cy="165" rx="21.5" ry="13.2" fill="url(#'+uid+'_fillWell)" class="liquid-transition"/>' +
-          '<ellipse cx="121" cy="160" rx="8.5" ry="3.2" fill="rgba(255,255,255,0.44)"/>' +
+          '<ellipse cx="121" cy="160" rx="7.5" ry="2.6" fill="rgba(255,255,255,0.42)"/>' +
           (animating ? rippleGraphic(128, 165) : '') +
         '</svg>' +
         '<div class="stat-box text-center px-4">' +
@@ -1542,32 +1544,34 @@
       spotOpacity = 0;
     }
 
+    const dark = isDarkTheme();
+    const ink = dark ? '#f5f3ea' : '#20211e';
     const airLines = state.paperDrying ? [0,1,2].map(function(i){
       const y = 62 + i*48;
       const delay = (i*0.22).toFixed(2);
-      return '<path class="air-line" d="M 6 '+y+' Q 16 '+(y-5)+' 26 '+y+' T 42 '+y+'" fill="none" stroke="#6488a8" stroke-width="2" stroke-linecap="round" style="animation-delay:'+delay+'s;"/>';
+      return '<path class="air-line" d="M 6 '+y+' Q 16 '+(y-5)+' 26 '+y+' T 42 '+y+'" fill="none" stroke="'+ink+'" stroke-width="1.4" opacity="0.65" style="animation-delay:'+delay+'s;"/>';
     }).join('') : '';
 
     const dropperPart = animating ? dropperGraphic(120, 4, sample.color, true, uid) : '';
     const ripplePart = animating ? rippleGraphic(120, 118) : '';
     const wetDrop = (state.paperDropped && !state.paperDrying && !state.paperDried && !animating)
-      ? '<ellipse cx="120" cy="118" rx="11" ry="10" fill="'+sample.color+'" stroke="'+shadeColor(sample.color,-0.18)+'" stroke-width="0.9" opacity="0.9"/>' +
-        '<ellipse cx="116" cy="114" rx="3.8" ry="2.2" fill="rgba(255,255,255,0.68)"/>' : '';
+      ? '<ellipse cx="120" cy="118" rx="11" ry="10" fill="'+sample.color+'" stroke="#20211e" stroke-width="0.9" opacity="0.9"/>' +
+        '<ellipse cx="116" cy="114" rx="3.4" ry="2" fill="rgba(255,255,255,0.68)"/>' : '';
 
     const lightCheck = showLightCheck ?
       '<g>' +
         '<circle cx="234" cy="118" r="24" fill="url(#'+uid+'_lampGlow)" class="light-glow"/>' +
         '<polygon points="222,108 164,84 164,152 222,128" fill="url(#'+uid+'_beam)" class="light-glow"/>' +
-        '<circle cx="234" cy="118" r="11" fill="#fef08a" stroke="#eab308" stroke-width="1.5"/>' +
-        '<circle cx="231" cy="115" r="3.5" fill="#ffffff" opacity="0.85"/>' +
+        '<circle cx="234" cy="118" r="11" fill="#fef08a" stroke="'+ink+'" stroke-width="1.3"/>' +
+        '<circle cx="231" cy="115" r="3" fill="#ffffff" opacity="0.85"/>' +
       '</g>' : '';
 
     const solventBottle = (state.solventAdded && state.solventAnim)
-      ? '<g class="pour-tilt" transform="translate(194,12)" filter="url(#'+uid+'_shadow)">' +
-          '<path d="M 2 22 Q 2 14 10 14 L 22 14 Q 30 14 30 22 L 30 62 Q 30 68 24 68 L 8 68 Q 2 68 2 62 Z" fill="url(#'+uid+'_washB)" stroke="#7fa6cf" stroke-width="1.3"/>' +
-          '<rect x="9" y="6" width="14" height="9" rx="2" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/>' +
-          '<path d="M 16 6 L 16 -4 Q 16 -10 8 -10 L -6 -6" fill="none" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/>' +
-          '<path d="M -8 -5 Q -24 2 -32 24" fill="none" stroke="rgba(125,211,252,0.85)" stroke-width="2" stroke-dasharray="4 3"/>' +
+      ? '<g class="pour-tilt" transform="translate(194,12)">' +
+          '<path d="M 2 22 L 2 14 L 30 14 L 30 68 L 2 68 Z" fill="'+(dark?'#373832':'#ece9de')+'" stroke="'+ink+'" stroke-width="1.3"/>' +
+          '<rect x="9" y="6" width="14" height="8" fill="#2b5c78" stroke="'+ink+'" stroke-width="1"/>' +
+          '<path d="M 16 6 L 16 -4 Q 16 -10 8 -10 L -6 -6" fill="none" stroke="'+ink+'" stroke-width="2.4" stroke-linecap="square"/>' +
+          '<path d="M -8 -5 Q -24 2 -32 24" fill="none" stroke="'+(dark?'#7fb2cf':'#2b5c78')+'" stroke-width="1.8" stroke-dasharray="4 3"/>' +
         '</g>' : '';
 
     document.getElementById('benchArea').innerHTML = benchWrap(
@@ -1575,33 +1579,25 @@
         '<svg width="272" height="248" viewBox="0 0 272 248">' +
           labGlassDefs(uid, sample.color) +
           '<defs>' +
-            '<linearGradient id="'+uid+'_paper" x1="0" y1="0" x2="1" y2="1">' +
-              '<stop offset="0%" stop-color="#ffffff"/>' +
-              '<stop offset="100%" stop-color="#f3f1ea"/>' +
-            '</linearGradient>' +
             '<radialGradient id="'+uid+'_spot" cx="50%" cy="50%" r="50%">' +
               '<stop offset="0%" stop-color="'+(showLightCheck&&positive?'#fde68a':'#e3d3aa')+'" stop-opacity="0.95"/>' +
               '<stop offset="58%" stop-color="'+(showLightCheck&&positive?'#f3ce74':'#e6d9b8')+'" stop-opacity="0.78"/>' +
               '<stop offset="100%" stop-color="#ede5cf" stop-opacity="0"/>' +
             '</radialGradient>' +
             '<radialGradient id="'+uid+'_lampGlow" cx="50%" cy="50%" r="50%">' +
-              '<stop offset="0%" stop-color="#fde047" stop-opacity="0.85"/>' +
+              '<stop offset="0%" stop-color="#fde047" stop-opacity="0.82"/>' +
               '<stop offset="100%" stop-color="#fde047" stop-opacity="0"/>' +
             '</radialGradient>' +
             '<linearGradient id="'+uid+'_beam" x1="1" y1="0" x2="0" y2="0">' +
               '<stop offset="0%" stop-color="#fef08a" stop-opacity="0.52"/>' +
               '<stop offset="100%" stop-color="#fef08a" stop-opacity="0"/>' +
             '</linearGradient>' +
-            '<linearGradient id="'+uid+'_washB" x1="0" y1="0" x2="1" y2="0">' +
-              '<stop offset="0%" stop-color="#a5cdf2"/>' +
-              '<stop offset="35%" stop-color="#e0f0fc"/>' +
-              '<stop offset="100%" stop-color="#8eb8e5"/>' +
-            '</linearGradient>' +
           '</defs>' +
-          // Filter paper sheet with soft shadow & cellulose grain
-          '<g filter="url(#'+uid+'_shadow)">' +
-            '<rect x="42" y="24" width="156" height="190" rx="5" fill="url(#'+uid+'_paper)" stroke="#cbd4df" stroke-width="1.6"/>' +
-            '<g stroke="#e5e0d4" stroke-width="0.6" opacity="0.65">' +
+          // Filter paper sheet with crisp ink border & cellulose ruled grain
+          '<g>' +
+            '<rect x="46" y="28" width="156" height="190" fill="'+(dark?'#373832':'#dedcd0')+'" stroke="'+ink+'" stroke-width="1"/>' +
+            '<rect x="42" y="24" width="156" height="190" fill="#faf9f4" stroke="'+ink+'" stroke-width="1.5"/>' +
+            '<g stroke="#cbc8ba" stroke-width="0.7" opacity="0.7">' +
               '<line x1="56" y1="48" x2="184" y2="48"/><line x1="56" y1="84" x2="184" y2="84"/>' +
               '<line x1="56" y1="154" x2="184" y2="154"/><line x1="56" y1="190" x2="184" y2="190"/>' +
             '</g>' +
@@ -1658,6 +1654,7 @@
 
     const cx = 115, topY = 82, botY = 250, halfW = 26, liqY = 142;
     const innerD = tubePathD(cx, topY + 2, botY - 2, halfW - 2.2);
+    const ink = dark ? '#f5f3ea' : '#20211e';
 
     document.getElementById('benchArea').innerHTML = benchWrap(
       '<div class="flex flex-col items-center gap-3">' +
@@ -1667,12 +1664,12 @@
           dropperGraphic(cx, 6, sample.color, state.dcpipDropAnim, uid) +
           rackBackGraphic(cx, 200, 258, 146, uid) +
           '<g class="'+(state.dcpipDropAnim?'swirl':'')+'">' +
-            '<path d="'+tubePathD(cx, topY, botY, halfW)+'" fill="'+(dark?'rgba(186,230,253,0.06)':'rgba(255,255,255,0.68)')+'" filter="url(#'+uid+'_shadow)"/>' +
+            '<path d="'+tubePathD(cx, topY, botY, halfW)+'" fill="'+(dark?'rgba(245,243,234,0.04)':'rgba(245,243,234,0.72)')+'"/>' +
             '<g clip-path="url(#'+uid+'_clip)">' +
               '<rect x="'+(cx-halfW)+'" y="'+liqY+'" width="'+(halfW*2)+'" height="'+(botY-liqY)+'" class="liquid-transition" fill="url(#'+uid+'_liqH)"/>' +
               '<rect x="'+(cx-halfW)+'" y="'+liqY+'" width="'+(halfW*2)+'" height="'+(botY-liqY)+'" fill="url(#'+uid+'_liqV)"/>' +
               '<ellipse cx="'+cx+'" cy="'+liqY+'" rx="'+(halfW-2.2)+'" ry="5.5" fill="url(#'+uid+'_meniscus)"/>' +
-              '<path d="M '+(cx-halfW+3)+' '+liqY+' Q '+cx+' '+(liqY+6.8)+' '+(cx+halfW-3)+' '+liqY+'" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.3"/>' +
+              '<path d="M '+(cx-halfW+3)+' '+liqY+' Q '+cx+' '+(liqY+6.8)+' '+(cx+halfW-3)+' '+liqY+'" fill="none" stroke="'+ink+'" stroke-width="0.9" opacity="0.5"/>' +
             '</g>' +
             tubeGlassOverlay(cx, topY, botY, halfW, uid, [118, 138, 158, 178, 198]) +
           '</g>' +

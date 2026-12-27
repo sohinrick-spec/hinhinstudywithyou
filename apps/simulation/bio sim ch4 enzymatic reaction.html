@@ -7,155 +7,364 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-global: #f1f5f9;
-            --bg-panel: #ffffff;
-            --bg-canvas: #070d19;
-            --text-primary: #1a2332;
-            --text-secondary: #4a5a70;
-            --text-muted: #506379;
-            --border-color: #d4dbe6;
-            --accent-primary: #1976d2;
-            --accent-rose: #c62828;
-            --accent-green: #2e7d32;
-            --accent-amber: #e65100;
-            --accent-violet: #5e35b1;
-            --panel-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 18px -4px rgba(15, 23, 42, 0.06);
+            --paper: #f5f3ea;
+            --stage: #efede3;
+            --canvas-paper: #f5f3ea;
+            --panel: #e6e4da;
+            --ink: #20211e;
+            --muted: #555750;
+            --rule: #bab9b0;
+            --terracotta: #b5453a;
+            --prussian: #2b5c78;
+            --olive: #356e4d;
+            --ochre: #9a6b16;
+            --bg-global: var(--paper);
+            --bg-panel: var(--paper);
+            --bg-canvas: var(--canvas-paper);
+            --text-primary: var(--ink);
+            --text-secondary: var(--muted);
+            --text-muted: var(--muted);
+            --border-color: var(--rule);
+            --font-sans: 'Public Sans', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+            --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+        }
+
+        html.dark {
+            --paper: #20211e;
+            --stage: #1c1d1a;
+            --canvas-paper: #1c1d1a;
+            --panel: #32332e;
+            --ink: #f5f3ea;
+            --muted: #cecdc5;
+            --rule: #696a63;
+            --terracotta: #e07a6f;
+            --prussian: #7fb2cf;
+            --olive: #7ec49a;
+            --ochre: #deb35b;
         }
 
         body {
-            background-color: var(--bg-global);
-            color: var(--text-primary);
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            letter-spacing: -0.01em;
+            background-color: var(--paper);
+            color: var(--ink);
+            font-family: var(--font-sans);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.005em;
         }
 
         .mono-metric {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-weight: 700;
+            font-variant-numeric: tabular-nums;
         }
 
         .mono-text {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
         }
 
         .sim-card {
-            border-radius: 10px;
-            box-shadow: var(--panel-shadow);
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            background-color: var(--paper);
+            border: 1px solid var(--rule);
+            border-radius: 0;
+            box-shadow: none;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
         }
 
         canvas {
-            background-color: var(--bg-canvas);
-            border: 1px solid rgba(56, 189, 248, 0.22);
-            border-radius: 8px;
+            background-color: var(--canvas-paper);
+            border: 1px solid var(--rule);
+            border-radius: 0;
+            box-shadow: none;
             display: block;
         }
 
-        #simCanvas {
-            box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55), 0 8px 24px -8px rgba(7, 13, 25, 0.45);
+        #simCanvas, #energyCanvas, #mmCanvas {
+            background-color: var(--canvas-paper);
+            border: 1px solid var(--rule);
+            border-radius: 0;
+            box-shadow: none;
         }
 
-        #energyCanvas, #mmCanvas {
-            border-color: #d4dbe6;
-            border-radius: 6px;
-        }
-
-        /* 儀表板滑塊美化 */
+        /* E-Ink hair-line range slider */
         input[type="range"] {
             -webkit-appearance: none;
             appearance: none;
             background: transparent;
             cursor: pointer;
+            accent-color: var(--ink);
         }
 
         input[type="range"]::-webkit-slider-runnable-track {
-            background: linear-gradient(90deg, #dbe4f0, #cbd5e1);
-            height: 4px;
-            border-radius: 99px;
+            background: var(--rule);
+            height: 2px;
+            border-radius: 0;
+        }
+
+        input[type="range"]::-moz-range-track {
+            background: var(--rule);
+            height: 2px;
+            border-radius: 0;
         }
 
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            margin-top: -5px;
-            background-color: var(--accent-primary);
+            margin-top: -6px;
+            background-color: var(--ink);
             height: 14px;
-            width: 14px;
-            border-radius: 50%;
-            border: 2px solid #ffffff;
-            box-shadow: 0 1px 4px rgba(25, 118, 210, 0.45);
-            transition: transform 0.12s ease, box-shadow 0.12s ease;
+            width: 10px;
+            border-radius: 0;
+            border: 1px solid var(--paper);
+            box-shadow: none;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            background-color: var(--ink);
+            height: 14px;
+            width: 10px;
+            border-radius: 0;
+            border: 1px solid var(--paper);
+            box-shadow: none;
         }
 
         input[type="range"]:hover::-webkit-slider-thumb {
-            transform: scale(1.18);
-            box-shadow: 0 0 0 4px rgba(25, 118, 210, 0.18);
+            background-color: var(--prussian);
         }
-        html.has-hinhin-sim-bar header { top: var(--hinhin-bar-h, 38px); }
-        html.dark .sim-card { box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28); }
-        html.dark #simCanvas { border-color: #2f5266 !important; }
-        html.dark #energyCanvas, html.dark #mmCanvas { background-color: #101d26 !important; border-color: #36505e !important; }
-        html.dark #enzyme-status-box { background-color: #172832 !important; border-color: #2b414b !important; }
-        html.dark #status-text { color: #d5e4ea !important; }
+
+        input[type="range"]:hover::-moz-range-thumb {
+            background-color: var(--prussian);
+        }
+
+        html.has-hinhin-sim-bar header { top: var(--hinhin-bar-h, 42px); }
     </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
 <link rel="stylesheet" href="readability.css"><script defer src="sim-shell.js"></script>
 <style>
-    html.dark body { background-color: #0c151c !important; color: #edf6f7 !important; }
-    html.dark header { background-color: #14232c !important; border-color: #2b414b !important; }
-    html.dark .border-gray-200, html.dark .border-gray-300 { border-color: #2b414b !important; }
-    html.dark .bg-gray-200 { background-color: #203744 !important; color: #edf6f7 !important; }
-    html.dark #dynamic-legend { background-color: #172832 !important; border-color: #2b414b !important; color: #d5e4ea !important; }
-    html.dark #btn-energy-play, html.dark #btn-energy-pause, html.dark #btn-energy-replay { background-color: #1d303b !important; color: #edf6f7 !important; border-color: #35505c !important; }
-    html.dark #btn-energy-play:hover, html.dark #btn-energy-pause:hover, html.dark #btn-energy-replay:hover { background-color: #2a4656 !important; color: #ffffff !important; }
-    html.dark input[type="range"]::-webkit-slider-runnable-track { background: #324f5e !important; }
-    html.dark #energyCanvas, html.dark #mmCanvas { background-color: #101d26 !important; border-color: #36505e !important; }
-    html.dark #enzyme-status-box { background-color: #172832 !important; border-color: #2b414b !important; color: #edf6f7 !important; }
-    html.dark #status-text { color: #d5e4ea !important; }
-    .text-orange-700 { color: #c2410c; }
-    html.dark .text-purple-700 { color: #c4b5fd !important; }
-    html.dark .text-green-700 { color: #6ee7b7 !important; }
-    html.dark .text-blue-700 { color: #7dd3fc !important; }
-    html.dark .text-red-700 { color: #fca5a5 !important; }
-    html.dark .text-orange-700 { color: #fdba74 !important; }
-    html.dark input[type="range"]::-webkit-slider-runnable-track { background: linear-gradient(90deg, #27414f, #355768) !important; }
+    /* High-Purity E-Ink Engraving & Botanical Plate overrides (loaded after readability.css) */
+    body, html.dark body {
+        background-color: var(--paper) !important;
+        color: var(--ink) !important;
+        font-family: var(--font-sans) !important;
+        font-variant-numeric: tabular-nums;
+    }
+
+    header, html.dark header {
+        background-color: var(--paper) !important;
+        border-color: var(--rule) !important;
+        border-bottom: 1px solid var(--rule) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+    }
+
+    .plate-title::before {
+        content: '';
+        display: inline-block;
+        width: 4px;
+        height: 18px;
+        background: var(--ink);
+        flex-shrink: 0;
+    }
+
+    .btn-ink {
+        background-color: var(--ink) !important;
+        color: var(--paper) !important;
+        border: 1px solid var(--ink) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        cursor: pointer;
+        transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .btn-ink:hover {
+        background-color: var(--terracotta) !important;
+        border-color: var(--terracotta) !important;
+        color: #f5f3ea !important;
+    }
+    html.dark .btn-ink:hover {
+        color: #20211e !important;
+    }
+
+    .sim-select {
+        background-color: var(--paper) !important;
+        color: var(--ink) !important;
+        border: 1px solid var(--rule) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+    .sim-select:focus {
+        outline: none;
+        border-color: var(--ink) !important;
+    }
+
+    .sim-card, html.dark .sim-card {
+        background-color: var(--paper) !important;
+        border: 1px solid var(--rule) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .bg-white, html.dark .bg-white { background-color: var(--paper) !important; }
+    .bg-gray-50, html.dark .bg-gray-50 { background-color: var(--panel) !important; }
+    .bg-gray-100, html.dark .bg-gray-100 { background-color: var(--panel) !important; }
+    .bg-gray-200, html.dark .bg-gray-200 { background-color: var(--panel) !important; color: var(--ink) !important; }
+
+    .border-gray-200, .border-gray-300,
+    html.dark .border-gray-200, html.dark .border-gray-300 {
+        border-color: var(--rule) !important;
+    }
+
+    .text-gray-900, .text-gray-800,
+    html.dark .text-gray-900, html.dark .text-gray-800 { color: var(--ink) !important; }
+    .text-gray-700, .text-gray-600, .text-gray-500, .text-gray-400,
+    html.dark .text-gray-700, html.dark .text-gray-600, html.dark .text-gray-500, html.dark .text-gray-400 {
+        color: var(--muted) !important;
+    }
+
+    /* Restrained botanical plate accents (WCAG AA in both light & dark) */
+    .text-purple-700, html.dark .text-purple-700 { color: var(--ink) !important; }
+    .text-green-700, html.dark .text-green-700 { color: var(--olive) !important; }
+    .text-blue-700, html.dark .text-blue-700 { color: var(--prussian) !important; }
+    .text-red-700, html.dark .text-red-700 { color: var(--terracotta) !important; }
+    .text-orange-700, html.dark .text-orange-700 { color: var(--ochre) !important; }
+
+    .bg-green-600, html.dark .bg-green-600 { background-color: var(--olive) !important; }
+    .bg-orange-500, .bg-orange-600, html.dark .bg-orange-500, html.dark .bg-orange-600 { background-color: var(--ochre) !important; }
+    .bg-red-600, .bg-red-700, html.dark .bg-red-600, html.dark .bg-red-700 { background-color: var(--terracotta) !important; }
+
+    #dynamic-legend, html.dark #dynamic-legend {
+        background-color: var(--panel) !important;
+        border: 1px solid var(--rule) !important;
+        border-radius: 0 !important;
+        color: var(--ink) !important;
+    }
+
+    #enzyme-status-box, html.dark #enzyme-status-box {
+        background-color: var(--panel) !important;
+        border: 1px solid var(--rule) !important;
+        border-radius: 0 !important;
+        color: var(--ink) !important;
+    }
+    #status-text, html.dark #status-text { color: var(--ink) !important; }
+
+    .energy-toolbar {
+        display: inline-flex;
+        border: 1px solid var(--rule);
+        background-color: var(--paper);
+        border-radius: 0;
+    }
+    .energy-btn {
+        background-color: var(--paper) !important;
+        color: var(--ink) !important;
+        border: 0 !important;
+        border-right: 1px solid var(--rule) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        font-family: var(--font-mono);
+        cursor: pointer;
+    }
+    .energy-btn:last-child { border-right: 0 !important; }
+    .energy-btn:hover { background-color: var(--panel) !important; }
+    .energy-btn.is-active {
+        background-color: var(--ink) !important;
+        color: var(--paper) !important;
+    }
+
+    #simCanvas, #energyCanvas, #mmCanvas,
+    html.dark #simCanvas, html.dark #energyCanvas, html.dark #mmCanvas {
+        background-color: var(--canvas-paper) !important;
+        border: 1px solid var(--rule) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track,
+    html.dark input[type="range"]::-webkit-slider-runnable-track {
+        background: var(--rule) !important;
+    }
+    input[type="range"]::-webkit-slider-thumb,
+    html.dark input[type="range"]::-webkit-slider-thumb {
+        background-color: var(--ink) !important;
+        border-color: var(--paper) !important;
+    }
+    input[type="range"]::-moz-range-thumb,
+    html.dark input[type="range"]::-moz-range-thumb {
+        background-color: var(--ink) !important;
+        border-color: var(--paper) !important;
+    }
+
+    /* Legend SVG accent bindings */
+    .lg-sub { color: var(--ink); }
+    .lg-prod-a { color: var(--olive); }
+    .lg-prod-b { color: var(--ochre); }
+    .lg-swatch-enz {
+        display: inline-block; width: 13px; height: 13px; border-radius: 50%;
+        background: rgba(43, 92, 120, 0.22); border: 1.5px solid var(--prussian);
+    }
+    .lg-swatch-den {
+        display: inline-block; width: 13px; height: 13px; border-radius: 50%;
+        background: repeating-linear-gradient(-45deg, transparent, transparent 2px, var(--muted) 2px, var(--muted) 3px);
+        border: 1.5px dashed var(--muted);
+    }
+    .lg-swatch-comp {
+        display: inline-block; width: 13px; height: 8px;
+        background: rgba(181, 69, 58, 0.25); border: 1.5px solid var(--terracotta);
+    }
+    html.dark .lg-swatch-enz { background: rgba(127, 178, 207, 0.22); }
+    html.dark .lg-swatch-comp { background: rgba(224, 122, 111, 0.25); }
+    .lg-swatch-noncomp {
+        display: inline-block; width: 9px; height: 9px; transform: rotate(45deg);
+        background: rgba(154, 107, 22, 0.28); border: 1.5px solid var(--ochre);
+    }
+    html.dark .lg-swatch-noncomp { background: rgba(222, 179, 91, 0.28); }
+    .sim-stage-wrap {
+        background-color: var(--stage);
+        border: 1px solid var(--rule);
+        padding: 8px;
+    }
 </style>
 </head>
 <body class="min-h-screen antialiased">
 
-    <header class="border-b border-gray-300 bg-white p-4 sticky top-0 z-50" style="box-shadow: 0 1px 10px rgba(15,23,42,0.05);">
+    <header class="border-b border-gray-300 bg-white p-4 sticky top-0 z-50">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
             <div>
-                <h1 class="text-lg font-bold text-gray-900 flex items-center gap-2 tracking-tight">
-                    🧬 酶催化反應模擬器 - HinHin Biology
+                <h1 class="plate-title text-lg font-bold text-gray-900 flex items-center gap-2 tracking-tight">
+                    酶催化反應模擬器 · HinHin Biology
                 </h1>
-                <p class="text-xs text-gray-500 mt-0.5">動態模型 · 合成代謝與分解代謝</p>
+                <p class="text-xs text-gray-500 mt-0.5 mono-text">動態模型 · 合成代謝與分解代謝 · Plate IV</p>
             </div>
-            <div class="flex flex-wrap gap-3">
-                <select id="reaction-mode" onchange="resetSimulation()" class="bg-white border border-gray-300 text-gray-800 rounded-md px-3 py-1.5 text-xs font-medium focus:outline-none focus:border-blue-600 shadow-sm">
-                    <option value="decomposition">✂️ 分解代謝 </option>
-                    <option value="synthesis">🧩 合成代謝 </option>
+            <div class="flex flex-wrap gap-2">
+                <select id="reaction-mode" onchange="resetSimulation()" class="sim-select px-3 py-1.5 text-xs font-medium">
+                    <option value="decomposition">分解代謝（放能）</option>
+                    <option value="synthesis">合成代謝（吸能）</option>
                 </select>
-                <button onclick="resetSimulation()" class="bg-red-700 hover:bg-red-800 text-white font-medium py-1.5 px-4 rounded-md transition text-xs tracking-wide shadow-sm">
-                    🔄 重置新鮮酵素
+                <button onclick="resetSimulation()" class="btn-ink font-medium py-1.5 px-4 text-xs tracking-wide">
+                    ↺ 重置新鮮酵素
                 </button>
             </div>
         </div>
     </header>
 
     <style>
-#bench{box-sizing:border-box;width:min(100%,1080px);margin:16px auto;background:#f2f7f6;color:#163d44;border:1px solid #b8d6d2;border-radius:15px;padding:16px;font:15px/1.5 system-ui;text-align:left}
-#bench button,#bench select{font:inherit;cursor:pointer;background:#09695e;border:0;border-radius:9px;padding:8px 12px;color:white;margin:4px}
-#bench label{display:inline-block;margin:6px 12px 6px 0}
-#bench input{width:70px;border:1px solid #acbfc0;padding:6px;background:white;color:#163d44;border-radius:7px}
-#bench summary{cursor:pointer;font-weight:700}
-#bench table{color:#163d44;background:white;font:14px system-ui;border-collapse:collapse;width:100%;text-align:center}
-#bench td,#bench th{border-bottom:1px solid #d3e0df;padding:6px}
-#bench #pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));align-items:center;gap:10px}
+#bench{box-sizing:border-box;width:min(100%,1080px);margin:16px auto;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:0;padding:16px;font:14px/1.5 var(--font-sans);font-variant-numeric:tabular-nums;text-align:left}
+#bench button,#bench select{font:inherit;cursor:pointer;background:var(--ink);border:1px solid var(--ink);border-radius:0;padding:6px 12px;color:var(--paper);margin:4px 4px 4px 0}
+#bench button:hover{background:var(--prussian);border-color:var(--prussian);color:#f5f3ea}
+html.dark #bench button:hover{color:#20211e}
+#bench button:disabled{opacity:0.4;cursor:not-allowed}
+#bench label{display:inline-block;margin:6px 12px 6px 0;color:var(--ink)}
+#bench input{width:70px;border:1px solid var(--rule);padding:6px;background:var(--paper);color:var(--ink);border-radius:0;font-family:var(--font-mono)}
+#bench summary{cursor:pointer;font-weight:700;color:var(--ink)}
+#bench table{color:var(--ink);background:var(--paper);font:13px var(--font-mono);font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;text-align:center;border:1px solid var(--rule)}
+#bench td,#bench th{border-bottom:1px solid var(--rule);padding:6px}
+#bench tr:first-child td{font-weight:700;background:var(--panel)}
+#bench #pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));align-items:center;gap:10px;margin-top:8px}
+#bench #chartB{background:var(--canvas-paper);border:1px solid var(--rule);border-radius:0}
+#bench small{color:var(--muted)}
 </style>
 <details id="bench"><summary>探究實驗 · 澱粉酶與碘液終點</summary>
 <div id="settingsB"><label>温度 °C <input required type="number" id="xB" min="0" max="80" step="1" value="37"></label><label>pH <input required type="number" id="phB" min="3" max="11" step="0.5" value="7"></label><label>酶量 × <input required type="number" id="eB" min="0" max="2" step="0.25" value="1"></label></div>
@@ -186,12 +395,12 @@ function draw(){
  const last=rows.at(-1), lo=potato?-25:0,hi=potato?25:100, max=potato?20:80
  const X=x=>45+x/max*394,Y=y=>182-(y-lo)/(hi-lo)*146
  const points=rows.filter(r=>r[4]!=null&&r[1]===last[1]&&r[2]===last[2]).sort((a,b)=>a[0]-b[0])
- let h='<g fill="#254954" font-size="14"><text x="8" y="19">'+(potato?'質量變化 (%)':'相對活性 (%)')+'</text>'
+ let h='<g fill="var(--ink)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12"><text x="8" y="19">'+(potato?'質量變化 (%)':'相對活性 (%)')+'</text>'
  for(let j=0;j<=4;j++){
  let v=lo+j*(hi-lo)/4
- h+=`<path d="M45 ${Y(v)}H439" stroke="${v===0?'#206960':'#c8dcd8'}"/><text x="39" y="${Y(v)+5}" text-anchor="end">${v}</text><text text-anchor="middle" x="${X(max*j/4)}" y="203">${max*j/4}</text>`
+ h+=`<path d="M45 ${Y(v)}H439" stroke="${v===0?'var(--ink)':'var(--rule)'}" stroke-width="${v===0?'1.2':'0.75'}" ${v===0?'':'stroke-dasharray="3 3"'}/><text x="39" y="${Y(v)+4}" text-anchor="end" fill="var(--muted)">${v}</text><text text-anchor="middle" x="${X(max*j/4)}" y="203" fill="var(--muted)">${max*j/4}</text>`
  }
- get('chartB').innerHTML=h+'<text x="235" y="228" text-anchor="middle">'+(potato?'蔗糖濃度 (%)':'温度 (°C)')+'</text></g><polyline stroke="#0d7267" stroke-width="3" fill="none" points="'+points.map(r=>X(r[0])+','+Y(r[4])).join(' ')+'"/>'+points.map(r=>`<circle cx="${X(r[0])}" cy="${Y(r[4])}" r="4" fill="#b65e28"/>`).join('')
+ get('chartB').innerHTML=h+'<text x="235" y="227" text-anchor="middle" fill="var(--ink)">'+(potato?'蔗糖濃度 (%)':'温度 (°C)')+'</text></g><polyline stroke="var(--prussian)" stroke-width="2.2" fill="none" points="'+points.map(r=>X(r[0])+','+Y(r[4])).join(' ')+'"/>'+points.map(r=>`<circle cx="${X(r[0])}" cy="${Y(r[4])}" r="3.5" fill="var(--terracotta)" stroke="var(--canvas-paper)" stroke-width="1"/>`).join('')
  get('dataB').innerHTML=rows.length?'<table>'+[headers,...rows.slice().reverse()].map(r=>'<tr>'+r.map(v=>'<td>'+(v??'—')+'</td>').join('')+'</tr>').join('')+'</table>':'選「整組比較」繪製曲線。'
  get('footB').textContent=(potato?'以相同初重及時間找出零交點。下方動畫為標準樣本 A。':'獨立的澱粉酶模型。以碘液測試不再變藍黑為終點，30 秒相當於 100%。超過 300 秒不繪點，並不代表活性為零。')+' 圖中只顯示與最後一次相同控制條件的數據。數值為教學模擬。'
  get('fileB').disabled=!rows.length
@@ -208,10 +417,10 @@ draw()
         <div class="lg:col-span-2 flex flex-col gap-4">
             <div class="relative bg-white p-4 sim-card border border-gray-300">
 
-                <div id="dynamic-legend" class="bg-gray-50 text-[12px] md:text-[12px] font-semibold text-gray-600 px-3 py-2 rounded-md border border-gray-200 flex flex-wrap gap-x-4 gap-y-1.5 mb-3 justify-center items-center">
+                <div id="dynamic-legend" class="bg-gray-50 text-[12px] md:text-[12px] font-semibold text-gray-600 px-3 py-2 border border-gray-200 flex flex-wrap gap-x-4 gap-y-1.5 mb-3 justify-center items-center">
                 </div>
 
-                <div class="w-full flex justify-center">
+                <div class="w-full flex justify-center sim-stage-wrap">
                     <canvas id="simCanvas" width="750" height="460" style="width: 750px; height: 460px;" class="w-full max-w-full h-auto"></canvas>
                 </div>
             </div>
@@ -234,7 +443,7 @@ draw()
 
         <div class="bg-white p-5 sim-card border border-gray-300 flex flex-col gap-4">
             <div>
-                <h3 class="text-sm font-bold uppercase tracking-wider text-gray-900">🎛️ 變數控制台</h3>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-gray-900">變數控制台</h3>
                 <p class="text-xs text-gray-500 mt-0.5">調整影響反應速率的因素</p>
             </div>
 
@@ -280,7 +489,7 @@ draw()
             <div class="flex flex-col gap-1.5 border-t border-gray-200 pt-2">
                 <div class="flex justify-between text-xs items-center">
                     <label class="text-gray-700 font-medium" for="inhibitor-mode">5. 抑制劑類型</label>
-                    <select id="inhibitor-mode" class="bg-white border border-gray-300 text-gray-800 rounded-sm px-2 py-1 text-xs font-medium">
+                    <select id="inhibitor-mode" class="sim-select px-2 py-1 text-xs font-medium">
                         <option value="none">無抑制劑</option>
                         <option value="competitive">競爭性抑制劑</option>
                         <option value="noncompetitive">非競爭性抑制劑</option>
@@ -294,32 +503,32 @@ draw()
                 <p id="inh-note" class="text-[11px] text-gray-500 leading-snug">競爭性：與受質爭奪活性部位（Vmax 不變、Km 上升）；非競爭性：結合變構部位使活性部位變形（Vmax 下降、Km 不變）。</p>
             </div>
 
-            <div id="enzyme-status-box" class="mt-1 p-2.5 bg-gray-50 border border-gray-200 rounded-md text-xs flex items-center gap-2.5">
-                <span id="status-indicator" class="w-2.5 h-2.5 rounded-full bg-green-600 flex-shrink-0"></span>
+            <div id="enzyme-status-box" class="mt-1 p-2.5 bg-gray-50 border border-gray-200 text-xs flex items-center gap-2.5">
+                <span id="status-indicator" class="w-2.5 h-2.5 bg-green-600 flex-shrink-0"></span>
                 <span id="status-text" class="text-gray-600 font-medium">酶結構：活性正常（已變性 0%）。</span>
             </div>
 
             <div class="border-t border-gray-200 pt-3 flex flex-col gap-2">
-                <h4 class="text-xs font-bold uppercase tracking-wider text-gray-900">📈 受質濃度 vs 反應速率（V<sub>max</sub> / K<sub>m</sub>）</h4>
-                <div class="w-full bg-gray-50 p-1.5 rounded-md border border-gray-200 flex justify-center">
-                    <canvas id="mmCanvas" width="310" height="125" style="width: 310px; height: 125px;" class="w-full h-auto bg-white border border-gray-200 rounded-md"></canvas>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-gray-900">受質濃度 vs 反應速率（V<sub>max</sub> / K<sub>m</sub>）</h4>
+                <div class="w-full bg-gray-50 p-1.5 border border-gray-200 flex justify-center">
+                    <canvas id="mmCanvas" width="310" height="125" style="width: 310px; height: 125px;" class="w-full h-auto bg-white border border-gray-200"></canvas>
                 </div>
             </div>
 
             <div class="border-t border-gray-200 pt-3 flex flex-col gap-2">
                 <div class="flex justify-between items-center">
                     <div>
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-gray-900 flex items-center gap-1">📊 代謝能量與活化能圖解</h4>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-gray-900 flex items-center gap-1">代謝能量與活化能圖解</h4>
                         <p id="energy-chart-title" class="text-[12px] text-gray-500 mt-0.5">當前：分解反應曲線 (放能)</p>
                     </div>
-                    <div class="flex bg-gray-100 p-0.5 rounded-md border border-gray-200">
-                        <button id="btn-energy-play" class="hover:bg-white text-gray-700 font-semibold px-1.5 py-0.5 rounded text-[12px] transition-all flex items-center">▶</button>
-                        <button id="btn-energy-pause" class="hover:bg-white text-gray-700 font-semibold px-1.5 py-0.5 rounded text-[12px] transition-all flex items-center">❚❚</button>
-                        <button id="btn-energy-replay" class="hover:bg-white text-gray-700 font-semibold px-1.5 py-0.5 rounded text-[12px] transition-all flex items-center">🔄</button>
+                    <div class="energy-toolbar">
+                        <button id="btn-energy-play" class="energy-btn is-active px-2 py-0.5 text-[12px]" aria-label="播放能量曲線">▶</button>
+                        <button id="btn-energy-pause" class="energy-btn px-2 py-0.5 text-[12px]" aria-label="暫停能量曲線">❚❚</button>
+                        <button id="btn-energy-replay" class="energy-btn px-2 py-0.5 text-[12px]" aria-label="重播能量曲線">↺</button>
                     </div>
                 </div>
-                <div class="w-full bg-gray-50 p-1.5 rounded-md border border-gray-200 flex justify-center">
-                    <canvas id="energyCanvas" width="310" height="175" style="width: 310px; height: 175px;" class="w-full h-auto bg-white border border-gray-200 rounded-md"></canvas>
+                <div class="w-full bg-gray-50 p-1.5 border border-gray-200 flex justify-center">
+                    <canvas id="energyCanvas" width="310" height="175" style="width: 310px; height: 175px;" class="w-full h-auto bg-white border border-gray-200"></canvas>
                 </div>
             </div>
 
@@ -361,6 +570,45 @@ draw()
             alpha: 0.05 + (i % 4) * 0.02
         }));
 
+        function getPlatePalette() {
+            const dark = document.documentElement.classList.contains('dark');
+            return dark
+                ? {
+                    dark: true,
+                    paper: '#20211e',
+                    stage: '#1c1d1a',
+                    panel: '#32332e',
+                    ink: '#f5f3ea',
+                    muted: '#cecdc5',
+                    rule: '#696a63',
+                    terracotta: '#e07a6f',
+                    prussian: '#7fb2cf',
+                    olive: '#7ec49a',
+                    ochre: '#deb35b'
+                }
+                : {
+                    dark: false,
+                    paper: '#f5f3ea',
+                    stage: '#f5f3ea',
+                    panel: '#e6e4da',
+                    ink: '#20211e',
+                    muted: '#555750',
+                    rule: '#bab9b0',
+                    terracotta: '#b5453a',
+                    prussian: '#2b5c78',
+                    olive: '#356e4d',
+                    ochre: '#9a6b16'
+                };
+        }
+
+        function hexRgba(hex, alpha) {
+            const h = hex.replace('#', '');
+            const r = parseInt(h.slice(0, 2), 16);
+            const g = parseInt(h.slice(2, 4), 16);
+            const b = parseInt(h.slice(4, 6), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
         function spawnSpark(x, y, color, count) {
             if (sparkEffects.length > 32) sparkEffects.shift();
             const dots = [];
@@ -373,32 +621,14 @@ draw()
         }
 
         function drawMicroscopeBackdrop(temp, nowTs) {
-            const bgGrad = ctx.createRadialGradient(375, 225, 30, 375, 225, 470);
-            bgGrad.addColorStop(0, '#102036');
-            bgGrad.addColorStop(0.58, '#0a1424');
-            bgGrad.addColorStop(1, '#050a13');
-            ctx.fillStyle = bgGrad;
+            const p = getPlatePalette();
+            ctx.fillStyle = p.stage;
             ctx.fillRect(0, 0, 750, 460);
 
-            // Subtle thermal ambient edge tint
-            if (temp < 20 || temp > 45) {
-                const isHot = temp > 45;
-                const intensity = isHot
-                    ? Math.min(0.18, ((temp - 45) / 30) * 0.18)
-                    : Math.min(0.14, ((20 - temp) / 15) * 0.14);
-                const tGrad = ctx.createRadialGradient(375, 230, 140, 375, 230, 460);
-                tGrad.addColorStop(0, 'rgba(0,0,0,0)');
-                tGrad.addColorStop(1, isHot
-                    ? `rgba(239, 68, 68, ${intensity.toFixed(3)})`
-                    : `rgba(56, 189, 248, ${intensity.toFixed(3)})`);
-                ctx.fillStyle = tGrad;
-                ctx.fillRect(0, 0, 750, 460);
-            }
-
-            // Faint calibrated microscope grid
             ctx.save();
-            ctx.strokeStyle = 'rgba(125, 211, 252, 0.045)';
-            ctx.lineWidth = 0.75;
+            // Subtle drafting millimeter grid
+            ctx.strokeStyle = hexRgba(p.rule, p.dark ? 0.22 : 0.35);
+            ctx.lineWidth = 0.6;
             ctx.beginPath();
             for (let gx = 40; gx < 750; gx += 40) {
                 ctx.moveTo(gx, 0); ctx.lineTo(gx, 460);
@@ -408,9 +638,17 @@ draw()
             }
             ctx.stroke();
 
-            // Subtle optical eyepiece reticle rings
-            ctx.strokeStyle = 'rgba(125, 211, 252, 0.06)';
+            // Double-rule botanical plate frame
+            ctx.strokeStyle = hexRgba(p.rule, p.dark ? 0.7 : 0.85);
             ctx.lineWidth = 1;
+            ctx.strokeRect(8, 8, 734, 444);
+            ctx.strokeStyle = hexRgba(p.rule, p.dark ? 0.45 : 0.55);
+            ctx.lineWidth = 0.75;
+            ctx.strokeRect(12, 12, 726, 436);
+
+            // Subtle optical eyepiece reticle rings & crosshair ticks
+            ctx.strokeStyle = hexRgba(p.rule, p.dark ? 0.32 : 0.45);
+            ctx.lineWidth = 0.85;
             ctx.beginPath();
             ctx.arc(375, 230, 145, 0, Math.PI * 2);
             ctx.stroke();
@@ -420,20 +658,57 @@ draw()
             ctx.stroke();
             ctx.setLineDash([]);
 
-            // Ambient bokeh depth motes
-            const pulse = 0.85 + 0.15 * Math.sin(nowTs * 0.0015);
+            // Center plate crosshair
+            ctx.strokeStyle = hexRgba(p.rule, p.dark ? 0.28 : 0.42);
+            ctx.beginPath();
+            ctx.moveTo(365, 230); ctx.lineTo(385, 230);
+            ctx.moveTo(375, 220); ctx.lineTo(375, 240);
+            ctx.stroke();
+
+            // Subtle thermal regime rim (flat hairline, zero neon glow)
+            if (temp < 20 || temp > 45) {
+                const isHot = temp > 45;
+                const intensity = isHot
+                    ? Math.min(0.24, ((temp - 45) / 30) * 0.24)
+                    : Math.min(0.20, ((20 - temp) / 15) * 0.20);
+                const tCol = isHot ? p.terracotta : p.prussian;
+                ctx.fillStyle = hexRgba(tCol, intensity * 0.35);
+                ctx.fillRect(0, 0, 750, 8);
+                ctx.fillRect(0, 452, 750, 8);
+                ctx.fillRect(0, 8, 8, 444);
+                ctx.fillRect(742, 8, 8, 444);
+                ctx.strokeStyle = hexRgba(tCol, 0.8);
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(8, 8, 734, 444);
+
+                ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+                ctx.fillStyle = tCol;
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'top';
+                ctx.fillText(isHot ? `THERMAL STRESS · ${temp.toFixed(0)} °C` : `LOW K.E. · ${temp.toFixed(0)} °C`, 730, 18);
+                ctx.textBaseline = 'alphabetic';
+                ctx.textAlign = 'left';
+            }
+
+            // Engraved plate figure caption
+            ctx.font = '600 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+            ctx.fillStyle = hexRgba(p.muted, 0.8);
+            ctx.fillText('FIG. 4.1 — LOCK-AND-KEY / INDUCED-FIT ENZYMATIC CHAMBER', 20, 440);
+
+            // Subtle stipple dust specks (calm dark-ink fleas)
             for (const m of ambientMotes) {
                 m.x = (m.x + m.vx + 750) % 750;
                 m.y = (m.y + m.vy + 460) % 460;
-                ctx.fillStyle = `rgba(148, 210, 245, ${(m.alpha * pulse).toFixed(3)})`;
+                ctx.fillStyle = hexRgba(p.muted, 0.14);
                 ctx.beginPath();
-                ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+                ctx.arc(m.x, m.y, Math.min(1.3, m.r * 0.65), 0, Math.PI * 2);
                 ctx.fill();
             }
             ctx.restore();
         }
 
         function drawSparkEffects() {
+            const p = getPlatePalette();
             for (let i = sparkEffects.length - 1; i >= 0; i--) {
                 const sp = sparkEffects[i];
                 sp.age += 1;
@@ -441,116 +716,112 @@ draw()
                     sparkEffects.splice(i, 1);
                     continue;
                 }
-                const p = sp.age / sp.maxAge;
-                const alpha = (1 - p) * (1 - p);
-                const radius = 10 + p * 26;
+                const prog = sp.age / sp.maxAge;
+                const alpha = (1 - prog) * (1 - prog);
+                const radius = 10 + prog * 24;
                 ctx.save();
-                ctx.globalAlpha = alpha * 0.85;
-                ctx.strokeStyle = sp.color;
-                ctx.lineWidth = 1.8 * (1 - p * 0.6);
+                ctx.globalAlpha = alpha * 0.9;
+                ctx.strokeStyle = (sp.color && p[sp.color]) || sp.color || p.ink;
+                ctx.lineWidth = 1.25;
+                ctx.setLineDash([3, 3]);
                 ctx.beginPath();
                 ctx.arc(sp.x, sp.y, radius, 0, Math.PI * 2);
                 ctx.stroke();
+                ctx.setLineDash([]);
 
-                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = p.ink;
+                ctx.lineWidth = 1;
                 for (const d of sp.dots) {
-                    const dist = 8 + p * 28 * d.speed;
-                    const dx = sp.x + Math.cos(d.a) * dist;
-                    const dy = sp.y + Math.sin(d.a) * dist;
+                    const r0 = 10 + prog * 18 * d.speed;
+                    const r1 = r0 + 5 * (1 - prog * 0.5);
                     ctx.beginPath();
-                    ctx.arc(dx, dy, d.size * (1 - p * 0.5), 0, Math.PI * 2);
-                    ctx.fill();
+                    ctx.moveTo(sp.x + Math.cos(d.a) * r0, sp.y + Math.sin(d.a) * r0);
+                    ctx.lineTo(sp.x + Math.cos(d.a) * r1, sp.y + Math.sin(d.a) * r1);
+                    ctx.stroke();
                 }
                 ctx.restore();
             }
         }
 
         function drawRoundedRectPath(c, x, y, w, h, r) {
-            const rr = Math.min(r, w / 2, h / 2);
+            // Sharp E-Ink rectangles (ignore corner radius)
             c.beginPath();
-            c.moveTo(x + rr, y);
-            c.lineTo(x + w - rr, y);
-            c.quadraticCurveTo(x + w, y, x + w, y + rr);
-            c.lineTo(x + w, y + h - rr);
-            c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
-            c.lineTo(x + rr, y + h);
-            c.quadraticCurveTo(x, y + h, x, y + h - rr);
-            c.lineTo(x, y + rr);
-            c.quadraticCurveTo(x, y, x + rr, y);
+            c.rect(x, y, w, h);
             c.closePath();
         }
 
         function drawGlossyMolecule(c, x, y, type, scale) {
             const sc = scale || 1;
+            const p = getPlatePalette();
             c.save();
             c.translate(x, y);
             c.scale(sc, sc);
             if (type === 'S' || type === 'AB') {
-                const grad = c.createRadialGradient(-4, -2.5, 1.2, 0, 0, 14);
-                grad.addColorStop(0, '#f5d0fe');
-                grad.addColorStop(0.42, '#c084fc');
-                grad.addColorStop(0.85, '#9333ea');
-                grad.addColorStop(1, '#581c87');
-                c.shadowColor = 'rgba(192, 132, 252, 0.45)';
-                c.shadowBlur = 7 * sc;
+                // Engraved substrate / AB complex capsule with fine diagonal hatch & dashed cleavage seam
                 c.beginPath();
                 c.ellipse(0, 0, 14, 7.2, 0, 0, Math.PI * 2);
-                c.fillStyle = grad;
+                c.fillStyle = hexRgba(p.ink, p.dark ? 0.16 : 0.12);
                 c.fill();
-                c.shadowBlur = 0;
-                c.strokeStyle = 'rgba(243, 232, 255, 0.55)';
-                c.lineWidth = 0.9;
-                c.stroke();
-                // Specular highlight
-                c.fillStyle = 'rgba(255, 255, 255, 0.52)';
+                c.save();
+                c.clip();
+                c.strokeStyle = hexRgba(p.ink, p.dark ? 0.34 : 0.32);
+                c.lineWidth = 0.85;
                 c.beginPath();
-                c.ellipse(-4.5, -2.6, 4.6, 1.7, -0.18, 0, Math.PI * 2);
-                c.fill();
+                for (let hx = -20; hx <= 20; hx += 4.5) {
+                    c.moveTo(hx - 6, 9);
+                    c.lineTo(hx + 6, -9);
+                }
+                c.stroke();
+                c.restore();
+                // Dashed cleavage bond seam
+                c.strokeStyle = p.ink;
+                c.lineWidth = 1;
+                c.setLineDash([2, 2]);
+                c.beginPath();
+                c.moveTo(0, -6.5);
+                c.lineTo(0, 6.5);
+                c.stroke();
+                c.setLineDash([]);
+                // Outer ink border
+                c.strokeStyle = p.ink;
+                c.lineWidth = 1.4;
+                c.beginPath();
+                c.ellipse(0, 0, 14, 7.2, 0, 0, Math.PI * 2);
+                c.stroke();
             } else if (type === 'A') {
+                // Engraved Olive equilateral triangle
                 const r = R_SUB_SMALL;
-                const grad = c.createRadialGradient(-2, -3, 1, 0, 1, r + 6);
-                grad.addColorStop(0, '#dcfce7');
-                grad.addColorStop(0.45, '#4ade80');
-                grad.addColorStop(0.85, '#16a34a');
-                grad.addColorStop(1, '#14532d');
-                c.shadowColor = 'rgba(74, 222, 128, 0.45)';
-                c.shadowBlur = 6 * sc;
                 c.beginPath();
                 c.moveTo(0, -r - 3);
                 c.lineTo(r + 3, r + 1.5);
                 c.lineTo(-r - 3, r + 1.5);
                 c.closePath();
-                c.lineJoin = 'round';
-                c.fillStyle = grad;
+                c.lineJoin = 'miter';
+                c.fillStyle = hexRgba(p.olive, p.dark ? 0.32 : 0.24);
                 c.fill();
-                c.shadowBlur = 0;
-                c.strokeStyle = 'rgba(220, 252, 231, 0.55)';
-                c.lineWidth = 0.9;
+                c.strokeStyle = p.olive;
+                c.lineWidth = 1.5;
                 c.stroke();
-                c.fillStyle = 'rgba(255, 255, 255, 0.58)';
+                // Inner ink dot for shape clarity in print
+                c.fillStyle = p.olive;
                 c.beginPath();
-                c.ellipse(-1.4, -2.2, 2.2, 1.2, -0.5, 0, Math.PI * 2);
+                c.arc(0, 1.8, 1.5, 0, Math.PI * 2);
                 c.fill();
             } else if (type === 'B') {
+                // Engraved Ochre sharp square
                 const r = R_SUB_SMALL;
-                const grad = c.createRadialGradient(-2.5, -2.5, 1, 0, 0, r * 1.7);
-                grad.addColorStop(0, '#fef9c3');
-                grad.addColorStop(0.45, '#facc15');
-                grad.addColorStop(0.85, '#ca8a04');
-                grad.addColorStop(1, '#713f12');
-                c.shadowColor = 'rgba(250, 204, 21, 0.42)';
-                c.shadowBlur = 6 * sc;
-                drawRoundedRectPath(c, -r, -r, r * 2, r * 2, 2.6);
-                c.fillStyle = grad;
-                c.fill();
-                c.shadowBlur = 0;
-                c.strokeStyle = 'rgba(254, 249, 195, 0.58)';
+                c.fillStyle = hexRgba(p.ochre, p.dark ? 0.32 : 0.24);
+                c.fillRect(-r, -r, r * 2, r * 2);
+                c.strokeStyle = p.ochre;
+                c.lineWidth = 1.5;
+                c.strokeRect(-r, -r, r * 2, r * 2);
+                // Inner cross-hair tick
+                c.strokeStyle = p.ochre;
                 c.lineWidth = 0.9;
-                c.stroke();
-                c.fillStyle = 'rgba(255, 255, 255, 0.55)';
                 c.beginPath();
-                c.ellipse(-2.2, -2.4, 2.4, 1.2, -0.3, 0, Math.PI * 2);
-                c.fill();
+                c.moveTo(-2.5, 0); c.lineTo(2.5, 0);
+                c.moveTo(0, -2.5); c.lineTo(0, 2.5);
+                c.stroke();
             }
             c.restore();
         }
@@ -619,62 +890,44 @@ draw()
                 if (this.y + R_INH > 460) { this.y = 460 - R_INH; this.vy *= -1; }
             }
             draw() {
+                const p = getPlatePalette();
                 ctx.save();
                 ctx.translate(this.x, this.y);
                 if (this.kind === 'competitive') {
-                    const grad = ctx.createRadialGradient(-2.5, -2, 1, 0, 0, 9.5);
-                    grad.addColorStop(0, '#fecaca');
-                    grad.addColorStop(0.45, '#ef4444');
-                    grad.addColorStop(0.85, '#b91c1c');
-                    grad.addColorStop(1, '#7f1d1d');
-                    ctx.shadowColor = 'rgba(239, 68, 68, 0.5)';
-                    ctx.shadowBlur = 7;
+                    // Terracotta capsule with distinct blocker X mark
                     ctx.beginPath();
-                    ctx.ellipse(0, 0, 8.8, 5.4, 0, 0, Math.PI * 2);
-                    ctx.fillStyle = grad;
+                    ctx.ellipse(0, 0, 9, 5.5, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = hexRgba(p.terracotta, p.dark ? 0.34 : 0.25);
                     ctx.fill();
-                    ctx.shadowBlur = 0;
-                    ctx.strokeStyle = 'rgba(254, 202, 202, 0.7)';
-                    ctx.lineWidth = 1;
+                    ctx.strokeStyle = p.terracotta;
+                    ctx.lineWidth = 1.6;
                     ctx.stroke();
-                    // Distinct blocker bar & specular sheen
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+                    ctx.strokeStyle = p.ink;
                     ctx.lineWidth = 1.2;
                     ctx.beginPath();
-                    ctx.moveTo(-3.2, -1.6); ctx.lineTo(3.2, 1.6);
-                    ctx.moveTo(3.2, -1.6); ctx.lineTo(-3.2, 1.6);
+                    ctx.moveTo(-3.4, -2); ctx.lineTo(3.4, 2);
+                    ctx.moveTo(3.4, -2); ctx.lineTo(-3.4, 2);
                     ctx.stroke();
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-                    ctx.beginPath();
-                    ctx.ellipse(-2.8, -2.2, 2.8, 1, -0.2, 0, Math.PI * 2);
-                    ctx.fill();
                 } else {
-                    const grad = ctx.createRadialGradient(-2, -2.5, 1, 0, 0, 9);
-                    grad.addColorStop(0, '#fef3c7');
-                    grad.addColorStop(0.42, '#f59e0b');
-                    grad.addColorStop(0.85, '#b45309');
-                    grad.addColorStop(1, '#78350f');
-                    ctx.shadowColor = 'rgba(245, 158, 11, 0.5)';
-                    ctx.shadowBlur = 7;
+                    // Ochre faceted diamond with inner diamond core
                     ctx.beginPath();
-                    ctx.moveTo(0, -7.8);
-                    ctx.lineTo(7.8, 0);
-                    ctx.lineTo(0, 7.8);
-                    ctx.lineTo(-7.8, 0);
+                    ctx.moveTo(0, -8);
+                    ctx.lineTo(8, 0);
+                    ctx.lineTo(0, 8);
+                    ctx.lineTo(-8, 0);
                     ctx.closePath();
-                    ctx.fillStyle = grad;
+                    ctx.fillStyle = hexRgba(p.ochre, p.dark ? 0.36 : 0.26);
                     ctx.fill();
-                    ctx.shadowBlur = 0;
-                    ctx.strokeStyle = 'rgba(254, 243, 199, 0.72)';
-                    ctx.lineWidth = 1;
+                    ctx.strokeStyle = p.ochre;
+                    ctx.lineWidth = 1.6;
                     ctx.stroke();
-                    // Faceted diamond top highlight
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
                     ctx.beginPath();
-                    ctx.moveTo(0, -6.4);
-                    ctx.lineTo(3.2, -0.8);
-                    ctx.lineTo(-3.2, -0.8);
+                    ctx.moveTo(0, -3.5);
+                    ctx.lineTo(3.5, 0);
+                    ctx.lineTo(0, 3.5);
+                    ctx.lineTo(-3.5, 0);
                     ctx.closePath();
+                    ctx.fillStyle = p.ochre;
                     ctx.fill();
                 }
                 ctx.restore();
@@ -752,14 +1005,14 @@ draw()
                         products.push(new Product(this.x, this.y, Math.random()*2-1, Math.random()*2-1, 'A'));
                         products.push(new Product(this.x, this.y, Math.random()*2-1, Math.random()*2-1, 'B'));
                         productsCount++;
-                        spawnSpark(this.x + 6, this.y, '#34d399', 7);
+                        spawnSpark(this.x + 6, this.y, 'olive', 7);
                     }
                 } else {
                     if (this.boundA && this.boundB) {
                         substrates = substrates.filter(s => s !== this.boundA && s !== this.boundB);
                         products.push(new Product(this.x, this.y, Math.random()*2-1, Math.random()*2-1, 'AB'));
                         productsCount++;
-                        spawnSpark(this.x + 6, this.y, '#c084fc', 7);
+                        spawnSpark(this.x + 6, this.y, 'ink', 7);
                     }
                 }
                 this.status = 'free';
@@ -770,105 +1023,120 @@ draw()
             }
 
             draw(phDeform) {
+                const p = getPlatePalette();
                 const inhMode = document.getElementById('inhibitor-mode').value;
                 const showAllo = inhMode === 'noncompetitive';
                 const deform = this.denatured ? 1 : this.nonCompInh ? 0.85 : phDeform;
 
-                // Palette per biological state: [highlight, mid, deep, rim, glow]
-                let pal;
+                let fillCol, strokeCol, notchCol;
                 if (this.denatured) {
-                    pal = ['#78869a', '#526071', '#334155', '#94a3b8', null];
+                    fillCol = p.panel;
+                    strokeCol = p.muted;
+                    notchCol = p.muted;
                 } else if (this.nonCompInh) {
-                    pal = ['#fcd34d', '#d97706', '#78350f', '#fde68a', 'rgba(245, 158, 11, 0.4)'];
+                    fillCol = hexRgba(p.ochre, p.dark ? 0.24 : 0.18);
+                    strokeCol = p.ochre;
+                    notchCol = p.ochre;
                 } else if (this.compInh) {
-                    pal = ['#fca5a5', '#dc2626', '#7f1d1d', '#fecaca', 'rgba(239, 68, 68, 0.42)'];
+                    fillCol = hexRgba(p.terracotta, p.dark ? 0.24 : 0.18);
+                    strokeCol = p.terracotta;
+                    notchCol = p.terracotta;
                 } else if (this.status === 'complex') {
-                    pal = ['#5eead4', '#0d9488', '#115e59', '#99f6e4', 'rgba(45, 212, 191, 0.55)'];
+                    fillCol = hexRgba(p.olive, p.dark ? 0.26 : 0.2);
+                    strokeCol = p.olive;
+                    notchCol = p.olive;
                 } else if (this.status === 'has_A' || this.status === 'has_B') {
-                    pal = ['#a5b4fc', '#4f46e5', '#312e81', '#c7d2fe', 'rgba(129, 140, 248, 0.45)'];
+                    fillCol = hexRgba(p.prussian, p.dark ? 0.28 : 0.22);
+                    strokeCol = p.ink;
+                    notchCol = p.olive;
                 } else {
-                    pal = ['#60a5fa', '#2563eb', '#1e3a8a', '#93c5fd', 'rgba(59, 130, 246, 0.42)'];
+                    fillCol = hexRgba(p.prussian, p.dark ? 0.22 : 0.15);
+                    strokeCol = p.prussian;
+                    notchCol = p.prussian;
                 }
 
                 ctx.save();
-                // Catalysis aura halo when forming enzyme-substrate complex
+                // Engraving dashed catalytic ring when enzyme-substrate complex is active
                 if (!this.denatured && this.status === 'complex') {
-                    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.012);
-                    const halo = ctx.createRadialGradient(this.x, this.y, R_ENZYME * 0.7, this.x, this.y, R_ENZYME + 13 + pulse * 4);
-                    halo.addColorStop(0, 'rgba(45, 212, 191, 0.34)');
-                    halo.addColorStop(0.65, 'rgba(45, 212, 191, 0.12)');
-                    halo.addColorStop(1, 'rgba(45, 212, 191, 0)');
-                    ctx.fillStyle = halo;
+                    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.01);
+                    ctx.strokeStyle = p.olive;
+                    ctx.lineWidth = 1.15;
+                    ctx.setLineDash([4, 3]);
                     ctx.beginPath();
-                    ctx.arc(this.x, this.y, R_ENZYME + 17, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.strokeStyle = `rgba(94, 234, 212, ${(0.35 + pulse * 0.3).toFixed(2)})`;
-                    ctx.lineWidth = 1.2;
-                    ctx.setLineDash([4, 4]);
-                    ctx.beginPath();
-                    ctx.arc(this.x, this.y, R_ENZYME + 5 + pulse * 2.5, 0, Math.PI * 2);
+                    ctx.arc(this.x, this.y, R_ENZYME + 4 + pulse * 2.5, 0, Math.PI * 2);
                     ctx.stroke();
                     ctx.setLineDash([]);
                 }
 
-                // 3D radial-shaded enzyme body
+                // Notched enzyme plate body
                 const { notchHalf, notchDepth } = drawEnzymeShape(ctx, this.x, this.y, R_ENZYME, deform, showAllo);
-                const grad = ctx.createRadialGradient(
-                    this.x - R_ENZYME * 0.34, this.y - R_ENZYME * 0.34, R_ENZYME * 0.12,
-                    this.x, this.y, R_ENZYME * 1.08
-                );
-                grad.addColorStop(0, pal[0]);
-                grad.addColorStop(0.55, pal[1]);
-                grad.addColorStop(1, pal[2]);
-
-                if (pal[4]) {
-                    ctx.shadowColor = pal[4];
-                    ctx.shadowBlur = this.status === 'complex' ? 14 : 9;
-                }
-                ctx.fillStyle = grad;
+                ctx.fillStyle = fillCol;
                 ctx.fill();
-                ctx.shadowBlur = 0;
 
-                ctx.strokeStyle = this.denatured ? 'rgba(148, 163, 184, 0.45)' : 'rgba(15, 23, 42, 0.72)';
-                ctx.lineWidth = 1.4;
-                ctx.stroke();
-
-                // Glossy top-left highlight crescent & glowing active-site rim for intact enzymes
-                if (!this.denatured) {
+                if (this.denatured) {
+                    // Clipped diagonal cross-hatch marking permanently denatured enzyme
                     ctx.save();
-                    drawEnzymeShape(ctx, this.x, this.y, R_ENZYME - 1, deform, showAllo);
                     ctx.clip();
-                    const gloss = ctx.createRadialGradient(
-                        this.x - 8, this.y - 9, 1,
-                        this.x - 6, this.y - 7, 13
-                    );
-                    gloss.addColorStop(0, 'rgba(255, 255, 255, 0.48)');
-                    gloss.addColorStop(0.55, 'rgba(255, 255, 255, 0.12)');
-                    gloss.addColorStop(1, 'rgba(255, 255, 255, 0)');
-                    ctx.fillStyle = gloss;
+                    ctx.strokeStyle = hexRgba(p.muted, p.dark ? 0.5 : 0.45);
+                    ctx.lineWidth = 0.9;
                     ctx.beginPath();
-                    ctx.ellipse(this.x - 7, this.y - 8, 11, 6.5, -0.55, 0, Math.PI * 2);
-                    ctx.fill();
+                    for (let hx = -R_ENZYME * 2; hx <= R_ENZYME * 2; hx += 5.5) {
+                        ctx.moveTo(this.x + hx - R_ENZYME, this.y + R_ENZYME);
+                        ctx.lineTo(this.x + hx + R_ENZYME, this.y - R_ENZYME);
+                    }
+                    ctx.stroke();
                     ctx.restore();
 
-                    // Luminous active-site notch highlight
+                    // Dashed outer denatured outline
+                    ctx.setLineDash([3.5, 2.5]);
+                    ctx.strokeStyle = p.muted;
+                    ctx.lineWidth = 1.4;
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Jagged ink fracture cracks
+                    ctx.save();
+                    ctx.strokeStyle = p.ink;
+                    ctx.lineWidth = 1.35;
+                    ctx.lineCap = 'square';
+                    ctx.lineJoin = 'miter';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x - 10, this.y - 12);
+                    ctx.lineTo(this.x - 3, this.y - 3);
+                    ctx.lineTo(this.x - 7, this.y + 4);
+                    ctx.lineTo(this.x + 2, this.y + 12);
+                    ctx.moveTo(this.x - 3, this.y - 3);
+                    ctx.lineTo(this.x + 8, this.y - 6);
+                    ctx.moveTo(this.x + 4, this.y + 2);
+                    ctx.lineTo(this.x + 12, this.y + 8);
+                    ctx.stroke();
+                    ctx.restore();
+                } else {
+                    // Crisp botanical double-line plate outline
+                    ctx.strokeStyle = strokeCol;
+                    ctx.lineWidth = 1.7;
+                    ctx.stroke();
+
+                    // Subtle copperplate inner contour arc
+                    ctx.save();
+                    ctx.strokeStyle = hexRgba(strokeCol, 0.35);
+                    ctx.lineWidth = 0.85;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, R_ENZYME - 3.5, Math.PI * 0.9, Math.PI * 1.55);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Crisp active-site notch highlight stroke
                     const tipX = this.x + R_ENZYME - notchDepth;
                     const topX = this.x + R_ENZYME * Math.cos(-notchHalf);
                     const topY = this.y + R_ENZYME * Math.sin(-notchHalf);
                     const botX = this.x + R_ENZYME * Math.cos(notchHalf);
                     const botY = this.y + R_ENZYME * Math.sin(notchHalf);
                     ctx.save();
-                    ctx.strokeStyle = this.compInh
-                        ? 'rgba(254, 202, 202, 0.85)'
-                        : this.nonCompInh
-                            ? 'rgba(253, 230, 138, 0.65)'
-                            : (this.status === 'complex' ? '#5eead4' : '#67e8f9');
-                    ctx.shadowColor = this.status === 'complex' ? '#2dd4bf' : '#38bdf8';
-                    ctx.shadowBlur = 6;
-                    ctx.lineWidth = 1.9;
-                    ctx.lineCap = 'round';
-                    ctx.lineJoin = 'round';
+                    ctx.strokeStyle = notchCol;
+                    ctx.lineWidth = 2.2;
+                    ctx.lineCap = 'butt';
+                    ctx.lineJoin = 'miter';
                     ctx.beginPath();
                     ctx.moveTo(topX, topY);
                     ctx.lineTo(tipX, this.y);
@@ -876,12 +1144,11 @@ draw()
                     ctx.stroke();
                     ctx.restore();
 
-                    // Allosteric site accent rim when non-competitive mode active
+                    // Allosteric pocket ink accent when non-competitive mode is active
                     if (showAllo) {
                         ctx.save();
-                        ctx.strokeStyle = this.nonCompInh ? '#fde047' : 'rgba(252, 211, 77, 0.72)';
-                        ctx.lineWidth = 1.6;
-                        ctx.lineCap = 'round';
+                        ctx.strokeStyle = p.ochre;
+                        ctx.lineWidth = this.nonCompInh ? 2.2 : 1.6;
                         ctx.beginPath();
                         ctx.moveTo(this.x + R_ENZYME * Math.cos(Math.PI - 0.28), this.y + R_ENZYME * Math.sin(Math.PI - 0.28));
                         ctx.lineTo(this.x - R_ENZYME + 6.5, this.y);
@@ -889,30 +1156,6 @@ draw()
                         ctx.stroke();
                         ctx.restore();
                     }
-                } else {
-                    // Denatured fracture lines — clearly visually damaged & matte
-                    ctx.save();
-                    ctx.strokeStyle = 'rgba(15, 23, 42, 0.72)';
-                    ctx.lineWidth = 1.3;
-                    ctx.lineCap = 'round';
-                    ctx.beginPath();
-                    ctx.moveTo(this.x - 10, this.y - 11);
-                    ctx.lineTo(this.x - 3, this.y - 3);
-                    ctx.lineTo(this.x - 7, this.y + 4);
-                    ctx.lineTo(this.x + 2, this.y + 11);
-                    ctx.moveTo(this.x - 3, this.y - 3);
-                    ctx.lineTo(this.x + 7, this.y - 6);
-                    ctx.moveTo(this.x + 4, this.y + 2);
-                    ctx.lineTo(this.x + 12, this.y + 7);
-                    ctx.stroke();
-                    ctx.strokeStyle = 'rgba(203, 213, 225, 0.28)';
-                    ctx.lineWidth = 0.75;
-                    ctx.beginPath();
-                    ctx.moveTo(this.x - 9, this.y - 11);
-                    ctx.lineTo(this.x - 2, this.y - 3);
-                    ctx.lineTo(this.x - 6, this.y + 4);
-                    ctx.stroke();
-                    ctx.restore();
                 }
 
                 // Bound substrates inside the active site
@@ -1026,10 +1269,13 @@ draw()
             const legendDiv = document.getElementById('dynamic-legend');
             const chartTitle = document.getElementById('energy-chart-title');
 
-            const enzIcon = `<span style="display:inline-block;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#60a5fa,#2563eb 60%,#1e3a8a);box-shadow:0 0 4px rgba(59,130,246,.45);border:1px solid #1e3a8a"></span>`;
-            const denIcon = `<span style="display:inline-block;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#94a3b8,#64748b 65%,#334155);border:1px dashed #475569"></span>`;
-            const compIcon = `<span style="display:inline-block;width:12px;height:7px;border-radius:99px;background:radial-gradient(circle at 35% 30%,#fecaca,#ef4444 55%,#7f1d1d);box-shadow:0 0 3px rgba(239,68,68,.4)"></span>`;
-            const nonCompIcon = `<span style="display:inline-block;width:9px;height:9px;transform:rotate(45deg);background:radial-gradient(circle at 35% 30%,#fef3c7,#f59e0b 55%,#78350f);box-shadow:0 0 3px rgba(245,158,11,.4)"></span>`;
+            const enzIcon = `<span class="lg-swatch-enz"></span>`;
+            const denIcon = `<span class="lg-swatch-den"></span>`;
+            const compIcon = `<span class="lg-swatch-comp"></span>`;
+            const nonCompIcon = `<span class="lg-swatch-noncomp"></span>`;
+            const subSvg = `<svg class="w-4 h-2.5 lg-sub" viewBox="0 0 20 10" fill="none" stroke="currentColor" stroke-width="1.4"><ellipse cx="10" cy="5" rx="8.5" ry="3.8"/><line x1="10" y1="1.5" x2="10" y2="8.5" stroke-dasharray="1.5 1.5"/></svg>`;
+            const prodASvg = `<svg class="w-3 h-3 lg-prod-a inline mr-0.5" viewBox="0 0 12 12" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.4"><polygon points="6,1.5 10.5,10 1.5,10"/></svg>`;
+            const prodBSvg = `<svg class="w-2.5 h-2.5 lg-prod-b inline" viewBox="0 0 10 10" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.4"><rect width="7.5" height="7.5" x="1.25" y="1.25"/></svg>`;
 
             if (activeReaction === 'decomposition') {
                 document.getElementById('lbl-substrate').innerText = "2. 受質濃度 ";
@@ -1037,10 +1283,10 @@ draw()
                 legendDiv.innerHTML = `
                     <span class="flex items-center gap-1.5">${enzIcon} 酶（含活性部位凹槽）</span>
                     <span class="flex items-center gap-1.5">${denIcon} 已變性酶</span>
-                    <span class="flex items-center gap-1"><svg class="w-4 h-2.5 text-purple-400" viewBox="0 0 20 10" fill="currentColor"><ellipse cx="10" cy="5" rx="8" ry="4"/></svg> 受質</span>
+                    <span class="flex items-center gap-1">${subSvg} 受質</span>
                     <span class="flex items-center gap-1.5">${compIcon} 競爭性抑制劑</span>
                     <span class="flex items-center gap-1.5">${nonCompIcon} 非競爭性抑制劑</span>
-                    <span class="flex items-center gap-1"><svg class="w-3 h-3 text-green-400 inline mr-0.5" viewBox="0 0 10 10" fill="currentColor"><polygon points="5,1 10,9 0,9"/></svg><svg class="w-2.5 h-2.5 text-yellow-400 inline" viewBox="0 0 10 10" fill="currentColor"><rect width="8" height="8" x="1" y="1" rx="2"/></svg> 生成物</span>
+                    <span class="flex items-center gap-1">${prodASvg}${prodBSvg} 生成物</span>
                 `;
             } else {
                 document.getElementById('lbl-substrate').innerText = "2. 受質";
@@ -1048,11 +1294,11 @@ draw()
                 legendDiv.innerHTML = `
                     <span class="flex items-center gap-1.5">${enzIcon} 游離酶</span>
                     <span class="flex items-center gap-1.5">${denIcon} 已變性酶</span>
-                    <span class="flex items-center gap-1"><svg class="w-2.5 h-2.5 text-green-400" viewBox="0 0 10 10" fill="currentColor"><polygon points="5,1 10,9 0,9"/></svg> 受質 A</span>
-                    <span class="flex items-center gap-1"><svg class="w-2.5 h-2.5 text-yellow-400" viewBox="0 0 10 10" fill="currentColor"><rect width="8" height="8" x="1" y="1" rx="2"/></svg> 受質 B</span>
+                    <span class="flex items-center gap-1">${prodASvg} 受質 A</span>
+                    <span class="flex items-center gap-1">${prodBSvg} 受質 B</span>
                     <span class="flex items-center gap-1.5">${compIcon} 競爭性</span>
                     <span class="flex items-center gap-1.5">${nonCompIcon} 非競爭性</span>
-                    <span class="flex items-center gap-1"><svg class="w-4 h-2.5 text-purple-400" viewBox="0 0 20 10" fill="currentColor"><ellipse cx="10" cy="5" rx="8" ry="4"/></svg> 生成物</span>
+                    <span class="flex items-center gap-1">${subSvg} 生成物</span>
                 `;
             }
 
@@ -1109,14 +1355,14 @@ draw()
                     if (dist < R_ENZYME + R_INH) {
                         if (inh.kind === 'competitive' && e.status === 'free' && !e.compInh && !e.nonCompInh) {
                             e.compInh = inh; inh.boundTo = e; e.compTimer = 110;
-                            spawnSpark(e.x + 12, e.y, '#f87171', 4);
+                            spawnSpark(e.x + 12, e.y, 'terracotta', 4);
                         } else if (inh.kind === 'noncompetitive' && !e.nonCompInh) {
                             if (e.boundTarget) { e.boundTarget.isBound = false; e.boundTarget = null; }
                             if (e.boundA) { e.boundA.isBound = false; e.boundA = null; }
                             if (e.boundB) { e.boundB.isBound = false; e.boundB = null; }
                             e.status = 'free'; e.timer = 0;
                             e.nonCompInh = inh; inh.boundTo = e; e.nonCompTimer = 130;
-                            spawnSpark(e.x - 14, e.y, '#fbbf24', 4);
+                            spawnSpark(e.x - 14, e.y, 'ochre', 4);
                         }
                     }
                 }
@@ -1139,26 +1385,26 @@ draw()
                             e.boundTarget = s;
                             s.isBound = true;
                             e.timer = 0;
-                            spawnSpark(e.x + 10, e.y, '#38bdf8', 5);
+                            spawnSpark(e.x + 10, e.y, 'prussian', 5);
                             break;
                         }
                         else if (activeReaction === 'synthesis') {
                             if (e.status === 'free') {
-                                if (s.type === 'A') { e.status = 'has_A'; e.boundA = s; s.isBound = true; spawnSpark(e.x + 10, e.y, '#4ade80', 4); }
-                                else if (s.type === 'B') { e.status = 'has_B'; e.boundB = s; s.isBound = true; spawnSpark(e.x + 10, e.y, '#facc15', 4); }
+                                if (s.type === 'A') { e.status = 'has_A'; e.boundA = s; s.isBound = true; spawnSpark(e.x + 10, e.y, 'olive', 4); }
+                                else if (s.type === 'B') { e.status = 'has_B'; e.boundB = s; s.isBound = true; spawnSpark(e.x + 10, e.y, 'ochre', 4); }
                             } else if (e.status === 'has_A' && s.type === 'B') {
                                 e.status = 'complex';
                                 e.boundB = s;
                                 s.isBound = true;
                                 e.timer = 0;
-                                spawnSpark(e.x + 10, e.y, '#2dd4bf', 5);
+                                spawnSpark(e.x + 10, e.y, 'olive', 5);
                                 break;
                             } else if (e.status === 'has_B' && s.type === 'A') {
                                 e.status = 'complex';
                                 e.boundA = s;
                                 s.isBound = true;
                                 e.timer = 0;
-                                spawnSpark(e.x + 10, e.y, '#2dd4bf', 5);
+                                spawnSpark(e.x + 10, e.y, 'olive', 5);
                                 break;
                             }
                         }
@@ -1202,7 +1448,7 @@ draw()
             eCtx.save();
             eCtx.translate(x, y);
             eCtx.rotate(angle);
-            eCtx.fillStyle = color || '#475569';
+            eCtx.fillStyle = color || getPlatePalette().ink;
             eCtx.beginPath();
             eCtx.moveTo(0, 0);
             eCtx.lineTo(-5, -2.8);
@@ -1247,15 +1493,15 @@ draw()
                 if (energyProgress > 1.0) energyProgress = 0.0;
             }
 
-            const dark = document.documentElement.classList.contains('dark');
-            const ink = dark ? '#e2eef2' : '#1a2332';
-            const mut = dark ? '#9bb2bd' : '#475569';
-            const axisCol = dark ? '#7e9ba8' : '#475569';
-            const gridCol = dark ? 'rgba(148, 196, 214, 0.10)' : 'rgba(15, 23, 42, 0.06)';
-            const uncatCol = dark ? '#fbbf24' : '#d97706';
-            const catCol = dark ? '#38bdf8' : '#1976d2';
+            const p = getPlatePalette();
+            const ink = p.ink;
+            const mut = p.muted;
+            const axisCol = p.ink;
+            const gridCol = hexRgba(p.rule, p.dark ? 0.35 : 0.45);
+            const uncatCol = p.ochre;
+            const catCol = p.prussian;
 
-            eCtx.fillStyle = dark ? '#101d26' : '#ffffff';
+            eCtx.fillStyle = p.stage;
             eCtx.fillRect(0, 0, 310, 175);
 
             const padL = 44;
@@ -1266,9 +1512,9 @@ draw()
             const graphH = 175 - padT - padB;
             const baseY = 175 - padB;
 
-            // Subtle horizontal energy gridlines
+            // Hairline horizontal energy gridlines
             eCtx.strokeStyle = gridCol;
-            eCtx.lineWidth = 0.75;
+            eCtx.lineWidth = 0.65;
             eCtx.beginPath();
             for (let g = 1; g <= 4; g++) {
                 const gy = baseY - (g / 4) * graphH;
@@ -1287,33 +1533,18 @@ draw()
                 ptsCat.push([cx, baseY - getEnergyY(px, mode, true) * graphH]);
             }
 
-            // Shaded area under uncatalyzed curve
-            const uncatGrad = eCtx.createLinearGradient(0, padT, 0, baseY);
-            uncatGrad.addColorStop(0, dark ? 'rgba(251, 191, 36, 0.16)' : 'rgba(217, 119, 6, 0.13)');
-            uncatGrad.addColorStop(1, 'rgba(217, 119, 6, 0.01)');
-            eCtx.beginPath();
-            eCtx.moveTo(ptsUncat[0][0], baseY);
-            for (const [cx, cy] of ptsUncat) eCtx.lineTo(cx, cy);
-            eCtx.lineTo(ptsUncat[100][0], baseY);
-            eCtx.closePath();
-            eCtx.fillStyle = uncatGrad;
-            eCtx.fill();
-
-            // Shaded area under catalyzed curve
-            const catGrad = eCtx.createLinearGradient(0, padT + 14, 0, baseY);
-            catGrad.addColorStop(0, dark ? 'rgba(56, 189, 248, 0.24)' : 'rgba(25, 118, 210, 0.18)');
-            catGrad.addColorStop(1, 'rgba(25, 118, 210, 0.01)');
+            // Very light flat E-Ink tint under catalyzed curve (zero gradient glow)
             eCtx.beginPath();
             eCtx.moveTo(ptsCat[0][0], baseY);
             for (const [cx, cy] of ptsCat) eCtx.lineTo(cx, cy);
             eCtx.lineTo(ptsCat[100][0], baseY);
             eCtx.closePath();
-            eCtx.fillStyle = catGrad;
+            eCtx.fillStyle = hexRgba(catCol, p.dark ? 0.1 : 0.08);
             eCtx.fill();
 
             // Axes
             eCtx.strokeStyle = axisCol;
-            eCtx.lineWidth = 1.25;
+            eCtx.lineWidth = 1.2;
             eCtx.beginPath();
             eCtx.moveTo(padL, baseY);
             eCtx.lineTo(padL, padT - 10);
@@ -1325,39 +1556,37 @@ draw()
             drawArrowHead(eCtx, 310 - padR + 12, baseY, 0, axisCol);
 
             eCtx.fillStyle = ink;
-            eCtx.font = '600 8.5px Inter, system-ui, -apple-system, sans-serif';
+            eCtx.font = '600 8.5px "Public Sans", "Noto Sans TC", system-ui, sans-serif';
             eCtx.textAlign = 'center';
             eCtx.fillText("能量水平", padL, padT - 15);
             eCtx.textAlign = 'right';
             eCtx.fillText("反應進程", padL + graphW + 15, baseY + 15);
             eCtx.textAlign = 'left';
 
-            // Uncatalyzed curve (dashed, higher Ea)
+            // Uncatalyzed curve (dashed Ochre, higher Ea)
             eCtx.save();
             eCtx.beginPath();
-            eCtx.setLineDash([4, 3]);
+            eCtx.setLineDash([5, 3]);
             ptsUncat.forEach(([cx, cy], idx) => idx === 0 ? eCtx.moveTo(cx, cy) : eCtx.lineTo(cx, cy));
             eCtx.strokeStyle = uncatCol;
-            eCtx.lineWidth = 1.75;
+            eCtx.lineWidth = 1.65;
             eCtx.lineJoin = 'round';
             eCtx.stroke();
             eCtx.restore();
 
-            // Catalyzed curve (solid, lower Ea)
+            // Catalyzed curve (solid Prussian, lower Ea)
             eCtx.save();
             eCtx.beginPath();
             ptsCat.forEach(([cx, cy], idx) => idx === 0 ? eCtx.moveTo(cx, cy) : eCtx.lineTo(cx, cy));
             eCtx.strokeStyle = catCol;
-            eCtx.lineWidth = 2.3;
-            eCtx.lineCap = 'round';
+            eCtx.lineWidth = 2.2;
+            eCtx.lineCap = 'butt';
             eCtx.lineJoin = 'round';
-            eCtx.shadowColor = dark ? 'rgba(56, 189, 248, 0.35)' : 'rgba(25, 118, 210, 0.22)';
-            eCtx.shadowBlur = 4;
             eCtx.stroke();
             eCtx.restore();
 
             // Mini legend
-            eCtx.font = '600 7.5px Inter, system-ui, sans-serif';
+            eCtx.font = '600 7.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
             eCtx.textAlign = 'right';
             eCtx.fillStyle = uncatCol; eCtx.fillText('-- 無酶（較高 Eₐ）', 302, 12);
             eCtx.fillStyle = catCol; eCtx.fillText('— 有酶（降低 Eₐ）', 302, 22);
@@ -1369,16 +1598,16 @@ draw()
 
             // Reactant energy baseline
             eCtx.save();
-            eCtx.setLineDash([3, 3]);
-            eCtx.strokeStyle = dark ? 'rgba(148, 196, 214, 0.28)' : '#cbd5e1';
-            eCtx.lineWidth = 1;
+            eCtx.setLineDash([2.5, 2.5]);
+            eCtx.strokeStyle = hexRgba(p.rule, 0.85);
+            eCtx.lineWidth = 0.9;
             eCtx.beginPath();
             eCtx.moveTo(padL + 0.04 * graphW, yReact);
             eCtx.lineTo(padL + 0.96 * graphW, yReact);
             eCtx.stroke();
             eCtx.restore();
 
-            eCtx.font = '600 9px Inter, system-ui, sans-serif';
+            eCtx.font = '600 8.5px "Public Sans", "Noto Sans TC", system-ui, sans-serif';
             eCtx.textBaseline = 'middle';
 
             const rx = padL + 0.14 * graphW;
@@ -1397,10 +1626,10 @@ draw()
                 drawGlossyMolecule(eCtx, pxPos + 7, yProd - 9, 'B', 0.6);
 
                 const arrowX = padL + 0.91 * graphW;
-                const dCol = dark ? '#fb7185' : '#dc2626';
-                drawEnergyArrow(eCtx, arrowX, yReact, arrowX, yProd, 1.5, dCol, false);
+                const dCol = p.terracotta;
+                drawEnergyArrow(eCtx, arrowX, yReact, arrowX, yProd, 1.4, dCol, false);
                 eCtx.fillStyle = dCol;
-                eCtx.font = '700 7.5px Inter, system-ui, sans-serif';
+                eCtx.font = '700 7.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
                 eCtx.textAlign = 'left';
                 eCtx.fillText("淨釋出能量", arrowX + 4, (yReact + yProd) / 2 - 4);
                 eCtx.fillText("(ΔG < 0)", arrowX + 4, (yReact + yProd) / 2 + 6);
@@ -1410,10 +1639,10 @@ draw()
                 drawGlossyMolecule(eCtx, pxPos, yProd - 9, 'S', 0.65);
 
                 const arrowX = padL + 0.91 * graphW;
-                const dCol = dark ? '#34d399' : '#059669';
-                drawEnergyArrow(eCtx, arrowX, yReact, arrowX, yProd, 1.5, dCol, false);
+                const dCol = p.olive;
+                drawEnergyArrow(eCtx, arrowX, yReact, arrowX, yProd, 1.4, dCol, false);
                 eCtx.fillStyle = dCol;
-                eCtx.font = '700 7.5px Inter, system-ui, sans-serif';
+                eCtx.font = '700 7.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
                 eCtx.textAlign = 'left';
                 eCtx.fillText("淨吸收能量", arrowX + 4, (yReact + yProd) / 2 - 4);
                 eCtx.fillText("(ΔG > 0)", arrowX + 4, (yReact + yProd) / 2 + 6);
@@ -1421,29 +1650,25 @@ draw()
 
             // Crisp dashed Ea arrows
             const eaX = padL + 0.45 * graphW;
-            drawEnergyArrow(eCtx, eaX - 7, yReact, eaX - 7, yPeakUn, 1.25, uncatCol, true);
-            drawEnergyArrow(eCtx, eaX + 7, yReact, eaX + 7, yPeak, 1.35, catCol, true);
+            drawEnergyArrow(eCtx, eaX - 7, yReact, eaX - 7, yPeakUn, 1.2, uncatCol, true);
+            drawEnergyArrow(eCtx, eaX + 7, yReact, eaX + 7, yPeak, 1.3, catCol, true);
             eCtx.fillStyle = uncatCol;
-            eCtx.font = '700 7.5px Inter, system-ui, sans-serif';
+            eCtx.font = '700 7.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
             eCtx.textAlign = 'right';
             eCtx.fillText("Eₐ(無酶)", eaX - 10, (yReact + yPeakUn) / 2);
             eCtx.fillStyle = catCol;
             eCtx.textAlign = 'left';
             eCtx.fillText("Eₐ(有酶)", eaX + 10, (yReact + yPeak) / 2 + 2);
 
-            // Mini radial-shaded notched enzyme-substrate complex seated on the transition peak
+            // Mini engraved notched enzyme-substrate complex seated on the transition peak
             const complexX = eaX;
             const complexY = yPeak - 8.5;
             eCtx.save();
             drawEnzymeShape(eCtx, complexX, complexY, 8.5, 0, false);
-            const ezGrad = eCtx.createRadialGradient(complexX - 3, complexY - 3, 1, complexX, complexY, 9);
-            ezGrad.addColorStop(0, '#5eead4');
-            ezGrad.addColorStop(0.6, '#0d9488');
-            ezGrad.addColorStop(1, '#115e59');
-            eCtx.fillStyle = ezGrad;
+            eCtx.fillStyle = hexRgba(p.olive, p.dark ? 0.34 : 0.25);
             eCtx.fill();
-            eCtx.strokeStyle = dark ? '#99f6e4' : '#0f172a';
-            eCtx.lineWidth = 1;
+            eCtx.strokeStyle = p.olive;
+            eCtx.lineWidth = 1.2;
             eCtx.stroke();
             eCtx.restore();
 
@@ -1454,65 +1679,68 @@ draw()
                 drawGlossyMolecule(eCtx, complexX + 5.5, complexY + 0.5, 'B', 0.32);
             }
 
-            eCtx.fillStyle = dark ? '#5eead4' : '#0f766e';
-            eCtx.font = '700 8px Inter, system-ui, sans-serif';
+            eCtx.fillStyle = p.olive;
+            eCtx.font = '700 8px "Public Sans", "Noto Sans TC", system-ui, sans-serif';
             eCtx.textAlign = 'left';
             eCtx.fillText("酶受質複合物", eaX + 11, complexY);
 
             eCtx.textBaseline = 'alphabetic';
             eCtx.textAlign = 'left';
 
-            // Animated reaction progress bead with luminous glow
+            // Crisp reaction progress bead (zero shadowBlur)
             const tx = energyProgress;
             const ty = getEnergyY(tx, mode, true);
             const tcx = padL + tx * graphW;
             const tcy = baseY - ty * graphH;
 
             eCtx.save();
-            eCtx.shadowColor = 'rgba(225, 29, 72, 0.7)';
-            eCtx.shadowBlur = 7;
-            const beadGrad = eCtx.createRadialGradient(tcx - 1.2, tcy - 1.2, 0.6, tcx, tcy, 4.5);
-            beadGrad.addColorStop(0, '#fda4af');
-            beadGrad.addColorStop(0.5, '#e11d48');
-            beadGrad.addColorStop(1, '#881337');
-            eCtx.fillStyle = beadGrad;
+            eCtx.strokeStyle = p.ink;
+            eCtx.lineWidth = 0.9;
             eCtx.beginPath();
-            eCtx.arc(tcx, tcy, 4.3, 0, Math.PI * 2);
-            eCtx.fill();
-            eCtx.shadowBlur = 0;
+            eCtx.arc(tcx, tcy, 6.2 + Math.sin(Date.now() / 120) * 1.1, 0, Math.PI * 2);
+            eCtx.stroke();
 
-            eCtx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
-            eCtx.lineWidth = 1.4;
+            eCtx.fillStyle = p.terracotta;
             eCtx.beginPath();
-            eCtx.arc(tcx, tcy, 6.5 + Math.sin(Date.now() / 100) * 1.4, 0, Math.PI * 2);
+            eCtx.arc(tcx, tcy, 3.8, 0, Math.PI * 2);
+            eCtx.fill();
+            eCtx.strokeStyle = p.stage;
+            eCtx.lineWidth = 1.1;
             eCtx.stroke();
             eCtx.restore();
         }
 
         function setupEnergyControls() {
-            document.getElementById('btn-energy-play').addEventListener('click', () => { energyPlaying = true; });
-            document.getElementById('btn-energy-pause').addEventListener('click', () => { energyPlaying = false; });
-            document.getElementById('btn-energy-replay').addEventListener('click', () => { energyProgress = 0; energyPlaying = true; });
+            const btnPlay = document.getElementById('btn-energy-play');
+            const btnPause = document.getElementById('btn-energy-pause');
+            const syncActive = () => {
+                btnPlay.classList.toggle('is-active', energyPlaying);
+                btnPause.classList.toggle('is-active', !energyPlaying);
+            };
+            btnPlay.addEventListener('click', () => { energyPlaying = true; syncActive(); });
+            btnPause.addEventListener('click', () => { energyPlaying = false; syncActive(); });
+            document.getElementById('btn-energy-replay').addEventListener('click', () => { energyProgress = 0; energyPlaying = true; syncActive(); });
+            syncActive();
         }
 
         function drawMMChart() {
             const c = document.getElementById('mmCanvas');
             if (!c) return;
             const g = setupRetinaCanvas(c, 310, 125);
-            const dark = document.documentElement.classList.contains('dark');
-            g.fillStyle = dark ? '#101d26' : '#ffffff';
+            const p = getPlatePalette();
+            g.fillStyle = p.stage;
             g.fillRect(0, 0, 310, 125);
 
             const padL = 36, padB = 22, padT = 14, w = 310 - padL - 14, h = 125 - padB - padT;
             const x0 = padL, y0 = 125 - padB;
             const mode = document.getElementById('inhibitor-mode').value;
             const inhRatio = parseInt(document.getElementById('slide-inh').value) / 30;
-            const ink = dark ? '#e2eef2' : '#1e293b';
-            const mut = dark ? '#9bb2bd' : '#64748b';
-            const gridCol = dark ? 'rgba(148, 196, 214, 0.11)' : 'rgba(15, 23, 42, 0.06)';
-            const ctrlCol = dark ? '#38bdf8' : '#1976d2';
-            const compCol = dark ? '#f87171' : '#dc2626';
-            const ncCol = dark ? '#fbbf24' : '#d97706';
+            const ink = p.ink;
+            const mut = p.muted;
+            const gridCol = hexRgba(p.rule, p.dark ? 0.35 : 0.45);
+            const ctrlCol = p.prussian;
+            const compCol = p.terracotta;
+            const ncCol = p.ochre;
 
             const enzymeCount = parseInt(document.getElementById('slide-enzyme').value);
             const temp = parseFloat(document.getElementById('slide-temp').value);
@@ -1525,9 +1753,9 @@ draw()
             const kmC = km * (1 + 2.4 * inhRatio);
             const yScale = h * 0.90 / 2.1;
 
-            // Crisp background grid
+            // Hairline drafting grid
             g.strokeStyle = gridCol;
-            g.lineWidth = 0.75;
+            g.lineWidth = 0.65;
             g.beginPath();
             for (let i = 1; i <= 4; i++) {
                 const gy = y0 - (i / 4) * yScale;
@@ -1537,18 +1765,18 @@ draw()
             }
             g.stroke();
 
-            // Vmax asymptote line & glowing callout
+            // Vmax asymptote line
             const yVmax = y0 - vmax * yScale;
             g.save();
             g.setLineDash([3, 3]);
-            g.strokeStyle = dark ? 'rgba(56, 189, 248, 0.4)' : 'rgba(25, 118, 210, 0.35)';
+            g.strokeStyle = hexRgba(ctrlCol, 0.55);
             g.lineWidth = 1;
             g.beginPath();
             g.moveTo(x0, yVmax); g.lineTo(x0 + w, yVmax);
             g.stroke();
             if (mode === 'noncompetitive' && inhRatio > 0) {
                 const yVnc = y0 - vmaxNC * yScale;
-                g.strokeStyle = dark ? 'rgba(251, 191, 36, 0.5)' : 'rgba(217, 119, 6, 0.45)';
+                g.strokeStyle = hexRgba(ncCol, 0.65);
                 g.beginPath();
                 g.moveTo(x0, yVnc); g.lineTo(x0 + w, yVnc);
                 g.stroke();
@@ -1560,17 +1788,14 @@ draw()
             const xKm = x0 + Math.min(1, activeKm / 80) * w;
             const yHalf = y0 - (activeVm * 0.5) * yScale;
             const kmCol = (mode === 'competitive' && inhRatio > 0) ? compCol : (mode === 'noncompetitive' && inhRatio > 0) ? ncCol : ctrlCol;
-            g.strokeStyle = dark ? 'rgba(148, 196, 214, 0.35)' : 'rgba(71, 85, 105, 0.35)';
+            g.strokeStyle = hexRgba(mut, 0.6);
             g.setLineDash([2, 2.5]);
             g.beginPath();
             g.moveTo(x0, yHalf); g.lineTo(xKm, yHalf); g.lineTo(xKm, y0);
             g.stroke();
             g.restore();
 
-            // Smooth area fill under control curve
-            const areaGrad = g.createLinearGradient(0, yVmax, 0, y0);
-            areaGrad.addColorStop(0, dark ? 'rgba(56, 189, 248, 0.22)' : 'rgba(25, 118, 210, 0.14)');
-            areaGrad.addColorStop(1, 'rgba(25, 118, 210, 0.01)');
+            // Light flat tint under control curve
             g.beginPath();
             g.moveTo(x0, y0);
             for (let i = 0; i <= 60; i++) {
@@ -1580,13 +1805,13 @@ draw()
             }
             g.lineTo(x0 + w, y0);
             g.closePath();
-            g.fillStyle = areaGrad;
+            g.fillStyle = hexRgba(ctrlCol, p.dark ? 0.1 : 0.08);
             g.fill();
 
             // Axes
-            g.strokeStyle = mut; g.lineWidth = 1.15;
+            g.strokeStyle = ink; g.lineWidth = 1.15;
             g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0, padT - 4); g.moveTo(x0, y0); g.lineTo(x0 + w + 4, y0); g.stroke();
-            g.fillStyle = ink; g.font = '600 8px Inter, system-ui, sans-serif';
+            g.fillStyle = ink; g.font = '600 8px "Public Sans", "Noto Sans TC", system-ui, sans-serif';
             g.textAlign = 'center'; g.fillText('受質濃度 [S]', x0 + w / 2, 120);
             g.save(); g.translate(10, y0 - h / 2); g.rotate(-Math.PI / 2); g.fillText('速率 V', 0, 0); g.restore();
 
@@ -1603,31 +1828,23 @@ draw()
                 g.strokeStyle = col;
                 g.lineWidth = dash.length ? 1.8 : 2.1;
                 g.lineJoin = 'round';
-                if (!dash.length) {
-                    g.shadowColor = dark ? 'rgba(56, 189, 248, 0.35)' : 'rgba(25, 118, 210, 0.18)';
-                    g.shadowBlur = 4;
-                }
                 g.stroke();
                 g.restore();
             }
             plot(vmax, km, ctrlCol, []);
-            if (mode === 'competitive' && inhRatio > 0) plot(vmax, kmC, compCol, [4, 3]);
-            if (mode === 'noncompetitive' && inhRatio > 0) plot(vmaxNC, km, ncCol, [4, 3]);
+            if (mode === 'competitive' && inhRatio > 0) plot(vmax, kmC, compCol, [5, 3]);
+            if (mode === 'noncompetitive' && inhRatio > 0) plot(vmaxNC, km, ncCol, [5, 3]);
 
-            // Glowing Vmax & Km callout pills
+            // Sharp rectangular E-Ink Vmax & Km callout tags
             function drawCallout(text, cx, cy, col) {
                 g.save();
-                g.font = '700 7px "IBM Plex Mono", monospace';
+                g.font = '700 7px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
                 const tw = g.measureText(text).width + 7;
-                g.fillStyle = dark ? 'rgba(16, 29, 38, 0.92)' : 'rgba(255, 255, 255, 0.92)';
+                g.fillStyle = p.stage;
+                g.fillRect(cx - tw / 2, cy - 5.5, tw, 11);
                 g.strokeStyle = col;
-                g.lineWidth = 0.85;
-                g.shadowColor = col;
-                g.shadowBlur = 4;
-                drawRoundedRectPath(g, cx - tw / 2, cy - 5.5, tw, 11, 3);
-                g.fill();
-                g.stroke();
-                g.shadowBlur = 0;
+                g.lineWidth = 0.9;
+                g.strokeRect(cx - tw / 2, cy - 5.5, tw, 11);
                 g.fillStyle = col;
                 g.textAlign = 'center';
                 g.textBaseline = 'middle';
@@ -1640,7 +1857,7 @@ draw()
             }
             drawCallout(mode === 'competitive' && inhRatio > 0 ? "Km'" : 'Km', Math.min(x0 + w - 14, Math.max(x0 + 14, xKm)), y0 - 7, kmCol);
 
-            // Current [S] operating point with glowing halo
+            // Current [S] operating point (crisp ink ring, zero shadowBlur)
             const curS = parseInt(document.getElementById('slide-substrate').value);
             const curV = mode === 'competitive' ? vmax * curS / (kmC + curS)
                 : mode === 'noncompetitive' ? vmaxNC * curS / (km + curS)
@@ -1650,17 +1867,17 @@ draw()
             const dotCol = mode === 'competitive' ? compCol : mode === 'noncompetitive' ? ncCol : ctrlCol;
 
             g.save();
-            g.shadowColor = dotCol;
-            g.shadowBlur = 7;
             g.fillStyle = dotCol;
-            g.beginPath(); g.arc(dotX, dotY, 3.6, 0, Math.PI * 2); g.fill();
-            g.shadowBlur = 0;
-            g.strokeStyle = dark ? '#0f172a' : '#ffffff';
-            g.lineWidth = 1.2;
+            g.beginPath(); g.arc(dotX, dotY, 3.8, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = p.stage;
+            g.lineWidth = 1.4;
             g.stroke();
+            g.strokeStyle = ink;
+            g.lineWidth = 0.8;
+            g.beginPath(); g.arc(dotX, dotY, 4.7, 0, Math.PI * 2); g.stroke();
             g.restore();
 
-            g.font = '600 7.5px Inter, system-ui, sans-serif'; g.textAlign = 'right';
+            g.font = '600 7.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'; g.textAlign = 'right';
             g.fillStyle = ctrlCol; g.fillText('— 無抑制劑', 300, 14);
             if (mode === 'competitive') { g.fillStyle = compCol; g.fillText('-- 競爭性（Vmax不變, Km↑）', 300, 24); }
             if (mode === 'noncompetitive') { g.fillStyle = ncCol; g.fillText('-- 非競爭性（Vmax↓, Km不變）', 300, 24); }
@@ -1703,23 +1920,23 @@ draw()
             const indicator = document.getElementById('status-indicator');
             const statusTxt = document.getElementById('status-text');
             if (denPct >= 100) {
-                indicator.className = "w-2.5 h-2.5 rounded-full bg-red-600 flex-shrink-0";
+                indicator.className = "w-2.5 h-2.5 bg-red-600 flex-shrink-0";
                 statusTxt.innerText = phDeformed
                     ? `❌ 酵素已被極端 pH 不可逆變性（100%）！調回 pH 7 亦無法恢復，請按「重置新鮮酵素」。`
                     : `❌ 酵素已完全不可逆變性（100%）！降溫或調回最適 pH 無法恢復，請按「重置新鮮酵素」。`;
             } else if (phDeformed) {
-                indicator.className = "w-2.5 h-2.5 rounded-full bg-red-600 flex-shrink-0";
+                indicator.className = "w-2.5 h-2.5 bg-red-600 flex-shrink-0";
                 statusTxt.innerText = `❌ 極端 pH 正造成不可逆變性（已變性 ${denPct}%）！調回 pH 7 無法修復已變性酵素。`;
             } else if (denPct > 0) {
-                indicator.className = "w-2.5 h-2.5 rounded-full bg-orange-600 flex-shrink-0";
+                indicator.className = "w-2.5 h-2.5 bg-orange-600 flex-shrink-0";
                 statusTxt.innerText = `⚠️ 高溫／極端 pH 導致不可逆變性 ${denPct}%（恢復條件亦不會回復已變性酵素）。`;
             } else if (phErr > 1.5 || temp < 20 || temp > 45) {
-                indicator.className = "w-2.5 h-2.5 rounded-full bg-orange-500 flex-shrink-0";
+                indicator.className = "w-2.5 h-2.5 bg-orange-500 flex-shrink-0";
                 statusTxt.innerText = temp < 20
                     ? "ℹ️ 低溫減慢分子動能與碰撞速率（酵素未變性，升溫可回復）。"
                     : "⚠️ pH 或溫度偏離最適值（37°C / pH 7），催化速率減緩。";
             } else {
-                indicator.className = "w-2.5 h-2.5 rounded-full bg-green-600 flex-shrink-0";
+                indicator.className = "w-2.5 h-2.5 bg-green-600 flex-shrink-0";
                 statusTxt.innerText = `酶結構：空間構象極佳，活性穩定（已變性 ${denPct}%）。`;
             }
 

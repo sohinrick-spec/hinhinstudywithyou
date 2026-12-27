@@ -6,79 +6,81 @@
 <title>心臟與呼吸調節 · HinHin 生物學</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f7f5;color:#193933;font:15px/1.6 system-ui,"PingFang HK","Noto Sans TC",sans-serif;--soft:color-mix(in srgb,var(--c) 10%,white);--accent:var(--c)}
+:root,body{--paper:#f5f3ea;--stage:#efede3;--panel:#e6e4da;--ink:#20211e;--muted:#555750;--rule:#bab9b0;--c:#20211e;--soft:#e6e4da;--accent:#20211e;--acc-red:#b5453a;--acc-blue:#2b5c78;--acc-green:#356e4d;--acc-ochre:#9a6b16;--font-sans:"Public Sans","Noto Sans TC","PingFang HK","PingFang TC",system-ui,sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--font-sans)}
 main{width:min(1180px,94%);margin:auto;padding-bottom:32px}
 header,.row,.tabs,nav,.choices{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 header,.row,nav{justify-content:space-between}
-header{border-bottom:1px solid #dce6df;padding:16px 0}
+header{border-bottom:1px solid var(--rule);padding:16px 0}
 a{text-decoration:none;color:inherit}
 header a{font-weight:700}
 header a:first-child{font-size:18px}
-small,.sub{font-size:13px;color:#526d68}
+small,.sub{font-size:13px;color:var(--muted)}
 nav{margin:20px 0 18px}
 h1,h2,h3,p{margin:0}
-h1{font-size:clamp(24px,3vw,34px);line-height:1.3;margin-bottom:4px}
-h2{font-size:18px}
-h3{font-size:14px;color:#345650;margin-top:8px}
-b,output{color:var(--c);font-weight:700}
-button,select,.link{border-radius:10px;background:white;color:#284942;border:1px solid #d4e2dc;padding:8px 13px;line-height:1.45;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s ease}
-button:hover,.link:hover,button.active{background:var(--soft);border-color:var(--c);color:var(--c)}
-button:active{transform:scale(.98)}
-button.primary,.primary{color:white;background:var(--c);border-color:var(--c)}
-button.primary:hover{filter:brightness(.94);color:white;background:var(--c)}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.25;margin-bottom:4px;letter-spacing:-.02em}
+h2{font-size:17px;letter-spacing:-.01em}
+h3{font-size:13.5px;color:var(--muted);margin-top:8px}
+b,output{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+output{font-family:var(--font-mono)}
+button,select,.link{border-radius:0;background:var(--paper);color:var(--ink);border:1px solid var(--rule);padding:8px 13px;line-height:1.45;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+button:hover,.link:hover{background:var(--panel);border-color:var(--ink);color:var(--ink)}
+button.active,button.primary,.primary{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+button.active:hover,button.primary:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 button:disabled{opacity:.48;cursor:default}
-.tag{background:var(--soft);color:var(--c);border-radius:24px;padding:5px 12px;font-size:13px;font-weight:700}
+.tag{background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:0;padding:5px 12px;font-size:13px;font-weight:700}
 .grid{display:grid;grid-template-columns:minmax(0,1.98fr) minmax(308px,1fr);gap:18px;align-items:start}
-section,aside,article,details{background:white;border-radius:19px;border:1px solid #dce6df;overflow:hidden;box-shadow:0 6px 24px #14372f08}
+section,aside,article,details{background:var(--paper);border-radius:0;border:1px solid var(--rule);overflow:hidden;box-shadow:none}
 aside,article,details{padding:20px}
 aside>*+*,article>*+*,details p{margin-top:14px}
 .tabs{padding:12px 16px;gap:7px}
 .tabs button{flex:1 1 auto;padding:8px 10px;font-size:13.5px;white-space:nowrap}
-.stage{position:relative;background:linear-gradient(160deg,#fdf8f9,#f5eaee);border-block:1px solid #e6dce0;overflow:hidden;line-height:0}
+.stage{position:relative;background:var(--stage);border-block:1px solid var(--rule);overflow:hidden;line-height:0}
 .stage canvas{display:block;width:100%;height:auto;aspect-ratio:840/480;touch-action:pan-y}
 .stage.scrub-cursor canvas{cursor:ew-resize;touch-action:none}
 .stage.zoom{overflow:auto;max-height:76vh}
 .stage.zoom canvas{width:1120px;max-width:none}
 .view{display:flex;gap:14px;justify-content:flex-end;align-items:center;padding:8px 16px 2px}
-.view button{border:0;background:transparent;color:var(--c);padding:3px 6px;font-size:13px}
-.view button:hover{background:var(--soft)}
+.view button{border:0;background:transparent;color:var(--ink);padding:3px 6px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.view button:hover{background:var(--panel)}
 /* Playback Dock */
-.playback-dock{padding:10px 16px 14px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #e6efec}
+.playback-dock{padding:10px 16px 14px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--rule)}
 .dock-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dock-row button{padding:7px 11px;font-size:13.5px}
-.speed-group{display:inline-flex;border-radius:10px;overflow:hidden;border:1px solid #d4e2dc;background:#f4f8f7}
-.speed-group button{border:0;border-radius:0;padding:7px 10px;font-size:13px;background:transparent;color:#365852}
-.speed-group button+button{border-left:1px solid #d4e2dc}
-.speed-group button.active{background:var(--c);color:white}
-.phase-pill{margin-left:auto;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap}
+.speed-group{display:inline-flex;border-radius:0;overflow:hidden;border:1px solid var(--rule);background:var(--paper)}
+.speed-group button{border:0;border-radius:0;padding:7px 10px;font-size:13px;font-family:var(--font-mono);background:transparent;color:var(--ink)}
+.speed-group button+button{border-left:1px solid var(--rule)}
+.speed-group button.active{background:var(--ink);color:var(--paper)}
+.phase-pill{margin-left:auto;font-size:12.5px;font-family:var(--font-mono);font-weight:700;padding:4px 10px;border-radius:0;background:var(--panel);border:1px solid var(--rule);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .scrubber-wrap{display:flex;flex-direction:column;gap:5px}
-.scrubber-wrap input[type=range]{width:100%;margin:0;height:22px;cursor:pointer;accent-color:var(--c);background:transparent}
+.scrubber-wrap input[type=range]{width:100%;margin:0;height:22px;cursor:pointer;accent-color:var(--ink);background:transparent}
 .milestones{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
-.milestones button{border:0;background:transparent;padding:3px 7px;border-radius:7px;font-size:12px;font-weight:600;color:#51706b;white-space:nowrap}
-.milestones button:hover{background:var(--soft);color:var(--c)}
-.milestones button.active{background:var(--soft);color:var(--c);font-weight:700}
+.milestones button{border:1px solid transparent;background:transparent;padding:3px 7px;border-radius:0;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.milestones button:hover{background:var(--panel);border-color:var(--rule);color:var(--ink)}
+.milestones button.active{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
 /* Stats & Controls */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 16px 14px}
-.stats div{background:#f4f8f7;border-radius:12px;padding:9px 11px;border:1px solid #e5efec}
-.stats b{font-size:18px;display:block;line-height:1.35;font-variant-numeric:tabular-nums}
-#extra{padding:0 16px 14px;font-size:13px;color:#4a6a65}
+.stats div{background:var(--panel);border-radius:0;padding:9px 11px;border:1px solid var(--rule)}
+.stats b{font-size:16.5px;font-family:var(--font-mono);display:block;line-height:1.35;font-variant-numeric:tabular-nums}
+#extra{padding:0 16px 14px;font-size:13px;color:var(--muted);font-family:var(--font-mono)}
 #extra:empty{display:none}
-.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;align-items:center}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-family:var(--font-sans);align-items:center;color:var(--ink)}
+.legend i{display:inline-block;width:16px;height:0;border-radius:0;margin-right:6px;vertical-align:middle}
 .ctrl-body{display:flex;flex-direction:column;gap:10px}
 .phase-list{display:flex;flex-direction:column;gap:6px}
 .phase-list button{width:100%;text-align:left;padding:8px 12px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
-.phase-list button small{font-size:11.5px;opacity:.82}
+.phase-list button small{font-size:11.5px;font-family:var(--font-mono);opacity:.85}
+.phase-list button.active small{color:var(--paper)}
 .choices{gap:6px}
 .choices>*{flex:1 1 0;padding:7px 5px;font-size:13px;text-align:center}
 label.slider-label{display:block;font-weight:600;font-size:13.5px}
-label.slider-label input[type=range]{width:100%;margin:5px 0 0;cursor:pointer;accent-color:var(--c);background:transparent}
-.check-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;border:1px solid #d4e2dc;background:#f8fbfa;cursor:pointer;font-weight:600;font-size:13.5px}
-.check-card input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--c);cursor:pointer;flex:0 0 auto}
-.hint{background:var(--soft);border-radius:13px;padding:13px;font-size:13.5px;line-height:1.58}
+label.slider-label input[type=range]{width:100%;margin:5px 0 0;cursor:pointer;accent-color:var(--ink);background:transparent}
+.check-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:0;border:1px solid var(--rule);background:var(--panel);cursor:pointer;font-weight:600;font-size:13.5px;color:var(--ink)}
+.check-card input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--ink);cursor:pointer;flex:0 0 auto}
+.hint{background:var(--panel);border:1px solid var(--rule);border-left:3px solid var(--ink);border-radius:0;padding:13px;font-size:13.5px;line-height:1.58;color:var(--ink)}
 .bottom{margin:16px 0;grid-template-columns:1.4fr 1fr;align-items:stretch}
 .path{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.path span{background:var(--soft);padding:5px 10px;border-radius:8px;font-weight:600;font-size:13.5px}
+.path span{background:var(--panel);border:1px solid var(--rule);padding:5px 10px;border-radius:0;font-weight:600;font-size:13.5px}
 summary{cursor:pointer;font-weight:700}
 details{margin-top:14px}
 .foot{margin-top:18px}
@@ -102,28 +104,27 @@ details{margin-top:14px}
 <link rel="stylesheet" href="readability.css">
 <script defer src="sim-shell.js"></script>
 <style>
-html.dark body{--soft:color-mix(in srgb,var(--c) 26%,#14232c);--accent:#fda4af}
-html.dark :is(section,aside,article,details,button,.link){background:#14232c;color:#edf6f7;border-color:#2e4854}
-html.dark .stats div{background:#192c37;border-color:#2e4854;color:#edf6f7}
-html.dark :is(button.active,button:hover,.hint,.tag,.path span,.phase-pill){background:var(--soft);border-color:color-mix(in srgb,var(--accent) 45%,#2e4854)}
-html.dark :is(b,output,.tag,button.active,.view button,button:hover,.phase-pill){color:var(--accent)}
-html.dark :is(small,.sub,#extra,.milestones button){color:#b5ccd4!important}
-html.dark .milestones button.active{color:var(--accent)!important;background:var(--soft)}
-html.dark h3{color:#c9dde3}
-html.dark .check-card{background:#192c37;border-color:#2e4854;color:#edf6f7}
-html.dark .stage{background:linear-gradient(160deg,#121720,#1c1d28);border-color:#2b4552}
-html.dark .playback-dock,html.dark header{border-color:#2b4552}
-html.dark .speed-group{background:#10202a;border-color:#2e4854}
-html.dark .speed-group button{background:transparent;color:#c2d7de;border-color:#2e4854}
-html.dark .speed-group button.active{background:var(--c);color:white}
-html.dark button.primary{background:var(--c);border-color:var(--c);color:white}
-html.dark button.primary:hover{background:#cf4c64;color:white}
-html.dark .view button{background:transparent;border-color:transparent}
+html.dark,html.dark body{--paper:#20211e;--stage:#1c1d1a;--panel:#32332e;--ink:#f5f3ea;--muted:#cecdc5;--rule:#696a63;--c:#f5f3ea;--soft:#32332e;--accent:#f5f3ea;--acc-red:#e07a6f;--acc-blue:#7fb2cf;--acc-green:#7ec49a;--acc-ochre:#deb35b}
+html.dark :is(section,aside,article,details,button,.link){background:var(--paper);color:var(--ink);border-color:var(--rule)}
+html.dark .stats div,html.dark .check-card,html.dark .hint,html.dark .tag,html.dark .path span,html.dark .phase-pill{background:var(--panel);border-color:var(--rule);color:var(--ink)}
+html.dark .hint{border-left-color:var(--ink)}
+html.dark :is(button:hover,.link:hover){background:var(--panel);border-color:var(--ink);color:var(--ink)}
+html.dark :is(button.active,button.primary,.speed-group button.active,.milestones button.active,.phase-list button.active){background:var(--ink);color:var(--paper);border-color:var(--ink)}
+html.dark :is(b,output){color:var(--ink)}
+html.dark :is(small,.sub,#extra,.milestones button,h3){color:var(--muted)!important}
+html.dark .phase-list button.active small,html.dark .milestones button.active{color:var(--paper)!important}
+html.dark .milestones button.active{background:var(--ink)}
+html.dark .stage{background:var(--stage);border-color:var(--rule)}
+html.dark .playback-dock,html.dark header{border-color:var(--rule)}
+html.dark .speed-group{background:var(--paper);border-color:var(--rule)}
+html.dark .speed-group button{background:transparent;color:var(--ink);border-color:var(--rule)}
+html.dark .view button{background:transparent;border-color:transparent;color:var(--ink)}
+html.dark .view button:hover{background:var(--panel)}
 html.dark input[type=range]{background:transparent!important;border-color:transparent!important}
-html.dark details a{color:var(--accent)!important}
+html.dark details a{color:var(--ink)!important}
 </style>
 </head>
-<body style="--c:#b54055">
+<body>
 <main>
   <header>
     <a href="index.html">🌿 HinHin 生物學　<small>/　模擬器　/　E1 調節與控制</small></a>
@@ -205,8 +206,8 @@ html.dark details a{color:var(--accent)!important}
   <details>
     <summary>模型假設與延伸閱讀</summary>
     <p>左右心室同步收縮且輸出量相近，圖示壓力與 ECG 以正常靜息心動週期（0.80 秒）為標準。呼吸調節以動脈血 CO₂ 分壓 40 mmHg 為示意平衡點，每分鐘通氣量 = 潮氣量 × 呼吸率，心輸出量 = 心率 × 每搏輸出量。數據僅供 HKDSE 生物學教學示範。</p>
-    <a style="color:#b54055;text-decoration:underline" href="https://openstax.org/books/biology/pages/40-3-mammalian-heart-and-blood-vessels">OpenStax · 心臟與呼吸調節 ↗</a>　
-    <a style="color:#b54055;text-decoration:underline" href="https://pressbooks-dev.oer.hawaii.edu/anatomyandphysiology/chapter/heart-anatomy/">解剖圖參考 · University of Hawaiʻi ↗</a>
+    <a style="color:var(--ink);text-decoration:underline" href="https://openstax.org/books/biology/pages/40-3-mammalian-heart-and-blood-vessels">OpenStax · 心臟與呼吸調節 ↗</a>　
+    <a style="color:var(--ink);text-decoration:underline" href="https://pressbooks-dev.oer.hawaii.edu/anatomyandphysiology/chapter/heart-anatomy/">解剖圖參考 · University of Hawaiʻi ↗</a>
   </details>
 
   <div class="row foot">
@@ -362,20 +363,35 @@ html.dark details a{color:var(--accent)!important}
     }
     ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
   }
-  function roundRect(x, y, w, h, r) {
+  const FONT_SANS = '"Public Sans","Noto Sans TC","PingFang HK","PingFang TC",system-ui,sans-serif';
+  const FONT_MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+  function plateColors() {
+    return isDark
+      ? {
+          paper: '#1c1d1a', stage: '#20211e', panel: '#2a2b26', wash: '#373832', mid: '#4e4f47',
+          ink: '#f5f3ea', muted: '#cecdc5', rule: '#696a63',
+          red: '#e07a6f', blue: '#7fb2cf', green: '#7ec49a', ochre: '#deb35b',
+          redTint: '#3a2b29', blueTint: '#253138'
+        }
+      : {
+          paper: '#f5f3ea', stage: '#efede3', panel: '#ece9de', wash: '#dedcd0', mid: '#cbc8ba',
+          ink: '#20211e', muted: '#555750', rule: '#bab9b0',
+          red: '#b5453a', blue: '#2b5c78', green: '#356e4d', ochre: '#9a6b16',
+          redTint: '#ead7d3', blueTint: '#d8e3e9'
+        };
+  }
+
+  function roundRect(x, y, w, h) {
     ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
+    ctx.rect(x, y, w, h);
     ctx.closePath();
   }
 
   function drawCallout(px, py, lx, ly, text, accent) {
     if (!state.showLabels) return;
+    const P = plateColors();
     ctx.save();
-    ctx.font = '600 12px system-ui,"PingFang HK","Noto Sans TC",sans-serif';
+    ctx.font = `700 12px ${FONT_SANS}`;
     const tw = ctx.measureText(text).width;
     const bw = tw + 14, bh = 22;
     const bx = clamp(lx - bw / 2, 8, W - bw - 8);
@@ -384,32 +400,33 @@ html.dark details a{color:var(--accent)!important}
     ctx.beginPath();
     ctx.moveTo(px, py);
     ctx.lineTo(bx + bw / 2, by + bh / 2);
-    ctx.strokeStyle = isDark ? 'rgba(14,22,30,0.88)' : 'rgba(255,255,255,0.92)';
+    ctx.strokeStyle = P.paper;
     ctx.lineWidth = 3.2;
     ctx.stroke();
-    ctx.strokeStyle = accent;
-    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 1.1;
     ctx.stroke();
 
     ctx.beginPath();
     ctx.arc(px, py, 3, 0, Math.PI * 2);
     ctx.fillStyle = accent;
     ctx.fill();
-    ctx.strokeStyle = isDark ? '#121821' : '#ffffff';
+    ctx.strokeStyle = P.paper;
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    roundRect(bx, by, bw, bh, 7);
-    ctx.fillStyle = isDark ? 'rgba(18,32,42,0.94)' : 'rgba(255,255,255,0.95)';
-    ctx.fill();
-    ctx.strokeStyle = isDark ? 'rgba(148,195,204,0.34)' : 'rgba(140,60,76,0.22)';
+    ctx.fillStyle = P.paper;
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = P.ink;
     ctx.lineWidth = 1;
-    ctx.stroke();
+    ctx.strokeRect(bx, by, bw, bh);
+    ctx.fillStyle = accent;
+    ctx.fillRect(bx, by, 3, bh);
 
     ctx.fillStyle = accent;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, bx + bw / 2, by + bh / 2 + 0.5);
+    ctx.fillText(text, bx + bw / 2 + 1, by + bh / 2 + 0.5);
     ctx.restore();
   }
 
@@ -417,20 +434,21 @@ html.dark details a{color:var(--accent)!important}
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    strokeSmooth(pts); ctx.strokeStyle = outer; ctx.lineWidth = w + 3.5; ctx.stroke();
+    strokeSmooth(pts); ctx.strokeStyle = outer; ctx.lineWidth = w + 3.2; ctx.stroke();
     strokeSmooth(pts); ctx.strokeStyle = mid; ctx.lineWidth = w; ctx.stroke();
-    strokeSmooth(pts); ctx.strokeStyle = inner; ctx.lineWidth = w * 0.5; ctx.stroke();
+    strokeSmooth(pts); ctx.strokeStyle = inner; ctx.lineWidth = Math.max(2, w * 0.5); ctx.stroke();
     ctx.restore();
   }
 
   function drawBloodDot(x, y, oxy) {
+    const P = plateColors();
     ctx.save();
     ctx.beginPath();
-    ctx.arc(x, y, 4.6, 0, Math.PI * 2);
-    ctx.fillStyle = oxy ? '#ef4444' : '#3b82f6';
+    ctx.arc(x, y, 4.4, 0, Math.PI * 2);
+    ctx.fillStyle = oxy ? P.red : P.blue;
     ctx.fill();
-    ctx.strokeStyle = oxy ? '#fecaca' : '#dbeafe';
-    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = P.paper;
+    ctx.lineWidth = 1.2;
     ctx.stroke();
     ctx.restore();
   }
@@ -445,47 +463,42 @@ html.dark details a{color:var(--accent)!important}
   const COND_RIGHT = [[412, 240], [372, 306], [306, 260]];
   const PATH_COND = buildPath(COND_PTS);
 
-  // --- Tab 1: 60fps Continuously Beating Heart + Mini ECG/LVP Strip ---
+  // --- Tab 1: E-Ink Engraving Plate Beating Heart + Mini ECG/LVP Strip ---
   function renderHeart() {
+    const P = plateColors();
     const u = state.u;
     const pIdx = phaseFromU(u);
     const wData = wiggers(u);
 
-    // Smooth mechanical contraction parameters (0 = relaxed, 1 = contracted)
     const aSq = u < 0.13 ? Math.sin((u / 0.13) * Math.PI) : 0;
-    const vSq = clamp((130 - wData.vol) / 65, 0, 1); // smoothly tracks exact ventricular volume!
+    const vSq = clamp((130 - wData.vol) / 65, 0, 1);
     const vTense = u >= 0.13 && u < 0.20 ? Math.sin(((u - 0.13) / 0.07) * Math.PI) : 0;
     const avOpen = (pIdx === 0 || pIdx === 4) ? 1 : 0;
     const slOpen = (pIdx === 2) ? 1 : 0;
 
-    // Background
-    const bg = ctx.createLinearGradient(0, 0, W, H);
-    if (isDark) { bg.addColorStop(0, '#101720'); bg.addColorStop(1, '#191b27'); }
-    else { bg.addColorStop(0, '#fdf8f9'); bg.addColorStop(1, '#f4ebef'); }
-    ctx.fillStyle = bg;
+    // Archival E-Ink plate backdrop
+    ctx.fillStyle = P.paper;
     ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = P.rule;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(4, 4, W - 8, H - 8);
 
-    // 1. Great Vessels behind heart
-    drawTube([[464, 62], [454, 24]], '#7c172c', '#cc2a45', '#ff9494', 14);
-    drawTube([[488, 56], [488, 18]], '#7c172c', '#cc2a45', '#ff9494', 14);
-    drawTube([[512, 62], [526, 26]], '#7c172c', '#cc2a45', '#ff9494', 14);
-    drawTube(PATH_AORTA.pts, '#7c172c', '#cc2a45', '#ff9494', 36);
-    drawTube([[286, 36], [286, 336]], '#1e4273', '#2e74bd', '#7cc4fa', 30);
-    drawTube([[500, 134], [612, 102]], '#7c172c', '#d13650', '#ffa0a0', 20);
-    drawTube([[502, 162], [616, 144]], '#7c172c', '#d13650', '#ffa0a0', 20);
+    // 1. Great Vessels behind heart (terracotta arterial / prussian venous)
+    drawTube([[464, 62], [454, 24]], P.ink, P.red, P.redTint, 14);
+    drawTube([[488, 56], [488, 18]], P.ink, P.red, P.redTint, 14);
+    drawTube([[512, 62], [526, 26]], P.ink, P.red, P.redTint, 14);
+    drawTube(PATH_AORTA.pts, P.ink, P.red, P.redTint, 36);
+    drawTube([[286, 36], [286, 336]], P.ink, P.blue, P.blueTint, 30);
+    drawTube([[500, 134], [612, 102]], P.ink, P.red, P.redTint, 20);
+    drawTube([[502, 162], [616, 144]], P.ink, P.red, P.redTint, 20);
 
-    // 2. Outer Myocardial Silhouette (smoothly contracts inward with vSq!)
+    // 2. Outer Myocardial Silhouette (monochrome engraving wash + hatch)
     ctx.save();
     ctx.translate(420, 224);
     const sx = 1 - vSq * 0.065 + vTense * 0.012;
     const sy = 1 - vSq * 0.045 - aSq * 0.015;
     ctx.scale(sx, sy);
     ctx.translate(-420, -224);
-
-    const heartGrad = ctx.createRadialGradient(392, 178, 28, 424, 224, 175);
-    heartGrad.addColorStop(0, vTense > 0.1 || vSq > 0.35 ? '#f56e7a' : '#ef8d8b');
-    heartGrad.addColorStop(0.55, '#c93c51');
-    heartGrad.addColorStop(1, '#7c1a33');
 
     ctx.beginPath();
     ctx.moveTo(392, 114);
@@ -494,37 +507,42 @@ html.dark details a{color:var(--accent)!important}
     ctx.bezierCurveTo(576, 384, 616, 150, 514, 108);
     ctx.bezierCurveTo(476, 92, 434, 96, 392, 114);
     ctx.closePath();
-    ctx.fillStyle = heartGrad;
+    ctx.fillStyle = (vTense > 0.1 || vSq > 0.35) ? P.mid : P.wash;
     ctx.fill();
-    ctx.strokeStyle = '#6c162c';
-    ctx.lineWidth = 3;
+    // Subtle myocardial hatching
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = isDark ? 'rgba(245,243,234,0.10)' : 'rgba(32,33,30,0.09)';
+    ctx.lineWidth = 1;
+    for (let x = 210; x < 620; x += 10) {
+      ctx.beginPath(); ctx.moveTo(x, 80); ctx.lineTo(x + 90, 390); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 2.6;
     ctx.stroke();
 
-    // Right Atrium (deoxy blue cavity — squeezes smoothly with aSq)
+    // Right Atrium (venous prussian cavity)
     ctx.save();
     ctx.translate(318, 152);
     ctx.scale(1 - aSq * 0.16, 1 - aSq * 0.12);
     ctx.beginPath();
     ctx.ellipse(0, 0, 48, 40, -0.2, 0, Math.PI * 2);
-    const raG = ctx.createRadialGradient(-10, -10, 6, 0, 0, 52);
-    raG.addColorStop(0, '#c8ebff'); raG.addColorStop(1, '#3b82c4');
-    ctx.fillStyle = raG; ctx.fill();
-    ctx.strokeStyle = '#1e4273'; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.fillStyle = P.blueTint; ctx.fill();
+    ctx.strokeStyle = P.blue; ctx.lineWidth = 2.2; ctx.stroke();
     ctx.restore();
 
-    // Left Atrium (oxy red cavity — squeezes smoothly with aSq)
+    // Left Atrium (arterial terracotta cavity)
     ctx.save();
     ctx.translate(494, 148);
     ctx.scale(1 - aSq * 0.16, 1 - aSq * 0.12);
     ctx.beginPath();
     ctx.ellipse(0, 0, 46, 36, 0.15, 0, Math.PI * 2);
-    const laG = ctx.createRadialGradient(-8, -8, 6, 0, 0, 48);
-    laG.addColorStop(0, '#ffd8d6'); laG.addColorStop(1, '#dc3c52');
-    ctx.fillStyle = laG; ctx.fill();
-    ctx.strokeStyle = '#8b1b32'; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.fillStyle = P.redTint; ctx.fill();
+    ctx.strokeStyle = P.red; ctx.lineWidth = 2.2; ctx.stroke();
     ctx.restore();
 
-    // Right Ventricle (deoxy blue — squeezes smoothly with vSq!)
+    // Right Ventricle
     const rvIn = vSq * 22;
     ctx.beginPath();
     ctx.moveTo(292 + rvIn * 0.6, 206);
@@ -532,12 +550,10 @@ html.dark details a{color:var(--accent)!important}
     ctx.quadraticCurveTo(404 - rvIn * 0.4, 276 - rvIn * 0.4, 434 - rvIn * 0.8, 326 - rvIn * 0.7);
     ctx.quadraticCurveTo(324 + rvIn * 0.5, 296 - rvIn * 0.5, 292 + rvIn * 0.6, 206);
     ctx.closePath();
-    const rvG = ctx.createRadialGradient(340, 240, 10, 355, 265, 86);
-    rvG.addColorStop(0, '#bfe6ff'); rvG.addColorStop(1, '#2b6cb0');
-    ctx.fillStyle = rvG; ctx.fill();
-    ctx.strokeStyle = '#1e4273'; ctx.lineWidth = 2.6; ctx.stroke();
+    ctx.fillStyle = P.blueTint; ctx.fill();
+    ctx.strokeStyle = P.blue; ctx.lineWidth = 2.4; ctx.stroke();
 
-    // Left Ventricle (oxy red — thicker muscular outer wall + squeezes smoothly with vSq!)
+    // Left Ventricle
     const lvIn = vSq * 24;
     ctx.beginPath();
     ctx.moveTo(444 + lvIn * 0.45, 204);
@@ -545,36 +561,32 @@ html.dark details a{color:var(--accent)!important}
     ctx.quadraticCurveTo(556 - lvIn * 0.9, 274 - lvIn * 0.45, 502 - lvIn * 0.5, 342 - lvIn * 0.7);
     ctx.quadraticCurveTo(442 + lvIn * 0.35, 296 - lvIn * 0.5, 444 + lvIn * 0.45, 204);
     ctx.closePath();
-    const lvG = ctx.createRadialGradient(486, 242, 10, 488, 265, 88);
-    lvG.addColorStop(0, '#ffd4d0'); lvG.addColorStop(1, '#c5283d');
-    ctx.fillStyle = lvG; ctx.fill();
-    ctx.strokeStyle = '#8b1b32'; ctx.lineWidth = 2.6; ctx.stroke();
+    ctx.fillStyle = P.redTint; ctx.fill();
+    ctx.strokeStyle = P.red; ctx.lineWidth = 2.6; ctx.stroke();
 
-    // Pulmonary Trunk & Ascending Aorta emerging cleanly over front
-    drawTube([[446, 218], [430, 152], [442, 82]], '#7c172c', '#cc2a45', '#ff9494', 28);
-    drawTube(PATH_PULM.pts, '#1e4273', '#2e74bd', '#7cc4fa', 28);
+    // Ascending Aorta & Pulmonary Trunk over front
+    drawTube([[446, 218], [430, 152], [442, 82]], P.ink, P.red, P.redTint, 28);
+    drawTube(PATH_PULM.pts, P.ink, P.blue, P.blueTint, 28);
 
-    // 3. Rotating AV Valves (Tricuspid x=336,y=196; Mitral x=490,y=194) + Chordae Tendineae
+    // 3. Rotating AV Valves + Chordae Tendineae
     const drawAVValve = (vx, vy) => {
       for (const s of [-1, 1]) {
         const rootX = vx + s * 30;
         const tipX = vx + s * lerp(2, 18, avOpen);
         const tipY = vy + lerp(4, 28, avOpen);
-        // Chordae tendineae anchoring to papillary muscles
-        ctx.strokeStyle = '#fef3c7';
-        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = P.ink;
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(tipX, tipY); ctx.lineTo(vx + s * 22, vy + 48);
         ctx.moveTo(tipX, tipY); ctx.lineTo(vx + s * 14, vy + 52);
         ctx.stroke();
-        // Valve leaflet
         ctx.beginPath();
         ctx.moveTo(rootX, vy);
         ctx.quadraticCurveTo(vx + s * 18, vy + 3, tipX, tipY);
         ctx.quadraticCurveTo(vx + s * 14, vy - 6, rootX, vy);
-        ctx.fillStyle = '#fef3c7';
+        ctx.fillStyle = P.paper;
         ctx.fill();
-        ctx.strokeStyle = '#78350f';
+        ctx.strokeStyle = P.ink;
         ctx.lineWidth = 1.8;
         ctx.stroke();
       }
@@ -582,22 +594,25 @@ html.dark details a{color:var(--accent)!important}
     drawAVValve(334, 196);
     drawAVValve(488, 194);
 
-    // 4. Rotating Semilunar Valves (Pulmonary x=386,y=154; Aortic x=436,y=154)
+    // 4. Rotating Semilunar Valves
     const drawSLValve = (sx0, sy0) => {
       for (const s of [-1, 1]) {
         ctx.beginPath();
         ctx.moveTo(sx0 + s * 13, sy0 + 4);
         ctx.quadraticCurveTo(sx0 + s * 6, sy0 - 4, sx0 + s * lerp(1, 11, slOpen), sy0 - lerp(4, 18, slOpen));
-        ctx.strokeStyle = '#fef3c7';
+        ctx.strokeStyle = P.paper;
         ctx.lineWidth = 4.2;
         ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.strokeStyle = P.ink;
+        ctx.lineWidth = 1.4;
         ctx.stroke();
       }
     };
     drawSLValve(386, 152);
     drawSLValve(436, 154);
 
-    // 5. Expanding Acoustic S1 / S2 Heart Sound Ripple Rings!
+    // 5. Acoustic S1 / S2 Heart Sound Ripple Rings
     const drawSoundRing = (cx, cy, triggerU, label) => {
       const du = (u - triggerU + 1) % 1;
       if (du < 0.14) {
@@ -606,11 +621,13 @@ html.dark details a{color:var(--accent)!important}
         ctx.globalAlpha = (1 - f) * 0.9;
         ctx.beginPath();
         ctx.arc(cx, cy, 12 + f * 38, 0, Math.PI * 2);
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 3 * (1 - f * 0.5);
+        ctx.strokeStyle = P.ochre;
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 2.4 * (1 - f * 0.4);
         ctx.stroke();
-        ctx.fillStyle = isDark ? '#fde68a' : '#92400e';
-        ctx.font = '800 13px system-ui,"PingFang HK",sans-serif';
+        ctx.setLineDash([]);
+        ctx.fillStyle = P.ink;
+        ctx.font = `700 13px ${FONT_SANS}`;
         ctx.textAlign = 'center';
         ctx.fillText(label, cx, cy - 16 - f * 16);
         ctx.restore();
@@ -619,15 +636,13 @@ html.dark details a{color:var(--accent)!important}
     drawSoundRing(412, 196, 0.14, '♪ S1 砰（房室瓣關閉）');
     drawSoundRing(412, 148, 0.44, '♪ S2 嗒（半月瓣關閉）');
 
-    // 6. Phase-Locked Flowing Blood Particles!
-    // Continuous venous inflow into atria
+    // 6. Phase-Locked Flowing Blood Particles
     for (let i = 0; i < 3; i++) {
       const k = (state.clock * 0.45 + i / 3) % 1;
       const p1 = samplePath(PATH_SVC, k); drawBloodDot(p1.x, p1.y, false);
       const p2 = samplePath(PATH_IVC, k); drawBloodDot(p2.x, p2.y, false);
       const p3 = samplePath(PATH_PV, k); drawBloodDot(p3.x, p3.y, true);
     }
-    // AV flow ONLY when AV valves are open!
     if (avOpen > 0.25) {
       for (let i = 0; i < 4; i++) {
         const k = (state.clock * (0.9 + aSq * 0.9) + i / 4) % 1;
@@ -635,7 +650,6 @@ html.dark details a{color:var(--accent)!important}
         drawBloodDot(488 + Math.sin(i * 3) * 8, lerp(162, 248, k), true);
       }
     }
-    // Arterial ejection ONLY when SL valves are open!
     if (slOpen > 0.15) {
       for (let i = 0; i < 6; i++) {
         const k = (state.clock * 1.15 + i / 6) % 1;
@@ -644,63 +658,58 @@ html.dark details a{color:var(--accent)!important}
       }
     }
 
-    // 7. Electrical Conduction System Overlay (syncs cleanly with P-QRS-T!)
+    // 7. Electrical Conduction System Overlay (engraved dashed ochre line + nodes)
     if (state.conduction) {
       ctx.save();
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      strokeSmooth(COND_PTS); ctx.strokeStyle = 'rgba(109, 40, 217, 0.72)'; ctx.lineWidth = 6; ctx.stroke();
-      strokeSmooth(COND_PTS); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.6; ctx.stroke();
-      strokeSmooth(COND_RIGHT); ctx.strokeStyle = 'rgba(109, 40, 217, 0.72)'; ctx.lineWidth = 5; ctx.stroke();
-      strokeSmooth(COND_RIGHT); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.2; ctx.stroke();
+      strokeSmooth(COND_PTS); ctx.strokeStyle = P.ink; ctx.lineWidth = 5; ctx.stroke();
+      strokeSmooth(COND_PTS); ctx.strokeStyle = P.ochre; ctx.lineWidth = 2.6; ctx.stroke();
+      strokeSmooth(COND_RIGHT); ctx.strokeStyle = P.ink; ctx.lineWidth = 4.2; ctx.stroke();
+      strokeSmooth(COND_RIGHT); ctx.strokeStyle = P.ochre; ctx.lineWidth = 2.0; ctx.stroke();
 
-      // SA node & AV node glowing pulses!
       const saGlow = pGauss(u, 0.03, 0.035);
       const avGlow = pGauss(u, 0.105, 0.030);
       const drawNode = (nx, ny, g) => {
-        ctx.beginPath(); ctx.arc(nx, ny, 7 + g * 8, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(253, 224, 71, ${0.25 + g * 0.65})`; ctx.fill();
-        ctx.beginPath(); ctx.arc(nx, ny, 5.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#facc15'; ctx.fill();
-        ctx.strokeStyle = '#581c87'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.beginPath(); ctx.arc(nx, ny, 7 + g * 6, 0, Math.PI * 2);
+        ctx.strokeStyle = P.ochre; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.35 + g * 0.65; ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(nx, ny, 5.2, 0, Math.PI * 2);
+        ctx.fillStyle = P.ochre; ctx.fill();
+        ctx.strokeStyle = P.ink; ctx.lineWidth = 1.5; ctx.stroke();
       };
       drawNode(296, 126, saGlow);
       drawNode(392, 192, avGlow);
 
-      // Travelling action-potential spark along conduction pathway (u = 0.00..0.24)
       if (u < 0.26) {
         const sp = samplePath(PATH_COND, clamp(u / 0.24, 0, 1));
-        ctx.beginPath(); ctx.arc(sp.x, sp.y, 9, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(254, 240, 138, 0.65)'; ctx.fill();
-        ctx.beginPath(); ctx.arc(sp.x, sp.y, 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff'; ctx.fill();
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = P.paper; ctx.fill();
+        ctx.strokeStyle = P.ink; ctx.lineWidth = 2; ctx.stroke();
       }
       ctx.restore();
     }
-    ctx.restore(); // end heart scale transform
+    ctx.restore();
 
-    // 8. Synced Live Mini ECG + LVP Strip at bottom of canvas (y = 398..468)
+    // 8. Synced Live Mini ECG + LVP Strip at bottom of canvas (sharp 0px engraved box)
     ctx.save();
-    roundRect(24, 398, 792, 70, 12);
-    ctx.fillStyle = isDark ? 'rgba(15, 27, 36, 0.92)' : 'rgba(255, 255, 255, 0.94)';
-    ctx.fill();
-    ctx.strokeStyle = isDark ? 'rgba(148,195,204,0.3)' : 'rgba(181,64,85,0.22)';
+    ctx.fillStyle = P.stage;
+    ctx.fillRect(24, 398, 792, 70);
+    ctx.strokeStyle = P.ink;
     ctx.lineWidth = 1.2;
-    ctx.stroke();
+    ctx.strokeRect(24, 398, 792, 70);
 
     const sx0 = 116, sx1 = 794;
-    // Active phase shaded slice
     const [b0, b1] = BANDS[pIdx];
-    ctx.fillStyle = isDark ? 'rgba(244,63,94,0.18)' : 'rgba(181,64,85,0.12)';
-    ctx.fillRect(lerp(sx0, sx1, b0), 400, lerp(sx0, sx1, b1) - lerp(sx0, sx1, b0), 66);
+    ctx.fillStyle = isDark ? 'rgba(245,243,234,0.10)' : 'rgba(32,33,30,0.08)';
+    ctx.fillRect(lerp(sx0, sx1, b0), 399, lerp(sx0, sx1, b1) - lerp(sx0, sx1, b0), 68);
 
-    ctx.font = '700 11px system-ui,"PingFang HK",sans-serif';
+    ctx.font = `700 11px ${FONT_SANS}`;
     ctx.textAlign = 'left';
-    ctx.fillStyle = isDark ? '#4ade80' : '#047857';
-    ctx.fillText('同步 ECG', 36, 424);
-    ctx.fillStyle = isDark ? '#fb7185' : '#be123c';
-    ctx.fillText('左心室壓', 36, 452);
+    ctx.fillStyle = P.green;
+    ctx.fillText('— 同步 ECG', 34, 424);
+    ctx.fillStyle = P.red;
+    ctx.fillText('--- 左心室壓', 34, 452);
 
-    // Draw mini ECG & mini LVP curves
     ctx.beginPath();
     for (let i = 0; i <= 140; i++) {
       const k = i / 140;
@@ -708,7 +717,7 @@ html.dark details a{color:var(--accent)!important}
       const y = 434 - wiggers(k).ecg * 0.42;
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
-    ctx.strokeStyle = isDark ? '#4ade80' : '#059669';
+    ctx.strokeStyle = P.green;
     ctx.lineWidth = 2; ctx.stroke();
 
     ctx.beginPath();
@@ -718,50 +727,52 @@ html.dark details a{color:var(--accent)!important}
       const y = 462 - wiggers(k).lvp * 0.38;
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
-    ctx.strokeStyle = isDark ? '#fb7185' : '#e11d48';
+    ctx.setLineDash([5, 3]);
+    ctx.strokeStyle = P.red;
     ctx.lineWidth = 2; ctx.stroke();
+    ctx.setLineDash([]);
 
-    // Sweeping cursor line & dots
     const cx = lerp(sx0, sx1, u);
-    ctx.beginPath(); ctx.moveTo(cx, 400); ctx.lineTo(cx, 466);
-    ctx.strokeStyle = isDark ? '#fda4af' : '#b54055'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.beginPath(); ctx.arc(cx, 434 - wData.ecg * 0.42, 4, 0, Math.PI * 2);
-    ctx.fillStyle = '#22c55e'; ctx.fill();
-    ctx.beginPath(); ctx.arc(cx, 462 - wData.lvp * 0.38, 4, 0, Math.PI * 2);
-    ctx.fillStyle = '#f43f5e'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx, 399); ctx.lineTo(cx, 467);
+    ctx.strokeStyle = P.ink; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, 434 - wData.ecg * 0.42, 3.8, 0, Math.PI * 2);
+    ctx.fillStyle = P.green; ctx.fill(); ctx.strokeStyle = P.paper; ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, 462 - wData.lvp * 0.38, 3.8, 0, Math.PI * 2);
+    ctx.fillStyle = P.red; ctx.fill(); ctx.strokeStyle = P.paper; ctx.lineWidth = 1; ctx.stroke();
     ctx.restore();
 
     // 9. Clean Non-Overlapping Callout Labels
-    drawCallout(286, 56, 108, 44, '上腔靜脈（缺氧血）', isDark ? '#7dd3fc' : '#1d4ed8');
-    drawCallout(266, 84, 108, 96, '肺動脈', isDark ? '#7dd3fc' : '#1d4ed8');
-    drawCallout(288, 152, 108, 152, '右心房', isDark ? '#7dd3fc' : '#1d4ed8');
-    drawCallout(316, 198, 108, 212, '三尖瓣（房室瓣）', isDark ? '#fcd34d' : '#92400e');
-    drawCallout(332, 268, 108, 272, '右心室', isDark ? '#7dd3fc' : '#1d4ed8');
-    drawCallout(288, 324, 108, 336, '下腔靜脈', isDark ? '#7dd3fc' : '#1d4ed8');
+    drawCallout(286, 56, 108, 44, '上腔靜脈（缺氧血）', P.blue);
+    drawCallout(266, 84, 108, 96, '肺動脈', P.blue);
+    drawCallout(288, 152, 108, 152, '右心房', P.blue);
+    drawCallout(316, 198, 108, 212, '三尖瓣（房室瓣）', P.ochre);
+    drawCallout(332, 268, 108, 272, '右心室', P.blue);
+    drawCallout(288, 324, 108, 336, '下腔靜脈', P.blue);
 
-    drawCallout(516, 62, 728, 44, '主動脈（含氧血）', isDark ? '#fda4af' : '#be123c');
-    drawCallout(584, 114, 728, 102, '肺靜脈', isDark ? '#fda4af' : '#be123c');
-    drawCallout(522, 154, 728, 160, '左心房', isDark ? '#fda4af' : '#be123c');
-    drawCallout(508, 198, 728, 218, '二尖瓣（房室瓣）', isDark ? '#fcd34d' : '#92400e');
-    drawCallout(512, 274, 728, 276, '左心室（心室肌最厚）', isDark ? '#fda4af' : '#be123c');
-    drawCallout(436, 148, 344, 34, '半月瓣', isDark ? '#fcd34d' : '#92400e');
+    drawCallout(516, 62, 728, 44, '主動脈（含氧血）', P.red);
+    drawCallout(584, 114, 728, 102, '肺靜脈', P.red);
+    drawCallout(522, 154, 728, 160, '左心房', P.red);
+    drawCallout(508, 198, 728, 218, '二尖瓣（房室瓣）', P.ochre);
+    drawCallout(512, 274, 728, 276, '左心室（心室肌最厚）', P.red);
+    drawCallout(436, 148, 344, 34, '半月瓣', P.ochre);
     if (state.conduction) {
-      drawCallout(296, 126, 206, 124, '竇房結 (SA)', isDark ? '#fde047' : '#7e22ce');
-      drawCallout(392, 192, 728, 336, '房室結 (AV) → 蒲金耶氏纖維', isDark ? '#fde047' : '#7e22ce');
+      drawCallout(296, 126, 206, 124, '竇房結 (SA)', P.ochre);
+      drawCallout(392, 192, 728, 336, '房室結 (AV) → 蒲金耶氏纖維', P.ochre);
     }
   }
 
-  // --- Tab 2: High-Res 60fps Continuous Wiggers Diagram ---
+  // --- Tab 2: High-Contrast E-Ink Wiggers Diagram (Greyscale-Distinguishable Dashes!) ---
   function renderWiggers() {
+    const P = plateColors();
     const u = state.u;
     const pIdx = phaseFromU(u);
     const wNow = wiggers(u);
 
-    const bg = ctx.createLinearGradient(0, 0, W, H);
-    if (isDark) { bg.addColorStop(0, '#0e1922'); bg.addColorStop(1, '#14242f'); }
-    else { bg.addColorStop(0, '#fcfdfd'); bg.addColorStop(1, '#f1f6f5'); }
-    ctx.fillStyle = bg;
+    ctx.fillStyle = P.paper;
     ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = P.rule;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(4, 4, W - 8, H - 8);
 
     const x0 = 78, x1 = 804;
     const X = k => lerp(x0, x1, k);
@@ -772,179 +783,197 @@ html.dark details a{color:var(--accent)!important}
 
     // Band panels
     [[40, 174], [234, 94], [344, 114]].forEach(([by, bh]) => {
-      roundRect(x0, by, x1 - x0, bh, 8);
-      ctx.fillStyle = isDark ? 'rgba(18,32,42,0.88)' : '#ffffff';
-      ctx.fill();
-      ctx.strokeStyle = isDark ? '#284250' : '#d8e4e0';
-      ctx.lineWidth = 1;
-      ctx.stroke();
+      ctx.fillStyle = P.stage;
+      ctx.fillRect(x0, by, x1 - x0, bh);
+      ctx.strokeStyle = P.ink;
+      ctx.lineWidth = 1.1;
+      ctx.strokeRect(x0, by, x1 - x0, bh);
     });
 
     // Shaded active phase band
     const [b0, b1] = BANDS[pIdx];
-    ctx.fillStyle = isDark ? 'rgba(244,63,94,0.16)' : 'rgba(181,64,85,0.11)';
+    ctx.fillStyle = isDark ? 'rgba(245,243,234,0.09)' : 'rgba(32,33,30,0.075)';
     ctx.fillRect(X(b0), 40, X(b1) - X(b0), 418);
 
     // Phase header labels (01..05)
-    ctx.font = '700 12px system-ui,"PingFang HK",sans-serif';
+    ctx.font = `700 12px ${FONT_SANS}`;
     ctx.textAlign = 'center';
     BANDS.forEach(([a, b], i) => {
-      ctx.fillStyle = i === pIdx ? (isDark ? '#fda4af' : '#b54055') : (isDark ? '#8baab6' : '#58726d');
+      ctx.fillStyle = i === pIdx ? P.ink : P.muted;
       ctx.fillText(`0${i + 1} ${PHASES[i]}`, X((a + b) / 2), 24);
       if (i > 0) {
         ctx.beginPath(); ctx.moveTo(X(a), 40); ctx.lineTo(X(a), 458);
-        ctx.strokeStyle = isDark ? 'rgba(148,195,204,0.18)' : 'rgba(100,125,120,0.18)';
+        ctx.strokeStyle = P.rule;
         ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
       }
     });
 
     // Pressure gridlines & axis labels
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    ctx.font = '600 11px system-ui,sans-serif';
+    ctx.font = `600 11px ${FONT_MONO}`;
     [0, 40, 80, 120].forEach(v => {
       const y = Yp(v);
       ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y);
-      ctx.strokeStyle = isDark ? 'rgba(148,195,204,0.12)' : 'rgba(148,163,184,0.22)';
-      ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = isDark ? '#a5c0ca' : '#4a6560';
+      ctx.strokeStyle = P.rule;
+      ctx.lineWidth = 0.7; ctx.stroke();
+      ctx.fillStyle = P.muted;
       ctx.fillText(v, x0 - 8, y);
     });
     ctx.textAlign = 'center';
-    ctx.fillStyle = isDark ? '#fda4af' : '#be123c'; ctx.fillText('壓力', 32, 118); ctx.fillText('(mmHg)', 32, 134);
-    ctx.fillStyle = isDark ? '#c084fc' : '#7c3aed'; ctx.fillText('心室容積', 36, 274); ctx.fillText('(mL)', 36, 290);
-    ctx.fillStyle = isDark ? '#4ade80' : '#047857'; ctx.fillText('ECG', 36, 384);
-    ctx.fillStyle = isDark ? '#fbbf24' : '#b45309'; ctx.fillText('心音', 36, 438);
+    ctx.font = `700 11px ${FONT_SANS}`;
+    ctx.fillStyle = P.red; ctx.fillText('壓力', 32, 118); ctx.fillText('(mmHg)', 32, 134);
+    ctx.fillStyle = P.ink; ctx.fillText('心室容積', 36, 274); ctx.fillText('(mL)', 36, 290);
+    ctx.fillStyle = P.green; ctx.fillText('ECG', 36, 384);
+    ctx.fillStyle = P.ochre; ctx.fillText('心音', 36, 438);
 
-    // Valve state bars at top of Band 2 (y = 218..232)
+    // Valve state bars
     const drawValveBar = (y, label, openRanges, col) => {
-      ctx.fillStyle = isDark ? '#b5ccd4' : '#435e59';
-      ctx.font = '700 10.5px system-ui,"PingFang HK",sans-serif';
+      ctx.fillStyle = P.muted;
+      ctx.font = `700 10.5px ${FONT_SANS}`;
       ctx.textAlign = 'right';
       ctx.fillText(label, x0 - 6, y + 5);
-      ctx.fillStyle = isDark ? '#1c303c' : '#e2ece9';
+      ctx.fillStyle = P.panel;
       ctx.fillRect(x0, y, x1 - x0, 10);
+      ctx.strokeStyle = P.rule;
+      ctx.lineWidth = 0.8;
+      ctx.strokeRect(x0, y, x1 - x0, 10);
       ctx.fillStyle = col;
       openRanges.forEach(([a, b]) => ctx.fillRect(X(a), y, X(b) - X(a), 10));
     };
-    drawValveBar(216, 'AV瓣開', [[0, 0.13], [0.50, 1]], isDark ? '#38bdf8' : '#0284c7');
-    drawValveBar(329, 'SL瓣開', [[0.20, 0.43]], isDark ? '#fb923c' : '#ea580c');
+    drawValveBar(216, 'AV瓣開', [[0, 0.13], [0.50, 1]], P.blue);
+    drawValveBar(329, 'SL瓣開', [[0.20, 0.43]], P.ochre);
 
-    // Plot continuous curves
-    const plotCurve = (fn, col, lw) => {
+    // Plot continuous curves with DISTINCT dash patterns + stroke widths for pure greyscale legibility
+    const plotCurve = (fn, col, lw, dash = []) => {
+      ctx.save();
       ctx.beginPath();
       for (let i = 0; i <= 200; i++) {
         const k = i / 200;
         const x = X(k), y = fn(k);
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
+      ctx.setLineDash(dash);
       ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.stroke();
+      ctx.restore();
     };
-    plotCurve(k => Yp(wiggers(k).ao), isDark ? '#fbbf24' : '#d97706', 2.8);
-    plotCurve(k => Yp(wiggers(k).lvp), isDark ? '#fb7185' : '#dc2626', 3.2);
-    plotCurve(k => Yp(wiggers(k).lap), isDark ? '#38bdf8' : '#2563eb', 2.4);
-    plotCurve(k => Yv(wiggers(k).vol), isDark ? '#c084fc' : '#7c3aed', 2.8);
-    plotCurve(k => Ye(wiggers(k).ecg), isDark ? '#4ade80' : '#059669', 2.4);
-    plotCurve(k => Ys(wiggers(k).sound), isDark ? '#f59e0b' : '#92400e', 1.8);
+    plotCurve(k => Yp(wiggers(k).ao), P.ochre, 2.4, [8, 4]);
+    plotCurve(k => Yp(wiggers(k).lvp), P.red, 3.0, []);
+    plotCurve(k => Yp(wiggers(k).lap), P.blue, 2.2, [3, 3]);
+    plotCurve(k => Yv(wiggers(k).vol), P.ink, 2.6, []);
+    plotCurve(k => Ye(wiggers(k).ecg), P.green, 2.3, []);
+    plotCurve(k => Ys(wiggers(k).sound), P.muted, 1.7, []);
 
-    // Key landmark annotations (notch leader points directly into incisura trough at u=0.445)
-    ctx.font = '700 11px system-ui,"PingFang HK",sans-serif'; ctx.textAlign = 'center';
+    // Key landmark annotations
+    ctx.font = `700 11px ${FONT_SANS}`; ctx.textAlign = 'center';
     const notchX = X(0.445), notchY = Yp(wiggers(0.445).ao);
     ctx.beginPath(); ctx.moveTo(notchX, notchY); ctx.lineTo(notchX + 34, notchY - 22);
-    ctx.strokeStyle = isDark ? '#fde68a' : '#b45309'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.strokeStyle = P.ochre; ctx.lineWidth = 1.2; ctx.stroke();
     ctx.beginPath(); ctx.arc(notchX, notchY, 2.8, 0, Math.PI * 2);
-    ctx.fillStyle = isDark ? '#fde68a' : '#b45309'; ctx.fill();
-    ctx.fillStyle = isDark ? '#fde68a' : '#b45309';
+    ctx.fillStyle = P.ochre; ctx.fill();
+    ctx.fillStyle = P.ochre;
     ctx.fillText('主動脈切跡', notchX + 38, notchY - 28);
-    ctx.fillStyle = isDark ? '#86efac' : '#047857';
+    ctx.fillStyle = P.green;
     ctx.fillText('P', X(0.045), 366); ctx.fillText('QRS', X(0.125), 348); ctx.fillText('T', X(0.415), 364);
-    ctx.fillStyle = isDark ? '#fcd34d' : '#92400e';
+    ctx.fillStyle = P.ink;
     ctx.fillText('S1 砰', X(0.14), 424); ctx.fillText('S2 嗒', X(0.44), 424);
 
-    // 60fps sweeping vertical cursor + live dots + floating HUD tooltip!
+    // 60fps sweeping vertical cursor + live dots
     const cx = X(u);
     ctx.beginPath(); ctx.moveTo(cx, 38); ctx.lineTo(cx, 458);
-    ctx.strokeStyle = isDark ? '#fda4af' : '#b54055'; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.strokeStyle = P.ink; ctx.lineWidth = 2.0; ctx.stroke();
     [
-      [Yp(wNow.ao), '#f59e0b'], [Yp(wNow.lvp), '#ef4444'], [Yp(wNow.lap), '#3b82f6'],
-      [Yv(wNow.vol), '#a855f7'], [Ye(wNow.ecg), '#22c55e']
+      [Yp(wNow.ao), P.ochre], [Yp(wNow.lvp), P.red], [Yp(wNow.lap), P.blue],
+      [Yv(wNow.vol), P.ink], [Ye(wNow.ecg), P.green]
     ].forEach(([cy, col]) => {
-      ctx.beginPath(); ctx.arc(cx, cy, 4.8, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(cx, cy, 4.6, 0, Math.PI * 2);
       ctx.fillStyle = col; ctx.fill();
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.strokeStyle = P.paper; ctx.lineWidth = 1.4; ctx.stroke();
     });
 
-    // Live floating telemetry pill beside cursor (auto-flips left near right edge)
-    const tipW = 148, tipH = 82;
+    // Live floating telemetry box (sharp 0px engraved card)
+    const tipW = 160, tipH = 82;
     const tipX = cx > x1 - tipW - 18 ? cx - tipW - 12 : cx + 12;
     const tipY = 50;
-    roundRect(tipX, tipY, tipW, tipH, 10);
-    ctx.fillStyle = isDark ? 'rgba(15,28,38,0.94)' : 'rgba(255,255,255,0.95)';
-    ctx.fill();
-    ctx.strokeStyle = isDark ? 'rgba(253,164,175,0.45)' : 'rgba(181,64,85,0.32)';
+    ctx.fillStyle = P.paper;
+    ctx.fillRect(tipX, tipY, tipW, tipH);
+    ctx.strokeStyle = P.ink;
     ctx.lineWidth = 1.2;
-    ctx.stroke();
-    ctx.textAlign = 'left'; ctx.font = '700 11.5px system-ui,"PingFang HK",sans-serif';
-    ctx.fillStyle = isDark ? '#fbbf24' : '#b45309'; ctx.fillText(`主動脈壓：${Math.round(wNow.ao)} mmHg`, tipX + 10, tipY + 17);
-    ctx.fillStyle = isDark ? '#fb7185' : '#dc2626'; ctx.fillText(`左心室壓：${Math.round(wNow.lvp)} mmHg`, tipX + 10, tipY + 35);
-    ctx.fillStyle = isDark ? '#38bdf8' : '#2563eb'; ctx.fillText(`左心房壓：${Math.round(wNow.lap)} mmHg`, tipX + 10, tipY + 53);
-    ctx.fillStyle = isDark ? '#c084fc' : '#7c3aed'; ctx.fillText(`心室容積：${Math.round(wNow.vol)} mL`, tipX + 10, tipY + 71);
+    ctx.strokeRect(tipX, tipY, tipW, tipH);
+    ctx.textAlign = 'left'; ctx.font = `700 11.2px ${FONT_MONO}`;
+    ctx.fillStyle = P.ochre; ctx.fillText(`-- 主動脈壓 ${Math.round(wNow.ao)} mmHg`, tipX + 8, tipY + 17);
+    ctx.fillStyle = P.red; ctx.fillText(`— 左心室壓 ${Math.round(wNow.lvp)} mmHg`, tipX + 8, tipY + 35);
+    ctx.fillStyle = P.blue; ctx.fillText(`·· 左心房壓 ${Math.round(wNow.lap)} mmHg`, tipX + 8, tipY + 53);
+    ctx.fillStyle = P.ink; ctx.fillText(`— 心室容積 ${Math.round(wNow.vol)} mL`, tipX + 8, tipY + 71);
 
-    ctx.fillStyle = isDark ? '#9ec0cc' : '#4a6560';
-    ctx.textAlign = 'center'; ctx.font = '600 11.5px system-ui,"PingFang HK",sans-serif';
+    ctx.fillStyle = P.muted;
+    ctx.textAlign = 'center'; ctx.font = `600 11.5px ${FONT_SANS}`;
     ctx.fillText(`時間 ${(u * 0.8).toFixed(2)} s / 0.80 s（可直接拖動圖表移動游標）`, (x0 + x1) / 2, 470);
   }
 
-  // --- Tab 3: 60fps Breathing Lungs + Negative Feedback OR Animated EPOC Curve ---
+  // --- Tab 3: E-Ink Breathing Lungs + Negative Feedback OR Animated EPOC Curve ---
   function renderCardioResp() {
+    const P = plateColors();
     const CR = computeCardioResp();
-    const bg = ctx.createLinearGradient(0, 0, W, H);
-    if (isDark) { bg.addColorStop(0, '#0f1c24'); bg.addColorStop(1, '#142632'); }
-    else { bg.addColorStop(0, '#f7fbfc'); bg.addColorStop(1, '#ebf3f5'); }
-    ctx.fillStyle = bg;
+    ctx.fillStyle = P.paper;
     ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = P.rule;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(4, 4, W - 8, H - 8);
 
     if (state.epoc) {
-      // Animated 60fps EPOC Oxygen Debt curve (0..20 min), amplitude scaled by state.exercise
       const x0 = 82, x1 = 796, y0 = 56, y1 = 368;
       const X = t => lerp(x0, x1, t / 20);
       const exScale = state.exercise > 0 ? clamp(state.exercise / 100, 0.2, 1.0) : 0.85;
       const peakO2 = 12 + 42 * exScale;
       const Y = v => lerp(y1, y0, clamp(v / 58, 0, 1));
       const vo2 = t => t < 2 ? 12 : t < 8 ? 12 + (peakO2 - 12) * (1 - Math.exp(-(t - 2) / 1.15)) : 12 + (peakO2 - 12) * Math.exp(-(t - 8) / (1.8 + 1.4 * exScale));
-      const demand = t => (t >= 2 && t < 8) ? peakO2 : 12;
 
-      roundRect(x0, y0, x1 - x0, y1 - y0, 10);
-      ctx.fillStyle = isDark ? 'rgba(17,31,41,0.9)' : '#ffffff';
-      ctx.fill();
-      ctx.strokeStyle = isDark ? '#2a4552' : '#d5e2de';
-      ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = P.stage;
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.strokeStyle = P.ink;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
 
       // Exercise zone shading
-      ctx.fillStyle = isDark ? 'rgba(244,63,94,0.14)' : 'rgba(244,63,94,0.1)';
+      ctx.fillStyle = isDark ? 'rgba(224,122,111,0.10)' : 'rgba(181,69,58,0.08)';
       ctx.fillRect(X(2), y0 + 1, X(8) - X(2), y1 - y0 - 2);
 
-      // O2 Deficit area (amber)
+      // O2 Deficit area (ochre wash + diagonal hatch)
+      ctx.save();
       ctx.beginPath();
       for (let i = 0; i <= 48; i++) {
         const t = lerp(2, 8, i / 48);
         if (i === 0) ctx.moveTo(X(t), Y(vo2(t))); else ctx.lineTo(X(t), Y(vo2(t)));
       }
       ctx.lineTo(X(8), Y(peakO2)); ctx.lineTo(X(2), Y(peakO2)); ctx.closePath();
-      ctx.fillStyle = 'rgba(245, 158, 11, 0.34)'; ctx.fill();
+      ctx.fillStyle = isDark ? 'rgba(222,179,91,0.22)' : 'rgba(154,107,22,0.18)'; ctx.fill();
+      ctx.clip();
+      ctx.strokeStyle = P.ochre; ctx.globalAlpha = 0.38; ctx.lineWidth = 1;
+      for (let x = X(2) - 200; x < X(8) + 200; x += 9) {
+        ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x + 120, y1); ctx.stroke();
+      }
+      ctx.restore();
 
-      // EPOC area (blue)
+      // EPOC area (blue wash + reverse diagonal hatch)
+      ctx.save();
       ctx.beginPath();
       for (let i = 0; i <= 80; i++) {
         const t = lerp(8, 20, i / 80);
         if (i === 0) ctx.moveTo(X(t), Y(vo2(t))); else ctx.lineTo(X(t), Y(vo2(t)));
       }
       ctx.lineTo(X(20), Y(12)); ctx.lineTo(X(8), Y(12)); ctx.closePath();
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.30)'; ctx.fill();
+      ctx.fillStyle = isDark ? 'rgba(127,178,207,0.20)' : 'rgba(43,92,120,0.16)'; ctx.fill();
+      ctx.clip();
+      ctx.strokeStyle = P.blue; ctx.globalAlpha = 0.38; ctx.lineWidth = 1;
+      for (let x = X(8) - 200; x < X(20) + 200; x += 9) {
+        ctx.beginPath(); ctx.moveTo(x + 120, y0); ctx.lineTo(x, y1); ctx.stroke();
+      }
+      ctx.restore();
 
       // Demand dashed curve
       ctx.beginPath();
       ctx.moveTo(X(0), Y(12)); ctx.lineTo(X(2), Y(12)); ctx.lineTo(X(2), Y(peakO2)); ctx.lineTo(X(8), Y(peakO2)); ctx.lineTo(X(8), Y(12)); ctx.lineTo(X(20), Y(12));
-      ctx.strokeStyle = isDark ? '#fbbf24' : '#d97706'; ctx.lineWidth = 2.4; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = P.ochre; ctx.lineWidth = 2.2; ctx.setLineDash([7, 4]); ctx.stroke(); ctx.setLineDash([]);
 
       // Actual VO2 curve
       ctx.beginPath();
@@ -952,88 +981,88 @@ html.dark details a{color:var(--accent)!important}
         const t = (i / 160) * 20;
         if (i === 0) ctx.moveTo(X(t), Y(vo2(t))); else ctx.lineTo(X(t), Y(vo2(t)));
       }
-      ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7'; ctx.lineWidth = 3.5; ctx.stroke();
+      ctx.strokeStyle = P.blue; ctx.lineWidth = 3.2; ctx.stroke();
 
-      // Grid ticks
-      ctx.font = '600 12px system-ui,"PingFang HK",sans-serif'; ctx.textAlign = 'center';
+      ctx.font = `600 11.5px ${FONT_MONO}`; ctx.textAlign = 'center';
       [0, 2, 4, 8, 12, 16, 20].forEach(m => {
         ctx.beginPath(); ctx.moveTo(X(m), y0); ctx.lineTo(X(m), y1);
-        ctx.strokeStyle = isDark ? 'rgba(148,195,204,0.14)' : 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1; ctx.stroke();
-        ctx.fillStyle = isDark ? '#a8c4ce' : '#4a6560';
+        ctx.strokeStyle = P.rule; ctx.lineWidth = 0.8; ctx.stroke();
+        ctx.fillStyle = P.muted;
         ctx.fillText(m + ' min', X(m), y1 + 20);
       });
-      ctx.textAlign = 'right';
-      ctx.fillStyle = isDark ? '#86efac' : '#059669'; ctx.fillText('靜息耗氧', x0 - 8, Y(12));
-      ctx.fillStyle = isDark ? '#fda4af' : '#dc2626'; ctx.fillText('運動需氧', x0 - 8, Y(peakO2));
+      ctx.textAlign = 'right'; ctx.font = `700 12px ${FONT_SANS}`;
+      ctx.fillStyle = P.green; ctx.fillText('靜息耗氧', x0 - 8, Y(12));
+      ctx.fillStyle = P.red; ctx.fillText('運動需氧', x0 - 8, Y(peakO2));
 
-      ctx.textAlign = 'center'; ctx.font = '700 13px system-ui,"PingFang HK",sans-serif';
-      ctx.fillStyle = isDark ? '#fda4af' : '#be123c'; ctx.fillText(`運動期（強度 ${Math.round(exScale * 100)}%）`, X(5), y0 + 22);
-      ctx.fillStyle = isDark ? '#fde68a' : '#b45309'; ctx.fillText('氧虧 (無氧呼吸累積乳酸)', X(4.4), Y(lerp(12, peakO2, 0.72)));
-      ctx.fillStyle = isDark ? '#7dd3fc' : '#0369a1'; ctx.fillText('恢復期 · 氧債 (EPOC)', X(13.5), y0 + 22);
+      ctx.textAlign = 'center'; ctx.font = `700 13px ${FONT_SANS}`;
+      ctx.fillStyle = P.red; ctx.fillText(`運動期（強度 ${Math.round(exScale * 100)}%）`, X(5), y0 + 22);
+      ctx.fillStyle = P.ochre; ctx.fillText('氧虧 (無氧呼吸累積乳酸)', X(4.4), Y(lerp(12, peakO2, 0.72)));
+      ctx.fillStyle = P.blue; ctx.fillText('恢復期 · 氧債 (EPOC)', X(13.5), y0 + 22);
       ctx.fillText('高通氣償還氧債（分解乳酸、補充 ATP/PC）', X(13.8), Y(lerp(12, peakO2, 0.32)));
 
-      // Looping & draggable EPOC time cursor
       const cx = X(state.epocT), curV = vo2(state.epocT);
       ctx.beginPath(); ctx.moveTo(cx, y0); ctx.lineTo(cx, y1);
-      ctx.strokeStyle = isDark ? '#fda4af' : '#b54055'; ctx.lineWidth = 2.4; ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx, Y(curV), 6, 0, Math.PI * 2);
-      ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7'; ctx.fill();
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = P.ink; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, Y(curV), 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = P.blue; ctx.fill();
+      ctx.strokeStyle = P.paper; ctx.lineWidth = 1.6; ctx.stroke();
 
       const status = state.epocT < 2 ? '靜息狀態：有氧呼吸滿足全部能量需求' : state.epocT < 8 ? '劇烈運動：初期供氧滯後形成氧虧，肌肉行無氧呼吸產生乳酸' : '運動後恢復期 (EPOC)：心跳與呼吸保持偏高以償還氧債，肝臟經科里循環將乳酸轉為葡萄糖';
-      ctx.fillStyle = isDark ? '#d8edf2' : '#234540';
-      ctx.font = '600 13px system-ui,"PingFang HK",sans-serif';
+      ctx.fillStyle = P.ink;
+      ctx.font = `600 12.5px ${FONT_SANS}`;
       ctx.fillText(`t = ${state.epocT.toFixed(1)} min ｜ ${status}`, W / 2, 434);
-      ctx.fillStyle = isDark ? '#98bac6' : '#53706a';
-      ctx.font = '600 11.5px system-ui,"PingFang HK",sans-serif';
+      ctx.fillStyle = P.muted;
+      ctx.font = `600 11.5px ${FONT_SANS}`;
       ctx.fillText('可直接拖動圖表時間游標觀察各階段耗氧率變化', W / 2, 458);
       return;
     }
 
-    // Left Half: 60fps Breathing Lungs + Branching Bronchi + Moving Dome Diaphragm!
-    const insp = 0.5 - 0.5 * Math.cos(state.breathPhase); // 0 = exhaled, 1 = inhaled
+    // Left Half: Breathing Lungs + Branching Bronchi + Moving Dome Diaphragm
+    const insp = 0.5 - 0.5 * Math.cos(state.breathPhase);
     const inhaling = Math.sin(state.breathPhase) >= 0;
     const depthAmp = clamp((CR.tv - 340) / 1400, 0.25, 1.15);
     const scaleLung = 1 + insp * 0.14 * depthAmp;
 
-    // Trachea with C-shaped cartilage rings
-    drawTube([[210, 46], [210, 168]], '#0c5c7a', '#38a7c7', '#a8e8f9', 26);
-    ctx.strokeStyle = '#e0f7ff'; ctx.lineWidth = 3;
+    // Trachea with cartilage rings
+    drawTube([[210, 46], [210, 168]], P.ink, P.blue, P.blueTint, 26);
+    ctx.strokeStyle = P.paper; ctx.lineWidth = 2.6;
     for (let i = 0; i < 9; i++) {
       ctx.beginPath(); ctx.moveTo(199, 58 + i * 11); ctx.lineTo(221, 58 + i * 11); ctx.stroke();
     }
 
-    // Left & Right Lungs morphing smoothly with breathing phase!
     const drawLung = (side) => {
       ctx.save();
       ctx.translate(210, 168);
       ctx.scale(side * scaleLung, scaleLung);
-      // Outer lung lobe
-      const lGrad = ctx.createRadialGradient(64, 52, 12, 72, 68, 125);
-      lGrad.addColorStop(0, '#ffd8d8');
-      lGrad.addColorStop(0.65, '#f49ca5');
-      lGrad.addColorStop(1, '#c95c72');
       ctx.beginPath();
       ctx.moveTo(18, 22);
       ctx.bezierCurveTo(68, -44, 152, 18, 142, 146);
       ctx.bezierCurveTo(136, 188, 56, 174, 24, 146);
       ctx.bezierCurveTo(10, 118, 8, 66, 18, 22);
       ctx.closePath();
-      ctx.fillStyle = lGrad; ctx.fill();
-      ctx.strokeStyle = '#993950'; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.fillStyle = P.redTint; ctx.fill();
+      ctx.save();
+      ctx.clip();
+      ctx.strokeStyle = isDark ? 'rgba(224,122,111,0.14)' : 'rgba(181,69,58,0.14)';
+      ctx.lineWidth = 1;
+      for (let y = -40; y < 190; y += 9) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(155, y + 18); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.strokeStyle = P.ink; ctx.lineWidth = 2.2; ctx.stroke();
 
-      // Recursive bronchial branches
       const branch = (x, y, ang, len, d) => {
         const nx = x + Math.cos(ang) * len, ny = y + Math.sin(ang) * len;
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(nx, ny);
-        ctx.strokeStyle = '#924056'; ctx.lineWidth = d * 2 + 1.5; ctx.lineCap = 'round'; ctx.stroke();
-        ctx.strokeStyle = '#ffdfc8'; ctx.lineWidth = d * 1.4; ctx.stroke();
+        ctx.strokeStyle = P.ink; ctx.lineWidth = d * 1.8 + 1.2; ctx.lineCap = 'round'; ctx.stroke();
+        ctx.strokeStyle = P.wash; ctx.lineWidth = Math.max(1, d * 1.1); ctx.stroke();
         if (d > 1) {
           branch(nx, ny, ang - 0.52, len * 0.62, d - 1);
           branch(nx, ny, ang + 0.48, len * 0.64, d - 1);
         } else {
-          ctx.beginPath(); ctx.arc(nx, ny, 3.6, 0, Math.PI * 2);
-          ctx.fillStyle = '#ffe8d6'; ctx.fill();
+          ctx.beginPath(); ctx.arc(nx, ny, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = P.paper; ctx.fill();
+          ctx.strokeStyle = P.ink; ctx.lineWidth = 0.8; ctx.stroke();
         }
       };
       branch(0, 0, 0.72, 54, 4);
@@ -1042,17 +1071,17 @@ html.dark details a{color:var(--accent)!important}
     drawLung(-1);
     drawLung(1);
 
-    // Bidirectional O2 (inhale) / CO2 (exhale) airflow particles!
+    // Bidirectional O2 (inhale) / CO2 (exhale) airflow particles
     for (let i = 0; i < 6; i++) {
       const k = ((state.clock * (0.45 + CR.rr * 0.025) + i / 6) % 1);
       const uAir = inhaling ? k : (1 - k);
-      const col = inhaling ? (isDark ? '#38bdf8' : '#0284c7') : (isDark ? '#fbbf24' : '#d97706');
+      const col = inhaling ? P.blue : P.ochre;
       for (const side of [-1, 1]) {
         const ax = uAir < 0.45 ? 210 + side * 4 : lerp(210, 210 + side * 95 * scaleLung, (uAir - 0.45) / 0.55);
         const ay = uAir < 0.45 ? lerp(42, 168, uAir / 0.45) : lerp(168, 256 * (0.92 + 0.08 * scaleLung), (uAir - 0.45) / 0.55);
-        ctx.beginPath(); ctx.arc(ax, ay, 4.2, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(ax, ay, 4.0, 0, Math.PI * 2);
         ctx.fillStyle = col; ctx.fill();
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1; ctx.stroke();
+        ctx.strokeStyle = P.paper; ctx.lineWidth = 1.0; ctx.stroke();
       }
     }
 
@@ -1061,28 +1090,31 @@ html.dark details a{color:var(--accent)!important}
     ctx.beginPath();
     ctx.moveTo(56, 376);
     ctx.quadraticCurveTo(210, domeY, 364, 376);
-    ctx.strokeStyle = isDark ? '#fda4af' : '#b54055';
-    ctx.lineWidth = 9;
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 11;
     ctx.lineCap = 'round';
     ctx.stroke();
+    ctx.strokeStyle = P.red;
+    ctx.lineWidth = 6.5;
+    ctx.stroke();
 
-    // Live inhale/exhale pill badge above trachea
-    roundRect(138, 12, 144, 24, 99);
-    ctx.fillStyle = inhaling ? (isDark ? '#0c4a6e' : '#e0f2fe') : (isDark ? '#451a03' : '#fef3c7');
-    ctx.fill();
-    ctx.fillStyle = inhaling ? (isDark ? '#7dd3fc' : '#0369a1') : (isDark ? '#fde68a' : '#b45309');
-    ctx.font = '700 12px system-ui,"PingFang HK",sans-serif';
+    // Live inhale/exhale sharp badge above trachea
+    ctx.fillStyle = inhaling ? P.blue : P.ochre;
+    ctx.fillRect(130, 12, 160, 24);
+    ctx.fillStyle = P.paper;
+    ctx.font = `700 12px ${FONT_SANS}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(inhaling ? '↓ 吸氣（橫膈膜下平）' : '↑ 呼氣（橫膈膜上拱）', 210, 24.5);
 
-    ctx.fillStyle = isDark ? '#d2e5ec' : '#2c4d48';
+    ctx.fillStyle = P.ink;
     ctx.fillText(`橫膈膜（呼吸率 ${CR.rr} 次/分｜潮氣量 ${CR.tv} mL）`, 210, 412);
-    ctx.fillStyle = isDark ? '#7dd3fc' : '#0369a1';
+    ctx.fillStyle = P.blue;
+    ctx.font = `700 11.5px ${FONT_MONO}`;
     ctx.fillText(`每分鐘通氣量 = ${CR.tv} × ${CR.rr} ÷ 1000 = ${CR.mv} L/min`, 210, 438);
-    ctx.fillStyle = isDark ? '#fda4af' : '#b54055';
+    ctx.fillStyle = P.red;
     ctx.fillText(`心輸出量 CO = ${CR.hr} × ${CR.sv} ÷ 1000 = ${CR.co} L/min`, 210, 460);
 
-    // Right Half: Glowing Negative Feedback Cascade Cards
+    // Right Half: Sharp E-Ink Negative Feedback Cascade Cards
     const cards = [
       { t: `① 動脈血 CO₂：${state.co2} mmHg`, sub: state.co2 > 42 ? '偏高（刺激化學感受器）' : state.co2 < 38 ? '偏低（減弱呼吸驅動）' : '處於 40 mmHg 平衡點', active: state.co2 !== 40 },
       { t: '② 中樞與外周化學感受器', sub: '延腦中樞（腦脊液 H⁺）；頸動脈體／主動脈體（動脈 CO₂／H⁺／O₂）', active: state.co2 > 40 || state.exercise > 0 },
@@ -1091,27 +1123,28 @@ html.dark details a{color:var(--accent)!important}
     ];
     cards.forEach((cd, i) => {
       const cy = 28 + i * 108;
-      roundRect(414, cy, 400, 76, 14);
-      ctx.fillStyle = cd.active
-        ? (isDark ? 'rgba(181,64,85,0.22)' : 'rgba(255,235,238,0.92)')
-        : (isDark ? 'rgba(22,38,48,0.9)' : 'rgba(255,255,255,0.94)');
-      ctx.fill();
-      ctx.strokeStyle = cd.active ? (isDark ? '#fb7185' : '#b54055') : (isDark ? '#2e4a58' : '#d5e2de');
-      ctx.lineWidth = cd.active ? 2 : 1.2;
-      ctx.stroke();
+      ctx.fillStyle = cd.active ? P.panel : P.paper;
+      ctx.fillRect(414, cy, 400, 76);
+      ctx.strokeStyle = cd.active ? P.ink : P.rule;
+      ctx.lineWidth = cd.active ? 1.8 : 1;
+      ctx.strokeRect(414, cy, 400, 76);
+      if (cd.active) {
+        ctx.fillStyle = P.red;
+        ctx.fillRect(414, cy, 4, 76);
+      }
 
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = isDark ? '#f8fafc' : '#1b3833';
-      ctx.font = '700 13.5px system-ui,"PingFang HK",sans-serif';
-      ctx.fillText(cd.t, 432, cy + 27);
-      ctx.fillStyle = isDark ? '#b8d1da' : '#4a6863';
-      ctx.font = '500 12px system-ui,"PingFang HK",sans-serif';
-      ctx.fillText(cd.sub, 432, cy + 52);
+      ctx.fillStyle = P.ink;
+      ctx.font = `700 13.5px ${FONT_SANS}`;
+      ctx.fillText(cd.t, 430, cy + 27);
+      ctx.fillStyle = P.muted;
+      ctx.font = `500 11.8px ${FONT_SANS}`;
+      ctx.fillText(cd.sub, 430, cy + 52);
 
       if (i < 3) {
         const ay = cy + 82 + ((state.clock * 18) % 10);
-        ctx.fillStyle = isDark ? '#fda4af' : '#b54055';
-        ctx.textAlign = 'center'; ctx.font = '700 16px system-ui,sans-serif';
+        ctx.fillStyle = P.ink;
+        ctx.textAlign = 'center'; ctx.font = `700 16px ${FONT_SANS}`;
         ctx.fillText('↓', 614, Math.min(cy + 98, ay));
       }
     });
@@ -1251,8 +1284,9 @@ html.dark details a{color:var(--accent)!important}
         '室壓低於房壓，房室瓣重開，血液由心房被動快速充盈心室（約佔 80% 充盈量）。'
       ][pIdx];
       $('hint').textContent = '循環播放預設開啟，可 60fps 連續觀察心室容積、瓣膜開合、電傳導波與底部同步 ECG／壓力波形；切換「Wiggers 連續曲線同步」還可直接拖動時間游標。';
+      const P = plateColors();
       $('extra').innerHTML = state.tab === 1
-        ? `<div class="legend">${[['主動脈壓', '#d97706'], ['左心室壓', '#dc2626'], ['左心房壓', '#2563eb'], ['心室容積', '#7c3aed'], ['ECG', '#059669']].map(([l, cl]) => `<span><i style="background:${cl}"></i>${l}</span>`).join('')}</div>`
+        ? `<div class="legend">${[['主動脈壓', P.ochre, 'dashed'], ['左心室壓', P.red, 'solid'], ['左心房壓', P.blue, 'dotted'], ['心室容積', P.ink, 'solid'], ['ECG', P.green, 'solid']].map(([l, cl, st]) => `<span><i style="border-top:2.5px ${st} ${cl}"></i>${l}</span>`).join('')}</div>`
         : `<span id="extraLive">即時數值：左心房 ${Math.round(wNow.lap)}｜左心室 ${Math.round(wNow.lvp)}｜主動脈 ${Math.round(wNow.ao)} mmHg｜心室容積 ${Math.round(wNow.vol)} mL</span>`;
     }
   }

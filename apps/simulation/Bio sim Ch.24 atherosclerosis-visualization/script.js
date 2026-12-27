@@ -16,11 +16,15 @@ const endoBot = document.getElementById('endo-bot');
 const endoBotBase = document.getElementById('endo-bot-base');
 const endoBotHi = document.getElementById('endo-bot-hi');
 const plaqueTopCore = document.getElementById('plaque-top-core');
+const plaqueTopHatch = document.getElementById('plaque-top-hatch');
 const plaqueBotCore = document.getElementById('plaque-bot-core');
+const plaqueBotHatch = document.getElementById('plaque-bot-hatch');
 const plaqueTopCap = document.getElementById('plaque-top-cap');
 const plaqueTopCapHi = document.getElementById('plaque-top-cap-hi');
+const plaqueTopCapDash = document.getElementById('plaque-top-cap-dash');
 const plaqueBotCap = document.getElementById('plaque-bot-cap');
 const plaqueBotCapHi = document.getElementById('plaque-bot-cap-hi');
+const plaqueBotCapDash = document.getElementById('plaque-bot-cap-dash');
 const foamTop = document.getElementById('foam-top');
 const foamBot = document.getElementById('foam-bot');
 const plaqueLabel = document.getElementById('plaque-label');
@@ -92,10 +96,9 @@ function getLumenBoundsAt(x) {
 class RBC {
     constructor() {
         this.g = mk('g', {});
-        this.body = mk('ellipse', { rx: 9.5, ry: 5.8, class: 'rbc' });
-        this.dimple = mk('ellipse', { cx: 0, cy: 0.2, rx: 4.5, ry: 2.3, fill: 'url(#rbcDimpleGrad)' });
-        this.spec = mk('path', { d: 'M-5,-2.8 Q0,-4.8 4.8,-2.6', fill: 'none', stroke: 'rgba(255,241,242,0.7)', 'stroke-width': 1.1, 'stroke-linecap': 'round' });
-        this.g.append(this.body, this.dimple, this.spec);
+        this.body = mk('ellipse', { rx: 9.5, ry: 5.6, class: 'rbc' });
+        this.dimple = mk('ellipse', { cx: 0, cy: 0.2, rx: 4.5, ry: 2.2, class: 'rbc-dimple' });
+        this.g.append(this.body, this.dimple);
         bloodCellsGroup.appendChild(this.g);
         this.reset(true);
     }
@@ -143,8 +146,8 @@ function buildFoamCells() {
     const mkFoam = (cx, cy, r) => {
         const g = mk('g', {});
         g.appendChild(mk('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: r.toFixed(1), class: 'foam' }));
-        g.appendChild(mk('circle', { cx: (cx - 1.6).toFixed(1), cy: (cy - 1.5).toFixed(1), r: (r * 0.34).toFixed(1), fill: '#fef9c3', opacity: 0.82 }));
-        g.appendChild(mk('circle', { cx: (cx + 1.8).toFixed(1), cy: (cy + 1.4).toFixed(1), r: (r * 0.24).toFixed(1), fill: '#fffbeb', opacity: 0.7 }));
+        g.appendChild(mk('circle', { cx: (cx - 1.5).toFixed(1), cy: (cy - 1.3).toFixed(1), r: (r * 0.34).toFixed(1), class: 'foam-vac' }));
+        g.appendChild(mk('circle', { cx: (cx + 1.7).toFixed(1), cy: (cy + 1.3).toFixed(1), r: (r * 0.24).toFixed(1), class: 'foam-vac' }));
         return g;
     };
     for (let i = 0; i < 16; i++) {
@@ -154,11 +157,11 @@ function buildFoamCells() {
         foamTop.appendChild(mkFoam(x, INTIMA_TOP_Y + 11 + (i % 3) * 9, rTop));
         foamBot.appendChild(mkFoam(x, INTIMA_BOT_Y - 11 - (i % 3) * 8, rBot));
     }
-    // Subtle cholesterol crystal glints inside atheroma core
+    // Cholesterol crystal engraving ticks inside atheroma core
     for (let i = 0; i < 6; i++) {
         const cx = 330 + i * 32;
-        foamTop.appendChild(mk('path', { d: `M${cx - 6},${INTIMA_TOP_Y + 28} L${cx + 5},${INTIMA_TOP_Y + 20}`, stroke: 'rgba(255,255,255,0.6)', 'stroke-width': 1.1, 'stroke-linecap': 'round' }));
-        foamBot.appendChild(mk('path', { d: `M${cx - 5},${INTIMA_BOT_Y - 26} L${cx + 6},${INTIMA_BOT_Y - 19}`, stroke: 'rgba(255,255,255,0.6)', 'stroke-width': 1.1, 'stroke-linecap': 'round' }));
+        foamTop.appendChild(mk('path', { d: `M${cx - 6},${INTIMA_TOP_Y + 28} L${cx + 5},${INTIMA_TOP_Y + 20}`, class: 'crystal-tick' }));
+        foamBot.appendChild(mk('path', { d: `M${cx - 5},${INTIMA_BOT_Y - 26} L${cx + 6},${INTIMA_BOT_Y - 19}`, class: 'crystal-tick' }));
     }
 }
 
@@ -169,26 +172,24 @@ function buildStent() {
     const step = 28;
     for (let x = 230; x <= 590; x += step) {
         const midY = (y0 + y1) / 2;
-        // Back diamond lattice struts (depth cue)
+        // Back diamond lattice struts (engraving double-line depth cue)
         stentGroup.appendChild(mk('path', {
             d: `M${x},${y0} L${x + 14},${midY} L${x + step},${y0} M${x},${y1} L${x + 14},${midY} L${x + step},${y1}`,
-            fill: 'none', stroke: '#0c4a6e', 'stroke-width': 4.4, 'stroke-linejoin': 'round', opacity: 0.45
+            class: 'stent-back'
         }));
-        // Brushed metallic struts
         stentGroup.appendChild(mk('path', {
             d: `M${x},${y0} L${x + 14},${midY} L${x + step},${y0} M${x},${y1} L${x + 14},${midY} L${x + step},${y1}`,
-            fill: 'none', stroke: 'url(#stentStrutGrad)', 'stroke-width': 2.6, 'stroke-linejoin': 'round', opacity: 0.88
+            class: 'stent-strut'
         }));
-        // Specular bevel catchlight
         stentGroup.appendChild(mk('path', {
             d: `M${x + 1},${y0} L${x + 14},${midY} L${x + step - 1},${y0}`,
-            fill: 'none', stroke: 'rgba(240,249,255,0.75)', 'stroke-width': 0.9, 'stroke-linejoin': 'round'
+            class: 'stent-hi'
         }));
     }
-    stentGroup.appendChild(mk('rect', { x: 226, y: y0 - 3, width: 392, height: 6, rx: 3, fill: 'url(#stentMetalGrad)', stroke: '#075985', 'stroke-width': 0.8 }));
-    stentGroup.appendChild(mk('rect', { x: 226, y: y1 - 3, width: 392, height: 6, rx: 3, fill: 'url(#stentMetalGrad)', stroke: '#075985', 'stroke-width': 0.8 }));
-    stentGroup.appendChild(mk('line', { x1: 229, y1: y0 - 1.2, x2: 615, y2: y0 - 1.2, stroke: 'rgba(255,255,255,0.75)', 'stroke-width': 1 }));
-    stentGroup.appendChild(mk('line', { x1: 229, y1: y1 - 1.2, x2: 615, y2: y1 - 1.2, stroke: 'rgba(255,255,255,0.75)', 'stroke-width': 1 }));
+    stentGroup.appendChild(mk('rect', { x: 226, y: y0 - 3, width: 392, height: 6, rx: 0, class: 'stent-rail' }));
+    stentGroup.appendChild(mk('rect', { x: 226, y: y1 - 3, width: 392, height: 6, rx: 0, class: 'stent-rail' }));
+    stentGroup.appendChild(mk('line', { x1: 228, y1: y0, x2: 616, y2: y0, class: 'stent-rail-line' }));
+    stentGroup.appendChild(mk('line', { x1: 228, y1: y1, x2: 616, y2: y1, class: 'stent-rail-line' }));
 }
 
 function buildThrombus() {
@@ -199,10 +200,9 @@ function buildThrombus() {
     thrombusBaseTop = b.top;
     const cy = b.top + 8;
 
-    // Subtle rupture crimson halo at exposed fibrous cap crack
+    // Dashed engraving rupture boundary at exposed fibrous cap crack
     thrombusGroup.appendChild(mk('ellipse', {
-        cx, cy: cy + 2, rx: 30, ry: 12,
-        fill: 'rgba(220,38,38,0.45)', filter: 'url(#ruptureGlow)'
+        cx, cy: cy + 2, rx: 32, ry: 12, class: 'rupture-ring'
     }));
 
     // Platelet plug body extending from ruptured endothelial cap into lumen
@@ -218,7 +218,7 @@ function buildThrombus() {
             class: 'platelet'
         }));
     }
-    // Cross-linked fibrin mesh with subtle shadow for depth (NOT a white X!)
+    // Cross-linked fibrin mesh (engraving ink over paper knockout)
     for (let i = 0; i < 12; i++) {
         const x1 = cx - 54 + i * 10;
         const y1 = cy + (i % 2 === 0 ? 4 : plugH * 0.76);
@@ -228,15 +228,14 @@ function buildThrombus() {
         thrombusGroup.appendChild(mk('path', { d, class: 'fibrin-shadow' }));
         thrombusGroup.appendChild(mk('path', { d, class: 'fibrin' }));
     }
-    // Rupture crack marker on fibrous cap with legible pill backdrop
+    // Rupture crack marker on fibrous cap with sharp 0px placard
     const labelY = Math.max(122, cy + 4);
     thrombusGroup.appendChild(mk('rect', {
-        x: cx - 104, y: labelY - 12, width: 208, height: 17, rx: 8.5,
-        fill: 'rgba(255,251,235,0.92)', stroke: 'rgba(185,28,28,0.45)', 'stroke-width': 0.9
+        x: cx - 108, y: labelY - 12, width: 216, height: 18, rx: 0, class: 'rupture-pill-bg'
     }));
     const ruptureTxt = mk('text', {
         x: cx, y: labelY, 'text-anchor': 'middle',
-        fill: '#7f1d1d', 'font-size': '10.8', 'font-weight': '800'
+        'font-size': '10.8', 'font-weight': '700', class: 'rupture-pill-txt'
     });
     ruptureTxt.textContent = '斑塊破裂 → 血小板栓塞＋纖維蛋白網';
     thrombusGroup.appendChild(ruptureTxt);
@@ -264,10 +263,16 @@ function renderGeometry(h, pulsePx) {
     const ctrlBot = h * 0.85 * 2;
 
     if (h > 1) {
+        const topCoreD = `M${PLAQUE_X0},${topBase} Q${PLAQUE_MID},${topBase + ctrl} ${PLAQUE_X1},${topBase} Z`;
+        const botCoreD = `M${PLAQUE_X0},${botBase} Q${PLAQUE_MID},${botBase - ctrlBot} ${PLAQUE_X1},${botBase} Z`;
         plaqueTopCore.setAttribute('opacity', '1');
+        plaqueTopHatch.setAttribute('opacity', '1');
         plaqueBotCore.setAttribute('opacity', '1');
-        plaqueTopCore.setAttribute('d', `M${PLAQUE_X0},${topBase} Q${PLAQUE_MID},${topBase + ctrl} ${PLAQUE_X1},${topBase} Z`);
-        plaqueBotCore.setAttribute('d', `M${PLAQUE_X0},${botBase} Q${PLAQUE_MID},${botBase - ctrlBot} ${PLAQUE_X1},${botBase} Z`);
+        plaqueBotHatch.setAttribute('opacity', '1');
+        plaqueTopCore.setAttribute('d', topCoreD);
+        plaqueTopHatch.setAttribute('d', topCoreD);
+        plaqueBotCore.setAttribute('d', botCoreD);
+        plaqueBotHatch.setAttribute('d', botCoreD);
 
         const showCap = h > 30;
         const broke = stage === 'thrombosis' && clotFormed && !chkStent.checked;
@@ -275,14 +280,19 @@ function renderGeometry(h, pulsePx) {
             ? `M${PLAQUE_X0},${topBase + 2} Q320,${topBase + ctrl * 0.9 - 2} 422,${topBase + h * 0.85 - 2} M476,${topBase + h * 0.82 - 2} Q550,${topBase + ctrl * 0.55 - 2} ${PLAQUE_X1},${topBase + 2}`
             : `M${PLAQUE_X0},${topBase + 2} Q${PLAQUE_MID},${topBase + ctrl - 2} ${PLAQUE_X1},${topBase + 2}`;
         const capBotD = `M${PLAQUE_X0},${botBase - 2} Q${PLAQUE_MID},${botBase - ctrlBot + 2} ${PLAQUE_X1},${botBase - 2}`;
-        plaqueTopCap.setAttribute('opacity', showCap ? '1' : '0');
-        plaqueTopCapHi.setAttribute('opacity', showCap ? '1' : '0');
-        plaqueBotCap.setAttribute('opacity', showCap ? '1' : '0');
-        plaqueBotCapHi.setAttribute('opacity', showCap ? '1' : '0');
+        const capOp = showCap ? '1' : '0';
+        plaqueTopCap.setAttribute('opacity', capOp);
+        plaqueTopCapHi.setAttribute('opacity', capOp);
+        plaqueTopCapDash.setAttribute('opacity', capOp);
+        plaqueBotCap.setAttribute('opacity', capOp);
+        plaqueBotCapHi.setAttribute('opacity', capOp);
+        plaqueBotCapDash.setAttribute('opacity', capOp);
         plaqueTopCap.setAttribute('d', capTopD);
         plaqueTopCapHi.setAttribute('d', capTopD);
+        plaqueTopCapDash.setAttribute('d', capTopD);
         plaqueBotCap.setAttribute('d', capBotD);
         plaqueBotCapHi.setAttribute('d', capBotD);
+        plaqueBotCapDash.setAttribute('d', capBotD);
 
         foamTop.setAttribute('opacity', Math.min(1, (h - 10) / 35).toFixed(2));
         foamBot.setAttribute('opacity', Math.min(1, (h - 10) / 35).toFixed(2));
@@ -307,11 +317,15 @@ function renderGeometry(h, pulsePx) {
         plaqueLabel.setAttribute('y', Math.max(114, topBase + h * 0.55).toFixed(1));
     } else {
         plaqueTopCore.setAttribute('opacity', '0');
+        plaqueTopHatch.setAttribute('opacity', '0');
         plaqueBotCore.setAttribute('opacity', '0');
+        plaqueBotHatch.setAttribute('opacity', '0');
         plaqueTopCap.setAttribute('opacity', '0');
         plaqueTopCapHi.setAttribute('opacity', '0');
+        plaqueTopCapDash.setAttribute('opacity', '0');
         plaqueBotCap.setAttribute('opacity', '0');
         plaqueBotCapHi.setAttribute('opacity', '0');
+        plaqueBotCapDash.setAttribute('opacity', '0');
         foamTop.setAttribute('opacity', '0');
         foamBot.setAttribute('opacity', '0');
         const flatTop = `M0,${topBase} L840,${topBase}`;

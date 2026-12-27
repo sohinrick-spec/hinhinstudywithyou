@@ -7,100 +7,157 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Public+Sans:wght@400;500;700&display=swap');
+        :root {
+            --paper: #f5f3ea;
+            --stage: #efede3;
+            --panel: #e6e4da;
+            --ink: #20211e;
+            --muted: #555750;
+            --rule: #bab9b0;
+            --terra: #b5453a;
+            --pruss: #2b5c78;
+            --olive: #356e4d;
+            --ochre: #9a6b16;
+        }
+        html.dark {
+            --paper: #20211e;
+            --stage: #1c1d1a;
+            --panel: #32332e;
+            --ink: #f5f3ea;
+            --muted: #cecdc5;
+            --rule: #696a63;
+            --terra: #e07a6f;
+            --pruss: #7fb2cf;
+            --olive: #7ec49a;
+            --ochre: #deb35b;
+        }
         body {
-            font-family: 'Noto Sans TC', sans-serif;
-            background-color: #0b1322;
-            color: #f1f5f9;
+            font-family: 'Public Sans', 'Noto Sans TC', system-ui, sans-serif;
+            background: var(--paper) !important;
+            background-image: none !important;
+            color: var(--ink) !important;
             -webkit-user-select: none;
             user-select: none;
             font-variant-numeric: tabular-nums;
         }
         .glass-panel {
-            background: rgba(15, 25, 42, 0.84);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(148, 163, 184, 0.2);
-            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
+            background: var(--paper) !important;
+            border: 1px solid var(--rule) !important;
+            border-radius: 0 !important;
+            color: var(--ink) !important;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
         }
-        /* Keep light/dark contrast crisp against src/ui-theme.css overrides */
-        html:not(.dark) body {
-            background:
-                radial-gradient(ellipse 70% 45% at 15% 0%, rgba(16, 185, 129, 0.08), transparent 60%),
-                radial-gradient(ellipse 65% 40% at 88% 8%, rgba(245, 158, 11, 0.08), transparent 55%),
-                #eef5f2 !important;
-            color: #162a2c !important;
+        header, footer { border-color: var(--rule) !important; }
+        .eink-btn {
+            background: var(--paper) !important;
+            color: var(--ink) !important;
+            border: 1px solid var(--ink) !important;
+            border-radius: 0 !important;
+            font-weight: 600;
+            box-shadow: none !important;
+            transition: background-color 0.12s ease, color 0.12s ease;
         }
-        html.dark body {
-            background:
-                radial-gradient(ellipse 70% 45% at 15% 0%, rgba(16, 185, 129, 0.1), transparent 55%),
-                radial-gradient(ellipse 65% 40% at 88% 8%, rgba(245, 158, 11, 0.07), transparent 50%),
-                #0b1322 !important;
-            color: #edf6f7 !important;
+        .eink-btn:hover { background: var(--panel) !important; }
+        .eink-btn-primary {
+            background: var(--ink) !important;
+            color: var(--paper) !important;
+            border: 1px solid var(--ink) !important;
+            border-radius: 0 !important;
+            font-weight: 700;
+            box-shadow: none !important;
         }
-        html:not(.dark) .glass-panel {
-            background: rgba(255, 255, 255, 0.94) !important;
-            border-color: rgba(15, 65, 74, 0.16) !important;
-            color: #162a2c !important;
-            box-shadow: 0 6px 20px rgba(15, 45, 50, 0.08) !important;
+        .eink-btn-primary:hover { opacity: 0.86; }
+        .eink-seg {
+            background: var(--stage) !important;
+            border: 1px solid var(--rule) !important;
+            border-radius: 0 !important;
         }
-        html:not(.dark) .text-slate-100, html:not(.dark) .text-slate-200 { color: #142a30 !important; }
-        html:not(.dark) .text-slate-300, html:not(.dark) .text-slate-400 { color: #475e66 !important; }
-        html:not(.dark) .text-emerald-400, html:not(.dark) .text-emerald-300 { color: #047857 !important; }
-        html:not(.dark) .text-amber-400 { color: #b45309 !important; }
-        html:not(.dark) .text-cyan-400 { color: #0e7490 !important; }
-        html:not(.dark) header, html:not(.dark) footer { border-color: rgba(15, 65, 74, 0.16) !important; }
-        html:not(.dark) .bg-slate-900 { background-color: #e6f0ee !important; border-color: #c5d6d4 !important; }
-        html:not(.dark) .bg-slate-900\/60 { background-color: #f1f5f9 !important; border-color: #cbd5e1 !important; color: #334155 !important; }
-        html:not(.dark) .bg-emerald-500\/20 { background-color: #d1fae5 !important; }
-        html:not(.dark) #btnPause { background-color: #cbd5e1 !important; color: #1e293b !important; }
-        html:not(.dark) #eduModal .glass-panel { background: #ffffff !important; color: #1e293b !important; }
-        html.dark .glass-panel {
-            background: rgba(16, 28, 42, 0.88) !important;
-            border-color: rgba(148, 193, 204, 0.2) !important;
-            color: #edf6f7 !important;
+        .eink-seg-btn {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid transparent;
+            border-radius: 0 !important;
+            font-weight: 600;
         }
+        .eink-seg-btn:hover { color: var(--ink); }
+        .eink-seg-btn.is-active {
+            background: var(--ink) !important;
+            color: var(--paper) !important;
+            border-color: var(--ink) !important;
+        }
+        .eink-note {
+            background: var(--stage) !important;
+            border: 1px solid var(--rule) !important;
+            border-left: 3px solid var(--ink) !important;
+            border-radius: 0 !important;
+            color: var(--ink) !important;
+        }
+        .eink-badge {
+            background: var(--panel) !important;
+            color: var(--ink) !important;
+            border: 1px solid var(--rule) !important;
+            border-radius: 0 !important;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+        .eink-muted { color: var(--muted) !important; }
+        .eink-ink { color: var(--ink) !important; }
+        .eink-olive { color: var(--olive) !important; }
+        .eink-ochre { color: var(--ochre) !important; }
+        .eink-pruss { color: var(--pruss) !important; }
+        .eink-rule { border-color: var(--rule) !important; }
         .hud-card {
             position: relative;
-            overflow: hidden;
-            transition: transform 0.18s ease, border-color 0.2s ease;
+            border-top: 2px solid var(--ink) !important;
         }
-        .hud-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 16%;
-            right: 16%;
-            height: 2px;
-            border-radius: 999px;
-            background: currentColor;
-            opacity: 0.35;
-        }
+        .hud-card[data-accent="olive"] { border-top-color: var(--olive) !important; }
+        .hud-card[data-accent="ochre"] { border-top-color: var(--ochre) !important; }
+        .hud-card[data-accent="pruss"] { border-top-color: var(--pruss) !important; }
         input[type="range"] {
             -webkit-appearance: none;
             appearance: none;
-            background: #1e293b !important;
-            height: 6px;
-            border-radius: 999px;
+            background: var(--rule) !important;
+            height: 2px;
+            border-radius: 0 !important;
             outline: none;
             border: none !important;
-        }
-        html:not(.dark) input[type="range"] {
-            background: #cbd5e1 !important;
         }
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 16px;
+            width: 12px;
             height: 16px;
-            border-radius: 50%;
-            background: #10b981;
-            border: 2px solid #ffffff;
-            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.45);
+            border-radius: 0 !important;
+            background: var(--ink);
+            border: 1px solid var(--ink);
+            cursor: pointer;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 12px;
+            height: 16px;
+            border-radius: 0 !important;
+            background: var(--ink);
+            border: 1px solid var(--ink);
             cursor: pointer;
         }
         .habitat-frame {
-            box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.25);
+            background: var(--stage) !important;
+            border: 1px solid var(--ink) !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+        #eduModal {
+            background: rgba(32, 33, 30, 0.56) !important;
+            backdrop-filter: none !important;
+        }
+        #eduModal .glass-panel {
+            border-color: var(--ink) !important;
+        }
+        #eventLogger {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            color: var(--muted) !important;
         }
     </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
@@ -110,17 +167,17 @@
 <body class="w-full min-h-screen lg:h-screen p-4 overflow-y-auto lg:overflow-hidden flex flex-col justify-between gap-3">
 
     <!-- Header -->
-    <header class="w-full flex justify-between items-center border-b border-slate-800 pb-2 shrink-0">
+    <header class="w-full flex justify-between items-center border-b eink-rule pb-2 shrink-0">
         <div>
-            <h1 class="text-xl font-bold text-emerald-400 tracking-wide flex items-center gap-2">
+            <h1 class="text-xl font-bold eink-ink tracking-wide flex items-center gap-2">
                 <span>🦒</span> 長頸鹿與自然選擇
-                <span class="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30">多基因模型</span>
+                <span class="eink-badge text-xs px-2 py-0.5">多基因模型</span>
             </h1>
-            <p class="text-slate-400 text-xs mt-0.5">調整樹高、突變率與選擇模式，追蹤存活、遺傳變異及種羣數目。</p>
+            <p class="eink-muted text-xs mt-0.5">調整樹高、突變率與選擇模式，追蹤存活、遺傳變異及種羣數目。</p>
         </div>
         <div>
-            <button id="eduToggle" class="px-3 py-1.5 text-xs font-medium rounded-lg glass-panel text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/10 transition-all">
-                💡 模型假設
+            <button id="eduToggle" class="eink-btn px-3 py-1.5 text-xs">
+                模型假設
             </button>
         </div>
     </header>
@@ -130,52 +187,52 @@
 
         <!-- Controls (1/4) -->
         <section class="lg:col-span-1 flex flex-col gap-3 h-auto lg:h-full min-h-0">
-            <div class="glass-panel p-4 rounded-xl flex flex-col gap-3 shrink-0">
-                <h2 class="text-sm font-semibold text-slate-200 border-b border-slate-700/50 pb-1.5">⚙️ 模擬控制面板</h2>
+            <div class="glass-panel p-4 flex flex-col gap-3 shrink-0">
+                <h2 class="text-sm font-bold eink-ink border-b eink-rule pb-1.5">模擬控制面板</h2>
                 <div class="grid grid-cols-2 gap-2">
-                    <button id="btnPlay" class="py-2 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-medium text-white text-xs transition-all shadow-sm">▶ 播放模擬</button>
-                    <button id="btnPause" class="py-2 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-medium text-slate-200 text-xs transition-all"><span>⏸</span> 暫停</button>
-                    <button id="btnNext" class="py-2 px-2 rounded-lg bg-blue-600 hover:bg-blue-500 font-medium text-white text-xs transition-all shadow-sm">⏭ 單代更迭</button>
-                    <button id="btnReset" class="py-2 px-2 rounded-lg bg-rose-700 hover:bg-rose-600 font-medium text-white text-xs transition-all shadow-sm">🔄 重置系統</button>
+                    <button id="btnPlay" class="eink-btn-primary py-2 px-2 text-xs">▶ 播放模擬</button>
+                    <button id="btnPause" class="eink-btn py-2 px-2 text-xs"><span>⏸</span> 暫停</button>
+                    <button id="btnNext" class="eink-btn py-2 px-2 text-xs">⏭ 單代更迭</button>
+                    <button id="btnReset" class="eink-btn py-2 px-2 text-xs">↺ 重置系統</button>
                 </div>
                 <div class="flex flex-col gap-1 mt-1">
-                    <label class="text-[12px] font-medium text-slate-400">演化時間流速</label>
-                    <div class="grid grid-cols-4 gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800">
-                        <button class="btnSpeed py-1 text-[12px] rounded font-medium text-slate-400" data-speed="1">1×</button>
-                        <button class="btnSpeed py-1 text-[12px] rounded font-medium text-slate-400" data-speed="2">2×</button>
-                        <button class="btnSpeed py-1 text-[12px] rounded font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" data-speed="5">5×</button>
-                        <button class="btnSpeed py-1 text-[12px] rounded font-medium text-slate-400" data-speed="10">10×</button>
+                    <label class="text-[12px] font-medium eink-muted">演化時間流速</label>
+                    <div class="eink-seg grid grid-cols-4 gap-1 p-1">
+                        <button class="btnSpeed eink-seg-btn py-1 text-[12px]" data-speed="1">1×</button>
+                        <button class="btnSpeed eink-seg-btn py-1 text-[12px]" data-speed="2">2×</button>
+                        <button class="btnSpeed eink-seg-btn is-active py-1 text-[12px]" data-speed="5">5×</button>
+                        <button class="btnSpeed eink-seg-btn py-1 text-[12px]" data-speed="10">10×</button>
                     </div>
                 </div>
             </div>
 
-            <div class="glass-panel p-4 rounded-xl flex flex-col gap-4 flex-1 min-h-0 overflow-y-auto">
-                <h2 class="text-sm font-semibold text-slate-200 border-b border-slate-700/50 pb-1.5">🌴 環境天擇壓力（淘汰基準線）</h2>
+            <div class="glass-panel p-4 flex flex-col gap-4 flex-1 min-h-0 overflow-y-auto">
+                <h2 class="text-sm font-bold eink-ink border-b eink-rule pb-1.5">環境天擇壓力（淘汰基準線）</h2>
                 <div class="flex flex-col gap-2">
                     <div class="flex justify-between items-center">
-                        <span class="text-xs font-medium text-emerald-400">樹冠目標高度</span>
-                        <span id="valSliderA" class="text-xs font-bold text-slate-200">3.5 m</span>
+                        <span class="text-xs font-medium eink-olive">樹冠目標高度</span>
+                        <span id="valSliderA" class="text-xs font-bold eink-ink font-mono">3.5 m</span>
                     </div>
                     <input id="sliderTreeA" type="range" min="3.0" max="7.0" step="0.1" value="3.5" class="w-full">
                     <div class="flex justify-between items-center mt-1">
-                        <span class="text-xs font-medium text-cyan-400">隨機突變率 μ</span>
-                        <span id="valMutation" class="text-xs font-bold text-slate-200">1.0%</span>
+                        <span class="text-xs font-medium eink-pruss">隨機突變率 μ</span>
+                        <span id="valMutation" class="text-xs font-bold eink-ink font-mono">1.0%</span>
                     </div>
                     <input id="sliderMutation" type="range" min="0" max="5" step="0.5" value="1.0" class="w-full">
                     <div class="flex flex-col gap-1 mt-1">
-                        <span class="text-[12px] font-medium text-slate-400">選擇模式</span>
-                        <div class="grid grid-cols-3 gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800">
-                            <button class="btnSel py-1 text-[11px] rounded font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" data-mode="directional">定向</button>
-                            <button class="btnSel py-1 text-[11px] rounded font-medium text-slate-400" data-mode="stabilizing">穩定</button>
-                            <button class="btnSel py-1 text-[11px] rounded font-medium text-slate-400" data-mode="disruptive">分歧</button>
+                        <span class="text-[12px] font-medium eink-muted">選擇模式</span>
+                        <div class="eink-seg grid grid-cols-3 gap-1 p-1">
+                            <button class="btnSel eink-seg-btn is-active py-1 text-[11px]" data-mode="directional">定向</button>
+                            <button class="btnSel eink-seg-btn py-1 text-[11px]" data-mode="stabilizing">穩定</button>
+                            <button class="btnSel eink-seg-btn py-1 text-[11px]" data-mode="disruptive">分歧</button>
                         </div>
                     </div>
-                    <p class="text-[12px] text-slate-400 leading-tight mt-1">
+                    <p class="text-[12px] eink-muted leading-tight mt-1">
                         <label class="cursor-pointer inline-flex items-center gap-1.5"><input type="checkbox" id="fixedN"> 固定 40 隻（至少兩隻存活）</label>
                     </p>
-                    <div id="alleles" class="text-[12px] text-emerald-400 font-semibold">等位基因頻率</div>
-                    <div class="text-[11px] text-slate-300 leading-relaxed p-2.5 rounded-lg bg-slate-900/60 border border-slate-700/50">
-                        <b class="text-amber-400">達爾文（自然選擇）vs 拉馬克（用進廢退）</b><br>
+                    <div id="alleles" class="text-[12px] eink-olive font-bold font-mono">等位基因頻率</div>
+                    <div class="eink-note text-[11px] leading-relaxed p-2.5">
+                        <b class="eink-ochre">達爾文（自然選擇）vs 拉馬克（用進廢退）</b><br>
                         • <b>達爾文</b>：種群原有遺傳變異，較能取食高葉的個體存活繁殖率較高，有利等位基因頻率逐代上升。<br>
                         • <b>拉馬克</b>：誤稱後天伸長頸部會直接遺傳給後代（已證偽）。
                     </div>
@@ -187,53 +244,53 @@
         <section class="lg:col-span-3 flex flex-col gap-3 h-auto lg:h-full min-h-0">
             <!-- HUD Stats -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
-                <div class="glass-panel hud-card p-2.5 rounded-xl text-center text-emerald-400">
-                    <span class="block text-[12px] text-slate-400">當前世代</span>
-                    <span id="statGen" class="text-lg font-bold text-emerald-400">1</span>
+                <div class="glass-panel hud-card p-2.5 text-center" data-accent="olive">
+                    <span class="block text-[12px] eink-muted">當前世代</span>
+                    <span id="statGen" class="text-lg font-bold eink-ink font-mono">1</span>
                 </div>
-                <div class="glass-panel hud-card p-2.5 rounded-xl text-center text-slate-200">
-                    <span class="block text-[12px] text-slate-400">族群數量</span>
-                    <span id="statPop" class="text-lg font-bold text-slate-100">0 隻</span>
+                <div class="glass-panel hud-card p-2.5 text-center">
+                    <span class="block text-[12px] eink-muted">族群數量</span>
+                    <span id="statPop" class="text-lg font-bold eink-ink font-mono">0 隻</span>
                 </div>
-                <div class="glass-panel hud-card p-2.5 rounded-xl text-center text-amber-400">
-                    <span class="block text-[12px] text-slate-400">平均取食高度（總身高）</span>
-                    <span id="statMean" class="text-lg font-bold text-amber-400">0.00 m</span>
+                <div class="glass-panel hud-card p-2.5 text-center" data-accent="ochre">
+                    <span class="block text-[12px] eink-muted">平均取食高度（總身高）</span>
+                    <span id="statMean" class="text-lg font-bold eink-ochre font-mono">0.00 m</span>
                 </div>
-                <div class="glass-panel hud-card p-2.5 rounded-xl text-center text-cyan-400">
-                    <span class="block text-[12px] text-slate-400">取食高度標準差 (m)</span>
-                    <span id="statDev" class="text-lg font-bold text-cyan-400">0.000</span>
+                <div class="glass-panel hud-card p-2.5 text-center" data-accent="pruss">
+                    <span class="block text-[12px] eink-muted">取食高度標準差 (m)</span>
+                    <span id="statDev" class="text-lg font-bold eink-pruss font-mono">0.000</span>
                 </div>
             </div>
 
             <!-- Eco Field (Retina DPR Canvas) -->
-            <div class="glass-panel habitat-frame rounded-2xl overflow-hidden relative flex-1 min-h-[280px] lg:min-h-0">
+            <div class="glass-panel habitat-frame overflow-hidden relative flex-1 min-h-[280px] lg:min-h-0">
                 <canvas id="habitatCanvas" class="w-full h-full absolute inset-0 block"></canvas>
             </div>
         </section>
     </main>
 
     <!-- Charts footer -->
-    <footer class="w-full h-auto lg:h-[184px] shrink-0 grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-slate-800 pt-2 lg:max-h-[184px]">
-        <div class="md:col-span-2 glass-panel p-2.5 rounded-xl grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[200px] lg:h-full">
+    <footer class="w-full h-auto lg:h-[184px] shrink-0 grid grid-cols-1 md:grid-cols-3 gap-4 border-t eink-rule pt-2 lg:max-h-[184px]">
+        <div class="md:col-span-2 glass-panel p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[200px] lg:h-full">
             <div class="relative w-full h-full min-h-[170px] lg:min-h-0"><canvas id="chartDistribution"></canvas></div>
             <div class="relative w-full h-full min-h-[170px] lg:min-h-0"><canvas id="chartHistory"></canvas></div>
         </div>
-        <div class="md:col-span-1 glass-panel p-3 rounded-xl flex flex-col min-h-[140px] max-h-[220px] lg:max-h-none lg:h-full overflow-hidden">
-            <h3 class="text-[12px] font-bold text-slate-400 border-b border-slate-800 pb-1 mb-1">📜 種羣紀錄</h3>
-            <div id="eventLogger" class="flex-1 overflow-y-auto text-[12px] font-mono space-y-1 text-slate-400">
+        <div class="md:col-span-1 glass-panel p-3 flex flex-col min-h-[140px] max-h-[220px] lg:max-h-none lg:h-full overflow-hidden">
+            <h3 class="text-[12px] font-bold eink-ink border-b eink-rule pb-1 mb-1">種羣紀錄</h3>
+            <div id="eventLogger" class="flex-1 overflow-y-auto text-[12px] font-mono space-y-1">
                 <div>[系統初始化] 起始種羣 40 隻。</div>
             </div>
         </div>
     </footer>
 
     <!-- Educational Modal -->
-    <div id="eduModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-6 hidden">
-        <div class="glass-panel p-6 rounded-2xl max-w-2xl text-xs leading-relaxed text-slate-300 flex flex-col gap-3">
-            <h3 class="text-base font-bold text-emerald-400 border-b border-slate-800 pb-2">🧬 變異如何傳到下一代？</h3>
+    <div id="eduModal" class="fixed inset-0 z-50 flex items-center justify-center p-6 hidden">
+        <div class="glass-panel p-6 max-w-2xl text-xs leading-relaxed eink-ink flex flex-col gap-3">
+            <h3 class="text-base font-bold eink-ink border-b eink-rule pb-2">變異如何傳到下一代？</h3>
             <p>以八對獨立遺傳的等位基因模擬「總取食高度（3.0–7.5 m）」此一連續性狀，每個增長等位基因加 0.275 m，另加隨機環境差異。</p>
             <p>定向選擇：高於樹冠目標者存活率 90%，否則 20%；穩定選擇：越接近目標高度存活率越高（90% vs 20%）；分歧選擇：兩端極端高度存活率較高。新一代由兩隻存活親本經配子重組並加上隨機突變率 μ（0–5%）產生。</p>
             <p>注意：個體的後天伸長不會遺傳（拉馬克錯誤），演化的單位是種群的等位基因頻率（達爾文自然選擇）。</p>
-            <button id="eduClose" class="mt-2 bg-slate-800 text-white px-3 py-1.5 rounded-md hover:bg-slate-700 self-end">關閉</button>
+            <button id="eduClose" class="eink-btn-primary mt-2 px-3 py-1.5 self-end">關閉</button>
         </div>
     </div>
 
@@ -380,8 +437,8 @@
 
                 document.querySelectorAll(".btnSpeed").forEach(b => {
                     b.onclick = (e) => {
-                        document.querySelectorAll(".btnSpeed").forEach(x => x.className = "btnSpeed py-1 text-[12px] rounded font-medium text-slate-400");
-                        e.target.className = "btnSpeed py-1 text-[12px] rounded font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+                        document.querySelectorAll(".btnSpeed").forEach(x => x.className = "btnSpeed eink-seg-btn py-1 text-[12px]");
+                        e.target.className = "btnSpeed eink-seg-btn is-active py-1 text-[12px]";
                         this.speed = parseInt(e.target.dataset.speed, 10);
                     };
                 });
@@ -400,8 +457,8 @@
 
                 document.querySelectorAll(".btnSel").forEach(b => {
                     b.onclick = (e) => {
-                        document.querySelectorAll(".btnSel").forEach(x => x.className = "btnSel py-1 text-[11px] rounded font-medium text-slate-400");
-                        e.target.className = "btnSel py-1 text-[11px] rounded font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+                        document.querySelectorAll(".btnSel").forEach(x => x.className = "btnSel eink-seg-btn py-1 text-[11px]");
+                        e.target.className = "btnSel eink-seg-btn is-active py-1 text-[11px]";
                         this.selectionMode = e.target.dataset.mode;
                         this.updateCharts();
                     };
@@ -426,13 +483,13 @@
                 document.getElementById("valMutation").innerText = "1.0%";
                 document.querySelectorAll(".btnSpeed").forEach(x => {
                     x.className = x.dataset.speed === '5'
-                        ? "btnSpeed py-1 text-[12px] rounded font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                        : "btnSpeed py-1 text-[12px] rounded font-medium text-slate-400";
+                        ? "btnSpeed eink-seg-btn is-active py-1 text-[12px]"
+                        : "btnSpeed eink-seg-btn py-1 text-[12px]";
                 });
                 document.querySelectorAll(".btnSel").forEach(x => {
                     x.className = x.dataset.mode === 'directional'
-                        ? "btnSel py-1 text-[11px] rounded font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                        : "btnSel py-1 text-[11px] rounded font-medium text-slate-400";
+                        ? "btnSel eink-seg-btn is-active py-1 text-[11px]"
+                        : "btnSel eink-seg-btn py-1 text-[11px]";
                 });
                 this.pop = [];
                 document.getElementById('fixedN').checked = false;
@@ -533,138 +590,190 @@
                 });
             }
 
-            // === Storybook-Science Bio-PhET Savannah Renderer ===
+            getInkPalette() {
+                const dark = this.isDarkMode();
+                return dark ? {
+                    dark: true,
+                    paper: '#1c1d1a',
+                    stage: '#232420',
+                    panel: '#32332e',
+                    ink: '#f5f3ea',
+                    muted: '#cecdc5',
+                    rule: '#696a63',
+                    hatch: 'rgba(245, 243, 234, 0.14)',
+                    wash1: '#262722',
+                    wash2: '#2e2f29',
+                    wash3: '#3c3d37',
+                    olive: '#7ec49a',
+                    oliveFill: 'rgba(126, 196, 154, 0.28)',
+                    terra: '#e07a6f',
+                    terraFill: 'rgba(224, 122, 111, 0.22)',
+                    ochre: '#deb35b',
+                    ochreFill: 'rgba(222, 179, 91, 0.24)',
+                    pruss: '#7fb2cf',
+                    prussFill: 'rgba(127, 178, 207, 0.18)',
+                    grid: 'rgba(206, 205, 197, 0.2)'
+                } : {
+                    dark: false,
+                    paper: '#f5f3ea',
+                    stage: '#efede3',
+                    panel: '#e6e4da',
+                    ink: '#20211e',
+                    muted: '#555750',
+                    rule: '#bab9b0',
+                    hatch: 'rgba(32, 33, 30, 0.12)',
+                    wash1: '#ece9de',
+                    wash2: '#dedcd0',
+                    wash3: '#cbc8ba',
+                    olive: '#356e4d',
+                    oliveFill: 'rgba(53, 110, 77, 0.24)',
+                    terra: '#b5453a',
+                    terraFill: 'rgba(181, 69, 58, 0.16)',
+                    ochre: '#9a6b16',
+                    ochreFill: 'rgba(154, 107, 22, 0.22)',
+                    pruss: '#2b5c78',
+                    prussFill: 'rgba(43, 92, 120, 0.14)',
+                    grid: 'rgba(32, 33, 30, 0.14)'
+                };
+            }
+
+            // === High-Purity E-Ink Naturalist Sketchbook Savannah ===
             drawHabitat() {
                 const ctx = this.ctx;
                 const W = this.cssW;
                 const H = this.cssH;
-                const dark = this.isDarkMode();
+                const pal = this.getInkPalette();
 
                 // Reset Retina DPR transform cleanly every frame
                 ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-                ctx.clearRect(0, 0, W, H);
+                ctx.fillStyle = pal.paper;
+                ctx.fillRect(0, 0, W, H);
 
                 const stageScale = Math.min(W / SCENE_W, H / SCENE_H);
                 const offsetX = (W - SCENE_W * stageScale) / 2;
                 const offsetY = H - SCENE_H * stageScale;
                 const screenGroundY = offsetY + GROUND_Y * stageScale;
 
-                // 1. Layered golden-hour savannah sky gradient
-                const skyGrad = ctx.createLinearGradient(0, 0, 0, screenGroundY);
-                if (dark) {
-                    skyGrad.addColorStop(0, '#122138');
-                    skyGrad.addColorStop(0.36, '#2e3e5c');
-                    skyGrad.addColorStop(0.68, '#8a5047');
-                    skyGrad.addColorStop(0.88, '#d9823b');
-                    skyGrad.addColorStop(1, '#f4bc63');
-                } else {
-                    skyGrad.addColorStop(0, '#3a7cb0');
-                    skyGrad.addColorStop(0.38, '#7eb4d2');
-                    skyGrad.addColorStop(0.72, '#efc388');
-                    skyGrad.addColorStop(0.9, '#f9d47c');
-                    skyGrad.addColorStop(1, '#fef0b4');
+                // Subtle drafting register grid in sky margin
+                ctx.save();
+                ctx.strokeStyle = pal.hatch;
+                ctx.lineWidth = 0.75;
+                for (let gx = 48; gx < W; gx += 64) {
+                    ctx.beginPath();
+                    ctx.moveTo(gx, 0);
+                    ctx.lineTo(gx, screenGroundY);
+                    ctx.stroke();
                 }
-                ctx.fillStyle = skyGrad;
-                ctx.fillRect(0, 0, W, screenGroundY + 2);
+                for (let gy = 36; gy < screenGroundY; gy += 48) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, gy);
+                    ctx.lineTo(W, gy);
+                    ctx.stroke();
+                }
+                ctx.restore();
 
-                // Warm golden-hour sun & atmospheric halo
-                const sunX = W * 0.8;
-                const sunY = Math.max(46, screenGroundY - 122 * stageScale);
-                const sunHalo = ctx.createRadialGradient(sunX, sunY, 10 * stageScale, sunX, sunY, 165 * stageScale);
-                sunHalo.addColorStop(0, 'rgba(255, 250, 210, 0.92)');
-                sunHalo.addColorStop(0.22, 'rgba(253, 214, 114, 0.48)');
-                sunHalo.addColorStop(0.55, 'rgba(249, 154, 72, 0.16)');
-                sunHalo.addColorStop(1, 'rgba(249, 154, 72, 0)');
-                ctx.fillStyle = sunHalo;
+                // Engraved sun emblem (concentric ink rings + fine rays)
+                const sunX = W * 0.84;
+                const sunY = Math.max(40, screenGroundY - 135 * stageScale);
+                const sunR = 18 * stageScale;
+                ctx.save();
+                ctx.strokeStyle = pal.ochre;
+                ctx.lineWidth = 1.2;
+                ctx.fillStyle = pal.wash1;
                 ctx.beginPath();
-                ctx.arc(sunX, sunY, 165 * stageScale, 0, Math.PI * 2);
+                ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
                 ctx.fill();
-
-                ctx.fillStyle = 'rgba(255, 251, 224, 0.92)';
+                ctx.stroke();
+                ctx.setLineDash([2, 4]);
                 ctx.beginPath();
-                ctx.arc(sunX, sunY, 24 * stageScale, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.arc(sunX, sunY, sunR + 7 * stageScale, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                for (let a = 0; a < 12; a++) {
+                    const ang = (a * Math.PI) / 6 + this.animTime * 0.04;
+                    ctx.beginPath();
+                    ctx.moveTo(sunX + Math.cos(ang) * (sunR + 10 * stageScale), sunY + Math.sin(ang) * (sunR + 10 * stageScale));
+                    ctx.lineTo(sunX + Math.cos(ang) * (sunR + 16 * stageScale), sunY + Math.sin(ang) * (sunR + 16 * stageScale));
+                    ctx.stroke();
+                }
+                ctx.restore();
 
-                // Soft drifting golden clouds
+                // Sketchbook contour clouds
                 const drawCloud = (cx, cy, s) => {
                     ctx.save();
-                    ctx.fillStyle = dark ? 'rgba(253, 212, 158, 0.14)' : 'rgba(255, 251, 235, 0.42)';
+                    ctx.strokeStyle = pal.rule;
+                    ctx.lineWidth = 1;
                     ctx.beginPath();
-                    ctx.ellipse(cx, cy, 52 * s, 12 * s, 0, 0, Math.PI * 2);
-                    ctx.ellipse(cx - 22 * s, cy + 3 * s, 32 * s, 9 * s, 0, 0, Math.PI * 2);
-                    ctx.ellipse(cx + 25 * s, cy + 2 * s, 30 * s, 8 * s, 0, 0, Math.PI * 2);
-                    ctx.fill();
+                    ctx.moveTo(cx - 40 * s, cy + 5 * s);
+                    ctx.quadraticCurveTo(cx - 32 * s, cy - 10 * s, cx - 8 * s, cy - 6 * s);
+                    ctx.quadraticCurveTo(cx + 8 * s, cy - 15 * s, cx + 26 * s, cy - 4 * s);
+                    ctx.quadraticCurveTo(cx + 42 * s, cy - 2 * s, cx + 44 * s, cy + 5 * s);
+                    ctx.lineTo(cx - 40 * s, cy + 5 * s);
+                    ctx.stroke();
                     ctx.restore();
                 };
-                const drift = (this.animTime * 4) % (W + 220);
-                drawCloud(((W * 0.22 + drift * 0.35) % (W + 180)) - 90, screenGroundY * 0.26, stageScale);
-                drawCloud(((W * 0.62 + drift * 0.22) % (W + 180)) - 90, screenGroundY * 0.19, stageScale * 0.85);
+                const drift = (this.animTime * 3) % (W + 220);
+                drawCloud(((W * 0.2 + drift * 0.3) % (W + 180)) - 90, screenGroundY * 0.24, stageScale);
+                drawCloud(((W * 0.6 + drift * 0.18) % (W + 180)) - 90, screenGroundY * 0.18, stageScale * 0.8);
 
-                // 2. Subtle distant savannah hills & warm horizon glow
+                // Distant savannah hills (clean contour ink + soft monochrome wash)
                 ctx.beginPath();
                 ctx.moveTo(0, screenGroundY);
-                ctx.quadraticCurveTo(W * 0.18, screenGroundY - 58 * stageScale, W * 0.38, screenGroundY - 26 * stageScale);
-                ctx.quadraticCurveTo(W * 0.62, screenGroundY - 72 * stageScale, W * 0.84, screenGroundY - 30 * stageScale);
-                ctx.quadraticCurveTo(W * 0.94, screenGroundY - 46 * stageScale, W, screenGroundY - 24 * stageScale);
+                ctx.quadraticCurveTo(W * 0.18, screenGroundY - 56 * stageScale, W * 0.38, screenGroundY - 24 * stageScale);
+                ctx.quadraticCurveTo(W * 0.62, screenGroundY - 70 * stageScale, W * 0.84, screenGroundY - 28 * stageScale);
+                ctx.quadraticCurveTo(W * 0.94, screenGroundY - 44 * stageScale, W, screenGroundY - 22 * stageScale);
                 ctx.lineTo(W, screenGroundY);
                 ctx.closePath();
-                ctx.fillStyle = dark ? 'rgba(65, 52, 62, 0.68)' : 'rgba(150, 126, 108, 0.34)';
+                ctx.fillStyle = pal.wash1;
                 ctx.fill();
+                ctx.strokeStyle = pal.rule;
+                ctx.lineWidth = 1;
+                ctx.stroke();
 
                 ctx.beginPath();
                 ctx.moveTo(0, screenGroundY);
-                ctx.quadraticCurveTo(W * 0.25, screenGroundY - 32 * stageScale, W * 0.52, screenGroundY - 14 * stageScale);
-                ctx.quadraticCurveTo(W * 0.78, screenGroundY - 38 * stageScale, W, screenGroundY - 10 * stageScale);
+                ctx.quadraticCurveTo(W * 0.25, screenGroundY - 30 * stageScale, W * 0.52, screenGroundY - 12 * stageScale);
+                ctx.quadraticCurveTo(W * 0.78, screenGroundY - 36 * stageScale, W, screenGroundY - 9 * stageScale);
                 ctx.lineTo(W, screenGroundY);
                 ctx.closePath();
-                ctx.fillStyle = dark ? 'rgba(66, 68, 43, 0.78)' : 'rgba(130, 146, 76, 0.52)';
+                ctx.fillStyle = pal.wash2;
                 ctx.fill();
+                ctx.strokeStyle = pal.muted;
+                ctx.lineWidth = 1;
+                ctx.stroke();
 
-                // Soft horizon mist
-                const mist = ctx.createLinearGradient(0, screenGroundY - 36 * stageScale, 0, screenGroundY + 4);
-                mist.addColorStop(0, 'rgba(253, 224, 140, 0)');
-                mist.addColorStop(1, dark ? 'rgba(245, 185, 96, 0.22)' : 'rgba(254, 243, 199, 0.45)');
-                ctx.fillStyle = mist;
-                ctx.fillRect(0, screenGroundY - 36 * stageScale, W, 40 * stageScale);
-
-                // 3. Textured grassy savannah ground
-                const groundGrad = ctx.createLinearGradient(0, screenGroundY, 0, H);
-                if (dark) {
-                    groundGrad.addColorStop(0, '#728238');
-                    groundGrad.addColorStop(0.26, '#4d5d28');
-                    groundGrad.addColorStop(0.75, '#2b3818');
-                    groundGrad.addColorStop(1, '#1c2511');
-                } else {
-                    groundGrad.addColorStop(0, '#a4bd55');
-                    groundGrad.addColorStop(0.28, '#77903b');
-                    groundGrad.addColorStop(0.78, '#4f6428');
-                    groundGrad.addColorStop(1, '#3b4c1e');
-                }
-                ctx.fillStyle = groundGrad;
+                // Hatched savannah ground plane
+                ctx.fillStyle = pal.wash2;
                 ctx.fillRect(0, screenGroundY, W, H - screenGroundY);
+                ctx.save();
+                ctx.strokeStyle = pal.hatch;
+                ctx.lineWidth = 1;
+                for (let x = -H; x < W + H; x += 14) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, screenGroundY);
+                    ctx.lineTo(x + 28, H);
+                    ctx.stroke();
+                }
+                ctx.restore();
 
-                // Sunlit horizon grass rim
-                ctx.strokeStyle = dark ? 'rgba(245, 196, 105, 0.42)' : 'rgba(236, 252, 203, 0.65)';
+                // Crisp ink horizon rule
+                ctx.strokeStyle = pal.ink;
                 ctx.lineWidth = 1.6;
                 ctx.beginPath();
                 ctx.moveTo(0, screenGroundY + 0.5);
                 ctx.lineTo(W, screenGroundY + 0.5);
                 ctx.stroke();
 
-                // Procedural swaying savannah grass tufts
+                // Hand-inked savannah grass tufts
                 ctx.save();
                 ctx.lineCap = 'round';
                 for (const tuft of GRASS_TUFTS) {
                     const gx = tuft.rx * W;
                     const gy = screenGroundY + 4 + tuft.yOff * stageScale;
-                    const sway = Math.sin(this.animTime * 1.4 + tuft.rx * 18) * 1.8 * stageScale;
+                    const sway = Math.sin(this.animTime * 1.4 + tuft.rx * 18) * 1.5 * stageScale;
                     const h = tuft.h * stageScale;
-                    ctx.strokeStyle = tuft.shade === 0
-                        ? (dark ? 'rgba(163, 188, 76, 0.55)' : 'rgba(190, 214, 96, 0.72)')
-                        : tuft.shade === 1
-                            ? (dark ? 'rgba(98, 120, 44, 0.6)' : 'rgba(101, 132, 46, 0.65)')
-                            : (dark ? 'rgba(217, 170, 82, 0.35)' : 'rgba(217, 179, 86, 0.5)');
-                    ctx.lineWidth = 1.3 * stageScale;
+                    ctx.strokeStyle = tuft.shade === 0 ? pal.olive : pal.muted;
+                    ctx.lineWidth = 1.1 * stageScale;
                     ctx.beginPath();
                     ctx.moveTo(gx, gy);
                     ctx.quadraticCurveTo(gx + tuft.lean * 0.5 + sway, gy - h * 0.6, gx + tuft.lean + sway, gy - h);
@@ -674,16 +783,21 @@
                 }
                 ctx.restore();
 
-                // Floating sunlit savannah dust motes
-                ctx.save();
+                // Subtle stipple specks
+                ctx.fillStyle = pal.rule;
                 for (const d of SUN_DUST) {
-                    const dx = d.rx * W + Math.sin(this.animTime * 0.7 + d.phase) * 8;
-                    const dy = d.ry * screenGroundY + Math.cos(this.animTime * 0.6 + d.phase) * 5;
-                    ctx.fillStyle = dark ? 'rgba(254, 240, 138, 0.24)' : 'rgba(255, 251, 235, 0.42)';
-                    ctx.beginPath();
-                    ctx.arc(dx, dy, d.r * stageScale, 0, Math.PI * 2);
-                    ctx.fill();
+                    const dx = d.rx * W;
+                    const dy = d.ry * screenGroundY;
+                    ctx.fillRect(dx, dy, 1.5, 1.5);
                 }
+
+                // Plate frame inscription
+                ctx.save();
+                ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+                ctx.fillStyle = pal.muted;
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'top';
+                ctx.fillText(`FIG. 29 · GEN ${this.gen} · N=${this.pop.length}`, W - 12, 10);
                 ctx.restore();
 
                 // === Enter 1000×420 Logical Stage Coordinate System ===
@@ -695,40 +809,44 @@
                 const stageRight = (W - offsetX) / stageScale;
                 const browseY = browseYFor(this.treeH);
 
-                // 4. Selection pressure atmospheric band
-                this.drawSelectionZone(ctx, stageLeft, stageRight, browseY);
+                // 4. Selection pressure zone
+                this.drawSelectionZone(ctx, stageLeft, stageRight, browseY, pal);
 
-                // 5. Layered African Umbrella Acacia Trees
+                // 5. Ink-line Acacia Trees
                 TREE_XS.forEach((tx, idx) => {
-                    this.drawAcaciaTree(ctx, tx, browseY, idx, dark);
+                    this.drawAcaciaTree(ctx, tx, browseY, idx, pal);
                 });
 
-                // 6. Browse-line reference & frosted pill label
-                this.drawBrowseLine(ctx, stageLeft, stageRight, browseY);
+                // 6. Browse-line reference & sharp E-Ink tag
+                this.drawBrowseLine(ctx, stageLeft, stageRight, browseY, pal);
 
-                // 7. Shaded Giraffes (using exact scale(0.7) transform)
+                // 7. Hand-inked Giraffes (exact scale(0.7) transform)
                 this.pop.forEach(g => {
                     if (g.opacity <= 0.01) return;
-                    this.drawGiraffe(ctx, g, browseY);
+                    this.drawGiraffe(ctx, g, browseY, pal);
                 });
 
                 ctx.restore();
             }
 
-            drawSelectionZone(ctx, left, right, browseY) {
+            drawSelectionZone(ctx, left, right, browseY, pal) {
                 ctx.save();
                 if (this.selectionMode === 'directional') {
-                    const bandGrad = ctx.createLinearGradient(0, browseY - 68, 0, browseY);
-                    bandGrad.addColorStop(0, 'rgba(16, 185, 129, 0)');
-                    bandGrad.addColorStop(1, 'rgba(16, 185, 129, 0.14)');
-                    ctx.fillStyle = bandGrad;
-                    ctx.fillRect(left, browseY - 68, right - left, 68);
+                    ctx.fillStyle = pal.oliveFill;
+                    ctx.fillRect(left, browseY - 62, right - left, 62);
+                    ctx.strokeStyle = pal.olive;
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(left, browseY - 62); ctx.lineTo(right, browseY - 62);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
                 } else if (this.selectionMode === 'stabilizing') {
                     const topY = browseYFor(Math.min(7.5, this.treeH + 0.65));
                     const botY = browseYFor(Math.max(3.0, this.treeH - 0.65));
-                    ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+                    ctx.fillStyle = pal.oliveFill;
                     ctx.fillRect(left, topY, right - left, botY - topY);
-                    ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+                    ctx.strokeStyle = pal.olive;
                     ctx.lineWidth = 1;
                     ctx.setLineDash([4, 4]);
                     ctx.beginPath();
@@ -739,9 +857,9 @@
                 } else if (this.selectionMode === 'disruptive') {
                     const hiY = browseYFor(Math.min(7.5, this.treeH + 0.7));
                     const loY = browseYFor(Math.max(3.0, this.treeH - 0.7));
-                    ctx.fillStyle = 'rgba(239, 68, 68, 0.1)';
+                    ctx.fillStyle = pal.terraFill;
                     ctx.fillRect(left, hiY, right - left, loY - hiY);
-                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.48)';
+                    ctx.strokeStyle = pal.terra;
                     ctx.lineWidth = 1;
                     ctx.setLineDash([4, 4]);
                     ctx.beginPath();
@@ -753,100 +871,79 @@
                 ctx.restore();
             }
 
-            drawAcaciaTree(ctx, x, browseY, idx, dark) {
+            drawAcaciaTree(ctx, x, browseY, idx, pal) {
                 ctx.save();
-                const sway = Math.sin(this.animTime * 0.9 + idx * 1.4) * 1.8;
-                const trunkBaseY = GROUND_Y + 4;
+                const sway = Math.sin(this.animTime * 0.9 + idx * 1.4) * 1.4;
+                const trunkBaseY = GROUND_Y + 2;
                 const forkY = browseY + 26;
 
-                // Soft tree ground shadow
-                const sh = ctx.createRadialGradient(x, GROUND_Y + 6, 4, x, GROUND_Y + 6, 56);
-                sh.addColorStop(0, 'rgba(15, 23, 12, 0.42)');
-                sh.addColorStop(1, 'rgba(15, 23, 12, 0)');
-                ctx.fillStyle = sh;
+                // Ground shadow (hatch stroke line)
+                ctx.strokeStyle = pal.muted;
+                ctx.lineWidth = 1;
                 ctx.beginPath();
-                ctx.ellipse(x, GROUND_Y + 6, 56, 11, 0, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.moveTo(x - 42, GROUND_Y + 6);
+                ctx.lineTo(x + 42, GROUND_Y + 6);
+                ctx.stroke();
 
-                // Shaded tapered acacia trunk with root flare
-                const trunkGrad = ctx.createLinearGradient(x - 10, 0, x + 12, 0);
-                trunkGrad.addColorStop(0, '#2a180d');
-                trunkGrad.addColorStop(0.55, '#4c2f1c');
-                trunkGrad.addColorStop(0.85, '#784c2c');
-                trunkGrad.addColorStop(1, '#3d2414');
-
-                ctx.fillStyle = trunkGrad;
+                // Tapered ink trunk
+                ctx.fillStyle = pal.wash3;
+                ctx.strokeStyle = pal.ink;
+                ctx.lineWidth = 1.6;
                 ctx.beginPath();
-                ctx.moveTo(x - 12, trunkBaseY);
-                ctx.quadraticCurveTo(x - 6, trunkBaseY - 18, x - 5, forkY);
-                ctx.lineTo(x + 5, forkY);
-                ctx.quadraticCurveTo(x + 6, trunkBaseY - 18, x + 13, trunkBaseY);
+                ctx.moveTo(x - 11, trunkBaseY);
+                ctx.quadraticCurveTo(x - 5, trunkBaseY - 18, x - 4, forkY);
+                ctx.lineTo(x + 4, forkY);
+                ctx.quadraticCurveTo(x + 5, trunkBaseY - 18, x + 12, trunkBaseY);
                 ctx.closePath();
                 ctx.fill();
+                ctx.stroke();
 
-                // Spreading V-shaped acacia canopy branches
-                ctx.strokeStyle = '#4a2d1a';
+                // Spreading V-shaped ink branches
+                ctx.strokeStyle = pal.ink;
                 ctx.lineCap = 'round';
                 const branches = [
-                    { dx: -44, dy: -22, w: 4.5 },
-                    { dx: -18, dy: -28, w: 4.2 },
-                    { dx: 16, dy: -29, w: 4.2 },
-                    { dx: 46, dy: -21, w: 4.5 }
+                    { dx: -44, w: 3.0 }, { dx: -18, w: 2.6 },
+                    { dx: 16, w: 2.6 }, { dx: 46, w: 3.0 }
                 ];
                 for (const br of branches) {
                     ctx.lineWidth = br.w;
                     ctx.beginPath();
-                    ctx.moveTo(x, forkY + 4);
+                    ctx.moveTo(x, forkY + 3);
                     ctx.quadraticCurveTo(x + br.dx * 0.45, forkY - 8, x + br.dx + sway * 0.4, browseY - 8);
                     ctx.stroke();
                 }
 
-                // Rich layered umbrella acacia canopy (lower browse edge aligned with browseY)
+                // Umbrella acacia crown (botanical plate olive wash + ink outline + hatch)
                 const cx = x + sway;
                 const cy = browseY - 16;
-
-                // Layer 1: Deep underside foliage shadow
-                ctx.fillStyle = dark ? '#0d3b2a' : '#14532d';
-                const underClusters = [
-                    [-48, 4, 28, 12], [-20, 7, 32, 13], [14, 7, 34, 13], [46, 4, 28, 12]
+                const clusters = [
+                    [-54, -2, 26, 12], [-26, -8, 34, 15], [4, -12, 38, 16], [34, -7, 32, 14], [56, -1, 24, 11]
                 ];
-                for (const [dx, dy, rx, ry] of underClusters) {
-                    ctx.beginPath();
-                    ctx.ellipse(cx + dx, cy + dy, rx, ry, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                }
 
-                // Layer 2: Mid lush acacia emerald clusters
-                const midGrad = ctx.createLinearGradient(cx, cy - 28, cx, cy + 14);
-                midGrad.addColorStop(0, dark ? '#22864b' : '#22a154');
-                midGrad.addColorStop(1, dark ? '#115737' : '#15743c');
-                ctx.fillStyle = midGrad;
-                const midClusters = [
-                    [-54, -2, 26, 13], [-26, -8, 34, 16], [4, -12, 38, 17], [34, -7, 32, 15], [56, -1, 24, 12]
-                ];
-                for (const [dx, dy, rx, ry] of midClusters) {
-                    ctx.beginPath();
-                    ctx.ellipse(cx + dx, cy + dy, rx, ry, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                // Layer 3: Sun-kissed golden-lime top leaf crowns
-                const crownGrad = ctx.createLinearGradient(cx, cy - 30, cx, cy - 6);
-                crownGrad.addColorStop(0, dark ? '#a3e635' : '#bef264');
-                crownGrad.addColorStop(1, dark ? '#4d7c0f' : '#65a30d');
-                ctx.fillStyle = crownGrad;
-                const topClusters = [
-                    [-34, -14, 22, 9], [0, -19, 30, 11], [34, -14, 24, 9], [52, -8, 16, 7]
-                ];
-                for (const [dx, dy, rx, ry] of topClusters) {
-                    ctx.beginPath();
-                    ctx.ellipse(cx + dx, cy + dy, rx, ry, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                // Subtle local amber browse guide under each tree
-                ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+                ctx.fillStyle = pal.oliveFill;
+                ctx.strokeStyle = pal.ink;
                 ctx.lineWidth = 1.4;
+                for (const [dx, dy, rx, ry] of clusters) {
+                    ctx.beginPath();
+                    ctx.ellipse(cx + dx, cy + dy, rx, ry, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+                // Engraved foliage cross-hatch strokes inside canopy
+                ctx.save();
+                ctx.strokeStyle = pal.olive;
+                ctx.lineWidth = 0.85;
+                for (let hx = -64; hx <= 64; hx += 10) {
+                    ctx.beginPath();
+                    ctx.moveTo(cx + hx, cy - 12);
+                    ctx.lineTo(cx + hx - 6, cy + 4);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // Browse guide under each tree
+                ctx.strokeStyle = pal.ochre;
+                ctx.lineWidth = 1.2;
                 ctx.setLineDash([3, 3]);
                 ctx.beginPath();
                 ctx.moveTo(x - 58, browseY);
@@ -856,11 +953,11 @@
                 ctx.restore();
             }
 
-            drawBrowseLine(ctx, left, right, browseY) {
+            drawBrowseLine(ctx, left, right, browseY, pal) {
                 ctx.save();
-                ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+                ctx.strokeStyle = pal.ink;
                 ctx.lineWidth = 1.25;
-                ctx.setLineDash([7, 6]);
+                ctx.setLineDash([7, 5]);
                 ctx.beginPath();
                 ctx.moveTo(left, browseY);
                 ctx.lineTo(right, browseY);
@@ -873,105 +970,87 @@
                     disruptive: '分歧選擇：兩端優勢'
                 }[this.selectionMode];
                 const label = `取食基準線 ${this.treeH.toFixed(1)} m（${modeLabel}）`;
-                ctx.font = '700 12.5px "Noto Sans TC", sans-serif';
+                ctx.font = '700 12px "Public Sans", "Noto Sans TC", sans-serif';
                 const tw = ctx.measureText(label).width;
                 const lx = Math.max(left + 12, 12);
-                const ly = Math.max(16, browseY - 26);
+                const ly = Math.max(12, browseY - 26);
 
-                ctx.beginPath();
-                ctx.roundRect(lx, ly, tw + 20, 22, 11);
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.76)';
-                ctx.fill();
-                ctx.strokeStyle = 'rgba(251, 191, 36, 0.7)';
-                ctx.lineWidth = 1.1;
-                ctx.stroke();
+                ctx.fillStyle = pal.paper;
+                ctx.fillRect(lx, ly, tw + 18, 22);
+                ctx.strokeStyle = pal.ink;
+                ctx.lineWidth = 1.2;
+                ctx.strokeRect(lx, ly, tw + 18, 22);
 
-                ctx.fillStyle = '#fde68a';
+                ctx.fillStyle = pal.ink;
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(label, lx + 10, ly + 11.5);
+                ctx.fillText(label, lx + 9, ly + 11);
                 ctx.restore();
             }
 
-            drawGiraffe(ctx, g, browseY) {
+            drawGiraffe(ctx, g, browseY, pal) {
                 const px = heightToNeckPx(g.neck);
                 const dir = g.vx >= 0 ? 1 : -1;
                 const favored = this.isFavoredHeight(g.neck);
-                const stride = Math.sin(this.animTime * 4.5 + g.phase) * 4.2;
+                const stride = Math.sin(this.animTime * 4.5 + g.phase) * 4.0;
                 const nearTree = TREE_XS.some(tx => Math.abs(g.x - tx) < 64);
                 const isFeeding = favored && nearTree;
 
                 ctx.save();
-                ctx.globalAlpha = g.opacity * (favored ? 1 : 0.8);
+                ctx.globalAlpha = g.opacity * (favored ? 1 : 0.72);
                 ctx.translate(g.x, g.y);
                 ctx.scale(dir * 0.7, 0.7);
 
-                // Soft ground shadow beneath hooves
-                ctx.fillStyle = 'rgba(15, 23, 12, 0.28)';
+                // Minimal ink shadow line under hooves
+                ctx.strokeStyle = pal.muted;
+                ctx.lineWidth = 1.4;
                 ctx.beginPath();
-                ctx.ellipse(0, 56, 30, 5.5, 0, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.moveTo(-26, 56);
+                ctx.lineTo(26, 56);
+                ctx.stroke();
 
-                // Back legs (darker warm ochre for 3D depth)
                 const drawLeg = (xTop, xShift, color) => {
                     ctx.strokeStyle = color;
-                    ctx.lineWidth = 4.6;
-                    ctx.lineCap = 'round';
+                    ctx.lineWidth = 4.0;
+                    ctx.lineCap = 'square';
                     ctx.beginPath();
                     ctx.moveTo(xTop, 16);
                     ctx.lineTo(xTop + xShift * 0.5, 36);
                     ctx.lineTo(xTop + xShift, 54);
                     ctx.stroke();
-                    // Hoof
-                    ctx.fillStyle = '#3b1d08';
-                    ctx.beginPath();
-                    ctx.roundRect(xTop + xShift - 3, 52, 6, 4.5, 1.5);
-                    ctx.fill();
+                    ctx.fillStyle = pal.ink;
+                    ctx.fillRect(xTop + xShift - 3, 52, 6, 4);
                 };
-                drawLeg(-15, -stride, '#b45309');
-                drawLeg(12, stride, '#b45309');
+                drawLeg(-15, -stride, pal.muted);
+                drawLeg(12, stride, pal.muted);
 
-                // Tail with dark brush tuft
-                const tailWag = Math.sin(this.animTime * 3 + g.phase) * 2.5;
-                ctx.strokeStyle = '#c26a0c';
-                ctx.lineWidth = 2.6;
-                ctx.lineCap = 'round';
+                // Tail
+                const tailWag = Math.sin(this.animTime * 3 + g.phase) * 2.2;
+                ctx.strokeStyle = pal.ink;
+                ctx.lineWidth = 2.0;
                 ctx.beginPath();
                 ctx.moveTo(-26, 6);
                 ctx.quadraticCurveTo(-36, 17, -33 + tailWag, 29);
                 ctx.stroke();
-                ctx.fillStyle = '#451a03';
+                ctx.fillStyle = pal.ink;
                 ctx.beginPath();
-                ctx.ellipse(-33 + tailWag, 31, 3, 5, 0.25, 0, Math.PI * 2);
+                ctx.ellipse(-33 + tailWag, 31, 2.6, 4.5, 0.2, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Front legs
-                drawLeg(-20, stride, '#e08b12');
-                drawLeg(18, -stride, '#e08b12');
+                drawLeg(-20, stride, pal.ink);
+                drawLeg(18, -stride, pal.ink);
 
-                // Warm 3D fur gradient for torso & neck
-                const furGrad = ctx.createLinearGradient(-24, -px * 0.4, 24, 24);
-                if (favored) {
-                    furGrad.addColorStop(0, '#fde047');
-                    furGrad.addColorStop(0.45, '#f59e0b');
-                    furGrad.addColorStop(1, '#b45309');
-                } else {
-                    furGrad.addColorStop(0, '#fcd34d');
-                    furGrad.addColorStop(0.5, '#d97706');
-                    furGrad.addColorStop(1, '#92400e');
-                }
-
-                // Short dark mane bristles along back edge of neck
-                ctx.strokeStyle = '#5c2808';
-                ctx.lineWidth = 2.6;
-                ctx.setLineDash([2.5, 3.2]);
+                // Mane bristle ticks along neck back
+                ctx.strokeStyle = pal.ink;
+                ctx.lineWidth = 2.2;
+                ctx.setLineDash([2.2, 3.0]);
                 ctx.beginPath();
                 ctx.moveTo(1, -2);
                 ctx.lineTo(7, -px + 2);
                 ctx.stroke();
                 ctx.setLineDash([]);
 
-                // Sculpted torso + tapered neck path (clipped for coat spots)
+                // Torso + neck engraving silhouette
                 const traceBodyAndNeck = () => {
                     ctx.beginPath();
                     ctx.ellipse(0, 5, 28, 16.5, -0.08, 0, Math.PI * 2);
@@ -982,122 +1061,110 @@
                     ctx.closePath();
                 };
 
-                ctx.fillStyle = furGrad;
+                ctx.fillStyle = favored ? pal.ochreFill : pal.wash2;
+                ctx.strokeStyle = pal.ink;
+                ctx.lineWidth = 2.0;
                 traceBodyAndNeck();
                 ctx.fill();
+                ctx.stroke();
 
-                // Crisp reticulated giraffe coat spots (clipped inside silhouette)
+                // Reticulated ink coat spots / hatching (clipped inside silhouette)
                 ctx.save();
                 traceBodyAndNeck();
                 ctx.clip();
-                ctx.fillStyle = 'rgba(120, 48, 14, 0.8)';
-
+                ctx.fillStyle = favored ? pal.ochre : pal.muted;
                 const bodySpots = [
-                    [-16, 2, 5.2, 4], [-5, -3, 5.8, 4.6], [6, 3, 5, 4.2],
-                    [-10, 10, 4.4, 3.4], [14, 7, 4, 3.2], [2, 11, 4.2, 3.2]
+                    [-16, 2, 5.0, 3.8], [-5, -3, 5.6, 4.4], [6, 3, 4.8, 4.0],
+                    [-10, 10, 4.2, 3.2], [14, 7, 3.8, 3.0], [2, 11, 4.0, 3.0]
                 ];
                 for (const [sx, sy, rx, ry] of bodySpots) {
                     ctx.beginPath();
                     ctx.ellipse(sx, sy, rx, ry, 0.3, 0, Math.PI * 2);
                     ctx.fill();
                 }
-
                 const neckSpotCount = Math.max(3, Math.floor(px / 18));
                 for (let i = 1; i <= neckSpotCount; i++) {
                     const t = i / (neckSpotCount + 0.7);
                     const nx = 7.5 + t * 5.2 + (i % 2 === 0 ? 2.2 : -1.8);
                     const ny = -px * t;
                     ctx.beginPath();
-                    ctx.ellipse(nx, ny, 3.2, 4.2, 0.12, 0, Math.PI * 2);
+                    ctx.ellipse(nx, ny, 3.0, 4.0, 0.12, 0, Math.PI * 2);
                     ctx.fill();
                 }
-
-                // Sunlit cream belly highlight
-                ctx.fillStyle = 'rgba(254, 249, 195, 0.35)';
-                ctx.beginPath();
-                ctx.ellipse(-2, 17, 18, 5, 0, 0, Math.PI * 2);
-                ctx.fill();
                 ctx.restore();
 
-                // Head group anchored at EXACT (18, -px) to match browseY
+                // Head anchored at EXACT (18, -px) to match browseY
                 ctx.save();
                 ctx.translate(18, -px);
 
-                // Ear
-                ctx.fillStyle = '#d97706';
+                ctx.fillStyle = pal.wash1;
+                ctx.strokeStyle = pal.ink;
+                ctx.lineWidth = 1.6;
                 ctx.beginPath();
                 ctx.moveTo(0, -7);
                 ctx.lineTo(-6, -15);
                 ctx.lineTo(3, -10);
                 ctx.closePath();
                 ctx.fill();
+                ctx.stroke();
 
-                // Two ossicones (furred horns with dark tuft tips)
-                ctx.strokeStyle = '#d97706';
-                ctx.lineWidth = 2.2;
-                ctx.lineCap = 'round';
                 ctx.beginPath();
                 ctx.moveTo(2, -8); ctx.lineTo(2, -16);
                 ctx.moveTo(5.5, -8); ctx.lineTo(7, -15.5);
                 ctx.stroke();
-                ctx.fillStyle = '#451a03';
+                ctx.fillStyle = pal.ink;
                 ctx.beginPath();
                 ctx.arc(2, -16.5, 1.8, 0, Math.PI * 2);
                 ctx.arc(7, -16, 1.8, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Head & pale snout
-                const headGrad = ctx.createLinearGradient(-4, -10, 18, 2);
-                headGrad.addColorStop(0, '#f59e0b');
-                headGrad.addColorStop(0.7, '#fbbf24');
-                headGrad.addColorStop(1, '#fef3c7');
-                ctx.fillStyle = headGrad;
+                ctx.fillStyle = favored ? pal.ochreFill : pal.wash2;
+                ctx.strokeStyle = pal.ink;
+                ctx.lineWidth = 1.8;
                 ctx.beginPath();
                 ctx.ellipse(6.5, -3.5, 11.5, 6.2, 0.1, 0, Math.PI * 2);
                 ctx.fill();
+                ctx.stroke();
 
-                // Expressive dark eye with white specular catchlight
-                ctx.fillStyle = '#1c1917';
+                ctx.fillStyle = pal.ink;
                 ctx.beginPath();
-                ctx.arc(7.5, -5.2, 1.85, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#ffffff';
-                ctx.beginPath();
-                ctx.arc(8.1, -5.8, 0.65, 0, Math.PI * 2);
+                ctx.arc(7.5, -5.2, 1.8, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Feeding / survival cue
+                // Feeding / unfavored geometric marker
                 if (isFeeding) {
-                    const pulse = 0.55 + 0.35 * Math.sin(this.animTime * 5 + g.phase);
-                    ctx.fillStyle = `rgba(134, 239, 172, ${pulse})`;
-                    ctx.beginPath();
-                    ctx.arc(18, -2 - Math.sin(this.animTime * 4 + g.phase) * 2.5, 2.6, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = `rgba(254, 240, 138, ${pulse * 0.85})`;
-                    ctx.beginPath();
-                    ctx.arc(22, -6 + Math.cos(this.animTime * 4 + g.phase) * 2, 1.8, 0, Math.PI * 2);
-                    ctx.fill();
+                    ctx.fillStyle = pal.olive;
+                    ctx.fillRect(16, -6, 5, 5);
                 } else if (!favored) {
-                    ctx.fillStyle = 'rgba(248, 113, 113, 0.72)';
+                    ctx.strokeStyle = pal.terra;
+                    ctx.lineWidth = 1.8;
                     ctx.beginPath();
-                    ctx.arc(5, -23, 2.6, 0, Math.PI * 2);
-                    ctx.fill();
+                    ctx.moveTo(2, -26); ctx.lineTo(8, -20);
+                    ctx.moveTo(8, -26); ctx.lineTo(2, -20);
+                    ctx.stroke();
                 }
 
                 ctx.restore();
                 ctx.restore();
             }
 
-            // === Population Distribution & History Charts ===
+            // === Population Distribution & History Charts (E-Ink Paper) ===
             getChartColors() {
-                const dark = this.isDarkMode();
+                const pal = this.getInkPalette();
                 return {
-                    title: dark ? '#cbd5e1' : '#334155',
-                    grid: dark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 45, 55, 0.1)',
-                    tick: dark ? '#94a3b8' : '#475569',
-                    meanText: dark ? '#fde68a' : '#92400e',
-                    meanBg: dark ? 'rgba(120, 53, 15, 0.86)' : 'rgba(254, 243, 199, 0.94)',
-                    targetLine: dark ? '#fbbf24' : '#d97706'
+                    title: pal.ink,
+                    grid: pal.grid,
+                    tick: pal.muted,
+                    meanText: pal.ink,
+                    meanBg: pal.paper,
+                    meanLine: pal.ochre,
+                    targetLine: pal.terra,
+                    sdBand: pal.prussFill,
+                    sdLine: pal.pruss,
+                    barFavFill: pal.oliveFill,
+                    barFavStroke: pal.olive,
+                    barUnfavFill: pal.wash2,
+                    barUnfavStroke: pal.muted
                 };
             }
 
@@ -1110,8 +1177,11 @@
                     chart.options.scales.x.ticks.color = c.tick;
                     chart.options.scales.y.grid.color = c.grid;
                     chart.options.scales.y.ticks.color = c.tick;
-                    chart.update('none');
                 }
+                this.chartHist.data.datasets[0].borderColor = c.meanLine;
+                this.chartHist.data.datasets[1].borderColor = c.sdLine;
+                this.chartDist.update('none');
+                this.chartHist.update('none');
             }
 
             initCharts() {
@@ -1125,11 +1195,11 @@
                     devicePixelRatio: dpr,
                     plugins: {
                         legend: { display: false },
-                        title: { display: true, text: title, color: c.title, font: { size: 11, weight: '700' }, padding: { bottom: 6 } }
+                        title: { display: true, text: title, color: c.title, font: { family: 'ui-monospace, monospace', size: 11, weight: '700' }, padding: { bottom: 6 } }
                     },
                     scales: {
-                        x: { grid: { color: c.grid }, ticks: { color: c.tick, font: { size: 9 } } },
-                        y: { beginAtZero: true, grid: { color: c.grid }, ticks: { color: c.tick, font: { size: 9 } } }
+                        x: { grid: { color: c.grid }, ticks: { color: c.tick, font: { family: 'ui-monospace, monospace', size: 9 } } },
+                        y: { beginAtZero: true, grid: { color: c.grid }, ticks: { color: c.tick, font: { family: 'ui-monospace, monospace', size: 9 } } }
                     }
                 });
 
@@ -1161,13 +1231,11 @@
                         const treeX = valToX(sim.treeH);
 
                         ctx.save();
-                        // Shaded ±1 SD region
-                        ctx.fillStyle = 'rgba(6, 182, 212, 0.14)';
+                        ctx.fillStyle = col.sdBand;
                         ctx.fillRect(sdLeft, chartArea.top, Math.max(2, sdRight - sdLeft), chartArea.bottom - chartArea.top);
 
-                        // ±1 SD bracket bar near top
-                        ctx.strokeStyle = 'rgba(34, 211, 238, 0.75)';
-                        ctx.lineWidth = 1.5;
+                        ctx.strokeStyle = col.sdLine;
+                        ctx.lineWidth = 1.4;
                         const by = chartArea.top + 8;
                         ctx.beginPath();
                         ctx.moveTo(sdLeft, by - 3); ctx.lineTo(sdLeft, by + 3);
@@ -1175,9 +1243,8 @@
                         ctx.moveTo(sdRight, by - 3); ctx.lineTo(sdRight, by + 3);
                         ctx.stroke();
 
-                        // Target tree browse-height marker
                         ctx.strokeStyle = col.targetLine;
-                        ctx.lineWidth = 1.5;
+                        ctx.lineWidth = 1.4;
                         ctx.setLineDash([3, 3]);
                         ctx.beginPath();
                         ctx.moveTo(treeX, chartArea.top);
@@ -1185,26 +1252,22 @@
                         ctx.stroke();
                         ctx.setLineDash([]);
 
-                        // Mean dashed vertical indicator (starts below mean pill)
-                        ctx.strokeStyle = '#f59e0b';
+                        ctx.strokeStyle = col.meanLine;
                         ctx.lineWidth = 2;
                         ctx.beginPath();
                         ctx.moveTo(meanX, chartArea.top + 32);
                         ctx.lineTo(meanX, chartArea.bottom);
                         ctx.stroke();
 
-                        // Mean pill badge positioned cleanly below ±1 SD bracket
                         const badge = `均值 ${sim.currentMean.toFixed(2)}m`;
-                        ctx.font = '700 9.5px "Noto Sans TC", sans-serif';
+                        ctx.font = '700 9.5px ui-monospace, monospace';
                         const bw = ctx.measureText(badge).width + 10;
                         const bx = Math.max(chartArea.left + 2, Math.min(chartArea.right - bw - 2, meanX - bw / 2));
                         ctx.fillStyle = col.meanBg;
-                        ctx.strokeStyle = '#f59e0b';
+                        ctx.fillRect(bx, chartArea.top + 16, bw, 15);
+                        ctx.strokeStyle = col.meanLine;
                         ctx.lineWidth = 1;
-                        ctx.beginPath();
-                        ctx.roundRect(bx, chartArea.top + 16, bw, 15, 7);
-                        ctx.fill();
-                        ctx.stroke();
+                        ctx.strokeRect(bx, chartArea.top + 16, bw, 15);
                         ctx.fillStyle = col.meanText;
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'middle';
@@ -1221,31 +1284,21 @@
                         datasets: [{
                             data: [],
                             backgroundColor: (context) => {
-                                const chart = context.chart;
-                                const { ctx, chartArea } = chart;
+                                const col = sim.getChartColors();
                                 const binCenter = 3.0 + (context.dataIndex + 0.5) * 0.3;
-                                const favored = sim.isFavoredHeight(binCenter);
-                                if (!chartArea) return favored ? 'rgba(16, 185, 129, 0.72)' : 'rgba(148, 163, 184, 0.45)';
-                                const grad = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-                                if (favored) {
-                                    grad.addColorStop(0, 'rgba(52, 211, 153, 0.92)');
-                                    grad.addColorStop(1, 'rgba(5, 150, 105, 0.35)');
-                                } else {
-                                    grad.addColorStop(0, 'rgba(251, 146, 60, 0.72)');
-                                    grad.addColorStop(1, 'rgba(148, 163, 184, 0.25)');
-                                }
-                                return grad;
+                                return sim.isFavoredHeight(binCenter) ? col.barFavFill : col.barUnfavFill;
                             },
                             borderColor: (context) => {
+                                const col = sim.getChartColors();
                                 const binCenter = 3.0 + (context.dataIndex + 0.5) * 0.3;
-                                return sim.isFavoredHeight(binCenter) ? '#10b981' : '#f59e0b';
+                                return sim.isFavoredHeight(binCenter) ? col.barFavStroke : col.barUnfavStroke;
                             },
                             borderWidth: 1.2,
-                            borderRadius: 5,
-                            barPercentage: 0.88
+                            borderRadius: 0,
+                            barPercentage: 0.9
                         }]
                     },
-                    options: baseOpt('當前基因庫：取食高度（總身高）分佈與均值 / ±SD'),
+                    options: baseOpt('取食高度（總身高）分佈與均值 / ±SD'),
                     plugins: [distOverlayPlugin]
                 });
 
@@ -1258,32 +1311,25 @@
                             {
                                 label: '平均取食高度',
                                 data: this.history.mean,
-                                borderColor: '#f59e0b',
-                                backgroundColor: (context) => {
-                                    const { ctx, chartArea } = context.chart;
-                                    if (!chartArea) return 'rgba(245, 158, 11, 0.16)';
-                                    const g = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-                                    g.addColorStop(0, 'rgba(245, 158, 11, 0.32)');
-                                    g.addColorStop(1, 'rgba(245, 158, 11, 0.02)');
-                                    return g;
-                                },
-                                fill: true,
+                                borderColor: c.meanLine,
+                                backgroundColor: 'transparent',
+                                fill: false,
                                 borderWidth: 2,
-                                tension: 0.25,
+                                tension: 0.2,
                                 pointRadius: 0
                             },
                             {
                                 label: '標準差',
                                 data: this.history.dev,
-                                borderColor: '#06b6d4',
-                                borderWidth: 1.5,
-                                borderDash: [3, 3],
-                                tension: 0.25,
+                                borderColor: c.sdLine,
+                                borderWidth: 1.6,
+                                borderDash: [5, 4],
+                                tension: 0.2,
                                 pointRadius: 0
                             }
                         ]
                     },
-                    options: baseOpt('世代趨勢：平均取食高度 (黃) 與標準差 (藍)')
+                    options: baseOpt('世代趨勢：實線均值 · 虛線標準差')
                 });
                 this.updateCharts();
             }

@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const skinLayerFill = document.getElementById('skin-layer-fill');
     const skinPatternFill = document.getElementById('skin-pattern-fill');
     const tissueBg = document.getElementById('tissue-bg');
+    const tissueHatch = document.getElementById('tissue-hatch');
     const tissueCells = document.getElementById('tissue-cells');
     const vesselWallTop = document.getElementById('vessel-wall-top');
     const vesselWallBottom = document.getElementById('vessel-wall-bottom');
@@ -69,15 +70,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const ry = r * (i % 2 === 0 ? 0.93 : 1.04);
             g.appendChild(mkSvg('ellipse', {
                 rx: rx.toFixed(1), ry: ry.toFixed(1),
-                fill: 'url(#cellCytoGrad)', stroke: 'rgba(180,83,9,0.34)', 'stroke-width': '1'
+                fill: 'var(--viz-cell-fill)', stroke: 'var(--viz-ink)', 'stroke-width': '0.9', opacity: '0.85'
             }));
-            g.appendChild(mkSvg('ellipse', {
-                cx: (-r * 0.24).toFixed(1), cy: (-r * 0.26).toFixed(1),
-                rx: (r * 0.34).toFixed(1), ry: (r * 0.2).toFixed(1),
-                fill: 'rgba(255,255,255,0.42)'
+            g.appendChild(mkSvg('line', {
+                x1: (-rx * 0.65).toFixed(1), y1: (-ry * 0.3).toFixed(1),
+                x2: (-rx * 0.25).toFixed(1), y2: (-ry * 0.65).toFixed(1),
+                stroke: 'var(--viz-fiber)', 'stroke-width': '0.65'
             }));
-            g.appendChild(mkSvg('circle', { r: (r * 0.36).toFixed(1), fill: 'url(#cellNucGrad)' }));
-            g.appendChild(mkSvg('circle', { cx: (-r * 0.1).toFixed(1), cy: (-r * 0.1).toFixed(1), r: (r * 0.11).toFixed(1), fill: 'rgba(255,251,235,0.68)' }));
+            g.appendChild(mkSvg('circle', { r: (r * 0.34).toFixed(1), fill: 'var(--viz-cell-nuc)', stroke: 'var(--viz-ink)', 'stroke-width': '0.75' }));
+            g.appendChild(mkSvg('circle', { cx: (-r * 0.08).toFixed(1), cy: (-r * 0.08).toFixed(1), r: (r * 0.09).toFixed(1), fill: 'var(--viz-ink)', opacity: '0.55' }));
             tissueCells.appendChild(g);
         });
     }
@@ -87,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const sources = [[326, 212], [478, 222]];
         for (let i = 0; i < 16; i++) {
             const [sx, sy] = sources[i % 2];
-            const el = mkSvg('circle', { r: (2 + (i % 3) * 0.7).toFixed(1), fill: i % 2 === 0 ? '#f0abfc' : '#fda4af', opacity: '0' });
+            const el = mkSvg('circle', { r: (1.8 + (i % 3) * 0.6).toFixed(1), fill: i % 2 === 0 ? 'var(--viz-red)' : 'var(--viz-ink)', opacity: '0' });
             histGranulesGroup.appendChild(el);
             histGranules.push({
                 el, sx, sy,
@@ -109,20 +110,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const r = type === 'rbc' ? 4.8 + Math.random() * 1.6 : type === 'wbc' ? 7 + Math.random() * 1.5 : 2.6;
         let bodyEl = null;
         if (type === 'rbc') {
-            bodyEl = mkSvg('ellipse', { rx: (r * 1.32).toFixed(1), ry: (r * 0.85).toFixed(1), fill: 'url(#rbcInflamGrad)', stroke: '#7f1d1d', 'stroke-width': '0.6' });
-            const dimple = mkSvg('ellipse', { rx: (r * 0.55).toFixed(1), ry: (r * 0.3).toFixed(1), fill: 'rgba(127,29,29,0.45)' });
-            const spec = mkSvg('path', { d: `M${(-r * 0.65).toFixed(1)},${(-r * 0.36).toFixed(1)} Q0,${(-r * 0.72).toFixed(1)} ${(r * 0.65).toFixed(1)},${(-r * 0.36).toFixed(1)}`, fill: 'none', stroke: 'rgba(255,241,242,0.72)', 'stroke-width': '0.9', 'stroke-linecap': 'round' });
-            g.append(bodyEl, dimple, spec);
+            bodyEl = mkSvg('ellipse', { rx: (r * 1.32).toFixed(1), ry: (r * 0.85).toFixed(1), fill: 'var(--viz-red)', stroke: 'var(--viz-ink)', 'stroke-width': '0.85' });
+            const dimple = mkSvg('ellipse', { rx: (r * 0.56).toFixed(1), ry: (r * 0.28).toFixed(1), fill: 'none', stroke: 'var(--viz-ink)', 'stroke-width': '0.7', opacity: '0.55' });
+            g.append(bodyEl, dimple);
         } else if (type === 'wbc') {
-            bodyEl = mkSvg('circle', { r: r.toFixed(1), fill: 'url(#wbcBodyGrad)', stroke: '#0284c7', 'stroke-width': '1.2' });
+            bodyEl = mkSvg('circle', { r: r.toFixed(1), fill: 'var(--viz-sky-top)', stroke: 'var(--viz-ink)', 'stroke-width': '1.2' });
             // Multi-lobed neutrophil nucleus
-            const n1 = mkSvg('circle', { cx: (-r * 0.32).toFixed(1), cy: (-r * 0.1).toFixed(1), r: (r * 0.28).toFixed(1), fill: '#4f46e5', opacity: '0.82' });
-            const n2 = mkSvg('circle', { cx: (r * 0.24).toFixed(1), cy: (-r * 0.22).toFixed(1), r: (r * 0.25).toFixed(1), fill: '#6366f1', opacity: '0.82' });
-            const n3 = mkSvg('circle', { cx: (r * 0.18).toFixed(1), cy: (r * 0.3).toFixed(1), r: (r * 0.24).toFixed(1), fill: '#4338ca', opacity: '0.8' });
-            const bridge = mkSvg('path', { d: `M${(-r * 0.2).toFixed(1)},${(-r * 0.1).toFixed(1)} Q0,${(-r * 0.2).toFixed(1)} ${(r * 0.2).toFixed(1)},${(-r * 0.15).toFixed(1)} L${(r * 0.15).toFixed(1)},${(r * 0.25).toFixed(1)}`, fill: 'none', stroke: '#4338ca', 'stroke-width': '1.1', opacity: '0.7' });
+            const n1 = mkSvg('circle', { cx: (-r * 0.32).toFixed(1), cy: (-r * 0.1).toFixed(1), r: (r * 0.28).toFixed(1), fill: 'var(--viz-blue)', opacity: '0.85' });
+            const n2 = mkSvg('circle', { cx: (r * 0.24).toFixed(1), cy: (-r * 0.22).toFixed(1), r: (r * 0.25).toFixed(1), fill: 'var(--viz-blue)', opacity: '0.85' });
+            const n3 = mkSvg('circle', { cx: (r * 0.18).toFixed(1), cy: (r * 0.3).toFixed(1), r: (r * 0.24).toFixed(1), fill: 'var(--viz-blue)', opacity: '0.85' });
+            const bridge = mkSvg('path', { d: `M${(-r * 0.2).toFixed(1)},${(-r * 0.1).toFixed(1)} Q0,${(-r * 0.2).toFixed(1)} ${(r * 0.2).toFixed(1)},${(-r * 0.15).toFixed(1)} L${(r * 0.15).toFixed(1)},${(r * 0.25).toFixed(1)}`, fill: 'none', stroke: 'var(--viz-blue)', 'stroke-width': '1.1', opacity: '0.8' });
             g.append(bodyEl, bridge, n1, n2, n3);
         } else {
-            bodyEl = mkSvg('circle', { r: r.toFixed(1), fill: 'url(#plasmaGrad)', opacity: '0.82' });
+            bodyEl = mkSvg('circle', { r: r.toFixed(1), fill: 'var(--viz-ochre)', stroke: 'var(--viz-ink)', 'stroke-width': '0.55', opacity: '0.78' });
             g.appendChild(bodyEl);
         }
         const x = Math.random() * 800;
@@ -160,11 +160,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const stop1 = document.getElementById('vessel-stop-1');
         const stop2 = document.getElementById('vessel-stop-2');
         if (histamine > 0.25) {
-            stop1.style.stopColor = highlighted === 'red' || highlighted === 'heat' ? '#ff2a2a' : '#e03131';
-            stop2.style.stopColor = '#b91c1c';
+            stop1.style.stopOpacity = highlighted === 'red' || highlighted === 'heat' ? '0.96' : '0.78';
+            stop2.style.stopOpacity = '1';
         } else {
-            stop1.style.stopColor = '#ff8787';
-            stop2.style.stopColor = '#ff8787';
+            stop1.style.stopOpacity = '0.45';
+            stop2.style.stopOpacity = '0.58';
         }
 
         const branchInfo = {
@@ -231,8 +231,9 @@ document.addEventListener('DOMContentLoaded', () => {
         skinLayerFill.setAttribute('d', `M 0 0 L 800 0 L 800 50 Q 400 ${bulgeY} 0 50 Z`);
         if (skinPatternFill) skinPatternFill.setAttribute('d', `M 0 0 L 800 0 L 800 50 Q 400 ${bulgeY} 0 50 Z`);
         tissueBg.setAttribute('d', `M 0 50 Q 400 ${bulgeY} 800 50 L 800 300 L 0 300 Z`);
+        if (tissueHatch) tissueHatch.setAttribute('d', `M 0 50 Q 400 ${bulgeY} 800 50 L 800 300 L 0 300 Z`);
         swellingOverlay.setAttribute('d', `M 0 50 Q 400 ${bulgeY} 800 50 L 800 300 L 0 300 Z`);
-        swellingOverlay.setAttribute('opacity', String(swellingLevel * (highlighted === 'swelling' ? 0.62 : 0.34)));
+        swellingOverlay.setAttribute('opacity', String(swellingLevel * (highlighted === 'swelling' ? 0.85 : 0.48)));
 
         // Glowing histamine diffusion aura pulsing from mast cells
         const auraPulse = 0.85 + Math.sin(now * 3.1) * 0.15;
@@ -263,12 +264,12 @@ document.addEventListener('DOMContentLoaded', () => {
         vesselWallBottom.setAttribute('y', lumenY + vesselWidth);
 
         // Highlight permeability gaps visually when swelling branch selected or histamine high
-        vesselWallTop.setAttribute('stroke', highlighted === 'swelling' ? '#38bdf8' : 'rgba(127,29,29,0.55)');
-        vesselWallTop.setAttribute('stroke-width', highlighted === 'swelling' ? '2.5' : '0.9');
+        vesselWallTop.setAttribute('stroke', highlighted === 'swelling' ? 'var(--viz-blue)' : 'var(--viz-ink)');
+        vesselWallTop.setAttribute('stroke-width', highlighted === 'swelling' ? '2.2' : '1.1');
         vesselWallTop.setAttribute('stroke-dasharray', histamine > 0.25 ? '20 7' : 'none');
         if (gapGlow) {
             gapGlow.setAttribute('y', lumenY - 12);
-            gapGlow.setAttribute('opacity', highlighted === 'swelling' ? '0.28' : (histamine > 0.25 ? (histamine * 0.14).toFixed(2) : '0'));
+            gapGlow.setAttribute('opacity', highlighted === 'swelling' ? '0.92' : (histamine > 0.25 ? (histamine * 0.5).toFixed(2) : '0'));
         }
 
         const canLeak = histamine > 0.2;
@@ -327,29 +328,29 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             p.el.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) scale(${sx.toFixed(2)},${sy.toFixed(2)})`);
             if (p.type === 'rbc' && p.bodyEl) {
-                p.bodyEl.setAttribute('fill', highlighted === 'heat' ? 'url(#rbcHeatGrad)' : 'url(#rbcInflamGrad)');
+                p.bodyEl.setAttribute('fill', highlighted === 'heat' ? 'var(--viz-ochre)' : 'var(--viz-red)');
             }
         });
 
         const painActive = histamine > 0.3 || highlighted === 'pain';
         const painPulse = painActive && (highlighted === 'pain' || Math.floor(Date.now() / 240) % 2 === 0);
         if (painPulse) {
-            nerve.setAttribute('stroke', '#ff4d4d');
-            nerve.setAttribute('stroke-width', highlighted === 'pain' ? '5.5' : '4.2');
-            [nerveBranch1, nerveBranch2].forEach(b => b && b.setAttribute('stroke', '#ff4d4d'));
-            nerveEnding.setAttribute('fill', '#ff4d4d');
-            nerveEnding.setAttribute('opacity', '0.98');
-            nerveEnding.setAttribute('filter', 'url(#nerveGlow)');
+            nerve.setAttribute('stroke', 'var(--viz-red)');
+            nerve.setAttribute('stroke-width', highlighted === 'pain' ? '4.5' : '3.6');
+            [nerveBranch1, nerveBranch2].forEach(b => b && b.setAttribute('stroke', 'var(--viz-red)'));
+            nerveEnding.setAttribute('fill', 'var(--viz-red)');
+            nerveEnding.setAttribute('opacity', '1');
+            nerveEnding.removeAttribute('filter');
             if (nerveEndingHalo) {
-                nerveEndingHalo.setAttribute('opacity', highlighted === 'pain' ? '0.52' : '0.32');
-                nerveEndingHalo.setAttribute('r', (14 + Math.sin(now * 9) * 5).toFixed(1));
+                nerveEndingHalo.setAttribute('opacity', highlighted === 'pain' ? '0.95' : '0.68');
+                nerveEndingHalo.setAttribute('r', (13 + Math.sin(now * 9) * 4).toFixed(1));
             }
         } else {
-            nerve.setAttribute('stroke', '#facc15');
-            nerve.setAttribute('stroke-width', '4');
-            [nerveBranch1, nerveBranch2].forEach(b => b && b.setAttribute('stroke', '#facc15'));
-            nerveEnding.setAttribute('fill', '#fde047');
-            nerveEnding.setAttribute('opacity', '0.72');
+            nerve.setAttribute('stroke', 'var(--viz-ochre)');
+            nerve.setAttribute('stroke-width', '3.2');
+            [nerveBranch1, nerveBranch2].forEach(b => b && b.setAttribute('stroke', 'var(--viz-ochre)'));
+            nerveEnding.setAttribute('fill', 'var(--viz-ochre)');
+            nerveEnding.setAttribute('opacity', '0.88');
             nerveEnding.removeAttribute('filter');
             if (nerveEndingHalo) nerveEndingHalo.setAttribute('opacity', '0');
         }

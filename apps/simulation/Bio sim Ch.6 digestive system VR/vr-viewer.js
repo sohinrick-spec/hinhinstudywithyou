@@ -401,17 +401,8 @@ class VRViewer {
                 const isEntrance = portal.name.includes('←');
                 hotspot.className = isEntrance ? 'portal-hotspot entrance' : 'portal-hotspot';
                 
-                // 在 hotspot 内部显示 portal 名称
-                hotspot.innerHTML = portal.name;
-                hotspot.style.fontSize = '12px';
-                hotspot.style.fontWeight = 'bold';
-                hotspot.style.color = isEntrance ? 'rgba(0, 200, 100, 1)' : 'rgba(100, 160, 255, 1)';
-                hotspot.style.textAlign = 'center';
-                hotspot.style.lineHeight = '1.2';
-                hotspot.style.padding = '5px';
-                hotspot.style.wordWrap = 'break-word';
-                hotspot.style.overflow = 'hidden';
-                hotspot.style.textShadow = '0 2px 4px rgba(0, 0, 0, 0.9)';
+                // 在 hotspot 内部显示 portal 名称（樣式由 style-modular.css 的 E-Ink 圖版規則控制）
+                hotspot.textContent = portal.name;
                 
                 hotspot.addEventListener('click', (e) => {
                     e.stopPropagation();

@@ -6,33 +6,44 @@
     <title>世界頂尖課堂專用：細胞分裂動態定量模擬器 (Mitosis & Meiosis Pro)</title>
     <style>
         :root {
-            --primary-ink: #0f172a;
-            --secondary-btn: #475569;
-            --accent: #2563eb;
-            --success: #059669;
-            --warning: #d97706;
-            --bg: #f8fafc;
-            --text: #1e293b;
-            --panel: #ffffff;
-            --card-bg: #ffffff;
-            --card-border: #e2e8f0;
-            --muted-ink: #64748b;
-            --header-bg: #0f172a;
+            --paper: #f5f3ea;
+            --stage: #efede3;
+            --panel-soft: #e6e4da;
+            --primary-ink: #20211e;
+            --secondary-btn: #555750;
+            --accent: #2b5c78;
+            --success: #356e4d;
+            --warning: #9a6b16;
+            --danger: #b5453a;
+            --bg: #f5f3ea;
+            --text: #20211e;
+            --panel: #f5f3ea;
+            --card-bg: #f5f3ea;
+            --card-border: #bab9b0;
+            --muted-ink: #555750;
+            --header-bg: #e6e4da;
         }
-        /* Dark mode fixes: ui-theme.css overrides --primary/--secondary to light ink */
         html.dark {
-            --primary-ink: #edf6f7;
-            --secondary-btn: #334155;
-            --bg: #0c151c;
-            --text: #edf6f7;
-            --panel: #14232c;
-            --card-bg: #1a2c36;
-            --card-border: #2b414b;
-            --muted-ink: #a9c0c8;
-            --header-bg: #0b1a26;
+            --paper: #20211e;
+            --stage: #1c1d1a;
+            --panel-soft: #32332e;
+            --primary-ink: #f5f3ea;
+            --secondary-btn: #4e4f47;
+            --accent: #7fb2cf;
+            --success: #7ec49a;
+            --warning: #deb35b;
+            --danger: #e07a6f;
+            --bg: #20211e;
+            --text: #f5f3ea;
+            --panel: #20211e;
+            --card-bg: #2a2b26;
+            --card-border: #696a63;
+            --muted-ink: #cecdc5;
+            --header-bg: #32332e;
         }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, 'Noto Sans TC', sans-serif;
+            font-family: 'Public Sans', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+            font-variant-numeric: tabular-nums;
             background-color: var(--bg);
             color: var(--text);
             margin: 0;
@@ -46,76 +57,77 @@
             max-width: 1080px;
             width: 100%;
             background: var(--panel);
-            border-radius: 18px;
-            box-shadow: 0 24px 48px rgba(15, 23, 42, 0.1), 0 2px 8px rgba(15, 23, 42, 0.04);
+            border-radius: 0;
             overflow: hidden;
             border: 1px solid var(--card-border);
         }
-        html.dark .container {
-            box-shadow: 0 24px 48px rgba(2, 8, 16, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.08);
-        }
         .header {
-            background: linear-gradient(135deg, #0b192c 0%, #102a46 55%, #0f2035 100%);
-            color: #f8fafc;
-            padding: 20px 24px;
+            background: var(--header-bg);
+            color: var(--text);
+            padding: 18px 24px;
             text-align: center;
-            border-bottom: 3px solid var(--accent);
-        }
-        html.dark .header {
-            background: linear-gradient(135deg, #07131e 0%, #0d2538 55%, #091a28 100%);
-            border-bottom-color: #38bdf8;
+            border-bottom: 1px solid var(--card-border);
         }
         .header h1 {
-            margin: 0 0 8px 0;
-            font-size: 24px;
-            letter-spacing: 0.5px;
+            margin: 0 0 6px 0;
+            font-size: 22px;
+            letter-spacing: 0.02em;
             font-weight: 800;
-            color: #f8fafc;
+            color: var(--text);
+        }
+        .header p {
+            color: var(--muted-ink);
         }
         .controls {
             display: flex;
             justify-content: center;
             align-items: center;
             gap: 8px;
-            padding: 14px 16px;
-            background: #f1f5f9;
+            padding: 12px 16px;
+            background: var(--stage);
             flex-wrap: wrap;
             border-bottom: 1px solid var(--card-border);
         }
-        html.dark .controls { background: #102029; border-color: #2b414b; }
         select, button {
-            padding: 8px 13px;
-            font-size: 14px;
-            border: none;
-            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 13.5px;
+            border: 1px solid var(--card-border);
+            border-radius: 0;
             cursor: pointer;
             outline: none;
             font-weight: 600;
-            transition: all 0.2s ease;
+            font-family: inherit;
+            transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
         }
         select {
             background: var(--card-bg);
-            border: 2px solid var(--card-border);
             color: var(--primary-ink);
         }
-        select:focus { border-color: var(--accent); }
+        select:focus { border-color: var(--primary-ink); }
         button {
-            background: var(--secondary-btn);
-            color: #ffffff;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            background: var(--card-bg);
+            color: var(--primary-ink);
         }
         button:hover {
-            filter: brightness(1.1);
-            transform: translateY(-1px);
+            background: var(--primary-ink);
+            color: var(--paper);
+            border-color: var(--primary-ink);
         }
-        button#playBtn { background: var(--accent); }
-        button#playBtn:hover { background: #1d4ed8; }
-        button.toggle-btn { background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; }
-        button.toggle-btn.active { background: #047857; color: #fff; border-color: #065f46; }
-        button.toggle-btn.warn-active { background: #dc2626; color: #fff; border-color: #b91c1c; }
-        html.dark button.toggle-btn { background: #1f3340; color: #edf6f7; border-color: #36505c; }
-        html.dark button.toggle-btn.active { background: #047857; color: #fff; border-color: #10b981; }
-        html.dark button.toggle-btn.warn-active { background: #dc2626; color: #fff; border-color: #f87171; }
+        button#playBtn {
+            background: var(--primary-ink);
+            color: var(--paper);
+            border-color: var(--primary-ink);
+        }
+        button#playBtn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #f5f3ea;
+        }
+        html.dark button#playBtn:hover { color: #20211e; }
+        button.toggle-btn { background: var(--card-bg); color: var(--primary-ink); border: 1px solid var(--card-border); }
+        button.toggle-btn.active { background: var(--primary-ink); color: var(--paper); border-color: var(--primary-ink); }
+        button.toggle-btn.warn-active { background: var(--danger); color: #f5f3ea; border-color: var(--danger); }
+        html.dark button.toggle-btn.warn-active { color: #20211e; }
 
         .main-content {
             display: flex;
@@ -124,87 +136,81 @@
             gap: 18px;
         }
         .info-panel {
-            background: var(--bg);
-            border-left: 6px solid var(--accent);
+            background: var(--stage);
             padding: 16px 20px;
-            border-radius: 8px;
+            border-radius: 0;
             border: 1px solid var(--card-border);
-            border-left-width: 6px;
+            border-left: 3px solid var(--primary-ink);
         }
         .info-panel h2 {
             margin: 0 0 8px 0;
             color: var(--primary-ink);
-            font-size: 21px;
+            font-size: 20px;
             font-weight: 700;
         }
         .info-panel p {
             margin: 0 0 14px 0;
             line-height: 1.6;
-            font-size: 14.5px;
+            font-size: 14px;
             color: var(--muted-ink);
         }
 
         .dashboard {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
+            gap: 10px;
             margin-top: 10px;
         }
         @media(max-width: 600px) { .dashboard { grid-template-columns: repeat(2, 1fr); } }
         .data-card {
             background: var(--card-bg);
             border: 1px solid var(--card-border);
-            border-radius: 8px;
+            border-radius: 0;
             padding: 12px 10px;
             text-align: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-            transition: all 0.3s;
         }
         .data-card .label {
-            font-size: 12px;
+            font-size: 11.5px;
             color: var(--muted-ink);
             font-weight: 700;
             margin-bottom: 6px;
-            letter-spacing: 0.3px;
+            letter-spacing: 0.2px;
         }
         .data-card .value {
-            font-size: 21px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 20px;
             font-weight: 800;
             color: var(--primary-ink);
         }
         .data-card .sub-note {
             display: block;
+            font-family: 'Public Sans', 'Noto Sans TC', system-ui, sans-serif;
             font-size: 11px;
             font-weight: 500;
             color: var(--muted-ink);
-            margin-top: 2px;
+            margin-top: 3px;
         }
         .data-card.highlight {
-            border-color: rgba(37, 99, 235, 0.4);
-            background: #f0f7ff;
+            border-color: var(--primary-ink);
+            background: var(--panel-soft);
         }
-        html.dark .data-card.highlight {
-            background: #132c44;
-            border-color: #3b82f6;
-        }
-        .data-card.highlight .value { color: #1d4ed8; }
-        html.dark .data-card.highlight .value { color: #7dd3fc; }
+        .data-card.highlight .value { color: var(--primary-ink); }
         .scope-badge {
-            font-size: 11.5px;
-            background: #e2e8f0;
-            color: #334155;
+            font-size: 11px;
+            background: var(--panel-soft);
+            color: var(--primary-ink);
+            border: 1px solid var(--card-border);
             padding: 2px 6px;
-            border-radius: 4px;
+            border-radius: 0;
             display: inline-block;
-            margin-bottom: 4px;
-            font-weight: bold;
+            margin-bottom: 5px;
+            font-weight: 700;
         }
-        html.dark .scope-badge { background: #263d4a; color: #cbd5e1; }
 
         .visualization-block {
             display: flex;
             flex-direction: row;
-            gap: 20px;
+            gap: 16px;
             flex-wrap: wrap;
         }
         .canvas-container {
@@ -213,10 +219,9 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: radial-gradient(circle at 50% 50%, #f8fbff 0%, #eaf2fa 100%);
+            background: var(--stage);
             border: 1px solid var(--card-border);
-            border-radius: 14px;
-            box-shadow: inset 0 2px 14px rgba(15, 23, 42, 0.05), 0 6px 18px rgba(15, 23, 42, 0.05);
+            border-radius: 0;
             overflow: hidden;
         }
         .chart-container {
@@ -226,22 +231,11 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(180deg, #ffffff 0%, #f6f9fd 100%);
+            background: var(--stage);
             border: 1px solid var(--card-border);
-            border-radius: 14px;
-            box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.03), 0 6px 18px rgba(15, 23, 42, 0.05);
+            border-radius: 0;
             overflow: hidden;
             padding-top: 10px;
-        }
-        html.dark .canvas-container {
-            background: radial-gradient(circle at 50% 50%, #0e2030 0%, #07111a 100%);
-            border-color: #264154;
-            box-shadow: inset 0 0 36px rgba(2, 10, 20, 0.7), 0 8px 24px rgba(0, 0, 0, 0.3);
-        }
-        html.dark .chart-container {
-            background: linear-gradient(180deg, #10212d 0%, #0c1822 100%);
-            border-color: #264154;
-            box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
         }
         .chart-mode-bar {
             display: flex;
@@ -252,7 +246,7 @@
         .chart-mode-bar button {
             padding: 4px 10px;
             font-size: 12px;
-            border-radius: 999px;
+            border-radius: 0;
         }
         canvas {
             display: block;
@@ -260,33 +254,47 @@
             height: auto;
         }
         .progress-bar {
-            height: 6px;
-            background: #e2e8f0;
+            height: 5px;
+            background: var(--panel-soft);
+            border: 1px solid var(--card-border);
             width: 100%;
-            border-radius: 3px;
+            border-radius: 0;
             overflow: hidden;
         }
-        html.dark .progress-bar { background: #263d4a; }
         .progress-fill {
             height: 100%;
-            background: var(--accent);
+            background: var(--primary-ink);
             width: 0%;
             transition: width 0.05s linear;
         }
         .legend {
             display: flex;
             justify-content: center;
-            gap: 20px;
-            padding: 14px;
-            background: var(--bg);
+            gap: 18px;
+            padding: 12px 14px;
+            background: var(--panel-soft);
             border-top: 1px solid var(--card-border);
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 600;
-            color: var(--muted-ink);
+            color: var(--primary-ink);
             flex-wrap: wrap;
         }
-        .legend-item { display: flex; align-items: center; gap: 8px; }
-        .legend-color { width: 16px; height: 16px; border-radius: 4px; }
+        .legend-item { display: flex; align-items: center; gap: 7px; }
+        .legend-color { width: 16px; height: 14px; border-radius: 0; border: 1px solid var(--primary-ink); }
+        .legend-paternal {
+            background: repeating-linear-gradient(
+                -45deg,
+                var(--danger) 0 3px,
+                #f5f3ea 3px 5px
+            );
+        }
+        html.dark .legend-paternal {
+            background: repeating-linear-gradient(
+                -45deg,
+                var(--danger) 0 3px,
+                #20211e 3px 5px
+            );
+        }
     </style>
 <link rel="stylesheet" href="../../src/ui-theme.css">
 <script defer src="../../src/ui-theme.js"></script>
@@ -311,7 +319,7 @@
         <button id="nextBtn">⏭ 下一階段</button>
         <button id="autoPlayBtn">⏯ 自動播放</button>
         <button id="resetBtn">🔄 重置</button>
-        <button id="indepAssortBtn" style="display:none; background:#047857;">🔀 獨立分配</button>
+        <button id="indepAssortBtn" style="display:none; background:var(--success); border-color:var(--success); color:#f5f3ea;">🔀 獨立分配</button>
         <button id="cellTypeBtn" class="toggle-btn">🐾 動物細胞（膜內陷）</button>
         <button id="nonDisjBtn" class="toggle-btn">⚠️ 染色體不分離：關</button>
     </div>
@@ -361,11 +369,11 @@
     </div>
 
     <div class="legend">
-        <div class="legend-item"><div class="legend-color" style="background: linear-gradient(135deg, #f87171 0%, #dc2626 55%, #991b1b 100%); box-shadow: inset 0 1px 1px rgba(255,255,255,0.45);"></div> 父源染色體</div>
-        <div class="legend-item"><div class="legend-color" style="background: linear-gradient(135deg, #7dd3fc 0%, #3b82f6 55%, #1d4ed8 100%); box-shadow: inset 0 1px 1px rgba(255,255,255,0.45);"></div> 母源染色體</div>
-        <div class="legend-item"><div class="legend-color" style="background: radial-gradient(circle, #fef08a 0%, #f59e0b 55%, rgba(245,158,11,0.2) 100%); border-radius: 50%;"></div> <span id="legendMtoc">中心體（星狀體）</span></div>
-        <div class="legend-item"><div class="legend-color" style="background: rgba(56,189,248,0.65); height: 3px; width: 18px; border-radius: 2px;"></div> 紡錘絲微管</div>
-        <div class="legend-item"><div class="legend-color" style="border: 2px dashed #2563eb; height:0; width:16px;"></div> DNA 實時曲線</div>
+        <div class="legend-item"><div class="legend-color legend-paternal"></div> 父源染色體（赤陶斜線）</div>
+        <div class="legend-item"><div class="legend-color" style="background:var(--primary-ink);"></div> 母源染色體（實墨）</div>
+        <div class="legend-item"><div class="legend-color" style="background:var(--warning); border-radius:50%;"></div> <span id="legendMtoc">中心體（星狀體）</span></div>
+        <div class="legend-item"><div class="legend-color" style="border:none; border-top:2px dashed var(--accent); height:0; width:18px;"></div> 紡錘絲微管</div>
+        <div class="legend-item"><div class="legend-color" style="border:none; border-top:2px dashed var(--accent); height:0; width:18px;"></div> DNA 實時曲線</div>
     </div>
 </div>
 
@@ -518,7 +526,9 @@
                 }
                 isPlaying = true;
                 document.getElementById('autoPlayBtn').innerText = '⏹ 停止自動';
-                document.getElementById('autoPlayBtn').style.background = '#e63946';
+                document.getElementById('autoPlayBtn').style.background = 'var(--danger)';
+                document.getElementById('autoPlayBtn').style.borderColor = 'var(--danger)';
+                document.getElementById('autoPlayBtn').style.color = isDarkMode() ? '#20211e' : '#f5f3ea';
             } else {
                 isPlaying = false;
                 resetAutoBtn();
@@ -532,7 +542,7 @@
 
     function resetAutoBtn() {
         let btn = document.getElementById('autoPlayBtn');
-        if(btn) { btn.innerText = '⏯ 自動播放'; btn.style.background = ''; }
+        if(btn) { btn.innerText = '⏯ 自動播放'; btn.style.background = ''; btn.style.borderColor = ''; btn.style.color = ''; }
     }
 
     function reset() {
@@ -734,41 +744,62 @@
 
     const isDarkMode = () => document.documentElement.classList.contains('dark');
 
-    const chromPalette = {
-        [cRed]:  { hi: '#fca5a5', light: '#f87171', mid: '#e11d48', dark: '#9f1239', band: 'rgba(69, 10, 10, 0.38)', glow: 'rgba(244, 63, 94, 0.42)' },
-        [cBlue]: { hi: '#bae6fd', light: '#60a5fa', mid: '#2563eb', dark: '#1e3a8a', band: 'rgba(15, 23, 42, 0.42)', glow: 'rgba(56, 189, 248, 0.42)' }
+    const getInkPal = () => isDarkMode() ? {
+        plate: '#1c1d1a', paper: '#20211e', panel: '#32332e',
+        wash1: '#2a2b26', wash2: '#373832', wash3: '#4e4f47',
+        ink: '#f5f3ea', muted: '#cecdc5', rule: '#696a63',
+        red: '#e07a6f', blue: '#7fb2cf', green: '#7ec49a', ochre: '#deb35b',
+        bandMat: 'rgba(28, 29, 26, 0.55)', bandPat: 'rgba(245, 243, 234, 0.48)'
+    } : {
+        plate: '#f5f3ea', paper: '#f5f3ea', panel: '#e6e4da',
+        wash1: '#ece9de', wash2: '#dedcd0', wash3: '#cbc8ba',
+        ink: '#20211e', muted: '#555750', rule: '#bab9b0',
+        red: '#b5453a', blue: '#2b5c78', green: '#356e4d', ochre: '#9a6b16',
+        bandMat: 'rgba(245, 243, 234, 0.5)', bandPat: 'rgba(32, 33, 30, 0.5)'
     };
 
-    // 確定性細胞質微粒（營造螢光/暗視野顯微質感，避免每幀閃爍）
+    let patCacheDark = null, patPaternal = null;
+    function getPaternalHatch() {
+        const dark = isDarkMode();
+        if (patPaternal && patCacheDark === dark) return patPaternal;
+        const p = getInkPal();
+        const off = document.createElement('canvas');
+        off.width = 6; off.height = 6;
+        const octx = off.getContext('2d');
+        octx.fillStyle = p.red;
+        octx.fillRect(0, 0, 6, 6);
+        octx.strokeStyle = dark ? 'rgba(32,33,30,0.62)' : 'rgba(245,243,234,0.65)';
+        octx.lineWidth = 1.4;
+        octx.beginPath();
+        octx.moveTo(-2, 6); octx.lineTo(6, -2);
+        octx.moveTo(0, 10); octx.lineTo(10, 0);
+        octx.stroke();
+        patPaternal = ctx.createPattern(off, 'repeat');
+        patCacheDark = dark;
+        return patPaternal;
+    }
+
+    // 確定性細胞質微粒（銅版點刻質感，避免每幀閃爍）
     const cytoSpecs = Array.from({ length: 28 }, (_, i) => {
         const a = (i * 2.39996) % (Math.PI * 2);
         const dist = 0.18 + ((i * 37) % 74) / 100;
-        return { a, dist, r: 1.4 + (i % 4) * 0.75, alpha: 0.14 + (i % 3) * 0.08 };
+        return { a, dist, r: 0.9 + (i % 3) * 0.45, alpha: 0.16 + (i % 3) * 0.08 };
     });
 
     function drawMicroscopyBackdrop() {
-        const dark = isDarkMode();
-        const bg = ctx.createRadialGradient(cx, cy, 40, cx, cy, 520);
-        if (dark) {
-            bg.addColorStop(0, '#102435');
-            bg.addColorStop(0.58, '#0b1824');
-            bg.addColorStop(1, '#060d15');
-        } else {
-            bg.addColorStop(0, '#ffffff');
-            bg.addColorStop(0.65, '#f2f7fc');
-            bg.addColorStop(1, '#e3edf7');
-        }
-        ctx.fillStyle = bg;
+        const p = getInkPal();
+        ctx.fillStyle = p.plate;
         ctx.fillRect(0, 0, SIM_W, SIM_H);
 
-        // 極淡顯微鏡目鏡同心圓與十字準星
+        // 極淡銅版目鏡同心圓與十字準星
         ctx.save();
-        ctx.strokeStyle = dark ? 'rgba(125, 211, 252, 0.06)' : 'rgba(37, 99, 235, 0.05)';
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = p.rule;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 0.9;
         [185, 255].forEach(rad => {
             ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
         });
-        ctx.setLineDash([4, 8]);
+        ctx.setLineDash([4, 6]);
         ctx.beginPath();
         ctx.moveTo(cx - 270, cy); ctx.lineTo(cx + 270, cy);
         ctx.moveTo(cx, cy - 220); ctx.lineTo(cx, cy + 220);
@@ -777,14 +808,13 @@
     }
 
     function drawCytoplasmSpecs(x, y, r, rxScale = 1, ryScale = 1) {
-        const dark = isDarkMode();
+        const p = getInkPal();
         ctx.save();
         cytoSpecs.forEach(s => {
             const sx = x + Math.cos(s.a) * r * s.dist * rxScale;
             const sy = y + Math.sin(s.a) * r * s.dist * ryScale;
-            ctx.fillStyle = dark
-                ? `rgba(125, 211, 252, ${s.alpha * 0.65})`
-                : `rgba(59, 130, 246, ${s.alpha * 0.35})`;
+            ctx.fillStyle = p.muted;
+            ctx.globalAlpha = s.alpha * 0.7;
             ctx.beginPath();
             ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
             ctx.fill();
@@ -793,66 +823,46 @@
     }
 
     function drawCentrosome(x, y) {
-        const dark = isDarkMode();
+        const p = getInkPal();
         if (cellType === 'plant') {
-            // 高等植物細胞無中心粒，僅以極區微管組織中心 (MTOC) 淡光暈標示
             ctx.save();
-            const g = ctx.createRadialGradient(x, y, 0, x, y, 22);
-            g.addColorStop(0, dark ? 'rgba(74, 222, 128, 0.35)' : 'rgba(22, 163, 74, 0.22)');
-            g.addColorStop(1, 'rgba(34, 197, 94, 0)');
-            ctx.fillStyle = g;
-            ctx.beginPath(); ctx.ellipse(x, y, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = p.green;
+            ctx.setLineDash([3, 2]);
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.ellipse(x, y, 16, 7, 0, 0, Math.PI * 2); ctx.stroke();
             ctx.restore();
             return;
         }
         ctx.save();
-        // 星狀體 (Aster) 放射微管與柔和光暈
-        const aura = ctx.createRadialGradient(x, y, 1, x, y, 26);
-        aura.addColorStop(0, 'rgba(254, 240, 138, 0.92)');
-        aura.addColorStop(0.28, 'rgba(245, 158, 11, 0.52)');
-        aura.addColorStop(0.68, 'rgba(245, 158, 11, 0.14)');
-        aura.addColorStop(1, 'rgba(245, 158, 11, 0)');
-        ctx.fillStyle = aura;
-        ctx.beginPath(); ctx.arc(x, y, 26, 0, Math.PI * 2); ctx.fill();
-
+        // 星狀體 (Aster) 放射銅版短線
         const rays = 12;
+        ctx.strokeStyle = p.ochre;
         for (let i = 0; i < rays; i++) {
             const ang = (i / rays) * Math.PI * 2;
-            const len = (i % 2 === 0) ? 21 : 14;
-            const rg = ctx.createLinearGradient(x, y, x + Math.cos(ang) * len, y + Math.sin(ang) * len);
-            rg.addColorStop(0, dark ? 'rgba(254, 240, 138, 0.85)' : 'rgba(217, 119, 6, 0.72)');
-            rg.addColorStop(1, 'rgba(245, 158, 11, 0)');
-            ctx.strokeStyle = rg;
-            ctx.lineWidth = i % 2 === 0 ? 1.25 : 0.9;
+            const len = (i % 2 === 0) ? 18 : 11;
+            ctx.lineWidth = i % 2 === 0 ? 1.1 : 0.75;
             ctx.beginPath();
-            ctx.moveTo(x + Math.cos(ang) * 4, y + Math.sin(ang) * 4);
+            ctx.moveTo(x + Math.cos(ang) * 5, y + Math.sin(ang) * 5);
             ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
             ctx.stroke();
         }
-
         // 成對互相垂直的圓柱狀中心粒
-        [[-4.5, 0, 0.2], [4.5, 0, -1.35]].forEach(([ox, oy, rot]) => {
+        [[-3.6, 0, 0.2], [3.6, 0, -1.35]].forEach(([ox, oy, rot]) => {
             ctx.save();
             ctx.translate(x + ox, y + oy);
             ctx.rotate(rot);
-            const cg = ctx.createLinearGradient(-3.5, -2.2, 3.5, 2.2);
-            cg.addColorStop(0, '#fef08a');
-            cg.addColorStop(0.5, '#f59e0b');
-            cg.addColorStop(1, '#b45309');
-            ctx.fillStyle = cg;
-            ctx.strokeStyle = dark ? '#fffbeb' : '#78350f';
-            ctx.lineWidth = 0.7;
-            ctx.beginPath();
-            ctx.roundRect(-4.2, -2.2, 8.4, 4.4, 1.5);
-            ctx.fill();
-            ctx.stroke();
+            ctx.fillStyle = p.ochre;
+            ctx.strokeStyle = p.ink;
+            ctx.lineWidth = 0.85;
+            ctx.fillRect(-3.6, -1.9, 7.2, 3.8);
+            ctx.strokeRect(-3.6, -1.9, 7.2, 3.8);
             ctx.restore();
         });
         ctx.restore();
     }
 
     function drawSpindleFiber(x1, y1, x2, y2, curveSign = 0, highlight = false) {
-        const dark = isDarkMode();
+        const p = getInkPal();
         const mx = (x1 + x2) / 2;
         const my = (y1 + y2) / 2;
         const dx = x2 - x1, dy = y2 - y1;
@@ -863,38 +873,25 @@
         const cpy = my + ny * bow;
 
         ctx.save();
-        ctx.lineCap = 'round';
-        // 外層螢光暈染
-        ctx.strokeStyle = highlight
-            ? (dark ? 'rgba(251, 191, 36, 0.22)' : 'rgba(217, 119, 6, 0.16)')
-            : (cellType === 'plant'
-                ? (dark ? 'rgba(74, 222, 128, 0.22)' : 'rgba(22, 163, 74, 0.14)')
-                : (dark ? 'rgba(56, 189, 248, 0.2)' : 'rgba(37, 99, 235, 0.12)'));
-        ctx.lineWidth = 3.2;
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cpx, cpy, x2, y2); ctx.stroke();
-
-        // 內層精細微管絲
-        ctx.strokeStyle = highlight
-            ? (dark ? 'rgba(253, 224, 71, 0.65)' : 'rgba(217, 119, 6, 0.55)')
-            : (cellType === 'plant'
-                ? (dark ? 'rgba(134, 239, 172, 0.55)' : 'rgba(21, 128, 61, 0.36)')
-                : (dark ? 'rgba(186, 230, 253, 0.56)' : 'rgba(37, 99, 235, 0.34)'));
-        ctx.lineWidth = 1.05;
+        ctx.setLineDash(highlight ? [5, 2.5] : [4, 3]);
+        ctx.strokeStyle = highlight ? p.red : (cellType === 'plant' ? p.green : p.blue);
+        ctx.lineWidth = highlight ? 1.6 : 1.05;
+        ctx.globalAlpha = highlight ? 0.95 : 0.72;
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cpx, cpy, x2, y2); ctx.stroke();
         ctx.restore();
     }
 
     function drawPolarMicrotubules(x1, y1, x2, y2, spread = 46) {
-        const dark = isDarkMode();
+        const p = getInkPal();
         const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
         const dx = x2 - x1, dy = y2 - y1;
         const len = Math.hypot(dx, dy) || 1;
         const nx = -dy / len, ny = dx / len;
         ctx.save();
-        ctx.strokeStyle = cellType === 'plant'
-            ? (dark ? 'rgba(134, 239, 172, 0.12)' : 'rgba(22, 163, 74, 0.1)')
-            : (dark ? 'rgba(125, 211, 252, 0.12)' : 'rgba(59, 130, 246, 0.08)');
-        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 4]);
+        ctx.strokeStyle = p.rule;
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 0.9;
         [-1, -0.55, 0.55, 1].forEach(f => {
             ctx.beginPath();
             ctx.moveTo(x1, y1);
@@ -906,50 +903,38 @@
 
     function drawNucleus(x, y, r, alpha) {
         if (alpha <= 0) return;
-        const dark = isDarkMode();
+        const p = getInkPal();
         ctx.save(); ctx.globalAlpha = alpha;
 
-        // 核質半透明徑向漸層
-        const ng = ctx.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.1, x, y, r);
-        if (dark) {
-            ng.addColorStop(0, 'rgba(56, 189, 248, 0.18)');
-            ng.addColorStop(0.7, 'rgba(30, 58, 138, 0.24)');
-            ng.addColorStop(1, 'rgba(15, 23, 42, 0.36)');
-        } else {
-            ng.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
-            ng.addColorStop(0.65, 'rgba(219, 234, 254, 0.55)');
-            ng.addColorStop(1, 'rgba(191, 219, 254, 0.65)');
-        }
         ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fillStyle = ng; ctx.fill();
+        ctx.fillStyle = p.wash1; ctx.fill();
 
-        // 核仁淡暈
-        const nl = ctx.createRadialGradient(x + r * 0.22, y - r * 0.18, 1, x + r * 0.22, y - r * 0.18, r * 0.26);
-        nl.addColorStop(0, dark ? 'rgba(165, 180, 252, 0.4)' : 'rgba(99, 102, 241, 0.22)');
-        nl.addColorStop(1, 'rgba(99, 102, 241, 0)');
-        ctx.fillStyle = nl;
-        ctx.beginPath(); ctx.arc(x + r * 0.22, y - r * 0.18, r * 0.26, 0, Math.PI * 2); ctx.fill();
+        // 核仁點刻圓
+        ctx.fillStyle = p.wash3;
+        ctx.strokeStyle = p.muted;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(x + r * 0.22, y - r * 0.18, r * 0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-        // 雙層核膜（具核孔虛線質感）
-        ctx.setLineDash([7, 4]);
-        ctx.strokeStyle = dark ? 'rgba(147, 197, 253, 0.65)' : 'rgba(71, 85, 105, 0.55)';
-        ctx.lineWidth = 2.2;
+        // 雙層核膜（核孔虛線）
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = p.ink;
+        ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
 
-        ctx.setLineDash([4, 6]);
-        ctx.strokeStyle = dark ? 'rgba(56, 189, 248, 0.3)' : 'rgba(148, 163, 184, 0.5)';
-        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 5]);
+        ctx.strokeStyle = p.muted;
+        ctx.lineWidth = 0.9;
         ctx.beginPath(); ctx.arc(x, y, r - 3.5, 0.2, Math.PI * 2 + 0.2); ctx.stroke();
         ctx.restore();
     }
 
     function drawChromatinDiffuse(x, y, alpha, scale = 1) {
         if (alpha <= 0) return;
-        const dark = isDarkMode();
+        const pal = getInkPal();
         ctx.save(); ctx.globalAlpha = alpha;
         ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
-        const drawStrand = (startIdx, count, stroke, glow) => {
+        const drawStrand = (startIdx, count, stroke, dashed) => {
             ctx.beginPath();
             ctx.moveTo(x + chromatinPoints[startIdx].x * scale, y + chromatinPoints[startIdx].y * scale);
             for (let i = 1; i < count - 1; i++) {
@@ -961,12 +946,12 @@
             }
             const last = chromatinPoints[startIdx + count - 1];
             ctx.lineTo(x + last.x * scale, y + last.y * scale);
-            ctx.strokeStyle = glow; ctx.lineWidth = 3.6; ctx.stroke();
-            ctx.strokeStyle = stroke; ctx.lineWidth = 1.35; ctx.stroke();
+            ctx.setLineDash(dashed ? [4, 2] : []);
+            ctx.strokeStyle = stroke; ctx.lineWidth = 1.3; ctx.stroke();
         };
 
-        drawStrand(0, 20, dark ? '#fb7185' : '#e11d48', dark ? 'rgba(244,63,94,0.2)' : 'rgba(225,29,72,0.12)');
-        drawStrand(20, 20, dark ? '#7dd3fc' : '#2563eb', dark ? 'rgba(56,189,248,0.2)' : 'rgba(37,99,235,0.12)');
+        drawStrand(0, 20, pal.red, true);
+        drawStrand(20, 20, pal.ink, false);
         ctx.restore();
     }
 
@@ -1003,66 +988,35 @@
     }
 
     function drawPeanut(x, y, r, p, vertical) {
-        const dark = isDarkMode();
+        const pal = getInkPal();
         if (cellType === 'plant') {
-            // 植物細胞：立體纖維素細胞壁 + 內層細胞膜 + 囊泡融合發光細胞板
+            // 植物細胞：木刻纖維素厚細胞壁 + 內層細胞膜 + 囊泡融合細胞板
             const pad = r * 0.94;
-            const rad = Math.max(10, r * 0.12);
             ctx.save();
-            // 外層微陰影 / 發光
-            ctx.shadowColor = dark ? 'rgba(34, 197, 94, 0.25)' : 'rgba(21, 128, 61, 0.18)';
-            ctx.shadowBlur = 16;
-            const wallGrad = ctx.createLinearGradient(x - pad, y - pad, x + pad, y + pad);
-            if (dark) {
-                wallGrad.addColorStop(0, '#1f5c35');
-                wallGrad.addColorStop(0.5, '#144427');
-                wallGrad.addColorStop(1, '#0e331d');
-            } else {
-                wallGrad.addColorStop(0, '#228b46');
-                wallGrad.addColorStop(0.5, '#166534');
-                wallGrad.addColorStop(1, '#14532d');
-            }
-            ctx.fillStyle = wallGrad;
-            ctx.beginPath(); ctx.roundRect(x - pad - 4, y - pad - 4, (pad + 4) * 2, (pad + 4) * 2, rad + 4); ctx.fill();
-            ctx.shadowBlur = 0;
+            ctx.fillStyle = pal.wash2;
+            ctx.fillRect(x - pad - 4, y - pad - 4, (pad + 4) * 2, (pad + 4) * 2);
+            ctx.strokeStyle = pal.green;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x - pad - 4, y - pad - 4, (pad + 4) * 2, (pad + 4) * 2);
 
-            // 中膠層光澤邊緣
-            ctx.strokeStyle = dark ? 'rgba(134, 239, 172, 0.35)' : 'rgba(255, 255, 255, 0.45)';
+            ctx.fillStyle = pal.paper;
+            ctx.fillRect(x - pad + 4, y - pad + 4, (pad - 4) * 2, (pad - 4) * 2);
+            ctx.strokeStyle = pal.ink;
             ctx.lineWidth = 1.2;
-            ctx.stroke();
-
-            // 內層細胞膜與植物細胞質徑向漸層
-            const cyto = ctx.createRadialGradient(x - pad * 0.2, y - pad * 0.2, 6, x, y, pad * 1.35);
-            if (dark) {
-                cyto.addColorStop(0, '#15302a');
-                cyto.addColorStop(0.7, '#0d221f');
-                cyto.addColorStop(1, '#081816');
-            } else {
-                cyto.addColorStop(0, '#f7fef9');
-                cyto.addColorStop(0.65, '#e7f8ee');
-                cyto.addColorStop(1, '#d1f0dd');
-            }
-            ctx.fillStyle = cyto;
-            ctx.beginPath(); ctx.roundRect(x - pad + 4, y - pad + 4, (pad - 4) * 2, (pad - 4) * 2, Math.max(6, rad - 3)); ctx.fill();
-            ctx.strokeStyle = dark ? 'rgba(134, 239, 172, 0.55)' : '#4ade80';
-            ctx.lineWidth = 1.8;
-            ctx.stroke();
+            ctx.strokeRect(x - pad + 4, y - pad + 4, (pad - 4) * 2, (pad - 4) * 2);
 
             ctx.save();
-            ctx.clip();
+            ctx.beginPath(); ctx.rect(x - pad + 4, y - pad + 4, (pad - 4) * 2, (pad - 4) * 2); ctx.clip();
             drawCytoplasmSpecs(x, y, pad * 0.9, 1, 1);
             ctx.restore();
 
             if (p > 0.02) {
                 const fullSpan = (pad - 4) * 2;
                 const fusedLen = Math.min(1, p * 1.12) * fullSpan;
-                // 發光高爾基體囊泡融合細胞板
                 ctx.save();
-                ctx.shadowColor = '#4ade80';
-                ctx.shadowBlur = 10;
-                ctx.strokeStyle = dark ? '#86efac' : '#15803d';
-                ctx.lineWidth = 4.5;
-                ctx.lineCap = 'round';
+                ctx.strokeStyle = pal.green;
+                ctx.lineWidth = 3.2;
+                ctx.setLineDash([6, 3]);
                 ctx.beginPath();
                 if (vertical) {
                     ctx.moveTo(x - fusedLen * 0.45, y);
@@ -1072,25 +1026,23 @@
                     ctx.lineTo(x, y + fusedLen * 0.45);
                 }
                 ctx.stroke();
+                ctx.setLineDash([]);
 
-                // 囊泡顆粒沿細胞板融合中
                 const nVes = 7;
                 for (let k = 0; k < nVes; k++) {
                     const f = (k / (nVes - 1)) - 0.5;
                     const vx = vertical ? x + f * fusedLen : x;
                     const vy = vertical ? y : y + f * fusedLen;
-                    const vr = (k === 0 || k === nVes - 1) ? 4.2 : 3.1;
-                    const vg = ctx.createRadialGradient(vx - 1, vy - 1, 0.5, vx, vy, vr);
-                    vg.addColorStop(0, '#ecfdf5');
-                    vg.addColorStop(0.55, '#4ade80');
-                    vg.addColorStop(1, '#15803d');
-                    ctx.fillStyle = vg;
-                    ctx.beginPath(); ctx.arc(vx, vy, vr, 0, Math.PI * 2); ctx.fill();
+                    const vr = (k === 0 || k === nVes - 1) ? 3.8 : 2.8;
+                    ctx.fillStyle = pal.paper;
+                    ctx.strokeStyle = pal.green;
+                    ctx.lineWidth = 1.3;
+                    ctx.beginPath(); ctx.arc(vx, vy, vr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                 }
                 ctx.restore();
 
-                ctx.fillStyle = dark ? '#bbf7d0' : '#14532d';
-                ctx.font = 'bold 10.5px sans-serif';
+                ctx.fillStyle = pal.ink;
+                ctx.font = 'bold 10.5px "Noto Sans TC", sans-serif';
                 ctx.textAlign = vertical ? 'left' : 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText('細胞板', vertical ? x + pad + 10 : x, vertical ? y : y - pad - 14);
@@ -1099,79 +1051,52 @@
             return;
         }
 
-        // 動物細胞：發光雙層細胞膜 + 半透明徑向漸層細胞質
+        // 動物細胞：雙線墨繪細胞膜 + 素淨紙質底襯
         ctx.save();
         drawCellShellPath(x, y, r, p, vertical);
-        const cg = ctx.createRadialGradient(x - r * 0.22, y - r * 0.24, r * 0.08, x, y, r * 1.18);
-        if (dark) {
-            cg.addColorStop(0, 'rgba(38, 76, 108, 0.72)');
-            cg.addColorStop(0.55, 'rgba(18, 42, 64, 0.8)');
-            cg.addColorStop(1, 'rgba(12, 28, 44, 0.9)');
-        } else {
-            cg.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
-            cg.addColorStop(0.62, 'rgba(235, 244, 255, 0.92)');
-            cg.addColorStop(1, 'rgba(209, 228, 248, 0.94)');
-        }
-        ctx.fillStyle = cg;
-        ctx.save();
-        ctx.shadowColor = dark ? 'rgba(56, 189, 248, 0.28)' : 'rgba(59, 130, 246, 0.14)';
-        ctx.shadowBlur = dark ? 22 : 16;
+        ctx.fillStyle = pal.paper;
         ctx.fill();
-        ctx.restore();
 
-        // 內層細胞質微粒（裁切於膜內）
         ctx.save();
         ctx.clip();
         drawCytoplasmSpecs(x, y, r * 0.92, vertical ? 1 : 1 + p * 0.12, vertical ? 1 + p * 0.12 : 1);
         ctx.restore();
 
-        // 雙層磷脂細胞膜：外層光暈 + 實線外膜 + 淡色內高光
-        ctx.strokeStyle = dark ? 'rgba(56, 189, 248, 0.28)' : 'rgba(59, 130, 246, 0.2)';
-        ctx.lineWidth = 7.5;
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = 2.2;
         ctx.stroke();
-        ctx.strokeStyle = dark ? '#7dd3fc' : '#475569';
-        ctx.lineWidth = 2.6;
-        ctx.stroke();
-        ctx.strokeStyle = dark ? 'rgba(224, 242, 254, 0.5)' : 'rgba(255, 255, 255, 0.85)';
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = pal.muted;
+        ctx.lineWidth = 0.8;
+        ctx.setLineDash([4, 3]);
         ctx.stroke();
         ctx.restore();
     }
 
     function drawChromatidArm(x0, y0, x1, y1, armWidth, colorHex, withBands = true) {
-        const pal = chromPalette[colorHex] || chromPalette[cRed];
         const dx = x1 - x0, dy = y1 - y0;
         const len = Math.hypot(dx, dy);
         if (len < 0.8) return;
         const nx = -dy / len, ny = dx / len;
-        const dark = isDarkMode();
+        const pal = getInkPal();
+        const isPaternal = (colorHex === cRed);
 
         ctx.save();
+        // 外墨線輪廓（圓頭膠囊狀）
         ctx.lineCap = 'round';
-        // 1. 柔和螢光/投影外暈
-        ctx.strokeStyle = dark ? pal.glow : 'rgba(15, 23, 42, 0.12)';
-        ctx.lineWidth = armWidth + (dark ? 3.8 : 2.2);
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = armWidth + 1.8;
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
 
-        // 2. 3D 圓柱漸層本體（沿法線由亮至暗）
-        const grad = ctx.createLinearGradient(
-            (x0 + x1) / 2 - nx * armWidth * 0.55,
-            (y0 + y1) / 2 - ny * armWidth * 0.55,
-            (x0 + x1) / 2 + nx * armWidth * 0.55,
-            (y0 + y1) / 2 + ny * armWidth * 0.55
-        );
-        grad.addColorStop(0, pal.light);
-        grad.addColorStop(0.45, pal.mid);
-        grad.addColorStop(1, pal.dark);
-        ctx.strokeStyle = grad;
+        // 父源：赤陶紅斜紋網線；母源：高純度實墨
+        ctx.strokeStyle = isPaternal ? getPaternalHatch() : pal.ink;
         ctx.lineWidth = armWidth;
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
 
-        // 3. 細胞遺傳學 G 帶條紋（Cytogenetic banding）
+        // G 帶刻紋（清楚區分染色體節段）
         if (withBands && len >= 9) {
-            ctx.strokeStyle = pal.band;
+            ctx.strokeStyle = isPaternal ? pal.bandPat : pal.bandMat;
             ctx.lineCap = 'butt';
-            ctx.lineWidth = Math.max(1.4, Math.min(3.2, len * 0.11));
+            ctx.lineWidth = Math.max(1.3, Math.min(2.6, len * 0.1));
             [0.32, 0.58, 0.8].forEach(frac => {
                 if (len * frac < 4 || len * (1 - frac) < 2) return;
                 const bx = x0 + dx * frac, by = y0 + dy * frac;
@@ -1182,42 +1107,27 @@
                 ctx.stroke();
             });
         }
-
-        // 4. 光澤鏡面高光脊線
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
-        ctx.lineCap = 'round';
-        ctx.lineWidth = Math.max(0.85, armWidth * 0.18);
-        const hOff = -armWidth * 0.2;
-        ctx.beginPath();
-        ctx.moveTo(x0 + dx * 0.1 + nx * hOff, y0 + dy * 0.1 + ny * hOff);
-        ctx.lineTo(x0 + dx * 0.86 + nx * hOff, y0 + dy * 0.86 + ny * hOff);
-        ctx.stroke();
         ctx.restore();
     }
 
     function drawPlantSharedWall(x, y, r, mode) {
-        const dark = isDarkMode();
+        const pal = getInkPal();
         const pad = r * 0.94;
-        const rad = Math.max(10, r * 0.12);
         ctx.save();
-        ctx.shadowColor = dark ? 'rgba(34, 197, 94, 0.25)' : 'rgba(21, 128, 61, 0.18)';
-        ctx.shadowBlur = 16;
-        const wallGrad = ctx.createLinearGradient(x - pad, y - pad, x + pad, y + pad);
-        if (dark) { wallGrad.addColorStop(0, '#1f5c35'); wallGrad.addColorStop(0.5, '#144427'); wallGrad.addColorStop(1, '#0e331d'); }
-        else { wallGrad.addColorStop(0, '#228b46'); wallGrad.addColorStop(0.5, '#166534'); wallGrad.addColorStop(1, '#14532d'); }
-        ctx.fillStyle = wallGrad;
-        ctx.beginPath(); ctx.roundRect(x - pad - 4, y - pad - 4, (pad + 4) * 2, (pad + 4) * 2, rad + 4); ctx.fill();
-        ctx.shadowBlur = 0;
-        const cyto = ctx.createRadialGradient(x - pad * 0.2, y - pad * 0.2, 6, x, y, pad * 1.35);
-        if (dark) { cyto.addColorStop(0, '#15302a'); cyto.addColorStop(0.7, '#0d221f'); cyto.addColorStop(1, '#081816'); }
-        else { cyto.addColorStop(0, '#f7fef9'); cyto.addColorStop(0.65, '#e7f8ee'); cyto.addColorStop(1, '#d1f0dd'); }
-        ctx.fillStyle = cyto;
-        ctx.beginPath(); ctx.roundRect(x - pad + 4, y - pad + 4, (pad - 4) * 2, (pad - 4) * 2, Math.max(6, rad - 3)); ctx.fill();
-        ctx.strokeStyle = dark ? 'rgba(134, 239, 172, 0.55)' : '#4ade80';
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
+        ctx.fillStyle = pal.wash2;
+        ctx.fillRect(x - pad - 4, y - pad - 4, (pad + 4) * 2, (pad + 4) * 2);
+        ctx.strokeStyle = pal.green;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x - pad - 4, y - pad - 4, (pad + 4) * 2, (pad + 4) * 2);
+
+        ctx.fillStyle = pal.paper;
+        ctx.fillRect(x - pad + 4, y - pad + 4, (pad - 4) * 2, (pad - 4) * 2);
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(x - pad + 4, y - pad + 4, (pad - 4) * 2, (pad - 4) * 2);
+
         // 共用中膠層／中央細胞壁（無縫相連）
-        ctx.strokeStyle = dark ? '#1f5c35' : '#166534';
+        ctx.strokeStyle = pal.wash2;
         ctx.lineWidth = 8;
         if (mode === 'vertical' || mode === 'quad') {
             ctx.beginPath(); ctx.moveTo(x, y - pad + 2); ctx.lineTo(x, y + pad - 2); ctx.stroke();
@@ -1225,8 +1135,8 @@
         if (mode === 'horizontal' || mode === 'quad') {
             ctx.beginPath(); ctx.moveTo(x - pad + 2, y); ctx.lineTo(x + pad - 2, y); ctx.stroke();
         }
-        ctx.strokeStyle = dark ? '#86efac' : '#4ade80';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = pal.green;
+        ctx.lineWidth = 1.6;
         if (mode === 'vertical' || mode === 'quad') {
             ctx.beginPath(); ctx.moveTo(x, y - pad + 2); ctx.lineTo(x, y + pad - 2); ctx.stroke();
         }
@@ -1249,14 +1159,17 @@
             x1 = x - size * Math.cos(alpha); y1 = y - size * Math.sin(alpha); x2 = x - size * Math.cos(alpha); y2 = y + size * Math.sin(alpha);
         }
 
+        const pal = getInkPal();
         const drawSwappedArm = (tx, ty, isSwapped) => {
             if (isSwapped && crossColor && crossColor !== color) {
                 const mx = x + (tx - x) * 0.55, my = y + (ty - y) * 0.55;
                 drawChromatidArm(x, y, mx, my, armWidth, color, true);
                 drawChromatidArm(mx, my, tx, ty, armWidth, crossColor, true);
                 ctx.save();
-                ctx.fillStyle = 'rgba(254, 240, 138, 0.85)';
-                ctx.beginPath(); ctx.arc(mx, my, Math.max(1.2, armWidth * 0.28), 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = pal.ochre;
+                ctx.strokeStyle = pal.paper;
+                ctx.lineWidth = 0.8;
+                ctx.beginPath(); ctx.arc(mx, my, Math.max(1.4, armWidth * 0.28), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                 ctx.restore();
             } else {
                 drawChromatidArm(x, y, tx, ty, armWidth, color, true);
@@ -1266,21 +1179,15 @@
         drawSwappedArm(x1, y1, crossArm === 'x1');
         drawSwappedArm(x2, y2, crossArm === 'x2');
 
-        // 發光著絲點 / 動粒 (Kinetochore) 節點
+        // 著絲點 / 動粒節點（無發光）
         const cr = Math.max(2.6, size / 4.8);
-        const dark = isDarkMode();
         ctx.save();
-        ctx.shadowColor = dark ? 'rgba(253, 224, 71, 0.65)' : 'rgba(15, 23, 42, 0.28)';
-        ctx.shadowBlur = dark ? 7 : 3;
-        const kg = ctx.createRadialGradient(x - cr * 0.3, y - cr * 0.3, cr * 0.15, x, y, cr);
-        kg.addColorStop(0, '#f8fafc');
-        kg.addColorStop(0.5, dark ? '#38bdf8' : '#334155');
-        kg.addColorStop(1, '#0f172a');
-        ctx.fillStyle = kg;
-        ctx.beginPath(); ctx.arc(x, y, cr, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = dark ? 'rgba(254, 240, 138, 0.9)' : 'rgba(255, 255, 255, 0.9)';
-        ctx.lineWidth = 1.05;
-        ctx.stroke();
+        ctx.fillStyle = pal.paper;
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(x, y, cr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = pal.ink;
+        ctx.beginPath(); ctx.arc(x, y, cr * 0.42, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
     }
 
@@ -1506,25 +1413,24 @@
                         let pulse = Math.sin((p - 0.5) / 0.28 * Math.PI);
                         let rad = ch.size * 0.95 * pulse;
                         if (rad > 1) {
-                            let grad = ctx.createRadialGradient(midX, midY, 0, midX, midY, rad);
-                            grad.addColorStop(0, '#ffffff');
-                            grad.addColorStop(0.28, '#fef08a');
-                            grad.addColorStop(0.55, 'rgba(245, 158, 11, 0.72)');
-                            grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
-                            ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(midX, midY, rad, 0, Math.PI * 2); ctx.fill();
-                            ctx.strokeStyle = `rgba(254, 240, 138, ${0.75 * pulse})`;
-                            ctx.lineWidth = 1.2;
-                            ctx.beginPath(); ctx.arc(midX, midY, rad * 0.42, 0, Math.PI * 2); ctx.stroke();
+                            const pal = getInkPal();
+                            ctx.strokeStyle = pal.ochre;
+                            ctx.lineWidth = 1.3;
+                            ctx.setLineDash([3, 2]);
+                            ctx.beginPath(); ctx.arc(midX, midY, rad * 0.55, 0, Math.PI * 2); ctx.stroke();
+                            ctx.setLineDash([]);
+                            ctx.beginPath(); ctx.arc(midX, midY, rad * 0.24, 0, Math.PI * 2); ctx.stroke();
                         }
                         ctx.restore();
                     }
                 } else {
                     const drawNDHalo = (hx, hy) => {
                         if (!isNonDisjPair) return;
+                        const pal = getInkPal();
                         ctx.save();
-                        ctx.strokeStyle = 'rgba(239, 68, 68, 0.75)';
-                        ctx.fillStyle = 'rgba(239, 68, 68, 0.14)';
-                        ctx.lineWidth = 1.6;
+                        ctx.strokeStyle = pal.red;
+                        ctx.fillStyle = isDarkMode() ? 'rgba(224, 122, 111, 0.16)' : 'rgba(181, 69, 58, 0.10)';
+                        ctx.lineWidth = 1.4;
                         ctx.setLineDash([4, 3]);
                         ctx.beginPath(); ctx.arc(hx, hy, ch.size * 0.62, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                         ctx.restore();
@@ -1563,10 +1469,15 @@
         // 非分離異常時於分裂子細胞旁顯示簡潔倍性徽章
         if (nonDisjunction && stage >= 5) {
             const drawBadge = (bx, by, label) => {
+                const pal = getInkPal();
                 ctx.save();
-                ctx.fillStyle = isDarkMode() ? 'rgba(185, 28, 28, 0.9)' : 'rgba(220, 38, 38, 0.92)';
-                ctx.beginPath(); ctx.roundRect(bx - 26, by - 9, 52, 18, 9); ctx.fill();
-                ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px sans-serif';
+                ctx.fillStyle = pal.red;
+                ctx.strokeStyle = pal.ink;
+                ctx.lineWidth = 1;
+                ctx.fillRect(bx - 27, by - 9, 54, 18);
+                ctx.strokeRect(bx - 27, by - 9, 54, 18);
+                ctx.fillStyle = isDarkMode() ? '#20211e' : '#f5f3ea';
+                ctx.font = 'bold 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.fillText(label, bx, by);
                 ctx.restore();
@@ -1584,30 +1495,35 @@
     }
 
     function renderDNAChart() {
-        chartCtx.clearRect(0, 0, CHART_W, CHART_H);
+        const pal = getInkPal();
+        chartCtx.fillStyle = pal.plate;
+        chartCtx.fillRect(0, 0, CHART_W, CHART_H);
         const padL = 50, padR = 28, padT = 60, padB = 60, w = CHART_W - padL - padR, h = CHART_H - padT - padB;
-        const isDark = isDarkMode();
-        const accent = isDark ? '#38bdf8' : '#2563eb';
+        const accent = pal.blue;
 
-        chartCtx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.14)' : '#e2e8f0'; chartCtx.lineWidth = 1;
+        chartCtx.strokeStyle = pal.rule; chartCtx.globalAlpha = 0.45; chartCtx.lineWidth = 0.9;
         for (let i = 0; i <= 4; i++) {
             let yPos = padT + h - (i * h / 4);
             chartCtx.beginPath(); chartCtx.moveTo(padL, yPos); chartCtx.lineTo(padL + w, yPos); chartCtx.stroke();
-            chartCtx.fillStyle = isDark ? '#94a3b8' : '#64748b'; chartCtx.font = 'bold 12px sans-serif'; chartCtx.textAlign = 'right'; chartCtx.textBaseline = 'middle';
-            if (i > 0) chartCtx.fillText(i + 'C', padL - 10, yPos);
+        }
+        chartCtx.globalAlpha = 1;
+        for (let i = 1; i <= 4; i++) {
+            let yPos = padT + h - (i * h / 4);
+            chartCtx.fillStyle = pal.muted; chartCtx.font = 'bold 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'; chartCtx.textAlign = 'right'; chartCtx.textBaseline = 'middle';
+            chartCtx.fillText(i + 'C', padL - 10, yPos);
         }
 
-        chartCtx.strokeStyle = isDark ? '#64748b' : '#475569'; chartCtx.lineWidth = 1.8;
+        chartCtx.strokeStyle = pal.ink; chartCtx.lineWidth = 1.4;
         chartCtx.beginPath(); chartCtx.moveTo(padL, padT); chartCtx.lineTo(padL, padT + h); chartCtx.lineTo(padL + w, padT + h); chartCtx.stroke();
-        chartCtx.fillStyle = isDark ? '#edf6f7' : '#0f172a'; chartCtx.font = 'bold 13.5px sans-serif'; chartCtx.textAlign = 'center';
+        chartCtx.fillStyle = pal.ink; chartCtx.font = 'bold 13.5px "Noto Sans TC", sans-serif'; chartCtx.textAlign = 'center';
         chartCtx.fillText(dnaChartMode === 'perNucleus' ? 'DNA 相對含量（每個細胞核）' : 'DNA 相對含量（整個母細胞）', padL + w/2, padT - 26);
 
         const timePoints = getDnaTimePoints();
         function getXY(idx, count, dnaVal) { return { x: padL + (idx / (count - 1)) * w, y: padT + h - ((dnaVal / 4) * h) }; }
 
         let pt0 = getXY(0, timePoints.length, timePoints[0].dna);
-        chartCtx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.35)' : '#cbd5e1';
-        chartCtx.lineWidth = 2.5; chartCtx.setLineDash([3, 3]); chartCtx.beginPath();
+        chartCtx.strokeStyle = pal.rule;
+        chartCtx.lineWidth = 1.8; chartCtx.setLineDash([4, 3]); chartCtx.beginPath();
         chartCtx.moveTo(pt0.x, pt0.y);
         for (let i = 1; i < timePoints.length; i++) { let pt = getXY(i, timePoints.length, timePoints[i].dna); chartCtx.lineTo(pt.x, pt.y); }
         chartCtx.stroke(); chartCtx.setLineDash([]);
@@ -1629,56 +1545,52 @@
             }
         }
 
-        // 柔和面積漸層填充
+        // 平塗淺底紋填充
         if (tracedPts.length > 1) {
-            const areaGrad = chartCtx.createLinearGradient(0, padT, 0, padT + h);
-            areaGrad.addColorStop(0, isDark ? 'rgba(56, 189, 248, 0.28)' : 'rgba(37, 99, 235, 0.18)');
-            areaGrad.addColorStop(1, isDark ? 'rgba(56, 189, 248, 0.01)' : 'rgba(37, 99, 235, 0.01)');
-            chartCtx.fillStyle = areaGrad;
+            chartCtx.fillStyle = isDarkMode() ? 'rgba(127, 178, 207, 0.14)' : 'rgba(43, 92, 120, 0.11)';
             chartCtx.beginPath();
             chartCtx.moveTo(tracedPts[0].x, padT + h);
-            tracedPts.forEach(p => chartCtx.lineTo(p.x, p.y));
+            tracedPts.forEach(pt => chartCtx.lineTo(pt.x, pt.y));
             chartCtx.lineTo(currentX, padT + h);
             chartCtx.closePath();
             chartCtx.fill();
         }
 
-        // 實時發光曲線
+        // 實時折線
         chartCtx.save();
-        chartCtx.strokeStyle = accent; chartCtx.lineWidth = 3.8;
+        chartCtx.strokeStyle = accent; chartCtx.lineWidth = 2.8;
         chartCtx.lineCap = 'round'; chartCtx.lineJoin = 'round';
-        chartCtx.shadowColor = isDark ? 'rgba(56, 189, 248, 0.45)' : 'rgba(37, 99, 235, 0.24)';
-        chartCtx.shadowBlur = 8;
         chartCtx.beginPath();
-        tracedPts.forEach((p, idx) => idx === 0 ? chartCtx.moveTo(p.x, p.y) : chartCtx.lineTo(p.x, p.y));
+        tracedPts.forEach((pt, idx) => idx === 0 ? chartCtx.moveTo(pt.x, pt.y) : chartCtx.lineTo(pt.x, pt.y));
         chartCtx.stroke();
         chartCtx.restore();
 
-        // 當前指標光環
+        // 當前指標點
         chartCtx.save();
-        chartCtx.fillStyle = isDark ? 'rgba(56, 189, 248, 0.22)' : 'rgba(37, 99, 235, 0.16)';
-        chartCtx.beginPath(); chartCtx.arc(currentX, currentY, 12, 0, Math.PI * 2); chartCtx.fill();
-        chartCtx.fillStyle = accent; chartCtx.beginPath(); chartCtx.arc(currentX, currentY, 6, 0, Math.PI * 2); chartCtx.fill();
-        chartCtx.strokeStyle = '#ffffff'; chartCtx.lineWidth = 2; chartCtx.stroke();
+        chartCtx.fillStyle = pal.paper; chartCtx.strokeStyle = accent; chartCtx.lineWidth = 2;
+        chartCtx.beginPath(); chartCtx.arc(currentX, currentY, 6, 0, Math.PI * 2); chartCtx.fill(); chartCtx.stroke();
+        chartCtx.fillStyle = accent;
+        chartCtx.beginPath(); chartCtx.arc(currentX, currentY, 2.8, 0, Math.PI * 2); chartCtx.fill();
         chartCtx.restore();
 
         const plottedDna = ((padT + h - currentY) / h) * 4;
         const currentDnaText = '當前: ' + plottedDna.toFixed(1) + 'C';
-        chartCtx.font = 'bold 11.5px sans-serif';
-        const pillW = chartCtx.measureText(currentDnaText).width + 16;
+        chartCtx.font = 'bold 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        const pillW = chartCtx.measureText(currentDnaText).width + 14;
         const pillX = currentX > padL + w * 0.65 ? Math.max(padL + 2, currentX - pillW - 10) : Math.min(CHART_W - padR - pillW, currentX + 10);
         const pillY = Math.max(padT + 4, currentY - 26);
         chartCtx.save();
-        chartCtx.fillStyle = isDark ? 'rgba(15, 38, 56, 0.94)' : 'rgba(239, 246, 255, 0.96)';
-        chartCtx.strokeStyle = isDark ? 'rgba(56, 189, 248, 0.55)' : 'rgba(37, 99, 235, 0.38)';
+        chartCtx.fillStyle = pal.paper;
+        chartCtx.strokeStyle = accent;
         chartCtx.lineWidth = 1.2;
-        chartCtx.beginPath(); chartCtx.roundRect(pillX, pillY, pillW, 22, 6); chartCtx.fill(); chartCtx.stroke();
-        chartCtx.fillStyle = isDark ? '#7dd3fc' : '#1d4ed8';
+        chartCtx.fillRect(pillX, pillY, pillW, 22);
+        chartCtx.strokeRect(pillX, pillY, pillW, 22);
+        chartCtx.fillStyle = accent;
         chartCtx.textAlign = 'left'; chartCtx.textBaseline = 'middle';
-        chartCtx.fillText(currentDnaText, pillX + 8, pillY + 11);
+        chartCtx.fillText(currentDnaText, pillX + 7, pillY + 11);
         chartCtx.restore();
 
-        chartCtx.fillStyle = isDark ? '#94a3b8' : '#64748b'; chartCtx.font = '10px sans-serif'; chartCtx.textAlign = 'center'; chartCtx.textBaseline = 'top';
+        chartCtx.fillStyle = pal.muted; chartCtx.font = '10px "Noto Sans TC", sans-serif'; chartCtx.textAlign = 'center'; chartCtx.textBaseline = 'top';
         timePoints.forEach((pt, i) => {
             let label = "";
             if (currentMode === 'mitosis') { if(i===0) label="G1"; if(i===2) label="G2"; if(i===4) label="前"; if(i===5) label="中"; if(i===6) label="後"; if(i===7) label="末"; if(i===9) label="分開"; }
@@ -1686,6 +1598,12 @@
             if (label) chartCtx.fillText(label, getXY(i, timePoints.length, pt.dna).x, padT + h + 12);
         });
     }
+
+    new MutationObserver(() => {
+        patPaternal = null;
+        renderSimulation();
+        renderDNAChart();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
     window.onload = init;
 </script>

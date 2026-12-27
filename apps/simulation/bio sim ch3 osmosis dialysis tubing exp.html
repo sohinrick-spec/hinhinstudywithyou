@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>滲透作用模擬器 — HinHin Biology</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after {
   box-sizing: border-box;
@@ -12,33 +13,62 @@
 }
 
 :root {
-  --bg-global: #f4f6f9;
-  --bg-panel: #ffffff;
-  
-  --tx-primary: #1a2332;
-  --tx-secondary: #4a5a70;
-  --tx-muted: #506379;
-  --border-color: #d4dbe6;
-  
-  /* Semantic Accents */
-  --accent-primary: #1976d2;
-  --accent-danger: #c62828;
-  --accent-success: #2e7d32;
-  --accent-warning: #e65100;
-  --accent-violet: #5e35b1;
-  
-  --radius: 4px;
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Monaco, 'IBM Plex Mono', monospace;
+  /* High-Purity E-Ink Engraving & Botanical Plate Tokens */
+  --plate-paper: #f5f3ea;
+  --plate-stage: #efede3;
+  --plate-panel: #e6e4da;
+  --plate-ink: #20211e;
+  --plate-muted: #555750;
+  --plate-rule: #bab9b0;
+  --plate-grid: #dad8cd;
+
+  /* Restrained Botanical Plate Accents */
+  --accent-terracotta: #b5453a;
+  --accent-prussian: #2b5c78;
+  --accent-olive: #356e4d;
+  --accent-ochre: #9a6b16;
+
+  /* Semantic aliases */
+  --bg-global: var(--plate-paper);
+  --bg-panel: var(--plate-panel);
+  --tx-primary: var(--plate-ink);
+  --tx-secondary: var(--plate-muted);
+  --tx-muted: var(--plate-muted);
+  --border-color: var(--plate-rule);
+  --accent-primary: var(--accent-prussian);
+  --accent-danger: var(--accent-terracotta);
+  --accent-success: var(--accent-olive);
+  --accent-warning: var(--accent-ochre);
+
+  --radius: 0px;
+  --font-sans: 'Public Sans', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 
-body {
+html.dark {
+  --plate-paper: #20211e;
+  --plate-stage: #1c1d1a;
+  --plate-panel: #32332e;
+  --plate-ink: #f5f3ea;
+  --plate-muted: #cecdc5;
+  --plate-rule: #696a63;
+  --plate-grid: #3e3f39;
+
+  --accent-terracotta: #e07a6f;
+  --accent-prussian: #7fb2cf;
+  --accent-olive: #7ec49a;
+  --accent-ochre: #deb35b;
+}
+
+body,
+html.dark body:not(.study-app):not(.flipped-app):not(.simulation-library) {
   font-family: var(--font-sans);
-  background-color: var(--bg-global);
-  color: var(--tx-primary);
+  font-variant-numeric: tabular-nums;
+  background-color: var(--plate-paper) !important;
+  color: var(--plate-ink) !important;
   min-height: 100vh;
   padding: 24px 16px;
-  line-height: 1.4;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -47,27 +77,79 @@ body {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 /* header */
 header {
-  margin-bottom: 4px;
-  border-bottom: 2px solid var(--tx-primary);
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--plate-ink);
   padding-bottom: 12px;
 }
 header h1 {
   font-size: 22px;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--tx-primary);
+  letter-spacing: -0.015em;
+  color: var(--plate-ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header h1::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 19px;
+  background: var(--plate-ink);
+  flex-shrink: 0;
 }
 header p {
   font-size: 12px;
-  color: var(--tx-secondary);
+  color: var(--plate-muted);
   margin-top: 4px;
   font-family: var(--font-mono);
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* bore bar & model assumptions */
+.bore-bar {
+  background: var(--plate-panel);
+  border: 1px solid var(--plate-rule);
+  border-radius: 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--plate-ink);
+  margin-bottom: 14px;
+}
+.bore-bar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bore-bar input[type=range] {
+  width: 140px;
+  flex: none;
+}
+.bore-bar b {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.bore-bar details {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--plate-rule);
+  font-size: 12px;
+  color: var(--plate-muted);
+}
+.bore-bar summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--plate-ink);
+  letter-spacing: 0.03em;
 }
 
 /* metrics bar */
@@ -75,12 +157,15 @@ header p {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 10px;
+  margin-bottom: 14px;
 }
 .met {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
-  padding: 12px 10px;
+  background: var(--plate-panel);
+  border: 1px solid var(--plate-rule);
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 11px 10px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -94,34 +179,36 @@ header p {
   left: 0;
   width: 100%;
   height: 2px;
-  background: var(--border-color);
+  background: var(--plate-ink);
 }
 .met:nth-child(1)::before, .met:nth-child(3)::before {
-  background: var(--accent-primary);
+  background: var(--accent-prussian);
 }
 .met:nth-child(2)::before, .met:nth-child(4)::before {
-  background: var(--accent-success);
+  background: var(--accent-olive);
 }
 .met .ml {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
-  color: var(--tx-muted);
+  color: var(--plate-muted);
+  font-family: var(--font-mono);
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   margin-bottom: 6px;
 }
 .met .mv {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 24px;
   font-weight: 700;
   line-height: 1;
-  color: var(--tx-primary);
+  color: var(--plate-ink);
 }
 .met .mu {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  color: var(--tx-secondary);
+  color: var(--plate-muted);
   text-transform: uppercase;
   margin-top: 4px;
 }
@@ -130,256 +217,361 @@ header p {
 .cols {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 14px;
+  margin-bottom: 14px;
 }
 
 /* apparatus cards */
 .app-card {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  padding: 16px;
+  background: var(--plate-paper);
+  border: 1px solid var(--plate-rule);
+  border-radius: 0;
+  padding: 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  gap: 10px;
+  box-shadow: none;
+  backdrop-filter: none;
 }
 .app-title {
   font-size: 13px;
   font-weight: 700;
-  color: var(--tx-primary);
+  color: var(--plate-ink);
   text-align: center;
   line-height: 1.5;
   width: 100%;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--plate-rule);
 }
 .app-tag {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   font-weight: 600;
-  padding: 3px 10px;
-  border-radius: 999px;
+  padding: 2px 10px;
+  border-radius: 0;
   display: inline-block;
   margin-top: 6px;
 }
 .tag-exp {
-  background: #fff3e0;
-  border: 1px solid var(--accent-warning);
-  color: var(--accent-warning);
+  background: var(--plate-stage);
+  border: 1px solid var(--accent-ochre);
+  color: var(--accent-ochre);
 }
 .tag-ctrl {
-  background: #e3f2fd;
-  border: 1px solid var(--accent-primary);
-  color: var(--accent-primary);
+  background: var(--plate-stage);
+  border: 1px solid var(--accent-prussian);
+  color: var(--accent-prussian);
 }
 
-/* SVG Lab Glassware Stage */
+/* E-Ink Engraving SVG Stages */
 svg.lab-svg {
-  background: radial-gradient(circle at 50% 35%, #ffffff 0%, #f2f7fc 75%, #e8f0f8 100%);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
+  background: var(--plate-stage);
+  border: 1px solid var(--plate-rule);
+  border-radius: 0;
   padding: 4px;
   width: 100%;
   max-width: 268px;
   height: auto;
   display: block;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 8px rgba(15, 23, 42, 0.05);
+  box-shadow: none;
 }
 svg.perm-svg {
-  background: radial-gradient(circle at 42% 38%, #ffffff 0%, #f3f8fc 70%, #e7f0f8 100%);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
+  background: var(--plate-stage);
+  border: 1px solid var(--plate-rule);
+  border-radius: 0;
   padding: 4px;
   width: 100%;
   max-width: 420px;
   height: auto;
   display: block;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 8px rgba(15, 23, 42, 0.05);
-}
-html.dark .app-card { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28); }
-html.dark svg.lab-svg, html.dark svg.perm-svg {
-  background: radial-gradient(circle at 50% 35%, #162a39 0%, #0e1d29 72%, #09141d 100%);
-  border-color: #2c4657;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 16px rgba(0, 0, 0, 0.35);
-}
-html.dark input[type=range] { background: transparent !important; border-color: transparent !important; }
-html.dark .tag-exp { background: #3b2410; border-color: #d97706; color: #fdba74; }
-html.dark .tag-ctrl { background: #132c45; border-color: #3b82f6; color: #93c5fd; }
-html.dark .insight { background: #142632; color: #d5e4ea; }
-.mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-.mode-tab { padding: 7px 14px; border-radius: var(--radius); border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--tx-secondary); cursor: pointer; font-weight: 600; font-size: 13px; }
-.mode-tab.active { background: var(--accent-primary); color: #fff; border-color: var(--accent-primary); }
-.test-res { margin-top: 8px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-global); font-size: 13px; line-height: 1.55; transition: border-color .2s ease, box-shadow .2s ease; }
-.swatch-pill { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; border: 1px solid rgba(255,255,255,0.45); margin-right: 7px; }
-svg text {
-  font-family: var(--font-mono) !important;
+  box-shadow: none;
 }
 
-/* control panel */
+/* Theme-reactive SVG engraving classes */
+.ei-ink-stroke { stroke: var(--plate-ink); }
+.ei-ink-fill { fill: var(--plate-ink); }
+.ei-muted-stroke { stroke: var(--plate-muted); }
+.ei-muted-fill { fill: var(--plate-muted); }
+.ei-rule-stroke { stroke: var(--plate-rule); }
+.ei-paper-fill { fill: var(--plate-paper); }
+.ei-stage-fill { fill: var(--plate-stage); }
+.ei-panel-fill { fill: var(--plate-panel); }
+.ei-prussian-stroke { stroke: var(--accent-prussian); }
+.ei-prussian-fill { fill: var(--accent-prussian); }
+.ei-olive-stroke { stroke: var(--accent-olive); }
+.ei-olive-fill { fill: var(--accent-olive); }
+.ei-ochre-stroke { stroke: var(--accent-ochre); }
+.ei-ochre-fill { fill: var(--accent-ochre); }
+
+svg text {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.mode-tab {
+  padding: 7px 14px;
+  border-radius: 0;
+  border: 1px solid var(--plate-rule);
+  background: var(--plate-paper);
+  color: var(--plate-muted);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 13px;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.mode-tab:hover {
+  border-color: var(--plate-ink);
+  color: var(--plate-ink);
+  background: var(--plate-panel);
+}
+.mode-tab.active {
+  background: var(--plate-ink);
+  color: var(--plate-paper);
+  border-color: var(--plate-ink);
+}
+.test-res {
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: 0;
+  border: 1px solid var(--plate-rule);
+  background: var(--plate-paper);
+  color: var(--plate-ink);
+  font-size: 13px;
+  line-height: 1.55;
+  box-shadow: none;
+}
+.swatch-pill {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 0;
+  vertical-align: -2px;
+  border: 1px solid var(--plate-ink);
+  margin-right: 7px;
+  box-shadow: none;
+}
+
+/* control & chart panels */
 .ctrl-card {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
-  padding: 16px;
+  background: var(--plate-panel);
+  border: 1px solid var(--plate-rule);
+  border-radius: 0;
+  padding: 14px;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.chart-card {
+  background: var(--plate-paper);
+  border: 1px solid var(--plate-rule);
+  border-radius: 0;
+  padding: 14px;
+  margin-bottom: 14px;
+  box-shadow: none;
+  backdrop-filter: none;
 }
 .ctrl-card h3, .chart-card h3 {
+  font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 700;
-  margin-bottom: 14px;
-  color: var(--tx-primary);
+  margin-bottom: 12px;
+  color: var(--plate-ink);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 1px solid var(--border-color);
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--plate-rule);
   padding-bottom: 6px;
+}
+.ctrl-card h3::before, .chart-card h3::before {
+  content: '■ ';
+  font-size: 10px;
 }
 .sr {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   margin-bottom: 10px;
 }
 .sr:last-of-type {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 .sl {
   font-size: 12px;
-  font-weight: 500;
-  color: var(--tx-secondary);
-  width: 112px;
+  font-weight: 600;
+  color: var(--plate-muted);
+  width: 108px;
   flex-shrink: 0;
 }
 
-/* Custom Precision Instrument Sliders */
-input[type=range] {
+/* E-Ink Engraving Sliders */
+input[type=range],
+html.dark input[type=range] {
   -webkit-appearance: none;
+  appearance: none;
   flex: 1;
-  background: transparent;
+  background: transparent !important;
+  border-color: transparent !important;
+  height: 18px;
 }
 input[type=range]:focus {
   outline: none;
 }
 input[type=range]::-webkit-slider-runnable-track {
   width: 100%;
-  height: 3px;
+  height: 2px;
   cursor: pointer;
-  background: var(--border-color);
-  border-radius: 1.5px;
+  background: var(--plate-rule);
+  border-radius: 0;
 }
 input[type=range]::-webkit-slider-thumb {
-  height: 12px;
-  width: 12px;
-  border-radius: 50%;
-  background: var(--tx-secondary);
+  height: 14px;
+  width: 10px;
+  border-radius: 0;
+  background: var(--plate-ink);
   cursor: pointer;
   -webkit-appearance: none;
-  margin-top: -4.5px;
-  border: 1px solid var(--bg-panel);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.15);
-  transition: transform 0.1s ease, background-color 0.1s ease;
+  margin-top: -6px;
+  border: 1px solid var(--plate-paper);
+  box-shadow: none;
 }
 input[type=range]:hover::-webkit-slider-thumb {
-  transform: scale(1.2);
-  background: var(--accent-primary);
+  background: var(--accent-prussian);
 }
 input[type=range]::-moz-range-track {
   width: 100%;
-  height: 3px;
+  height: 2px;
   cursor: pointer;
-  background: var(--border-color);
-  border-radius: 1.5px;
+  background: var(--plate-rule);
+  border-radius: 0;
 }
 input[type=range]::-moz-range-thumb {
-  height: 12px;
-  width: 12px;
-  border-radius: 50%;
-  background: var(--tx-secondary);
+  height: 14px;
+  width: 10px;
+  border-radius: 0;
+  background: var(--plate-ink);
   cursor: pointer;
-  border: 1px solid var(--bg-panel);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.15);
-  transition: transform 0.1s ease, background-color 0.1s ease;
+  border: 1px solid var(--plate-paper);
+  box-shadow: none;
 }
 input[type=range]:hover::-moz-range-thumb {
-  transform: scale(1.2);
-  background: var(--accent-primary);
+  background: var(--accent-prussian);
 }
 
 .sv {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 600;
-  color: var(--tx-primary);
-  min-width: 56px;
+  color: var(--plate-ink);
+  min-width: 58px;
   text-align: right;
-  background: var(--bg-global);
+  background: var(--plate-paper);
   padding: 2px 6px;
-  border-radius: 3px;
-  border: 1px solid var(--border-color);
+  border-radius: 0;
+  border: 1px solid var(--plate-rule);
 }
 
 /* buttons */
 .btn-row {
   display: flex;
-  gap: 10px;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+#mode-perm .btn-row {
+  margin-bottom: 0;
 }
 button {
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 600;
-  padding: 8px 18px;
-  border-radius: var(--radius);
-  border: 1px solid var(--border-color);
-  background: var(--bg-panel);
-  color: var(--tx-primary);
+  padding: 8px 16px;
+  border-radius: 0;
+  border: 1px solid var(--plate-rule);
+  background: var(--plate-paper);
+  color: var(--plate-ink);
   cursor: pointer;
-  transition: all 0.12s ease;
+  box-shadow: none;
+  backdrop-filter: none;
   letter-spacing: 0.02em;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 button:hover {
-  background: var(--bg-global);
-  border-color: var(--tx-secondary);
+  background: var(--plate-panel);
+  border-color: var(--plate-ink);
 }
 button.bp {
-  background: var(--accent-primary);
-  color: #ffffff;
-  border-color: var(--accent-primary);
+  background: var(--plate-ink);
+  color: var(--plate-paper);
+  border-color: var(--plate-ink);
 }
 button.bp:hover {
-  background: #1565c0;
-  border-color: #1565c0;
+  background: var(--accent-prussian);
+  border-color: var(--accent-prussian);
+  color: #f5f3ea;
 }
 button.bd {
-  background: var(--accent-danger);
-  color: #ffffff;
-  border-color: var(--accent-danger);
+  background: var(--accent-terracotta);
+  color: #f5f3ea;
+  border-color: var(--accent-terracotta);
+}
+html.dark button.bd {
+  color: #20211e;
 }
 button.bd:hover {
-  background: #b71c1c;
-  border-color: #b71c1c;
+  background: var(--plate-ink);
+  border-color: var(--plate-ink);
+  color: var(--plate-paper);
+}
+
+/* radio sample selector */
+.sample-row {
+  font-size: 12.5px;
+  color: var(--plate-muted);
+  line-height: 1.5;
+  padding: 8px 10px;
+  background: var(--plate-paper);
+  border: 1px solid var(--plate-rule);
+}
+.sample-row strong {
+  color: var(--plate-ink);
+}
+.sample-row label {
+  cursor: pointer;
+  color: var(--plate-ink);
+  margin-right: 10px;
+}
+.sample-row input[type=radio] {
+  accent-color: var(--plate-ink);
+  vertical-align: -1px;
 }
 
 /* insight */
 .insight {
-  background: var(--bg-global);
-  border-left: 3px solid var(--accent-primary);
-  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--plate-paper);
+  border: 1px solid var(--plate-rule);
+  border-left: 3px solid var(--accent-prussian);
+  border-radius: 0;
   padding: 10px 12px;
   font-size: 12px;
-  color: var(--tx-secondary);
+  color: var(--plate-ink);
   line-height: 1.6;
   min-height: 52px;
 }
 
 /* chart */
-.chart-card {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
-  padding: 16px;
-}
 .chart-wrap {
   position: relative;
-  height: 200px;
+  height: 210px;
   width: 100%;
+  background: #f5f3ea;
+  border: 1px solid var(--plate-rule);
+  padding: 6px;
+}
+html.dark .chart-wrap {
+  background: #1c1d1a;
 }
 
 /* principles */
@@ -390,20 +582,20 @@ button.bd:hover {
   margin-top: 4px;
 }
 .prin {
-  background: var(--bg-global);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
-  padding: 12px;
+  background: var(--plate-paper);
+  border: 1px solid var(--plate-rule);
+  border-radius: 0;
+  padding: 11px 12px;
 }
 .prin .pt {
   font-size: 12px;
   font-weight: 700;
   margin-bottom: 4px;
-  color: var(--tx-primary);
+  color: var(--plate-ink);
 }
 .prin .pb {
   font-size: 12px;
-  color: var(--tx-secondary);
+  color: var(--plate-muted);
   line-height: 1.5;
 }
 
@@ -900,10 +1092,10 @@ let rafId = null;
 let lastRafTs = null;
 const SIM_SPEED = 8; // 1 real second = SIM_SPEED sim-seconds
 
-// Chart data
+// Chart data (E-Ink solid prussian vs dashed ink)
 const chartLabels = [];
-const dsE = { label:'實驗裝置', data:[], borderColor:'#378ADD', backgroundColor:'rgba(55,138,221,0.08)', tension:0.4, pointRadius:0, fill:true, borderWidth:1.5 };
-const dsC = { label:'對照裝置', data:[], borderColor:'#1D9E75', backgroundColor:'rgba(29,158,117,0.06)', tension:0.4, pointRadius:0, fill:true, borderWidth:1.5 };
+const dsE = { label:'實驗裝置', data:[], borderColor:'#2b5c78', backgroundColor:'rgba(43,92,120,0.08)', tension:0.25, pointRadius:0, fill:false, borderWidth:2 };
+const dsC = { label:'對照裝置', data:[], borderColor:'#20211e', borderDash:[5,4], backgroundColor:'transparent', tension:0.25, pointRadius:0, fill:false, borderWidth:1.6 };
 let chart = null;
 let lastChartMin = -1;
 
@@ -1018,15 +1210,16 @@ function updateApparatus(suffix, rise, conc, ext, area) {
   const arrow = rise > 0.05 ? '▲' : rise < -0.05 ? '▼' : '—';
   lbl.textContent = arrow + ' ' + Math.abs(rise).toFixed(1) + ' cm';
   const accent = rise > 0.05
-    ? (dark ? '#60a5fa' : '#1565c0')
+    ? (dark ? '#7fb2cf' : '#2b5c78')
     : rise < -0.05
-      ? (dark ? '#f87171' : '#b91c1c')
-      : (dark ? '#94a3b8' : '#506379');
+      ? (dark ? '#e07a6f' : '#b5453a')
+      : (dark ? '#cecdc5' : '#555750');
   lbl.style.fill = accent;
   tick.setAttribute('stroke', accent);
   arrowPoly.setAttribute('fill', accent);
-  pill.setAttribute('fill', dark ? '#10202c' : '#ffffff');
-  pill.setAttribute('stroke', rise > 0.05 || rise < -0.05 ? accent : (dark ? '#334e60' : '#cbd5e1'));
+  pill.setAttribute('rx', '0');
+  pill.setAttribute('fill', dark ? '#20211e' : '#f5f3ea');
+  pill.setAttribute('stroke', rise > 0.05 || rise < -0.05 ? accent : (dark ? '#696a63' : '#bab9b0'));
 
   // ── inner sucrose solution (bag stays full/gently swelling as water enters) ──
   const boreMm = suffix === 'e' ? +document.getElementById('bore').value : 1;
@@ -1044,36 +1237,36 @@ function updateApparatus(suffix, rise, conc, ext, area) {
   sim.setAttribute('cy', innerTop.toFixed(1));
   sim.setAttribute('rx', Math.max(8, halfW - 1).toFixed(1));
 
-  // Shift inner liquid stops from pure aqua-water (0%) to rich amber-gold (40%)
-  const r1 = Math.round(168 + ratio * 84), g1 = Math.round(226 - ratio * 24), b1 = Math.round(252 - ratio * 145);
-  const r2 = Math.round(72 + ratio * 155), g2 = Math.round(176 - ratio * 74), b2 = Math.round(234 - ratio * 214);
+  // Shift inner liquid stops subtly (E-Ink prussian dilute -> muted ochre sucrose)
+  const r1 = Math.round((dark ? 70 : 210) + ratio * (dark ? 110 : 20)), g1 = Math.round((dark ? 95 : 220) + ratio * (dark ? 45 : -25)), b1 = Math.round((dark ? 112 : 224) + ratio * (dark ? -30 : -85));
+  const r2 = Math.round((dark ? 52 : 168) + ratio * (dark ? 120 : 12)), g2 = Math.round((dark ? 82 : 192) + ratio * (dark ? 40 : -55)), b2 = Math.round((dark ? 98 : 206) + ratio * (dark ? -30 : -118));
   const s1 = document.getElementById('inner-stop1-' + suffix);
   const s2 = document.getElementById('inner-stop2-' + suffix);
   s1.setAttribute('stop-color', `rgb(${r1},${g1},${b1})`);
-  s1.setAttribute('stop-opacity', (0.58 + ratio * 0.30).toFixed(2));
+  s1.setAttribute('stop-opacity', (0.45 + ratio * 0.25).toFixed(2));
   s2.setAttribute('stop-color', `rgb(${r2},${g2},${b2})`);
-  s2.setAttribute('stop-opacity', (0.64 + ratio * 0.30).toFixed(2));
-  sim.setAttribute('fill', `rgb(${Math.min(255, r1 + 18)},${Math.min(255, g1 + 14)},${Math.min(255, b1 + 20)})`);
+  s2.setAttribute('stop-opacity', (0.50 + ratio * 0.25).toFixed(2));
+  sim.setAttribute('fill', `rgb(${Math.min(255, r1 + 10)},${Math.min(255, g1 + 8)},${Math.min(255, b1 + 8)})`);
 
-  // ── outer beaker solution + curved 3D meniscus (always submerges bag) ──
+  // ── outer beaker solution + crisp flat meniscus (always submerges bag) ──
   const outerTop = Math.min(tubeY - 8, 224);
   document.getElementById('bw' + suffix).setAttribute('d', `M35 ${outerTop} L35 286 Q35 296 46 296 L162 296 Q173 296 173 286 L173 ${outerTop} Z`);
   const bwm = document.getElementById('bwm-' + suffix);
   bwm.setAttribute('cy', outerTop.toFixed(1));
 
   const eratio = Math.min(ext / 40, 1);
-  const or1 = Math.round(184 + eratio * 62), og1 = Math.round(228 - eratio * 32), ob1 = Math.round(253 - eratio * 140);
-  const or2 = Math.round(115 + eratio * 108), og2 = Math.round(202 - eratio * 78), ob2 = Math.round(248 - eratio * 196);
+  const or1 = Math.round((dark ? 55 : 222) + eratio * (dark ? 85 : 10)), og1 = Math.round((dark ? 78 : 228) + eratio * (dark ? 35 : -24)), ob1 = Math.round((dark ? 92 : 228) + eratio * (dark ? -20 : -72));
+  const or2 = Math.round((dark ? 45 : 196) + eratio * (dark ? 85 : 8)), og2 = Math.round((dark ? 68 : 208) + eratio * (dark ? 35 : -42)), ob2 = Math.round((dark ? 82 : 212) + eratio * (dark ? -20 : -88));
   document.getElementById('outer-stop1-' + suffix).setAttribute('stop-color', `rgb(${or1},${og1},${ob1})`);
   document.getElementById('outer-stop2-' + suffix).setAttribute('stop-color', `rgb(${or2},${og2},${ob2})`);
-  bwm.setAttribute('fill', `rgb(${Math.min(255, or1 + 22)},${Math.min(255, og1 + 14)},${Math.min(255, ob1 + 10)})`);
-  bwm.setAttribute('stroke', `rgb(${or2},${og2},${ob2})`);
+  bwm.setAttribute('fill', `rgb(${Math.min(255, or1 + 8)},${Math.min(255, og1 + 6)},${Math.min(255, ob1 + 4)})`);
+  bwm.setAttribute('stroke', dark ? '#cecdc5' : '#20211e');
 
   // Theme-aware annotations
-  document.getElementById('lbl-outer-' + suffix).setAttribute('fill', dark ? '#cbd5e1' : '#334155');
-  document.getElementById('lbl-inner-' + suffix).setAttribute('fill', ratio > 0.25 ? (dark ? '#fef08a' : '#78350f') : (dark ? '#e0f2fe' : '#0f4c81'));
-  document.getElementById('zero-lbl-' + suffix).setAttribute('fill', dark ? '#94a3b8' : '#64748b');
-  document.getElementById('ruler-' + suffix).setAttribute('stroke', dark ? '#94a3b8' : '#64748b');
+  document.getElementById('lbl-outer-' + suffix).setAttribute('fill', dark ? '#cecdc5' : '#20211e');
+  document.getElementById('lbl-inner-' + suffix).setAttribute('fill', dark ? '#f5f3ea' : '#20211e');
+  document.getElementById('zero-lbl-' + suffix).setAttribute('fill', dark ? '#cecdc5' : '#555750');
+  document.getElementById('ruler-' + suffix).setAttribute('stroke', dark ? '#cecdc5' : '#555750');
 
   // tag
   const tag = document.getElementById('tag-' + suffix);
@@ -1112,9 +1305,8 @@ function renderWaterParticles(suffix, p, rise, wallSec) {
     const px = edgeX + s.side * dist;
     const py = g.top + (g.bottom - g.top) * s.yFrac + (simRunning ? Math.sin(wallSec * 2.6 + i * 1.4) * 2.2 : 0);
     const alpha = Math.sin(prog * Math.PI) * (simRunning ? 0.92 : 0.62);
-    const fill = movesInward ? (dark ? '#38bdf8' : '#0284c7') : (dark ? '#67e8f9' : '#0ea5e9');
-    out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${s.size.toFixed(1)}" fill="${fill}" opacity="${alpha.toFixed(2)}"/>` +
-           `<circle cx="${(px - 0.6).toFixed(1)}" cy="${(py - 0.6).toFixed(1)}" r="${(s.size * 0.36).toFixed(1)}" fill="#ffffff" opacity="${(alpha * 0.85).toFixed(2)}"/>`;
+    const fill = movesInward ? (dark ? '#7fb2cf' : '#2b5c78') : (dark ? '#cecdc5' : '#555750');
+    out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${s.size.toFixed(1)}" fill="${fill}" stroke="${dark ? '#f5f3ea' : '#20211e'}" stroke-width="0.5" opacity="${alpha.toFixed(2)}"/>`;
   }
   grp.innerHTML = out;
 }
@@ -1170,8 +1362,8 @@ function updateLabels() {
 // ── Chart ─────────────────────────────────────────────────────────────────────
 function initChart() {
   const dark = document.documentElement.classList.contains('dark');
-  const grid = dark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)';
-  const tick = dark ? '#c6d6db' : '#435e68';
+  const grid = dark ? '#44453f' : '#d2d0c6';
+  const tick = dark ? '#cecdc5' : '#555750';
   chart = new Chart(document.getElementById('cc').getContext('2d'), {
     type: 'line',
     data: { labels: chartLabels, datasets: [dsE, dsC] },
@@ -1289,11 +1481,14 @@ sliders.forEach(id => document.getElementById(id).addEventListener('input', () =
 initChart();
 function syncChartTheme() {
   const dark = document.documentElement.classList.contains('dark');
-  const ink = dark ? '#c6d6db' : '#435e68';
+  const ink = dark ? '#f5f3ea' : '#20211e';
+  const muted = dark ? '#cecdc5' : '#555750';
+  dsE.borderColor = dark ? '#7fb2cf' : '#2b5c78';
+  dsC.borderColor = ink;
   for (const axis of Object.values(chart.options.scales)) {
-    axis.ticks.color = ink;
+    axis.ticks.color = muted;
     axis.title.color = ink;
-    axis.grid.color = dark ? '#38515e' : '#d5e1e6';
+    axis.grid.color = dark ? '#44453f' : '#d2d0c6';
   }
   if (chart.options.plugins.legend?.labels) chart.options.plugins.legend.labels.color = ink;
   chart.update('none');
@@ -1350,54 +1545,30 @@ function updatePermView() {
   const t = +document.getElementById('perm-time').value;
   document.getElementById('perm-time-val').textContent = t + ' min';
   const dark = document.documentElement.classList.contains('dark');
-  const ink = dark ? '#e2eef4' : '#1a2332';
-  const sub = dark ? '#94b2c4' : '#4a5a70';
+  const ink = dark ? '#f5f3ea' : '#20211e';
+  const sub = dark ? '#cecdc5' : '#555750';
+  const rule = dark ? '#696a63' : '#bab9b0';
   const svg = document.getElementById('permSvg');
-  const ben = permSample === 'in' ? { top: '#ef4444', bot: '#991b1b', glow: '#dc2626', ppt: '#7f1d1d', label: '磚紅 (+++)' } : getBenedictVisual(t);
+  const ben = permSample === 'in' ? { top: '#ef4444', bot: '#991b1b', glow: '#b5453a', ppt: '#7f1d1d', label: '磚紅 (+++)' } : getBenedictVisual(t);
   const iodActive = activeFoodTest === 'iodine';
   const benActive = activeFoodTest === 'benedict';
   const iodIsPos = permSample === 'in';
 
   svg.innerHTML = `
     <defs>
-      <linearGradient id="p-glass" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.26"/>
-        <stop offset="8%" stop-color="#ffffff" stop-opacity="0.58"/>
-        <stop offset="20%" stop-color="#e0f2fe" stop-opacity="0.10"/>
-        <stop offset="86%" stop-color="#bae6fd" stop-opacity="0.12"/>
-        <stop offset="94%" stop-color="#ffffff" stop-opacity="0.44"/>
-        <stop offset="100%" stop-color="#64748b" stop-opacity="0.28"/>
-      </linearGradient>
-      <linearGradient id="p-water" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="${dark ? '#0ea5e9' : '#bae6fd'}" stop-opacity="${dark ? '0.32' : '0.46'}"/>
-        <stop offset="100%" stop-color="${dark ? '#0369a1' : '#7dd3fc'}" stop-opacity="${dark ? '0.46' : '0.58'}"/>
-      </linearGradient>
-      <linearGradient id="p-bag" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="${dark ? '#4c1d95' : '#fef3c7'}" stop-opacity="${dark ? '0.42' : '0.78'}"/>
-        <stop offset="100%" stop-color="${dark ? '#3b0764' : '#fde68a'}" stop-opacity="${dark ? '0.54' : '0.84'}"/>
-      </linearGradient>
-      <linearGradient id="p-rod" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/>
-      </linearGradient>
       <pattern id="p-pores" width="7" height="7" patternUnits="userSpaceOnUse">
-        <circle cx="2" cy="2" r="0.7" fill="${dark ? '#e2e8f0' : '#78350f'}" fill-opacity="0.28"/>
-        <circle cx="5.5" cy="5.5" r="0.55" fill="#ffffff" fill-opacity="0.30"/>
+        <circle cx="2" cy="2" r="0.7" fill="${sub}" fill-opacity="0.35"/>
       </pattern>
-      <radialGradient id="glow-iod" cx="50%" cy="62%" r="55%">
-        <stop offset="0%" stop-color="#d97706" stop-opacity="${iodActive ? '0.58' : '0.12'}"/>
-        <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="glow-ben" cx="50%" cy="62%" r="55%">
-        <stop offset="0%" stop-color="${ben.glow}" stop-opacity="${benActive ? '0.62' : '0.14'}"/>
-        <stop offset="100%" stop-color="${ben.glow}" stop-opacity="0"/>
-      </radialGradient>
+      <pattern id="p-glass-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="8" stroke="${rule}" stroke-width="0.7" stroke-opacity="0.35"/>
+      </pattern>
       <linearGradient id="liq-iod" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="${iodIsPos ? '#1e3a8a' : '#d97706'}" stop-opacity="${iodActive ? '0.94' : '0.52'}"/>
-        <stop offset="100%" stop-color="${iodIsPos ? '#0f172a' : '#92400e'}" stop-opacity="${iodActive ? '0.98' : '0.58'}"/>
+        <stop offset="0%" stop-color="${iodIsPos ? '#1e3a8a' : '#d97706'}" stop-opacity="${iodActive ? '0.94' : '0.62'}"/>
+        <stop offset="100%" stop-color="${iodIsPos ? '#0f172a' : '#92400e'}" stop-opacity="${iodActive ? '0.98' : '0.68'}"/>
       </linearGradient>
       <linearGradient id="liq-ben" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="${ben.top}" stop-opacity="${benActive ? '0.92' : '0.52'}"/>
-        <stop offset="100%" stop-color="${ben.bot}" stop-opacity="${benActive ? '0.96' : '0.58'}"/>
+        <stop offset="0%" stop-color="${ben.top}" stop-opacity="${benActive ? '0.92' : '0.62'}"/>
+        <stop offset="100%" stop-color="${ben.bot}" stop-opacity="${benActive ? '0.96' : '0.68'}"/>
       </linearGradient>
       <clipPath id="p-bag-clip"><path d="M96 92 Q96 76 122 76 L142 76 Q168 76 168 92 L168 196 Q168 214 132 214 Q96 214 96 196 Z"/></clipPath>
       <clipPath id="loupe-clip"><circle cx="228" cy="108" r="24"/></clipPath>
@@ -1406,95 +1577,83 @@ function updatePermView() {
     <!-- Title -->
     <text x="132" y="20" font-size="11" font-weight="700" fill="${ink}" text-anchor="middle">燒杯蒸餾水（外）｜ 透析管（澱粉＋葡萄糖）</text>
 
-    <!-- Bench shadow -->
-    <ellipse cx="132" cy="242" rx="94" ry="5.5" fill="#0f172a" opacity="${dark ? '0.35' : '0.12'}"/>
+    <!-- Flat ink ground line -->
+    <line x1="28" y1="240" x2="236" y2="240" stroke="${ink}" stroke-width="1"/>
 
-    <!-- Outer Beaker Water + Curved Meniscus -->
-    <path d="M40 74 L40 226 Q40 238 53 238 L211 238 Q224 238 224 226 L224 74 Z" fill="url(#p-water)"/>
-    <ellipse cx="132" cy="74" rx="92" ry="5" fill="${dark ? '#38bdf8' : '#e0f2fe'}" fill-opacity="${dark ? '0.30' : '0.66'}" stroke="${dark ? '#38bdf8' : '#7dd3fc'}" stroke-width="1"/>
+    <!-- Outer Beaker Water + Flat Meniscus -->
+    <path d="M40 74 L40 226 Q40 238 53 238 L211 238 Q224 238 224 226 L224 74 Z" fill="${dark ? '#2b2c27' : '#e6e4da'}" fill-opacity="0.72"/>
+    <ellipse cx="132" cy="74" rx="92" ry="4.5" fill="none" stroke="${dark ? '#7fb2cf' : '#2b5c78'}" stroke-width="1.2"/>
 
     <!-- Glass support rod resting across beaker rim + cotton string -->
-    <rect x="28" y="45" width="208" height="5.5" rx="2.7" fill="url(#p-rod)" stroke="#64748b" stroke-width="0.6"/>
-    <line x1="132" y1="50" x2="132" y2="75" stroke="#d97706" stroke-width="1.8"/>
+    <rect x="28" y="45" width="208" height="5" fill="${dark ? '#32332e' : '#f5f3ea'}" stroke="${ink}" stroke-width="1"/>
+    <line x1="132" y1="50" x2="132" y2="75" stroke="${ink}" stroke-width="1.5"/>
 
     <!-- Knotted Translucent Dialysis Bag -->
     <g clip-path="url(#p-bag-clip)">
-      <rect x="94" y="74" width="76" height="142" fill="url(#p-bag)"/>
+      <rect x="94" y="74" width="76" height="142" fill="${dark ? '#32332e' : '#efede3'}"/>
       <rect x="94" y="74" width="76" height="142" fill="url(#p-pores)"/>
-      <rect x="99" y="80" width="9" height="126" rx="4.5" fill="#ffffff" opacity="0.28"/>
     </g>
-    <path d="M96 92 Q96 76 122 76 L142 76 Q168 76 168 92 L168 196 Q168 214 132 214 Q96 214 96 196 Z" fill="none" stroke="${dark ? '#cbd5e1' : '#b45309'}" stroke-width="1.9" stroke-dasharray="5 3"/>
+    <path d="M96 92 Q96 76 122 76 L142 76 Q168 76 168 92 L168 196 Q168 214 132 214 Q96 214 96 196 Z" fill="none" stroke="${ink}" stroke-width="1.8" stroke-dasharray="5 3"/>
     <!-- Top & bottom bag knots -->
-    <rect x="122" y="73" width="20" height="4.5" rx="2" fill="#d97706" stroke="#78350f" stroke-width="0.6"/>
-    <path d="M124 214 L132 220 L140 214 L136 222 L128 222 Z" fill="#d97706" fill-opacity="0.78" stroke="#78350f" stroke-width="0.7"/>
+    <rect x="122" y="73" width="20" height="4.5" fill="${dark ? '#32332e' : '#e6e4da'}" stroke="${ink}" stroke-width="1"/>
+    <path d="M124 214 L132 220 L140 214 L136 222 L128 222 Z" fill="${dark ? '#32332e' : '#e6e4da'}" stroke="${ink}" stroke-width="1"/>
 
     <!-- Live animated particles layer -->
     <g id="perm-anim-layer"></g>
 
-    <!-- Front Borosilicate Beaker Glass, Spout, Ticks & Specular Reflections -->
-    <path d="M33 49 Q40 50 40 58 L40 226 Q40 238 53 238 L211 238 Q224 238 224 226 L224 58 Q224 50 229 49 Z" fill="url(#p-glass)"/>
-    <path d="M32 49 Q40 50 40 58 L40 226 Q40 238 53 238 L211 238 Q224 238 224 226 L224 58 Q224 50 229 49" fill="none" stroke="${dark ? '#7dd3fc' : '#64748b'}" stroke-width="1.7" stroke-linecap="round"/>
-    <ellipse cx="132" cy="49.5" rx="92" ry="3.5" fill="none" stroke="${dark ? '#93c5fd' : '#94a3b8'}" stroke-width="1" opacity="0.65"/>
-    <path d="M47 59 L47 224 Q47 232 56 233" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.34"/>
-    <path d="M55 62 L55 220" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.46"/>
-    <path d="M217 60 L217 222" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.26"/>
-    <g stroke="${dark ? '#94a3b8' : '#64748b'}" stroke-width="0.9" opacity="0.55">
+    <!-- Front Ink-Line Beaker Glass & Graduations -->
+    <path d="M33 49 Q40 50 40 58 L40 226 Q40 238 53 238 L211 238 Q224 238 224 226 L224 58 Q224 50 229 49 Z" fill="url(#p-glass-hatch)" opacity="0.28"/>
+    <path d="M32 49 Q40 50 40 58 L40 226 Q40 238 53 238 L211 238 Q224 238 224 226 L224 58 Q224 50 229 49" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="square"/>
+    <line x1="47" y1="62" x2="47" y2="220" stroke="${rule}" stroke-width="1" stroke-dasharray="6 4"/>
+    <g stroke="${sub}" stroke-width="0.9">
       <line x1="205" y1="100" x2="218" y2="100"/><line x1="209" y1="130" x2="218" y2="130"/>
       <line x1="205" y1="160" x2="218" y2="160"/><line x1="209" y1="190" x2="218" y2="190"/>
     </g>
 
     <!-- Magnified Membrane Pore Loupe -->
-    <line x1="168" y1="126" x2="205" y2="112" stroke="${dark ? '#94a3b8' : '#64748b'}" stroke-width="1.1" stroke-dasharray="3 2"/>
+    <line x1="168" y1="126" x2="205" y2="112" stroke="${ink}" stroke-width="1" stroke-dasharray="3 2"/>
     <g clip-path="url(#loupe-clip)">
-      <rect x="202" y="82" width="52" height="52" fill="${dark ? '#132635' : '#f8fafc'}"/>
-      <rect x="202" y="82" width="24" height="52" fill="${dark ? '#3b1c5a' : '#fef3c7'}" opacity="0.55"/>
-      <!-- Porous membrane barrier -->
-      <line x1="227" y1="84" x2="227" y2="99" stroke="${dark ? '#cbd5e1' : '#92400e'}" stroke-width="3.2" stroke-linecap="round"/>
-      <line x1="227" y1="117" x2="227" y2="132" stroke="${dark ? '#cbd5e1' : '#92400e'}" stroke-width="3.2" stroke-linecap="round"/>
-      <!-- Blocked starch macromolecule -->
-      <circle cx="215" cy="96" r="5.5" fill="#9333ea"/><circle cx="218" cy="105" r="5" fill="#a855f7"/>
-      <!-- Glucose passing pore -->
-      <circle cx="232" cy="108" r="3.4" fill="#f59e0b"/>
-      <path d="M221 108 L244 108" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="2 2"/>
+      <rect x="202" y="82" width="52" height="52" fill="${dark ? '#1c1d1a' : '#f5f3ea'}"/>
+      <rect x="202" y="82" width="24" height="52" fill="${dark ? '#32332e' : '#e6e4da'}"/>
+      <line x1="227" y1="84" x2="227" y2="99" stroke="${ink}" stroke-width="3"/>
+      <line x1="227" y1="117" x2="227" y2="132" stroke="${ink}" stroke-width="3"/>
+      <circle cx="215" cy="96" r="5.5" fill="#2b5c78" stroke="${ink}" stroke-width="0.9"/><circle cx="218" cy="105" r="5" fill="#2b5c78" stroke="${ink}" stroke-width="0.9"/>
+      <circle cx="232" cy="108" r="3.4" fill="#9a6b16" stroke="${ink}" stroke-width="0.9"/>
+      <path d="M221 108 L244 108" stroke="${ink}" stroke-width="1.1" stroke-dasharray="2 2"/>
     </g>
-    <circle cx="228" cy="108" r="24" fill="none" stroke="${dark ? '#7dd3fc' : '#0284c7'}" stroke-width="1.6"/>
+    <circle cx="228" cy="108" r="24" fill="none" stroke="${ink}" stroke-width="1.5"/>
     <text x="228" y="141" font-size="8.5" font-weight="700" fill="${sub}" text-anchor="middle">膜孔放大</text>
 
-    <!-- Side Reagent Test Tubes & Realistic Glow -->
+    <!-- Side Reagent Test Tubes (True Scientific Reagent Colors, Zero Glow) -->
     <text x="328" y="20" font-size="10.5" font-weight="700" fill="${ink}" text-anchor="middle">${permSample === 'in' ? '管內液食物試驗管' : '外液食物試驗管'}</text>
-    <!-- Wooden/Metal Mini Rack -->
-    <rect x="270" y="232" width="116" height="8" rx="3" fill="${dark ? '#334155' : '#94a3b8'}"/>
-    <rect x="276" y="124" width="104" height="5" rx="2" fill="${dark ? '#475569' : '#cbd5e1'}"/>
+    <rect x="270" y="232" width="116" height="8" fill="${dark ? '#32332e' : '#e6e4da'}" stroke="${ink}" stroke-width="1"/>
+    <rect x="276" y="124" width="104" height="5" fill="${dark ? '#32332e' : '#e6e4da'}" stroke="${ink}" stroke-width="1"/>
 
     <!-- Tube 1: Iodine -->
-    <circle cx="300" cy="194" r="34" fill="url(#glow-iod)"/>
     <path d="M289 156 L289 216 Q289 229 300 229 Q311 229 311 216 L311 156 Z" fill="url(#liq-iod)"/>
-    <ellipse cx="300" cy="156" rx="11" ry="2.6" fill="${iodIsPos ? '#3b82f6' : '#fbbf24'}" fill-opacity="0.72"/>
-    <path d="M288 86 L288 216 Q288 230 300 230 Q312 230 312 216 L312 86" fill="url(#p-glass)" stroke="${iodActive ? (iodIsPos ? '#60a5fa' : '#f59e0b') : (dark ? '#7dd3fc' : '#64748b')}" stroke-width="${iodActive ? '2.1' : '1.4'}"/>
-    <ellipse cx="300" cy="86" rx="12" ry="2.5" fill="none" stroke="${dark ? '#93c5fd' : '#94a3b8'}" stroke-width="1.2"/>
-    <line x1="291.5" y1="92" x2="291.5" y2="215" stroke="#ffffff" stroke-width="2" opacity="0.45"/>
-    <text x="300" y="75" font-size="9.5" font-weight="700" fill="${iodActive ? (iodIsPos ? (dark ? '#93c5fd' : '#1e3a8a') : (dark ? '#fbbf24' : '#b45309')) : ink}" text-anchor="middle">碘液</text>
-    <text x="300" y="252" font-size="8.5" font-weight="700" fill="${iodActive ? (iodIsPos ? (dark ? '#93c5fd' : '#1e3a8a') : (dark ? '#fbbf24' : '#b45309')) : sub}" text-anchor="middle">${iodActive ? (iodIsPos ? '藍黑 (+)' : '黃棕 (−)') : '待測'}</text>
+    <ellipse cx="300" cy="156" rx="11" ry="2.2" fill="${iodIsPos ? '#3b82f6' : '#fbbf24'}" fill-opacity="0.72"/>
+    <path d="M288 86 L288 216 Q288 230 300 230 Q312 230 312 216 L312 86" fill="none" stroke="${iodActive ? ink : sub}" stroke-width="${iodActive ? '2.2' : '1.4'}"/>
+    <line x1="286" y1="86" x2="314" y2="86" stroke="${ink}" stroke-width="1.5"/>
+    <text x="300" y="75" font-size="9.5" font-weight="700" fill="${iodActive ? ink : sub}" text-anchor="middle">碘液</text>
+    <text x="300" y="252" font-size="8.5" font-weight="700" fill="${iodActive ? (iodIsPos ? (dark ? '#7fb2cf' : '#1e3a8a') : (dark ? '#deb35b' : '#b45309')) : sub}" text-anchor="middle">${iodActive ? (iodIsPos ? '藍黑 (+)' : '黃棕 (−)') : '待測'}</text>
 
     <!-- Boiling water-bath beaker behind Tube 2 (Benedict's requires heating) -->
-    <rect x="334" y="138" width="44" height="94" rx="4" fill="${dark ? 'rgba(56,189,248,0.14)' : 'rgba(186,230,253,0.45)'}" stroke="${dark ? '#7dd3fc' : '#64748b'}" stroke-width="1.2"/>
-    <ellipse cx="356" cy="138" rx="22" ry="3.2" fill="${dark ? 'rgba(125,211,252,0.22)' : 'rgba(224,242,254,0.72)'}" stroke="${dark ? '#7dd3fc' : '#38bdf8'}" stroke-width="0.9"/>
-    ${benActive ? `<circle cx="341" cy="212" r="1.6" fill="#e0f2fe" opacity="0.7"/><circle cx="371" cy="196" r="1.8" fill="#e0f2fe" opacity="0.7"/><circle cx="343" cy="176" r="1.4" fill="#e0f2fe" opacity="0.65"/><text x="356" y="132" font-size="7" font-weight="600" fill="${dark ? '#fdba74' : '#b45309'}" text-anchor="middle">沸水浴</text>` : ''}
+    <rect x="334" y="138" width="44" height="94" fill="${dark ? '#2a2b26' : '#efede3'}" stroke="${ink}" stroke-width="1.2"/>
+    <line x1="334" y1="146" x2="378" y2="146" stroke="${dark ? '#7fb2cf' : '#2b5c78'}" stroke-width="1" stroke-dasharray="3 2"/>
+    ${benActive ? `<circle cx="341" cy="212" r="1.6" fill="none" stroke="${ink}" stroke-width="0.9"/><circle cx="371" cy="196" r="1.8" fill="none" stroke="${ink}" stroke-width="0.9"/><circle cx="343" cy="176" r="1.4" fill="none" stroke="${ink}" stroke-width="0.9"/><text x="356" y="132" font-size="7.5" font-weight="700" fill="${dark ? '#e07a6f' : '#b5453a'}" text-anchor="middle">沸水浴</text>` : ''}
 
     <!-- Tube 2: Benedict's + Heat -->
-    <circle cx="356" cy="194" r="36" fill="url(#glow-ben)"/>
     <path d="M345 156 L345 216 Q345 229 356 229 Q367 229 367 216 L367 156 Z" fill="url(#liq-ben)"/>
-    ${ben.ppt ? `<path d="M346 213 Q356 217 366 213 L366 217 Q366 228 356 228 Q346 228 346 217 Z" fill="${ben.ppt}" opacity="0.92"/>` : ''}
-    <ellipse cx="356" cy="156" rx="11" ry="2.6" fill="${ben.top}" fill-opacity="0.88" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
-    <path d="M344 86 L344 216 Q344 230 356 230 Q368 230 368 216 L368 86" fill="url(#p-glass)" stroke="${benActive ? ben.glow : (dark ? '#7dd3fc' : '#64748b')}" stroke-width="${benActive ? '2.1' : '1.4'}"/>
-    <ellipse cx="356" cy="86" rx="12" ry="2.5" fill="none" stroke="${dark ? '#93c5fd' : '#94a3b8'}" stroke-width="1.2"/>
-    <line x1="347.5" y1="92" x2="347.5" y2="215" stroke="#ffffff" stroke-width="2" opacity="0.45"/>
-    ${benActive ? `<path d="M350 79 Q352 73 349 68 M357 78 Q360 72 356 66 M363 79 Q365 74 362 69" fill="none" stroke="${dark ? '#fbbf24' : '#ea580c'}" stroke-width="1.2" opacity="0.72" stroke-linecap="round"/>` : ''}
-    <text x="356" y="75" font-size="9.5" font-weight="700" fill="${benActive ? ben.glow : ink}" text-anchor="middle">本立德</text>
-    <text x="356" y="252" font-size="8.5" font-weight="700" fill="${benActive ? ben.glow : sub}" text-anchor="middle">${benActive ? ben.label : '待測'}</text>
+    ${ben.ppt ? `<path d="M346 213 Q356 217 366 213 L366 217 Q366 228 356 228 Q346 228 346 217 Z" fill="${ben.ppt}" opacity="0.94"/>` : ''}
+    <ellipse cx="356" cy="156" rx="11" ry="2.2" fill="${ben.top}" fill-opacity="0.88"/>
+    <path d="M344 86 L344 216 Q344 230 356 230 Q368 230 368 216 L368 86" fill="none" stroke="${benActive ? ink : sub}" stroke-width="${benActive ? '2.2' : '1.4'}"/>
+    <line x1="342" y1="86" x2="370" y2="86" stroke="${ink}" stroke-width="1.5"/>
+    ${benActive ? `<path d="M350 79 Q352 73 349 68 M357 78 Q360 72 356 66 M363 79 Q365 74 362 69" fill="none" stroke="${dark ? '#e07a6f' : '#b5453a'}" stroke-width="1.2" stroke-linecap="round"/>` : ''}
+    <text x="356" y="75" font-size="9.5" font-weight="700" fill="${benActive ? ink : sub}" text-anchor="middle">本立德</text>
+    <text x="356" y="252" font-size="8.5" font-weight="700" fill="${benActive ? ink : sub}" text-anchor="middle">${benActive ? ben.label : '待測'}</text>
 
     <!-- Bottom Legend -->
-    <text x="200" y="272" font-size="9.5" fill="${sub}" text-anchor="middle">● 紫大分子＝澱粉（留管內）　● 橙小分子＝葡萄糖（穿過膜孔擴散）</text>`;
+    <text x="200" y="272" font-size="9.5" fill="${sub}" text-anchor="middle">● 大分子＝澱粉（留管內）　● 小分子＝葡萄糖（穿過膜孔擴散）</text>`;
 
   renderPermParticles(performance.now() * 0.001);
   if (activeFoodTest) renderFoodTestResult(activeFoodTest);
@@ -1556,34 +1715,31 @@ function setPermSample(loc) {
 function renderFoodTestResult(kind) {
   const t = +document.getElementById('perm-time').value;
   const out = document.getElementById('perm-test-out');
+  out.style.boxShadow = 'none';
   if (kind === 'iodine') {
     if (permSample === 'in') {
       out.style.borderColor = '#1e3a8a';
-      out.style.boxShadow = '0 0 0 2px rgba(30,58,138,0.18)';
-      out.innerHTML = `<span class="swatch-pill" style="background:#1e3a8a;box-shadow:0 0 10px rgba(30,58,138,0.7)"></span><strong>碘液測試（透析管內液，${t} min）：藍黑色（陽性 ＋）</strong><br>澱粉分子過大，無法穿過透析管孔洞，因此全程留在管內。`;
+      out.innerHTML = `<span class="swatch-pill" style="background:#1e3a8a"></span><strong>碘液測試（透析管內液，${t} min）：藍黑色（陽性 ＋）</strong><br>澱粉分子過大，無法穿過透析管孔洞，因此全程留在管內。`;
       return;
     }
-    out.style.borderColor = '#d97706';
-    out.style.boxShadow = '0 0 0 2px rgba(217,119,6,0.16)';
-    out.innerHTML = `<span class="swatch-pill" style="background:#b45309;box-shadow:0 0 10px rgba(217,119,6,0.7)"></span><strong>碘液測試（燒杯外液，${t} min）：黃棕色（陰性 −）</strong><br>外液不含澱粉，因為澱粉分子過大，不能穿過選擇透性膜孔洞。（切換至「透析管內液」可確認管內呈藍黑色陽性。）`;
+    out.style.borderColor = '#b45309';
+    out.innerHTML = `<span class="swatch-pill" style="background:#b45309"></span><strong>碘液測試（燒杯外液，${t} min）：黃棕色（陰性 −）</strong><br>外液不含澱粉，因為澱粉分子過大，不能穿過選擇透性膜孔洞。（切換至「透析管內液」可確認管內呈藍黑色陽性。）`;
   } else {
     if (permSample === 'in') {
       out.style.borderColor = '#b91c1c';
-      out.style.boxShadow = '0 0 0 2px rgba(185,28,28,0.18)';
-      out.innerHTML = `<span class="swatch-pill" style="background:#b91c1c;box-shadow:0 0 12px rgba(220,38,38,0.8)"></span><strong>本立德試驗（透析管內液，${t} min）：磚紅色沉澱（陽性 ＋＋＋）</strong><br>管內仍含有葡萄糖（隨擴散進行部分移至外液，平衡時內外濃度接近）。`;
+      out.innerHTML = `<span class="swatch-pill" style="background:#b91c1c"></span><strong>本立德試驗（透析管內液，${t} min）：磚紅色沉澱（陽性 ＋＋＋）</strong><br>管內仍含有葡萄糖（隨擴散進行部分移至外液，平衡時內外濃度接近）。`;
       return;
     }
     const ben = getBenedictVisual(t);
-    out.style.borderColor = ben.glow;
-    out.style.boxShadow = `0 0 0 2px ${ben.glow}33`;
+    out.style.borderColor = ben.bot;
     if (t === 0) {
-      out.innerHTML = `<span class="swatch-pill" style="background:#2563eb;box-shadow:0 0 10px rgba(37,99,235,0.7)"></span><strong>本立德試驗（燒杯外液，0 min）：藍色（陰性 −）</strong><br>尚未有葡萄糖擴散至燒杯，請推進時間或播放擴散再測試！`;
+      out.innerHTML = `<span class="swatch-pill" style="background:#2563eb"></span><strong>本立德試驗（燒杯外液，0 min）：藍色（陰性 −）</strong><br>尚未有葡萄糖擴散至燒杯，請推進時間或播放擴散再測試！`;
     } else if (t < 8) {
-      out.innerHTML = `<span class="swatch-pill" style="background:#65a30d;box-shadow:0 0 10px rgba(101,163,13,0.7)"></span><strong>本立德試驗（燒杯外液，${t} min）：淡綠色（微量葡萄糖 ＋）</strong><br>小量葡萄糖已穿過透析管擴散出外液，繼續等待濃度會上升。`;
+      out.innerHTML = `<span class="swatch-pill" style="background:#65a30d"></span><strong>本立德試驗（燒杯外液，${t} min）：淡綠色（微量葡萄糖 ＋）</strong><br>小量葡萄糖已穿過透析管擴散出外液，繼續等待濃度會上升。`;
     } else if (t < 18) {
-      out.innerHTML = `<span class="swatch-pill" style="background:#ea580c;box-shadow:0 0 10px rgba(234,88,12,0.75)"></span><strong>本立德試驗（燒杯外液，${t} min）：橙黃色沉澱（中量葡萄糖 ＋＋）</strong><br>更多葡萄糖順著濃度梯度擴散至燒杯外液。`;
+      out.innerHTML = `<span class="swatch-pill" style="background:#ea580c"></span><strong>本立德試驗（燒杯外液，${t} min）：橙黃色沉澱（中量葡萄糖 ＋＋）</strong><br>更多葡萄糖順著濃度梯度擴散至燒杯外液。`;
     } else {
-      out.innerHTML = `<span class="swatch-pill" style="background:#b91c1c;box-shadow:0 0 12px rgba(220,38,38,0.8)"></span><strong>本立德試驗（燒杯外液，${t} min）：磚紅色沉澱（大量葡萄糖 ＋＋＋）</strong><br>葡萄糖已大量擴散出透析管，證明選擇透性膜允許小分子通過。`;
+      out.innerHTML = `<span class="swatch-pill" style="background:#b91c1c"></span><strong>本立德試驗（燒杯外液，${t} min）：磚紅色沉澱（大量葡萄糖 ＋＋＋）</strong><br>葡萄糖已大量擴散出透析管，證明選擇透性膜允許小分子通過。`;
     }
   }
 }

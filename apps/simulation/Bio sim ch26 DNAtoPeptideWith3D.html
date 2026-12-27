@@ -7,121 +7,113 @@
   <style>
     * { box-sizing: border-box; }
     body {
-      font-family: "Noto Sans TC", "PingFang HK", system-ui, sans-serif;
+      font-family: "Public Sans", "Noto Sans TC", "PingFang HK", system-ui, sans-serif;
       margin: 0; padding: 0;
-      background-color: #eaf1f4; color: #162a2c;
+      background-color: #f5f3ea; color: #20211e;
       display: flex; min-height: 100vh;
     }
     .sidebar {
       width: min(440px, 100%); padding: 18px 18px 20px;
-      background: linear-gradient(180deg, #ffffff 0%, #f7fbfc 100%);
-      box-shadow: 4px 0 24px rgba(15, 41, 48, 0.08);
+      background: #e6e4da;
       overflow-y: auto; z-index: 10;
       display: flex; flex-direction: column; gap: 11px;
       max-height: calc(100vh - var(--hinhin-bar-h, 38px));
-      border-right: 1px solid #d2e0e4;
+      border-right: 1px solid #bab9b0;
     }
     .main-content {
       flex: 1 1 0; min-width: 0; position: relative;
       height: calc(100vh - var(--hinhin-bar-h, 38px)); min-height: 420px;
-      background: #eaf1f4;
+      background: #f5f3ea;
     }
     #peptideCanvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
-    h1 { text-align: center; margin: 0 0 2px; font-size: 1.2rem; color: #0f4c5c; letter-spacing: 0.01em; }
-    label { display: block; font-size: 0.86rem; font-weight: 700; color: #1d3c44; }
+    h1 { text-align: center; margin: 0 0 2px; font-size: 1.15rem; color: #20211e; letter-spacing: 0.01em; border-bottom: 1px solid #bab9b0; padding-bottom: 8px; }
+    label { display: block; font-size: 0.84rem; font-weight: 700; color: #20211e; }
     input[type="text"], select {
-      width: 100%; padding: 9px 11px; font-size: 0.9rem;
-      border: 1px solid #bdd0d5; border-radius: 10px;
-      background: #fff; color: #162a2c; font-family: ui-monospace, monospace;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+      width: 100%; padding: 8px 10px; font-size: 0.88rem;
+      border: 1px solid #bab9b0; border-radius: 0;
+      background: #f5f3ea; color: #20211e; font-family: ui-monospace, Menlo, Consolas, monospace;
     }
     input[type="text"]:focus, select:focus {
-      outline: none;
-      border-color: #0f766e;
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+      outline: 2px solid #20211e;
+      outline-offset: -1px;
     }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; }
     .btn {
-      flex: 1; padding: 9px 12px; font-size: 0.86rem; font-weight: 700;
-      border: 1px solid transparent; border-radius: 10px; cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.15s ease;
+      flex: 1; padding: 8px 10px; font-size: 0.84rem; font-weight: 700;
+      border: 1px solid #20211e; border-radius: 0; cursor: pointer;
+      background: #f5f3ea; color: #20211e; font-family: inherit;
     }
-    .btn:hover { filter: brightness(0.97); }
-    .btn:active { transform: scale(0.98); }
+    .btn:hover { background: #d8d5c8; }
     .btn-primary {
-      background: linear-gradient(135deg, #0d9488, #0f766e);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
+      background: #20211e;
+      color: #f5f3ea;
+      border-color: #20211e;
     }
-    .btn-preset { background: #e6f5f3; color: #0f5f59; border-color: #99d6d0; font-size: 0.79rem; padding: 7px 9px; }
-    .btn-warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; font-size: 0.79rem; padding: 7px 9px; }
-    .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
-    .toggle-row input { width: 16px; height: 16px; accent-color: #0f766e; margin: 0; }
+    .btn-primary:hover { background: #4a4b45; }
+    .btn-preset { background: #f0ede2; color: #20211e; border-color: #bab9b0; font-size: 0.78rem; padding: 7px 8px; }
+    .btn-warn { background: #f0ede2; color: #b5453a; border-color: #b5453a; font-size: 0.78rem; padding: 7px 8px; }
+    .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+    .toggle-row input { width: 15px; height: 15px; accent-color: #20211e; margin: 0; }
     #output {
-      background: linear-gradient(160deg, #ecfdf5, #f0fdfa);
-      padding: 12px 13px; border-radius: 12px;
-      font-size: 0.81rem; border: 1px solid #a7f3d0;
+      background: #f5f3ea;
+      padding: 11px 12px; border-radius: 0;
+      font-size: 0.8rem; border: 1px solid #bab9b0;
       overflow-wrap: anywhere; line-height: 1.55;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
     }
     #output p { margin: 4px 0; }
-    #output .lbl { font-weight: 700; color: #065f46; }
-    #output .mono { font-family: ui-monospace, monospace; font-size: 0.79rem; }
-    #stopNote { color: #b91c1c; font-weight: 700; font-size: 0.8rem; margin-top: 4px; }
+    #output .lbl { font-weight: 700; color: #20211e; }
+    #output .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.78rem; }
+    #stopNote { color: #b5453a; font-weight: 700; font-size: 0.79rem; margin-top: 4px; }
     #legend {
-      padding: 11px 13px; background: #f8fbfc;
-      border: 1px solid #cbd9de; border-radius: 12px;
-      font-size: 0.78rem; line-height: 1.5;
+      padding: 10px 12px; background: #f0ede2;
+      border: 1px solid #bab9b0; border-radius: 0;
+      font-size: 0.77rem; line-height: 1.5;
     }
-    #legend h2 { margin: 0 0 7px; font-size: 0.86rem; text-align: center; color: #0f4c5c; }
+    #legend h2 { margin: 0 0 7px; font-size: 0.84rem; text-align: center; color: #20211e; border-bottom: 1px solid #bab9b0; padding-bottom: 4px; }
     .legend-item { display: flex; align-items: center; margin-bottom: 4px; }
-    .legend-dot { width: 11px; height: 11px; border-radius: 50%; margin-right: 7px; border: 1px solid rgba(0,0,0,0.2); flex-shrink: 0; }
-    .legend-ribbon { display: inline-block; width: 16px; height: 6px; border-radius: 999px; margin-right: 7px; background: linear-gradient(90deg, rgba(20, 184, 166, 0.55), rgba(45, 212, 191, 0.95)); border: 1px solid rgba(13, 148, 136, 0.55); flex-shrink: 0; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 0; margin-right: 7px; border: 1px solid #20211e; flex-shrink: 0; }
+    .legend-ribbon { display: inline-block; width: 16px; height: 6px; border-radius: 0; margin-right: 7px; background: #356e4d; border: 1px solid #20211e; flex-shrink: 0; }
     #canvasHint {
       position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
       z-index: 15; pointer-events: none; white-space: nowrap;
-      padding: 6px 14px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em;
-      color: #0f3a44;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.84), rgba(241, 248, 250, 0.72));
-      border: 1px solid rgba(15, 76, 92, 0.18);
-      backdrop-filter: blur(12px) saturate(145%);
-      -webkit-backdrop-filter: blur(12px) saturate(145%);
-      box-shadow: 0 8px 22px rgba(15, 41, 48, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      padding: 5px 12px; border-radius: 0;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.02em;
+      color: #20211e;
+      background: #e6e4da;
+      border: 1px solid #bab9b0;
     }
     #tooltip {
       position: absolute; pointer-events: none; z-index: 20;
-      padding: 9px 12px; border-radius: 10px; font-size: 0.82rem;
-      background: rgba(12, 22, 34, 0.9); color: #f8fafc;
-      border: 1px solid rgba(94, 234, 212, 0.35);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 8px 22px rgba(2, 6, 23, 0.35);
+      padding: 8px 11px; border-radius: 0; font-size: 0.8rem;
+      background: #20211e; color: #f5f3ea;
+      border: 1px solid #f5f3ea;
       display: none; max-width: 248px; line-height: 1.45;
     }
-    html.dark body { background-color: #0c1620; color: #edf6f7; }
-    html.dark .sidebar { background: linear-gradient(180deg, #12212b 0%, #0e1a23 100%); color: #edf6f7; border-right-color: #243947; box-shadow: 4px 0 28px rgba(2, 6, 23, 0.4); }
-    html.dark .main-content { background-color: #0c1620; }
-    html.dark h1, html.dark #legend h2 { color: #5eead4; }
-    html.dark label { color: #d6eaee; }
-    html.dark input[type="text"], html.dark select { background: #172834 !important; color: #edf6f7 !important; border-color: #314b5a !important; }
-    html.dark input[type="text"]:focus, html.dark select:focus { border-color: #2dd4bf !important; box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.18); }
-    html.dark .btn-primary { background: linear-gradient(135deg, #0d9488, #0f766e); color: #ffffff; box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35); }
-    html.dark .btn-preset { background: #153438; color: #99f6e4; border-color: #285f64; }
-    html.dark .btn-warn { background: #451a03; color: #fde68a; border-color: #92400e; }
-    html.dark #output { background: linear-gradient(160deg, #0f2928, #0e2226); border-color: #1f5c54; color: #e2f5f2; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
-    html.dark #output .lbl { color: #5eead4; }
-    html.dark #stopNote { color: #fca5a5; }
-    html.dark #legend { background: #142530; border-color: #283f4d; color: #d5e4e8; }
-    html.dark #canvasHint {
-      color: #dff5f6;
-      background: linear-gradient(155deg, rgba(16, 30, 44, 0.84), rgba(10, 20, 32, 0.74));
-      border-color: rgba(148, 210, 224, 0.25);
-      box-shadow: 0 10px 26px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
+    html.dark body { background-color: #20211e; color: #f5f3ea; }
+    html.dark .sidebar { background: #32332e; color: #f5f3ea; border-right-color: #696a63; }
+    html.dark .main-content { background-color: #20211e; }
+    html.dark h1, html.dark #legend h2 { color: #f5f3ea; border-bottom-color: #696a63; }
+    html.dark label { color: #f5f3ea; }
+    html.dark input[type="text"], html.dark select { background: #20211e !important; color: #f5f3ea !important; border-color: #696a63 !important; }
+    html.dark input[type="text"]:focus, html.dark select:focus { outline-color: #f5f3ea; }
+    html.dark .btn { background: #2a2b26; color: #f5f3ea; border-color: #696a63; }
+    html.dark .btn:hover { background: #4e4f47; }
+    html.dark .btn-primary { background: #f5f3ea; color: #20211e; border-color: #f5f3ea; }
+    html.dark .btn-primary:hover { background: #d8d5c8; }
+    html.dark .btn-preset { background: #2a2b26; color: #f5f3ea; border-color: #696a63; }
+    html.dark .btn-warn { background: #2a2b26; color: #e07a6f; border-color: #e07a6f; }
+    html.dark .toggle-row input { accent-color: #f5f3ea; }
+    html.dark #output { background: #20211e; border-color: #696a63; color: #f5f3ea; }
+    html.dark #output .lbl { color: #f5f3ea; }
+    html.dark #stopNote { color: #e07a6f; }
+    html.dark #legend { background: #2a2b26; border-color: #696a63; color: #f5f3ea; }
+    html.dark .legend-dot, html.dark .legend-ribbon { border-color: #f5f3ea; }
+    html.dark #canvasHint { color: #f5f3ea; background: #32332e; border-color: #696a63; }
+    html.dark #tooltip { background: #f5f3ea; color: #20211e; border-color: #20211e; }
     @media (max-width: 820px) {
       body { flex-direction: column; }
-      .sidebar { width: 100%; max-height: none; border-right: 0; border-bottom: 1px solid #d7e2e4; }
+      .sidebar { width: 100%; max-height: none; border-right: 0; border-bottom: 1px solid #bab9b0; }
       .main-content { min-height: 60vh; }
     }
   </style>
@@ -168,10 +160,10 @@
 
     <div id="legend">
       <h2>3D 結構圖例（疏水核心吸引啟發式折疊）</h2>
-      <div class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span>親水性 (Hydrophilic) — 傾向朝向外側水環境</div>
-      <div class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>疏水性 (Hydrophobic) — 傾向向內聚集成疏水核心</div>
-      <div class="legend-item"><span class="legend-dot" style="background:#94a3b8"></span>中性 / 特殊（Gly / Pro）</div>
-      <div class="legend-item"><span style="display:inline-block;width:14px;height:4px;background:#64748b;margin-right:7px;border-radius:2px"></span>肽鍵 (Peptide Bond)</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#2b5c78"></span>親水性 (Hydrophilic) — 傾向朝向外側水環境</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#9a6b16"></span>疏水性 (Hydrophobic) — 傾向向內聚集成疏水核心</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#9c9b92"></span>中性 / 特殊（Gly / Pro）</div>
+      <div class="legend-item"><span style="display:inline-block;width:14px;height:4px;background:#4a4b45;margin-right:7px;border-radius:0"></span>肽鍵 (Peptide Bond)</div>
       <div class="legend-item"><span class="legend-ribbon"></span>多肽主鏈絲帶（N-端 → C-端 合成方向）</div>
       <div style="margin-top:5px;font-size:0.75rem;opacity:0.85">註：Cys、Tyr 具極性基團，本模型歸類為親水性（部分教材按疏水性指數歸類略有不同）。終止密碼子（UAA/UAG/UGA）會招募釋放因子並終止轉譯，<b>不形成胺基酸球體與肽鍵</b>。拖曳旋轉、滾輪縮放；滑過或點擊殘基查看詳情，點擊空白處關閉提示。</div>
     </div>
@@ -224,26 +216,32 @@
 
     const complementDna = { A:'T', T:'A', C:'G', G:'C' };
     const transcribeBase = { A:'U', T:'A', C:'G', G:'C' };
-    const colors = { hydrophilic: 0x3b82f6, hydrophobic: 0xf59e0b, neutral: 0x94a3b8, bond: 0x64748b };
-    const emissiveTint = { hydrophilic: 0x1d4ed8, hydrophobic: 0xb45309, neutral: 0x475569 };
+    const colors = { hydrophilic: 0x2b5c78, hydrophobic: 0x9a6b16, neutral: 0x9c9b92, bond: 0x4a4b45 };
+
+    // E-Ink Engraving 3-step toon gradient
+    const toonData = new Uint8Array([148,148,148,255, 212,212,212,255, 255,255,255,255]);
+    const toonGrad = new THREE.DataTexture(toonData, 3, 1, THREE.RGBAFormat);
+    toonGrad.minFilter = toonGrad.magFilter = THREE.NearestFilter;
+    toonGrad.generateMipmaps = false;
+    toonGrad.needsUpdate = true;
 
     const canvas = document.getElementById('peptideCanvas');
     const mainContent = document.querySelector('.main-content');
     const tooltip = document.getElementById('tooltip');
-    let scene, camera, renderer, controls, peptideGroup, hemiLight;
+    let scene, camera, renderer, controls, peptideGroup;
+    const outlineMat = new THREE.MeshBasicMaterial({ color: 0x20211e, side: THREE.BackSide });
     const residueMeshes = [];
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
 
     function syncSceneBg() {
-      if (!scene) return;
       const dark = document.documentElement.classList.contains('dark');
-      scene.background = new THREE.Color(dark ? 0x0c1620 : 0xeaf1f4);
-      if (hemiLight) {
-        hemiLight.color.setHex(dark ? 0xdbeafe : 0xf0f9ff);
-        hemiLight.groundColor.setHex(dark ? 0x1e293b : 0x94a3b8);
-        hemiLight.intensity = dark ? 0.72 : 0.92;
-      }
+      const bgHex = dark ? 0x20211e : 0xf5f3ea;
+      outlineMat.color.setHex(dark ? 0xf5f3ea : 0x20211e);
+      if (!scene) return;
+      scene.background = new THREE.Color(bgHex);
+      if (!scene.fog) scene.fog = new THREE.Fog(bgHex, 24, 68);
+      else scene.fog.color.setHex(bgHex);
     }
 
     function initThree() {
@@ -257,23 +255,15 @@
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(w, h, false);
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.1;
-      if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) {
-        renderer.outputColorSpace = THREE.SRGBColorSpace;
-      }
+      renderer.toneMapping = THREE.NoToneMapping;
 
-      // 3-point molecular studio lighting rig
-      hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x334155, 0.85);
-      scene.add(hemiLight);
-      const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.45);
+      // Neutral archival plate lighting rig
+      scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 0.65);
       keyLight.position.set(8, 14, 12);
       scene.add(keyLight);
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.95);
-      rimLight.position.set(-10, 6, -12);
-      scene.add(rimLight);
-      const fillLight = new THREE.DirectionalLight(0xcbd5e1, 0.36);
-      fillLight.position.set(-8, -10, 8);
+      const fillLight = new THREE.DirectionalLight(0xffffff, 0.25);
+      fillLight.position.set(-8, -10, -8);
       scene.add(fillLight);
 
       syncSceneBg();
@@ -334,30 +324,17 @@
       c.width = 256;
       c.height = 96;
       const g = c.getContext('2d');
-      const r = 24;
-      g.beginPath();
-      g.moveTo(8 + r, 12);
-      g.lineTo(248 - r, 12);
-      g.quadraticCurveTo(248, 12, 248, 12 + r);
-      g.lineTo(248, 84 - r);
-      g.quadraticCurveTo(248, 84, 248 - r, 84);
-      g.lineTo(8 + r, 84);
-      g.quadraticCurveTo(8, 84, 8, 84 - r);
-      g.lineTo(8, 12 + r);
-      g.quadraticCurveTo(8, 12, 8 + r, 12);
-      g.closePath();
       g.fillStyle = bg;
-      g.fill();
+      g.fillRect(8, 12, 240, 72);
       g.lineWidth = 4;
       g.strokeStyle = border;
-      g.stroke();
-      g.font = 'bold 34px "Noto Sans TC", system-ui, sans-serif';
+      g.strokeRect(8, 12, 240, 72);
+      g.font = 'bold 34px "Public Sans", "Noto Sans TC", system-ui, sans-serif';
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.fillStyle = fg;
       g.fillText(text, 128, 49);
       const tex = new THREE.CanvasTexture(c);
-      if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
       const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
       const sprite = new THREE.Sprite(mat);
       sprite.scale.set(1.85, 0.7, 1);
@@ -372,7 +349,7 @@
           disposedGeos.add(obj.geometry);
           obj.geometry.dispose();
         }
-        if (obj.material && !disposedMats.has(obj.material)) {
+        if (obj.material && obj.material !== outlineMat && !disposedMats.has(obj.material)) {
           disposedMats.add(obj.material);
           obj.material.map?.dispose?.();
           obj.material.dispose();
@@ -439,19 +416,12 @@
 
       const sphereGeo = new THREE.SphereGeometry(sphereR, 28, 22);
       const bondGeo = new THREE.CylinderGeometry(0.105, 0.105, 1, 16);
-      const bondMat = new THREE.MeshPhysicalMaterial({
-        color: colors.bond, roughness: 0.28, metalness: 0.22, clearcoat: 0.35, clearcoatRoughness: 0.22
-      });
+      const bondMat = new THREE.MeshToonMaterial({ color: colors.bond, gradientMap: toonGrad });
       const residueMats = {};
       ['hydrophilic', 'hydrophobic', 'neutral'].forEach(prop => {
-        residueMats[prop] = new THREE.MeshPhysicalMaterial({
+        residueMats[prop] = new THREE.MeshToonMaterial({
           color: colors[prop],
-          emissive: emissiveTint[prop],
-          emissiveIntensity: 0.14,
-          roughness: 0.28,
-          metalness: 0.08,
-          clearcoat: 0.35,
-          clearcoatRoughness: 0.2
+          gradientMap: toonGrad
         });
       });
 
@@ -460,6 +430,10 @@
         const mesh = new THREE.Mesh(sphereGeo, mat);
         mesh.position.copy(positions[i]);
         mesh.userData = { info: item.info, codon: item.codon, index: i };
+        const hull = new THREE.Mesh(sphereGeo, outlineMat);
+        hull.scale.setScalar(1.06);
+        hull.userData.isOutline = true;
+        mesh.add(hull);
         peptideGroup.add(mesh);
         residueMeshes.push(mesh);
 
@@ -470,6 +444,10 @@
           cyl.scale.set(1, len, 1);
           cyl.position.copy(positions[i - 1]).addScaledVector(v, 0.5);
           cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize());
+          const bHull = new THREE.Mesh(bondGeo, outlineMat);
+          bHull.scale.set(1.22, 1.0, 1.22);
+          bHull.userData.isOutline = true;
+          cyl.add(bHull);
           peptideGroup.add(cyl);
         }
       });
@@ -477,23 +455,19 @@
       if (positions.length >= 2) {
         const backboneCurve = new THREE.CatmullRomCurve3(positions);
         const backboneGeo = new THREE.TubeGeometry(backboneCurve, Math.max(24, positions.length * 14), 0.18, 14, false);
-        const backboneMat = new THREE.MeshPhysicalMaterial({
-          color: 0x2dd4bf,
-          emissive: 0x14b8a6,
-          emissiveIntensity: 0.42,
-          roughness: 0.22,
-          metalness: 0.05,
-          clearcoat: 0.5,
+        const backboneMat = new THREE.MeshToonMaterial({
+          color: 0x356e4d,
+          gradientMap: toonGrad,
           transparent: true,
-          opacity: 0.32,
+          opacity: 0.36,
           depthWrite: false
         });
         peptideGroup.add(new THREE.Mesh(backboneGeo, backboneMat));
       }
 
       // Crisp N-terminus / C-terminus directional badges
-      const nLabel = createTerminusSprite('N-端 (NH₃⁺)', 'rgba(13, 148, 136, 0.92)', '#5eead4', '#f0fdfa');
-      const cLabel = createTerminusSprite('C-端 (COO⁻)', 'rgba(190, 24, 93, 0.9)', '#f9a8d4', '#fdf2f8');
+      const nLabel = createTerminusSprite('N-端 (NH₃⁺)', '#356e4d', '#20211e', '#f5f3ea');
+      const cLabel = createTerminusSprite('C-端 (COO⁻)', '#b5453a', '#20211e', '#f5f3ea');
       if (positions.length >= 2) {
         const startDir = positions[1].clone().sub(positions[0]).normalize();
         const endDir = positions[positions.length - 1].clone().sub(positions[positions.length - 2]).normalize();

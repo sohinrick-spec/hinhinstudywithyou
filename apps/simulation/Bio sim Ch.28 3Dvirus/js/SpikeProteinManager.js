@@ -31,16 +31,21 @@ export class SpikeProteinManager {
             this.config.detail
         );
 
-        // --- 2. 創建不同的材質 ---
-        const cylinderMaterial = new THREE.MeshPhongMaterial({
-            color: this.config.spikeColor, // 圓柱體使用配置的顏色
-            shininess: 100
+        // --- 2. 創建不同的材質 (E-Ink MeshToonMaterial) ---
+        const toonData = new Uint8Array([148,148,148,255, 212,212,212,255, 255,255,255,255]);
+        const toonGrad = new THREE.DataTexture(toonData, 3, 1, THREE.RGBAFormat);
+        toonGrad.minFilter = toonGrad.magFilter = THREE.NearestFilter;
+        toonGrad.generateMipmaps = false;
+        toonGrad.needsUpdate = true;
+
+        const cylinderMaterial = new THREE.MeshToonMaterial({
+            color: this.config.spikeColor,
+            gradientMap: toonGrad
         });
 
-        // **為頂部球體創建一個明顯不同的材質**
-        const spikeTipMaterial = new THREE.MeshPhongMaterial({
-            color: this.config.spikeColor, // 例如：亮藍色，以便區分
-            shininess: 150
+        const spikeTipMaterial = new THREE.MeshToonMaterial({
+            color: this.config.spikeColor,
+            gradientMap: toonGrad
         });
 
         // --- 3. 初始化主組 ---

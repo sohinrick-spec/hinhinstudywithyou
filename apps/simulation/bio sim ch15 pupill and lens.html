@@ -6,39 +6,56 @@
     <title>眼球調節與瞳孔反射模擬器 — HinHin Biology</title>
     <style>
         :root {
-            --bg-color: #f4f6f9;
-            --card-bg: #ffffff;
-            --inset-bg: #f8fafc;
-            --accent: #1976d2;
-            --text-main: #1a2332;
-            --text-sub: #4a5a70;
-            --text-muted: #506379;
-            --muscle-contracted: #dc2626;
-            --muscle-relaxed: #e2cdba;
-            --ligament-tight: #334155;
-            --ligament-loose: #94a3b8;
-            --border-color: #d4dbe6;
-            --font-ui: 'Noto Sans TC', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
-            --font-mono: 'IBM Plex Mono', Monaco, Consolas, monospace;
+            --bg-color: #f5f3ea;
+            --stage-bg: #efede3;
+            --card-bg: #f5f3ea;
+            --inset-bg: #e6e4da;
+            --plate-bg: #f5f3ea;
+            --plate-wash-1: #ece9de;
+            --plate-wash-2: #dedcd0;
+            --plate-wash-3: #cbc8ba;
+            --plate-ink: #20211e;
+            --plate-muted: #555750;
+            --plate-rule: #bab9b0;
+            --accent: #2b5c78;
+            --accent-red: #b5453a;
+            --accent-green: #356e4d;
+            --accent-ochre: #9a6b16;
+            --text-main: #20211e;
+            --text-sub: #555750;
+            --text-muted: #555750;
+            --border-color: #bab9b0;
+            --pupil-core: #141512;
+            --font-ui: 'Public Sans', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         }
         html.dark {
-            --bg-color: #0c151c;
-            --card-bg: #14232c;
-            --inset-bg: #1a2c36;
-            --accent: #38bdf8;
-            --text-main: #edf6f7;
-            --text-sub: #c6d6db;
-            --text-muted: #9eb6be;
-            --muscle-contracted: #ef4444;
-            --muscle-relaxed: #7a6a5c;
-            --ligament-tight: #64748b;
-            --ligament-loose: #94a3b8;
-            --border-color: #2b414b;
+            --bg-color: #20211e;
+            --stage-bg: #1c1d1a;
+            --card-bg: #20211e;
+            --inset-bg: #32332e;
+            --plate-bg: #1c1d1a;
+            --plate-wash-1: #2a2b26;
+            --plate-wash-2: #373832;
+            --plate-wash-3: #4e4f47;
+            --plate-ink: #f5f3ea;
+            --plate-muted: #cecdc5;
+            --plate-rule: #696a63;
+            --accent: #7fb2cf;
+            --accent-red: #e07a6f;
+            --accent-green: #7ec49a;
+            --accent-ochre: #deb35b;
+            --text-main: #f5f3ea;
+            --text-sub: #cecdc5;
+            --text-muted: #cecdc5;
+            --border-color: #696a63;
+            --pupil-core: #0a0b09;
         }
 
         * { box-sizing: border-box; }
         body {
             font-family: var(--font-ui);
+            font-variant-numeric: tabular-nums;
             background-color: var(--bg-color);
             color: var(--text-main);
             margin: 0;
@@ -55,6 +72,7 @@
             color: var(--text-main);
             margin: 0 0 4px 0;
             text-align: center;
+            letter-spacing: 0.02em;
         }
         p.subtitle {
             font-size: 12.5px;
@@ -74,12 +92,11 @@
         .card {
             background-color: var(--card-bg);
             border: 1px solid var(--border-color);
-            border-radius: 10px;
+            border-radius: 0;
             padding: 16px;
             display: flex;
             flex-direction: column;
             gap: 12px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
         }
 
         .viz-grid {
@@ -89,15 +106,14 @@
         }
         .view-container {
             text-align: center;
-            background-color: var(--inset-bg);
+            background-color: var(--stage-bg);
             border: 1px solid var(--border-color);
             padding: 10px;
-            border-radius: 8px;
+            border-radius: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 6px;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
         }
         .view-container.wide {
             grid-column: 1 / -1;
@@ -115,11 +131,10 @@
         .svg-box {
             width: 100%;
             max-width: 244px;
-            background: linear-gradient(160deg, #ffffff 0%, #f1f7fd 100%);
-            border: 1px solid #c7d6e6;
-            border-radius: 8px;
+            background: var(--plate-bg);
+            border: 1px solid var(--plate-rule);
+            border-radius: 0;
             padding: 3px;
-            box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
             overflow: hidden;
         }
         .svg-box.wide {
@@ -129,19 +144,17 @@
             display: block;
             width: 100%;
             height: auto;
-            border-radius: 5px;
+            border-radius: 0;
         }
-        .svg-bg-plate { fill: url(#plateGradLight); }
-        .svg-bg-ring { fill: url(#ringPlateLight); }
-        .svg-bg-side { fill: url(#sidePlateLight); }
-        .svg-title-lbl { fill: #1e293b; }
-        .svg-sub-lbl { fill: #334155; }
-        .svg-cornea-lbl { fill: #0369a1; }
-        .svg-inner-lbl { fill: #1e293b; paint-order: stroke; stroke: rgba(248, 252, 255, 0.85); stroke-width: 2.4px; stroke-linejoin: round; }
-        .svg-lens-lbl { fill: #1e3a8a; }
-        .svg-retina-lbl { fill: #9a3412; paint-order: stroke; stroke: rgba(248, 252, 255, 0.88); stroke-width: 2.4px; stroke-linejoin: round; }
-        .svg-dim-lbl { fill: #475569; }
-        .svg-axis { stroke: #94a3b8; opacity: 0.65; }
+        .svg-bg-plate, .svg-bg-ring, .svg-bg-side { fill: var(--plate-bg); }
+        .svg-title-lbl { fill: var(--plate-ink); }
+        .svg-sub-lbl { fill: var(--plate-muted); }
+        .svg-cornea-lbl { fill: var(--accent); }
+        .svg-inner-lbl { fill: var(--plate-ink); paint-order: stroke; stroke: var(--plate-bg); stroke-width: 2.6px; stroke-linejoin: round; }
+        .svg-lens-lbl { fill: var(--plate-ink); paint-order: stroke; stroke: var(--plate-bg); stroke-width: 2.2px; }
+        .svg-retina-lbl { fill: var(--accent-ochre); paint-order: stroke; stroke: var(--plate-bg); stroke-width: 2.6px; stroke-linejoin: round; }
+        .svg-dim-lbl { fill: var(--plate-muted); font-family: var(--font-mono); }
+        .svg-axis { stroke: var(--plate-rule); opacity: 0.9; }
 
         .telemetry-grid {
             display: grid;
@@ -152,7 +165,7 @@
             border: 1px solid var(--border-color);
             background-color: var(--inset-bg);
             padding: 8px 10px;
-            border-radius: 4px;
+            border-radius: 0;
         }
         .stat-label {
             font-size: 11px;
@@ -171,7 +184,7 @@
             background-color: var(--inset-bg);
             border: 1px solid var(--border-color);
             padding: 12px 14px;
-            border-radius: 5px;
+            border-radius: 0;
         }
         .control-header {
             display: flex;
@@ -182,21 +195,21 @@
         .control-group label {
             font-size: 12px;
             font-weight: 700;
-            color: var(--text-sub);
+            color: var(--text-main);
         }
         .slider-value-display {
             font-family: var(--font-mono);
             font-weight: 700;
             font-size: 12.5px;
-            color: var(--accent);
+            color: var(--text-main);
             background-color: var(--card-bg);
             border: 1px solid var(--border-color);
             padding: 2px 7px;
-            border-radius: 3px;
+            border-radius: 0;
         }
         input[type="range"] {
             width: 100%;
-            accent-color: var(--accent);
+            accent-color: var(--text-main);
             cursor: pointer;
             margin: 4px 0;
         }
@@ -225,21 +238,22 @@
         }
         .pill {
             padding: 2px 7px;
-            border-radius: 999px;
+            border-radius: 0;
             border: 1px solid var(--border-color);
             background: var(--card-bg);
             color: var(--text-main);
         }
         .pill.contract {
-            background: #fee2e2;
-            border-color: #ef4444;
-            color: #991b1b;
+            background: var(--accent-red);
+            border-color: var(--accent-red);
+            color: #f5f3ea;
         }
         .pill.relax {
-            background: #e2e8f0;
-            border-color: #94a3b8;
-            color: #334155;
+            background: var(--inset-bg);
+            border-color: var(--border-color);
+            color: var(--text-muted);
         }
+        html.dark .pill.contract { color: #20211e; }
 
         @media (max-width: 900px) {
             .dashboard { grid-template-columns: 1fr; }
@@ -250,38 +264,6 @@
     <script defer src="../../src/ui-theme.js"></script>
     <link rel="stylesheet" href="readability.css">
     <script defer src="sim-shell.js"></script>
-    <style>
-        html.dark {
-            --bg-color: #0c151c;
-            --card-bg: #14232c;
-            --inset-bg: #1a2c36;
-            --accent: #38bdf8;
-            --text-main: #edf6f7;
-            --text-sub: #c6d6db;
-            --text-muted: #9eb6be;
-            --border-color: #2b414b;
-        }
-        html.dark body { background-color: var(--bg-color) !important; color: var(--text-main) !important; }
-        html.dark h1 { color: #edf6f7 !important; }
-        html.dark p.subtitle { color: #c6d6db !important; }
-        html.dark .card { background-color: var(--card-bg) !important; border-color: var(--border-color) !important; color: var(--text-main) !important; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.34) !important; }
-        html.dark .view-container, html.dark .stat-block { background-color: var(--inset-bg) !important; border-color: var(--border-color) !important; color: var(--text-main) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important; }
-        html.dark .svg-box { background: linear-gradient(160deg, #10202b 0%, #0b161f 100%) !important; border-color: #2f4b5a !important; box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.45) !important; }
-        html.dark .svg-bg-plate { fill: url(#plateGradDark); }
-        html.dark .svg-bg-ring { fill: url(#ringPlateDark); }
-        html.dark .svg-bg-side { fill: url(#sidePlateDark); }
-        html.dark .svg-title-lbl { fill: #e2f1f8; }
-        html.dark .svg-sub-lbl { fill: #b4cbd6; }
-        html.dark .svg-cornea-lbl { fill: #7dd3fc; }
-        html.dark .svg-dim-lbl { fill: #9ec0d0; }
-        html.dark .svg-axis { stroke: #4b6b7d; opacity: 0.7; }
-        html.dark .view-title, html.dark .explanation strong { color: #edf6f7 !important; }
-        html.dark .view-sub, html.dark .slider-note { color: #b4cbd3 !important; }
-        html.dark .explanation { color: #d1e2e8 !important; border-top-color: #35505c !important; }
-        html.dark .pill { background: #1d313d !important; border-color: #35505c !important; color: #edf6f7 !important; }
-        html.dark .pill.contract { background: #4c111b !important; border-color: #ef4444 !important; color: #fecdd3 !important; }
-        html.dark .pill.relax { background: #1e3340 !important; border-color: #64748b !important; color: #cbd5e1 !important; }
-    </style>
 </head>
 <body>
     <h1>眼球調節與瞳孔反射整合模擬器</h1>
@@ -295,76 +277,32 @@
                     <div class="svg-box">
                         <svg id="pupil-svg" viewBox="0 -8 220 232">
                             <defs>
-                                <radialGradient id="plateGradLight" cx="50%" cy="42%" r="65%">
-                                    <stop offset="0%" stop-color="#ffffff" />
-                                    <stop offset="100%" stop-color="#eaf2fa" />
-                                </radialGradient>
-                                <radialGradient id="plateGradDark" cx="50%" cy="42%" r="65%">
-                                    <stop offset="0%" stop-color="#142633" />
-                                    <stop offset="100%" stop-color="#0b161f" />
-                                </radialGradient>
-                                <radialGradient id="scleraGrad" cx="42%" cy="38%" r="62%">
-                                    <stop offset="0%" stop-color="#ffffff" />
-                                    <stop offset="68%" stop-color="#f5f8fc" />
-                                    <stop offset="90%" stop-color="#dde7f0" />
-                                    <stop offset="100%" stop-color="#bccbda" />
-                                </radialGradient>
-                                <radialGradient id="irisStromaGrad" cx="46%" cy="44%" r="56%">
-                                    <stop offset="0%" stop-color="#6286a3" />
-                                    <stop offset="46%" stop-color="#416b8c" />
-                                    <stop offset="76%" stop-color="#294c6b" />
-                                    <stop offset="93%" stop-color="#19334b" />
-                                    <stop offset="100%" stop-color="#0f2133" />
-                                </radialGradient>
-                                <radialGradient id="irisCollaretteGrad" cx="50%" cy="50%" r="50%">
-                                    <stop offset="35%" stop-color="#c9975b" stop-opacity="0.32" />
-                                    <stop offset="72%" stop-color="#7c9eb8" stop-opacity="0.14" />
-                                    <stop offset="100%" stop-color="#10253a" stop-opacity="0" />
-                                </radialGradient>
-                                <radialGradient id="pupilGrad" cx="42%" cy="38%" r="62%">
-                                    <stop offset="0%" stop-color="#1e293b" />
-                                    <stop offset="38%" stop-color="#090f1d" />
-                                    <stop offset="85%" stop-color="#020617" />
-                                    <stop offset="100%" stop-color="#00030a" />
-                                </radialGradient>
-                                <radialGradient id="corneaCatchlight" cx="35%" cy="35%" r="65%">
-                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
-                                    <stop offset="55%" stop-color="#e0f2fe" stop-opacity="0.45" />
-                                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
-                                </radialGradient>
-                                <linearGradient id="corneaSheen" x1="15%" y1="10%" x2="85%" y2="90%">
-                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34" />
-                                    <stop offset="36%" stop-color="#ffffff" stop-opacity="0.06" />
-                                    <stop offset="70%" stop-color="#7dd3fc" stop-opacity="0" />
-                                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.14" />
-                                </linearGradient>
-                                <filter id="irisDepthShadow" x="-12%" y="-12%" width="124%" height="124%">
-                                    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0f172a" flood-opacity="0.22" />
-                                </filter>
+                                <pattern id="irisHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                                    <rect width="5" height="5" fill="var(--plate-wash-2)"/>
+                                    <line x1="0" y1="0" x2="0" y2="5" stroke="var(--plate-ink)" stroke-opacity="0.22" stroke-width="0.8"/>
+                                </pattern>
                             </defs>
-                            <rect class="svg-bg-plate" y="-8" width="220" height="232" rx="5" />
-                            <!-- Sculpted eyeball sclera sphere -->
-                            <circle cx="110" cy="110" r="95" fill="url(#scleraGrad)" stroke="#94a3b8" stroke-width="1.3" filter="url(#irisDepthShadow)" />
-                            <!-- Soft limbal transition shadow -->
-                            <circle cx="110" cy="110" r="78.5" fill="none" stroke="rgba(15,37,56,0.22)" stroke-width="4" />
-                            <!-- Rich radial iris stroma -->
-                            <circle id="iris-outer" cx="110" cy="110" r="76" fill="url(#irisStromaGrad)" stroke="#142b40" stroke-width="2" />
-                            <circle cx="110" cy="110" r="68" fill="url(#irisCollaretteGrad)" />
-                            <!-- Delicate iris stroma crypt texture -->
-                            <g id="iris-stroma-fibres" opacity="0.24"></g>
+                            <rect class="svg-bg-plate" y="-8" width="220" height="232" rx="0" />
+                            <!-- Engraved eyeball sclera sphere -->
+                            <circle cx="110" cy="110" r="95" fill="var(--plate-wash-1)" stroke="var(--plate-ink)" stroke-width="1.4" />
+                            <!-- Limbal contour ring -->
+                            <circle cx="110" cy="110" r="78.5" fill="none" stroke="var(--plate-muted)" stroke-dasharray="2 2" stroke-width="1" />
+                            <!-- Engraved radial iris stroma -->
+                            <circle id="iris-outer" cx="110" cy="110" r="76" fill="url(#irisHatch)" stroke="var(--plate-ink)" stroke-width="1.8" />
+                            <!-- Radial ink hatching stroma fibres -->
+                            <g id="iris-stroma-fibres" opacity="0.55"></g>
                             <!-- Radial muscles (放射狀肌) -->
                             <g id="radial-muscles"></g>
-                            <!-- Sculpted circular muscle ring (環狀肌) around pupil -->
-                            <circle id="circular-muscle-under" cx="110" cy="110" r="36" fill="none" stroke="rgba(15,23,42,0.45)" stroke-width="10.5" />
-                            <circle id="circular-muscle" cx="110" cy="110" r="36" fill="none" stroke="#dc2626" stroke-width="8" stroke-dasharray="10 3.5" stroke-linecap="round" opacity="0.92" />
-                            <!-- Deep glossy pupil -->
-                            <circle id="pupil" cx="110" cy="110" r="28" fill="url(#pupilGrad)" stroke="rgba(2,6,23,0.9)" stroke-width="1.4" />
-                            <!-- Realistic corneal dome gloss & specular catchlights -->
-                            <circle cx="110" cy="110" r="75" fill="url(#corneaSheen)" pointer-events="none" />
-                            <ellipse id="pupil-catchlight-1" cx="95" cy="94" rx="11" ry="6.8" transform="rotate(-32 95 94)" fill="url(#corneaCatchlight)" pointer-events="none" />
-                            <circle id="pupil-catchlight-2" cx="124" cy="123" r="2.8" fill="rgba(224,242,254,0.55)" pointer-events="none" />
+                            <!-- Circular muscle ring (環狀肌) around pupil -->
+                            <circle id="circular-muscle-under" cx="110" cy="110" r="36" fill="none" stroke="var(--plate-bg)" stroke-opacity="0.65" stroke-width="9.5" />
+                            <circle id="circular-muscle" cx="110" cy="110" r="36" fill="none" stroke="var(--accent-red)" stroke-width="7" stroke-dasharray="8 3.5" stroke-linecap="butt" opacity="0.95" />
+                            <!-- Pupil aperture -->
+                            <circle id="pupil" cx="110" cy="110" r="28" fill="var(--pupil-core)" stroke="var(--plate-ink)" stroke-width="1.6" />
+                            <!-- Subtle engraved reflection mark (IDs preserved for JS sync) -->
+                            <ellipse id="pupil-catchlight-1" cx="95" cy="94" rx="7" ry="4" transform="rotate(-32 95 94)" fill="none" stroke="var(--plate-bg)" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 2" pointer-events="none" />
+                            <circle id="pupil-catchlight-2" cx="124" cy="123" r="2" fill="none" stroke="var(--plate-bg)" stroke-opacity="0.3" stroke-width="0.9" pointer-events="none" />
                             <text class="svg-title-lbl" x="110" y="18" text-anchor="middle" font-size="11" font-weight="700">虹膜 (Iris)</text>
-                            <text class="svg-sub-lbl" x="110" y="211" text-anchor="middle" font-size="10.2" font-weight="700">紅圈：環狀肌｜條紋：放射狀肌</text>
+                            <text class="svg-sub-lbl" x="110" y="211" text-anchor="middle" font-size="10.2" font-weight="700">虛圈：環狀肌｜條紋：放射狀肌</text>
                         </svg>
                     </div>
                     <div class="badge-antag">
@@ -377,66 +315,20 @@
                     <div class="view-title">睫狀體環正面觀（赤道切面）</div>
                     <div class="svg-box">
                         <svg id="ciliary-ring-svg" viewBox="0 -8 220 232">
-                            <defs>
-                                <radialGradient id="ringPlateLight" cx="50%" cy="46%" r="62%">
-                                    <stop offset="0%" stop-color="#ffffff" />
-                                    <stop offset="100%" stop-color="#eaf2fa" />
-                                </radialGradient>
-                                <radialGradient id="ringPlateDark" cx="50%" cy="46%" r="62%">
-                                    <stop offset="0%" stop-color="#142633" />
-                                    <stop offset="100%" stop-color="#0b161f" />
-                                </radialGradient>
-                                <radialGradient id="chamberDepthGrad" cx="50%" cy="50%" r="50%">
-                                    <stop offset="0%" stop-color="#d8ecfb" />
-                                    <stop offset="68%" stop-color="#bfdcf5" />
-                                    <stop offset="100%" stop-color="#8fb6d9" />
-                                </radialGradient>
-                                <radialGradient id="ciliaryRingContract" cx="50%" cy="50%" r="58%">
-                                    <stop offset="74%" stop-color="#7f1d1d" />
-                                    <stop offset="81%" stop-color="#dc2626" />
-                                    <stop offset="87%" stop-color="#f87171" />
-                                    <stop offset="93%" stop-color="#b91c1c" />
-                                    <stop offset="99%" stop-color="#6b1111" />
-                                </radialGradient>
-                                <radialGradient id="ciliaryRingMid" cx="50%" cy="50%" r="58%">
-                                    <stop offset="74%" stop-color="#8c422c" />
-                                    <stop offset="81%" stop-color="#e38262" />
-                                    <stop offset="87%" stop-color="#f7ba9f" />
-                                    <stop offset="93%" stop-color="#c46346" />
-                                    <stop offset="99%" stop-color="#763724" />
-                                </radialGradient>
-                                <radialGradient id="ciliaryRingRelax" cx="50%" cy="50%" r="58%">
-                                    <stop offset="74%" stop-color="#917760" />
-                                    <stop offset="81%" stop-color="#d8bea6" />
-                                    <stop offset="87%" stop-color="#f5e7d9" />
-                                    <stop offset="93%" stop-color="#bfa38a" />
-                                    <stop offset="99%" stop-color="#7a624d" />
-                                </radialGradient>
-                                <radialGradient id="frontLensGrad" cx="38%" cy="34%" r="64%">
-                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
-                                    <stop offset="34%" stop-color="#dff3ff" stop-opacity="0.92" />
-                                    <stop offset="74%" stop-color="#93c5fd" stop-opacity="0.86" />
-                                    <stop offset="94%" stop-color="#3b82f6" stop-opacity="0.78" />
-                                    <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.9" />
-                                </radialGradient>
-                                <filter id="lensSoftShadow" x="-18%" y="-18%" width="136%" height="136%">
-                                    <feDropShadow dx="0" dy="2" stdDeviation="2.8" flood-color="#1e3a8a" flood-opacity="0.22" />
-                                </filter>
-                            </defs>
-                            <rect class="svg-bg-ring" y="-8" width="220" height="232" rx="5" />
+                            <rect class="svg-bg-ring" y="-8" width="220" height="232" rx="0" />
                             <!-- Outer sclera equatorial reference -->
-                            <circle cx="110" cy="110" r="92" fill="url(#chamberDepthGrad)" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3" />
-                            <!-- Sculpted circular ciliary muscle ring -->
-                            <circle id="ciliary-ring-outer" cx="110" cy="110" r="76" fill="none" stroke="rgba(15,23,42,0.18)" stroke-width="21" />
-                            <circle id="ciliary-ring" cx="110" cy="110" r="76" fill="none" stroke="url(#ciliaryRingRelax)" stroke-width="18" />
-                            <!-- Radial muscular ciliary processes texture -->
-                            <g id="ciliary-ridges" opacity="0.45"></g>
-                            <!-- Radial suspensory ligaments in front view (sheen + shadow) -->
-                            <g id="front-ligaments-sheen"></g>
+                            <circle cx="110" cy="110" r="92" fill="var(--plate-wash-1)" stroke="var(--plate-rule)" stroke-width="1.6" stroke-dasharray="4 3" />
+                            <!-- Equatorial circular ciliary ink ring -->
+                            <circle id="ciliary-ring-outer" cx="110" cy="110" r="76" fill="none" stroke="var(--plate-ink)" stroke-width="20" />
+                            <circle id="ciliary-ring" cx="110" cy="110" r="76" fill="none" stroke="var(--plate-wash-3)" stroke-width="17" />
+                            <!-- Radial ciliary process ink ticks -->
+                            <g id="ciliary-ridges" opacity="0.72"></g>
+                            <!-- Radial suspensory ligaments in front view -->
+                            <g id="front-ligaments-sheen" opacity="0"></g>
                             <g id="front-ligaments"></g>
-                            <!-- Glossy translucent crystalline lens cross-section -->
-                            <circle id="front-lens" cx="110" cy="110" r="42" fill="url(#frontLensGrad)" stroke="#1d4ed8" stroke-width="1.8" filter="url(#lensSoftShadow)" />
-                            <path id="front-lens-gloss" d="M 88,92 A 28,28 0 0,1 124,82" fill="none" stroke="rgba(255,255,255,0.82)" stroke-width="3.2" stroke-linecap="round" pointer-events="none" />
+                            <!-- Equatorial crystalline lens cross-section -->
+                            <circle id="front-lens" cx="110" cy="110" r="42" fill="var(--plate-bg)" stroke="var(--accent)" stroke-width="1.8" />
+                            <path id="front-lens-gloss" d="M 88,92 A 28,28 0 0,1 124,82" fill="none" stroke="var(--plate-rule)" stroke-width="1.2" stroke-dasharray="3 2" stroke-linecap="round" pointer-events="none" />
                             <text class="svg-title-lbl" x="110" y="17" text-anchor="middle" font-size="10.2" font-weight="700">環狀睫狀肌收縮 → 圓環直徑收窄</text>
                             <text class="svg-sub-lbl" x="110" y="211" text-anchor="middle" font-size="10.2" font-weight="700">懸韌帶鬆弛 → 晶狀體藉彈性變厚</text>
                         </svg>
@@ -449,137 +341,62 @@
                     <div class="svg-box wide">
                         <svg id="lens-svg" viewBox="0 0 420 222">
                             <defs>
-                                <linearGradient id="sidePlateLight" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#fbfdff" />
-                                    <stop offset="100%" stop-color="#ebf3fb" />
-                                </linearGradient>
-                                <linearGradient id="sidePlateDark" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#132330" />
-                                    <stop offset="100%" stop-color="#0b151e" />
-                                </linearGradient>
-                                <radialGradient id="vitreousGrad" cx="56%" cy="46%" r="58%">
-                                    <stop offset="0%" stop-color="#f7fbff" />
-                                    <stop offset="60%" stop-color="#dbeefe" />
-                                    <stop offset="100%" stop-color="#b8d9f8" />
-                                </radialGradient>
-                                <linearGradient id="aqueousGrad" x1="0%" y1="50%" x2="100%" y2="50%">
-                                    <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.82" />
-                                    <stop offset="60%" stop-color="#7dd3fc" stop-opacity="0.45" />
-                                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.22" />
-                                </linearGradient>
-                                <linearGradient id="corneaGlossGrad" x1="0%" y1="15%" x2="100%" y2="85%">
-                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
-                                    <stop offset="45%" stop-color="#bae6fd" stop-opacity="0.62" />
-                                    <stop offset="100%" stop-color="#0284c7" stop-opacity="0.32" />
-                                </linearGradient>
-                                <linearGradient id="scleraWallGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                                    <stop offset="0%" stop-color="#f8fafc" />
-                                    <stop offset="50%" stop-color="#e2e8f0" />
-                                    <stop offset="100%" stop-color="#cbd5e1" />
-                                </linearGradient>
-                                <linearGradient id="choroidWallGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                                    <stop offset="0%" stop-color="#9f1239" />
-                                    <stop offset="50%" stop-color="#7f1d1d" />
-                                    <stop offset="100%" stop-color="#881337" />
-                                </linearGradient>
-                                <linearGradient id="retinaWallGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                                    <stop offset="0%" stop-color="#fbbf24" />
-                                    <stop offset="50%" stop-color="#d97706" />
-                                    <stop offset="100%" stop-color="#f59e0b" />
-                                </linearGradient>
-                                <radialGradient id="sideLensGrad" cx="34%" cy="30%" r="68%">
-                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
-                                    <stop offset="35%" stop-color="#dff3ff" stop-opacity="0.92" />
-                                    <stop offset="78%" stop-color="#93c5fd" stop-opacity="0.88" />
-                                    <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.84" />
-                                </radialGradient>
-                                <linearGradient id="ciliarySideContract" x1="0%" y1="0%" x2="0%" y2="100%">
-                                    <stop offset="0%" stop-color="#991b1b" />
-                                    <stop offset="50%" stop-color="#ef4444" />
-                                    <stop offset="100%" stop-color="#b91c1c" />
-                                </linearGradient>
-                                <linearGradient id="ciliarySideMid" x1="0%" y1="0%" x2="0%" y2="100%">
-                                    <stop offset="0%" stop-color="#b4533c" />
-                                    <stop offset="50%" stop-color="#ee9474" />
-                                    <stop offset="100%" stop-color="#c26448" />
-                                </linearGradient>
-                                <linearGradient id="ciliarySideRelax" x1="0%" y1="0%" x2="0%" y2="100%">
-                                    <stop offset="0%" stop-color="#b59c84" />
-                                    <stop offset="50%" stop-color="#eedccc" />
-                                    <stop offset="100%" stop-color="#c4ab93" />
-                                </linearGradient>
-                                <linearGradient id="irisSideGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                    <stop offset="0%" stop-color="#5d84a6" />
-                                    <stop offset="50%" stop-color="#335370" />
-                                    <stop offset="100%" stop-color="#1e364c" />
-                                </linearGradient>
-                                <radialGradient id="foveaHaloGrad" cx="50%" cy="50%" r="50%">
-                                    <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
-                                    <stop offset="45%" stop-color="#fb923c" stop-opacity="0.52" />
-                                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
-                                </radialGradient>
-                                <filter id="sideLensShadow" x="-20%" y="-20%" width="140%" height="140%">
-                                    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#1e3a8a" flood-opacity="0.22" />
-                                </filter>
-                                <filter id="rayGlow" x="-15%" y="-15%" width="130%" height="130%">
-                                    <feGaussianBlur stdDeviation="2.1" result="blur" />
-                                    <feMerge>
-                                        <feMergeNode in="blur" />
-                                        <feMergeNode in="SourceGraphic" />
-                                    </feMerge>
-                                </filter>
+                                <pattern id="scleraHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                                    <rect width="6" height="6" fill="var(--plate-wash-2)"/>
+                                    <line x1="0" y1="0" x2="0" y2="6" stroke="var(--plate-ink)" stroke-opacity="0.35" stroke-width="1"/>
+                                </pattern>
                                 <marker id="ray-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-                                    <path d="M 2,2 L 8,5 L 2,8 Z" fill="#ea580c" />
+                                    <path d="M 2,2 L 8,5 L 2,8 Z" fill="var(--accent-red)" />
                                 </marker>
                             </defs>
-                            <rect class="svg-bg-side" width="420" height="222" rx="5" />
-                            <!-- Eyeball multi-layer cutaway shell: Vitreous chamber + Sclera / Choroid / Retina -->
+                            <rect class="svg-bg-side" width="420" height="222" rx="0" />
+                            <!-- Eyeball engraving cutaway: Vitreous + Hatched Sclera / Choroid / Retina -->
                             <path d="M 122,42 C 146,16 208,14 276,17 C 350,21 391,56 391,105 C 391,154 350,189 276,193 C 208,196 146,194 122,168 Q 112,105 122,42 Z"
-                                  fill="url(#vitreousGrad)" stroke="url(#scleraWallGrad)" stroke-width="7.5" />
+                                  fill="var(--plate-wash-1)" stroke="url(#scleraHatch)" stroke-width="7.5" />
                             <path d="M 122,42 C 146,16 208,14 276,17 C 350,21 391,56 391,105 C 391,154 350,189 276,193 C 208,196 146,194 122,168"
-                                  fill="none" stroke="#64748b" stroke-width="1.2" opacity="0.65" />
-                            <!-- Choroid vascular middle layer -->
+                                  fill="none" stroke="var(--plate-ink)" stroke-width="1.4" />
+                            <!-- Choroid middle layer -->
                             <path d="M 224,20 C 266,18 338,24 388,68 C 392,86 392,124 388,142 C 338,186 266,192 224,190"
-                                  fill="none" stroke="url(#choroidWallGrad)" stroke-width="4.4" stroke-linecap="round" />
+                                  fill="none" stroke="var(--accent-red)" stroke-width="3.2" stroke-dasharray="6 2" stroke-linecap="round" />
                             <!-- Retina inner sensory layer -->
                             <path d="M 232,25 C 276,22 344,30 384,72 C 388,89 388,121 384,138 C 344,180 276,188 232,185"
-                                  fill="none" stroke="url(#retinaWallGrad)" stroke-width="3.2" stroke-linecap="round" />
+                                  fill="none" stroke="var(--accent-ochre)" stroke-width="2.4" stroke-linecap="round" />
                             <!-- Aqueous anterior chamber -->
-                            <path d="M 122,42 Q 78,105 122,168 L 136,168 L 136,42 Z" fill="url(#aqueousGrad)" />
+                            <path d="M 122,42 Q 78,105 122,168 L 136,168 L 136,42 Z" fill="var(--plate-bg)" fill-opacity="0.7" />
                             <!-- Optical axis -->
                             <line class="svg-axis" x1="10" y1="105" x2="404" y2="105" stroke-width="1" stroke-dasharray="4 4" />
-                            <!-- Fovea focus halo & marker -->
-                            <circle cx="385" cy="105" r="14" fill="url(#foveaHaloGrad)" />
-                            <circle cx="385" cy="105" r="4.5" fill="#fde047" stroke="#b45309" stroke-width="1.3" />
-                            <!-- Cornea refracting dome with glossy meniscus -->
-                            <path d="M 122,42 Q 78,105 122,168 Q 112,105 122,42 Z" fill="url(#corneaGlossGrad)" stroke="#0284c7" stroke-width="2" />
-                            <path d="M 116,52 Q 87,105 116,158" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.8" stroke-linecap="round" />
+                            <!-- Fovea focus dot -->
+                            <circle cx="385" cy="105" r="8" fill="none" stroke="var(--accent-red)" stroke-dasharray="2 2" stroke-width="1" />
+                            <circle cx="385" cy="105" r="4" fill="var(--accent-red)" stroke="var(--plate-ink)" stroke-width="1.1" />
+                            <!-- Cornea refracting dome -->
+                            <path d="M 122,42 Q 78,105 122,168 Q 112,105 122,42 Z" fill="var(--plate-bg)" fill-opacity="0.75" stroke="var(--accent)" stroke-width="1.9" />
+                            <path d="M 116,52 Q 87,105 116,158" fill="none" stroke="var(--plate-muted)" stroke-dasharray="3 2" stroke-width="0.9" stroke-linecap="round" />
                             <!-- Iris top & bottom -->
-                            <rect id="side-iris-top" x="130" y="42" width="7.5" height="36" rx="3" fill="url(#irisSideGrad)" stroke="#1e293b" stroke-width="0.9" />
-                            <rect id="side-iris-bot" x="130" y="132" width="7.5" height="36" rx="3" fill="url(#irisSideGrad)" stroke="#1e293b" stroke-width="0.9" />
+                            <rect id="side-iris-top" x="130" y="42" width="7.5" height="36" rx="0" fill="var(--plate-wash-3)" stroke="var(--plate-ink)" stroke-width="1.1" />
+                            <rect id="side-iris-bot" x="130" y="132" width="7.5" height="36" rx="0" fill="var(--plate-wash-3)" stroke="var(--plate-ink)" stroke-width="1.1" />
                             <!-- Ciliary bodies -->
-                            <path id="ciliary-top" d="M 132,16 Q 178,32 224,16 Z" fill="url(#ciliarySideRelax)" stroke="#475569" stroke-width="1.2" />
-                            <path id="ciliary-bottom" d="M 132,194 Q 178,178 224,194 Z" fill="url(#ciliarySideRelax)" stroke="#475569" stroke-width="1.2" />
+                            <path id="ciliary-top" d="M 132,16 Q 178,32 224,16 Z" fill="var(--plate-wash-3)" stroke="var(--plate-ink)" stroke-width="1.2" />
+                            <path id="ciliary-bottom" d="M 132,194 Q 178,178 224,194 Z" fill="var(--plate-wash-3)" stroke="var(--plate-ink)" stroke-width="1.2" />
                             <!-- Suspensory ligaments -->
                             <g id="ligaments">
                                 <path class="lig-path" /><path class="lig-path" /><path class="lig-path" />
                                 <path class="lig-path" /><path class="lig-path" /><path class="lig-path" />
                             </g>
                             <!-- Volume-conserving crystalline lens -->
-                            <ellipse id="lens" cx="178" cy="105" rx="18" ry="44" fill="url(#sideLensGrad)" stroke="#1d4ed8" stroke-width="1.8" filter="url(#sideLensShadow)" />
-                            <path id="side-lens-gloss" d="M 171,74 Q 165,105 171,136" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="2.4" stroke-linecap="round" pointer-events="none" />
-                            <!-- Glowing beam underlay -->
-                            <g filter="url(#rayGlow)" opacity="0.52">
-                                <path id="ray-glow-top" fill="none" stroke="#fb923c" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
-                                <path id="ray-glow-bot" fill="none" stroke="#fb923c" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+                            <ellipse id="lens" cx="178" cy="105" rx="18" ry="44" fill="var(--plate-bg)" fill-opacity="0.88" stroke="var(--accent)" stroke-width="1.8" />
+                            <path id="side-lens-gloss" d="M 171,74 Q 165,105 171,136" fill="none" stroke="var(--plate-rule)" stroke-width="1.1" stroke-dasharray="3 2" stroke-linecap="round" pointer-events="none" />
+                            <!-- Hidden underlay IDs preserved for JS -->
+                            <g opacity="0">
+                                <path id="ray-glow-top" fill="none" stroke="transparent" stroke-width="1" />
+                                <path id="ray-glow-bot" fill="none" stroke="transparent" stroke-width="1" />
                             </g>
-                            <!-- Rays: incoming -> cornea -> lens -> retina focus -->
-                            <path id="ray-top-1" fill="none" stroke="#dc2626" stroke-width="1.9" marker-mid="url(#ray-arrow)" />
-                            <path id="ray-top-2" fill="none" stroke="#ea580c" stroke-width="1.9" />
-                            <path id="ray-top-3" fill="none" stroke="#b91c1c" stroke-width="1.9" marker-mid="url(#ray-arrow)" />
-                            <path id="ray-bot-1" fill="none" stroke="#dc2626" stroke-width="1.9" marker-mid="url(#ray-arrow)" />
-                            <path id="ray-bot-2" fill="none" stroke="#ea580c" stroke-width="1.9" />
-                            <path id="ray-bot-3" fill="none" stroke="#b91c1c" stroke-width="1.9" marker-mid="url(#ray-arrow)" />
+                            <!-- Crisp paraxial rays: incoming -> cornea -> lens -> retina focus -->
+                            <path id="ray-top-1" fill="none" stroke="var(--plate-ink)" stroke-width="1.6" marker-mid="url(#ray-arrow)" />
+                            <path id="ray-top-2" fill="none" stroke="var(--accent-ochre)" stroke-width="1.6" />
+                            <path id="ray-top-3" fill="none" stroke="var(--accent-red)" stroke-width="1.7" marker-mid="url(#ray-arrow)" />
+                            <path id="ray-bot-1" fill="none" stroke="var(--plate-ink)" stroke-width="1.6" marker-mid="url(#ray-arrow)" />
+                            <path id="ray-bot-2" fill="none" stroke="var(--accent-ochre)" stroke-width="1.6" />
+                            <path id="ray-bot-3" fill="none" stroke="var(--accent-red)" stroke-width="1.7" marker-mid="url(#ray-arrow)" />
                             <!-- Labels -->
                             <text class="svg-cornea-lbl" x="86" y="32" text-anchor="middle" font-size="10.8" font-weight="700">角膜 (~70%折射)</text>
                             <text class="svg-title-lbl" x="178" y="12" text-anchor="middle" font-size="10.8" font-weight="700">睫狀肌</text>
@@ -661,46 +478,50 @@
             return el;
         };
 
-        // Build subtle iris stroma texture lines
+        // Build radial ink hatching stroma lines
         const stromaGroup = document.getElementById('iris-stroma-fibres');
+        const stromaLines = [];
         for (let i = 0; i < 48; i++) {
             const a = (i * 7.5 + 3.75) * Math.PI / 180;
-            stromaGroup.appendChild(mk('line', {
+            const ln = mk('line', {
                 x1: (110 + Math.cos(a) * 20).toFixed(1),
                 y1: (110 + Math.sin(a) * 20).toFixed(1),
                 x2: (110 + Math.cos(a) * 74).toFixed(1),
                 y2: (110 + Math.sin(a) * 74).toFixed(1),
-                stroke: i % 2 === 0 ? '#bae6fd' : '#0f172a',
-                'stroke-width': i % 3 === 0 ? '1.2' : '0.8'
-            }));
+                stroke: 'var(--plate-ink)',
+                'stroke-opacity': i % 2 === 0 ? '0.32' : '0.16',
+                'stroke-width': i % 3 === 0 ? '1' : '0.7'
+            });
+            stromaGroup.appendChild(ln);
+            stromaLines.push(ln);
         }
 
         // Build radial iris muscles (放射狀肌)
         const radGroup = document.getElementById('radial-muscles');
         const radialLines = [];
         for (let i = 0; i < 24; i++) {
-            const line = mk('line', { stroke: '#cbd5e1', 'stroke-width': '2.4', 'stroke-linecap': 'round' });
+            const line = mk('line', { stroke: 'var(--plate-ink)', 'stroke-width': '2', 'stroke-linecap': 'butt' });
             radGroup.appendChild(line);
             radialLines.push(line);
         }
 
-        // Build radial texture ridges on the equatorial ciliary muscle ring
+        // Build radial engraving ticks on the equatorial ciliary ink ring
         const ciliaryRidgeGroup = document.getElementById('ciliary-ridges');
         const ciliaryRidges = [];
         for (let i = 0; i < 36; i++) {
-            const line = mk('line', { stroke: '#451a03', 'stroke-width': '1.2', 'stroke-linecap': 'round' });
+            const line = mk('line', { stroke: 'var(--plate-ink)', 'stroke-width': '1', 'stroke-linecap': 'butt' });
             ciliaryRidgeGroup.appendChild(line);
             ciliaryRidges.push(line);
         }
 
-        // Build front-view suspensory ligaments (16 radial glistening fibres)
+        // Build front-view suspensory ligaments (16 radial fibres)
         const frontLigSheenGroup = document.getElementById('front-ligaments-sheen');
         const frontLigGroup = document.getElementById('front-ligaments');
         const frontLigSheens = [];
         const frontLigs = [];
         for (let i = 0; i < 16; i++) {
-            const sh = mk('path', { fill: 'none', stroke: 'rgba(255,255,255,0.72)', 'stroke-width': '3.0', 'stroke-linecap': 'round' });
-            const p = mk('path', { fill: 'none', stroke: '#475569', 'stroke-width': '1.5', 'stroke-linecap': 'round' });
+            const sh = mk('path', { fill: 'none', stroke: 'transparent', 'stroke-width': '1' });
+            const p = mk('path', { fill: 'none', stroke: 'var(--plate-ink)', 'stroke-width': '1.3', 'stroke-linecap': 'round' });
             frontLigSheenGroup.appendChild(sh);
             frontLigGroup.appendChild(p);
             frontLigSheens.push(sh);
@@ -712,7 +533,21 @@
         const bLines = document.getElementById('ligaments').children;
         const VOL_CONST = 16 * 46 * 46; // rx * ry^2 approx constant (volume conservation)
 
+        function getPlatePal() {
+            const dark = document.documentElement.classList.contains('dark');
+            return dark ? {
+                ink: '#f5f3ea', muted: '#cecdc5', rule: '#696a63',
+                wash2: '#373832', wash3: '#4e4f47',
+                red: '#e07a6f', ochre: '#deb35b', blue: '#7fb2cf'
+            } : {
+                ink: '#20211e', muted: '#555750', rule: '#bab9b0',
+                wash2: '#dedcd0', wash3: '#cbc8ba',
+                red: '#b5453a', ochre: '#9a6b16', blue: '#2b5c78'
+            };
+        }
+
         function updateSimulation() {
+            const pal = getPlatePal();
             const light = parseInt(lightSlider.value, 10);
             const distance = [0.25, 0.5, 1, 3, 6, 10, Infinity][Number(distanceSlider.value)];
             const demandD = isFinite(distance) ? 1 / distance : 0; // 0..4 D
@@ -733,9 +568,9 @@
             const isBright = light > 65;
             const isDim = light < 35;
 
-            circEl.setAttribute('stroke', isBright ? '#ef4444' : (isDim ? '#cbd5e1' : '#f59e0b'));
-            circEl.setAttribute('stroke-width', isBright ? '9' : '6');
-            circUnder.setAttribute('stroke-width', isBright ? '11.5' : '8');
+            circEl.setAttribute('stroke', isBright ? pal.red : (isDim ? pal.muted : pal.ochre));
+            circEl.setAttribute('stroke-width', isBright ? '8.5' : '5.5');
+            circUnder.setAttribute('stroke-width', isBright ? '10.5' : '7.5');
 
             for (let i = 0; i < radialLines.length; i++) {
                 const a = (i * 15) * Math.PI / 180;
@@ -745,8 +580,8 @@
                 radialLines[i].setAttribute('y1', (110 + Math.sin(a) * rIn).toFixed(1));
                 radialLines[i].setAttribute('x2', (110 + Math.cos(a) * rOut).toFixed(1));
                 radialLines[i].setAttribute('y2', (110 + Math.sin(a) * rOut).toFixed(1));
-                radialLines[i].setAttribute('stroke', isDim ? '#ef4444' : (isBright ? '#94a3b8' : '#e2e8f0'));
-                radialLines[i].setAttribute('stroke-width', isDim ? '3.4' : '1.8');
+                radialLines[i].setAttribute('stroke', isDim ? pal.red : (isBright ? pal.muted : pal.ink));
+                radialLines[i].setAttribute('stroke-width', isDim ? '3' : '1.5');
             }
 
             // Keep corneal catchlights anchored nicely over the pupil/cornea dome
@@ -801,7 +636,7 @@
             ciliaryRing.setAttribute('r', ringR.toFixed(1));
             ciliaryRingOuter.setAttribute('r', ringR.toFixed(1));
             ciliaryRing.setAttribute('stroke',
-                effort > 0.5 ? 'url(#ciliaryRingContract)' : (effort < 0.15 ? 'url(#ciliaryRingRelax)' : 'url(#ciliaryRingMid)'));
+                effort > 0.5 ? pal.red : (effort < 0.15 ? pal.wash3 : pal.ochre));
             for (let i = 0; i < ciliaryRidges.length; i++) {
                 const a = (i * 10) * Math.PI / 180;
                 const r1 = ringR - 8;
@@ -810,7 +645,7 @@
                 ciliaryRidges[i].setAttribute('y1', (110 + Math.sin(a) * r1).toFixed(1));
                 ciliaryRidges[i].setAttribute('x2', (110 + Math.cos(a) * r2).toFixed(1));
                 ciliaryRidges[i].setAttribute('y2', (110 + Math.sin(a) * r2).toFixed(1));
-                ciliaryRidges[i].setAttribute('stroke', effort > 0.5 ? '#450a0a' : '#6b4f3a');
+                ciliaryRidges[i].setAttribute('stroke', pal.ink);
             }
             const frontLensR = 46 - 10 * effort; // equatorial diameter shrinks as lens thickens!
             document.getElementById('front-lens').setAttribute('r', frontLensR.toFixed(1));
@@ -829,12 +664,12 @@
                     const mx = (x1 + x2) / 2 - Math.sin(a) * wave;
                     const my = (y1 + y2) / 2 + Math.cos(a) * wave;
                     pathD = `M ${x1.toFixed(1)},${y1.toFixed(1)} Q ${mx.toFixed(1)},${my.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
-                    frontLigs[i].setAttribute('stroke', '#64748b');
-                    frontLigs[i].setAttribute('stroke-width', '1.35');
+                    frontLigs[i].setAttribute('stroke', pal.muted);
+                    frontLigs[i].setAttribute('stroke-width', '1.2');
                 } else {
                     pathD = `M ${x1.toFixed(1)},${y1.toFixed(1)} L ${x2.toFixed(1)},${y2.toFixed(1)}`;
-                    frontLigs[i].setAttribute('stroke', '#1e293b');
-                    frontLigs[i].setAttribute('stroke-width', '1.75');
+                    frontLigs[i].setAttribute('stroke', pal.ink);
+                    frontLigs[i].setAttribute('stroke-width', '1.45');
                 }
                 frontLigs[i].setAttribute('d', pathD);
                 frontLigSheens[i].setAttribute('d', pathD);
@@ -845,7 +680,7 @@
 
             // 4. Side-view ciliary bodies & anchored suspensory ligaments
             const cOff = 10 + 18 * effort;
-            const cFill = effort > 0.5 ? 'url(#ciliarySideContract)' : (effort < 0.15 ? 'url(#ciliarySideRelax)' : 'url(#ciliarySideMid)');
+            const cFill = effort > 0.5 ? pal.red : (effort < 0.15 ? pal.wash3 : pal.ochre);
             const ct = document.getElementById('ciliary-top');
             const cb = document.getElementById('ciliary-bottom');
             ct.setAttribute('d', `M 132,16 Q 178,${(16 + cOff * 1.45).toFixed(1)} 224,16 Z`);
@@ -853,8 +688,8 @@
             ct.setAttribute('fill', cFill);
             cb.setAttribute('fill', cFill);
 
-            const ligColor = effort > 0.45 ? '#64748b' : '#1e293b';
-            const ligThick = effort > 0.45 ? '1.35' : '1.9';
+            const ligColor = effort > 0.45 ? pal.muted : pal.ink;
+            const ligThick = effort > 0.45 ? '1.2' : '1.65';
             for (let i = 0; i < 3; i++) {
                 const startX = 162 + i * 16;
                 const endX = 168 + i * 10;
@@ -921,6 +756,7 @@
 
         lightSlider.addEventListener('input', updateSimulation);
         distanceSlider.addEventListener('input', updateSimulation);
+        new MutationObserver(updateSimulation).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
         updateSimulation();
     </script>
 </body>

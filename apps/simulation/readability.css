@@ -1,63 +1,119 @@
 @import url("sim-shell.css");
-/* Simulator controls and text. Keep specimen and diagram colours independent. */
+/* Canonical E-Ink paper / charcoal tokens for all 35 simulators.
+   Loaded after ui-theme.css so legacy cool-cyan dark tokens are cleanly replaced. */
 html:not(.dark) {
-  --text-dim:#506379;
-  --tx-muted:#506379;
-  --txt-dim:#506379;
-  --ink-dim:#506379;
+  --e-ink-paper:#f5f3ea;
+  --e-ink-stage:#efede3;
+  --e-ink-panel:#e6e4da;
+  --e-ink-text:#20211e;
+  --e-ink-muted:#555750;
+  --e-ink-rule:#bab9b0;
+  --ui-bg:#f5f3ea;
+  --ui-surface:#f5f3ea;
+  --ui-surface-soft:#e6e4da;
+  --ui-ink:#20211e;
+  --ui-muted:#555750;
+  --ui-border:#bab9b0;
+  --app-bg:#f5f3ea; --bg-app:#f5f3ea; --bg:#f5f3ea;
+  --bg-global:#f5f3ea; --bg-main:#f5f3ea; --bg-canvas:#f5f3ea;
+  --bg-color:#f5f3ea; --bg-stage:#efede3; --bg-deep:#e6e4da;
+  --primary-bg:#f5f3ea; --lab-bg:#f5f3ea;
+  --panel-bg:#f5f3ea; --bg-panel:#f5f3ea; --surface:#f5f3ea;
+  --panel:#f5f3ea; --panel-2:#e6e4da; --panel-3:#dedcd0; --surface2:#e6e4da;
+  --card-bg:#f5f3ea; --bg-card:#f5f3ea;
+  --inset-bg:#efede3; --bg-inset:#efede3; --bg-hover:#e6e4da;
+  --primary:#20211e; --text-primary:#20211e; --text:#20211e;
+  --primary-color:#20211e; --text-main:#20211e; --tx-primary:#20211e; --txt-primary:#20211e;
+  --secondary:#555750; --text-secondary:#555750; --text-dim:#555750;
+  --secondary-color:#555750; --ink:#20211e; --ink-2:#383a34; --ink-dim:#555750;
+  --tx-secondary:#555750; --txt-secondary:#555750; --text-sub:#555750;
+  --muted:#555750; --text-muted:#555750; --label:#555750;
+  --tx-muted:#555750; --txt-dim:#555750;
+  --border:#bab9b0; --border-light:#d2d0c6; --border-color:#bab9b0;
+  --line:#bab9b0; --line-soft:#d2d0c6; --border-soft:#d2d0c6;
 }
 html.dark {
-  --surface2:#1d303b;
-  --bg-hover:#243946;
-  --primary-bg:#0c151c;
-  --lab-bg:#0c151c;
-  --text-dim:#b6cbd2;
-  --text-muted:#b6cbd2;
-  --muted:#b6cbd2;
-  --tx-muted:#b6cbd2;
-  --txt-dim:#b6cbd2;
-  --ink-dim:#b6cbd2;
+  --e-ink-paper:#20211e;
+  --e-ink-stage:#1a1b18;
+  --e-ink-panel:#32332e;
+  --e-ink-text:#f5f3ea;
+  --e-ink-muted:#cecdc5;
+  --e-ink-rule:#696a63;
+  --ui-bg:#20211e;
+  --ui-surface:#20211e;
+  --ui-surface-soft:#32332e;
+  --ui-ink:#f5f3ea;
+  --ui-muted:#cecdc5;
+  --ui-border:#696a63;
+  --app-bg:#20211e; --bg-app:#20211e; --bg:#20211e;
+  --bg-global:#20211e; --bg-main:#20211e; --bg-canvas:#1a1b18;
+  --bg-color:#20211e; --bg-stage:#1a1b18; --bg-deep:#1a1b18;
+  --primary-bg:#20211e; --lab-bg:#20211e;
+  --panel-bg:#272824; --bg-panel:#272824; --surface:#272824;
+  --panel:#272824; --panel-2:#32332e; --panel-3:#3c3d37; --surface2:#32332e;
+  --card-bg:#272824; --bg-card:#272824;
+  --inset-bg:#2f302b; --bg-inset:#2f302b; --bg-hover:#383933;
+  --primary:#f5f3ea; --text-primary:#f5f3ea; --text:#f5f3ea;
+  --primary-color:#f5f3ea; --text-main:#f5f3ea; --tx-primary:#f5f3ea; --txt-primary:#f5f3ea;
+  --secondary:#cecdc5; --text-secondary:#cecdc5; --text-dim:#cecdc5;
+  --secondary-color:#cecdc5; --ink:#f5f3ea; --ink-2:#e2e0d6; --ink-dim:#cecdc5;
+  --tx-secondary:#cecdc5; --txt-secondary:#cecdc5; --text-sub:#cecdc5;
+  --muted:#cecdc5; --text-muted:#cecdc5; --label:#cecdc5;
+  --tx-muted:#cecdc5; --txt-dim:#cecdc5;
+  --border:#696a63; --border-light:#51524c; --border-color:#696a63;
+  --line:#696a63; --line-soft:#51524c; --border-soft:#51524c;
 }
+html.dark .bg-white { background-color:#272824 !important }
+html.dark .bg-gray-50, html.dark .bg-slate-50 { background-color:#2a2b26 !important }
+html.dark .bg-gray-100, html.dark .bg-slate-100 { background-color:#32332e !important }
+html.dark .text-gray-800, html.dark .text-gray-900, html.dark .text-slate-700,
+html.dark .text-slate-800, html.dark .text-slate-900 { color:#f5f3ea !important }
+html.dark .text-gray-700, html.dark .text-gray-600, html.dark .text-slate-600 { color:#e2e0d6 !important }
+html.dark .text-gray-500, html.dark .text-gray-400, html.dark .text-slate-500 { color:#cecdc5 !important }
+html.dark .border-gray-100, html.dark .border-gray-200, html.dark .border-slate-100,
+html.dark .border-slate-200 { border-color:#696a63 !important }
+
 .simulation-library .menu-item-card p.text-gray-400,
 .simulation-library .text-center.text-gray-400 {
-  color:#506379;
+  color:#555750;
   font-size:.875rem;
   line-height:1.5;
   overflow-wrap:anywhere;
 }
 html.dark .simulation-library .menu-item-card p.text-gray-400,
-html.dark .simulation-library .text-center.text-gray-400 { color:#b6cbd2 !important }
+html.dark .simulation-library .text-center.text-gray-400 { color:#cecdc5 !important }
 .simulation-library .menu-item-card > div { min-width:0 }
 :where(button,select,input,a,summary):focus-visible {
-  outline:3px solid #0b847e;
+  outline:2px solid #20211e;
   outline-offset:2px;
 }
-html.dark :where(button,select,input,a,summary):focus-visible { outline-color:#5eead4 }
+html.dark :where(button,select,input,a,summary):focus-visible { outline-color:#f5f3ea }
 #bench, #reg, .stat-line { font-variant-numeric:tabular-nums }
 #bench #dataB { overflow:auto; min-width:0 }
 #bench #pair > * { min-width:0 }
-#bench :is(button,select,input), #reg :is(button,select) { min-height:40px; max-width:100% }
+#bench :is(button,select,input), #reg :is(button,select) { min-height:40px; max-width:100%; border-radius:0 }
 #bench #chartB, #reg .plot svg {
-  background:#f8fafc;
-  color:#163d44;
-  border-radius:8px;
+  background:#f5f3ea;
+  color:#20211e;
+  border:1px solid #bab9b0;
+  border-radius:0;
 }
 html.dark #bench, html.dark #reg {
-  background:#14232c;
-  color:#edf6f7;
-  border-color:#40606b;
+  background:#272824;
+  color:#f5f3ea;
+  border-color:#696a63;
 }
 html.dark #bench table, html.dark #reg :is(.tile,.plot,button:not(.on)) {
-  background:#1d303b;
-  color:#edf6f7;
-  border-color:#40606b;
+  background:#32332e;
+  color:#f5f3ea;
+  border-color:#696a63;
 }
-html.dark #bench :is(td,th) { border-color:#40606b }
-html.dark #reg small { color:#b6cbd2 }
-html.dark #reg button.on, html.dark #bench button { background:#08776d; color:white }
-html.dark .stat-line .val-pos { color:#86efac !important }
-html.dark .stat-line .val-neg { color:#fda4af !important }
-html.dark .stat-line { border-color:#40606b }
+html.dark #bench :is(td,th) { border-color:#696a63 }
+html.dark #reg small { color:#cecdc5 }
+html.dark #reg button.on, html.dark #bench button { background:#f5f3ea; color:#20211e; border-color:#f5f3ea }
+html.dark .stat-line .val-pos { color:#7ec49a !important }
+html.dark .stat-line .val-neg { color:#e07a6f !important }
+html.dark .stat-line { border-color:#696a63 }
 @media (max-width:600px) {
   #bench { padding:10px }
   #bench label { margin-inline-end:6px }

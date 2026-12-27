@@ -6,43 +6,50 @@
     <title>人眼屈光與視力矯正 — HinHin Biology</title>
     <style>
         :root {
-            --primary-bg: #f4f6f9;
-            --panel-bg: #ffffff;
-            --inset-bg: #fafbfc;
-            --text-main: #1a2332;
-            --text-sub: #4a5a70;
-            --text-muted: #506379;
-            --accent: #1976d2;
-            --accent-hover: #115293;
-            --success: #2e7d32;
-            --warning: #d97706;
-            --danger: #c62828;
-            --border: #d4dbe6;
-            --btn-bg: #f8fafc;
-            --btn-hover: #edf2f7;
-            --font-ui: 'Noto Sans TC', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
-            --font-mono: 'IBM Plex Mono', Monaco, Consolas, monospace;
+            --paper: #f5f3ea;
+            --stage: #efede3;
+            --panel-soft: #e6e4da;
+            --primary-bg: #f5f3ea;
+            --panel-bg: #f5f3ea;
+            --inset-bg: #efede3;
+            --text-main: #20211e;
+            --text-sub: #555750;
+            --text-muted: #555750;
+            --accent: #2b5c78;
+            --accent-hover: #20211e;
+            --success: #356e4d;
+            --warning: #9a6b16;
+            --danger: #b5453a;
+            --border: #bab9b0;
+            --btn-bg: #f5f3ea;
+            --btn-hover: #e6e4da;
+            --font-ui: 'Public Sans', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         }
         html.dark {
-            --primary-bg: #0c151c;
-            --panel-bg: #14232c;
-            --inset-bg: #1a2c36;
-            --text-main: #edf6f7;
-            --text-sub: #c6d6db;
-            --text-muted: #9eb6be;
-            --accent: #38bdf8;
-            --accent-hover: #0ea5e9;
-            --success: #4ade80;
-            --warning: #fbbf24;
-            --danger: #f87171;
-            --border: #2b414b;
-            --btn-bg: #1d303b;
-            --btn-hover: #253d4a;
+            --paper: #20211e;
+            --stage: #1c1d1a;
+            --panel-soft: #32332e;
+            --primary-bg: #20211e;
+            --panel-bg: #20211e;
+            --inset-bg: #2a2b26;
+            --text-main: #f5f3ea;
+            --text-sub: #cecdc5;
+            --text-muted: #cecdc5;
+            --accent: #7fb2cf;
+            --accent-hover: #f5f3ea;
+            --success: #7ec49a;
+            --warning: #deb35b;
+            --danger: #e07a6f;
+            --border: #696a63;
+            --btn-bg: #2a2b26;
+            --btn-hover: #373832;
         }
 
         * { box-sizing: border-box; }
         body {
             font-family: var(--font-ui);
+            font-variant-numeric: tabular-nums;
             background-color: var(--primary-bg);
             color: var(--text-main);
             margin: 0;
@@ -56,7 +63,7 @@
         .simulator-container {
             background-color: var(--panel-bg);
             border: 1px solid var(--border);
-            border-radius: 6px;
+            border-radius: 0;
             display: flex;
             width: 1120px;
             max-width: 100%;
@@ -67,7 +74,7 @@
             width: 330px;
             flex-shrink: 0;
             padding: 18px;
-            background-color: var(--inset-bg);
+            background-color: var(--panel-soft);
             border-right: 1px solid var(--border);
             display: flex;
             flex-direction: column;
@@ -97,7 +104,7 @@
             font-size: 15px;
             font-weight: 700;
             color: var(--text-main);
-            border-left: 3px solid var(--accent);
+            border-left: 3px solid var(--text-main);
             padding-left: 8px;
         }
 
@@ -108,7 +115,7 @@
             padding: 9px 10px;
             background-color: var(--panel-bg);
             border: 1px solid var(--border);
-            border-radius: 5px;
+            border-radius: 0;
         }
 
         .control-header {
@@ -121,18 +128,18 @@
         .control-label {
             font-weight: 700;
             font-size: 12px;
-            color: var(--text-sub);
+            color: var(--text-main);
         }
 
         .val-pill {
             font-family: var(--font-mono);
             font-size: 11.5px;
             font-weight: 700;
-            color: var(--accent);
+            color: var(--text-main);
             background: var(--inset-bg);
             border: 1px solid var(--border);
             padding: 1px 6px;
-            border-radius: 3px;
+            border-radius: 0;
             white-space: nowrap;
         }
 
@@ -149,30 +156,26 @@
             padding: 6px 8px;
             background-color: var(--btn-bg);
             border: 1px solid var(--border);
-            border-radius: 4px;
-            color: var(--text-sub);
+            border-radius: 0;
+            color: var(--text-main);
             font-family: var(--font-ui);
             font-weight: 600;
             font-size: 12px;
             cursor: pointer;
-            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
             text-align: center;
         }
 
         button:hover {
-            border-color: var(--accent);
-            color: var(--text-main);
+            border-color: var(--text-main);
             background-color: var(--btn-hover);
         }
 
         button.active {
-            background-color: var(--accent);
-            border-color: var(--accent);
-            color: #0b1620;
+            background-color: var(--text-main);
+            border-color: var(--text-main);
+            color: var(--paper);
             font-weight: 700;
-        }
-        html:not(.dark) button.active {
-            color: #ffffff;
         }
 
         .toggle-row {
@@ -188,13 +191,13 @@
         .toggle-row input {
             width: 16px;
             height: 16px;
-            accent-color: var(--accent);
+            accent-color: var(--text-main);
             cursor: pointer;
         }
 
         input[type="range"] {
             width: 100%;
-            accent-color: var(--accent);
+            accent-color: var(--text-main);
             cursor: pointer;
             margin: 2px 0;
         }
@@ -213,10 +216,10 @@
 
         .status-box {
             padding: 11px 12px;
-            border-radius: 5px;
+            border-radius: 0;
             background-color: var(--panel-bg);
             border: 1px solid var(--border);
-            border-left: 4px solid var(--accent);
+            border-left: 3px solid var(--text-main);
             font-size: 12px;
             line-height: 1.55;
             color: var(--text-sub);
@@ -227,20 +230,14 @@
             width: 100%;
             overflow-x: auto;
             border: 1px solid var(--border);
-            border-radius: 8px;
-            background: linear-gradient(180deg, #f8fbff 0%, #eef4fb 100%);
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 4px 14px rgba(15, 23, 42, 0.06);
+            border-radius: 0;
+            background: var(--stage);
         }
         canvas#simCanvas {
             display: block;
             width: 100%;
             height: auto;
             background: transparent;
-        }
-        html.dark .canvas-wrap {
-            background: linear-gradient(180deg, #0b1622 0%, #0f1f2f 100%);
-            border-color: #27404e;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 6px 20px rgba(0, 0, 0, 0.35);
         }
 
         .telemetry-row {
@@ -252,29 +249,27 @@
 
         .preview-card {
             border: 1px solid var(--border);
-            border-radius: 8px;
+            border-radius: 0;
             background: var(--inset-bg);
             padding: 10px;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 6px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
         }
         .preview-title {
             font-size: 11.5px;
             font-weight: 700;
-            color: var(--text-sub);
+            color: var(--text-main);
             text-align: center;
         }
         canvas#blurCanvas {
             width: 136px;
             height: 92px;
             display: block;
-            border-radius: 6px;
+            border-radius: 0;
             border: 1px solid var(--border);
-            background: #0b1220;
-            box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.5);
+            background: var(--stage);
         }
         .sharpness-tag {
             font-family: var(--font-mono);
@@ -285,7 +280,7 @@
 
         .metrics-card {
             border: 1px solid var(--border);
-            border-radius: 5px;
+            border-radius: 0;
             background: var(--inset-bg);
             padding: 10px 12px;
             display: flex;
@@ -301,7 +296,7 @@
         .metric {
             background: var(--panel-bg);
             border: 1px solid var(--border);
-            border-radius: 4px;
+            border-radius: 0;
             padding: 7px 8px;
         }
         .metric .k {
@@ -637,31 +632,56 @@
             updateStatus(o);
         }
 
+        function getPal(dark) {
+            return dark ? {
+                plate: '#1c1d1a', paper: '#20211e', panel: '#32332e',
+                wash1: '#2a2b26', wash2: '#373832', wash3: '#4e4f47',
+                ink: '#f5f3ea', muted: '#cecdc5', rule: '#696a63',
+                red: '#e07a6f', blue: '#7fb2cf', green: '#7ec49a', ochre: '#deb35b'
+            } : {
+                plate: '#f5f3ea', paper: '#f5f3ea', panel: '#e6e4da',
+                wash1: '#ece9de', wash2: '#dedcd0', wash3: '#cbc8ba',
+                ink: '#20211e', muted: '#555750', rule: '#bab9b0',
+                red: '#b5453a', blue: '#2b5c78', green: '#356e4d', ochre: '#9a6b16'
+            };
+        }
+
+        let hatchCacheDark = null, scleraPat = null, choroidPat = null;
+        function getEyeHatches(dark) {
+            if (scleraPat && hatchCacheDark === dark) return { scleraPat, choroidPat };
+            const p = getPal(dark);
+            const mkPat = (size, angle, bg, fg, alpha, lw) => {
+                const c = document.createElement('canvas');
+                c.width = size; c.height = size;
+                const g = c.getContext('2d');
+                g.fillStyle = bg; g.fillRect(0, 0, size, size);
+                g.strokeStyle = fg; g.globalAlpha = alpha; g.lineWidth = lw;
+                g.beginPath();
+                if (angle > 0) { g.moveTo(-2, size); g.lineTo(size, -2); g.moveTo(0, size + 2); g.lineTo(size + 2, 0); }
+                else { g.moveTo(0, 0); g.lineTo(size, size); g.moveTo(-2, size - 2); g.lineTo(2, size + 2); g.moveTo(size - 2, -2); g.lineTo(size + 2, 2); }
+                g.stroke();
+                return ctx.createPattern(c, 'repeat');
+            };
+            scleraPat = mkPat(6, 1, p.wash2, p.ink, 0.28, 0.9);
+            choroidPat = mkPat(5, -1, p.wash3, p.red, 0.42, 0.9);
+            hatchCacheDark = dark;
+            return { scleraPat, choroidPat };
+        }
+
         function draw(o) {
             const dark = isDark();
-            ctx.clearRect(0, 0, LOGW, LOGH);
-
-            // Medical-atlas studio backdrop with soft optical bench vignette
-            const bgGrad = ctx.createRadialGradient(365, CENTER_Y, 30, 365, CENTER_Y, 440);
-            if (dark) {
-                bgGrad.addColorStop(0, '#132638');
-                bgGrad.addColorStop(0.65, '#0d1b28');
-                bgGrad.addColorStop(1, '#08121b');
-            } else {
-                bgGrad.addColorStop(0, '#ffffff');
-                bgGrad.addColorStop(0.65, '#f4f8fd');
-                bgGrad.addColorStop(1, '#e8f0f9');
-            }
-            ctx.fillStyle = bgGrad;
+            const pal = getPal(dark);
+            ctx.fillStyle = pal.plate;
             ctx.fillRect(0, 0, LOGW, LOGH);
 
-            // Subtle calibrated lab grid dots
+            // Subtle optical bench dot grid
             ctx.save();
-            ctx.fillStyle = dark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(51, 65, 85, 0.055)';
+            ctx.fillStyle = pal.rule;
+            ctx.globalAlpha = 0.45;
             for (let gx = 32; gx < LOGW; gx += 32) {
                 for (let gy = 44; gy < LOGH - 12; gy += 32) {
                     ctx.beginPath();
-                    ctx.arc(gx, gy, 0.9, 0, Math.PI * 2);
+                    ctx.arc(gx, gy, 0.75, 0, Math.PI * 2);
                     ctx.fill();
                 }
             }
@@ -669,8 +689,8 @@
 
             // Optical axis centerline
             ctx.save();
-            ctx.setLineDash([6, 5]);
-            ctx.strokeStyle = dark ? 'rgba(148, 163, 184, 0.32)' : 'rgba(100, 116, 139, 0.42)';
+            ctx.setLineDash([6, 4]);
+            ctx.strokeStyle = pal.rule;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(18, CENTER_Y);
@@ -678,9 +698,7 @@
             ctx.stroke();
             ctx.restore();
 
-            // Subtle axial length scale ruler under the eyeball
             drawAxialRuler(o, dark);
-
             drawEye(o, dark);
             drawCorrectiveLens(o, dark);
             drawObjectAndRays(o, dark);
@@ -688,12 +706,11 @@
         }
 
         function drawAxialRuler(o, dark) {
+            const pal = getPal(dark);
             const ry = 368;
             const normLenPx = RETINA_NORM_X - CORNEA_X;
-            const tickCol = dark ? 'rgba(148, 163, 184, 0.4)' : 'rgba(71, 85, 105, 0.45)';
             ctx.save();
-            ctx.strokeStyle = tickCol;
-            ctx.fillStyle = dark ? 'rgba(158, 182, 190, 0.8)' : '#64748b';
+            ctx.strokeStyle = pal.muted;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(CORNEA_X, ry);
@@ -703,20 +720,21 @@
                 ctx.beginPath();
                 ctx.moveTo(tx, ry - (idx === 1 ? 5 : 4));
                 ctx.lineTo(tx, ry + (idx === 1 ? 5 : 4));
-                ctx.strokeStyle = idx === 2 ? (dark ? '#fbbf24' : '#d97706') : tickCol;
+                ctx.strokeStyle = idx === 2 ? pal.ochre : pal.muted;
                 ctx.stroke();
             });
-            ctx.font = '600 10px "IBM Plex Mono", monospace';
+            ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
             ctx.textAlign = 'center';
             const midX = (CORNEA_X + o.retinaX) / 2;
             const mmTxt = `眼軸 ${(24 + o.axialMm).toFixed(1)} mm`;
-            ctx.fillStyle = dark ? '#0d1b28' : '#eef4fb';
-            ctx.fillRect(midX - 42, ry - 7, 84, 14);
-            ctx.fillStyle = Math.abs(o.axialMm) > 0.5 ? (dark ? '#fbbf24' : '#b45309') : (dark ? '#cbd5e1' : '#334155');
+            ctx.fillStyle = pal.plate;
+            ctx.fillRect(midX - 44, ry - 7, 88, 14);
+            ctx.fillStyle = Math.abs(o.axialMm) > 0.5 ? pal.ochre : pal.ink;
             ctx.fillText(mmTxt, midX, ry + 0.5);
             if (Math.abs(o.retinaX - RETINA_NORM_X) > 2 && normLenPx > 0) {
                 ctx.setLineDash([2, 3]);
-                ctx.strokeStyle = dark ? 'rgba(56, 189, 248, 0.35)' : 'rgba(25, 118, 210, 0.35)';
+                ctx.strokeStyle = pal.blue;
+                ctx.globalAlpha = 0.65;
                 ctx.beginPath();
                 ctx.moveTo(RETINA_NORM_X, CENTER_Y - 108);
                 ctx.lineTo(RETINA_NORM_X, CENTER_Y + 108);
@@ -726,20 +744,20 @@
         }
 
         function drawEye(o, dark) {
+            const pal = getPal(dark);
+            const { scleraPat: sclP, choroidPat: choP } = getEyeHatches(dark);
             const corneaApexX = CORNEA_X - 6;
             const centerX = (corneaApexX + 16 + o.retinaX) / 2;
             const rx = (o.retinaX - (corneaApexX + 16)) / 2;
             const ry = 104;
             const blindY = CENTER_Y + 34;
 
-            // Extraocular rectus muscle slips (medical-atlas cutaway cue)
+            // Extraocular rectus muscle slips
             ctx.save();
             [-1, 1].forEach(dir => {
-                const mGrad = ctx.createLinearGradient(centerX - 18, CENTER_Y + dir * 98, centerX + 74, CENTER_Y + dir * 116);
-                mGrad.addColorStop(0, dark ? 'rgba(185, 72, 72, 0.55)' : 'rgba(214, 102, 102, 0.68)');
-                mGrad.addColorStop(0.65, dark ? 'rgba(140, 48, 56, 0.38)' : 'rgba(190, 74, 82, 0.45)');
-                mGrad.addColorStop(1, 'rgba(190, 74, 82, 0)');
-                ctx.fillStyle = mGrad;
+                ctx.fillStyle = pal.wash2;
+                ctx.strokeStyle = pal.muted;
+                ctx.lineWidth = 0.9;
                 ctx.beginPath();
                 ctx.moveTo(centerX - 12, CENTER_Y + dir * (ry - 3));
                 ctx.quadraticCurveTo(centerX + 32, CENTER_Y + dir * (ry + 11), centerX + 82, CENTER_Y + dir * (ry + 4));
@@ -747,19 +765,15 @@
                 ctx.quadraticCurveTo(centerX + 30, CENTER_Y + dir * (ry - 1), centerX - 12, CENTER_Y + dir * (ry - 10));
                 ctx.closePath();
                 ctx.fill();
+                ctx.stroke();
             });
             ctx.restore();
 
-            // Optic nerve bundle exiting nasally/below yellow spot (blind spot)
+            // Optic nerve bundle
             ctx.save();
-            const nGrad = ctx.createLinearGradient(o.retinaX - 6, blindY - 14, o.retinaX - 6, blindY + 26);
-            nGrad.addColorStop(0, dark ? '#d9bc92' : '#f4dfc0');
-            nGrad.addColorStop(0.42, dark ? '#f0d8b2' : '#fff0d8');
-            nGrad.addColorStop(0.75, dark ? '#c2a072' : '#e0c094');
-            nGrad.addColorStop(1, dark ? '#8b6d48' : '#b79263');
-            ctx.fillStyle = nGrad;
-            ctx.strokeStyle = dark ? '#7c6244' : '#8a6842';
-            ctx.lineWidth = 1.6;
+            ctx.fillStyle = pal.wash1;
+            ctx.strokeStyle = pal.ink;
+            ctx.lineWidth = 1.4;
             ctx.beginPath();
             ctx.moveTo(o.retinaX - 8, blindY - 13);
             ctx.quadraticCurveTo(o.retinaX + 44, blindY - 8, o.retinaX + 88, blindY + 2);
@@ -769,93 +783,53 @@
             ctx.fill();
             ctx.stroke();
 
-            // Subtle optic nerve fibers + central retinal artery/vein
-            ctx.strokeStyle = 'rgba(130, 88, 45, 0.35)';
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = pal.muted;
+            ctx.lineWidth = 0.85;
             [-4, 4].forEach(off => {
                 ctx.beginPath();
                 ctx.moveTo(o.retinaX - 2, blindY + off * 0.7);
                 ctx.quadraticCurveTo(o.retinaX + 44, blindY + 4 + off, o.retinaX + 86, blindY + 13 + off);
                 ctx.stroke();
             });
-            ctx.strokeStyle = '#dc2626';
-            ctx.lineWidth = 1.25;
+            ctx.strokeStyle = pal.red;
+            ctx.lineWidth = 1.1;
             ctx.beginPath();
             ctx.moveTo(o.retinaX - 4, blindY - 1);
             ctx.quadraticCurveTo(o.retinaX + 42, blindY + 2, o.retinaX + 86, blindY + 10);
             ctx.stroke();
-            ctx.strokeStyle = '#2563eb';
-            ctx.lineWidth = 1.1;
+            ctx.strokeStyle = pal.blue;
+            ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(o.retinaX - 4, blindY + 2);
             ctx.quadraticCurveTo(o.retinaX + 42, blindY + 5, o.retinaX + 86, blindY + 13);
             ctx.stroke();
             ctx.restore();
 
-            // Outer drop shadow + Sclera (鞏膜) fibrous thick outer shell
+            // Sclera (hatched outer fibrous shell)
             ctx.save();
-            ctx.shadowColor = dark ? 'rgba(0, 0, 0, 0.55)' : 'rgba(30, 58, 95, 0.22)';
-            ctx.shadowBlur = 18;
-            ctx.shadowOffsetY = 6;
             ctx.beginPath();
             ctx.ellipse(centerX, CENTER_Y, rx + 5.5, ry + 5.5, 0, 0, Math.PI * 2);
-            const scleraGrad = ctx.createRadialGradient(centerX - 30, CENTER_Y - 40, 20, centerX, CENTER_Y, rx + 8);
-            if (dark) {
-                scleraGrad.addColorStop(0, '#dbe6f0');
-                scleraGrad.addColorStop(0.7, '#b5c6d6');
-                scleraGrad.addColorStop(1, '#7f93a8');
-            } else {
-                scleraGrad.addColorStop(0, '#ffffff');
-                scleraGrad.addColorStop(0.68, '#eef2f6');
-                scleraGrad.addColorStop(1, '#c8d4e3');
-            }
-            ctx.fillStyle = scleraGrad;
+            ctx.fillStyle = sclP;
             ctx.fill();
-            ctx.restore();
-
-            // Sclera rim stroke
-            ctx.save();
-            ctx.beginPath();
-            ctx.ellipse(centerX, CENTER_Y, rx + 5.5, ry + 5.5, 0, 0, Math.PI * 2);
-            ctx.strokeStyle = dark ? '#64748b' : '#475569';
+            ctx.strokeStyle = pal.ink;
             ctx.lineWidth = 1.8;
             ctx.stroke();
 
-            // Middle vascular Choroid (脈絡膜) layer
+            // Choroid (cross-hatched middle vascular layer)
             ctx.beginPath();
             ctx.ellipse(centerX, CENTER_Y, rx, ry, 0, 0, Math.PI * 2);
-            const choroidGrad = ctx.createRadialGradient(centerX, CENTER_Y, rx * 0.65, centerX, CENTER_Y, rx);
-            choroidGrad.addColorStop(0, '#7f1d1d');
-            choroidGrad.addColorStop(1, '#581c24');
-            ctx.fillStyle = choroidGrad;
+            ctx.fillStyle = choP;
             ctx.fill();
+            ctx.strokeStyle = pal.ink;
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
 
-            // Inner Vitreous Chamber (玻璃體腔) with soft depth glow
+            // Vitreous chamber (clean archival tonal wash)
             ctx.beginPath();
             ctx.ellipse(centerX, CENTER_Y, rx - 4.2, ry - 4.2, 0, 0, Math.PI * 2);
-            const vitGrad = ctx.createRadialGradient(centerX - 18, CENTER_Y - 22, 10, centerX, CENTER_Y, rx);
-            if (dark) {
-                vitGrad.addColorStop(0, '#1e3f5a');
-                vitGrad.addColorStop(0.55, '#132c42');
-                vitGrad.addColorStop(0.88, '#0e2234');
-                vitGrad.addColorStop(1, '#1a2634');
-            } else {
-                vitGrad.addColorStop(0, '#f4fbff');
-                vitGrad.addColorStop(0.58, '#d8ecfa');
-                vitGrad.addColorStop(0.86, '#bad9ef');
-                vitGrad.addColorStop(1, '#98bfd9');
-            }
-            ctx.fillStyle = vitGrad;
+            ctx.fillStyle = pal.plate;
             ctx.fill();
 
-            // Soft specular hyaloid dome reflection inside vitreous chamber
-            const hyalGrad = ctx.createRadialGradient(centerX - 24, CENTER_Y - 46, 2, centerX - 18, CENTER_Y - 42, 48);
-            hyalGrad.addColorStop(0, dark ? 'rgba(186, 230, 253, 0.14)' : 'rgba(255, 255, 255, 0.55)');
-            hyalGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-            ctx.fillStyle = hyalGrad;
-            ctx.fill();
-
-            // Choroid cutaway arc (broken at anterior lens & blind spot)
             const drawArc = (rOff, color, lw, a0, a1) => {
                 ctx.beginPath();
                 ctx.ellipse(centerX, CENTER_Y, rx + rOff, ry + rOff, 0, a0, a1);
@@ -864,108 +838,80 @@
                 ctx.lineCap = 'round';
                 ctx.stroke();
             };
-            // Choroid outer rim highlight (rich crimson)
-            drawArc(-1.2, '#b91c1c', 3.4, -Math.PI * 0.56, 0.24);
-            drawArc(-1.2, '#b91c1c', 3.4, 0.42, Math.PI * 0.56);
+            drawArc(-1.2, pal.red, 2.8, -Math.PI * 0.56, 0.24);
+            drawArc(-1.2, pal.red, 2.8, 0.42, Math.PI * 0.56);
 
-            // Inner Retina (視網膜) warm amber-gold layer (broken at blind spot)
-            drawArc(-5.0, '#f59e0b', 3.6, -Math.PI * 0.44, 0.23);
-            drawArc(-5.0, '#f59e0b', 3.6, 0.42, Math.PI * 0.44);
-            drawArc(-6.6, 'rgba(254, 240, 138, 0.72)', 1.2, -Math.PI * 0.42, 0.22);
-            drawArc(-6.6, 'rgba(254, 240, 138, 0.72)', 1.2, 0.43, Math.PI * 0.42);
+            // Retina (ochre sensory inner contour)
+            drawArc(-5.0, pal.ochre, 2.6, -Math.PI * 0.44, 0.23);
+            drawArc(-5.0, pal.ochre, 2.6, 0.42, Math.PI * 0.44);
 
-            // Fine retinal vessel hints branching from blind spot across inner back curve
-            ctx.strokeStyle = 'rgba(220, 38, 38, 0.35)';
-            ctx.lineWidth = 0.95;
+            // Fine retinal vessels branching from blind spot
+            ctx.strokeStyle = pal.red;
+            ctx.globalAlpha = 0.4;
+            ctx.lineWidth = 0.85;
             ctx.beginPath();
             ctx.moveTo(o.retinaX - 11, blindY - 4);
             ctx.quadraticCurveTo(o.retinaX - 14, CENTER_Y + 6, o.retinaX - 24, CENTER_Y - 38);
             ctx.moveTo(o.retinaX - 11, blindY + 4);
             ctx.quadraticCurveTo(o.retinaX - 18, CENTER_Y + 62, o.retinaX - 42, CENTER_Y + 86);
             ctx.stroke();
+            ctx.globalAlpha = 1;
 
-            // Yellow spot (fovea centralis / 黃點) glowing focal patch aligned directly with o.retinaX
-            const fovGlow = ctx.createRadialGradient(o.retinaX, CENTER_Y, 1, o.retinaX, CENTER_Y, 16);
-            fovGlow.addColorStop(0, 'rgba(253, 224, 71, 0.95)');
-            fovGlow.addColorStop(0.5, 'rgba(250, 204, 21, 0.35)');
-            fovGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
-            ctx.fillStyle = fovGlow;
-            ctx.beginPath();
-            ctx.arc(o.retinaX, CENTER_Y, 16, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#fde047';
-            ctx.strokeStyle = '#b45309';
+            // Yellow spot (fovea centralis) aligned directly with o.retinaX
+            ctx.fillStyle = pal.ochre;
+            ctx.strokeStyle = pal.ink;
             ctx.lineWidth = 1.2;
             ctx.beginPath();
             ctx.ellipse(o.retinaX, CENTER_Y, 4.2, 11, 0, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
 
-            // Blind spot disc (optic disc exit gap)
-            ctx.fillStyle = dark ? '#263849' : '#f1f5f9';
+            // Blind spot disc
+            ctx.fillStyle = pal.plate;
             ctx.beginPath();
             ctx.arc(o.retinaX - 10, blindY, 5.8, 0, Math.PI * 2);
             ctx.fill();
-            ctx.strokeStyle = '#64748b';
+            ctx.strokeStyle = pal.ink;
             ctx.lineWidth = 1.2;
             ctx.stroke();
 
-            // Anterior cutaway clean mask covering front left wall of sclera ellipse
+            // Anterior cutaway clean mask
             ctx.beginPath();
             ctx.moveTo(CORNEA_X + 16, CENTER_Y - 56);
             ctx.lineTo(CORNEA_X + 16, CENTER_Y + 56);
             ctx.quadraticCurveTo(CORNEA_X - 24, CENTER_Y, CORNEA_X + 16, CENTER_Y - 56);
-            ctx.fillStyle = dark ? '#16354d' : '#daf1ff';
+            ctx.fillStyle = pal.wash1;
             ctx.fill();
 
-            // Aqueous humour chamber depth behind cornea
+            // Aqueous humour chamber
             ctx.beginPath();
             ctx.moveTo(CORNEA_X + 16, CENTER_Y - 50);
             ctx.quadraticCurveTo(CORNEA_X - 22, CENTER_Y, CORNEA_X + 16, CENTER_Y + 50);
             ctx.lineTo(CORNEA_X + 24, CENTER_Y + 46);
             ctx.lineTo(CORNEA_X + 24, CENTER_Y - 46);
             ctx.closePath();
-            const aqGrad = ctx.createLinearGradient(CORNEA_X - 14, CENTER_Y, CORNEA_X + 24, CENTER_Y);
-            aqGrad.addColorStop(0, dark ? 'rgba(56, 189, 248, 0.34)' : 'rgba(186, 230, 253, 0.72)');
-            aqGrad.addColorStop(1, dark ? 'rgba(14, 116, 144, 0.16)' : 'rgba(125, 211, 252, 0.25)');
-            ctx.fillStyle = aqGrad;
+            ctx.fillStyle = pal.plate;
             ctx.fill();
 
-            // Glossy translucent Cornea (角膜 — front refracting meniscus ~70%)
+            // Cornea (refracting meniscus ~70%)
             ctx.beginPath();
             ctx.moveTo(CORNEA_X + 16, CENTER_Y - 54);
             ctx.quadraticCurveTo(CORNEA_X - 28, CENTER_Y, CORNEA_X + 16, CENTER_Y + 54);
             ctx.quadraticCurveTo(CORNEA_X - 10, CENTER_Y, CORNEA_X + 16, CENTER_Y - 54);
-            const corneaGrad = ctx.createLinearGradient(CORNEA_X - 16, CENTER_Y - 40, CORNEA_X + 14, CENTER_Y + 30);
-            corneaGrad.addColorStop(0, dark ? 'rgba(224, 242, 254, 0.75)' : 'rgba(255, 255, 255, 0.92)');
-            corneaGrad.addColorStop(0.5, dark ? 'rgba(56, 189, 248, 0.42)' : 'rgba(125, 211, 252, 0.56)');
-            corneaGrad.addColorStop(1, dark ? 'rgba(2, 132, 199, 0.28)' : 'rgba(56, 189, 248, 0.36)');
-            ctx.fillStyle = corneaGrad;
+            ctx.fillStyle = pal.wash1;
             ctx.fill();
-            ctx.strokeStyle = dark ? '#38bdf8' : '#0284c7';
-            ctx.lineWidth = 2.2;
+            ctx.strokeStyle = pal.blue;
+            ctx.lineWidth = 2;
             ctx.stroke();
 
-            // Specular glossy cornea highlight arc
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-            ctx.lineWidth = 2.4;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(CORNEA_X + 4, CENTER_Y - 38);
-            ctx.quadraticCurveTo(CORNEA_X - 11, CENTER_Y - 14, CORNEA_X - 10, CENTER_Y + 4);
-            ctx.stroke();
-
-            // Ciliary body (睫狀體) — subtly thickens inward during accommodation
+            // Ciliary body (hatched wedge)
             const lensRx = 11 + o.dAcc * 0.9;
             const lensRy = Math.min(44, Math.sqrt(Math.max(900, 11 * 42 * 42 / lensRx)));
             const cilBulge = o.dAcc * 0.55;
             [-1, 1].forEach(dir => {
-                const cGrad = ctx.createLinearGradient(CRYST_X - 16, CENTER_Y + dir * 64, CRYST_X + 18, CENTER_Y + dir * 48);
-                cGrad.addColorStop(0, '#9f1239');
-                cGrad.addColorStop(0.55, '#be123c');
-                cGrad.addColorStop(1, '#881337');
-                ctx.fillStyle = cGrad;
+                ctx.fillStyle = choP;
+                ctx.strokeStyle = pal.ink;
+                ctx.lineWidth = 1.1;
                 ctx.beginPath();
                 ctx.moveTo(CORNEA_X + 20, CENTER_Y + dir * 56);
                 ctx.quadraticCurveTo(CRYST_X - 2, CENTER_Y + dir * (51 - cilBulge), CRYST_X + 22, CENTER_Y + dir * 66);
@@ -973,10 +919,11 @@
                 ctx.quadraticCurveTo(CORNEA_X + 34, CENTER_Y + dir * 70, CORNEA_X + 20, CENTER_Y + dir * 56);
                 ctx.closePath();
                 ctx.fill();
+                ctx.stroke();
 
-                // Suspensory ligaments (懸韌帶)
-                ctx.strokeStyle = dark ? 'rgba(226, 232, 240, 0.55)' : 'rgba(100, 116, 139, 0.58)';
-                ctx.lineWidth = 1;
+                // Suspensory ligaments
+                ctx.strokeStyle = pal.ink;
+                ctx.lineWidth = 0.95;
                 if (o.dAcc > 2.5) ctx.setLineDash([2, 1.5]);
                 [-7, 0, 7].forEach(dx => {
                     ctx.beginPath();
@@ -987,65 +934,50 @@
                 ctx.setLineDash([]);
             });
 
-            // Sculpted Iris (虹膜) upper & lower cutaway flaps framing pupil aperture
+            // Iris cutaway flaps
             const pupilHalf = 22;
             const irisH = 56 - pupilHalf;
             [-1, 1].forEach(dir => {
                 const y0 = dir === -1 ? CENTER_Y - 56 : CENTER_Y + pupilHalf;
-                const iGrad = ctx.createLinearGradient(CORNEA_X + 15, y0, CORNEA_X + 26, y0 + irisH);
-                iGrad.addColorStop(0, '#334155');
-                iGrad.addColorStop(0.5, '#0f766e');
-                iGrad.addColorStop(1, '#1e293b');
-                ctx.fillStyle = iGrad;
-                ctx.strokeStyle = dark ? '#94a3b8' : '#0f172a';
-                ctx.lineWidth = 1.1;
-                ctx.beginPath();
-                ctx.roundRect(CORNEA_X + 16, y0, 9, irisH, 3.5);
-                ctx.fill();
-                ctx.stroke();
-
-                // Subtle radial iris striation highlights
-                ctx.strokeStyle = 'rgba(153, 246, 228, 0.38)';
+                ctx.fillStyle = pal.wash3;
+                ctx.strokeStyle = pal.ink;
+                ctx.lineWidth = 1.2;
+                ctx.fillRect(CORNEA_X + 16, y0, 9, irisH);
+                ctx.strokeRect(CORNEA_X + 16, y0, 9, irisH);
+                ctx.strokeStyle = pal.ink;
+                ctx.globalAlpha = 0.45;
                 ctx.lineWidth = 0.8;
                 for (let sy = y0 + 5; sy < y0 + irisH - 4; sy += 5) {
                     ctx.beginPath();
-                    ctx.moveTo(CORNEA_X + 17.5, sy);
-                    ctx.lineTo(CORNEA_X + 23.5, sy);
+                    ctx.moveTo(CORNEA_X + 17, sy);
+                    ctx.lineTo(CORNEA_X + 24, sy);
                     ctx.stroke();
                 }
+                ctx.globalAlpha = 1;
             });
 
-            // Sculpted radial-gradient Crystalline Lens (晶狀體 — thickness scales with accommodation)
+            // Crystalline Lens (translucent archival ellipse + lamellar ring)
             ctx.beginPath();
             ctx.ellipse(CRYST_X, CENTER_Y, lensRx, lensRy, 0, 0, Math.PI * 2);
-            const lGrad = ctx.createRadialGradient(CRYST_X - lensRx * 0.25, CENTER_Y - lensRy * 0.25, 2, CRYST_X, CENTER_Y, Math.max(lensRx, lensRy));
-            lGrad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
-            lGrad.addColorStop(0.35, 'rgba(224, 242, 254, 0.90)');
-            lGrad.addColorStop(0.75, 'rgba(147, 197, 253, 0.72)');
-            lGrad.addColorStop(1, 'rgba(59, 130, 246, 0.56)');
-            ctx.fillStyle = lGrad;
+            ctx.fillStyle = pal.paper;
             ctx.fill();
-            ctx.strokeStyle = dark ? '#60a5fa' : '#1d4ed8';
+            ctx.strokeStyle = pal.blue;
             ctx.lineWidth = 1.8;
             ctx.stroke();
 
-            // Subtle lamellar internal onion rings inside crystalline lens
-            ctx.strokeStyle = dark ? 'rgba(255, 255, 255, 0.35)' : 'rgba(29, 78, 216, 0.16)';
-            ctx.lineWidth = 0.9;
+            ctx.strokeStyle = pal.rule;
+            ctx.setLineDash([3, 2]);
+            ctx.lineWidth = 0.85;
             ctx.beginPath();
             ctx.ellipse(CRYST_X, CENTER_Y, lensRx * 0.62, lensRy * 0.68, 0, 0, Math.PI * 2);
             ctx.stroke();
-
-            // Tiny lens specular glint
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-            ctx.beginPath();
-            ctx.ellipse(CRYST_X - lensRx * 0.3, CENTER_Y - lensRy * 0.42, 2.2, 7.5, -0.2, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.setLineDash([]);
             ctx.restore();
         }
 
         function drawCorrectiveLens(o, dark) {
             if (state.lens === 'none') return;
+            const pal = getPal(dark);
             const h = 92;
             const yTop = CENTER_Y - h / 2;
             const yBot = CENTER_Y + h / 2;
@@ -1054,7 +986,7 @@
             const buildPath = () => {
                 ctx.beginPath();
                 if (state.lens === 'flat') {
-                    ctx.roundRect(SPEC_X - 4.5, yTop, 9, h, 2);
+                    ctx.rect(SPEC_X - 4.5, yTop, 9, h);
                 } else if (state.lens === 'convex') {
                     ctx.moveTo(SPEC_X, yTop);
                     ctx.quadraticCurveTo(SPEC_X + 7 + curve, CENTER_Y, SPEC_X, yBot);
@@ -1070,49 +1002,28 @@
             };
 
             ctx.save();
-            // Soft glass drop shadow
-            ctx.shadowColor = dark ? 'rgba(56, 189, 248, 0.38)' : 'rgba(2, 132, 199, 0.28)';
-            ctx.shadowBlur = 10;
             buildPath();
-            const gGrad = ctx.createLinearGradient(SPEC_X - 12, yTop, SPEC_X + 12, yBot);
-            if (dark) {
-                gGrad.addColorStop(0, 'rgba(186, 230, 253, 0.55)');
-                gGrad.addColorStop(0.32, 'rgba(56, 189, 248, 0.26)');
-                gGrad.addColorStop(0.7, 'rgba(14, 165, 233, 0.16)');
-                gGrad.addColorStop(1, 'rgba(186, 230, 253, 0.44)');
-            } else {
-                gGrad.addColorStop(0, 'rgba(224, 242, 254, 0.90)');
-                gGrad.addColorStop(0.35, 'rgba(56, 189, 248, 0.32)');
-                gGrad.addColorStop(0.7, 'rgba(125, 211, 252, 0.22)');
-                gGrad.addColorStop(1, 'rgba(186, 230, 253, 0.72)');
-            }
-            ctx.fillStyle = gGrad;
+            ctx.fillStyle = dark ? 'rgba(127, 178, 207, 0.20)' : 'rgba(43, 92, 120, 0.12)';
             ctx.fill();
-            ctx.restore();
-
-            // Specular inner sheen streak clipped to glass silhouette
             ctx.save();
-            buildPath();
             ctx.clip();
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
-            ctx.beginPath();
-            ctx.moveTo(SPEC_X - 24, yTop + 18);
-            ctx.lineTo(SPEC_X + 24, yTop + 2);
-            ctx.lineTo(SPEC_X + 24, yTop + 16);
-            ctx.lineTo(SPEC_X - 24, yTop + 32);
-            ctx.closePath();
-            ctx.fill();
+            ctx.strokeStyle = pal.blue;
+            ctx.globalAlpha = 0.28;
+            ctx.lineWidth = 0.8;
+            for (let hy = yTop - 16; hy < yBot + 16; hy += 9) {
+                ctx.beginPath();
+                ctx.moveTo(SPEC_X - 24, hy + 12);
+                ctx.lineTo(SPEC_X + 24, hy - 12);
+                ctx.stroke();
+            }
             ctx.restore();
 
-            // Crisp beveled optical rim
-            ctx.save();
             buildPath();
-            ctx.strokeStyle = dark ? '#7dd3fc' : '#0284c7';
-            ctx.lineWidth = 2;
+            ctx.strokeStyle = pal.blue;
+            ctx.lineWidth = 1.8;
             ctx.stroke();
 
-            // Subtle spectacle rim top/bottom cap hints
-            ctx.fillStyle = dark ? '#94a3b8' : '#334155';
+            ctx.fillStyle = pal.ink;
             ctx.fillRect(SPEC_X - 6, yTop - 3, 12, 3);
             ctx.fillRect(SPEC_X - 6, yBot, 12, 3);
             ctx.restore();
@@ -1148,12 +1059,13 @@
         }
 
         function drawObjectAndRays(o, dark) {
+            const pal = getPal(dark);
             const isNear = state.target === 'near';
             // Upright extended object arrow (scaled so straight chief ray fits cleanly inside retina)
             const objX = isNear ? 88 : 44;
             const objH = isNear ? 34 : 36;
             const tipY = CENTER_Y - objH;
-            const objCol = dark ? '#2dd4bf' : '#0f766e';
+            const objCol = pal.green;
 
             // Ray tracing helper for marginal bundle matching exact K_D paraxial scaling (0 D flat lens = 0 deflection!)
             const d_sc = CORNEA_X - SPEC_X;
@@ -1177,7 +1089,7 @@
             const yRetTop = CENTER_Y - (rTop.hL + rTop.m2 * (o.retinaX - CRYST_X));
             const yRetBot = CENTER_Y - (rBot.hL + rBot.m2 * (o.retinaX - CRYST_X));
 
-            // Luminous translucent light beam cone polygons
+            // Restrained flat archival beam wash
             const fillCone = (pts, color) => {
                 ctx.save();
                 ctx.fillStyle = color;
@@ -1188,60 +1100,57 @@
                 ctx.restore();
             };
 
+            const beamWash = dark ? 'rgba(245, 243, 234, 0.05)' : 'rgba(32, 33, 30, 0.045)';
+            const beamRedWash = dark ? 'rgba(224, 122, 111, 0.09)' : 'rgba(181, 69, 58, 0.07)';
             if (state.lens !== 'none') {
-                fillCone([[xStart, yStartTop], [SPEC_X, CENTER_Y - rTop.hSpec], [SPEC_X, CENTER_Y - rBot.hSpec], [xStart, yStartBot]], dark ? 'rgba(248,113,113,0.12)' : 'rgba(220,38,38,0.08)');
-                fillCone([[SPEC_X, CENTER_Y - rTop.hSpec], [CORNEA_X, CENTER_Y - rTop.hC], [CORNEA_X, CENTER_Y - rBot.hC], [SPEC_X, CENTER_Y - rBot.hSpec]], dark ? 'rgba(251,113,133,0.14)' : 'rgba(239,68,68,0.09)');
+                fillCone([[xStart, yStartTop], [SPEC_X, CENTER_Y - rTop.hSpec], [SPEC_X, CENTER_Y - rBot.hSpec], [xStart, yStartBot]], beamWash);
+                fillCone([[SPEC_X, CENTER_Y - rTop.hSpec], [CORNEA_X, CENTER_Y - rTop.hC], [CORNEA_X, CENTER_Y - rBot.hC], [SPEC_X, CENTER_Y - rBot.hSpec]], beamWash);
             } else {
-                fillCone([[xStart, yPreCTop], [CORNEA_X, CENTER_Y - rTop.hC], [CORNEA_X, CENTER_Y - rBot.hC], [xStart, yPreCBot]], dark ? 'rgba(248,113,113,0.12)' : 'rgba(220,38,38,0.08)');
+                fillCone([[xStart, yPreCTop], [CORNEA_X, CENTER_Y - rTop.hC], [CORNEA_X, CENTER_Y - rBot.hC], [xStart, yPreCBot]], beamWash);
             }
-            fillCone([[CORNEA_X, CENTER_Y - rTop.hC], [CRYST_X, CENTER_Y - rTop.hL], [CRYST_X, CENTER_Y - rBot.hL], [CORNEA_X, CENTER_Y - rBot.hC]], dark ? 'rgba(251,146,60,0.16)' : 'rgba(234,88,12,0.11)');
+            fillCone([[CORNEA_X, CENTER_Y - rTop.hC], [CRYST_X, CENTER_Y - rTop.hL], [CRYST_X, CENTER_Y - rBot.hL], [CORNEA_X, CENTER_Y - rBot.hC]], beamWash);
             if (o.focusX <= o.retinaX) {
-                fillCone([[CRYST_X, CENTER_Y - rTop.hL], [o.focusX, CENTER_Y], [CRYST_X, CENTER_Y - rBot.hL]], dark ? 'rgba(251,113,133,0.15)' : 'rgba(185,28,28,0.10)');
+                fillCone([[CRYST_X, CENTER_Y - rTop.hL], [o.focusX, CENTER_Y], [CRYST_X, CENTER_Y - rBot.hL]], beamRedWash);
                 if (o.retinaX - o.focusX > 2) {
-                    fillCone([[o.focusX, CENTER_Y], [o.retinaX, yRetTop], [o.retinaX, yRetBot]], dark ? 'rgba(251,113,133,0.12)' : 'rgba(185,28,28,0.08)');
+                    fillCone([[o.focusX, CENTER_Y], [o.retinaX, yRetTop], [o.retinaX, yRetBot]], beamRedWash);
                 }
             } else {
-                fillCone([[CRYST_X, CENTER_Y - rTop.hL], [o.retinaX, yRetTop], [o.retinaX, yRetBot], [CRYST_X, CENTER_Y - rBot.hL]], dark ? 'rgba(251,113,133,0.14)' : 'rgba(185,28,28,0.09)');
+                fillCone([[CRYST_X, CENTER_Y - rTop.hL], [o.retinaX, yRetTop], [o.retinaX, yRetBot], [CRYST_X, CENTER_Y - rBot.hL]], beamRedWash);
             }
 
             // Draw upright object arrow
             ctx.save();
-            ctx.shadowColor = dark ? 'rgba(45, 212, 191, 0.35)' : 'rgba(15, 118, 110, 0.18)';
-            ctx.shadowBlur = 6;
             ctx.strokeStyle = objCol;
             ctx.fillStyle = objCol;
-            ctx.lineWidth = 4;
-            ctx.lineCap = 'round';
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = 'butt';
             ctx.beginPath();
             ctx.moveTo(objX, CENTER_Y);
             ctx.lineTo(objX, tipY + 6);
             ctx.stroke();
             ctx.beginPath();
             ctx.moveTo(objX, tipY - 2);
-            ctx.lineTo(objX - 8, tipY + 12);
-            ctx.lineTo(objX + 8, tipY + 12);
+            ctx.lineTo(objX - 7, tipY + 11);
+            ctx.lineTo(objX + 7, tipY + 11);
             ctx.closePath();
             ctx.fill();
-            ctx.shadowBlur = 0;
             ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText(isNear ? '近物 (25 cm)' : '遠物 (∞)', objX, tipY - 16);
             ctx.restore();
 
-            const cPre = dark ? '#fb7185' : '#dc2626';
-            const cAq = dark ? '#fb923c' : '#ea580c';
-            const cVit = dark ? '#f43f5e' : '#b91c1c';
+            const cPre = pal.ink;
+            const cAq = pal.ochre;
+            const cVit = pal.blue;
 
             // Marginal rays from object BASE (axis point) to clearly show focal point & cornea/lens refraction
             [-18, 0, 18].forEach(h0 => {
                 const r = traceRay(h0);
-                // Convert upward-positive h to canvas Y (CENTER_Y - h)
                 const ySpec = CENTER_Y - r.hSpec;
                 const yCornea = CENTER_Y - r.hC;
                 const yLens = CENTER_Y - r.hL;
                 const yRet = CENTER_Y - (r.hL + r.m2 * (o.retinaX - CRYST_X));
 
-                // Incoming segment (consistent paraxial slope: 0 D flat lens causes strictly zero deflection)
                 const yStart = CENTER_Y - (r.hSpec - r.mIn * (SPEC_X - xStart));
                 if (state.lens !== 'none') {
                     drawSeg(xStart, yStart, SPEC_X, ySpec, cPre, false);
@@ -1250,9 +1159,7 @@
                     const yPreC = CENTER_Y - (r.hC - r.mIn * (CORNEA_X - xStart));
                     drawSeg(xStart, yPreC, CORNEA_X, yCornea, cPre, false);
                 }
-                // Aqueous segment (after ~70% corneal refraction!)
                 drawSeg(CORNEA_X, yCornea, CRYST_X, yLens, cAq, false);
-                // Vitreous segment (after lens fine refraction)
                 if (o.focusX <= o.retinaX) {
                     drawSeg(CRYST_X, yLens, o.focusX, CENTER_Y, cVit, false);
                     if (o.retinaX - o.focusX > 2) {
@@ -1266,14 +1173,14 @@
 
             // Chief ray from object TIP passing straight through optical center (nodal point) with zero kink
             const tipSlope = objH / (CRYST_X - objX);
-            const chiefAtLensY = CENTER_Y; // passes through optical center (nodal point)
+            const chiefAtLensY = CENTER_Y;
             const chiefStartX = objX;
             const chiefStartY = tipY;
             const chiefAtFocusY = chiefAtLensY + tipSlope * (o.focusX - CRYST_X);
             ctx.save();
             ctx.strokeStyle = objCol;
-            ctx.lineWidth = 1.6;
-            ctx.setLineDash([6, 4]);
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([5, 4]);
             ctx.beginPath();
             ctx.moveTo(chiefStartX, chiefStartY);
             ctx.lineTo(CRYST_X, chiefAtLensY);
@@ -1281,16 +1188,15 @@
             ctx.stroke();
             ctx.restore();
 
-            // Draw real inverted image arrow at focus plane (clamped nicely inside canvas)
+            // Inverted real image arrow at focus plane
             const inFocus = Math.abs(o.diffPx) <= 4;
             const imgX = Math.min(620, Math.max(360, o.focusX));
             const imgTipY = chiefAtLensY + tipSlope * (imgX - CRYST_X);
-            const imgCol = inFocus ? (dark ? '#4ade80' : '#15803d') : (dark ? '#fbbf24' : '#b45309');
+            const imgCol = inFocus ? pal.green : pal.ochre;
             ctx.save();
             ctx.strokeStyle = imgCol;
             ctx.fillStyle = imgCol;
-            ctx.lineWidth = 3;
-            ctx.lineCap = 'round';
+            ctx.lineWidth = 2.6;
             ctx.beginPath();
             ctx.moveTo(imgX, CENTER_Y);
             ctx.lineTo(imgX, imgTipY - 4);
@@ -1301,49 +1207,46 @@
             ctx.lineTo(imgX + 5, imgTipY - 8);
             ctx.closePath();
             ctx.fill();
-            // Subtle pill behind label for legibility over retina/rays
             ctx.font = 'bold 10.5px "Noto Sans TC", sans-serif';
             ctx.textAlign = 'center';
             const pillW = 50, pillH = 15, pillY = imgTipY + 14;
-            ctx.fillStyle = dark ? 'rgba(13, 27, 40, 0.85)' : 'rgba(255, 255, 255, 0.88)';
-            ctx.beginPath();
-            ctx.roundRect(imgX - pillW / 2, pillY - pillH / 2, pillW, pillH, 4);
-            ctx.fill();
+            ctx.fillStyle = pal.plate;
+            ctx.strokeStyle = imgCol;
+            ctx.lineWidth = 0.8;
+            ctx.fillRect(imgX - pillW / 2, pillY - pillH / 2, pillW, pillH);
+            ctx.strokeRect(imgX - pillW / 2, pillY - pillH / 2, pillW, pillH);
             ctx.fillStyle = imgCol;
             ctx.fillText('倒立實像', imgX, pillY + 0.5);
             ctx.restore();
 
-            // Glowing focus point halo on optical axis
-            const focusCol = inFocus ? '#10b981' : '#ef4444';
+            // Crisp terracotta focus dot (green outer ring when aligned with fovea)
+            const focusCol = pal.red;
             ctx.save();
-            const fHalo = ctx.createRadialGradient(o.focusX, CENTER_Y, 1, o.focusX, CENTER_Y, 16);
-            fHalo.addColorStop(0, inFocus ? 'rgba(16, 185, 129, 0.72)' : 'rgba(239, 68, 68, 0.68)');
-            fHalo.addColorStop(0.5, inFocus ? 'rgba(16, 185, 129, 0.22)' : 'rgba(239, 68, 68, 0.20)');
-            fHalo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            ctx.fillStyle = fHalo;
             ctx.beginPath();
-            ctx.arc(o.focusX, CENTER_Y, 16, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.arc(o.focusX, CENTER_Y, 8.5, 0, Math.PI * 2);
+            ctx.strokeStyle = inFocus ? pal.green : pal.red;
+            ctx.setLineDash([2.5, 2]);
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+            ctx.setLineDash([]);
 
             ctx.beginPath();
-            ctx.arc(o.focusX, CENTER_Y, 4.4, 0, Math.PI * 2);
+            ctx.arc(o.focusX, CENTER_Y, 4.2, 0, Math.PI * 2);
             ctx.fillStyle = focusCol;
             ctx.fill();
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 1.4;
+            ctx.strokeStyle = pal.ink;
+            ctx.lineWidth = 1.1;
             ctx.stroke();
             ctx.restore();
 
-            // Sleek pill legend strip at top
+            // Sharp 0px legend strip at top
             ctx.save();
             const lx = 18, ly = 10, lw = LOGW - 36, lh = 24;
-            ctx.fillStyle = dark ? 'rgba(15, 29, 43, 0.82)' : 'rgba(255, 255, 255, 0.86)';
-            ctx.strokeStyle = dark ? 'rgba(148, 163, 184, 0.2)' : 'rgba(148, 163, 184, 0.35)';
+            ctx.fillStyle = pal.plate;
+            ctx.strokeStyle = pal.rule;
             ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.roundRect(lx, ly, lw, lh, 6);
-            ctx.fill();
-            ctx.stroke();
+            ctx.fillRect(lx, ly, lw, lh);
+            ctx.strokeRect(lx, ly, lw, lh);
 
             const items = [
                 { col: cPre, dash: false, txt: '角膜前入射光' },
@@ -1361,10 +1264,13 @@
                     ctx.arc(cx + 5, ly + lh / 2, 4, 0, Math.PI * 2);
                     ctx.fillStyle = it.col;
                     ctx.fill();
+                    ctx.strokeStyle = pal.ink;
+                    ctx.lineWidth = 0.8;
+                    ctx.stroke();
                     cx += 15;
                 } else {
                     ctx.strokeStyle = it.col;
-                    ctx.lineWidth = 2.2;
+                    ctx.lineWidth = 2;
                     ctx.setLineDash(it.dash ? [4, 2.5] : []);
                     ctx.beginPath();
                     ctx.moveTo(cx, ly + lh / 2);
@@ -1373,7 +1279,7 @@
                     ctx.setLineDash([]);
                     cx += 21;
                 }
-                ctx.fillStyle = dark ? '#d5e4ea' : '#334155';
+                ctx.fillStyle = pal.ink;
                 ctx.fillText(it.txt, cx, ly + lh / 2 + 0.5);
                 cx += ctx.measureText(it.txt).width + 20;
             });
@@ -1381,26 +1287,27 @@
         }
 
         function drawLabels(o, dark) {
+            const pal = getPal(dark);
             const corneaApexX = CORNEA_X - 6;
             const centerX = (corneaApexX + 16 + o.retinaX) / 2;
             const rx = (o.retinaX - (corneaApexX + 16)) / 2;
             const ry = 104;
             const ptOnEye = (rOff, ang) => [centerX + (rx + rOff) * Math.cos(ang), CENTER_Y + (ry + rOff) * Math.sin(ang)];
-            const lineCol = dark ? 'rgba(148, 163, 184, 0.55)' : '#64748b';
-            const txtCol = dark ? '#edf6f7' : '#0f172a';
-            const haloCol = dark ? 'rgba(13, 27, 40, 0.85)' : 'rgba(255, 255, 255, 0.85)';
+            const lineCol = pal.muted;
+            const txtCol = pal.ink;
+            const haloCol = pal.plate;
 
             const label = (txt, tx, ty, lx, ly, align = 'center') => {
                 ctx.save();
                 ctx.strokeStyle = lineCol;
-                ctx.lineWidth = 1;
+                ctx.lineWidth = 0.95;
                 ctx.beginPath();
                 ctx.moveTo(tx, ty + (ty < ly ? 8 : -8));
                 ctx.lineTo(lx, ly);
                 ctx.stroke();
-                ctx.fillStyle = dark ? '#38bdf8' : '#0284c7';
+                ctx.fillStyle = pal.ink;
                 ctx.beginPath();
-                ctx.arc(lx, ly, 2.2, 0, Math.PI * 2);
+                ctx.arc(lx, ly, 2, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.font = 'bold 11.2px "Noto Sans TC", sans-serif';
                 ctx.textAlign = align;
@@ -1436,44 +1343,31 @@
 
         function drawBlurPreview(o) {
             const w = BLUR_W, h = BLUR_H;
-            bCtx.clearRect(0, 0, w, h);
-
-            // Rich dark fundus vignette with faint warm macular glow
-            const bg = bCtx.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w * 0.62);
-            bg.addColorStop(0, '#1e293b');
-            bg.addColorStop(0.55, '#0f172a');
-            bg.addColorStop(1, '#070b14');
-            bCtx.fillStyle = bg;
+            const pal = getPal(isDark());
+            bCtx.fillStyle = pal.plate;
             bCtx.fillRect(0, 0, w, h);
 
-            const macGlow = bCtx.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, 34);
-            macGlow.addColorStop(0, 'rgba(250, 204, 21, 0.14)');
-            macGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
-            bCtx.fillStyle = macGlow;
-            bCtx.fillRect(0, 0, w, h);
-
-            // Crisp Retina-sharp foveal crosshair & target ring
-            bCtx.strokeStyle = 'rgba(250, 204, 21, 0.28)';
-            bCtx.lineWidth = 0.9;
+            // Crisp E-Ink foveal crosshair & dashed reference circle
+            bCtx.strokeStyle = pal.rule;
+            bCtx.lineWidth = 0.8;
             bCtx.beginPath();
             bCtx.moveTo(w / 2, 6); bCtx.lineTo(w / 2, h - 6);
             bCtx.moveTo(10, h / 2); bCtx.lineTo(w - 10, h / 2);
             bCtx.stroke();
             bCtx.beginPath();
             bCtx.arc(w / 2, h / 2, 28, 0, Math.PI * 2);
-            bCtx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
             bCtx.setLineDash([2, 3]);
             bCtx.stroke();
             bCtx.setLineDash([]);
 
             const drawTargetArrow = (c) => {
-                c.strokeStyle = '#38bdf8';
-                c.fillStyle = '#38bdf8';
+                c.strokeStyle = pal.ink;
+                c.fillStyle = pal.ink;
                 c.lineWidth = 5;
-                c.lineCap = 'round';
+                c.lineCap = 'butt';
                 c.beginPath();
                 c.moveTo(w / 2, 18);
-                c.lineTo(w / 2, 60);
+                c.lineTo(w / 2, 58);
                 c.stroke();
                 c.beginPath();
                 c.moveTo(w / 2, 74);

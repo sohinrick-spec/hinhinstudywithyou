@@ -5,29 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>呼吸模擬器 — HinHin Biology</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
-
   :root {
-    /* Scientific Laboratory Dashboard / Precision Instrument Palette */
-    --bg: #f4f6f9;
-    --surface: #ffffff;
-    --border: #d4dbe6;
+    --paper: #f5f3ea;
+    --stage: #efede3;
+    --panel: #e6e4da;
+    --bg: #f5f3ea;
+    --surface: #f5f3ea;
+    --border: #bab9b0;
+    --wash-1: #ece9de;
+    --wash-2: #dedcd0;
+    --wash-3: #cbc8ba;
+    --wash-4: #7a7a70;
 
-    /* Text Colors */
-    --text: #1a2332;
-    --text-dim: #4a5a70;
-    --label: #8a9ab0;
+    --text: #20211e;
+    --text-dim: #555750;
+    --label: #555750;
 
-    /* Semantic Accents */
-    --inhale: #1976d2; /* Primary Cyan */
-    --exhale: #e65100; /* Warning Amber */
-    --pressure-line: #c62828; /* Danger/Reset Rose */
-    --volume-line: #1976d2; /* Primary Cyan */
+    --inhale: #2b5c78;
+    --exhale: #b5453a;
+    --pressure-line: #b5453a;
+    --volume-line: #2b5c78;
+    --olive: #356e4d;
+    --ochre: #9a6b16;
 
-    /* Auto Toggle States */
-    --auto: #5e35b1; /* Special Violet */
-    --auto-active: #2e7d32; /* Success/Energy Green */
-    --auto-paused: #c62828; /* Rose */
+    --auto: #20211e;
+    --auto-active: #356e4d;
+    --auto-paused: #b5453a;
+
+    --plate-bg: #f5f3ea;
+    --plate-ink: #20211e;
+    --plate-muted: #555750;
+    --plate-rule: #bab9b0;
+    --plate-wash-1: #ece9de;
+    --plate-wash-2: #dedcd0;
+    --plate-wash-3: #cbc8ba;
+    --plate-rib: #3e403a;
+    --plate-accent-red: #b5453a;
+    --plate-accent-blue: #2b5c78;
+    --plate-accent-green: #356e4d;
+    --plate-accent-ochre: #9a6b16;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -35,7 +51,8 @@
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: 'IBM Plex Sans', 'Noto Sans TC', sans-serif;
+    font-family: 'Public Sans', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -43,7 +60,7 @@
   }
 
   header {
-    background: var(--surface);
+    background: var(--panel);
     text-align: center;
     padding: 16px 20px 12px;
     border-bottom: 1px solid var(--border);
@@ -53,12 +70,11 @@
     font-size: 1.15rem;
     font-weight: 700;
     color: var(--text);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    letter-spacing: 0.04em;
   }
 
   header p {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.75rem;
     color: var(--text-dim);
     margin-top: 6px;
@@ -79,6 +95,7 @@
     align-items: center;
     padding: 20px 16px;
     position: relative;
+    background: var(--stage);
   }
 
   .model-panel:first-child {
@@ -86,35 +103,27 @@
   }
 
   .model-title {
-    font-family: 'IBM Plex Sans', sans-serif;
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.1em;
-    color: var(--text-dim);
-    text-transform: uppercase;
-    background: var(--bg);
+    color: var(--text);
+    background: var(--panel);
     padding: 4px 10px;
     border: 1px solid var(--border);
-    border-radius: 4px;
-    margin-bottom: 20px;
+    border-radius: 0;
+    margin-bottom: 18px;
   }
 
-  /* Enclosing the SVGs in dark scientific chambers preserves the contrast
-     for the light-colored dynamically injected JS text overlays. */
+  /* E-Ink engraving plate framing */
   #bell-jar-svg, #ribcage-svg {
     width: 100%;
     max-width: 268px;
     height: auto;
     overflow: visible;
-    background: radial-gradient(ellipse at 50% 35%, #162638 0%, #0d1620 75%, #091018 100%);
-    border: 1px solid #2a3f54;
-    border-radius: 10px;
+    background: var(--plate-bg);
+    border: 1px solid var(--plate-rule);
+    border-radius: 0;
     padding: 12px 10px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 22px rgba(10, 20, 32, 0.22);
-  }
-  html.dark #bell-jar-svg, html.dark #ribcage-svg {
-    border-color: #2b4554;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 8px 24px rgba(0, 0, 0, 0.45);
   }
 
   .charts-row {
@@ -133,49 +142,49 @@
     flex-direction: column;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 0;
     padding: 12px;
   }
 
   .chart-title {
-    font-family: 'IBM Plex Sans', sans-serif;
     font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.05em;
-    color: var(--text-dim);
+    letter-spacing: 0.04em;
+    color: var(--text);
     margin-bottom: 8px;
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
-    text-transform: uppercase;
   }
 
   .chart-title .dot {
     width: 8px;
     height: 8px;
-    border-radius: 2px;
+    border-radius: 0;
     display: inline-block;
     flex-shrink: 0;
   }
 
-  /* Dark oscilloscope aesthetic preserves visibility of the white grid/text drawn by JS */
+  /* E-Ink oscilloscope chart */
   canvas.chart {
     width: 100%;
     flex: 1;
     min-height: 85px;
     max-height: 120px;
     display: block;
-    background: #0f151c;
-    border-radius: 4px;
-    border: 1px solid #2a3746;
+    background: var(--plate-bg);
+    border-radius: 0;
+    border: 1px solid var(--border);
   }
 
   .controls {
     display: flex;
     justify-content: center;
-    gap: 16px;
-    padding: 16px;
-    background: var(--surface);
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--panel);
     border-top: 1px solid var(--border);
     flex-shrink: 0;
   }
@@ -183,60 +192,78 @@
   .btn {
     flex: 1;
     min-width: 120px;
-    max-width: 180px;
-    padding: 12px 0;
-    border-radius: 4px;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.85rem;
+    max-width: 185px;
+    padding: 10px 8px;
+    border-radius: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
     font-weight: 700;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
     user-select: none;
     touch-action: manipulation;
-    text-transform: uppercase;
-    border: 1px solid transparent;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
   }
 
-  .btn:active {
-    transform: translateY(1px);
+  .btn:hover {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
   }
 
   .btn-inhale {
-    background: var(--inhale);
-    color: #ffffff;
-    border-color: #115293;
+    border-color: var(--inhale);
+    color: var(--inhale);
+    background: var(--surface);
   }
-  .btn-inhale:hover { filter: brightness(1.1); }
+  .btn-inhale:hover {
+    background: var(--inhale);
+    color: var(--paper);
+    border-color: var(--inhale);
+  }
 
   .btn-exhale {
-    background: var(--exhale);
-    color: #ffffff;
-    border-color: #b33e00;
+    border-color: var(--exhale);
+    color: var(--exhale);
+    background: var(--surface);
   }
-  .btn-exhale:hover { filter: brightness(1.1); }
+  .btn-exhale:hover {
+    background: var(--exhale);
+    color: var(--paper);
+    border-color: var(--exhale);
+  }
 
   .btn-auto {
-    background: var(--auto);
-    color: #ffffff;
-    border-color: #4527a0;
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
   }
-  .btn-auto:hover { filter: brightness(1.1); }
+  .btn-auto:hover {
+    background: var(--wash-4);
+    border-color: var(--wash-4);
+    color: var(--paper);
+  }
 
   .btn-auto.is-auto {
     background: var(--auto-active);
-    border-color: #1b5e20;
+    border-color: var(--auto-active);
+    color: #f5f3ea;
   }
   .btn-auto.is-paused {
     background: var(--auto-paused);
-    border-color: #b71c1c;
+    border-color: var(--auto-paused);
+    color: #f5f3ea;
   }
 
   .phase-bar {
     height: 4px;
-    background: var(--border);
-    margin: 16px 20px 0;
-    border-radius: 2px;
+    background: var(--wash-2);
+    margin: 14px 16px 0;
+    border: 1px solid var(--border);
+    border-radius: 0;
     overflow: hidden;
     flex-shrink: 0;
   }
@@ -244,77 +271,76 @@
   .phase-fill {
     height: 100%;
     width: 0%;
-    border-radius: 2px;
-    transition: width 0.05s linear, background 0.3s;
+    border-radius: 0;
+    transition: width 0.05s linear, background 0.2s;
   }
 
-  /* Digital readout styling ensures JS inline colors stand out with absolute high contrast */
   .state-lbl {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.05em;
-    margin-top: 16px;
-    background: #0f151c;
-    padding: 6px 16px;
-    border-radius: 4px;
-    border: 1px solid #2a3746;
+    letter-spacing: 0.04em;
+    margin-top: 14px;
+    background: var(--panel);
+    color: var(--text);
+    padding: 5px 14px;
+    border-radius: 0;
+    border: 1px solid var(--border);
   }
 
-  /* Airflow particle animations */
   .air-particle {
     position: absolute;
     border-radius: 50%;
     pointer-events: none;
     opacity: 0;
   }
-  .controls {
-    flex-wrap: wrap;
-    gap: 10px;
-  }
   .btn-toggle {
     background: var(--surface);
     color: var(--text);
     border: 1px solid var(--border);
-    max-width: 210px;
-    font-size: 0.8rem;
+    max-width: 220px;
+    font-size: 0.78rem;
   }
-  .btn-toggle:hover { border-color: var(--inhale); }
+  .btn-toggle:hover {
+    border-color: var(--text);
+    background: var(--wash-1);
+    color: var(--text);
+  }
   .btn-toggle.active-forced {
-    background: #b45309;
-    border-color: #92400e;
-    color: #fff;
+    background: var(--ochre);
+    border-color: var(--ochre);
+    color: #f5f3ea;
   }
   .btn-toggle.active-pneumo {
-    background: #c62828;
-    border-color: #8e1c1c;
-    color: #fff;
+    background: var(--exhale);
+    border-color: var(--exhale);
+    color: #f5f3ea;
   }
   .muscle-strip {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 6px;
-    margin-top: 8px;
+    margin-top: 10px;
     font-size: 0.72rem;
     max-width: 340px;
   }
   .m-pill {
     padding: 3px 8px;
-    border-radius: 999px;
+    border-radius: 0;
     border: 1px solid var(--border);
-    background: var(--bg);
+    background: var(--surface);
     color: var(--text-dim);
     font-weight: 600;
   }
-  .m-pill.contract { background: #e0f2fe; border-color: #0284c7; color: #0c4a6e; }
-  .m-pill.contract-force { background: #ffedd5; border-color: #ea580c; color: #7c2d12; }
-  .m-pill.relax { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+  .m-pill.contract { background: var(--inhale); border-color: var(--inhale); color: #f5f3ea; }
+  .m-pill.contract-force { background: var(--exhale); border-color: var(--exhale); color: #f5f3ea; }
+  .m-pill.relax { background: var(--wash-1); border-color: var(--border); color: var(--text-dim); }
   .comp-wrap {
     margin: 0 16px 16px;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 0;
     padding: 12px 14px;
     overflow-x: auto;
   }
@@ -335,22 +361,59 @@
     padding: 6px 8px;
     text-align: left;
     vertical-align: top;
+    color: var(--text);
   }
-  .comp-table th { background: var(--bg); font-weight: 700; }
+  .comp-table th { background: var(--panel); font-weight: 700; }
 
   html.dark {
-    --bg: #0c151c;
-    --surface: #14232c;
-    --border: #2b414b;
-    --text: #edf6f7;
-    --text-dim: #a9c0c8;
+    --paper: #20211e;
+    --stage: #1c1d1a;
+    --panel: #32332e;
+    --bg: #20211e;
+    --surface: #20211e;
+    --border: #696a63;
+    --wash-1: #2a2b26;
+    --wash-2: #373832;
+    --wash-3: #4e4f47;
+    --wash-4: #a6a59c;
+
+    --text: #f5f3ea;
+    --text-dim: #cecdc5;
+    --label: #cecdc5;
+
+    --inhale: #7fb2cf;
+    --exhale: #e07a6f;
+    --pressure-line: #e07a6f;
+    --volume-line: #7fb2cf;
+    --olive: #7ec49a;
+    --ochre: #deb35b;
+
+    --auto: #f5f3ea;
+    --auto-active: #7ec49a;
+    --auto-paused: #e07a6f;
+
+    --plate-bg: #1c1d1a;
+    --plate-ink: #f5f3ea;
+    --plate-muted: #cecdc5;
+    --plate-rule: #696a63;
+    --plate-wash-1: #2a2b26;
+    --plate-wash-2: #373832;
+    --plate-wash-3: #4e4f47;
+    --plate-rib: #cecdc5;
+    --plate-accent-red: #e07a6f;
+    --plate-accent-blue: #7fb2cf;
+    --plate-accent-green: #7ec49a;
+    --plate-accent-ochre: #deb35b;
   }
-  html.dark .model-panel:first-child { border-color: #2b414b; }
-  html.dark .btn-toggle { background: #1a2c36; color: #edf6f7; border-color: #36505c; }
-  html.dark .m-pill.contract { background: #0c354f; border-color: #38bdf8; color: #bae6fd; }
-  html.dark .m-pill.contract-force { background: #4a230b; border-color: #fb923c; color: #fed7aa; }
-  html.dark .m-pill.relax { background: #1a2c36; border-color: #36505c; color: #b6c8ce; }
-  html.dark .comp-table th { background: #1a2c36; color: #edf6f7; }
+  html.dark .btn-inhale:hover,
+  html.dark .btn-exhale:hover,
+  html.dark .btn-auto.is-auto,
+  html.dark .btn-auto.is-paused,
+  html.dark .btn-toggle.active-forced,
+  html.dark .btn-toggle.active-pneumo,
+  html.dark .m-pill.contract,
+  html.dark .m-pill.contract-force { color: #20211e; }
+  html.dark .btn-auto:hover { color: #20211e; }
   @media (max-width: 720px) {
     .models-row { flex-direction: column; }
     .model-panel:first-child { border-right: none; border-bottom: 1px solid var(--border); }
@@ -383,101 +446,65 @@
     <div class="model-title">鐘型罩模型</div>
     <svg id="bell-jar-svg" viewBox="-4 -22 212 276" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <filter id="bj-glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="2.5" result="blur"/>
-          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-        <linearGradient id="bj-glass-fill" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.16"/>
-          <stop offset="16%" stop-color="#e0f2fe" stop-opacity="0.10"/>
-          <stop offset="50%" stop-color="#0ea5e9" stop-opacity="0.02"/>
-          <stop offset="86%" stop-color="#e0f2fe" stop-opacity="0.12"/>
-          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.20"/>
-        </linearGradient>
-        <linearGradient id="bj-glass-rim" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.85"/>
-          <stop offset="35%" stop-color="#60a5fa" stop-opacity="0.55"/>
-          <stop offset="72%" stop-color="#38bdf8" stop-opacity="0.65"/>
-          <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.9"/>
-        </linearGradient>
-        <linearGradient id="bj-tube-grad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#475569"/>
-          <stop offset="28%" stop-color="#cbd5e1"/>
-          <stop offset="55%" stop-color="#64748b"/>
-          <stop offset="100%" stop-color="#334155"/>
-        </linearGradient>
-        <linearGradient id="bj-bung-grad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#3b2f2a"/>
-          <stop offset="32%" stop-color="#786357"/>
-          <stop offset="100%" stop-color="#2b211d"/>
-        </linearGradient>
-        <radialGradient id="bj-lung-grad" cx="38%" cy="32%" r="72%">
-          <stop offset="0%" stop-color="#fda4af"/>
-          <stop offset="48%" stop-color="#e15b70"/>
-          <stop offset="88%" stop-color="#a63649"/>
-          <stop offset="100%" stop-color="#7a2434"/>
-        </radialGradient>
-        <linearGradient id="bj-sheet-grad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34"/>
-          <stop offset="100%" stop-color="#b45309" stop-opacity="0.06"/>
-        </linearGradient>
-        <linearGradient id="bj-rubber-stroke" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#b45309"/>
-          <stop offset="35%" stop-color="#fbbf24"/>
-          <stop offset="68%" stop-color="#d97706"/>
-          <stop offset="100%" stop-color="#92400e"/>
-        </linearGradient>
-        <radialGradient id="bj-knob-grad" cx="35%" cy="32%" r="65%">
-          <stop offset="0%" stop-color="#fde68a"/>
-          <stop offset="55%" stop-color="#d97706"/>
-          <stop offset="100%" stop-color="#78350f"/>
-        </radialGradient>
+        <pattern id="bj-lung-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+          <rect width="6" height="6" fill="var(--plate-wash-2)"/>
+          <line x1="0" y1="0" x2="0" y2="6" stroke="var(--plate-ink)" stroke-opacity="0.32" stroke-width="1"/>
+        </pattern>
+        <pattern id="bj-bung-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+          <rect width="5" height="5" fill="var(--plate-wash-3)"/>
+          <line x1="0" y1="0" x2="0" y2="5" stroke="var(--plate-ink)" stroke-opacity="0.45" stroke-width="1"/>
+          <line x1="0" y1="0" x2="5" y2="0" stroke="var(--plate-ink)" stroke-opacity="0.28" stroke-width="0.7"/>
+        </pattern>
+        <pattern id="bj-sheet-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="6" height="6" fill="var(--plate-wash-1)"/>
+          <line x1="0" y1="0" x2="0" y2="6" stroke="var(--plate-accent-ochre)" stroke-opacity="0.38" stroke-width="1"/>
+        </pattern>
       </defs>
-      <!-- Glass bell-jar body -->
+      <!-- Bell-jar engraving body -->
       <path d="M 40 22 Q 40 12 100 12 Q 160 12 160 22 L 164 176 Q 164 190 100 190 Q 36 190 36 176 Z"
-        fill="url(#bj-glass-fill)" stroke="url(#bj-glass-rim)" stroke-width="2.6"/>
-      <!-- Shaded lower glass flange rim -->
-      <ellipse cx="100" cy="176" rx="64" ry="8" fill="none" stroke="rgba(186,230,253,0.22)" stroke-width="1"/>
+        fill="var(--plate-wash-1)" fill-opacity="0.55" stroke="var(--plate-ink)" stroke-width="2"/>
+      <!-- Lower glass flange rim -->
+      <ellipse cx="100" cy="176" rx="64" ry="8" fill="none" stroke="var(--plate-muted)" stroke-dasharray="3 2" stroke-width="0.9"/>
       <!-- Rubber stopper sealing neck -->
-      <path d="M 85 11 L 115 11 L 112 24 L 88 24 Z" fill="url(#bj-bung-grad)" stroke="#241c18" stroke-width="0.9"/>
-      <!-- Glass Y-tube (trachea + bronchi) -->
-      <rect x="91" y="2" width="18" height="38" rx="4" fill="url(#bj-tube-grad)" stroke="rgba(226,232,240,0.45)" stroke-width="0.9"/>
-      <rect id="bj-trachea-flow" x="94" y="4" width="12" height="34" rx="3" fill="none" stroke="rgba(128,220,180,0)" stroke-width="2"/>
-      <path d="M 100 38 Q 80 60 73 84" fill="none" stroke="url(#bj-tube-grad)" stroke-width="5.5" stroke-linecap="round"/>
-      <path d="M 100 38 Q 120 60 127 84" fill="none" stroke="url(#bj-tube-grad)" stroke-width="5.5" stroke-linecap="round"/>
-      <path d="M 100 38 Q 80 60 73 84" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" stroke-linecap="round"/>
-      <path d="M 100 38 Q 120 60 127 84" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M 85 11 L 115 11 L 112 24 L 88 24 Z" fill="url(#bj-bung-hatch)" stroke="var(--plate-ink)" stroke-width="1.2"/>
+      <!-- Y-tube (trachea + bronchi) -->
+      <rect x="91" y="2" width="18" height="38" rx="0" fill="var(--plate-bg)" stroke="var(--plate-ink)" stroke-width="1.4"/>
+      <rect id="bj-trachea-flow" x="93" y="4" width="14" height="34" rx="0" fill="none" stroke="transparent" stroke-width="1.6"/>
+      <path d="M 100 38 Q 80 60 73 84" fill="none" stroke="var(--plate-ink)" stroke-width="5.2" stroke-linecap="round"/>
+      <path d="M 100 38 Q 120 60 127 84" fill="none" stroke="var(--plate-ink)" stroke-width="5.2" stroke-linecap="round"/>
+      <path d="M 100 38 Q 80 60 73 84" fill="none" stroke="var(--plate-bg)" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M 100 38 Q 120 60 127 84" fill="none" stroke="var(--plate-bg)" stroke-width="2.6" stroke-linecap="round"/>
       <g id="bj-flow-arrows">
-        <text id="bj-arrow1" x="100" y="-2" text-anchor="middle" font-size="11" fill="rgba(120,230,180,0)" font-weight="bold">▼</text>
-        <text id="bj-arrow2" x="100" y="10" text-anchor="middle" font-size="11" fill="rgba(120,230,180,0)" font-weight="bold">▼</text>
-        <text id="bj-arrow3" x="100" y="22" text-anchor="middle" font-size="11" fill="rgba(120,230,180,0)" font-weight="bold">▼</text>
+        <text id="bj-arrow1" x="100" y="-2" text-anchor="middle" font-size="11" fill="transparent" font-weight="bold">▼</text>
+        <text id="bj-arrow2" x="100" y="10" text-anchor="middle" font-size="11" fill="transparent" font-weight="bold">▼</text>
+        <text id="bj-arrow3" x="100" y="22" text-anchor="middle" font-size="11" fill="transparent" font-weight="bold">▼</text>
       </g>
-      <text x="100" y="55" text-anchor="middle" fill="#93c5fd" font-size="8.5" font-weight="600" font-family="Noto Sans TC">Y型管（氣管）</text>
-      <!-- Shaded elastic balloons (lungs) with specular gloss -->
-      <ellipse id="bj-ll" cx="73" cy="115" rx="24" ry="34" fill="url(#bj-lung-grad)" stroke="#f9a8d4" stroke-opacity="0.4" stroke-width="1"/>
-      <ellipse id="bj-ll-hl" cx="67" cy="103" rx="6" ry="12" transform="rotate(-14 67 103)" fill="rgba(255,255,255,0.34)"/>
-      <ellipse id="bj-lr" cx="127" cy="115" rx="24" ry="34" fill="url(#bj-lung-grad)" stroke="#f9a8d4" stroke-opacity="0.4" stroke-width="1"/>
-      <ellipse id="bj-lr-hl" cx="121" cy="103" rx="6" ry="12" transform="rotate(-14 121 103)" fill="rgba(255,255,255,0.34)"/>
-      <!-- Glass bell-jar specular reflections (rendered over balloons) -->
-      <path d="M 48 28 Q 48 21 68 18" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M 46 38 L 43 164" fill="none" stroke="rgba(224,242,254,0.32)" stroke-width="3.2" stroke-linecap="round"/>
-      <path d="M 154 42 L 157 160" fill="none" stroke="rgba(186,230,253,0.16)" stroke-width="2" stroke-linecap="round"/>
-      <!-- Shaded rubber sheet diaphragm -->
-      <path id="bj-diap-fill" d="M 36 176 Q 100 196 164 176 L 164 182 Q 100 202 36 182 Z" fill="url(#bj-sheet-grad)"/>
-      <path id="bj-diap" d="M 36 176 Q 100 196 164 176" fill="none" stroke="url(#bj-rubber-stroke)" stroke-width="4.5" stroke-linecap="round"/>
-      <line id="bj-hline" x1="100" y1="196" x2="100" y2="220" stroke="url(#bj-rubber-stroke)" stroke-width="3.4" stroke-linecap="round"/>
-      <circle id="bj-knob" cx="100" cy="222" r="7.5" fill="url(#bj-knob-grad)" stroke="#fde68a" stroke-opacity="0.45" stroke-width="1"/>
-      <text id="bj-arr" x="115" y="214" fill="#fbbf24" font-size="13" font-weight="bold">↕</text>
-      <text x="160" y="186" fill="#fbbf24" font-size="8" font-family="Noto Sans TC" font-weight="600">橡皮膜</text>
-      <text x="160" y="197" fill="#fcd34d" font-size="7.5" font-family="Noto Sans TC">（橫膈膜）</text>
-      <text x="73" y="128" text-anchor="middle" fill="rgba(255,241,242,0.92)" font-size="7.8" font-weight="600" font-family="Noto Sans TC">氣球（肺）</text>
-      <text id="bj-flow-label" x="100" y="-10" text-anchor="middle" font-size="8.5" font-family="Noto Sans TC" font-weight="700" fill="rgba(60,220,150,0)">空氣進入</text>
-      <g id="bj-airflow" filter="url(#bj-glow)">
-        <circle class="bj-ap" cx="97"  cy="8"  r="2.5" fill="#a0e8c8" opacity="0"/>
-        <circle class="bj-ap" cx="103" cy="8"  r="2"   fill="#b8f0d8" opacity="0"/>
-        <circle class="bj-ap" cx="100" cy="8"  r="3"   fill="#80d8b0" opacity="0"/>
-        <circle class="bj-ap" cx="95"  cy="8"  r="2"   fill="#c0f4e0" opacity="0"/>
-        <circle class="bj-ap" cx="105" cy="8"  r="2.5" fill="#90dfc0" opacity="0"/>
+      <text x="100" y="55" text-anchor="middle" fill="var(--plate-ink)" font-size="8.2" font-weight="700" font-family="Noto Sans TC, sans-serif">Y型管（氣管）</text>
+      <!-- Hatched elastic balloons (lungs) -->
+      <ellipse id="bj-ll" cx="73" cy="115" rx="24" ry="34" fill="url(#bj-lung-hatch)" stroke="var(--plate-ink)" stroke-width="1.5"/>
+      <ellipse id="bj-ll-hl" cx="67" cy="103" rx="6" ry="12" transform="rotate(-14 67 103)" fill="none" stroke="var(--plate-muted)" stroke-dasharray="2 2" stroke-width="0.7" opacity="0.5"/>
+      <ellipse id="bj-lr" cx="127" cy="115" rx="24" ry="34" fill="url(#bj-lung-hatch)" stroke="var(--plate-ink)" stroke-width="1.5"/>
+      <ellipse id="bj-lr-hl" cx="121" cy="103" rx="6" ry="12" transform="rotate(-14 121 103)" fill="none" stroke="var(--plate-muted)" stroke-dasharray="2 2" stroke-width="0.7" opacity="0.5"/>
+      <!-- Engraved glass contour lines -->
+      <path d="M 48 28 Q 48 21 68 18" fill="none" stroke="var(--plate-muted)" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M 45 38 L 42 164" fill="none" stroke="var(--plate-muted)" stroke-width="1" stroke-dasharray="10 3" stroke-linecap="round"/>
+      <path d="M 155 42 L 158 160" fill="none" stroke="var(--plate-rule)" stroke-width="0.9" stroke-linecap="round"/>
+      <!-- Rubber sheet diaphragm -->
+      <path id="bj-diap-fill" d="M 36 176 Q 100 196 164 176 L 164 182 Q 100 202 36 182 Z" fill="url(#bj-sheet-hatch)"/>
+      <path id="bj-diap" d="M 36 176 Q 100 196 164 176" fill="none" stroke="var(--plate-accent-ochre)" stroke-width="3.6" stroke-linecap="round"/>
+      <line id="bj-hline" x1="100" y1="196" x2="100" y2="220" stroke="var(--plate-ink)" stroke-width="2.6" stroke-linecap="round"/>
+      <circle id="bj-knob" cx="100" cy="222" r="7" fill="var(--plate-wash-3)" stroke="var(--plate-ink)" stroke-width="1.5"/>
+      <text id="bj-arr" x="115" y="214" fill="var(--plate-accent-ochre)" font-size="13" font-weight="bold">↕</text>
+      <text x="160" y="186" fill="var(--plate-ink)" font-size="8" font-family="Noto Sans TC, sans-serif" font-weight="700">橡皮膜</text>
+      <text x="160" y="197" fill="var(--plate-muted)" font-size="7.5" font-family="Noto Sans TC, sans-serif">（橫膈膜）</text>
+      <text x="73" y="128" text-anchor="middle" fill="var(--plate-ink)" font-size="7.8" font-weight="700" font-family="Noto Sans TC, sans-serif">氣球（肺）</text>
+      <text id="bj-flow-label" x="100" y="-10" text-anchor="middle" font-size="8.5" font-family="Noto Sans TC, sans-serif" font-weight="700" fill="transparent">空氣進入</text>
+      <g id="bj-airflow">
+        <circle class="bj-ap" cx="97"  cy="8"  r="2.2" fill="var(--plate-accent-blue)" opacity="0"/>
+        <circle class="bj-ap" cx="103" cy="8"  r="1.9" fill="var(--plate-accent-blue)" opacity="0"/>
+        <circle class="bj-ap" cx="100" cy="8"  r="2.6" fill="var(--plate-accent-blue)" opacity="0"/>
+        <circle class="bj-ap" cx="95"  cy="8"  r="1.9" fill="var(--plate-accent-blue)" opacity="0"/>
+        <circle class="bj-ap" cx="105" cy="8"  r="2.2" fill="var(--plate-accent-blue)" opacity="0"/>
       </g>
     </svg>
     <div class="state-lbl" id="bj-state">靜止</div>
@@ -487,81 +514,41 @@
     <div class="model-title">肋骨籠模型</div>
     <svg id="ribcage-svg" viewBox="0 -20 212 232" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <filter id="rc-glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="2.5" result="blur"/>
-          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-        <filter id="rc-rib-shadow" x="-15%" y="-15%" width="130%" height="130%">
-          <feDropShadow dx="0" dy="1.2" stdDeviation="1.1" flood-color="#050b12" flood-opacity="0.72"/>
-        </filter>
-        <radialGradient id="rc-cavity-grad" cx="50%" cy="44%" r="60%">
-          <stop offset="0%" stop-color="#233c54"/>
-          <stop offset="70%" stop-color="#152738"/>
-          <stop offset="100%" stop-color="#0d1a26"/>
-        </radialGradient>
-        <linearGradient id="rc-sternum-grad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#64748b"/>
-          <stop offset="38%" stop-color="#dbeafe"/>
-          <stop offset="72%" stop-color="#94a3b8"/>
-          <stop offset="100%" stop-color="#475569"/>
-        </linearGradient>
-        <linearGradient id="rc-rib-grad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#e2e8f0"/>
-          <stop offset="50%" stop-color="#93b4d4"/>
-          <stop offset="100%" stop-color="#537294"/>
-        </linearGradient>
-        <radialGradient id="rc-lung-grad" cx="42%" cy="32%" r="72%">
-          <stop offset="0%" stop-color="#fda4af"/>
-          <stop offset="44%" stop-color="#df667a"/>
-          <stop offset="84%" stop-color="#9f3649"/>
-          <stop offset="100%" stop-color="#6d2232"/>
-        </radialGradient>
-        <radialGradient id="rc-lung-collapsed" cx="42%" cy="36%" r="70%">
-          <stop offset="0%" stop-color="#9e6d77"/>
-          <stop offset="65%" stop-color="#6c424c"/>
-          <stop offset="100%" stop-color="#472830"/>
-        </radialGradient>
-        <linearGradient id="rc-trach-grad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#3b697c"/>
-          <stop offset="35%" stop-color="#a5d8e8"/>
-          <stop offset="70%" stop-color="#5b97ae"/>
-          <stop offset="100%" stop-color="#2c4e5e"/>
-        </linearGradient>
-        <linearGradient id="rc-diap-stroke" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#b45309"/>
-          <stop offset="35%" stop-color="#fb923c"/>
-          <stop offset="50%" stop-color="#fed7aa"/>
-          <stop offset="65%" stop-color="#fb923c"/>
-          <stop offset="100%" stop-color="#9a3412"/>
-        </linearGradient>
-        <linearGradient id="rc-diap-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#ea580c" stop-opacity="0.42"/>
-          <stop offset="100%" stop-color="#7c2d12" stop-opacity="0.12"/>
-        </linearGradient>
+        <pattern id="rc-lung-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)">
+          <rect width="6" height="6" fill="var(--plate-wash-2)"/>
+          <line x1="0" y1="0" x2="0" y2="6" stroke="var(--plate-ink)" stroke-opacity="0.34" stroke-width="1"/>
+        </pattern>
+        <pattern id="rc-lung-col-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="4" height="4" fill="var(--plate-wash-3)"/>
+          <line x1="0" y1="0" x2="0" y2="4" stroke="var(--plate-accent-red)" stroke-opacity="0.58" stroke-width="1"/>
+          <line x1="0" y1="0" x2="4" y2="0" stroke="var(--plate-ink)" stroke-opacity="0.35" stroke-width="0.7"/>
+        </pattern>
+        <pattern id="rc-diap-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <rect width="6" height="6" fill="var(--plate-wash-1)"/>
+          <line x1="0" y1="0" x2="0" y2="6" stroke="var(--plate-accent-ochre)" stroke-opacity="0.36" stroke-width="1"/>
+        </pattern>
       </defs>
-      <!-- Thoracic cavity shell + subtle pleural membrane double-border -->
+      <!-- Thoracic cavity shell + dashed pleural membrane double-border -->
       <path d="M 56 5 Q 56 0 100 0 Q 144 0 144 5 L 147 172 Q 147 186 100 186 Q 53 186 53 172 Z"
-        fill="url(#rc-cavity-grad)" stroke="#3b6285" stroke-width="1.8"/>
+        fill="var(--plate-wash-1)" fill-opacity="0.55" stroke="var(--plate-ink)" stroke-width="1.8"/>
       <path d="M 58 7 Q 58 3 100 3 Q 142 3 142 7 L 144.5 170 Q 144.5 182 100 182 Q 55.5 182 55.5 170 Z"
-        fill="none" stroke="rgba(125,211,252,0.22)" stroke-width="1" stroke-dasharray="3 2"/>
+        fill="none" stroke="var(--plate-muted)" stroke-width="0.9" stroke-dasharray="3 2"/>
       <!-- Right pleural air pocket tint shown only during pneumothorax -->
-      <path id="rc-pneumo-air" d="M 104 28 Q 142 30 143 86 Q 143 136 104 146 Z" fill="rgba(239,68,68,0.12)" stroke="rgba(248,113,113,0.45)" stroke-width="0.9" stroke-dasharray="2 2" opacity="0"/>
-      <!-- 3D shaded Sternum (manubrium + body + xiphoid process) -->
-      <path d="M 94 22 L 106 22 L 104 34 L 104.5 130 L 100 142 L 95.5 130 L 96 34 Z" fill="url(#rc-sternum-grad)" opacity="0.62" stroke="rgba(226,232,240,0.25)" stroke-width="0.7"/>
-      <!-- Shaded pink lung parenchyma -->
-      <ellipse id="rc-ll" cx="78" cy="86" rx="18" ry="30" fill="url(#rc-lung-grad)" opacity=".88" stroke="#fda4af" stroke-opacity="0.35" stroke-width="0.8"/>
-      <ellipse id="rc-lr" cx="122" cy="86" rx="18" ry="30" fill="url(#rc-lung-grad)" opacity=".88" stroke="#fda4af" stroke-opacity="0.35" stroke-width="0.8"/>
-      <!-- Subtle bronchial branching trees & lobe gloss synced with lungs in updateModels() -->
+      <path id="rc-pneumo-air" d="M 104 28 Q 142 30 143 86 Q 143 136 104 146 Z" fill="var(--plate-accent-red)" fill-opacity="0.14" stroke="var(--plate-accent-red)" stroke-width="1" stroke-dasharray="2 2" opacity="0"/>
+      <!-- Sternum (manubrium + body + xiphoid process) -->
+      <path d="M 94 22 L 106 22 L 104 34 L 104.5 130 L 100 142 L 95.5 130 L 96 34 Z" fill="var(--plate-wash-3)" stroke="var(--plate-ink)" stroke-width="0.9" opacity="0.82"/>
+      <!-- Monochrome ink hatched lungs -->
+      <ellipse id="rc-ll" cx="78" cy="86" rx="18" ry="30" fill="url(#rc-lung-hatch)" stroke="var(--plate-ink)" stroke-width="1.3"/>
+      <ellipse id="rc-lr" cx="122" cy="86" rx="18" ry="30" fill="url(#rc-lung-hatch)" stroke="var(--plate-ink)" stroke-width="1.3"/>
+      <!-- Bronchial branching trees synced with lungs in updateModels() -->
       <g id="rc-tree-l" transform="translate(78,86) scale(0.95,0.95)" pointer-events="none">
-        <ellipse cx="-6" cy="-12" rx="4.5" ry="9" transform="rotate(-14 -6 -12)" fill="rgba(255,255,255,0.22)"/>
-        <path d="M 4 -15 Q 0 -6 -3 4 M 1 -8 Q -6 -4 -9 2 M -1 -2 Q 4 4 6 12 M -3 4 Q -8 10 -10 17" fill="none" stroke="rgba(255,228,230,0.46)" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M 4 -15 Q 0 -6 -3 4 M 1 -8 Q -6 -4 -9 2 M -1 -2 Q 4 4 6 12 M -3 4 Q -8 10 -10 17" fill="none" stroke="var(--plate-ink)" stroke-opacity="0.58" stroke-width="1.15" stroke-linecap="round"/>
       </g>
       <g id="rc-tree-r" transform="translate(122,86) scale(0.95,0.95)" pointer-events="none">
-        <ellipse cx="-5" cy="-12" rx="4.2" ry="8.5" transform="rotate(-12 -5 -12)" fill="rgba(255,255,255,0.22)"/>
-        <path d="M -4 -15 Q 0 -6 3 4 M -1 -8 Q 6 -4 9 2 M 1 -2 Q -4 4 -6 12 M 3 4 Q 8 10 10 17" fill="none" stroke="rgba(255,228,230,0.46)" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M -4 -15 Q 0 -6 3 4 M -1 -8 Q 6 -4 9 2 M 1 -2 Q -4 4 -6 12 M 3 4 Q 8 10 10 17" fill="none" stroke="var(--plate-ink)" stroke-opacity="0.58" stroke-width="1.15" stroke-linecap="round"/>
       </g>
-      <!-- 肋間肌：外肋間肌（藍斜向）與內肋間肌（橙斜向，拮抗作用） -->
-      <g id="rc-ext-icm" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2" opacity=".45">
+      <!-- 肋間肌：外肋間肌（普魯士藍斜向）與內肋間肌（赤陶紅斜向，拮抗作用） -->
+      <g id="rc-ext-icm" stroke="var(--plate-accent-blue)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2" opacity=".45">
         <line x1="59" y1="53" x2="68" y2="66"/>
         <line x1="57" y1="73" x2="67" y2="87"/>
         <line x1="57" y1="93" x2="67" y2="107"/>
@@ -569,7 +556,7 @@
         <line x1="143" y1="73" x2="133" y2="87"/>
         <line x1="143" y1="93" x2="133" y2="107"/>
       </g>
-      <g id="rc-int-icm" stroke="#fb923c" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2" opacity=".2">
+      <g id="rc-int-icm" stroke="var(--plate-accent-red)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2" opacity=".2">
         <line x1="68" y1="53" x2="59" y2="66"/>
         <line x1="67" y1="73" x2="57" y2="87"/>
         <line x1="67" y1="93" x2="57" y2="107"/>
@@ -579,33 +566,33 @@
       </g>
       <!-- 氣胸破裂示意（預設隱藏） -->
       <g id="rc-pneumo-fx" opacity="0">
-        <path d="M 169 92 L 146 92" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/>
-        <polygon id="rc-pneumo-arrow" points="143,92 151,87.5 151,96.5" fill="#ef4444"/>
-        <circle cx="139" cy="84" r="2.2" fill="#fca5a5"/>
-        <circle cx="142" cy="100" r="2" fill="#fca5a5"/>
-        <circle cx="135" cy="112" r="2.4" fill="#fca5a5"/>
-        <text x="171" y="83" text-anchor="middle" fill="#f87171" font-size="8" font-weight="bold" font-family="Noto Sans TC">破口</text>
-        <text id="rc-pneumo-lbl" x="171" y="106" text-anchor="middle" fill="#fca5a5" font-size="7.5" font-family="Noto Sans TC">空氣進入</text>
-        <text x="171" y="117" text-anchor="middle" fill="#fca5a5" font-size="6.4" font-family="Noto Sans TC">胸膜壓≈大氣壓</text>
+        <path d="M 169 92 L 146 92" stroke="var(--plate-accent-red)" stroke-width="2.2" stroke-linecap="round"/>
+        <polygon id="rc-pneumo-arrow" points="143,92 151,87.5 151,96.5" fill="var(--plate-accent-red)"/>
+        <circle cx="139" cy="84" r="2" fill="none" stroke="var(--plate-accent-red)" stroke-width="1"/>
+        <circle cx="142" cy="100" r="1.8" fill="none" stroke="var(--plate-accent-red)" stroke-width="1"/>
+        <circle cx="135" cy="112" r="2.2" fill="none" stroke="var(--plate-accent-red)" stroke-width="1"/>
+        <text x="171" y="83" text-anchor="middle" fill="var(--plate-accent-red)" font-size="8" font-weight="bold" font-family="Noto Sans TC, sans-serif">破口</text>
+        <text id="rc-pneumo-lbl" x="171" y="106" text-anchor="middle" fill="var(--plate-accent-red)" font-size="7.5" font-family="Noto Sans TC, sans-serif">空氣進入</text>
+        <text x="171" y="117" text-anchor="middle" fill="var(--plate-muted)" font-size="6.4" font-family="Noto Sans TC, sans-serif">胸膜壓≈大氣壓</text>
       </g>
-      <!-- Shaded cartilage-ringed trachea & bronchi -->
-      <rect x="93" y="2" width="14" height="35" rx="4" fill="url(#rc-trach-grad)" stroke="rgba(224,242,254,0.38)" stroke-width="0.7"/>
-      <g stroke="rgba(224,242,254,0.45)" stroke-width="1" fill="none">
+      <!-- Cartilage-ringed trachea & bronchi -->
+      <rect x="93" y="2" width="14" height="35" rx="0" fill="var(--plate-bg)" stroke="var(--plate-ink)" stroke-width="1.2"/>
+      <g stroke="var(--plate-ink)" stroke-opacity="0.65" stroke-width="0.95" fill="none">
         <path d="M 94.5 9 Q 100 10.5 105.5 9"/>
         <path d="M 94.5 15 Q 100 16.5 105.5 15"/>
         <path d="M 94.5 21 Q 100 22.5 105.5 21"/>
         <path d="M 94.5 27 Q 100 28.5 105.5 27"/>
       </g>
-      <rect id="rc-trachea-flow" x="95" y="4" width="10" height="31" rx="3" fill="none" stroke="rgba(128,220,180,0)" stroke-width="2"/>
+      <rect id="rc-trachea-flow" x="95" y="4" width="10" height="31" rx="0" fill="none" stroke="transparent" stroke-width="1.6"/>
       <g id="rc-flow-arrows">
-        <text id="rc-arrow1" x="100" y="-1" text-anchor="middle" font-size="10" fill="rgba(120,230,180,0)" font-weight="bold">▼</text>
-        <text id="rc-arrow2" x="100" y="10" text-anchor="middle" font-size="10" fill="rgba(120,230,180,0)" font-weight="bold">▼</text>
-        <text id="rc-arrow3" x="100" y="21" text-anchor="middle" font-size="10" fill="rgba(120,230,180,0)" font-weight="bold">▼</text>
+        <text id="rc-arrow1" x="100" y="-1" text-anchor="middle" font-size="10" fill="transparent" font-weight="bold">▼</text>
+        <text id="rc-arrow2" x="100" y="10" text-anchor="middle" font-size="10" fill="transparent" font-weight="bold">▼</text>
+        <text id="rc-arrow3" x="100" y="21" text-anchor="middle" font-size="10" fill="transparent" font-weight="bold">▼</text>
       </g>
-      <path d="M 100 36 Q 82 54 78 52" fill="none" stroke="#6bb1c7" stroke-width="2.8" stroke-linecap="round"/>
-      <path d="M 100 36 Q 118 54 122 52" fill="none" stroke="#6bb1c7" stroke-width="2.8" stroke-linecap="round"/>
-      <!-- 3D shaded ribs with drop shadow -->
-      <g id="rc-ribs" fill="none" stroke="url(#rc-rib-grad)" stroke-width="3" stroke-linecap="round" filter="url(#rc-rib-shadow)">
+      <path d="M 100 36 Q 82 54 78 52" fill="none" stroke="var(--plate-ink)" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M 100 36 Q 118 54 122 52" fill="none" stroke="var(--plate-ink)" stroke-width="2.4" stroke-linecap="round"/>
+      <!-- Engraved ribs (clean technical strokes, no drop shadow) -->
+      <g id="rc-ribs" fill="none" stroke="var(--plate-rib)" stroke-width="2.6" stroke-linecap="round">
         <path class="rl" d="M 96 30 Q 56 32 53 50 Q 51 65 70 68"/>
         <path class="rr" d="M 104 30 Q 144 32 147 50 Q 149 65 130 68"/>
         <path class="rl" d="M 96 48 Q 55 50 52 70 Q 50 88 69 91"/>
@@ -622,24 +609,24 @@
         <path class="rr" d="M 103 133 Q 137 138 138 155"/>
       </g>
       <!-- Muscular upward-dome resting diaphragm (Q 100 122 preserved!) -->
-      <path id="rc-dfill" d="M 53 166 Q 100 122 147 166 L 147 186 Q 100 186 53 186 Z" fill="url(#rc-diap-fill)"/>
-      <path id="rc-diap" d="M 53 166 Q 100 122 147 166" fill="none" stroke="url(#rc-diap-stroke)" stroke-width="4" stroke-linecap="round"/>
-      <text x="27" y="148" text-anchor="middle" fill="#fbbf24" font-size="8" font-weight="600" font-family="Noto Sans TC">橫膈膜</text>
-      <line id="rc-diap-leader" x1="40" y1="146" x2="76.5" y2="149.5" stroke="#fbbf24" stroke-width=".9" opacity=".65"/>
-      <text x="27" y="76" text-anchor="middle" fill="#7dd3fc" font-size="7.5" font-weight="600" font-family="Noto Sans TC">肋間肌</text>
-      <line x1="40" y1="74" x2="58" y2="78" stroke="#7dd3fc" stroke-width=".9" opacity=".65"/>
-      <text x="30" y="38" text-anchor="middle" fill="#cbd5e1" font-size="8" font-weight="600" font-family="Noto Sans TC">肋骨</text>
-      <line x1="40" y1="36" x2="57" y2="46" stroke="#cbd5e1" stroke-width=".9" opacity=".55"/>
-      <text x="170" y="38" text-anchor="middle" fill="#fda4af" font-size="8" font-weight="600" font-family="Noto Sans TC">肺</text>
-      <line x1="162" y1="40" x2="145" y2="58" stroke="#fda4af" stroke-width=".9" opacity=".55"/>
-      <text id="rc-abdo-lbl" x="100" y="198" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="Noto Sans TC">腹肌：舒張</text>
-      <text id="rc-flow-label" x="100" y="-6" text-anchor="middle" font-size="8.5" font-family="Noto Sans TC" font-weight="700" fill="rgba(60,220,150,0)">空氣進入</text>
-      <g id="rc-airflow" filter="url(#rc-glow)">
-        <circle class="rc-ap" cx="97"  cy="4"  r="2.5" fill="#a0e8c8" opacity="0"/>
-        <circle class="rc-ap" cx="103" cy="4"  r="2"   fill="#b8f0d8" opacity="0"/>
-        <circle class="rc-ap" cx="100" cy="4"  r="3"   fill="#80d8b0" opacity="0"/>
-        <circle class="rc-ap" cx="95"  cy="4"  r="2"   fill="#c0f4e0" opacity="0"/>
-        <circle class="rc-ap" cx="105" cy="4"  r="2.5" fill="#90dfc0" opacity="0"/>
+      <path id="rc-dfill" d="M 53 166 Q 100 122 147 166 L 147 186 Q 100 186 53 186 Z" fill="url(#rc-diap-hatch)"/>
+      <path id="rc-diap" d="M 53 166 Q 100 122 147 166" fill="none" stroke="var(--plate-accent-ochre)" stroke-width="3.6" stroke-linecap="round"/>
+      <text x="27" y="148" text-anchor="middle" fill="var(--plate-ink)" font-size="8" font-weight="700" font-family="Noto Sans TC, sans-serif">橫膈膜</text>
+      <line id="rc-diap-leader" x1="40" y1="146" x2="76.5" y2="149.5" stroke="var(--plate-accent-ochre)" stroke-width=".95" opacity=".85"/>
+      <text x="27" y="76" text-anchor="middle" fill="var(--plate-accent-blue)" font-size="7.5" font-weight="700" font-family="Noto Sans TC, sans-serif">肋間肌</text>
+      <line x1="40" y1="74" x2="58" y2="78" stroke="var(--plate-accent-blue)" stroke-width=".9" opacity=".8"/>
+      <text x="30" y="38" text-anchor="middle" fill="var(--plate-ink)" font-size="8" font-weight="700" font-family="Noto Sans TC, sans-serif">肋骨</text>
+      <line x1="40" y1="36" x2="57" y2="46" stroke="var(--plate-muted)" stroke-width=".9"/>
+      <text x="170" y="38" text-anchor="middle" fill="var(--plate-ink)" font-size="8" font-weight="700" font-family="Noto Sans TC, sans-serif">肺</text>
+      <line x1="162" y1="40" x2="145" y2="58" stroke="var(--plate-muted)" stroke-width=".9"/>
+      <text id="rc-abdo-lbl" x="100" y="198" text-anchor="middle" fill="var(--plate-muted)" font-size="7.5" font-family="Noto Sans TC, sans-serif">腹肌：舒張</text>
+      <text id="rc-flow-label" x="100" y="-6" text-anchor="middle" font-size="8.5" font-family="Noto Sans TC, sans-serif" font-weight="700" fill="transparent">空氣進入</text>
+      <g id="rc-airflow">
+        <circle class="rc-ap" cx="97"  cy="4"  r="2.2" fill="var(--plate-accent-blue)" opacity="0"/>
+        <circle class="rc-ap" cx="103" cy="4"  r="1.9" fill="var(--plate-accent-blue)" opacity="0"/>
+        <circle class="rc-ap" cx="100" cy="4"  r="2.6" fill="var(--plate-accent-blue)" opacity="0"/>
+        <circle class="rc-ap" cx="95"  cy="4"  r="1.9" fill="var(--plate-accent-blue)" opacity="0"/>
+        <circle class="rc-ap" cx="105" cy="4"  r="2.2" fill="var(--plate-accent-blue)" opacity="0"/>
       </g>
     </svg>
     <div class="state-lbl" id="rc-state">靜止</div>
@@ -849,6 +836,25 @@ function animateParticles(dt){
   // 這樣才能視覺化呈現胸腔彈性回縮時的「被動呼氣」氣流。
   const flowIntensity = pressureAmp;
 
+  const isDark = () => document.documentElement.classList.contains('dark');
+  const getInk = () => isDark() ? {
+    plate: '#1c1d1a', ink: '#f5f3ea', muted: '#cecdc5', rule: '#696a63',
+    grid: 'rgba(245,243,234,0.10)', ref: 'rgba(245,243,234,0.45)',
+    blue: '#7fb2cf', blueFill: 'rgba(127,178,207,0.16)', blueBand: 'rgba(127,178,207,0.08)',
+    red: '#e07a6f', redFill: 'rgba(224,122,111,0.16)', redBand: 'rgba(224,122,111,0.08)',
+    olive: '#7ec49a', ochre: '#deb35b',
+    inRgb: '127,178,207', exRgb: '224,122,111',
+    badgeBg: '#20211e'
+  } : {
+    plate: '#f5f3ea', ink: '#20211e', muted: '#555750', rule: '#bab9b0',
+    grid: 'rgba(32,33,30,0.09)', ref: 'rgba(32,33,30,0.45)',
+    blue: '#2b5c78', blueFill: 'rgba(43,92,120,0.14)', blueBand: 'rgba(43,92,120,0.07)',
+    red: '#b5453a', redFill: 'rgba(181,69,58,0.14)', redBand: 'rgba(181,69,58,0.07)',
+    olive: '#356e4d', ochre: '#9a6b16',
+    inRgb: '43,92,120', exRgb: '181,69,58',
+    badgeBg: '#f5f3ea'
+  };
+
   if(flowIntensity < 0.05){
     ['bj-ap','rc-ap'].forEach(cls=>{
       document.querySelectorAll('.'+cls).forEach(el=>{
@@ -857,42 +863,42 @@ function animateParticles(dt){
         el.style.transform='';
       });
     });
-    if(trBJ) trBJ.setAttribute('stroke','rgba(128,220,180,0)');
-    if(trRC) trRC.setAttribute('stroke','rgba(128,220,180,0)');
-    [...bjArrows,...rcArrows].forEach(a=>{if(a)a.setAttribute('fill','rgba(120,230,180,0)');});
-    if(bjLabel) bjLabel.setAttribute('fill','rgba(60,220,150,0)');
-    if(rcLabel) rcLabel.setAttribute('fill','rgba(60,220,150,0)');
+    if(trBJ) trBJ.setAttribute('stroke','transparent');
+    if(trRC) trRC.setAttribute('stroke','transparent');
+    [...bjArrows,...rcArrows].forEach(a=>{if(a)a.setAttribute('fill','transparent');});
+    if(bjLabel) bjLabel.setAttribute('fill','transparent');
+    if(rcLabel) rcLabel.setAttribute('fill','transparent');
     return;
   }
 
   particleElapsed+=dt;
+  const pal = getInk();
   // 氣流方向應由真實的肺內壓與大氣壓相對關係決定 (P < ATMOS 則為吸氣)
   const isInhale = pressure < ATMOS;
   const dur=0.72;
 
-  // Trachea glow
+  // Trachea indicator
   const glowPulse=0.5+0.5*Math.sin(particleElapsed*9);
   const glowAlpha = flowIntensity * (0.55+glowPulse*0.35);
   const glowCol=isInhale
-    ?`rgba(60,220,150,${glowAlpha})`
-    :`rgba(245,160,50,${glowAlpha})`;
+    ?`rgba(${pal.inRgb},${glowAlpha})`
+    :`rgba(${pal.exRgb},${glowAlpha})`;
   if(trBJ) trBJ.setAttribute('stroke',glowCol);
   if(trRC) trRC.setAttribute('stroke',glowCol);
 
   // Flow labels
   const labelText = isInhale ? '▼ 空氣進入' : '▲ 空氣呼出';
-  const labelAlpha = (flowIntensity * 0.9).toFixed(3);
+  const labelAlpha = (flowIntensity * 0.92).toFixed(3);
   const labelCol = isInhale
-    ? `rgba(60,230,150,${labelAlpha})`
-    : `rgba(245,160,50,${labelAlpha})`;
+    ? `rgba(${pal.inRgb},${labelAlpha})`
+    : `rgba(${pal.exRgb},${labelAlpha})`;
   if(bjLabel){ bjLabel.textContent=labelText; bjLabel.setAttribute('fill',labelCol); }
   if(rcLabel){ rcLabel.textContent=labelText; rcLabel.setAttribute('fill',labelCol); }
 
   // ── Cascading directional arrows ──────────────────────────────────────────
-  // Three arrows staggered 0.22s apart, scrolling in flow direction
-  const arrowCycle = 0.66; // seconds per full cascade sweep
-  const inhaleCol  = 'rgba(60,230,160,'; // green for inhale
-  const exhaleCol  = 'rgba(245,160,50,'; // amber for exhale
+  const arrowCycle = 0.66;
+  const inhaleCol  = `rgba(${pal.inRgb},`;
+  const exhaleCol  = `rgba(${pal.exRgb},`;
   const arrowChar  = isInhale ? '▼' : '▲';
   const arrowSets  = [bjArrows, rcArrows];
 
@@ -900,9 +906,7 @@ function animateParticles(dt){
     arrows.forEach((a,i)=>{
       if(!a) return;
       a.textContent = arrowChar;
-      // phase offset: 0, 0.22, 0.44 seconds
-      const t = ((particleElapsed - i*0.22) % arrowCycle + arrowCycle) % arrowCycle / arrowCycle; // 0→1
-      // Fade in 0→0.2, full 0.2→0.7, fade out 0.7→1
+      const t = ((particleElapsed - i*0.22) % arrowCycle + arrowCycle) % arrowCycle / arrowCycle;
       let alpha;
       if(t < 0.2)       alpha = t / 0.2;
       else if(t < 0.7)  alpha = 1;
@@ -910,17 +914,8 @@ function animateParticles(dt){
       const finalAlpha = (alpha * flowIntensity * 0.92).toFixed(3);
       const col = (isInhale ? inhaleCol : exhaleCol) + finalAlpha + ')';
       a.setAttribute('fill', col);
-      // Animate vertical position along trachea (arrows scroll in direction of flow)
-      // Trachea occupies roughly y=2..32. Arrow positions scroll through it.
-      const spanY = 28; // px in SVG units
-      let posY;
-      if(isInhale){
-        // Arrow flows DOWN: start above, exit at bottom
-        posY = -4 + t * (spanY + 10);
-      } else {
-        // Arrow flows UP: start at bottom, exit above
-        posY = spanY + 6 - t * (spanY + 10);
-      }
+      const spanY = 28;
+      const posY = isInhale ? -4 + t * (spanY + 10) : spanY + 6 - t * (spanY + 10);
       a.setAttribute('y', posY.toFixed(1));
     });
   });
@@ -938,15 +933,15 @@ function animateParticles(dt){
       let ty;
       if(isInhale){
         ty = -14 + t*46;
-        el.setAttribute('fill','#5ee8b8');
-        el.setAttribute('r', (2+t*1.2).toFixed(1));
+        el.setAttribute('fill', pal.blue);
+        el.setAttribute('r', (1.9+t*1.0).toFixed(1));
       } else {
         ty = 32 - t*46;
-        el.setAttribute('fill','#f5b050');
-        el.setAttribute('r', (3.2-t*1.2).toFixed(1));
+        el.setAttribute('fill', pal.red);
+        el.setAttribute('r', (2.9-t*1.0).toFixed(1));
       }
       el.style.transition='none';
-      el.style.opacity = (opacity * 0.95 * flowIntensity).toFixed(3);
+      el.style.opacity = (opacity * 0.9 * flowIntensity).toFixed(3);
       el.style.transform = `translateY(${ty}px)`;
     });
   });
@@ -973,12 +968,27 @@ function tick(ts){
   const dt=Math.min((ts-lastTime)/1000,.05);
   lastTime=ts;
 
+  const pal = () => document.documentElement.classList.contains('dark') ? {
+    plate:'#1c1d1a', ink:'#f5f3ea', muted:'#cecdc5', rule:'#696a63',
+    grid:'rgba(245,243,234,0.10)', ref:'rgba(245,243,234,0.42)',
+    blue:'#7fb2cf', blueFill:'rgba(127,178,207,0.16)', blueBand:'rgba(127,178,207,0.08)',
+    red:'#e07a6f', redFill:'rgba(224,122,111,0.16)', redBand:'rgba(224,122,111,0.08)',
+    olive:'#7ec49a', ochre:'#deb35b', badgeBg:'#20211e'
+  } : {
+    plate:'#f5f3ea', ink:'#20211e', muted:'#555750', rule:'#bab9b0',
+    grid:'rgba(32,33,30,0.09)', ref:'rgba(32,33,30,0.42)',
+    blue:'#2b5c78', blueFill:'rgba(43,92,120,0.14)', blueBand:'rgba(43,92,120,0.07)',
+    red:'#b5453a', redFill:'rgba(181,69,58,0.14)', redBand:'rgba(181,69,58,0.07)',
+    olive:'#356e4d', ochre:'#9a6b16', badgeBg:'#f5f3ea'
+  };
+
   // --- 插入此段，確保暫停時凍結所有物理運算 ---
   if (autoPaused) {
+    const p = pal();
     updateModels();
-    drawChart(ctxV,cvV,dataV,0,1.0,'#61afef','rgba(97,175,239,.20)','rgba(97,175,239,.01)',v=>(v*100).toFixed(0)+'%', VOL_REST, 0, 1.05, 'vol');
+    drawChart(ctxV,cvV,dataV,0,1.0,p.blue,p.blueFill,'rgba(0,0,0,0)',v=>(v*100).toFixed(0)+'%', VOL_REST, 0, 1.05, 'vol');
     const pRange = getPressureAxisRange(dataP);
-    drawChart(ctxP,cvP,dataP,pRange.min,pRange.max,'#e06c75','rgba(224,108,117,.20)','rgba(224,108,117,.01)',v=>v.toFixed(1)+' mmHg', ATMOS, pRange.min, pRange.max, 'mmHg');
+    drawChart(ctxP,cvP,dataP,pRange.min,pRange.max,p.red,p.redFill,'rgba(0,0,0,0)',v=>v.toFixed(1)+' mmHg', ATMOS, pRange.min, pRange.max, 'mmHg');
     return; // 直接返回，不執行下方的物理運算
   }
   // ----------------------------------------
@@ -1031,15 +1041,16 @@ pressureAmp = Math.min(1, Math.abs(pressure - ATMOS) / PRESS_DELTA);
   let fill = 0;
   if(phase==='inhale') fill = (theta / HALF_PI) * 100;
   else if(phase==='exhale') fill = (-theta / HALF_PI) * 100;
+  const p = pal();
   const pf=document.getElementById('phase-fill');
   pf.style.width=Math.max(0,Math.min(100,fill))+'%';
-  pf.style.background=phase==='inhale'?'#4caf8a':phase==='exhale'?'#e8a84c':'#4a6a8a';
+  pf.style.background=phase==='inhale'?p.blue:phase==='exhale'?p.red:p.rule;
 
   updateModels();
-  drawChart(ctxV,cvV,dataV,0,1.0,'#61afef','rgba(97,175,239,.20)','rgba(97,175,239,.01)',
+  drawChart(ctxV,cvV,dataV,0,1.0,p.blue,p.blueFill,'rgba(0,0,0,0)',
     v=>(v*100).toFixed(0)+'%', VOL_REST, 0, 1.05, 'vol');
   const pRange = getPressureAxisRange(dataP);
-  drawChart(ctxP,cvP,dataP,pRange.min,pRange.max,'#e06c75','rgba(224,108,117,.20)','rgba(224,108,117,.01)',
+  drawChart(ctxP,cvP,dataP,pRange.min,pRange.max,p.red,p.redFill,'rgba(0,0,0,0)',
     v=>v.toFixed(1)+' mmHg', ATMOS, pRange.min, pRange.max, 'mmHg');
 }
 
@@ -1080,33 +1091,38 @@ function updateModels(){
   document.getElementById('bj-arr').textContent=phase==='inhale'?'↓':phase==='exhale'?'↑':'↕';
 
   // Labels
+  const dark = document.documentElement.classList.contains('dark');
+  const colIn = dark ? '#7fb2cf' : '#2b5c78';
+  const colEx = dark ? '#e07a6f' : '#b5453a';
+  const colPause = dark ? '#deb35b' : '#9a6b16';
+  const colRest = dark ? '#cecdc5' : '#555750';
   let lbl, col;
   if(autoMode && !autoPaused){
     lbl = phase==='inhale' ? '⟳ 自動吸氣 ▼' : '⟳ 自動呼氣 ▲';
-    col = phase==='inhale' ? '#4caf8a' : '#e8a84c';
+    col = phase==='inhale' ? colIn : colEx;
   } else if(autoMode && autoPaused){
     lbl = '⏸ 暫停中';
-    col = '#c06020';
+    col = colPause;
   } else {
     const isActivelyBreathing = Math.abs(pressure - ATMOS) > 0.2;
     if (phase === 'inhale') {
       lbl = '主動吸氣中 ▼';
-      col = '#4caf8a';
+      col = colIn;
     } else if (phase === 'exhale') {
       lbl = '主動呼氣中 ▲';
-      col = '#e8a84c';
+      col = colEx;
     } else if (isActivelyBreathing) {
       // 生物學修正：放開按鈕但體積仍在回歸 FRC，顯示被動呼氣/吸氣
       lbl = pressure > ATMOS ? '被動呼氣中 ▲' : '被動吸氣中 ▼';
-      col = pressure > ATMOS ? '#e8a84c' : '#4caf8a';
+      col = pressure > ATMOS ? colEx : colIn;
     } else {
       lbl = '靜止 (大氣壓平衡)';
-      col = '#7a8fa6';
+      col = colRest;
     }
   }
   ['bj-state','rc-state'].forEach(id=>{
     document.getElementById(id).textContent = (id==='rc-state' && pneumothorax) ? lbl + '｜右肺氣胸塌陷' : lbl;
-    document.getElementById(id).style.color = (id==='rc-state' && pneumothorax) ? '#f87171' : col;
+    document.getElementById(id).style.color = (id==='rc-state' && pneumothorax) ? colEx : col;
   });
 
   // Ribcage lungs (左肺正常，氣胸時右肺失去胸膜腔負壓而塌陷)
@@ -1127,8 +1143,8 @@ function updateModels(){
     lr.setAttribute('cy', 88);
     lr.setAttribute('rx', 9);
     lr.setAttribute('ry', 16);
-    lr.setAttribute('fill', 'url(#rc-lung-collapsed)');
-    lr.setAttribute('opacity', '.78');
+    lr.setAttribute('fill', 'url(#rc-lung-col-hatch)');
+    lr.setAttribute('opacity', '.9');
     treeR.setAttribute('transform', 'translate(113,88) scale(0.5,0.53)');
     treeR.setAttribute('opacity', '0.5');
   } else {
@@ -1136,8 +1152,8 @@ function updateModels(){
     lr.setAttribute('cy', lungCy.toFixed(1));
     lr.setAttribute('rx', lRx.toFixed(1));
     lr.setAttribute('ry', lRy.toFixed(1));
-    lr.setAttribute('fill', 'url(#rc-lung-grad)');
-    lr.setAttribute('opacity', '.88');
+    lr.setAttribute('fill', 'url(#rc-lung-hatch)');
+    lr.setAttribute('opacity', '1');
     treeR.setAttribute('transform', `translate(122,${lungCy.toFixed(1)}) scale(${(lRx/18).toFixed(3)},${(lRy/30).toFixed(3)})`);
     treeR.setAttribute('opacity', '1');
   }
@@ -1194,17 +1210,25 @@ function updateModels(){
   mAbdo.textContent = forceExhaling ? '腹肌：收縮（推高橫膈膜）' : (passiveRecoil ? '腹肌：放鬆（彈性回縮）' : '腹肌：舒張');
   mAbdo.className = 'm-pill ' + (forceExhaling ? 'contract-force' : 'relax');
   document.getElementById('rc-abdo-lbl').textContent = forceExhaling ? '腹肌：收縮 ↑' : (passiveRecoil ? '腹肌：放鬆（彈性回縮）' : '腹肌：舒張');
-  document.getElementById('rc-abdo-lbl').setAttribute('fill', forceExhaling ? '#fb923c' : '#8a9ab0');
+  document.getElementById('rc-abdo-lbl').setAttribute('fill', forceExhaling ? colEx : colRest);
 }
 
 function drawChart(ctx,cv,data,yMin,yMax,lineCol,bgCol1,bgCol2,valFmt,refV,axMin,axMax,unit){
   const W=cv.width,H=cv.height,dpr=Math.min(2.5,window.devicePixelRatio||1);
+  const dark = document.documentElement.classList.contains('dark');
+  const plateBg = dark ? '#1c1d1a' : '#f5f3ea';
+  const ink = dark ? '#f5f3ea' : '#20211e';
+  const muted = dark ? '#cecdc5' : '#555750';
+  const rule = dark ? '#696a63' : '#bab9b0';
+  const gridCol = dark ? 'rgba(245,243,234,0.10)' : 'rgba(32,33,30,0.09)';
+  const refCol = dark ? 'rgba(245,243,234,0.42)' : 'rgba(32,33,30,0.42)';
+  const inBand = dark ? 'rgba(127,178,207,0.08)' : 'rgba(43,92,120,0.07)';
+  const exBand = dark ? 'rgba(224,122,111,0.08)' : 'rgba(181,69,58,0.07)';
+  const redFill = dark ? 'rgba(224,122,111,0.18)' : 'rgba(181,69,58,0.14)';
+  const blueFill = dark ? 'rgba(127,178,207,0.18)' : 'rgba(43,92,120,0.14)';
+
   ctx.clearRect(0,0,W,H);
-  // Subtle oscilloscope backdrop gradient
-  const panelGrad = ctx.createLinearGradient(0,0,0,H);
-  panelGrad.addColorStop(0,'#111a24');
-  panelGrad.addColorStop(1,'#0b1118');
-  ctx.fillStyle = panelGrad;
+  ctx.fillStyle = plateBg;
   ctx.fillRect(0,0,W,H);
 
   if(data.length<2)return;
@@ -1216,8 +1240,8 @@ function drawChart(ctx,cv,data,yMin,yMax,lineCol,bgCol1,bgCol2,valFmt,refV,axMin
   const yOf=v=>PT+ch-(v-axMin)/(axMax-axMin)*ch;
   const visible=data.filter(d=>d.t>=tStart);
 
-  // Horizontal gridlines
-  ctx.strokeStyle='rgba(148,163,184,.08)';ctx.lineWidth=.8*dpr;
+  // Horizontal hairline gridlines
+  ctx.strokeStyle=gridCol;ctx.lineWidth=.8*dpr;
   for(let i=1;i<4;i++){const y=PT+ch/4*i;ctx.beginPath();ctx.moveTo(PL,y);ctx.lineTo(PL+cw,y);ctx.stroke();}
 
   // Phase bg bands driven by actual alveolar pressure vs atmospheric pressure (neutral 'rest' band near ATMOS)
@@ -1234,7 +1258,7 @@ function drawChart(ctx,cv,data,yMin,yMax,lineCol,bgCol1,bgCol2,valFmt,refV,axMin
       if(thisType!==bandType||i===pVisible.length-1){
         const bx=xOf(d.t);
         if(bandType!=='rest'){
-          ctx.fillStyle=bandType==='inhale'?'rgba(56,189,248,.055)':'rgba(251,146,60,.055)';
+          ctx.fillStyle=bandType==='inhale'?inBand:exBand;
           ctx.fillRect(bandStart,PT,bx-bandStart,ch);
         }
         bandStart=bx;bandType=thisType;
@@ -1245,86 +1269,82 @@ function drawChart(ctx,cv,data,yMin,yMax,lineCol,bgCol1,bgCol2,valFmt,refV,axMin
 
   // Reference line (VOL_REST or ATMOS=760)
   const ry=yOf(refV);
-  ctx.strokeStyle='rgba(226,232,240,.28)';ctx.lineWidth=1*dpr;
-  ctx.setLineDash([4*dpr,4*dpr]);
+  ctx.strokeStyle=refCol;ctx.lineWidth=1*dpr;
+  ctx.setLineDash([4*dpr,3*dpr]);
   ctx.beginPath();ctx.moveTo(PL,ry);ctx.lineTo(PL+cw,ry);ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle='rgba(226,232,240,.62)';ctx.font=`600 ${8*dpr}px "IBM Plex Mono", monospace`;
+  ctx.fillStyle=ink;ctx.font=`600 ${8*dpr}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
   ctx.textAlign='right';
   ctx.fillText(unit==='mmHg'?refV.toFixed(0):(refV*100).toFixed(0)+'%',PL-5*dpr,ry+2.5*dpr);
 
   // Y axis labels
-  ctx.fillStyle='rgba(160,185,210,.72)';ctx.font=`${7.5*dpr}px "IBM Plex Mono", monospace`;ctx.textAlign='right';
+  ctx.fillStyle=muted;ctx.font=`${7.5*dpr}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;ctx.textAlign='right';
   const fmtAx=v=>unit==='mmHg'?v.toFixed(1):(v*100).toFixed(0)+'%';
   ctx.fillText(fmtAx(axMax),PL-5*dpr,PT+6*dpr);
   ctx.fillText(fmtAx(axMin),PL-5*dpr,PT+ch+1*dpr);
 
   // X ticks
-  ctx.fillStyle='rgba(160,185,210,.55)';ctx.font=`${7.5*dpr}px "IBM Plex Mono", monospace`;ctx.textAlign='center';
+  ctx.fillStyle=muted;ctx.font=`${7.5*dpr}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;ctx.textAlign='center';
   for(let s=Math.ceil(tStart);s<=tEnd;s++){
     const x=xOf(s);
     ctx.fillText(s+'s',x,PT+ch+14*dpr);
-    ctx.strokeStyle='rgba(148,163,184,.07)';ctx.lineWidth=.7*dpr;
+    ctx.strokeStyle=gridCol;ctx.lineWidth=.7*dpr;
     ctx.beginPath();ctx.moveTo(x,PT);ctx.lineTo(x,PT+ch);ctx.stroke();
   }
 
-  // Smooth gradient area fill (anchored to baseline for volume, to ATMOS line for pressure!)
+  // Flat archival area wash (anchored to baseline for volume, to ATMOS line for pressure!)
   if(visible.length>1){
     const fillBaseY = unit==='mmHg' ? ry : PT+ch;
-    const g=ctx.createLinearGradient(0,PT,0,PT+ch);
     if(unit==='mmHg'){
       const refFrac = Math.max(0,Math.min(1,(ry-PT)/ch));
-      g.addColorStop(0,'rgba(248,113,113,.30)');
-      g.addColorStop(refFrac,'rgba(248,113,113,.04)');
-      g.addColorStop(refFrac,'rgba(52,211,153,.04)');
-      g.addColorStop(1,'rgba(52,211,153,.28)');
+      const g=ctx.createLinearGradient(0,PT,0,PT+ch);
+      g.addColorStop(0,redFill);
+      g.addColorStop(refFrac,redFill);
+      g.addColorStop(refFrac,blueFill);
+      g.addColorStop(1,blueFill);
+      ctx.fillStyle=g;
     } else {
-      g.addColorStop(0,bgCol1);g.addColorStop(1,bgCol2);
+      ctx.fillStyle=bgCol1;
     }
     ctx.beginPath();
     ctx.moveTo(xOf(visible[0].t),fillBaseY);
     visible.forEach(d=>ctx.lineTo(xOf(d.t),yOf(d.v)));
     ctx.lineTo(xOf(visible[visible.length-1].t),fillBaseY);
-    ctx.closePath();ctx.fillStyle=g;ctx.fill();
+    ctx.closePath();ctx.fill();
   }
 
-  // Luminous glowing curve stroke
+  // Crisp E-Ink curve stroke (no glow)
   ctx.save();
-  ctx.shadowColor=lineCol;
-  ctx.shadowBlur=6*dpr;
-  ctx.beginPath();ctx.strokeStyle=lineCol;ctx.lineWidth=2.2*dpr;ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.beginPath();ctx.strokeStyle=lineCol;ctx.lineWidth=1.9*dpr;ctx.lineJoin='round';ctx.lineCap='round';
   let first=true;
   visible.forEach(d=>{first?ctx.moveTo(xOf(d.t),yOf(d.v)):ctx.lineTo(xOf(d.t),yOf(d.v));first=false;});
   ctx.stroke();
   ctx.restore();
 
-  // Live point halo + pill badge readout
+  // Live point dot + sharp 0px readout badge
   if(visible.length>0){
     const last=visible[visible.length-1];
     const lx=xOf(last.t),ly=yOf(last.v);
-    const halo=ctx.createRadialGradient(lx,ly,0,lx,ly,9*dpr);
-    halo.addColorStop(0,lineCol);halo.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.globalAlpha=0.55;ctx.fillStyle=halo;
-    ctx.beginPath();ctx.arc(lx,ly,9*dpr,0,Math.PI*2);ctx.fill();
-    ctx.globalAlpha=1;
-    ctx.beginPath();ctx.arc(lx,ly,3.4*dpr,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();
-    ctx.beginPath();ctx.arc(lx,ly,2.4*dpr,0,Math.PI*2);ctx.fillStyle=lineCol;ctx.fill();
+    ctx.beginPath();ctx.arc(lx,ly,3.4*dpr,0,Math.PI*2);ctx.fillStyle=plateBg;ctx.fill();
+    ctx.strokeStyle=lineCol;ctx.lineWidth=1.3*dpr;ctx.stroke();
+    ctx.beginPath();ctx.arc(lx,ly,1.8*dpr,0,Math.PI*2);ctx.fillStyle=lineCol;ctx.fill();
 
     const txt=valFmt(last.v);
-    ctx.font=`700 ${8.5*dpr}px "IBM Plex Mono", monospace`;
+    ctx.font=`700 ${8.5*dpr}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
     const tw=ctx.measureText(txt).width;
     const nearRight = lx > PL + cw * 0.78;
     const bx = nearRight ? lx - tw - 14*dpr : lx + 8*dpr;
     const by = Math.max(PT + 3*dpr, Math.min(PT + ch - 16*dpr, ly - 7*dpr));
-    ctx.fillStyle='rgba(15,23,36,0.88)';
-    ctx.strokeStyle=lineCol;ctx.lineWidth=0.9*dpr;
-    ctx.beginPath();ctx.roundRect(bx,by,tw+8*dpr,13*dpr,3*dpr);ctx.fill();ctx.stroke();
+    ctx.fillStyle=plateBg;
+    ctx.strokeStyle=lineCol;ctx.lineWidth=dpr;
+    ctx.fillRect(bx,by,tw+8*dpr,13*dpr);
+    ctx.strokeRect(bx,by,tw+8*dpr,13*dpr);
     ctx.fillStyle=lineCol;ctx.textAlign='left';
     ctx.fillText(txt,bx+4*dpr,by+9.5*dpr);
   }
 
   // Axes
-  ctx.strokeStyle='rgba(186,230,253,.24)';ctx.lineWidth=dpr;
+  ctx.strokeStyle=rule;ctx.lineWidth=dpr;
   ctx.beginPath();ctx.moveTo(PL,PT);ctx.lineTo(PL,PT+ch);ctx.lineTo(PL+cw,PT+ch);ctx.stroke();
 }
 
@@ -1419,6 +1439,9 @@ window.addEventListener('keyup', e => {
   if (k === 'arrowdown' || k === 'i' || k === 'arrowup' || k === 'e') manualEnd();
 });
 requestAnimationFrame(tick);
+new MutationObserver(() => {
+  updateModels();
+}).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 </script>
 </body>
 </html>
