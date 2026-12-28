@@ -326,3 +326,215 @@ test('avatar uploads use verified ownership and are visible across sessions and 
   assert.equal(request('avatar_get','alice').image,'');
   assert.equal(request('avatar_list','bob',{names}).avatars.length,0);
 });
+
+function reportRewardFixture(reportRows, userRows, userFormulas = []) {
+  function makeSheet(name, initialRows, initialFormulas = []) {
+    const rows = initialRows.map(r => Array.from(r));
+    const formulas = initialFormulas.map(r => Array.from(r));
+    let maxCols = Math.max(1, ...rows.map(r => r.length));
+    const sheet = {
+      rows,
+      formulas,
+      getName: () => name,
+      getLastRow: () => rows.length,
+      getLastColumn: () => Math.max(0, ...rows.map(r => r.length)),
+      getMaxRows: () => 1000,
+      getMaxColumns: () => maxCols,
+      insertColumnsAfter: (_after, count) => { maxCols += count; },
+      appendRow: (row) => { rows.push(Array.from(row)); },
+      getDataRange: () => ({ getValues: () => rows.map(r => r.slice(0, Math.max(1, ...rows.map(x => x.length)))) }),
+      getRange: (r, c, h = 1, w = 1) => ({
+        getValue: () => rows[r - 1]?.[c - 1] ?? '',
+        getValues: () => Array.from({ length: h }, (_, i) =>
+          Array.from({ length: w }, (_, j) => rows[r - 1 + i]?.[c - 1 + j] ?? '')
+        ),
+        getFormulas: () => Array.from({ length: h }, (_, i) =>
+          Array.from({ length: w }, (_, j) => formulas[r - 1 + i]?.[c - 1 + j] ?? '')
+        ),
+        isBlank: () => {
+          for (let i = 0; i < h; i++) {
+            for (let j = 0; j < w; j++) {
+              const v = rows[r - 1 + i]?.[c - 1 + j];
+              if (v !== '' && v != null) return false;
+            }
+          }
+          return true;
+        },
+        setValue: (value) => {
+          if (!rows[r - 1]) rows[r - 1] = [];
+          rows[r - 1][c - 1] = value;
+          maxCols = Math.max(maxCols, c);
+        },
+        setValues: (values) => {
+          values.forEach((vals, i) => {
+            if (!rows[r - 1 + i]) rows[r - 1 + i] = [];
+            vals.forEach((v, j) => {
+              if (typeof v === 'string' && v.startsWith('=')) {
+                if (!formulas[r - 1 + i]) formulas[r - 1 + i] = [];
+                formulas[r - 1 + i][c - 1 + j] = v;
+              }
+              rows[r - 1 + i][c - 1 + j] = v;
+              maxCols = Math.max(maxCols, c + j);
+            });
+          });
+        }
+      })
+    };
+    return sheet;
+  }
+
+  const reports = makeSheet('QuestionReports', reportRows);
+  const users = makeSheet('Users', userRows, userFormulas);
+  const sheets = new Map([['QuestionReports', reports], ['Users', users]]);
+  const doc = { getSheetByName: name => sheets.get(name) || null };
+  let lockCalls = 0;
+  let flushes = 0;
+  const ctx = vm.createContext({
+    Date,
+    console: { error() {}, warn() {} },
+    jsonOut: x => x,
+    roomStarter: ['pet-bed'],
+    studyOwnerKey_: u => 'u_' + u.sub,
+    canonicalKey_: s => String(s || '').replace(/^[456][A-Z]\d+\s*/i, '').trim().toLowerCase(),
+    LockService: { getScriptLock: () => ({ tryLock: () => { lockCalls++; return true; }, releaseLock() {} }) },
+    SpreadsheetApp: { flush: () => { flushes++; } },
+    Utilities: {
+      formatDate: (d, _tz, fmt) => {
+        const iso = new Date(+d + 8 * 3600000).toISOString();
+        return fmt === 'yyyyMM' ? iso.slice(0, 7).replace('-', '') : iso.slice(0, 10);
+      }
+    }
+  });
+  vm.runInContext(read('src/answer-rules.js') + '\n' + read('backend/AnswerLog.gs') + '\n' + read('backend/PetRoom.gs'), ctx);
+  return { doc, reports, users, ctx, lockCalls: () => lockCalls, flushes: () => flushes };
+}
+
+test('claimQuestionReportRewards_ migrates 13-col QuestionReports, pays resolved_valid backlog, and preserves formulas', () => {
+  const legacyHeaders = 'reportId reportedAt questionId category reason comment accountKey classGroup mode selectedIndex status handledAt resolution'.split(' ');
+  const alice = { name: '4A01 Alice', sub: 'alice-sub' };
+  const bob = { name: '4A02 Bob', sub: 'bob-sub' };
+  const rRow = (id, owner, status) => [id, '2026-12-20T00:00:00.000Z', 'q_' + id, 'Ch.2', '其他', '', owner, 'F.4', 'practice', 0, status, '2026-12-21T00:00:00.000Z', 'fixed'];
+  const reportRows = [
+    legacyHeaders,
+    rRow('rep-alice-valid-001', 'u_alice-sub', 'resolved_valid'),
+    rRow('rep-alice-open-0001', 'u_alice-sub', 'open'),
+    rRow('rep-alice-invalid-1', 'u_alice-sub', 'resolved_invalid'),
+    rRow('rep-alice-valid-002', 'u_alice-sub', 'resolved_valid'),
+    rRow('rep-bob-valid-00001', 'u_bob-sub', 'resolved_valid')
+  ];
+  const userRows = [
+    ['Name', 'Total', 'Last', 'Streak', 'Coins', 'Shields', 'DoubleXP', 'Skip', 'Cum', 'PetRoomV1'],
+    ['4A01 Alice', 10, '2026-12-20', 2, 50, 1, 0, 0, 8, ''],
+    ['4A99 Corrupt', 1, '2026-12-20', 1, 0, 0, 0, 0, 0, '{bad-json']
+  ];
+  const userFormulas = [[], ['', '', '', '', '', '=SUM(1,0)', '=A2&""', '', '', '']];
+  const { doc, reports, users, ctx, lockCalls, flushes } = reportRewardFixture(reportRows, userRows, userFormulas);
+
+  const res = ctx.claimQuestionReportRewards_(doc, users, alice);
+  assert.deepEqual(
+    { count: res.count, coins: res.coins, reportIds: Array.from(res.reportIds) },
+    { count: 2, coins: 200, reportIds: ['rep-alice-valid-001', 'rep-alice-valid-002'] }
+  );
+  assert.equal(lockCalls(), 1);
+  assert.equal(flushes(), 2);
+  assert.equal(reports.rows[0][13], 'rewardPaidAt');
+  assert.ok(Date.parse(reports.rows[1][13]) > 0);
+  assert.equal(reports.rows[2][13] ?? '', '');
+  assert.equal(reports.rows[3][13] ?? '', '');
+  assert.ok(Date.parse(reports.rows[4][13]) > 0);
+  assert.equal(reports.rows[5][13] ?? '', '');
+
+  assert.equal(users.rows[1][4], 250);
+  assert.equal(users.rows[1][5], '=SUM(1,0)');
+  assert.equal(users.rows[1][6], '=A2&""');
+  assert.equal(users.rows[1][8], 8);
+  const state = JSON.parse(users.rows[1][9]);
+  assert.equal(state.subject, 'alice-sub');
+  assert.deepEqual(state.reportRewardIds, ['rep-alice-valid-001', 'rep-alice-valid-002']);
+
+  // Bob's row remains untouched until Bob syncs.
+  assert.equal(reports.rows[5][13] ?? '', '');
+  assert.equal(users.rows.length, 3);
+  const bobRes = ctx.claimQuestionReportRewards_(doc, users, bob);
+  assert.equal(bobRes.coins, 100);
+  assert.equal(users.rows.length, 4);
+  assert.equal(users.rows[3][0], '4A02 Bob');
+  assert.equal(users.rows[3][4], 100);
+  assert.ok(Date.parse(reports.rows[5][13]) > 0);
+});
+
+test('claimQuestionReportRewards_ is idempotent by reportId, skips lock when clean, backfills rewardPaidAt, and PetRoom hides receipt IDs', () => {
+  const headers = 'reportId reportedAt questionId category reason comment accountKey classGroup mode selectedIndex status handledAt resolution rewardPaidAt'.split(' ');
+  const alice = { name: '4A01 Alice', sub: 'alice-sub' };
+  const row = (id, paid = '') => [id, '2026-12-20T00:00:00.000Z', 'q_' + id, 'Ch.2', '其他', '', 'u_alice-sub', 'F.4', 'practice', 0, 'resolved_valid', '2026-12-21T00:00:00.000Z', 'fixed', paid];
+  const { doc, reports, users, ctx, lockCalls } = reportRewardFixture(
+    [
+      headers,
+      row('rep-dup-0000000001'),
+      row('rep-dup-0000000001')
+    ],
+    [
+      ['Name', 'Total', 'Last', 'Streak', 'Coins', 'Shields', 'DoubleXP', 'Skip', 'Cum', 'PetRoomV1'],
+      ['4A01 Alice', 10, '2026-12-20', 2, 20, 0, 0, 0, 5, JSON.stringify({
+        subject: 'alice-sub', version: 3, loginDay: 20810, food: 0, selected: 0,
+        day: 1, bonds: [0], owned: ['mochi'], fed: false, fedPets: [], interactions: [],
+        surprise: null, surpriseUsed: false, roomOwned: ['pet-bed'], reportRewardIds: []
+      })]
+    ]
+  );
+
+  // Duplicate reportId across two rows credits 100 only once and stamps both rows.
+  const first = ctx.claimQuestionReportRewards_(doc, users, alice);
+  assert.deepEqual(
+    { count: first.count, coins: first.coins, reportIds: Array.from(first.reportIds) },
+    { count: 1, coins: 100, reportIds: ['rep-dup-0000000001'] }
+  );
+  assert.equal(users.rows[1][4], 120);
+  assert.ok(Date.parse(reports.rows[1][13]) > 0);
+  assert.ok(Date.parse(reports.rows[2][13]) > 0);
+
+  // Second call returns null without acquiring the script lock.
+  const beforeLock = lockCalls();
+  assert.equal(ctx.claimQuestionReportRewards_(doc, users, alice), null);
+  assert.equal(lockCalls(), beforeLock);
+  assert.equal(users.rows[1][4], 120);
+
+  // Clearing rewardPaidAt (simulating crash after wallet write) backfills timestamp without double paying.
+  reports.rows[1][13] = '';
+  const recovered = ctx.claimQuestionReportRewards_(doc, users, alice);
+  assert.equal(recovered, null);
+  assert.equal(users.rows[1][4], 120);
+  assert.ok(Date.parse(reports.rows[1][13]) > 0);
+
+  // PetRoom response must strip internal reportRewardIds.
+  const petRes = ctx.handlePetRoom_(users, { authUser: alice, command: 'get' }, null);
+  assert.equal(petRes.result, 'success');
+  assert.equal('reportRewardIds' in petRes.room, false);
+});
+
+test('app.js shows question report reward toast once per reportId', () => {
+  const app = read('src/app.js');
+  const start = app.indexOf('const shownReportRewardsRef = useRef(new Set());');
+  const end = app.indexOf('}, [leaderboardData, toast]);', start) + '}, [leaderboardData, toast]);'.length;
+  assert.ok(start > 0 && end > start);
+  const snippet = app.slice(start, end);
+  const messages = [];
+  const refs = [];
+  const ctx = vm.createContext({
+    useRef: init => { const r = { current: init }; refs.push(r); return r; },
+    useEffect: fn => fn(),
+    toast: (msg, type, duration) => messages.push({ msg, type, duration }),
+    leaderboardData: null
+  });
+  const runWith = data => {
+    ctx.leaderboardData = data;
+    vm.runInContext(`(function(){ ${snippet.replace('const shownReportRewardsRef = useRef(new Set());', 'if(!globalThis._shownRef) globalThis._shownRef = useRef(new Set()); const shownReportRewardsRef = globalThis._shownRef;')} })()`, ctx);
+  };
+  runWith({ reportReward: { count: 1, coins: 100, reportIds: ['r1'] } });
+  runWith({ reportReward: { count: 1, coins: 100, reportIds: ['r1'] } });
+  runWith({ reportReward: { count: 2, coins: 200, reportIds: ['r2', 'r3'] } });
+  assert.deepEqual(messages.map(m => m.msg), [
+    '多謝你回報，題目已修正，獎勵 100 金幣',
+    '多謝你回報，題目已修正，獎勵 200 金幣（2 條回報）'
+  ]);
+});

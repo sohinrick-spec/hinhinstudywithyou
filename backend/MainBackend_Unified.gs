@@ -1429,6 +1429,14 @@ function getHomeData_(userParam, canViewClassData, payload, doc) {
   const userKey = canonicalKey_(userParam);
   const dataSheet = doc.getSheetByName('Data');
   const userSheet = doc.getSheetByName('Users');
+  let reportReward = null;
+  if (payload.authUser?.sub) {
+    try {
+      reportReward = claimQuestionReportRewards_(doc, userSheet, payload.authUser);
+    } catch (err) {
+      console.warn('Question report reward payout failed:', err && err.message ? err.message : err);
+    }
+  }
   const wrongBookSheet = getWrongBookSheet(doc);
   const assignmentSheet = getAssignmentSheet(doc);
   const submissionSheet = getAssignmentSubmissionSheet(doc);
@@ -1694,7 +1702,7 @@ function getHomeData_(userParam, canViewClassData, payload, doc) {
     }
   }
   const response = {
-    dailyChallenge, dailyRewardPaid,
+    dailyChallenge, dailyRewardPaid, reportReward,
     records: visibleRecords,
     improvement: weeklyImprovement_(filteredRecords, weekStartStr),
     weeklyCorrect: weeklyCorrectFromLogs_(doc, userSheet, userData, filteredRecords, weekStartStr, day),

@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.28.v134",
-  "releaseNote": "將全部 35 個生物模擬器、總覽頁與共用殼層統一為主頁同款 E-Ink 暖紙雕版線描風格（0px 直角、1px 框線、零陰影、深淺色覆寫、6 個 Three.js 3D 模型改為 3 階 MeshToonMaterial＋墨線輪廓），同時保留食物測試試劑色、紅藍邊界色盲測試、顯微鏡染色及 33 張 VR 實景圖。"
+  "version": "2026.12.28.v135",
+  "releaseNote": "實作學生題目回報派獎：QuestionReports 新增 rewardPaidAt 欄，學生下次登入／同步時自動檢查未派獎嘅 resolved_valid 回報，每條派 100 金幣入錢包並以 reportId 防重複派，前端彈出獎勵提示。"
 }

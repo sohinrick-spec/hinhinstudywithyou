@@ -562,7 +562,7 @@ function handlePetRoom_(sheet, payload, pool, learningKind, campaignClaim) {
     SpreadsheetApp.flush();
   }
 
-  const { subject, loginDay, campaignPaidDay, campaignReplays, campaignConsolation, campaignReceipts, arenaRewards, arenaSettlements, arenaBondEarned, bossPaidDay, planSubmissionId, bond100Rewarded: _b100, challenge, lastQuestionId, ...room } = state;
+  const { subject, loginDay, campaignPaidDay, campaignReplays, campaignConsolation, campaignReceipts, arenaRewards, arenaSettlements, arenaBondEarned, bossPaidDay, planSubmissionId, reportRewardIds, bond100Rewarded: _b100, challenge, lastQuestionId, ...room } = state;
   const question = challenge ? { id: challenge.id, prompt: challenge.prompt, image: challenge.image, options: challenge.options } : null;
   const dailyReward = learningKind === 'daily'
     ? payload.submissionId && planSubmissionId === payload.submissionId ? 'paid' : 'already-paid'

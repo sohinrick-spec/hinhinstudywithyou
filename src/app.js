@@ -342,6 +342,22 @@ const [mySkipCards, setMySkipCards] = useState(0);
     }
   }, [userName, leaderboardData]);
 
+  const shownReportRewardsRef = useRef(new Set());
+  useEffect(() => {
+    const reward = leaderboardData?.reportReward;
+    if (!reward || !(reward.coins > 0)) return;
+    const ids = Array.isArray(reward.reportIds) ? reward.reportIds.filter(Boolean) : [];
+    const unseen = ids.length ? ids.filter(id => !shownReportRewardsRef.current.has(id)) : [];
+    if (ids.length && !unseen.length) return;
+    unseen.forEach(id => shownReportRewardsRef.current.add(id));
+    const count = unseen.length || Number(reward.count) || 1;
+    const coins = count === Number(reward.count) ? Number(reward.coins) : count * 100;
+    const msg = count === 1
+      ? '多謝你回報，題目已修正，獎勵 100 金幣'
+      : `多謝你回報，題目已修正，獎勵 ${coins} 金幣（${count} 條回報）`;
+    toast(msg, 'success', 6000);
+  }, [leaderboardData, toast]);
+
   useEffect(() => {
     if (!isWrongBookMode) return;
     const q = questions[currentIndex];
