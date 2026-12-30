@@ -291,7 +291,7 @@ function HomePulse({userName,title,records,learning,openBoss,openTitles,openCale
   </section>;
 }
 
-function StartScreen({ questionById, campaignCard, addMerits, dailyCard, petChallenge, learning, decorate, onMap, openGuide,
+function StartScreen({ questionById, campaignCard, villageEntry, studySets, addMerits, dailyCard, petChallenge, learning, decorate, onMap, openGuide,
   onStart, onQuickStart, onShowFlashcards, lastSavedScopeLabel = '',
   leaderboardData, userName, setUserName,
   isGuest, setIsGuest, onShowShop, onShowLeaderboard,
@@ -476,6 +476,7 @@ function StartScreen({ questionById, campaignCard, addMerits, dailyCard, petChal
             <span>{mcqStartBtnText}</span>
             {canStartMcq && <i className="fas fa-arrow-right"></i>}
           </button>
+          {studySets}
         </div>
       )}
 
@@ -670,7 +671,7 @@ function StartScreen({ questionById, campaignCard, addMerits, dailyCard, petChal
                   <strong>{wrongBookCount} 題</strong><StudyIcon name="right"/>
                 </button>
               )}
-
+              {villageEntry}
             </section>
             {pet && !learning.draft && !myAssignments?.pending?.length && !isProfileError && (
               <button type="button" className="home-room" aria-label="查看寵物成長" onClick={()=>setPane('pet')}>

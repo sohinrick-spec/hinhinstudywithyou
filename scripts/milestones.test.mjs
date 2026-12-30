@@ -74,7 +74,7 @@ test('raid thresholds, Sunday crown, review options, rank title and seven monste
   assert.match(journal,/病原體黑名單常客/);
   const html=render(ctx.RaidReview,{...raidTools,format:s=>s,mistakes:[{id:'a',choice:0,answer:2}],
     questions:new Map([['a',{question:'Test',options:['A1','','C3'],explanation:'Explanation'}]])});
-  assert.match(html,/A × 你揀咗/);
+  assert.match(html,/A × 你的選擇/);
   assert.match(html,/C ✓ 正解/);
   assert.match(html,/Explanation/);
   const art=new Set();

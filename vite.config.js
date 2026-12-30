@@ -20,6 +20,7 @@ const CORE_MODULES = [
   'src/screens-home.js',
   'src/screens-practice.js',
   'src/screens-result.js',
+  'src/mistbud-sync.js', 'src/mistbud.js',
   'src/app.js'
 ];
 
@@ -72,13 +73,14 @@ const STATIC_COPY_PATHS = [
   'src/ui-theme.js',
   'src/avatar-display.js',
   'apps/simulation',
-  'apps/lesson-reflection',
+  // The Apps Script and setup notes in this directory are not web assets.
+  'apps/lesson-reflection/index.html',
   'version.json',
   'manifest.webmanifest',
   'sw.js'
 ];
 
-function hinhinAppPlugin() {
+function hinhinAppPlugin(villagePreview, output) {
   const virtualCoreId = 'virtual:hinhin-app';
   const resolvedCoreId = path.resolve(__dirname, 'src/__hinhin_app_entry__.jsx');
   const watchedCore = new Set(CORE_MODULES.map((rel) => path.resolve(__dirname, rel)));
@@ -141,9 +143,9 @@ function hinhinAppPlugin() {
       }
     },
     closeBundle() {
-      const outDir = path.resolve(__dirname, 'dist');
+      const outDir = path.resolve(__dirname, output);
       if (!fs.existsSync(outDir)) return;
-      for (const rel of STATIC_COPY_PATHS) {
+      for (const rel of [...STATIC_COPY_PATHS,'apps/mistbud']) {
         const src = path.resolve(__dirname, rel);
         if (!fs.existsSync(src)) continue;
         const dest = path.resolve(outDir, rel);
@@ -175,14 +177,21 @@ function hinhinAppPlugin() {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({mode}) => {
+  // The published build always uses the dated school-account gate. Keep the
+  // separate, allowlisted teacher build out of the Pages output.
+  const villagePreview = mode === 'mistbud-preview';
+  const output = villagePreview ? 'dist-mistbud-preview' : 'dist';
+  return {
   base: './',
-  plugins: [hinhinAppPlugin(), react()],
+  plugins: [hinhinAppPlugin(villagePreview, output), react()],
   define: {
+    __MISTBUD_PREVIEW__: JSON.stringify(villagePreview),
+    __MISTBUD_RELEASE__: JSON.stringify(!villagePreview),
     __APP_VERSION__: JSON.stringify(appVersion)
   },
   build: {
-    outDir: 'dist',
+    outDir: output,
     emptyOutDir: true,
     sourcemap: false,
     rollupOptions: {
@@ -202,4 +211,5 @@ export default defineConfig({
       }
     }
   }
+  };
 });

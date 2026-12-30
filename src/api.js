@@ -75,6 +75,7 @@ function rememberSchoolSignIn_(googleCredential) {
       if (getGoogleCredential_() === googleCredential) {
         try {
           localStorage.setItem(APP_SESSION_KEY, JSON.stringify({ token, name: data.name, expiresAt: data.expiresAt }));
+          window.dispatchEvent(new CustomEvent('app-session-ready'));
           return;
         } catch (_) { /* Use the current Google credential if storage is unavailable. */ }
       }

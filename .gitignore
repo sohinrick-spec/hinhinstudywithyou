@@ -1,4 +1,5 @@
 node_modules/
 dist/
+dist-mistbud-preview/
 .vite/
 .DS_Store

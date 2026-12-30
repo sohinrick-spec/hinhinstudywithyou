@@ -204,6 +204,17 @@ function doPost(e) {
       return handleEvaluateLongAnswer(payload);
     }
 
+    if (action === 'mistbud_access' || action === 'mistbud_progress' || action === 'mistbud_status') {
+      const release = payload.villageRelease === true;
+      const checked = {};
+      const gate = release ? mistbudGate_(verifiedUser,checked) : null;
+      if (release ? gate.state !== 'open' : !mistbudPreviewAllowed_(verifiedUser)) {
+        return jsonOut({result:'error',restricted:true,...(release ? {gate} : {}),
+          message:gate?.state==='soon'?'敬請期待':gate?.state==='level'?'需達到 16 級':'此帳戶目前未獲開放霧芽村。'});
+      }
+      if (action === 'mistbud_access') return jsonOut(release?{result:'success',gate}:{result:'success',preview:true});
+      return action === 'mistbud_status' ? mistbudStatus_(verifiedUser,checked) : studyProgress_(verifiedUser,payload);
+    }
     if (action === 'study_progress') return studyProgress_(verifiedUser, payload);
     // Opening the spreadsheet does not need to block other writers.
     const sessionOnly = action === 'create_app_session' || action === 'revoke_app_session';
@@ -2165,6 +2176,73 @@ function studyOwnerKey_(user) {
   );
 }
 
+// The private teacher build and scheduled student release are independent.
+function mistbudPreviewAllowed_(user) {
+  if (!user?.isTeacher || !user.sub || !user.email) return false;
+  try {
+    const props = PropertiesService.getScriptProperties();
+    if (props.getProperty('MISTBUD_PREVIEW_ENABLED') !== 'true') return false;
+    const list = JSON.parse(props.getProperty('MISTBUD_PREVIEW_TEACHERS') || '[]');
+    return Array.isArray(list) && list.includes(user.email);
+  } catch (_) { return false; }
+}
+
+// Resolve the existing school account without assigning a wallet or writing
+// to Users. For older, unbound rows require a single verified school name.
+function mistbudAccount_(user,doc) {
+  const users=doc.getSheetByName('Users');
+  const n=users && users.getLastRow();
+  if (!n || n<2) return null;
+  const rows=users.getRange(1,1,n,PET_ROOM_COLUMN_).getValues();
+  const col=PET_ROOM_COLUMN_-1;
+  if (rows[0][col] && rows[0][col]!==PET_ROOM_HEADER_) return null;
+  const bound=[], named=[];
+  const name=canonicalKey_(user.name);
+  for (let i=1;i<rows.length;i++) {
+    const row=rows[i];
+    if (row[col] && rows[0][col]===PET_ROOM_HEADER_) {
+      try { if (JSON.parse(row[col])?.subject===user.sub) bound.push(row); } catch (_) {}
+    }
+    if (name && canonicalKey_(row[0])===name) named.push(row);
+  }
+  const row=bound.length===1 ? bound[0] :
+    !bound.length && named.length===1 && !named[0][col] ? named[0] : null;
+  if (!row) return null;
+  const xp=Number(row[1]), coins=Number(row[4]);
+  if (!Number.isSafeInteger(xp) || xp<0) return null;
+  return {xp,wallet:bound.length===1 && Number.isSafeInteger(coins) && coins>=0 ? {xp,coins} : null};
+}
+
+function mistbudGate_(user,checked={}) {
+  const remaining=Date.parse('2027-01-01T00:00:00+08:00')-Date.now();
+  if (remaining>0) return {state:'soon',remaining};
+  try {
+    if (!user?.sub || !user.email || PropertiesService.getScriptProperties().getProperty('MISTBUD_STUDENT_PAUSED')==='true') {
+      return {state:'paused'};
+    }
+    checked.doc=SpreadsheetApp.openById(SHEET_ID);
+    checked.account=mistbudAccount_(user,checked.doc);
+    if (!checked.account) return {state:'unverified'};
+    // Use the ordinary XP curve, without the teacher pet-unlock override.
+    return {state:petRoomLimit_(checked.account.xp)>=16 ? 'open' : 'level'};
+  } catch (_) { return {state:'unverified'}; }
+}
+
+// Read-only. Never issue a ticket, distribute rewards or return other players.
+function mistbudStatus_(user,checked={}) {
+  const doc = checked.doc || SpreadsheetApp.openById(SHEET_ID);
+  const wallet=(checked.account || mistbudAccount_(user,doc))?.wallet || null;
+  const day = bossDay_(Date.now());
+  const players = bossRead_(doc).players.filter(p=>p.day===day);
+  const me = players.find(p=>p.sub===user.sub);
+  const {hp:max,lives,threshold,reward} = BOSS_RULES_;
+  const hp = Math.max(0,max-players.reduce((n,p)=>n+p.damage,0));
+  return jsonOut({result:'success',owner:studyOwnerKey_(user),wallet,boss:{
+    day,hp,max,players:players.length,damage:me?.damage||0,lives:lives-(me?.errors||0),
+    threshold,reward,paid:!!(me && me.damage>=threshold && players.some(p=>p.kill && p.settled))
+  }});
+}
+
 function findExactCell_(sheet, column, key) {
   const count = sheet.getLastRow() - 1;
   return count > 0 && sheet.getRange(2, column, count, 1).createTextFinder(key)
@@ -2176,33 +2254,67 @@ function findExactCell_(sheet, column, key) {
 function studyProgress_(user, payload) {
   if (!user.sub) return jsonOut({result:'error', authRequired:true});
   const key = studyOwnerKey_(user);
+  const village = payload.action === 'mistbud_progress';
+  const table = village ? 'MistbudProgress' : 'StudyProgress';
+  const gate = !village && payload.villageRelease === true ? mistbudGate_(user) : null;
+  const preview = !village && (gate ? gate.state==='open' : payload.previewStudy === true && mistbudPreviewAllowed_(user));
+  const ok = data => jsonOut({result:'success',...(gate?{gate}:{}),...(village||preview?{owner:key}:{}),...data});
+  if (preview && payload.snapshot?.siteWork && payload.snapshot.siteWork.owner !== key) {
+    return jsonOut({result:'error',authRequired:true});
+  }
+  if (village && payload.snapshot != null) {
+    if (payload.owner !== key) return jsonOut({result:'error', authRequired:true});
+    const s = payload.snapshot;
+    if (!Number.isSafeInteger(payload.revision) || payload.revision < 0 ||
+        !s || s.edition !== 11 || s.sample != null || !Number.isInteger(s.pet) || s.pet < 0 || s.pet > 3 ||
+        !Number.isInteger(s.step) || s.step < 0 || s.step > 3 || !Array.isArray(s.found) ||
+        !Array.isArray(s.bond) || s.bond.length !== 4 || typeof s.adventure?.stage !== 'string' ||
+        !s.growth || !s.errands || !s.finale || !s.cellStudy || !s.finalStudy) {
+      return jsonOut({result:'error', message:'霧芽村存檔格式不符，請保留本機進度。'});
+    }
+  }
   const doc = SpreadsheetApp.openById(SHEET_ID);
   const lock = payload.snapshot ? LockService.getScriptLock() : null;
-  let encoded;
-  if (lock) {
-    const json = JSON.stringify(payload.snapshot);
-    if (json.length > 220000) return jsonOut({result:'error', message:'進度資料過大'});
-    encoded = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(json, 'application/json')).getBytes());
-    if (encoded.length > 48000) return jsonOut({result:'error', message:'進度資料過大'});
-    if (!lock.tryLock(2500)) return jsonOut({result:'error', retryable:true});
-  }
+  const encode = data => {
+    const json = JSON.stringify(data);
+    if (json.length > 220000) return null;
+    const bytes = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(json, 'application/json')).getBytes());
+    return bytes.length > 48000 ? null : bytes;
+  };
+  const tooLarge = () => jsonOut({result:'error', message:'進度資料過大'});
+  const incoming = payload.snapshot;
+  if (!village && !preview && incoming) delete incoming.siteWork;
+  let encoded = lock && encode(incoming);
+  if (lock && !encoded) return tooLarge();
+  if (lock && !lock.tryLock(2500)) return jsonOut({result:'error', retryable:true});
   try {
-    let sheet = doc.getSheetByName('StudyProgress');
+    let sheet = doc.getSheetByName(table);
     if (!sheet && lock) {
-      sheet = doc.insertSheet('StudyProgress');
+      sheet = doc.insertSheet(table);
       sheet.appendRow(['AccountKey','Revision','Snapshot']);
     }
     const cell = sheet && findExactCell_(sheet, 1, key);
     const [revision, value] = cell ? sheet.getRange(cell.getRow(), 2, 1, 2).getValues()[0] : [0, null];
+    const stored = () => value ? JSON.parse(Utilities.ungzip(Utilities.newBlob(
+      Utilities.base64Decode(value), 'application/x-gzip')).getDataAsString('UTF-8')) : {};
     if (!lock || payload.revision !== revision) {
-      const snapshot = value ? JSON.parse(Utilities.ungzip(Utilities.newBlob(
-        Utilities.base64Decode(value), 'application/x-gzip')).getDataAsString('UTF-8')) : {};
-      return jsonOut({result:'success', revision, snapshot});
+      const snapshot = stored();
+      if (!village && (!preview || snapshot.siteWork?.owner !== key)) delete snapshot.siteWork;
+      return ok({revision, snapshot});
+    }
+    // Public and older clients have no village ledger. Preserve the verified
+    // account's copy inside the same revision check, even during a shutdown.
+    if (!village && value && !incoming.siteWork) {
+      const previous = stored().siteWork;
+      if (previous && previous.owner === key) {
+        encoded = encode({...incoming, siteWork:previous});
+        if (!encoded) return tooLarge();
+      }
     }
     sheet.getRange(cell ? cell.getRow() : sheet.getLastRow()+1, 1, 1, 3)
       .setValues([[key, revision+1, encoded]]);
     SpreadsheetApp.flush();
-    return jsonOut({result:'success', revision:revision+1});
+    return ok({revision:revision+1});
   } finally {
     if (lock) lock.releaseLock();
   }

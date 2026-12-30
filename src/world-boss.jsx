@@ -49,21 +49,21 @@ function RaidStats({board,display,titles}) {
 
 function monsterNote(type) {
   return ({
-    噬菌體:'噬菌體以細菌為宿主。',桿菌:'桿菌嘅細胞呈棒狀。',螺旋菌:'螺旋菌有螺旋形嘅細胞。',弧菌:'弧菌嘅外形似逗號。',
-    球菌團:'球菌可聚集成葡萄串狀。',鏈球菌:'鏈球菌分裂後可連成鏈狀。',細菌:'細菌冇由核膜包圍嘅細胞核。',
-    真菌:'真菌細胞壁含幾丁質。',黴菌:'黴菌嘅菌絲可組成菌絲體。',寄生真菌:'寄生真菌從宿主吸收養分。',
+    噬菌體:'噬菌體以細菌為宿主。',桿菌:'桿菌的細胞呈棒狀。',螺旋菌:'螺旋菌有螺旋形的細胞。',弧菌:'弧菌的外形似逗號。',
+    球菌團:'球菌可聚集成葡萄串狀。',鏈球菌:'鏈球菌分裂後可連成鏈狀。',細菌:'細菌沒有由核膜包圍的細胞核。',
+    真菌:'真菌細胞壁含幾丁質。',黴菌:'黴菌的菌絲可組成菌絲體。',寄生真菌:'寄生真菌從宿主吸收養分。',
     酵母菌:'酵母菌可用出芽方式繁殖。',孢子:'部分真菌透過孢子散播。',寄生蟲:'寄生蟲依靠宿主獲取養分。',
     瘧原蟲:'瘧原蟲可經雌性按蚊傳播。',原生生物:'變形蟲用偽足攝取食物。',包膜病毒:'病毒包膜含有脂質。'
-  })[type] || '病毒要依靠活嘅宿主細胞先可以複製。';
+  })[type] || '病毒必須利用活的宿主細胞才能複製。';
 }
 const fieldNotes=[
-  ['噬菌體','噬菌體係感染細菌嘅病毒。圖中像腳嘅部分，靈感來自部分噬菌體用嚟附着喺細菌表面嘅尾絲。'],
-  ['病毒與細胞','病毒冇完整細胞結構，需要利用宿主細胞先可以複製。睇落圓碌碌，唔代表佢係一粒細胞。'],
-  ['真菌','真菌有細胞核，屬於真核生物。好多真菌由菌絲組成，亦有酵母等單細胞例子。'],
-  ['寄生關係','寄生生物從宿主取得養分，宿主會受損。寄生係生活方式，唔係一個分類群。'],
+  ['噬菌體','噬菌體是感染細菌的病毒。圖中像腳的部分代表某些噬菌體用來附着在細菌表面的尾絲。'],
+  ['病毒與細胞','病毒沒有細胞結構，需要利用宿主細胞才能複製。單憑圓形的外觀，無法判斷它是否細胞。'],
+  ['真菌','真菌有細胞核，屬於真核生物。許多真菌由菌絲組成，也有單細胞真菌，例如酵母菌。'],
+  ['寄生關係','寄生生物從宿主取得養分，宿主會受損。寄生是一種生活方式。寄生生物可以屬於不同的分類群。'],
   ['單細胞真核生物','草履蟲只有一個細胞，靠纖毛移動。並非所有原生生物都會令人患病。'],
-  ['螺旋形細菌','有啲細菌呈螺旋形。細菌冇由核膜包圍嘅細胞核，真菌就有。'],
-  ['免疫記憶','再次遇到相同抗原時，記憶細胞可以令特異性免疫反應更快。呢隻多眼怪就純屬虛構。']
+  ['螺旋形細菌','部分細菌呈螺旋形。真菌具有由核膜包圍的細胞核，細菌則沒有。'],
+  ['免疫記憶','再次遇到相同抗原時，記憶細胞可以令特異性免疫反應更快。圖中的多眼怪是虛構角色。']
 ];
 const specialDay=day=>(day+4)%7===0;
 const preloadedRaidImages=new Map();
@@ -137,7 +137,7 @@ function RaidReview({Feedback,Report,mistakes,questions,format,openImage}) {
         {Array.from({length:8},(_,idx)=>{
           const text=item.options?.[idx] || item['opt_'+idx], image=item['opt_'+idx+'_img'];
           if (!text && !image) return null;
-          return <div key={idx}><b>{String.fromCharCode(65+idx)} {idx===answer?'✓ 正解':idx===choice?'× 你揀咗':''} </b>
+          return <div key={idx}><b>{String.fromCharCode(65+idx)} {idx===answer?'✓ 正解':idx===choice?'× 你的選擇':''} </b>
             {format(text || '')}{picture(image,'選項圖',id+':opt:'+idx+':'+image)}</div>;
         })}
         <Feedback question={item} index={choice}/>
@@ -169,7 +169,7 @@ function RaidJournal({collection,board,display,journal,titles}) {
       {journal?.history?.length ? journal.history.map(h=>
         <div key={h.day}><BossArt day={h.day} form={formOfDay(h.day)} special={specialDay(h.day)} still/>
           <span>{new Date(h.day*86400000).toISOString().slice(0,10)} · {dailyMonster(h.day)[0]}
-            <small>{h.players} 人 · {h.hp?'餘 '+h.hp+' HP':'已擊敗'} · 你造成 {h.damage} 傷害</small></span></div>) : <p>首場討伐結束後會喺呢度顯示。</p>}
+            <small>{h.players} 人 · {h.hp?'餘 '+h.hp+' HP':'已擊敗'} · 你造成 {h.damage} 傷害</small></span></div>) : <p>首場討伐結束後，紀錄會在這裏顯示。</p>}
     </div> : <div className="raid-guide">
       <b>已收集 {forms.length} / 100</b>
       <small>闖關過關，或者造成至少 1 點傷害並擊敗 BOSS，即可收集。每逢星期日有星冕形態。造型屬幻想創作。</small>
@@ -307,9 +307,9 @@ export function WorldBoss({Report,Feedback,logAnswer,flush,collection,ready,acce
   const reset=Math.max(0,Math.ceil((board.reset-now)/60000));
   const won=!board.hp,dead=!board.lives,earned=board.damage>=10;
   const feedback=board.feedback;
-  const reward=won ? board.paid?'500 金幣已入帳':earned?'正在派發 500 金幣':'傷害未滿 10 點，今次未獲獎勵'
+  const reward=won ? board.paid?'500 金幣已入帳':earned?'正在派發 500 金幣':'傷害未滿 10 點，本次未獲獎勵'
     : earned?'已達標，擊敗 BOSS 後自動獲得 500 金幣'
-    : dead?'傷害未滿 10 點，今次未獲獎勵':'再答對 '+(10-board.damage)+' 題，討伐成功可得 500 金幣';
+    : dead?'傷害未滿 10 點，本次未獲獎勵':'再答對 '+(10-board.damage)+' 題，討伐成功可得 500 金幣';
   return <section className={'raid'+(q?' answering':'')} aria-label="每日世界 BOSS">
     <div className="raid-reset"><b>全校協力</b><span>香港時間 05:00 刷新 · 餘 {Math.floor(reset/60)} 小時 {reset%60} 分</span></div>
     <RaidField board={board} pet={pet} effect={effect}/>
@@ -320,7 +320,7 @@ export function WorldBoss({Report,Feedback,logAnswer,flush,collection,ready,acce
     <div className="raid-body">
       <div className="raid-play">
         {q ? <React.Fragment key={q.token}>
-          {feedback?.correct && <span className="sr-only" role="status">答啱！BOSS 扣 1 HP，已進入下一題。</span>}
+          {feedback?.correct && <span className="sr-only" role="status">答對！BOSS 扣 1 HP，已進入下一題。</span>}
           <div className="raid-question-top"><b>第 {board.turns+1} 題 · {q.fromBook?'錯題重溫':q.fromScope?'已學課題':'隨機練習'}</b>
             <strong className={remain<11?'urgent':''} role="timer">{remain} 秒</strong></div>
           <div className="raid-clock"><span style={{width:remain/60*100+'%'}}/></div>
@@ -331,22 +331,22 @@ export function WorldBoss({Report,Feedback,logAnswer,flush,collection,ready,acce
               disabled={pending||expired||refreshDay} onClick={()=>{setPicked(o.index);request('answer',o.index)}}>
               <b>{String.fromCharCode(i+65)}</b><span>{format(o.text)}{o.image && <RaidImage key={q.token+':'+o.index+':'+o.image} src={o.image} alt={'選項 '+String.fromCharCode(i+65)}/>}</span>
             </button>)}</div>
-          <small role="status">{expired?'時間到，正在同步結果…':pending&&picked!=null?'已提交 '+String.fromCharCode(65+q.options.findIndex(o=>o.index===picked))+'，判定中…':'答啱自動下一題，答錯或超時扣 1 HP。離開後繼續倒數。'}</small>
+          <small role="status">{expired?'時間到，正在同步結果…':pending&&picked!=null?'已提交 '+String.fromCharCode(65+q.options.findIndex(o=>o.index===picked))+'，判定中…':'答對後自動進入下一題，答錯或超時扣 1 HP。離開後繼續倒數。'}</small>
           <Report question={q} mode="world_boss"/>
         </React.Fragment> : <>
           <div role="status" className="raid-message">
-            <h2>{won?'全校已擊敗 BOSS！':dead?'今日已耗盡 HP':feedback?feedback.correct?'答啱！BOSS −1 HP':(feedback.timedOut?'時間到':'答錯了')+' · 你 −1 HP':'每日世界 BOSS'}</h2>
+            <h2>{won?'全校已擊敗 BOSS！':dead?'今日已耗盡 HP':feedback?feedback.correct?'答對！BOSS −1 HP':(feedback.timedOut?'時間到':'答錯了')+' · 你 −1 HP':'每日世界 BOSS'}</h2>
             {feedback && !feedback.correct && <p>正確答案　{format(feedback.solution.text)}
               {feedback.solution.image && <button key={(feedback.token||feedback.id||'')+':'+feedback.solution.image} onClick={()=>openImage(feedback.solution.image)}><RaidImage key={(feedback.token||feedback.id||'')+':'+feedback.solution.image} src={feedback.solution.image} alt="正確選項"/></button>}</p>}
             {feedback && !feedback.correct && <Feedback question={questions.get(feedback.id)} index={feedback.choice}/>}
             <p>{reward}</p>
             {feedback && <Report key={feedback.id} question={questions.get(feedback.id)} mode="world_boss" selectedIndex={feedback.choice}/>}
           </div>
-          {won && board.damage>0 && <small>已收集「{dailyMonster(board.day)[0]}」· 打開病原圖鑑睇生物筆記</small>}
+          {won && board.damage>0 && <small>已收集「{dailyMonster(board.day)[0]}」· 打開病原圖鑑查看生物筆記</small>}
           <RaidReview Report={Report} Feedback={Feedback} mistakes={board.mistakes} questions={questions} format={format} openImage={openImage}/>
           {!won && !dead && <button type="button" className="raid-go" disabled={!ready||pending||refreshDay} onClick={()=>request('draw')}>
             {!ready?(accessError || '載入出戰寵物…'):pending?'正在出題…':board.turns?'下一題　→':'開始挑戰　→'}</button>}
-          <p>每題 60 秒，會按老師派發俾你年級嘅課題、你練過嘅課題同錯題簿抽題並穿插重溫錯題；未有紀錄就隨機出題。答啱扣 BOSS 1 HP，答錯或超時扣自己 1 HP。</p>
+          <p>每題限時 60 秒。系統會從教師為本年級指定的課題、已練習的課題及錯題簿抽題，期間會安排重溫錯題。未有紀錄時會隨機抽題。答對時 BOSS 減少 1 HP，答錯或超時則自己減少 1 HP。</p>
           <p>累積答對 10 題，陣亡或離線仍保留資格。刷新前未能擊敗 BOSS 就不派獎。</p>
         </>}
       </div>

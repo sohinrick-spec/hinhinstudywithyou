@@ -23,6 +23,29 @@ vm.runInContext([
 ].join('\n'), context);
 
 const day = 86400000;
+test('Optional daily practice counts completed quiz answers across runs without changing correct totals',()=>{
+  const preview=vm.createContext({__MISTBUD_PREVIEW__:true,Date});
+  vm.runInContext(section('src/learning.js','const REVIEW_DAY','function useDailyLearning'),preview);
+  const today='2026-12-28', at=Date.parse(today+'T00:00:00+08:00');
+  const row=(event,patch={})=>({event,at,correct:false,...patch});
+  const history=[row('early:0',{at:at-1}),row('a:0',{correct:true}),row('a:0',{correct:true}),row('a:1'),
+    row('b:0',{review:true}),row('b:1',{invalid:true}),row('b:2',{skipped:true}),row('b:3',{correct:null}),
+    row('campaign-quiz:0'),row('raid-1-1'),row('not-a-run'),row('late:0',{at:at+day})];
+  const ordinary=context.activityDays({},{},history,today);
+  const ledger=(a,b,events,date=today)=>preview.practiceSiteWork('u',a,b,events,date);
+  const left=ledger(null,null,history);
+  assert.deepEqual([...left.attempts],['a:0','a:1','b:0']);
+  assert.equal(ordinary[today].practiceAttempts,undefined);
+  assert.deepEqual([...ordinary[today].mc],['a:0']);
+  const right=ledger(null,null,[row('b:0'),row('c:0')]);
+  const merged=ledger(left,right,[]);
+  assert.equal(merged.attempts.length,4);
+  const full=ledger(merged,left,Array.from({length:180},(_,i)=>row('d:'+i)));
+  assert.equal(ledger(full,full,[]).attempts.length,10);
+  const next=ledger(full,null,[row('new:0',{at:at+day})],'2026-12-29');
+  assert.deepEqual([...next.attempts],['new:0']);
+});
+
 test('daily mix respects due times, chapter history, duplicates and missing data',()=>{
   const pool = Array.from({length:20},(_,i)=>({id:i,title:'Q'+i,category:i<12?'A':'B',options:['x','y'],correctIndex:0}));
   const book = Object.fromEntries(pool.slice(0,6).map(q=>[q.id,{correctStreak:0}]));
@@ -791,4 +814,46 @@ test('E3 Microbiology works in CONFIG.ELECTIVES, chapterSettings, assignments, w
   assert.equal(byCh.E3.total,8);
   assert.equal(byCh.E3.attempts,1);
   assert.equal(byCh.E3.reliability,'medium');
+});
+
+test('Village weeks use Monday 00:00 Hong Kong time, including year rollover and a delayed Sunday upload',()=>{
+  const count=(a,b,rows,date)=>context.practiceSiteWork('owner',a,b,rows,date);
+  const at=Date.parse('2027-01-04T00:00:00+08:00');
+  const round=(run,time,n=3)=>Array.from({length:n},(_,i)=>({at:time,correct:false,category:'E4',event:run+':'+i}));
+  const sun=round('sunday',at-1);
+  const mon=round('monday',at,2);
+  const before=count(null,null,sun,'2027-01-03');
+  assert.equal(before.week,'2026-12-28');
+  assert.equal(before.weekEvents.length,3);
+  const after=count(before,null,[...sun,...mon,...mon],'2027-01-04');
+  assert.equal(after.week,'2027-01-04');
+  assert.equal(after.weekEvents.length,2);
+  assert.equal(after.sites.press.length,5);
+  assert.equal(after.days.length,2);
+  assert.equal(count(after,before,sun,'2027-01-05').weekEvents.length,2);
+  assert.equal(count(after,before,round('tuesday',at+day,1),'2027-01-05').weekEvents.length,3);
+  assert.equal(count(after,before,mon,'2027-01-11').weekEvents.length,0);
+});
+
+test('Revision desk uses distinct dates, accepts wrong-book review and merges repeated questions from different devices',()=>{
+  const date='2027-02-24',start=Date.parse('2027-02-01T10:00:00+08:00');
+  const row=(n,id,patch={})=>({event:'session-'+n+'-'+id+':0',id,at:start+n*day,correct:true,...patch});
+  const merge=(l,r,rows=[])=>context.practiceSiteWork('owner',l,r,rows,date);
+  const a=merge(null,null,[row(0,'q'),row(0,'q',{event:'same-day:1'}),row(1,'r')]);
+  assert.equal(a.revisitDays.length,0);
+  const b=merge(null,null,[row(2,'q'),row(2,'q',{event:'same-day:2'}),row(4,'s',{review:true,correct:false})]);
+  assert.deepEqual([...b.revisitDays],['2027-02-05']);
+  const both=merge(a,b);
+  assert.deepEqual(merge(b,a),both);
+  assert.deepEqual([...both.revisitDays],['2027-02-03','2027-02-05']);
+  assert.deepEqual(merge(both,both,[row(2,'q')]),both);
+  const again=merge(both,null,[row(6,'q',{invalid:true}),row(7,'q',{skipped:true}),row(8,'q',{event:'campaign-game:1'}),row(9,'q',{event:'raid-test:0'}),row(10,'q')]);
+  assert.equal(again.revisitDays.length,3);
+  const full=merge(again,null,[row(12,'q'),row(14,'r'),row(16,'s'),row(18,'r')]);
+  assert.equal(full.revisitDays.length,6);
+  assert.equal(full.firstPractice,undefined);
+  assert.equal(merge(full,a).revisitDays.length,6);
+  const stranger=context.practiceSiteWork('another',full,b,[],date);
+  for(const key of ['revisitDays','days','weekEvents'])assert.equal(stranger[key].length,0);
+  assert.deepEqual(Object.keys(stranger.firstPractice),[]);
 });

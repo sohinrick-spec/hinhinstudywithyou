@@ -64,6 +64,10 @@ function BiologyFlashcardApp() {
   const [flashcardLaunchConfig, setFlashcardLaunchConfig] = useState({ direction: 'term-to-def', autoStart: false });
   const [userName, setUserName]   = usePersistedUser();
   const [isGuest, setIsGuest]     = useState(false);
+  // Don't initialise village storage or its listeners until the first visit.
+  // Keep the session mounted during a round of platform practice.
+  const [villageOpen, setVillageOpen] = useState(null);
+  useEffect(() => { setVillageOpen(null); }, [userName, isGuest]);
   const [isDark, setIsDark]       = useDarkMode();
 
   /* 🆕 任務功能：當前正在做的任務、查看中的成績單 */
@@ -215,6 +219,8 @@ const [mySkipCards, setMySkipCards] = useState(0);
 
   // 🆕 老師身份自動視為管理員
   const isTeacherUser = useMemo(() => isTeacher(userName), [userName]);
+  const villageRelease = typeof __MISTBUD_RELEASE__ !== 'undefined' && __MISTBUD_RELEASE__;
+  const villagePreview = !isGuest && (villageRelease || (typeof __MISTBUD_PREVIEW__ !== 'undefined' && __MISTBUD_PREVIEW__ && isTeacherUser));
   // 🆕 最終管理員權限 = 老師登入 或 密碼解鎖
   const isAdmin = isAdminUnlocked || isTeacherUser;
 
@@ -401,7 +407,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
 
   const filterPool = useCallback(() => filterPoolFor(settings), [filterPoolFor, settings]);
 
-  const startSession = useCallback((assignment = null, overrideSettings = null, daily = null, challenge = false) => {
+  const startSession = useCallback((assignment = null, overrideSettings = null, daily = null, challenge = false, scopeLabel = '') => {
     if (!questionPool || questionPool.length === 0) {
       return toast("題庫是空的或還在載入！請稍等或檢查網路連線。", "warning", 4000);
     }
@@ -416,7 +422,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
     let count;
 
     dailyRun.current = !!daily && !challenge;
-    customScope.current = challenge ? daily[0].category : daily ? '每日溫習' : null;
+    customScope.current = challenge ? scopeLabel || daily[0].category : daily ? '每日溫習' : null;
     nextStep.current = null;
     if (daily) {
       selected = daily;
@@ -544,13 +550,19 @@ const [mySkipCards, setMySkipCards] = useState(0);
   }, [gameState, userName, questions, results, checkpoint, timerStart, isSpeedrun, activeAssignment,
       settings, study, isWrongBookMode, tabSwitchCount, perQuestionTimesRef]);
 
-  function resumePractice(restart) {
+  async function resumePractice(restart) {
     const d = plan.draft;
     const assignment = d.assignmentId == null ? null : myAssignments.pending.find(a => a.id === d.assignmentId);
     if (d.assignmentId != null && (!assignment || assignment.taskType === 'speedrun')) {
       return toast('請連線確認老師任務仍然有效，已交或已關閉嘅任務無法續做。','warning',4000);
     }
     const lookup = new Map(questionPool.map(q => [getQuestionId(q),q]));
+    if (villagePreview && (d.scope?.startsWith('考點練習 · ') || d.ids.some(id=>studyTransferItems.some(q=>q.id===id)))) {
+      if (!learning.practiceReady || !await canUseStudySets(userName,getAppSession_()?.token)) {
+        return toast('請先確認霧芽村使用資格，練習進度已保留。','warning',3500);
+      }
+      for (const q of studyExtensionRows(lookup,studyTransferItems)) lookup.set(q.id,q);
+    }
     const qs = d.ids.map(id => lookup.get(id) || wrongBook[id]?.question);
     if (!qs.length || qs.some(q => !q)) return toast('題目未齊，請連線更新題庫後再試。','warning',3500);
     const rows = restart ? [] : d.answers.map((a,i) => ({...a, detail:qs[i], mode:d.wrong?'review':assignment?'assignment':d.daily?'daily':'practice',
@@ -1136,6 +1148,9 @@ const [mySkipCards, setMySkipCards] = useState(0);
       ))}
 
       <main className={isEmbeddedApp ? 'hidden' : 'flex-1 w-full flex flex-col items-center justify-start sm:justify-center px-2.5 sm:px-4 py-3 sm:py-5'}>
+      {villagePreview && villageOpen !== null && <VillagePortal key={userName+"-"+isGuest} open={villageOpen} setOpen={setVillageOpen}
+        openRaid={() => setGameState('world-boss')}
+        {...{gameState,learning,questionPool,results,userName,isGuest,startSession,handleRestart,currentRunScore,currentRunSubmittedAt}}/>}
       <LazyChunkErrorBoundary key={gameState} onReset={() => setGameState('start')}>
       <React.Suspense fallback={<LazyScreenFallback />}>
       <AnimatePresence mode="wait">
@@ -1149,6 +1164,8 @@ const [mySkipCards, setMySkipCards] = useState(0);
         {gameState === 'start' && (
           <motion.div key="start" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="w-full flex justify-center">
             <StartScreen questionById={byId}
+              villageEntry={(villageRelease || villagePreview) && <VillageEntry {...{userName,isGuest,toast,learning}} xp={currentUser?.totalQuestions} onEnter={() => setVillageOpen(true)}/>}
+              studySets={villagePreview && <VillageEntry {...{userName,isGuest,toast,learning}} practice={{byId,learning,startSession}}/>}
               learning={learning} decorate={decorate} addMerits={addMerits}
               onMap={()=>setGameState('knowledge')} openGuide={()=>setGameState('guide')}
               petChallenge={plan?.challenge?.length ? <button type="button" className="w-full rounded-xl p-3 bg-amber-100 text-amber-950 text-sm font-bold"

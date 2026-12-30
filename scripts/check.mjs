@@ -31,6 +31,7 @@ const frontendModules = [
   "src/screens-review-shop.js",
   "src/screens-result.js",
   "src/assignment-screens.js",
+  "src/mistbud-sync.js", "src/mistbud.js",
   "src/app.js",
   "apps/flipped-classroom/main.jsx"
 ];
@@ -67,7 +68,7 @@ try {
   "src/avatar-display.js", "src/utils.js", "src/api.js", "src/toast.js", "src/concepts.js", "src/room-catalog.js", "src/room-shop.js", "src/exploration.js", "src/learning.js", "src/answer-rules.js", "src/answer-log.js", "src/submissions.js", "src/hooks.js",
     "src/campaign-rules.js", "src/campaign.js",
     "src/components.js", "src/screens-home.js", "src/screens-practice.js",
-    "src/screens-result.js", "src/app.js"
+    "src/screens-result.js", "src/mistbud-sync.js", "src/mistbud.js", "src/app.js"
   ];
   const coreAst = parseSync(coreFiles.map(f => fs.readFileSync(f, "utf8")).join("\n"), {
     babelrc: false, configFile: false, presets: ["@babel/preset-react"], sourceType: "module"

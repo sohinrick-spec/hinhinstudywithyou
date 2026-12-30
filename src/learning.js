@@ -316,14 +316,208 @@ function freezePlan(pool, book, saved, date, now) {
     weak:mix.weak, confirm:mix.confirm};
 }
 
+// Capped sets preserve milestones when the rolling 150-answer history expires.
+// Only the verified study account owns the sets. The village receives counts.
+function practiceSiteWork(owner, local, remote, history=[], today=hkDay(), tags=typeof mistbudSkills==='undefined'?{}:mistbudSkills) {
+  const graded=[];
+  const codes = {
+    lab:[2,3,11], bakery:[4,5,6,21,'E3'], vines:[9,10,12,20],
+    rest:[7,8,15,16,17,18,'E1'], nursery:[13,14,25], press:[26,27,'E4'],
+    bay:[19,28,29,30,'E2'], wash:[22,23,24]
+  };
+  const sites=Object.keys(codes);
+  const group=new Map(sites.flatMap(site=>codes[site].map(code=>[String(code),site])));
+  const week=practiceWeek(today);
+  const work={owner, today, attempts:[], days:[], sites:{},week,weekEvents:[],revisitDays:[]};
+  const eventKey=id=>typeof id==='string' && /^[^:]{1,100}:\d{1,6}$/.test(id) && !/^(raid|campaign)-/.test(id);
+  const validDate=d=>typeof d==='string' && /^\d{4}-\d\d-\d\d$/.test(d) && d<=today &&
+    Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0,10)===d;
+  // Retain one date per question until the sixth review day. When two
+  // devices both report a first encounter, the later day is a revisit.
+  const firstSeen=new Map();
+  function encounter(id,date) {
+    if (typeof id!=='string' && typeof id!=='number') return;
+    const key=String(id).trim();
+    if (!key || key.length>120) return;
+    const first=firstSeen.get(key);
+    if (first && first!==date) work.revisitDays.push(first>date?first:date);
+    if (!first || date<first) firstSeen.set(key,date);
+  }
+  for (const source of [local,remote]) {
+    if (!source || source.owner!==owner) continue;
+    if (Array.isArray(source.days)) work.days.push(...source.days.filter(validDate));
+    if (source.today===today && Array.isArray(source.attempts)) work.attempts.push(...source.attempts.filter(eventKey));
+    if (source.week===week && Array.isArray(source.weekEvents)) work.weekEvents.push(...source.weekEvents.filter(eventKey));
+    if (Array.isArray(source.revisitDays)) work.revisitDays.push(...source.revisitDays.filter(validDate));
+    for (const [date,ids] of Object.entries(source.firstPractice||{})) {
+      if (validDate(date) && Array.isArray(ids)) for (const id of ids) encounter(id,date);
+    }
+    for (const site of sites) {
+      const ids=source.sites?.[site];
+      if (Array.isArray(ids)) (work.sites[site]??=[]).push(...ids.filter(eventKey));
+    }
+  }
+  for (const h of history) {
+    if (!eventKey(h?.event) || typeof h.correct!=='boolean' || h.invalid || h.skipped ||
+        !Number.isSafeInteger(h.at) || h.at<=0 || h.at>8640000000000000-28800000) continue;
+    const date=new Date(h.at+28800000).toISOString().slice(0,10);
+    if (!validDate(date)) continue;
+    work.days.push(date);
+    if (date===today) work.attempts.push(h.event);
+    if (date>=week) work.weekEvents.push(h.event);
+    if (h.review===true) work.revisitDays.push(date);
+    encounter(h.id,date);
+    const tag=/^(?:Ch\.\s*(\d+)|(E\d+))(?=\s|$)/i.exec(String(h.category||'').trim());
+    const site=tag && group.get((tag[1]||tag[2]).toUpperCase());
+    if (site) {
+      (work.sites[site]??=[]).push(h.event);
+      graded.push([h,site,(tag[1]||tag[2]).toUpperCase(),date]);
+    }
+  }
+  const cap=(ids,n)=>[...new Set(ids)].sort().slice(0,n);
+  work.attempts=cap(work.attempts,10);
+  work.days=cap(work.days,10);
+  work.weekEvents=cap(work.weekEvents,3);
+  work.revisitDays=cap(work.revisitDays,6);
+  if (work.revisitDays.length<6) {
+    work.firstPractice={};
+    for (const [id,date] of [...firstSeen].sort(([a],[b])=>a<b?-1:a>b?1:0)) (work.firstPractice[date]??=[]).push(id);
+  }
+  for (const site of Object.keys(work.sites)) work.sites[site]=cap(work.sites[site],20);
+  work.proof=practiceProof([local,remote].filter(src=>src?.owner===owner).map(src=>src.proof),graded,today,validDate,tags);
+  return work;
+}
+
+// Merge only bounded, independently verifiable facts. Keep actual question
+// keys in StudyProgress. Only counts, milestones and concept summaries leave it.
+function practiceProof(sources, rows, today, validDate, tags) {
+  const day=86400000;
+  const limit=Date.parse(today+'T16:00:00Z');
+  const time=t=>Number.isSafeInteger(t)&&t>0&&t<limit;
+  const proof={coverage:2,wins:{},dates:{},topics:{},schedule:{},leaves:[],repair:[],errors:{},nights:[]};
+  const aliases=typeof mistbudEquivalents==='undefined'?{}:mistbudEquivalents;
+  const distinct=k=>Object.hasOwn(aliases,k)?aliases[k]:k;
+  const known=new Set(Object.values(tags));
+  const successes=new Map();
+  const keyOK=k=>typeof k==='string'&&/^[a-z0-9]{2,24}$/.test(k);
+  const earlier=(a,b)=>a?Math.min(a,b):b;
+  function win(site,key,date,chapter) {
+    if(!keyOK(key)||!validDate(date)||!/^([0-9]{1,2}|E[1-4])$/.test(chapter))return;
+    key=distinct(key);
+    const wins=(proof.wins[site]??={});
+    if(!wins[key]||date<wins[key][0])wins[key]=[date,chapter];
+  }
+  // A separate first and last success preserves the evidence of a later
+  // retrieval when two devices complete the same topic while disconnected.
+  function topic(skill,key,first,last,miss) {
+    if(!keyOK(key)||!known.has(skill))return;
+    key=distinct(key);
+    const record=(proof.topics[skill]??={});
+    const marks=(record[key]??=[0,0,0]);
+    if(time(first))marks[0]=earlier(marks[0],first);
+    if(time(last))marks[1]=Math.max(marks[1],last);
+    if(time(miss))marks[2]=Math.max(marks[2],miss);
+    if(!successes.has(skill))successes.set(skill,new Set());
+    for(const at of [first,last])if(time(at))successes.get(skill).add(at);
+  }
+  function correction(key,wrong,right){
+    if(!keyOK(key))return;
+    key=distinct(key);
+    const pair=(proof.errors[key]??=[0,0]);
+    if(time(wrong))pair[0]=earlier(pair[0],wrong);
+    if(time(right))pair[1]=Math.max(pair[1],right);
+  }
+  for(const source of sources){
+    if(!source)continue;
+    for(const [site,wins] of Object.entries(source.wins||{})){
+      if(!['lab','bakery','vines','rest','nursery','press','bay','wash'].includes(site))continue;
+      for(const [k,pair] of Object.entries(wins||{}))if(Array.isArray(pair))win(site,k,...pair);
+    }
+    for(const [code,dates] of Object.entries(source.dates||{}))if(/^([0-9]{1,2}|E[1-4])$/.test(code)&&Array.isArray(dates))
+      (proof.dates[code]??=[]).push(...dates.filter(validDate));
+    for(const [skill,set] of Object.entries(source.topics||{}))for(const [key,pair] of Object.entries(set||{}))
+      if(Array.isArray(pair))topic(skill,key,...pair);
+    for(const [skill,dates] of Object.entries(source.schedule||{}))if(known.has(skill)&&Array.isArray(dates)){
+      if(!successes.has(skill))successes.set(skill,new Set());
+      for(const at of dates)if(time(at))successes.get(skill).add(at);
+    }
+    for(const name of ['leaves','repair'])if(Array.isArray(source[name]))
+      proof[name].push(...source[name].filter(keyOK).map(distinct));
+    if(Array.isArray(source.nights))proof.nights.push(...source.nights.filter(validDate));
+    for(const [k,pair] of Object.entries(source.errors||{}))if(Array.isArray(pair))correction(k,...pair);
+  }
+  for(const [h,site,code,date] of rows){
+    if(!h.id||!site||!time(h.at))continue;
+    const key=keyOK(h.studyKey)?h.studyKey:practiceKey(String(h.id));
+    const independent=h.correct&&!h.assisted&&!['guess','unsure'].includes(h.confidence);
+    if(independent){
+      win(site,key,date,code);
+      (proof.dates[code]??=[]).push(date);
+    }
+    if(independent&&code==='20')proof.leaves.push(distinct(key));
+    if(!h.correct||independent)correction(key,h.correct?0:h.at,independent?h.at:0);
+    if(Object.hasOwn(tags,h.id))topic(tags[h.id],key,independent?h.at:0,independent?h.at:0,independent?0:h.at);
+  }
+  for(const [site,wins] of Object.entries(proof.wins)){
+    proof.wins[site]=Object.fromEntries(Object.entries(wins).sort(([k,a],[j,b])=>a[0].localeCompare(b[0])||k.localeCompare(j)).slice(0,5));
+  }
+  for(const [code,dates] of Object.entries(proof.dates))proof.dates[code]=[...new Set(dates)].sort().slice(-3);
+  for(const [key,[wrong,right]] of Object.entries(proof.errors)){
+    if(wrong&&right>=wrong+day)proof.repair.push(key);
+  }
+  // Preserve matches for opposite-order delivery, without tracking every
+  // question forever after all three corrections are complete.
+  for(const k of ['repair','leaves'])proof[k]=[...new Set(proof[k])].sort().slice(0,3);
+  proof.errors=proof.repair.length===3?{}:Object.fromEntries(Object.entries(proof.errors)
+    .sort(([ka,a],[kb,b])=>Number(!!b[0])-Number(!!a[0])||Math.max(...b)-Math.max(...a)||ka.localeCompare(kb)).slice(0,90));
+  // An early retry must neither earn another patrol nor postpone the due date.
+  for(const [skill,dates] of successes){
+    const anchors=[];
+    for(const at of [...dates].sort((a,b)=>a-b)){
+      const n=anchors.length;
+      if(n&&at<anchors[n-1]+[0,1,3,7,7][n]*day)continue;
+      if(n)proof.nights.push(new Date(at+28800000).toISOString().slice(0,10));
+      if(n===4)anchors.pop();
+      anchors.push(at);
+    }
+    if(anchors.length)proof.schedule[skill]=anchors;
+  }
+  proof.nights=[...new Set(proof.nights)].sort().slice(0,3);
+  return proof;
+}
+
+// Compact content key for equality only. The platform's canonical fingerprint
+// ignores option order. Never send question text or these keys to the game.
+function practiceKey(text) {
+  let a=2166136261,b=5381;
+  for(let i=0;i<text.length;i++){
+    const code=text.charCodeAt(i);
+    a=Math.imul(a^code,16777619);
+    b=Math.imul(b,33)^code;
+  }
+  return 'q'+(a>>>0).toString(36)+'z'+(b>>>0).toString(36);
+}
+
+// hkDay already returns a Hong Kong calendar date. Use UTC arithmetic on
+// that date so the user's device timezone never changes the Monday boundary.
+function practiceWeek(today) {
+  const d=new Date(today);
+  d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
+  return d.toISOString().slice(0,10);
+}
+
 function useDailyLearning(userName, pool, book, screen, ready, source) {
   const key = 'bio_learning_v1:' + (userName || 'guest');
   const cloud = !!userName && userName !== '訪客 (未登入)';
+  const release = typeof __MISTBUD_RELEASE__ !== 'undefined' && __MISTBUD_RELEASE__ && cloud;
+  const preview = release || (typeof __MISTBUD_PREVIEW__ !== 'undefined' && __MISTBUD_PREVIEW__ && cloud && isTeacher(userName));
   const [, refresh] = useState(0);
   const state = useMemo(() => {
     const {pending, ...data} = readLearning(key);
     return {data, pending, ready:!cloud, revision:null};
   }, [key, cloud]);
+  const byId = useMemo(() => new Map(pool.map(q => [getQuestionId(q), q])), [pool]);
+  if(preview)state.previewQuestions=byId;
   const publish = useCallback(() => {
     try {
       localStorage.setItem(key, JSON.stringify({...state.data, pending:state.pending}));
@@ -334,7 +528,7 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
 
   useEffect(() => {
     if (!cloud) return;
-    let closed = false, running = false, timer;
+    let closed = false, running = false, timer, opening;
     const schedule = (ms = 750) => {
       clearTimeout(timer);
       timer = setTimeout(sync, ms);
@@ -342,23 +536,89 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
     async function sync() {
       if (closed || running || !navigator.onLine || !accountCredential_(userName)) return;
       running = true;
+      const credential=preview && accountCredential_(userName);
+      if (preview && state.credential!==credential) state.revision=null;
       const snapshot = state.pending && state.revision !== null ? state.data : null;
       try {
-        const response = await postCheckedMainApi_({action:'study_progress', revision:state.revision, snapshot});
+        const payload={action:'study_progress', revision:state.revision, snapshot};
+        if (release) payload.villageRelease=true;
+        else if (preview) payload.previewStudy=true;
+        const response = await postCheckedMainApi_(payload);
         if (closed || !Number.isInteger(response.revision)) return;
+        if (preview && credential!==accountCredential_(userName)) { schedule(0); return; }
+        if (release) {
+          state.villageGate=response.gate?.state || 'unverified';
+          clearTimeout(opening);
+          if (state.villageGate==='soon' && Number.isFinite(response.gate.remaining)) {
+            // Server-relative delay, even when the device clock is wrong.
+            opening=setTimeout(()=>schedule(0),Math.min(86400000,Math.max(500,response.gate.remaining+100)));
+          }
+        }
+        if (preview) {
+          // If access changed during a write, first fetch the newly permitted
+          // view. A write acknowledgement has no history to restore.
+          if (response.owner!==state.owner && (response.owner || state.owner) && !response.snapshot) {
+            state.revision=null;
+            schedule(0);
+            return;
+          }
+          // The original platform cache is keyed by display name. Quarantine a
+          // different verified owner's unsent changes before merging any rows.
+          const previous=state.data.siteWork?.owner;
+          if (previous && previous!==response.owner) {
+            if (state.pending) localStorage.setItem(key+'.pending.'+previous,JSON.stringify({...state.data,pending:true}));
+            const {pending,...data}=response.owner ? readLearning(key+'.pending.'+response.owner) : {};
+            state.data=data;
+            state.pending=!!pending;
+          } else if (!previous && response.owner) {
+            const {pending,...held}=readLearning(key+'.pending.'+response.owner);
+            if (pending && held.siteWork?.owner===response.owner) {
+              state.data={...mergeLearning(held,state.data),siteWork:held.siteWork};
+              state.pending=true;
+            }
+          }
+          state.credential=credential;
+          state.owner=response.owner||null;
+          if (!state.owner) state.waiting=null;
+        }
         state.revision = response.revision;
         if (response.snapshot) {
-          state.data = mergeLearning(state.data, response.snapshot);
+          const merged=mergeLearning(state.data, response.snapshot);
+          if (preview && response.owner) {
+            const remote=response.snapshot, local=state.data.siteWork;
+            // Backfill only from this account's authenticated school history.
+            const previousProof=remote.siteWork?.proof;
+            const history=previousProof?.coverage===2 ? [] : (remote.history||[]).filter(h=>
+              !previousProof || (typeof mistbudSkills!=='undefined'&&Object.hasOwn(mistbudSkills,h?.id)&&h.studyKey)
+            ).map(h=>{
+              if(!h?.id||h.studyKey)return h;
+              const fp=typeof getQuestionFingerprint==='function'&&getQuestionFingerprint(state.previewQuestions.get(h.id));
+              return fp?{...h,studyKey:practiceKey(fp)}:h;
+            });
+            merged.siteWork=practiceSiteWork(state.owner,local,remote.siteWork,[...history,...(state.waiting||[])]);
+            state.waiting=null;
+            if (JSON.stringify(merged.siteWork)!==JSON.stringify(remote.siteWork) &&
+                (merged.siteWork.days.length || remote.siteWork)) state.pending=true;
+          }
+          state.data = merged;
           if (!state.revision && state.data.history?.length) state.pending = true;
-        } else if (snapshot === state.data) state.pending = false;
+        } else if (snapshot === state.data) {
+          state.pending = false;
+          if (preview && state.owner) localStorage.removeItem(key+'.pending.'+state.owner);
+        }
         if (state.pending) schedule(250);
-      } catch { /* Keep pending locally and retry on reconnect. */ }
+      } catch { if (release && !state.villageGate) state.villageGate='offline'; }
       finally {
         running = false;
         if (!closed) { state.ready = true; publish(); }
       }
     }
     state.schedule = schedule;
+    const refreshGate=()=>schedule(0);
+    if(release){
+      window.addEventListener('mistbud-recheck',refreshGate);
+      window.addEventListener('app-session-ready',refreshGate);
+    }
     const fallback = setTimeout(() => { state.timeout = true; state.ready = true; refresh(n => n+1); }, 4500);
     const retry = setInterval(() => { if (state.pending || state.revision === null) sync(); }, 15000);
     const onHide = () => { if (document.hidden && state.pending) sync(); };
@@ -369,6 +629,11 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
     sync();
     return () => {
       closed = true;
+      clearTimeout(opening);
+      if(release){
+        window.removeEventListener('mistbud-recheck',refreshGate);
+        window.removeEventListener('app-session-ready',refreshGate);
+      }
       clearTimeout(fallback);
       clearTimeout(timer);
       clearInterval(retry);
@@ -377,7 +642,7 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
       window.removeEventListener('google-authenticated', sync);
       document.removeEventListener('visibilitychange', onHide);
     };
-  }, [state, publish, cloud, userName]);
+  }, [state, publish, cloud, userName, preview, release, key]);
 
   const save = useCallback((patch, urgent) => {
     state.data = {...state.data, ...patch};
@@ -413,7 +678,6 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
   }, [screen]);
   const saved = state.data;
   const fixed = saved.fixed;
-  const byId = useMemo(() => new Map(pool.map(q => [getQuestionId(q), q])), [pool]);
   useEffect(() => {
     if (!userName || screen !== 'start' || pool.length === 0 || !state.ready ||
         (!ready && cloud && navigator.onLine && !state.pending && !state.timeout) ||
@@ -454,9 +718,19 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
         follow.set(id, {id, at:now, due:needsReview ? Date.parse(hkDay() + "T00:00:00+08:00") + 7 * REVIEW_DAY : 0});
       }
       const category = r.detail.category ? normalizeCategoryName(r.detail.category) : r.detail.category;
-      return {review,event:run + ':' + i, at:now, id, category, correct:r.isCorrect, confidence:r.confidence};
+      const item={review,event:run + ':' + i, at:now, id, category, correct:r.isCorrect, confidence:r.confidence};
+      if(preview && (!release || state.owner)){
+        const fp=typeof getQuestionFingerprint==='function'&&getQuestionFingerprint(r.detail);
+        if(fp)item.studyKey=practiceKey(fp);
+        if(r.assisted)item.assisted=true;
+      }
+      return item;
     });
     saved.activity=activityDays(saved.activity,{},history);
+    if (preview) {
+      if (state.owner) saved.siteWork=practiceSiteWork(state.owner,saved.siteWork,null,history);
+      else if (!state.credential) state.waiting=(state.waiting||[]).concat(history);
+    }
     saved.learned = [...learned];
     saved.follow = Array.from(follow.values()).sort((a,b) => b.at-a.at).slice(0,300);
     if (answers.length) {
@@ -481,7 +755,7 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
       saved.last = answers.filter(r => r.isCorrect).length + '/' + answers.length;
     }
     save(saved, true);
-  }, [state, save]);
+  }, [state, save, preview]);
   const decorate = useCallback((slot,value) => {
     save({room:{...state.data.room,[slot]:{at:Date.now(),value}}});
   }, [state,save]);
@@ -499,6 +773,8 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
   },[state,byId,save]);
   return {plan, saveCampaign, record, checkpoint, addMerits, recordRaid, byId, follow:saved.follow, decorate,
     learning:{campaign:saved.campaign||mergeCampaign(), activity:saved.activity, merits:mergeMerits(saved.merits), history:saved.history, learned:saved.learned, room:saved.room, decorations:saved.decorations,
+      ...(preview && {siteWork:saved.siteWork,villageGate:state.villageGate,
+        practiceReady:!!state.owner && state.credential===accountCredential_(userName) && (!saved.siteWork || saved.siteWork.owner===state.owner)}),
       pending:state.pending, storageError:state.storageError, draft:saved.draft}};
 
 }
