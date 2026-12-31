@@ -627,7 +627,10 @@ function StartScreen({ questionById, campaignCard, villageEntry, studySets, addM
                 </StudySheet>}
               </div>
             )}
-            {campaignCard}
+            <div className="home-quest-stack">
+              {villageEntry}
+              {campaignCard}
+            </div>
             <section className="bio-panel bio-practice" aria-label="自由練習">
               <div className="bio-heading">
                 <h2>自由練習</h2>
@@ -671,7 +674,6 @@ function StartScreen({ questionById, campaignCard, villageEntry, studySets, addM
                   <strong>{wrongBookCount} 題</strong><StudyIcon name="right"/>
                 </button>
               )}
-              {villageEntry}
             </section>
             {pet && !learning.draft && !myAssignments?.pending?.length && !isProfileError && (
               <button type="button" className="home-room" aria-label="查看寵物成長" onClick={()=>setPane('pet')}>

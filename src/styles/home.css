@@ -10,6 +10,7 @@
 .bio-home .study-home {max-width:1120px}
 .bio-board {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(355px,1fr);align-items:start;gap:20px}
 .bio-stack {display:grid;gap:20px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.home-quest-stack {display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:inherit;min-width:0}
 .bio-panel,.bio-daily {border-radius:22px;border:1px solid var(--ui-border);background:var(--ui-surface);box-shadow:0 3px 9px #27413905}
 .bio-panel {padding:20px}
 .bio-daily {overflow:hidden}
@@ -209,6 +210,7 @@
 }
 @media(max-height:510px) and (orientation:landscape) and (max-width:1100px) {
   .bio-home .bio-board {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto minmax(0,1fr) auto;align-items:start}
+  .home-quest-stack {grid-area:4/1}
   .bio-daily {grid-area:1/1/3/2}
   .home-tasks {grid-area:3/1;align-self:end}
   .home-panes {grid-area:1/2}
@@ -402,6 +404,7 @@
 }
 @media(orientation:landscape) and (max-height:510px) and (max-width:1100px) {
   .bio-home .bio-board:has(.home-pulse) {grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr) auto}
+  .bio-board:has(.home-pulse) .home-quest-stack {grid-area:5/1}
   .home-pulse {grid-area:1/1}
   .bio-board:has(.home-pulse) .bio-daily {grid-area:2/1/4/2}
   .bio-board:has(.home-pulse) .home-tasks {grid-area:4/1}
@@ -418,8 +421,24 @@
 .quest-entry,.quest-entry>button:first-child,.quest-hud,.quest-next,.quest-page header {display:flex;align-items:center;gap:12px}
 .quest-entry {width:100%;padding:10px 14px;box-shadow:0 6px 16px #21174420}
 .quest-entry>button:first-child {text-align:left;flex:1;min-width:0}
+.village-entry-info {display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left}
+.village-entry-info>span:last-child {flex:1;min-width:0}
+.village-entry-info b {display:block}
+.village-emblem {display:block;aspect-ratio:1}
+@media(prefers-reduced-motion:no-preference) {
+  .village-flag {transform-origin:33px 4px;animation:village-flag 1.6s steps(3) infinite}
+  .village-hour,.village-minute {transform-origin:32px 28px;animation:village-clock 144s steps(144) infinite}
+  .village-minute {animation-duration:12s;animation-timing-function:steps(12)}
+  .village-star {animation:village-glint 3s ease-in-out infinite}
+  .village-star-late {animation-delay:-1.5s}
+  .village-ripples {animation:village-current 3s steps(4) infinite}
+}
+@keyframes village-flag {0%,100%{transform:skewY(-10deg)}50%{transform:skewY(8deg) scaleX(.92)}}
+@keyframes village-clock {to{transform:rotate(1turn)}}
+@keyframes village-glint {0%,100%{opacity:.25;transform:translateY(1px)}50%{opacity:1;transform:translateY(-1px)}}
+@keyframes village-current {0%,100%{transform:translateX(-2px);opacity:.6}50%{transform:translateX(2px);opacity:1}}
 .quest-entry canvas,.quest-page canvas {image-rendering:pixelated}
-.quest-entry canvas {width:clamp(54px,14vw,82px);flex:none}
+.quest-entry canvas,.village-emblem {width:clamp(54px,14vw,82px);flex:none}
 .quest-entry small,.quest-page small {display:block;color:#d8d3f5;font-size:13px;line-height:1.45}
 .quest-entry small:last-child,.quest-page strong {color:#ffce66}
 .quest-entry progress {width:68px;accent-color:#ffce66;height:7px;vertical-align:middle}
@@ -465,15 +484,15 @@
 @keyframes quest-pop {from {opacity:0;transform:scale(.3) rotate(-15deg)}}
 @keyframes quest-hit {30%,70% {filter:brightness(2);transform:translateX(-5px)} 50% {transform:translateX(5px)}}
 @media(max-width:739px),(max-width:1100px) and (max-height:630px) {
-  .bio-board:not([data-pane=practice]) .quest-entry {display:none}
+  .bio-board:not([data-pane=practice]) .home-quest-stack {display:none}
   .quest-entry,.quest-entry>button:first-child {gap:6px}
+  .village-entry-info {gap:6px}
   .quest-entry {padding:9px}
   .quest-entry .quest-go {padding:9px}
   .quest-entry small {font-size:12px}
   .quest-question .raid-choices {grid-template-columns:1fr}
 }
 @media(max-height:510px) and (orientation:landscape) and (max-width:1100px) {
-  .bio-board .quest-entry {grid-area:3/1}
   .bio-board:has(.home-pulse) .bio-daily {grid-area:2/1}
   .quest-hud {position:static}
 }

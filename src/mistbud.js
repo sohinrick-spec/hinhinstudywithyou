@@ -185,6 +185,84 @@ function StudySets({userName,token,toast,practice}){
     </div>
   </details>
 }
+// Miniature of the title scene in hills.mjs, with the square's teal clock tower.
+function MistbudEmblem(){
+  return <svg className="village-emblem" viewBox="0 0 64 64" aria-hidden="true" shapeRendering="crispEdges">
+    {/* Dusk behind the ridge. Leave the skyline and water's edge transparent. */}
+    <path fill="#345082" d="M8 41V28h4v-5h4v-4h6v-3h20v3h6v4h4v5h4v13Z"/>
+    <path fill="#4e87a1" d="M8 42V30h4v-4h5v-2h32v3h5v4h2v11Z"/>
+    <path fill="#8bc7bc" d="M7 38v-6h6v-2h9v-2h23v2h7v3h6v5Z"/>
+    <path fill="#ffedaa" d="M47 16h5v2h2v5h-2v2h-5v-2h-2v-5h2Z"/>
+    <path fill="#fff4cf" d="M40 24h7v-2h6v1h5v2H40ZM5 28h8v-2h6v2h3v1H5Z"/>
+    <path fill="#ffe495" className="village-star" d="M13 11h2v3h3v2h-3v3h-2v-3h-3v-2h3Z"/>
+    <path fill="#fff4b5" className="village-star village-star-late" d="M55 8h1v2h2v1h-2v2h-1v-2h-2v-1h2ZM5 22h2v2H5ZM21 6h2v2h-2Z"/>
+
+    {/* The brook and the timber footbridge at the village entrance. */}
+    <path fill="#236579" d="M3 51h58v4h-5v3h-8v2H16v-2H8v-3H3Z"/>
+    <path fill="#40b8b5" d="M6 53h52v2h-6v2h-7v2H19v-2h-8v-2H6Z"/>
+    <path className="village-ripples" fill="#a3ffeb" d="M8 54h7v1H8Zm10 2h6v1h-6Zm23-2h7v1h-7Zm9 1h5v1h-5Z"/>
+    <path fill="#4e302c" d="M26 50h12v4h2v4h2v4H22v-4h2v-4h2Z"/>
+    <path fill="#d88949" d="M27 53h10v3H27Zm-1 4h12v2H26Zm-2 3h16v2H24Z"/>
+    <path fill="#ffcf7b" d="M27 53h10v1H27Zm-1 4h12v1H26Zm-2 3h16v1H24Z"/>
+
+    {/* Two red-roofed cottages and flowering bushes frame the tower. */}
+    {[false,true].map(right=><g key={String(right)} transform={right?'translate(64 0) scale(-1 1)':undefined}>
+      <path fill="#175347" d="M2 46V36h3v-5h3v-2h5v2h3v-4h5v4h4v18Z"/>
+      <path fill="#60a747" d="M3 40v-5h3v-3h3v-2h3v2h2v3H9v2H6v3Zm13-7v-4h4v4Z"/>
+      <path fill="#bbdd61" d="M5 35v-2h3v-2h4v2H9v2Z"/>
+      <path fill="#462e38" d="M6 49V39h2v-2h2v-2h2v-2h2v-2h4v2h2v2h2v2h2v12Z"/>
+      <path fill="#b23b36" d="M6 41v-2h3v-2h2v-2h2v-2h2v-1h2v2h2v2h2v2h2v3Z"/>
+      <path fill="#fa8451" d="M6 41v-2h3v-2h2v-2h2v-2h2v-1h2v3h-2v2h-2v2h-2v2Z"/>
+      <path fill="#ffd588" d="M9 47v-5h3v-2h2v-2h2v-2h1v2h2v9Z"/>
+      <path fill="#733c30" d="M12 47v-6h6v6Z"/>
+      <path fill="#ffed86" d="M13 46v-4h3v4Z"/>
+      <path fill="#194c45" d="M1 50v-6h3v-3h6v2h2v3h6v-2h5v3h3v5H5v-2Z"/>
+      <path fill="#4c9945" d="M2 48v-4h3v-2h4v2h2v3h6v-2h5v2h2v3H7v-2Z"/>
+      <path fill="#a3d452" d="M3 46v-2h3v-1h3v2H6v1Zm8 1h4v2h-4Zm6 0v-2h5v2Z"/>
+      <path fill="#ffcc65" d="M8 46h2v2H8Zm12 2h2v2h-2Z"/>
+      <path fill="#ff9380" d="M5 48h2v2H5Zm11-1h2v2h-2Z"/>
+    </g>)}
+
+    {/* Lanterns, arched door and tiled eaves. */}
+    <path fill="#462d36" d="M20 49V38h24v11h-3v3H23v-3Z"/>
+    <path fill="#ffc373" d="M22 40h20v8H22Z"/>
+    <path fill="#9d5034" d="M22 40h20v2H22Zm0 3h5v6h-5Zm15 0h5v6h-5Z"/>
+    <path fill="#fff4a2" d="M23 43h3v4h-3Zm15 0h3v4h-3Z"/>
+    <path fill="#542d2c" d="M28 51v-7h1v-2h6v2h1v7Z"/>
+    <path fill="#ae5330" d="M30 50v-6h4v6Z"/>
+    <path fill="#ffdf85" d="M33 47h1v1h-1Zm-6 4h10v1H27Z"/>
+    <path fill="#532935" d="M17 41v-3h2v-2h2v-2h22v2h2v2h2v3Z"/>
+    <path fill="#ee6435" d="M18 39v-1h2v-2h2v-1h20v1h2v2h2v1Z"/>
+    <path fill="#ffb049" d="M19 39v-1h2v-2h3v2h-2v1Zm6-2h3v1h-3Zm15 1h3v1h-3Z"/>
+    <path fill="#4d3033" d="M22 20h20v16H22Z"/>
+    <path fill="#e49346" d="M23 21h18v14H23Z"/>
+    <path fill="#ffe09a" d="M25 22h14v12H25Z"/>
+
+    {/* Turquoise spire and fluttering pennant. */}
+    <path fill="#ffc45e" d="M31 1h2v10h-2Z"/>
+    <g className="village-flag">
+      <path fill="#bf3743" d="M33 2h7v1h6v1h-2v2h2v2h-7V7h-6Z"/>
+      <path fill="#ff6a41" d="M33 2h7v1h5v1h-2v2h-4V5h-6Z"/>
+      <path fill="#ffb04d" d="M33 2h6v1h-6Z"/>
+    </g>
+    <path fill="#15303e" d="M19 22v-3h2v-2h2v-2h2v-2h2v-2h2V9h6v2h2v2h2v2h2v2h2v2h2v3Z"/>
+    <path fill="#21606b" d="M20 20h2v-2h2v-2h2v-2h2v-2h2v-2h4v2h2v2h2v2h2v2h2v2Z"/>
+    <path fill="#38a699" d="M21 20v-2h2v-2h2v-2h2v-2h2v-2h4v4h1v3h2v3Z"/>
+    <path fill="#94edbf" d="M21 20v-2h2v-2h2v-2h2v-2h2v-2h2v2h-1v2h-2v2h-2v2h-2v2Zm10-5h2v1h-2Zm-4 3h3v1h-3Z"/>
+    <path fill="#f7b34c" d="M30 8h4v2h-4ZM20 20h24v1H20Z"/>
+
+    {/* Gold clock, with both hands pivoting on the same pin. */}
+    <circle cx="32" cy="28" r="9" fill="#61302a"/>
+    <circle cx="32" cy="28" r="8" fill="#ffb33f"/>
+    <circle cx="32" cy="28" r="6.5" fill="#fff6c4"/>
+    <path fill="#c47b37" d="M31 22h2v1h-2Zm0 11h2v1h-2Zm-5-6h1v2h-1Zm11 0h1v2h-1Z"/>
+    <g stroke="#442634" strokeWidth="1.8" strokeLinecap="round" shapeRendering="geometricPrecision">
+      <path className="village-hour" d="M32 28l-3-2"/>
+      <path className="village-minute" d="M32 28l3-4"/>
+    </g>
+    <circle cx="32" cy="28" r="1.3" fill="#cf462c"/>
+  </svg>
+}
 function ScheduledVillageEntry({userName,isGuest,toast,onEnter,practice,learning,xp}){
   const [busy,setBusy]=React.useState(false)
   const [,tick]=React.useReducer(n=>n+1,0)
@@ -220,12 +298,18 @@ function ScheduledVillageEntry({userName,isGuest,toast,onEnter,practice,learning
     if(ok&&getAppSession_()?.token===token)onEnter()
     else {recheck();toast('未能確認進入資格，請連線後再試。','warning',3500)}
   }
-  return <button type="button" className="bio-row" onClick={enter} style={{opacity:1}}
-    disabled={busy||(!allowed&&(soon||isGuest||gate==='paused'||gate==='level'))}>
-    <span className="bio-tile"><StudyIcon name="leaf"/></span>
-    <span><b>{allowed?'進入霧芽村':'霧芽村'}</b>{!allowed&&<small>{message}</small>}</span>
-    {allowed?<StudyIcon name="right"/>:<span aria-hidden="true"/>}
-  </button>
+  const disabled=busy||(!allowed&&(soon||isGuest||gate==='paused'||gate==='level'))
+  return <section className="quest-entry village-entry" aria-label="霧芽村入口">
+    <div className="village-entry-info">
+      <MistbudEmblem/>
+      <span><b>{allowed?'進入霧芽村':'霧芽村'}</b>
+        <small>{allowed?'學校帳戶已可進入':message}</small>
+      </span>
+    </div>
+    <button type="button" className="quest-go" onClick={enter} disabled={disabled}>
+      {allowed?'進入':gate==='offline'||gate==='unverified'?'重試':'未開放'}
+    </button>
+  </section>
 }
 function VillageEntry(props){
   return mistbudScheduled?<ScheduledVillageEntry {...props}/>:<TeacherVillageEntry {...props}/>
@@ -256,11 +340,13 @@ function TeacherVillageEntry({userName,isGuest,toast,onEnter,practice}){
     if(getAppSession_()?.token===verified)onEnter()
     else toast('請先確認學校帳戶的登入狀態，再進入霧芽村。','warning',4000)
   }
-  return <button type="button" className="bio-row" onClick={enter}>
-    <span className="bio-tile"><StudyIcon name="leaf"/></span>
-    <span><b>進入霧芽村</b></span>
-    <StudyIcon name="right"/>
-  </button>
+  return <section className="quest-entry village-entry" aria-label="霧芽村入口">
+    <div className="village-entry-info">
+      <MistbudEmblem/>
+      <span><b>進入霧芽村</b><small>教師預覽</small></span>
+    </div>
+    <button type="button" className="quest-go" onClick={enter}>進入</button>
+  </section>
 }
 function VillagePortal({open,setOpen,openRaid,gameState,learning,questionPool,results,userName,isGuest,startSession,handleRestart,currentRunScore,currentRunSubmittedAt}){
   const [sync,setSync]=React.useState(null)
