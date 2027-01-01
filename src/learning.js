@@ -528,7 +528,7 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
 
   useEffect(() => {
     if (!cloud) return;
-    let closed = false, running = false, timer, opening;
+    let closed = false, running = false, timer;
     const schedule = (ms = 750) => {
       clearTimeout(timer);
       timer = setTimeout(sync, ms);
@@ -546,14 +546,7 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
         const response = await postCheckedMainApi_(payload);
         if (closed || !Number.isInteger(response.revision)) return;
         if (preview && credential!==accountCredential_(userName)) { schedule(0); return; }
-        if (release) {
-          state.villageGate=response.gate?.state || 'unverified';
-          clearTimeout(opening);
-          if (state.villageGate==='soon' && Number.isFinite(response.gate.remaining)) {
-            // Server-relative delay, even when the device clock is wrong.
-            opening=setTimeout(()=>schedule(0),Math.min(86400000,Math.max(500,response.gate.remaining+100)));
-          }
-        }
+        if (release) state.villageGate=response.gate?.state || 'unverified';
         if (preview) {
           // If access changed during a write, first fetch the newly permitted
           // view. A write acknowledgement has no history to restore.
@@ -616,7 +609,7 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
     state.schedule = schedule;
     const refreshGate=()=>schedule(0);
     if(release){
-      window.addEventListener('mistbud-recheck',refreshGate);
+      window.addEventListener('mistbud-unavailable',refreshGate);
       window.addEventListener('app-session-ready',refreshGate);
     }
     const fallback = setTimeout(() => { state.timeout = true; state.ready = true; refresh(n => n+1); }, 4500);
@@ -629,9 +622,8 @@ function useDailyLearning(userName, pool, book, screen, ready, source) {
     sync();
     return () => {
       closed = true;
-      clearTimeout(opening);
       if(release){
-        window.removeEventListener('mistbud-recheck',refreshGate);
+        window.removeEventListener('mistbud-unavailable',refreshGate);
         window.removeEventListener('app-session-ready',refreshGate);
       }
       clearTimeout(fallback);

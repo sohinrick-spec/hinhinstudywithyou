@@ -2,6 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
+import React from 'react'
+import {renderToStaticMarkup} from 'react-dom/server'
+import {transformSync} from '@babel/core'
 import {backend} from './mistbud-fixture.mjs'
 
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8')
@@ -277,85 +280,87 @@ test('Combined size limit also protects an existing ledger when an ordinary devi
   assert.deepEqual(send('device1',query).snapshot,{siteWork})
 })
 
-const opening=Date.parse('2027-01-01T00:00:00+08:00')
-function scheduled(xp,initial=opening) {
-  let time=initial
-  const app=backend(()=>time)
-  const rows=app.doc.insertSheet('Users').rows
-  const wallet=(sub,amount,name='同名學生')=>[name,amount,'','',123,0,0,0,0,sub?JSON.stringify({subject:sub}):'']
-  rows.push(['Name','XP','','','Coins','','','','','PetRoomV1'],wallet('third',xp))
+function publicVillage(){
+  const app=backend()
   const call=(action,fields={},id='student')=>app.send(id,{action,villageRelease:true,...fields})
-  return {...app,rows,call,wallet,at:value=>time=value}
+  return {...app,call}
 }
-test('Public opening uses 2027-01-01 midnight Hong Kong time, never a device clock or a teacher preview flag',()=>{
-  const {call,tables,at}=scheduled(2700,opening-1)
-  assert.equal(opening,Date.parse('2026-12-31T16:00:00Z'))
-  const fake={xp:99999,level:100,now:opening+86400000,isTeacher:true,previewStudy:true}
-  for(const action of ['mistbud_access','mistbud_progress','mistbud_status']){
-    const res=call(action,fake)
-    assert.equal(res.restricted,true)
-    assert.equal(res.message,'敬請期待')
-    assert.deepEqual(res.gate,{state:'soon',remaining:1})
-    assert.equal(res.owner,undefined)
-    assert.equal(res.wallet,undefined)
+
+test('Every signed-in account can enter and save before earning XP or creating a wallet',()=>{
+  const {call,settings,tables,sessions}=publicVillage()
+  settings.delete('MISTBUD_PREVIEW_ENABLED')
+  const owners=new Set()
+  for(const id of ['student','device1','other']){
+    assert.deepEqual(call('mistbud_access',{},id),{result:'success',gate:{state:'open'}})
+    const {owner,snapshot}=call('mistbud_progress',{},id)
+    assert.ok(owner)
+    assert.deepEqual(snapshot,{})
+    owners.add(owner)
+    assert.equal(call('study_progress',{},id).owner,owner)
+    assert.equal(call('mistbud_status',{},id).wallet,null)
+    assert.equal(call('mistbud_progress',{owner,revision:0,snapshot:start()},id).revision,1)
+    assert.deepEqual(call('mistbud_progress',{},id).snapshot,start())
   }
-  assert.equal(call('mistbud_access',{},'device1').gate.state,'soon')
-  assert.deepEqual(call('study_progress',fake).gate,{state:'soon',remaining:1})
-  assert.equal(tables.has('MistbudProgress'),false)
-  at(opening)
-  assert.equal(call('mistbud_access').gate.state,'open')
-  const r=call('mistbud_progress')
-  assert.ok(r.owner)
-  assert.equal(call('mistbud_progress',{revision:0,owner:r.owner,snapshot:start()}).revision,1)
-  assert.equal(call('mistbud_status').wallet.xp,2700)
-  assert.equal(call('study_progress').owner,r.owner)
-  assert.equal(call('mistbud_access',{},null).authRequired,true)
-})
-test('Only level 16 or above qualifies. Compare the server curve with the actual platform calculation',()=>{
-  const utils=read('src/utils.js'),config=read('src/config.js')
-  const curve=vm.runInNewContext('('+config.match(/LEVEL: (\{[^}]+\})/)[1]+')')
-  const getLevel=vm.runInNewContext('('+utils.match(/function getLevelInfo\(totalQuestions\)[\s\S]*?\n}/)[0]+')',{CONFIG:{LEVEL:curve},LEVEL_TITLES:[{min:1}]})
-  for(const xp of [0,2379,2380,2699,2700,2701,100000]){
-    const {call}=scheduled(xp)
-    const level=getLevel(xp).level
-    const a=call('mistbud_access',{level:99,xp:99999})
-    assert.equal(a.gate.state,level>=16?'open':'level',String(xp))
-    if(level<16){
-      assert.equal(a.message,'需達到 16 級')
-      assert.equal(call('mistbud_progress').restricted,true)
-      assert.equal(call('mistbud_status').restricted,true)
-      assert.equal(call('study_progress').owner,undefined)
-      assert.equal(call('study_progress',{revision:0,snapshot:{history:[]}}).revision,1)
+  assert.equal(owners.size,3)
+  assert.equal(tables.has('Users'),false)
+  sessions.set('expired','third')
+  for(const id of [null,'expired','revoked']){
+    for(const action of ['mistbud_access','mistbud_progress','mistbud_status','study_progress']){
+      assert.equal(call(action,{},id).authRequired,true)
     }
   }
-  assert.equal(getLevel(2699).level,15)
-  assert.equal(getLevel(2700).level,16)
 })
-test('Upgrades, level changes, emergency pause, name collisions and old accounts are checked on each operation',()=>{
-  const {call,rows,wallet,settings}=scheduled(2699)
-  const access=()=>call('mistbud_access').gate.state
-  rows.push(wallet('first',4000))
-  assert.equal(access(),'level')
-  rows[1][1]=2700
-  assert.equal(access(),'open')
+
+test('Levels and ambiguous wallet bindings never block entry or expose someone else’s balance',()=>{
+  const {call,doc}=publicVillage()
+  const rows=doc.insertSheet('Users').rows
+  const wallet=(sub,xp)=>['同名學生',xp,'','',123,0,0,0,0,sub?JSON.stringify({subject:sub}):'']
+  rows.push(['Name','XP','','','Coins','','','','','PetRoomV1'],wallet('first',4000))
+  for(const xp of [0,2699,2700,100000]){
+    rows[2]=wallet('third',xp)
+    assert.equal(call('mistbud_access').gate.state,'open')
+    assert.deepEqual(call('mistbud_status').wallet,{xp,coins:123})
+    assert.equal(call('study_progress').owner,call('mistbud_progress').owner)
+  }
+  for(const sub of [null,'first','third']){
+    rows[2]=wallet(sub,100)
+    if(sub==='third')rows.push(wallet(sub,200))
+    assert.equal(call('mistbud_access').gate.state,'open')
+    assert.equal(call('mistbud_status').wallet,null)
+  }
+})
+
+test('Emergency pause stops village reads and writes while preserving ordinary practice and saves',()=>{
+  const {call,settings}=publicVillage()
   const {owner}=call('mistbud_progress')
-  const write={revision:0,owner,snapshot:start()}
-  rows[1][1]=2699
-  assert.equal(call('mistbud_progress',write).restricted,true)
-  rows[1][1]=2700
+  assert.equal(call('mistbud_progress',{owner,revision:0,snapshot:start()}).revision,1)
   settings.set('MISTBUD_STUDENT_PAUSED','true')
-  assert.equal(access(),'paused')
-  assert.equal(call('mistbud_progress',write).restricted,true)
+  for(const action of ['mistbud_access','mistbud_progress','mistbud_status']){
+    const result=call(action)
+    assert.equal(result.gate.state,'paused')
+    assert.equal(result.restricted,true)
+    assert.equal(result.owner,undefined)
+  }
+  assert.equal(call('mistbud_progress',{owner,revision:1,snapshot:start()}).restricted,true)
   assert.equal(call('study_progress').owner,undefined)
+  assert.equal(call('study_progress',{revision:0,snapshot:{history:[]}}).revision,1)
   settings.delete('MISTBUD_STUDENT_PAUSED')
-  assert.equal(call('mistbud_progress',write).revision,1)
-  rows[1][9]=''
-  assert.equal(access(),'unverified')
-  rows.pop()
-  assert.equal(access(),'open')
-  rows[1][9]=JSON.stringify({subject:'first'})
-  assert.equal(access(),'unverified')
-  rows[1]=wallet('third',2700)
-  rows.push(wallet('third',2800))
-  assert.equal(access(),'unverified')
+  assert.equal(call('mistbud_access').gate.state,'open')
+  assert.deepEqual(call('mistbud_progress').snapshot,start())
+  assert.equal(call('mistbud_progress').revision,1)
+})
+
+test('Public entry has one consistent action before and after study sync, with no account subtitle',()=>{
+  const {code}=transformSync(read('src/mistbud.js'),{babelrc:false,configFile:false,presets:['@babel/preset-react']})
+  const session={name:'測試學生',token:'student'}
+  const Entry=vm.runInNewContext(code+'\nVillageEntry',{React,__MISTBUD_RELEASE__:true,getAppSession_:()=>session})
+  const render=(learning,isGuest=false)=>renderToStaticMarkup(React.createElement(Entry,{userName:session.name,isGuest,learning}))
+  const html=render({})
+  assert.equal(html,render({villageGate:'open',practiceReady:true}))
+  assert.match(html,/<b>進入霧芽村<\/b>/)
+  assert.match(html,/>進入<\/button>/)
+  assert.doesNotMatch(html,/<small|disabled|未開放/)
+  assert.match(render({},true),/請登入學校帳戶.*disabled/)
+  assert.match(render({villageGate:'paused'}),/暫停開放.*disabled/)
+  assert.match(render({villageGate:'offline'}),/請連線後重試.*>重試<\/button>/)
 })

@@ -126,16 +126,16 @@ function villageSummary(save){
   const chapter=save.finale?.showcase?'展覽已開幕':save.dark?.opened?'終章':save.tide?.opened?'第五章':save.peas?.archive?'第四章':save.bakery?.publicNote?'第三章':save.adventure?.clue?'第二章':save.adventure?.keys?'第一章':'序章'
   return chapter+' · 已學 '+count+' 個考點 · 發現 '+save.found.length+' 項'
 }
-const mistbudScheduled=typeof __MISTBUD_RELEASE__!=='undefined'&&__MISTBUD_RELEASE__
+const mistbudPublic=typeof __MISTBUD_RELEASE__!=='undefined'&&__MISTBUD_RELEASE__
 function villageRequest(payload){
-  return sendMainApi_(mistbudScheduled?{...payload,villageRelease:true}:payload)
+  return sendMainApi_(mistbudPublic?{...payload,villageRelease:true}:payload)
 }
 async function canUseStudySets(userName,token){
-  if(!token||(!mistbudScheduled&&!isTeacher(userName))||getAppSession_()?.name!==userName||getAppSession_()?.token!==token)return false
+  if(!token||(!mistbudPublic&&!isTeacher(userName))||getAppSession_()?.name!==userName||getAppSession_()?.token!==token)return false
   try{
     const res=await villageRequest({action:'mistbud_access',appSession:token})
     const data=res.ok?await res.json():null
-    return data?.result==='success'&&(mistbudScheduled?data.gate?.state==='open':data.preview===true)&&getAppSession_()?.token===token
+    return data?.result==='success'&&(mistbudPublic?data.gate?.state==='open':data.preview===true)&&getAppSession_()?.token===token
   }catch{return false}
 }
 function StudySets({userName,token,toast,practice}){
@@ -263,56 +263,47 @@ function MistbudEmblem(){
     <circle cx="32" cy="28" r="1.3" fill="#cf462c"/>
   </svg>
 }
-function ScheduledVillageEntry({userName,isGuest,toast,onEnter,practice,learning,xp}){
+function PublicVillageEntry({userName,isGuest,toast,onEnter,practice,learning}){
   const [busy,setBusy]=React.useState(false)
-  const [,tick]=React.useReducer(n=>n+1,0)
+  const [,refresh]=React.useReducer(n=>n+1,0)
   const session=getAppSession_()
   const token=!isGuest&&session?.name===userName?session.token:null
   const gate=learning?.villageGate
-  const recheck=()=>window.dispatchEvent(new Event('mistbud-recheck'))
-  const opens=Date.parse('2027-01-01T00:00:00+08:00')
   React.useEffect(()=>{
-    if(practice)return
-    const update=()=>{tick();recheck()}
-    window.addEventListener('mistbud-unavailable',update)
-    const remaining=opens-Date.now()
-    const timer=isGuest&&remaining>0?setTimeout(tick,Math.min(remaining+100,2147483647)):null
-    return ()=>{clearTimeout(timer);window.removeEventListener('mistbud-unavailable',update)}
-  },[isGuest,!!practice])
-  const priorXp=React.useRef(xp)
-  React.useEffect(()=>{
-    if(!practice&&gate==='level'&&xp!==priorXp.current&&getLevelInfo(Number(xp)||0).level>=16)recheck()
-    priorXp.current=xp
-  },[xp,gate,!!practice])
-  const allowed=!!token&&learning?.practiceReady&&gate==='open'
-  if(practice)return allowed?<StudySets {...{userName,token,toast,practice}}/>:null
-  const soon=gate==='soon'||((!gate||gate==='offline')&&Date.now()<opens)
-  const message=soon?'敬請期待':isGuest?'請登入學校帳戶':gate==='level'?'需達到 16 級':
-    gate==='paused'?'暫停開放':gate==='unverified'?'未能確認等級，按此重試':gate==='offline'?'請連線後重試':'正在確認帳戶'
+    const events=['app-session-ready','google-auth-cleared','storage']
+    for(const event of events)window.addEventListener(event,refresh)
+    return ()=>{for(const event of events)window.removeEventListener(event,refresh)}
+  },[])
+  if(practice)return token&&learning?.practiceReady&&gate==='open'?<StudySets {...{userName,token,toast,practice}}/>:null
+  // Opening the village does not depend on the separate study history download.
+  const paused=gate==='paused'
+  const retry=gate==='offline'||gate==='unverified'
+  const message=isGuest?'請登入學校帳戶':paused?'暫停開放':gate==='offline'?'請連線後重試':retry?'暫時無法連線，請重試':null
+  const disabled=busy||!token||paused
   async function enter(){
-    if(busy)return
-    if(!allowed){recheck();return}
+    if(disabled)return
     setBusy(true)
     const ok=await canUseStudySets(userName,token)
     setBusy(false)
-    if(ok&&getAppSession_()?.token===token)onEnter()
-    else {recheck();toast('未能確認進入資格，請連線後再試。','warning',3500)}
+    if(getAppSession_()?.token!==token)return
+    if(retry||!ok)window.dispatchEvent(new Event('mistbud-unavailable'))
+    if(ok)onEnter()
+    else toast('暫時未能進入霧芽村，請稍後再試。','warning',3500)
   }
-  const disabled=busy||(!allowed&&(soon||isGuest||gate==='paused'||gate==='level'))
   return <section className="quest-entry village-entry" aria-label="霧芽村入口">
     <div className="village-entry-info">
       <MistbudEmblem/>
-      <span><b>{allowed?'進入霧芽村':'霧芽村'}</b>
-        <small>{allowed?'學校帳戶已可進入':message}</small>
+      <span><b>{message?'霧芽村':'進入霧芽村'}</b>
+        {message&&<small>{message}</small>}
       </span>
     </div>
-    <button type="button" className="quest-go" onClick={enter} disabled={disabled}>
-      {allowed?'進入':gate==='offline'||gate==='unverified'?'重試':'未開放'}
+    <button type="button" className="quest-go" onClick={enter} disabled={disabled} aria-busy={busy}>
+      {isGuest?'需登入':paused?'暫停':retry?'重試':'進入'}
     </button>
   </section>
 }
 function VillageEntry(props){
-  return mistbudScheduled?<ScheduledVillageEntry {...props}/>:<TeacherVillageEntry {...props}/>
+  return mistbudPublic?<PublicVillageEntry {...props}/>:<TeacherVillageEntry {...props}/>
 }
 function TeacherVillageEntry({userName,isGuest,toast,onEnter,practice}){
   const [verified,verify]=React.useState(null)
@@ -589,7 +580,7 @@ function VillagePortal({open,setOpen,openRaid,gameState,learning,questionPool,re
   // Keep the exact room, walking position and watch report mounted during combat.
   return createPortal(<div role="dialog" aria-label="霧芽村" aria-modal="true" style={{position:'fixed',inset:0,zIndex:9999,background:'#173c35',display:gameState==='world-boss'?'none':'flex',flexDirection:'column'}}>
     <div style={{display:'flex',flexWrap:'wrap',gap:4,padding:'max(4px,env(safe-area-inset-top)) 10px 4px',alignItems:'center',justifyContent:'space-between',color:'#fff1c9',fontSize:'13px'}}>
-      <span role="status">{current?.phase==='auth'&&current.message?(mistbudScheduled?'霧芽村暫未開放':'預覽已停用'):account?villageSyncText[current?.phase||'loading']:'訪客試玩 · 只儲存在這部裝置'}
+      <span role="status">{current?.phase==='auth'&&current.message?(mistbudPublic?'霧芽村暫未開放':'預覽已停用'):account?villageSyncText[current?.phase||'loading']:'訪客試玩 · 只儲存在這部裝置'}
         {account&&current?.durable===false?' · 本機儲存失敗，請勿關閉':''}</span>
       {current?.backup&&<button type="button" style={{minHeight:44,color:'inherit'}} onClick={()=>{
         if(window.confirm('要還原這份本機備份嗎？\n'+villageSummary(current.backup)+'\n還原後會同步至學校帳戶。目前的進度會成為新的備份。')){

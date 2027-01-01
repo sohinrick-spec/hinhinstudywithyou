@@ -1164,7 +1164,7 @@ const [mySkipCards, setMySkipCards] = useState(0);
         {gameState === 'start' && (
           <motion.div key="start" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="w-full flex justify-center">
             <StartScreen questionById={byId}
-              villageEntry={(villageRelease || villagePreview) && <VillageEntry {...{userName,isGuest,toast,learning}} xp={currentUser?.totalQuestions} onEnter={() => setVillageOpen(true)}/>}
+              villageEntry={(villageRelease || villagePreview) && <VillageEntry {...{userName,isGuest,toast,learning}} onEnter={() => setVillageOpen(true)}/>}
               studySets={villagePreview && <VillageEntry {...{userName,isGuest,toast,learning}} practice={{byId,learning,startSession}}/>}
               learning={learning} decorate={decorate} addMerits={addMerits}
               onMap={()=>setGameState('knowledge')} openGuide={()=>setGameState('guide')}

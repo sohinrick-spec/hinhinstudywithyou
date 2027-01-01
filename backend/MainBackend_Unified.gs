@@ -206,14 +206,13 @@ function doPost(e) {
 
     if (action === 'mistbud_access' || action === 'mistbud_progress' || action === 'mistbud_status') {
       const release = payload.villageRelease === true;
-      const checked = {};
-      const gate = release ? mistbudGate_(verifiedUser,checked) : null;
+      const gate = release ? mistbudGate_(verifiedUser) : null;
       if (release ? gate.state !== 'open' : !mistbudPreviewAllowed_(verifiedUser)) {
         return jsonOut({result:'error',restricted:true,...(release ? {gate} : {}),
-          message:gate?.state==='soon'?'敬請期待':gate?.state==='level'?'需達到 16 級':'此帳戶目前未獲開放霧芽村。'});
+          message:gate?.state==='paused'?'霧芽村暫停開放。':'此帳戶目前未獲開放霧芽村。'});
       }
       if (action === 'mistbud_access') return jsonOut(release?{result:'success',gate}:{result:'success',preview:true});
-      return action === 'mistbud_status' ? mistbudStatus_(verifiedUser,checked) : studyProgress_(verifiedUser,payload);
+      return action === 'mistbud_status' ? mistbudStatus_(verifiedUser) : studyProgress_(verifiedUser,payload);
     }
     if (action === 'study_progress') return studyProgress_(verifiedUser, payload);
     // Opening the spreadsheet does not need to block other writers.
@@ -2176,7 +2175,7 @@ function studyOwnerKey_(user) {
   );
 }
 
-// The private teacher build and scheduled student release are independent.
+// The private teacher build and the public release are independent.
 function mistbudPreviewAllowed_(user) {
   if (!user?.isTeacher || !user.sub || !user.email) return false;
   try {
@@ -2187,51 +2186,41 @@ function mistbudPreviewAllowed_(user) {
   } catch (_) { return false; }
 }
 
-// Resolve the existing school account without assigning a wallet or writing
-// to Users. For older, unbound rows require a single verified school name.
-function mistbudAccount_(user,doc) {
+// A wallet is optional. Only show a unique binding to the verified subject.
+function mistbudWallet_(user,doc) {
   const users=doc.getSheetByName('Users');
   const n=users && users.getLastRow();
   if (!n || n<2) return null;
   const rows=users.getRange(1,1,n,PET_ROOM_COLUMN_).getValues();
   const col=PET_ROOM_COLUMN_-1;
-  if (rows[0][col] && rows[0][col]!==PET_ROOM_HEADER_) return null;
-  const bound=[], named=[];
-  const name=canonicalKey_(user.name);
+  if (rows[0][col]!==PET_ROOM_HEADER_) return null;
+  let row=null;
   for (let i=1;i<rows.length;i++) {
-    const row=rows[i];
-    if (row[col] && rows[0][col]===PET_ROOM_HEADER_) {
-      try { if (JSON.parse(row[col])?.subject===user.sub) bound.push(row); } catch (_) {}
-    }
-    if (name && canonicalKey_(row[0])===name) named.push(row);
+    if (!rows[i][col]) continue;
+    try {
+      if (JSON.parse(rows[i][col])?.subject!==user.sub) continue;
+      if (row) return null;
+      row=rows[i];
+    } catch (_) {}
   }
-  const row=bound.length===1 ? bound[0] :
-    !bound.length && named.length===1 && !named[0][col] ? named[0] : null;
   if (!row) return null;
   const xp=Number(row[1]), coins=Number(row[4]);
   if (!Number.isSafeInteger(xp) || xp<0) return null;
-  return {xp,wallet:bound.length===1 && Number.isSafeInteger(coins) && coins>=0 ? {xp,coins} : null};
+  return Number.isSafeInteger(coins) && coins>=0 ? {xp,coins} : null;
 }
 
-function mistbudGate_(user,checked={}) {
-  const remaining=Date.parse('2027-01-01T00:00:00+08:00')-Date.now();
-  if (remaining>0) return {state:'soon',remaining};
+function mistbudGate_(user) {
+  if (!user?.sub || !user.email) return {state:'unverified'};
   try {
-    if (!user?.sub || !user.email || PropertiesService.getScriptProperties().getProperty('MISTBUD_STUDENT_PAUSED')==='true') {
-      return {state:'paused'};
-    }
-    checked.doc=SpreadsheetApp.openById(SHEET_ID);
-    checked.account=mistbudAccount_(user,checked.doc);
-    if (!checked.account) return {state:'unverified'};
-    // Use the ordinary XP curve, without the teacher pet-unlock override.
-    return {state:petRoomLimit_(checked.account.xp)>=16 ? 'open' : 'level'};
+    const paused=PropertiesService.getScriptProperties().getProperty('MISTBUD_STUDENT_PAUSED')==='true';
+    return {state:paused?'paused':'open'};
   } catch (_) { return {state:'unverified'}; }
 }
 
 // Read-only. Never issue a ticket, distribute rewards or return other players.
-function mistbudStatus_(user,checked={}) {
-  const doc = checked.doc || SpreadsheetApp.openById(SHEET_ID);
-  const wallet=(checked.account || mistbudAccount_(user,doc))?.wallet || null;
+function mistbudStatus_(user) {
+  const doc = SpreadsheetApp.openById(SHEET_ID);
+  const wallet=mistbudWallet_(user,doc);
   const day = bossDay_(Date.now());
   const players = bossRead_(doc).players.filter(p=>p.day===day);
   const me = players.find(p=>p.sub===user.sub);
